@@ -173,3 +173,15 @@ def test_lieux_communs_ne_suffisent_pas():
             place="West Bank", lat=31.9, lon=35.2, precision="country", date="2026-10-22T12:00:00+00:00")
     out = dedupe.story_merge([a, b])
     assert len(out) == 2
+
+
+def test_presse_jamais_absorbee_par_une_vigilance_meteo():
+    """v0.31 : défaut relevé par le Radar (titres de presse collés sur des lignes Meteoalarm)."""
+    from veille.dedupe import dedupe
+    from conftest import make
+    alert = make(id="ma1", source="Meteoalarm", category="storm", severity=2, title="Orange wind warning – Attica",
+                 lat=37.98, lon=23.72, country="GR")
+    press_ev = make(id="p1", source="Press", category="storm", severity=2, title="Storm Argos floods streets in Piraeus",
+                    lat=37.94, lon=23.65, country="GR", tags=["press"])
+    out = dedupe([alert, press_ev])
+    assert {e["id"] for e in out} == {"ma1", "p1"}

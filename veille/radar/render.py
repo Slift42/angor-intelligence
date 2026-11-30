@@ -27,6 +27,7 @@ from ..config import ROOT
 from . import edition as ed
 from .checks import PRIORITIES
 from .icons import domain_icon, hazard, svg
+from .pack import zones
 
 HERE = Path(__file__).parent
 COL = {"red": "#c8102e", "orange": "#e06a00", "yellow": "#f2b600", "green": "#2e8540", "gray": "#7a8194"}
@@ -188,8 +189,10 @@ def advisory_chips(card, advisories):
         for issuer, short in ISSUERS:
             row = by.get(issuer)
             if row and row[0]:
+                base, mx = zones(row)
                 part = " part" if len(row) > 5 and row[5] else ""
-                chips.append(f'<span class="adv l{int(row[0])}{part}"><i>{short}</i><b>{int(row[0])}</b></span>')
+                zone = f'<b class="z l{mx}" title="parts of the country">{mx}</b>' if mx > base else ""
+                chips.append(f'<span class="adv l{base}{part}"><i>{short}</i><b>{base}</b>{zone}</span>')
         if chips:
             label = f'<span class="advc">{e(iso)}:</span>' if len(card.get("iso") or []) > 1 else ""
             out.append(label + "".join(chips))
@@ -302,8 +305,9 @@ def brief_page(edition, settings, idx):
                                                                          "Corroborated — two independent sources",
                                                                          "Early signal — one report", "Disputed — contested or denied"))
     adv = ('<div class="row"><span class="ex"><span class="adv l1"><i>US</i><b>1</b></span><span class="adv l2"><i>UK</i><b>2</b>'
-           '</span><span class="adv l3 part"><i>FR</i><b>3</b></span><span class="adv l4"><i>DE</i><b>4</b></span></span>'
-           '<span>Official travel advice, 1 (normal precautions) to 4 (do not travel); * = parts of the country.</span></div>')
+           '</span><span class="adv l2 part"><i>FR</i><b>2</b><b class="z l4">4</b></span><span class="adv l4"><i>DE</i><b>4</b>'
+           '</span></span><span>Official travel advice, 1 (normal precautions) to 4 (do not travel), for the whole country; '
+           'a second figure is the level of the most sensitive areas; * = parts of the country.</span></div>')
     return f'''<section class="pg" id="brief">{sechead("THE 60-SECOND READ", settings.get("brand", ""))}
 <h1>Before you land.</h1>
 <p class="lede">The developments most likely to change a travel approval, an itinerary or an assistance decision this week,

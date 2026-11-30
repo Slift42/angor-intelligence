@@ -4,9 +4,11 @@ Le ministère ne publie pas de flux de données : la page « Sécurité » de ch
 niveau déduit des formulations officielles de la carte :
   4 rouge  « formellement déconseillé »          3 orange « déconseillé sauf raison impérative »
   2 jaune  « vigilance renforcée »                1 vert   « vigilance normale » (ou aucune mention)
-« max » = zone la plus sensible (couleur de la carte) ; « parts » = plusieurs niveaux dans le pays.
-Le niveau retenu pour la note de risque est celui du pays entier, ou le niveau inférieur au plus élevé
-quand seules certaines zones sont concernées.
+« base » = niveau du pays entier (hors zones signalées) ; « max » = zone la plus sensible (couleur de la carte) ;
+« parts » = plusieurs niveaux dans le pays (max > base). Exemple Inde : base 2 (vigilance renforcée), max 4
+(formellement déconseillé dans certaines zones) – jamais « niveau 4 pour tout le pays » (v0.31).
+« level » (note de risque, inchangé) : le niveau du pays entier, ou le niveau inférieur au plus élevé quand seules
+certaines zones sont concernées.
 
 Lecture progressive et polie : quelques dizaines de pages par collecte, chaque page relue tous les
 3 jours. Indicatif : la carte officielle (lien et image) fait foi.
@@ -112,6 +114,23 @@ def assess(counts, baseline):
     return level, parts, mx
 
 
+def base_of(counts, baseline):
+    """Niveau du pays entier : le plus bas des niveaux cités (vert s'il est cité), le max s'il est seul."""
+    present = [lvl for lvl in (4, 3, 2) if counts.get(str(lvl), 0) > baseline.get(str(lvl), 0)]
+    if not present:
+        return 1
+    if counts.get("1", 0) > baseline.get("1", 0):
+        return 1
+    return min(present)
+
+
+def label(base, mx):
+    """« Vigilance renforcée ; formellement déconseillé dans certaines zones »."""
+    if mx <= base:
+        return LABELS[base]
+    return f"{LABELS[base]} ; {LABELS[mx].lower()} dans certaines zones"
+
+
 def fetch(cfg, ctx):
     st = ctx.state.setdefault("fr_adv", {"pages": {}, "slugs": {}, "discovered": None})
     now = ctx.now
@@ -202,8 +221,9 @@ def fetch(cfg, ctx):
             if len(excerpt) >= 6:
                 break
         level, parts, mx = assess(p["counts"], baseline)
-        out[iso] = {"level": level, "scale": 4, "max": mx, "parts": parts,
-                    "label": LABELS[mx] + (" (certaines zones)" if parts and mx > 1 else ""),
+        base = min(base_of(p["counts"], baseline), mx)
+        out[iso] = {"level": level, "scale": 4, "base": base, "max": mx, "parts": mx > base,
+                    "label": label(base, mx),
                     "url": PAGE.format(slug=p["slug"]), "updated": p.get("updated"), "map": p.get("map"),
                     "excerpt": excerpt, "health": [x for x in p.get("health", []) if _key(x) not in hcommon][:6]}
     if todo:

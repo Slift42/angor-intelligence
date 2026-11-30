@@ -121,17 +121,29 @@ def issuer_name(key, name=None):
     return next((v for w, v in ISSUER_WORDS if w in low), name or key)
 
 
+def zones(row):
+    """(niveau du pays entier, niveau de la zone la plus sensible) d'une ligne d'avis, y compris les lignes d'avant
+    la v0.31 (sans ces deux colonnes : le niveau publié sert pour les deux)."""
+    base = row[6] if len(row) > 6 and row[6] else row[0]
+    mx = row[7] if len(row) > 7 and row[7] else base
+    return int(base), int(max(base, mx))
+
+
 def advisories(store):
-    """Niveaux d'avis officiels actuels : {iso: {pays émetteur: [niveau, échelle, libellé, mise à jour, url, partiel]}}.
-    « partiel » : l'avis ne vise qu'une partie du pays (ex. MEAE « certaines zones »)."""
+    """Niveaux d'avis officiels actuels :
+    {iso: {pays émetteur: [niveau, échelle, libellé, mise à jour, url, partiel, niveau du pays entier, niveau maximal]}}.
+    « partiel » : l'avis ne vise qu'une partie du pays (ex. MEAE « certaines zones »). Depuis la v0.31, l'édition
+    affiche le niveau du pays entier et, à part, celui des zones les plus sensibles (veille/radar/pack.zones)."""
     out = {}
     for key, block in (store.get("advisories") or {}).items():
         issuer = issuer_name(key, block.get("name") if isinstance(block, dict) else None)
         data = block.get("data", {}) if isinstance(block, dict) else {}
         for iso, a in data.items():
             if isinstance(a, dict) and a.get("level") is not None:
-                out.setdefault(iso, {})[issuer] = [a.get("level"), a.get("scale", 4), (a.get("label") or "")[:60],
-                                                   str(a.get("updated") or "")[:10], a.get("url"), bool(a.get("parts"))]
+                base = a.get("base") or a.get("level")
+                out.setdefault(iso, {})[issuer] = [a.get("level"), a.get("scale", 4), (a.get("label") or "")[:90],
+                                                   str(a.get("updated") or "")[:10], a.get("url"), bool(a.get("parts")),
+                                                   base, max(base, a.get("max") or base)]
     return out
 
 
@@ -141,8 +153,10 @@ def advisory_changes(current, previous):
     for iso, by in current.items():
         for issuer, row in by.items():
             old = ((previous or {}).get(iso) or {}).get(issuer)
-            if old and old[0] != row[0]:
-                out.append({"iso": iso, "issuer": issuer, "before": old[0], "after": row[0], "label": row[2]})
+            if old and zones(old) != zones(row):
+                (b0, m0), (b1, m1) = zones(old), zones(row)
+                out.append({"iso": iso, "issuer": issuer, "before": b0, "after": b1, "label": row[2],
+                            **({"zones_before": m0, "zones_after": m1} if (m0, m1) != (b0, b1) else {})})
     return out
 
 

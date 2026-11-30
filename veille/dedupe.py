@@ -62,7 +62,8 @@ def _same_event(a, b, fam):
     return fam == "unrest" and a.get("place") and (a.get("place") or "").lower() == (b.get("place") or "").lower()
 
 
-PRIORITY = {"USGS": 0, "WHO": 0, "NWS": 1, "Meteoalarm": 1, "GDACS": 1, "NASA EONET": 2, "GDELT": 3, "Press": 4}
+PRIORITY = {"USGS": 0, "WHO": 0, "NWS": 1, "Meteoalarm": 1, "Vigicrues": 1, "Bison Futé": 1, "GDACS": 1, "NASA EONET": 2,
+            "GDELT": 3, "Press": 4}
 
 
 # ------------------------------------------------------------------ regroupement par histoire (v0.23)
@@ -248,9 +249,17 @@ def story_merge(events):
     return [replace.get(e["id"], e) for e in events if e["id"] not in gone]
 
 
+WARNINGS = {"NWS", "Meteoalarm", "Vigicrues"}   # alertes météo par zone : des avis de vigilance, pas des récits d'événement
+
+
 def _cross_source_ok(a, b, fam, strict=False):
     """GDELT et presse se confirment… si l'article lu par GDELT parle du même fait (v0.28) : dans une grande ville, une
-    fusillade et un rassemblement du même jour ne sont pas le même événement."""
+    fusillade et un rassemblement du même jour ne sont pas le même événement.
+    v0.31 : un titre de presse n'est jamais absorbé par une alerte NWS ou Meteoalarm (400 km autour d'une vigilance
+    « vent » suffisaient à y coller n'importe quel article « tempête », match de football compris). Le récit de dégâts
+    reste une fiche à part, plus informative que la vigilance."""
+    if {a["source"], b["source"]} & WARNINGS and {a["source"], b["source"]} & {"Press", "GDELT"}:
+        return False
     if {a["source"], b["source"]} != {"GDELT", "Press"} or fam not in ("violence", "unrest"):
         return not strict
     g = a if a["source"] == "GDELT" else b

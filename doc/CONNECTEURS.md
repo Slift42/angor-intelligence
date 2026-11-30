@@ -124,6 +124,19 @@ Bilan dans « État des sources » (médias examinés, flux trouvés, pays couve
 semaine) : `"enabled": false` sur `gnews` et `outlets` dans `config/sources.json` (et retirer `robots_exempt`). Un média
 sans flux et important pour un pays peut être remplacé ou complété par une source `rss` déclarée à la main.
 
+## Lot 2 France (v0.31)
+
+| Source | Connecteur | Ce qui est gardé | Licence |
+|---|---|---|---|
+| Vigicrues | `vigicrues` (`InfoVigiCru.geojson`, API sans clé) | tronçons en vigilance orange ou rouge (`min_level`), une fiche `flood` par tronçon au point médian du tracé, datée du premier bulletin à ce niveau | Licence Ouverte (Etalab) |
+| Bison Futé | `bison_fute` (flux DATEX II des DIR, réseau routier national) | situations de gravité `high`/`highest`, ou fermetures d'autoroute ou de nationale, commencées depuis moins de 48 h, hors travaux programmés ; fiche `infrastructure` | Licence Ouverte (Etalab) |
+
+Ce sont des flux de données publiés pour la réutilisation : `robots=True` n'est pas demandé. Les vigilances Vigicrues
+sont des alertes de zone, comme Meteoalarm : un titre de presse ne leur est jamais rattaché (`dedupe.WARNINGS`).
+Non faits : Vigipirate (la page du SGDSN est protégée contre les robots : posture à saisir à la main), SNCF/RATP
+(API à clé), calendrier des grèves (pas de source ouverte structurée ; la presse le couvre), vigilances Météo-France
+(déjà présentes via Meteoalarm, qui reprend le service national).
+
 ## Sources hors connecteurs
 
 Certaines données ne sont pas des événements et ont leur propre module, appelé par `collecte.py` :

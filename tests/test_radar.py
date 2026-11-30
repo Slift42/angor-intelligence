@@ -306,7 +306,7 @@ def test_messy_ai_values_are_tolerated():
     prompt = writer.region_prompt({"code": "10", "name": "Middle East", "candidates": [], "warnings": [], "agenda": [],
                                    "advisory_changes": [], "previous": {}, "sources": [],
                                    "advisories": {"SA": {"US": [3, 4, "Reconsider Travel", "2026-10-22", "https://x"]}}})
-    assert "US 3/4 Reconsider Travel (2026-10-22)" in prompt and "https://x" not in prompt
+    assert "US whole country 3/4: Reconsider Travel (2026-10-22)" in prompt and "https://x" not in prompt
 
 
 # ------------------------------------------------------------------ v2 : pictogrammes, pastilles d'avis, cartes de région
@@ -364,3 +364,24 @@ def test_region_layout_modes():
     assert render.region_layout(quiet, "calm_regions")[1] == 0 and render.region_layout(quiet, "off")[1] == 2
     assert render.compact_mode({}) == "calm_regions" and render.compact_mode({"layout": {"compact": "nope"}}) == "calm_regions"
     assert docx.evidence_label("Corroborated for the cyclone; lifting from one source") == "Corroborated"
+
+
+def test_avis_par_zone_jamais_presente_comme_niveau_du_pays():
+    """Défaut relevé sur l'Inde (v0.31) : MEAE niveau 4 dans certaines zones seulement, vigilance renforcée ailleurs."""
+    store = {"advisories": {"fr_advisories": {"name": "MEAE", "data": {"IN": {
+        "level": 3, "base": 2, "max": 4, "parts": True, "scale": 4,
+        "label": "Vigilance renforcée ; formellement déconseillé dans certaines zones", "updated": "2026-11-20"}}}}}
+    adv = pack.advisories(store)
+    assert pack.zones(adv["IN"]["France"]) == (2, 4)
+    text = writer.compact_advisories(adv)["IN"]
+    assert "whole country 2/4, up to 4/4 in some areas" in text
+    html = render.advisory_chips(card(iso=["IN"]), adv)
+    assert '<b>2</b><b class="z l4"' in html and 'adv l2' in html
+
+
+def test_anciennes_lignes_d_avis_toujours_lisibles():
+    assert pack.zones([3, 4, "Reconsider", "", None, False]) == (3, 3)
+    old = {"IN": {"France": [3, 4, "x", "", None, True]}}
+    new = {"IN": {"France": [3, 4, "x", "", None, True, 2, 4]}}
+    ch = pack.advisory_changes(new, old)
+    assert ch and ch[0]["before"] == 3 and ch[0]["after"] == 2 and ch[0]["zones_after"] == 4

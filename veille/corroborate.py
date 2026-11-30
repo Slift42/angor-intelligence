@@ -33,12 +33,12 @@ from .geo import haversine_km
 from .model import parse_iso
 
 SENSORS = {"USGS", "EMSC", "GDACS", "NASA EONET", "NWS", "Meteoalarm", "NOAA NHC", "PTWC", "NTWC", "Smithsonian GVP",
-           "Copernicus EMS"}
+           "Copernicus EMS", "Vigicrues", "Bison Futé"}
 OFFICIAL = {"WHO", "CDC", "ECDC", "UCDP", "CISA", "MEAE", "FCDO", "Auswärtiges Amt"}
 # famille → (catégories, distance max km, heures avant l'article, heures après)
 CONFIRMABLE = {
     "earthquake": ({"earthquake"}, 300, 72, 6),
-    "cyclone": ({"cyclone", "storm"}, 900, 120, 48),
+    "cyclone": ({"cyclone"}, 900, 120, 48),   # v0.31 : plus les vigilances « vent » (Meteoalarm, NWS) à 900 km
     "volcano": ({"volcano"}, 150, 24 * 14, 48),
 }
 CAT_FAMILY = {"earthquake": "earthquake", "cyclone": "cyclone", "volcano": "volcano"}

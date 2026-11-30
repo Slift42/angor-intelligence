@@ -115,9 +115,17 @@ def system_prompt(pack, today):
 
 
 def compact_advisories(adv):
-    """Avis officiels en texte court pour la consigne : {ISO: "US 3/4 Reconsider Travel (2026-10-22); UK …"}."""
-    return {iso: "; ".join(f"{who} {row[0]}/{row[1]} {row[2]} ({row[3]})" for who, row in by.items())
-            for iso, by in (adv or {}).items()}
+    """Avis officiels en texte court pour la consigne :
+    {ISO: "US whole country 3/4 Reconsider Travel (2026-10-22); France whole country 2/4, up to 4/4 in some areas …"}.
+    Le niveau du pays entier et celui des zones sont écrits séparément : la rédaction ne peut plus présenter le niveau
+    d'une zone comme celui du pays (défaut relevé sur l'Inde, v0.31)."""
+    from .pack import zones
+
+    def one(who, row):
+        base, mx = zones(row)
+        extra = f", up to {mx}/{row[1]} in some areas" if mx > base else ""
+        return f"{who} whole country {base}/{row[1]}{extra}: {row[2]} ({row[3]})"
+    return {iso: "; ".join(one(who, row) for who, row in by.items()) for iso, by in (adv or {}).items()}
 
 
 def region_prompt(reg):

@@ -9,6 +9,7 @@ activée ou coupée séparément dans config/settings.json → "ai" → "tasks" 
   digest_editorial    « L'essentiel du jour » en tête du point quotidien Telegram
   pulse_explanations  une phrase qui explique les plus fortes variations du Pulse
 
+Modèle par défaut (v0.31) : Claude Haiku 5.5, réflexion coupée, effort bas ; coût compté au prix du modèle (PRICES).
 Garde-fous communs : budget mensuel lissé jour par jour (monthly_budget_usd, partagé par toutes les tâches),
 cache par tâche (un même contenu n'est jamais redemandé), plafond d'appels par collecte (max_calls_per_run).
 Le Travel buddy, le go/no-go guidé et le brief utilisent le relais Cloudflare (tools/buddy-worker.js),
@@ -23,10 +24,16 @@ from . import http
 from .config import secret
 
 API = "https://api.anthropic.com/v1/messages"
-DEFAULTS = {"enabled": True, "model": "claude-haiku-4-5", "monthly_budget_usd": 20.0,
-            "price_in_per_mtok": 1.0, "price_out_per_mtok": 5.0, "max_calls_per_run": 12,
+DEFAULTS = {"enabled": True, "model": "claude-haiku-5-5", "monthly_budget_usd": 20.0,
+            "thinking": "disabled", "effort": "low", "max_calls_per_run": 12,
             "tasks": {"event_summaries": True, "crisis_summaries": True, "digest_editorial": True,
                       "pulse_explanations": True}}
+# Prix publics en dollars par million de jetons (entrée, sortie), vérifiés le 01/12/2026 sur
+# https://platform.claude.com/docs/en/about-claude/pricing (Haiku 5.5 : tarif des requêtes de moins de 100 000 jetons,
+# toujours le cas ici). "price_in_per_mtok" / "price_out_per_mtok" dans settings.json remplacent ce tableau.
+PRICES = {"claude-haiku-5-5": (0.10, 0.50), "claude-sonnet-5-5": (2.0, 10.0), "claude-haiku-4-5": (1.0, 5.0)}
+# Modèles qui acceptent output_config.effort et thinking désactivé (génération 5) ; les autres reçoivent une requête simple.
+EFFORT_MODELS = ("claude-haiku-5", "claude-sonnet-5", "claude-opus-5")
 _calls = {"n": 0}
 
 
@@ -55,12 +62,46 @@ def budget_left(store, settings, now):
     return allowed - month_usage(store, now)["usd"]
 
 
-def account(store, settings, now, usage):
-    cfg = config(settings)
+def prices(cfg):
+    """(entrée, sortie) en dollars par million de jetons pour le modèle configuré."""
+    base = PRICES.get(cfg["model"], PRICES["claude-haiku-4-5"])   # modèle inconnu : tarif prudent (le plus cher)
+    return cfg.get("price_in_per_mtok", base[0]), cfg.get("price_out_per_mtok", base[1])
+
+
+def cost(cfg, usage):
+    pin, pout = prices(cfg)
+    return usage.get("input_tokens", 0) / 1e6 * pin + usage.get("output_tokens", 0) / 1e6 * pout
+
+
+def account(store, settings, now, usage, cfg=None):
+    """Ajoute le coût d'un appel au compteur du mois (au prix du modèle utilisé pour CET appel)."""
+    cfg = cfg or config(settings)
     m = month_usage(store, now)
     m["in"] += usage.get("input_tokens", 0)
     m["out"] += usage.get("output_tokens", 0)
-    m["usd"] = round(m["in"] / 1e6 * cfg["price_in_per_mtok"] + m["out"] / 1e6 * cfg["price_out_per_mtok"], 4)
+    m["usd"] = round(m["usd"] + cost(cfg, usage), 4)
+
+
+def request(cfg, system, content, max_tokens):
+    """Corps de requête de l'API Messages. Génération 5 : réflexion coupée et effort bas, assez pour trier ou résumer
+    des titres, et bien moins de jetons facturés (la réflexion compte comme sortie)."""
+    body = {"model": cfg["model"], "max_tokens": max_tokens, "system": system,
+            "messages": [{"role": "user", "content": content}]}
+    if cfg["model"].startswith(EFFORT_MODELS):
+        if cfg.get("thinking") == "disabled":
+            body["thinking"] = {"type": "disabled"}
+        if cfg.get("effort"):
+            body["output_config"] = {"effort": cfg["effort"]}
+    return body
+
+
+def headers(key):
+    return {"x-api-key": key, "anthropic-version": "2023-06-01"}
+
+
+def text_of(response):
+    """Texte de la réponse (les blocs de réflexion éventuels sont ignorés)."""
+    return "".join(c.get("text", "") for c in response.get("content", []) if c.get("type") == "text")
 
 
 def _cache(store, task):
@@ -84,17 +125,15 @@ def complete(task, system, prompt, store, settings, now, log=print, key=None, ma
     cfg = config(settings)
     if _calls["n"] >= cfg["max_calls_per_run"] or budget_left(store, settings, now) <= 0:
         return None
-    body = {"model": cfg["model"], "max_tokens": max_tokens, "system": system,
-            "messages": [{"role": "user", "content": prompt}]}
+    body = request(cfg, system, prompt, max_tokens)
     try:
         _calls["n"] += 1
-        r = http.post_json(API, body, headers={"x-api-key": secret("ANTHROPIC_API_KEY"),
-                                               "anthropic-version": "2023-06-01"})
+        r = http.post_json(API, body, headers=headers(secret("ANTHROPIC_API_KEY")))
     except Exception as exc:
-        log(f"  IA ({task}) indisponible : {type(exc).__name__}: {str(exc)[:120]}")
+        log(f"  IA ({task}) indisponible : {type(exc).__name__}: {str(exc)[:200]}")
         return None
-    account(store, settings, now, r.get("usage", {}))
-    text = "".join(c.get("text", "") for c in r.get("content", []) if c.get("type") == "text").strip()
+    account(store, settings, now, r.get("usage", {}), cfg)
+    text = text_of(r).strip()
     out = text
     if want_json:
         m = re.search(r"[\[{].*[\]}]", text, re.S)

@@ -171,7 +171,9 @@ section.reg { break-before: page; }
 .adv i { font-style: normal; background: #e9edf5; color: var(--navy); padding: .7mm .9mm; }
 .adv b { color: #fff; padding: .7mm 1mm; }
 .adv.l1 b { background: #4f9a63; } .adv.l2 b { background: #c99700; } .adv.l3 b { background: #e06a00; } .adv.l4 b { background: #c8102e; }
-.adv.part b::after { content: "*"; }
+.adv.part b:last-child::after { content: "*"; }
+.adv b.z { border-left: .25mm solid #fff; }
+.adv b.z.l1 { background: #4f9a63; } .adv b.z.l2 { background: #c99700; } .adv b.z.l3 { background: #e06a00; } .adv b.z.l4 { background: #c8102e; }
 .advnote { color: var(--mute); font-size: 6.6pt; }
 .txt { display: grid; grid-template-columns: 4mm 1fr; gap: 1.3mm; margin: 0 0 1mm; font-size: 8.1pt; line-height: 1.38; }
 .txt .ic { color: var(--c); margin-top: .35mm; }

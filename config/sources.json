@@ -133,6 +133,22 @@
       "time_budget_s": 45
     },
     {
+      "id": "vigicrues",
+      "type": "vigicrues",
+      "enabled": true,
+      "name": "Vigicrues – vigilance crues France (orange et rouge)",
+      "license": "Licence Ouverte / Open Licence (Etalab) – attribuer « Vigicrues »",
+      "min_level": 3
+    },
+    {
+      "id": "bison_fute",
+      "type": "bison_fute",
+      "enabled": true,
+      "name": "Bison Futé – événements graves sur le réseau routier national",
+      "license": "Licence Ouverte / Open Licence (Etalab) – attribuer « Bison Futé »",
+      "max_age_hours": 48
+    },
+    {
       "id": "cisa_kev",
       "type": "cisa_kev",
       "enabled": true,

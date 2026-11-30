@@ -3,7 +3,9 @@ https://www.auswaertiges-amt.de/opendata/travelwarning → {"response": {"conten
 Chaque pays : countryCode (ISO2), warning (avertissement de voyage), partialWarning (avertissement partiel),
 situationWarning / situationPartWarning (mise en garde liée à la situation, pays entier ou partie).
 Niveaux Angor (échelle MEAE, 1 à 4) :
-  4 Reisewarnung (tout le pays) · 3 Teilreisewarnung (une partie) · 2 mise en garde de situation · 1 aucune."""
+  4 Reisewarnung (tout le pays) · 3 Teilreisewarnung (une partie) · 2 mise en garde de situation · 1 aucune.
+« base » = niveau du pays entier, « max » = niveau de la partie la plus sensible (v0.31) : une Teilreisewarnung est
+un niveau 3 pour certaines zones seulement, le reste du pays étant au niveau 1 (ou 2 avec une mise en garde)."""
 from datetime import datetime, timezone
 
 from .. import http
@@ -25,6 +27,15 @@ def level_of(it):
     return 1
 
 
+def zones(it):
+    """(base, max) d'un pays."""
+    if it.get("warning"):
+        return 4, 4
+    base = 2 if it.get("situationWarning") else 1
+    mx = 3 if it.get("partialWarning") else 2 if it.get("situationPartWarning") else base
+    return base, max(base, mx)
+
+
 def fetch(cfg, ctx):
     data = http.get_json(cfg.get("url", URL), timeout=40)
     resp = data.get("response", data)
@@ -41,8 +52,10 @@ def fetch(cfg, ctx):
         lvl = level_of(it)
         ts = it.get("lastModified") or it.get("effective")
         updated = datetime.fromtimestamp(ts / 1000 if ts and ts > 1e11 else ts, tz=timezone.utc).date().isoformat() if ts else None
-        out[item["iso2"]] = {"level": lvl, "max": lvl, "scale": 4, "label": LABELS[lvl],
-                             "parts": bool(it.get("partialWarning") or it.get("situationPartWarning")),
+        base, mx = zones(it)
+        out[item["iso2"]] = {"level": lvl, "base": base, "max": mx, "scale": 4,
+                             "label": LABELS[mx] + (" – certaines zones" if mx > base else ""),
+                             "parts": mx > base,
                              "url": PAGE, "title": it.get("title", ""), "updated": updated}
     if not out:
         raise RuntimeError("aucun pays reconnu dans la réponse")

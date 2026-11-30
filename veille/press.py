@@ -1414,6 +1414,10 @@ def classify(title):
             cat = "infrastructure"
         else:
             return None, None
+    if cat in ("armed_conflict", "attack", "political") and not _MILITARY_RE.search(t) and not _ARMED_GROUP_RE.search(t):
+        natural = [c for c in found if c in NATURAL and not (c == "storm" and cat == "attack")]   # « stürmt Schule »
+        if natural:   # « un séisme frappe », « Hyères frappée par une crue », « state of emergency after a storm » (v0.31)
+            cat = natural[0]
     if cat in ("attack", "crime") and _CYBER_HINT_RE.search(t) and not _VIOLENCE_RE.search(t):
         cat = "cyber"   # « lycées piratés : les élèves doivent changer leur mot de passe » (v0.28)
     if cat == "armed_conflict" and (("unrest" in found and _PROTEST_RE.search(t)) or _CIVIL_UNREST_RE.search(t)) \
@@ -1943,6 +1947,32 @@ def item_lang(it):
 
 
 # ------------------------------------------------------------------ assemblage
+def ai_location(ai, it, iso, cat, gaz, countries, log=None):
+    """Position d'un titre lu par l'IA, dans le pays qu'elle a désigné (v0.31).
+
+    1. le lieu nommé par l'IA, s'il est une ville connue de ce pays ;
+    2. sinon une province du même nom (l'IA donne souvent « Balochistan », « North Kivu ») ;
+    3. sinon une ville citée dans le titre, à condition qu'elle soit dans ce pays (jamais Albany pour l'Albanie) ;
+    4. sinon le pays seul : refine_location cherche ensuite dans le chapeau puis les provinces.
+    """
+    loc = {"country": iso}
+    place = ai.get("place")
+    if gaz and place:
+        g = gaz.geocode(place, iso)
+        if g:
+            return dict(loc, **g, precision="city")
+    if place:
+        from . import admin1
+        reg = admin1.find(place, iso, countries, log)
+        if reg:
+            return dict(reg, country=iso)
+    if gaz:
+        k = gaz.locate(it["title"], iso, cat, it.get("lang", ""))
+        if k and k.get("country") == iso and "lat" in k:
+            return k
+    return loc
+
+
 def build(press_items, econ_items, countries, log, now, ai_results=None):
     """Transforme les titres collectés en : événements cartographiés, articles du Fil, veille économique."""
     import hashlib
@@ -1970,11 +2000,7 @@ def build(press_items, econ_items, countries, log, now, ai_results=None):
                 ctx = context(it["title"], cat)
             iso = ai.get("country") or it.get("country_hint")
             if iso:
-                loc = {"country": iso}
-                if gaz and ai.get("place"):
-                    g = gaz.geocode(ai["place"], iso)
-                    if g:
-                        loc.update(g, precision="city")
+                loc = ai_location(ai, it, iso, cat, gaz, countries, log)
         else:
             cat, sev = classify(it["title"])
             if not cat:

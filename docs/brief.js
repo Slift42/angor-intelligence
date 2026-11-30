@@ -64,7 +64,8 @@
   function decision(iso, near, r) {
     const lvl = r ? r.level : 0;
     const meae = advOf(r, 'MEAE (France)'), fc = advOf(r, 'FCDO (UK)'), us = advOf(r, 'US State Dept');
-    const mw = meae ? (meae.parts ? meae.level : meae.max || meae.level) : 0;   // niveau du pays entier
+    // niveau du pays entier : « base » depuis la v0.31 (avant : estimation à partir du niveau de risque)
+    const mw = meae ? (meae.base != null ? meae.base : meae.parts ? meae.level : meae.max || meae.level) : 0;
     const mx = meae ? (meae.max || meae.level) : 0;
     const severeNear = near.filter(e => e.severity >= 3 && Date.now() - Date.parse(e.date) < 7 * 864e5).length;
     const why = [];

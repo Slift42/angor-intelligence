@@ -28,8 +28,9 @@ import re
 from . import config
 
 OFFICIAL = {"USGS", "EMSC", "CDC", "GDACS", "NASA EONET", "WHO", "UCDP", "NWS", "Meteoalarm", "CISA", "MEAE", "FCDO", "NOAA NHC",
-            "Smithsonian GVP", "Copernicus EMS", "PTWC", "NTWC", "ECDC", "Auswärtiges Amt"}
-SENSORS = {"USGS", "EMSC", "GDACS", "NASA EONET", "NWS", "Meteoalarm", "CISA", "NOAA NHC", "PTWC", "NTWC"}  # mesure ou bulletin officiel direct
+            "Smithsonian GVP", "Copernicus EMS", "PTWC", "NTWC", "ECDC", "Auswärtiges Amt", "Vigicrues", "Bison Futé"}
+SENSORS = {"USGS", "EMSC", "GDACS", "NASA EONET", "NWS", "Meteoalarm", "CISA", "NOAA NHC", "PTWC", "NTWC", "Vigicrues",
+           "Bison Futé"}  # mesure ou bulletin officiel direct
 REFERENCE_EXTRA = {
     "Reuters", "AFP", "Associated Press", "AP", "BBC", "BBC World", "The Guardian", "New York Times", "Le Monde",
     "Deutsche Welle", "DW", "France 24", "RFI", "Al Jazeera", "Euronews", "Franceinfo", "Le Figaro", "Financial Times",

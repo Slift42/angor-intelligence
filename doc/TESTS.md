@@ -5,6 +5,7 @@
 | Analyse statique | `ruff check veille collecte.py historique.py tools tests` | 1 s | non |
 | Tests unitaires | `pytest -q` | < 1 s | non (bloqué par `tests/conftest.py`) |
 | Qualité du tri de presse | `python tools/eval_tri.py [--erreurs]` | 1 s | non |
+| Qualité du tri par IA (jeu de contrôle) | `python tools/eval_ia.py [--erreurs]` | 1 min | oui (≈ 0,05 $) |
 | Test de fumée du site | `cd tests/e2e && npm install && npx playwright install chromium && npm test` | 1 min | non (Internet coupé dans le test) |
 | Collecte réelle | `python collecte.py --only <source>` | variable | oui |
 
@@ -55,6 +56,18 @@ précision 89 %, rappel 99 %, catégorie 98 %.
 règles v0.28, mesurées à 95 % sur ce jeu, n'atteignaient que **54 %** sur 559 titres neufs de la carte. Un chiffre mesuré
 sur le jeu qui a servi aux réglages ne dit pas la précision réelle : à chaque audit, étiqueter d'abord un lot de titres
 **neufs**, mesurer, puis seulement corriger (`tools/eval_tri.py --erreurs` liste les écarts).
+
+## Jeu de contrôle (`tests/controle_tri.csv`, v0.31)
+
+300 titres tirés au hasard (graine fixe) parmi les 1 027 titres de presse de la carte publique du 23 au 30 novembre
+2026 (v0.29 en ligne), étiquetés à la main avec la même définition que le jeu de réglage. **Ce jeu ne sert jamais à
+régler les mots-clés ni les consignes de l'IA** : il mesure seulement (`test_ai.py` vérifie qu'aucun titre n'est commun
+avec `gold_tri.csv`). Il ne contient que des titres que les mots-clés avaient mis sur la carte : il mesure la
+précision, pas les incidents manqués.
+
+Mesures (mots-clés v0.29) : **précision 65 %** (196 vrais incidents sur 300), catégorie juste 93 %, pays juste 96 %.
+Après la règle « l'aléa naturel l'emporte sur le verbe frapper » (v0.31) : catégorie 94 %. Précision de l'IA sur ce même
+jeu : `python tools/eval_ia.py` (réponses gardées dans `data/eval_ia_cache.json`, rien n'est refacturé au second passage).
 
 ## Test de fumée du site (`tests/e2e/smoke.mjs`)
 

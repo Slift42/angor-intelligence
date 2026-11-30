@@ -84,6 +84,10 @@ percentage points.
   date and source. Falling counts, a quiet week or an expired page are not closures.
 - gray — BASELINE: standing condition, insufficient evidence or a coverage gap, stated explicitly.
 Assess confidence and priority separately. Keep official advisory levels in their own field and attribute them.
+Official advisories are given as "whole country N/4, up to M/4 in some areas". Never present the level of some areas
+as the level of the whole country: write e.g. "France: level 2 countrywide; level 4 (formally advised against) in
+some border areas". When the entry is about a specific place, say whether that place is inside the higher-level areas
+only if the issuer's page says so; otherwise say it is not stated.
 Lifecycle: New, Updated, Ongoing, Corrected, Closed this week, Previous closure carried forward (with a short qualifier
 in parentheses if useful, e.g. "New (effective 1 Dec)").
 
@@ -111,7 +115,7 @@ Answer with ONE JSON object between <edition> and </edition>, nothing after it. 
     "id": "c1", "d": "H|S|HS|G",
     "place": "Country and affected locality", "head": "Short headline (keep distinctions)",
     "pr": "red|orange|yellow|green|gray", "life": "New|Updated|Ongoing|...",
-    "adv": "official advisory level(s) with issuer and date, or None",
+    "adv": "official advisory level(s) with issuer and date, countrywide level first, area levels after; or None",
     "ev": "Confirmed|Corroborated|Early signal|Disputed|Corrected (+ who)",
     "date": "event date / publication date",
     "changed": "...", "why": "...", "trav": "...", "desk": "...",

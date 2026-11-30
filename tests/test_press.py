@@ -418,3 +418,14 @@ def test_audit3_faits_gardes(titre, categorie):
 def test_audit3_sport(titre):
     cat, _ = press.classify(titre)
     assert not press.is_event(titre, cat)
+
+
+# ------------------------------------------------------------------ v0.31 : l'aléa naturel l'emporte sur le verbe « frapper »
+@pytest.mark.parametrize("titre,categorie", [
+    ("Un violent séisme frappe le sud du Pérou, plusieurs bâtiments effondrés", "earthquake"),
+    ("Saint-Tropez frappée par une crue soudaine, routes coupées", "flood"),
+    ("Florida declares state of emergency as storm hits Gulf Coast", "storm"),
+])
+def test_alea_naturel_prioritaire_sur_frappe(titre, categorie):
+    assert press.classify(titre)[0] == categorie
+

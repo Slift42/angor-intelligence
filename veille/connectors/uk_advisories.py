@@ -9,7 +9,9 @@ Niveaux (échelle 1-4, alignée sur les autres gouvernements) :
   3 = déconseillé sauf essentiel (tout le pays), ou formellement déconseillé dans certaines zones
   2 = déconseillé sauf essentiel dans certaines zones
   1 = pas de restriction particulière
-« max » = niveau de la zone la plus sensible (utilisé pour colorer la carte).
+« max » = niveau de la zone la plus sensible (utilisé pour colorer la carte) ; « base » = niveau du pays entier
+(1 si seules certaines zones sont visées) ; « parts » = max > base (v0.31 : un pays « all but essential » en entier
+avec des zones « all travel » est bien signalé comme partiel).
 """
 import re
 import time
@@ -34,6 +36,23 @@ LABELS = {
     (2, True): "Against all but essential travel to parts of the country",
     (1, False): "No FCDO travel warning (see advice)",
 }
+
+
+def zones(status):
+    """(base, max) : niveau du pays entier et niveau de la zone la plus sensible."""
+    s = set(status or [])
+    base = 4 if "avoid_all_travel_to_whole_country" in s else 3 if "avoid_all_but_essential_travel_to_whole_country" in s else 1
+    mx = 4 if base == 4 or "avoid_all_travel_to_parts" in s else 3 if base == 3 or "avoid_all_but_essential_travel_to_parts" in s else 1
+    return base, mx
+
+
+def label(base, mx):
+    whole = {4: "Against all travel (whole country)", 3: "Against all but essential travel (whole country)",
+             1: "No FCDO travel warning for the whole country"}[base]
+    if mx <= base:
+        return whole if base > 1 else LABELS[(1, False)]
+    parts = "against all travel" if mx == 4 else "against all but essential travel"
+    return f"{whole}; {parts} to parts of the country" if base > 1 else f"{parts.capitalize()} to parts of the country"
 
 
 def levels(status):
@@ -99,4 +118,13 @@ def fetch(cfg, ctx):
         ctx.log(f"  FCDO : {len(unmatched)} pays non rapprochés : {', '.join(unmatched[:8])}")
     if todo:
         ctx.log(f"  FCDO : {done} avis relus ({len(todo) - done} restant(s)), {len(cache)} pays connus")
-    return dict(cache)
+    return {iso: with_zones(a) for iso, a in cache.items()}
+
+
+def with_zones(a):
+    """Ajoute base / max / parts / libellé à partir du statut officiel (aussi pour les avis lus avant la v0.31)."""
+    if not isinstance(a, dict) or "status" not in a:
+        return a
+    base, mx = zones(a["status"])
+    lvl, _, _ = levels(a["status"])
+    return dict(a, level=lvl, base=base, max=mx, parts=mx > base, label=label(base, mx))

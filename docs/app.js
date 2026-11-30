@@ -1692,7 +1692,9 @@
     const cov = coverageMap();
     $('#country-list').innerHTML = rows.length ? rows.map(x => {
       const c = x.r.counts || {};
-      const adv = Object.entries(x.r.advisories || {}).map(([src, a]) => `${esc(src.split(' ')[0])} ${a.level}/${a.scale || 4}`).join(' · ');
+      // niveau du pays entier, puis celui des zones les plus sensibles s'il est plus élevé (« FR 2/4 (4*) ») (v0.31)
+      const adv = Object.entries(x.r.advisories || {}).map(([src, a]) => { const b = a.base != null ? a.base : a.level;
+        return `${esc(src.split(' ')[0])} ${b}/${a.scale || 4}${a.max > b ? ` (${a.max}*)` : ''}`; }).join(' · ');
       const n = (c.security || 0) + (c.hazards || 0);
       return `<li class="country-row" data-iso="${x.iso}"><span class="lvl" style="background:${riskColor(x.r.level)}">${x.r.level}</span>
         <div><div class="n">${flagImg(x.iso)}${esc(x.name)}${state.watch.has(x.iso) ? `<span class="star-mini">${icon('star', 11)}</span>` : ''}${cov[x.iso] && cov[x.iso].level === 'low' ? ` <span class="cov-low" title="${esc(t('cov_low_tip'))}">${esc(t('cov_low'))}</span>` : ''}</div><div class="s">${esc(riskLabel(x.r.level))}${adv ? ` · ${adv}` : ''}</div></div>

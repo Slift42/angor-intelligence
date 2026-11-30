@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from xml.sax.saxutils import escape
 
 from . import edition as ed
+from .pack import zones
 from .checks import PRIORITIES
 from .render import (COL, DOMAIN_NAME, EVIDENCE, ISSUERS, LABEL, NOTICE_WORDS, _source_kind, compact_mode, first_sentence, footer,
                      is_calm, nice_date, region_layout)
@@ -138,10 +139,13 @@ def advisory_runs(doc, card, advisories):
         if len(card.get("iso") or []) > 1:
             runs.append(doc.run(f"{iso}: ", bold=True, color=NAVY, size=7.5))
         for short, row in chips:
-            lvl = int(row[0])
+            lvl, mx = zones(row)
             star = "*" if len(row) > 5 and row[5] else ""
             runs.append(doc.run(f"{short}\u00a0", bold=True, color=GREY, size=7.5))     # espaces insécables : pas de coupure
-            runs.append(doc.run(f"\u00a0{lvl}{star}\u00a0", bold=True, color="FFFFFF", size=7.5, shade=LEVEL.get(lvl, GREY)))
+            runs.append(doc.run(f"\u00a0{lvl}{'' if mx > lvl else star}\u00a0", bold=True, color="FFFFFF", size=7.5,
+                                shade=LEVEL.get(lvl, GREY)))
+            if mx > lvl:   # niveau des zones les plus sensibles, à part (jamais présenté comme celui du pays)
+                runs.append(doc.run(f"\u00a0{mx}*\u00a0", bold=True, color="FFFFFF", size=7.5, shade=LEVEL.get(mx, GREY)))
             runs.append(doc.run("  ", size=7.5))
     return runs
 

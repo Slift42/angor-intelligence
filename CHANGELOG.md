@@ -4,6 +4,33 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.31 – Tri par IA mesuré, avis par zone, premières sources France (1er décembre 2026)
+
+- **Mesure honnête du tri** : 300 titres de la carte (23-30 novembre) tirés au hasard et étiquetés à la main
+  (`tests/controle_tri.csv`, jeu de contrôle jamais utilisé pour régler). Les mots-clés seuls : **65 % de précision**
+  (sport, annonces, prévisions, procès, anniversaires…), catégorie juste à 93 %, pays juste à 96 %.
+- **Tri par IA activé** (clé Anthropic posée le 1er décembre, budget 20 $/mois) et passé à **Claude Haiku 5.5** :
+  dix fois moins cher que Haiku 4.5 (≈ 0,0001 $ par titre), réflexion coupée, effort bas. Consignes réécrites à partir
+  des erreurs du jeu de contrôle (équipes de sport « Huracán », « ley seca », prévisions sans dégâts, aides et
+  financements, homonymes Albanie/Albany…). Lieu de l'IA mieux exploité : ville, sinon province, sinon ville du titre
+  dans le pays désigné par l'IA. Coût compté au prix réel du modèle de chaque appel.
+- **Avis aux voyageurs par zone** : chaque avis porte désormais le niveau du pays entier (`base`) et celui des zones les
+  plus sensibles (`max`). L'Inde n'apparaît plus « niveau 4 » quand seules certaines zones le sont. FCDO : un pays
+  « all but essential » avec des zones « all travel » est enfin signalé comme partiel. États-Unis : zones « Do not
+  travel to » lues dans le résumé. Canada : avertissements régionaux signalés. Radar : pastilles « 2 | 4 », consigne
+  de rédaction explicite. Liste des pays : « MEAE 2/4 (4*) ». Brief go/no-go : niveau du pays entier.
+- **Catégories** : un séisme ou une crue qui « frappe » n'est plus un conflit armé ; un titre de presse n'est plus
+  absorbé par une vigilance Meteoalarm ou NWS voisine (défaut relevé par le Radar) ; les récits « cyclone » ne sont
+  plus rattachés aux vigilances « vent ».
+- **Lot 2 France, premières sources** : Vigicrues (vigilance crues orange et rouge par tronçon) et Bison Futé
+  (accidents et fermetures graves sur autoroutes et nationales, moins de 48 h).
+
+Pour le développeur : `veille/ai.py` réécrit (`ask`, `fiche`, `prompt`), `veille/llm.py` (`PRICES`, `request`,
+`cost`, `headers`, `text_of`), `veille/http.py` (motif des erreurs 4xx), `press.ai_location`, connecteurs
+`vigicrues.py` et `bison_fute.py`, `radar.pack.zones`. Nouveaux : `tools/eval_ia.py`, `tests/controle_tri.csv`,
+`tests/test_ai.py`, `tests/test_advisories.py`, `tests/test_france.py`. `config/settings.json` : `ai.model`
+`claude-haiku-5-5`, `thinking`, `effort`, `max_items_per_run` 400. Cache du site `angor-v13`.
+
 ## v0.30 – Health & Security Radar hebdomadaire (novembre 2026)
 
 - **Nouveau bulletin hebdomadaire** santé et sûreté des voyageurs d'affaires, en anglais américain, au format du

@@ -83,7 +83,7 @@ le site, jamais versionnés (sauf les fichiers « figés »).
 | `taxonomy` | `{severity, risk_levels, groups, categories}` exportés de `model.py` |
 | `events` | Événements des 30 derniers jours (`settings.map_days`) |
 | `countries` | `{ISO2: {level 1–5, score, basis "computed"/"analyst", components{advisories, security, hazards}, counts, advisories{nom: avis}, data_quality}}` |
-| `countries[iso].advisories[nom]` | `{level, scale, label, url, updated}` + selon la source : `max`, `parts` (zones), `map` (carte officielle), `excerpt` (MEAE), `reasons` (motifs US : `terrorism`, `crime`, `unrest`, `kidnapping`, `detention`, `conflict`, `health`, `natural`, `landmines`) |
+| `countries[iso].advisories[nom]` | `{level, scale, label, url, updated, base, max, parts}` (v0.31 : `base` = niveau du pays entier, `max` = zone la plus sensible, `parts` = max > base ; `level` = note de risque, inchangée) + selon la source : `map` (carte officielle), `excerpt` (MEAE), `reasons` (motifs US : `terrorism`, `crime`, `unrest`, `kidnapping`, `detention`, `conflict`, `health`, `natural`, `landmines`) |
 | `news` | Fil d'actualité (titres sans position, et titres de contexte : champ `context` = motif, v0.23) |
 | `status` | État de chaque source : `ok`, `count`, `error`, `last_success`, `fail_streak`, `paused`, `duration_s`, `license` |
 | `coverage`, `source_quality` | Couverture par pays, qualité mesurée par source |
@@ -344,5 +344,5 @@ Produit par `veille/radar/edition.py`, relu par `radar.py diffuser` et par l'éd
 | `refs` | Annexe `{R01: {publisher, issuer, title, date, url, supports}}` (une URL = une référence) |
 | `brief[]` | Identifiants du 60-second read (rouges puis oranges, par impact) |
 | `watch[]`, `closures[]`, `ahead[]` | Suivi `{event, id, last_verified, uncertainty, trigger}` ; clôtures `{event, id, declared, shown_as, ref}` ; agenda `{date, place, text, id}` |
-| `advisories` | Niveaux d'avis officiels au moment du gel `{ISO: {émetteur US/UK/France/Canada/Germany: [niveau, échelle, libellé, mise à jour, url, partiel]}}` (pastilles des fiches ; calcul des changements de la semaine suivante) |
+| `advisories` | Niveaux d'avis officiels au moment du gel `{ISO: {émetteur US/UK/France/Canada/Germany: [niveau, échelle, libellé, mise à jour, url, partiel, niveau du pays entier, niveau maximal]}}` (deux dernières colonnes depuis la v0.31 ; `pack.zones` lit aussi les anciennes lignes) (pastilles des fiches ; calcul des changements de la semaine suivante) |
 | `log` | Interne, jamais diffusé : `checks` (contrôles automatiques), `review`, `unresolved`, `unavailable`, `no_update`, `checked` |

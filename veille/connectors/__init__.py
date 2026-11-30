@@ -9,9 +9,9 @@ Chaque connecteur est un module qui expose :
 Pour ajouter une source : créer un module ici, l'ajouter à REGISTRY,
 puis déclarer la source dans config/sources.json (avec "enabled": true).
 """
-from . import (acled, ca_advisories, cisa_kev, de_advisories, emsc, eonet, fr_advisories, gdacs, gdelt_events, gnews, jsonapi,
-               meteoalarm, nws, official_rss, outlet_feeds, outlets, reliefweb, rss, telegram, uk_advisories, us_advisories, usgs,
-               who_don)
+from . import (acled, bison_fute, ca_advisories, cisa_kev, de_advisories, emsc, eonet, fr_advisories, gdacs, gdelt_events, gnews,
+               jsonapi, meteoalarm, nws, official_rss, outlet_feeds, outlets, reliefweb, rss, telegram, uk_advisories,
+               us_advisories, usgs, vigicrues, who_don)
 
 REGISTRY = {
     "usgs": usgs,
@@ -22,6 +22,8 @@ REGISTRY = {
     "who_don": who_don,
     "nws": nws,                # alertes météo officielles États-Unis (Severe/Extreme)
     "meteoalarm": meteoalarm,  # vigilances orange/rouge des services météo européens
+    "vigicrues": vigicrues,    # France : vigilance crues orange/rouge par tronçon (Lot 2, v0.31)
+    "bison_fute": bison_fute,  # France : accidents et fermetures graves sur le réseau routier national (Lot 2, v0.31)
     "cisa_kev": cisa_kev,      # vulnérabilités activement exploitées (CISA) → fil cyber
     "us_advisories": us_advisories,
     "ca_advisories": ca_advisories,

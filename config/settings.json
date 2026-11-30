@@ -9,11 +9,13 @@
   "headline_fetch_per_run": 100,
   "ai": {
     "enabled": true,
-    "model": "claude-haiku-4-5",
-    "max_items_per_run": 150,
+    "model": "claude-haiku-5-5",
+    "thinking": "disabled",
+    "effort": "low",
+    "max_items_per_run": 400,
     "monthly_budget_usd": 20,
     "prefilter_keywords": true,
-    "_comment": "Budget lissé sur le mois, partagé par toutes les tâches IA du robot. tasks : activer/couper chaque usage. Sans clé ANTHROPIC_API_KEY, tout fonctionne sans IA (textes automatiques).",
+    "_comment": "Budget lissé sur le mois, partagé par toutes les tâches IA du robot. Haiku 5.5 : ≈ 0,0001 $ par titre (prix dans veille/llm.py, PRICES). tasks : activer/couper chaque usage. Sans clé ANTHROPIC_API_KEY, tout fonctionne sans IA (textes automatiques).",
     "tasks": {
       "event_summaries": true,
       "crisis_summaries": true,

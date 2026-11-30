@@ -129,8 +129,16 @@ def post_json(url, body, headers=None, timeout=90, retries=2):
             if r.status_code in (429, 500, 502, 503, 529) and attempt < retries:
                 time.sleep(5 * (attempt + 1))
                 continue
+            if 400 <= r.status_code < 500:   # erreur de requête : la relance n'y changera rien, on garde le motif
+                raise requests.HTTPError(f"{r.status_code} {r.text[:300]}", response=r)
             r.raise_for_status()
             return r.json()
+        except requests.HTTPError as exc:
+            if exc.response is not None and 400 <= exc.response.status_code < 500 and exc.response.status_code != 429:
+                raise
+            last_error = exc
+            if attempt < retries:
+                time.sleep(3 * (attempt + 1))
         except requests.RequestException as exc:
             last_error = exc
             if attempt < retries:
