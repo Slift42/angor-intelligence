@@ -1,0 +1,4891 @@
+{
+ "format": 1,
+ "angor_version": "0.30.0",
+ "week_start": "2026-11-23",
+ "week_end": "2026-11-29",
+ "freeze": "2026-11-29T23:59:59+00:00",
+ "generated": "2026-11-28T15:00:00+00:00",
+ "model": "manual test edition",
+ "cost_usd": 0,
+ "searches": 0,
+ "regions": [
+  {
+   "code": "01",
+   "name": "North America",
+   "coverage": "full",
+   "health": "Measles is now endemic again in the United States and Mexico, and a child death in Virginia shows the cost; avian influenza remains an animal-exposure issue in Washington State.",
+   "security": "No terrorism or unrest change of note; the main mobility disruption this week was weather, with a New York state of emergency for the Thanksgiving coastal storm and Pacific coast flooding, plus a cartel-related curfew report in Sinaloa.",
+   "cards": [
+    {
+     "id": "01-H01",
+     "d": "H",
+     "r": "01",
+     "place": "United States and Mexico; Virginia",
+     "head": "Measles elimination lost; first Virginia death of 2026",
+     "pr": "orange",
+     "life": "Updated",
+     "adv": "CDC Global Measles notice, Level 1 (since 28 May 2025)",
+     "ev": "Confirmed",
+     "date": "PAHO decision announced 17 Nov; Virginia death reported 21–22 Nov",
+     "changed": "PAHO announced on 17 November that the United States, Mexico and Bolivia lost measles elimination status after its regional commission (10–13 November) found transmission re-established for 12 months or more. The Americas recorded 58,213 confirmed cases and 82 deaths in 2026 as of 13 November, against 12,806 cases in the same period of 2025. Virginia reported its first measles-associated death of 2026, a child under 5. A press report collected by Angor (24 November, unverified) cites a ninth death in Pennsylvania's outbreak.",
+     "why": "Exposure is now possible from local chains, not only imported cases: airports, conference venues, schools and emergency departments in the United States and Mexico.",
+     "trav": "Confirm two documented doses of measles vaccine (or proof of immunity) before departure. With fever and a new rash, call ahead before entering a clinic.",
+     "desk": "Add a measles-immunity check to pre-trip approval for the United States, Mexico and Bolivia; route pregnant and immunocompromised travelers to medical pre-clearance. Check state health-department exposure notices for conference venues in the week before arrival.",
+     "refs": [
+      "R04",
+      "R05",
+      "A07"
+     ],
+     "pin": [
+      37.5,
+      -78.5
+     ],
+     "impact": 4,
+     "iso": [
+      "US",
+      "MX"
+     ]
+    },
+    {
+     "id": "01-H02",
+     "d": "H",
+     "r": "01",
+     "place": "Yakima County, Washington, United States",
+     "head": "H5N1: three human cases in the county, one death; general-public risk unchanged",
+     "pr": "yellow",
+     "life": "Ongoing",
+     "adv": "None",
+     "ev": "Confirmed (ECDC citing US authorities); WHO notice logged 24 Nov not reviewed",
+     "date": "Cases as of 1 Nov; ECDC update 3 Nov; WHO notice logged by Angor 24 Nov",
+     "changed": "ECDC reported on 3 November that two more Yakima County residents were confirmed with avian influenza A(H5N1) as of 1 November, bringing the county to three human cases, one of whom died. Angor's WHO feed logged a notice titled 'Influenza A(H5N1) – United States of America' on 24 November; its content was not reviewed for this edition.",
+     "why": "Relevant to agricultural, dairy and poultry site visits, inspections and supply-chain audits in Washington State, not to city business travel.",
+     "trav": "Avoid sick or dead animals and raw milk. On farm visits, wear the protective equipment the host provides. Report fever or eye redness within 10 days of animal exposure.",
+     "desk": "For agriculture-sector assignments in Washington, confirm the host's protective-equipment protocol before travel. Reassess if WHO or CDC reports human-to-human transmission.",
+     "refs": [
+      "R06",
+      "A08"
+     ],
+     "pin": [
+      46.6,
+      -120.5
+     ],
+     "impact": 3,
+     "iso": [
+      "US"
+     ]
+    },
+    {
+     "id": "01-S01",
+     "d": "S",
+     "r": "01",
+     "place": "New York, New Jersey and the mid-Atlantic coast, United States",
+     "head": "Thanksgiving coastal storm: New York state of emergency, flights canceled",
+     "pr": "yellow",
+     "life": "New (passing)",
+     "adv": "NWS Coastal Flood and Flood Warnings, 24–28 Nov",
+     "ev": "Confirmed",
+     "date": "Emergency declared 25–26 Nov; NWS warnings 24–28 Nov",
+     "changed": "Governor Hochul declared a state of emergency in New York counties ahead of a Thanksgiving coastal storm; hundreds of flights were canceled and parades disrupted. The National Weather Service issued Coastal Flood Warnings from Southern Queens and Westchester to New Jersey, Hampton Roads and the Outer Banks, with flood warnings still active in Rhode Island, North Carolina and Florida on 28 November.",
+     "why": "Weekend return travel through JFK, LaGuardia and Newark; coastal roads and rail on Long Island, the Jersey Shore and Hampton Roads.",
+     "trav": "Check the airline's weather waiver before going to the airport. Do not drive through flooded roads.",
+     "desk": "Rebook through airline waivers rather than new fares; confirm hotel power before arrival. Stand down once NWS warnings for the destination expire.",
+     "refs": [
+      "R07",
+      "R08",
+      "A09"
+     ],
+     "pin": [
+      40.7,
+      -73.9
+     ],
+     "impact": 3,
+     "iso": [
+      "US"
+     ]
+    },
+    {
+     "id": "01-S02",
+     "d": "S",
+     "r": "01",
+     "place": "California, Oregon and Washington coast, United States",
+     "head": "Historic high tides and surf damage coastal infrastructure",
+     "pr": "yellow",
+     "life": "New",
+     "adv": "NWS Coastal Flood Warnings (Ventura County beaches, Oregon coast, Grays Harbor)",
+     "ev": "Corroborated (NWS warnings; damage details from one press report)",
+     "date": "23–27 Nov",
+     "changed": "NWS issued coastal flood warnings along the Pacific coast from 24 to 27 November. A press report collected by Angor on 27 November describes a pier collapse, breached seawalls and flooded homes in California; on 23 November Bay Area airports and coast were placed under an extreme flood threat.",
+     "why": "Coastal hotels, piers and low-lying roads near SFO and Oakland airports and in Southern California beach communities.",
+     "trav": "Stay off piers, jetties and seawalls during high tide and surf warnings.",
+     "desk": "For coastal events and site visits, confirm venue access with the venue the day before.",
+     "refs": [
+      "A09",
+      "A10"
+     ],
+     "pin": [
+      34.3,
+      -119.3
+     ],
+     "impact": 3,
+     "iso": [
+      "US"
+     ]
+    },
+    {
+     "id": "01-S03",
+     "d": "S",
+     "r": "01",
+     "place": "Guasave, Sinaloa, Mexico",
+     "head": "Curfew reported after cartel violence and highway blockades",
+     "pr": "yellow",
+     "life": "New",
+     "adv": "US Level 2 nationwide (28 May); FCDO against all but essential travel to parts (24 Nov); France: formally advised against in some zones",
+     "ev": "Early signal (single press source)",
+     "date": "23–25 Nov",
+     "changed": "Press reports collected by Angor say a curfew was imposed in Guasave (25 November) and that the National Guard will keep permanent surveillance on Guasave roads after blockades and vehicle burnings on Federal Highway 15 (23 November). The municipal decree was not found.",
+     "why": "Road movements on Highway 15 between Los Mochis and Culiacán, used by agribusiness and logistics staff.",
+     "trav": "Do not travel by road near Guasave at night; follow your local security contact's instructions.",
+     "desk": "Confirm curfew hours with the municipality or a local security provider before approving road movements; use a vetted secure transfer if travel on Highway 15 is essential.",
+     "refs": [
+      "A11",
+      "R51"
+     ],
+     "pin": [
+      25.6,
+      -108.5
+     ],
+     "impact": 3,
+     "iso": [
+      "MX"
+     ]
+    }
+   ]
+  },
+  {
+   "code": "02",
+   "name": "Central America and the Caribbean",
+   "coverage": "full",
+   "health": "CDC added a malaria notice for Panama on 17 November; chikungunya notices for Nicaragua and Costa Rica continue.",
+   "security": "Haiti remains the security outlier: a market attack in Kenscoff killed 10 on the hill road above Pétion-Ville.",
+   "cards": [
+    {
+     "id": "02-S01",
+     "d": "S",
+     "r": "02",
+     "place": "Kenscoff (above Pétion-Ville), Haiti",
+     "head": "Gunmen kill 10 at a market; police hunt the attackers",
+     "pr": "orange",
+     "life": "New",
+     "adv": "US Level 4 Do Not Travel; Canada, France, UK, Germany: against all travel",
+     "ev": "Confirmed (Haitian National Police via Le Nouvelliste)",
+     "date": "Attack 24–25 Nov; reported 25 Nov",
+     "changed": "Haitian police reported 10 dead and 7 injured in an armed attack on a market in Kenscoff and announced a hunt for the attackers. On 23 November police also claimed 54 gang members killed in two days of operations (press, unverified).",
+     "why": "Kenscoff sits on the road above Pétion-Ville, where many NGO, diplomatic and business residences are located.",
+     "trav": "Do not travel between Pétion-Ville and Kenscoff without a security escort approved by your organization.",
+     "desk": "Reconfirm movement plans and the airport or helicopter route with the in-country security provider before any deployment; verify that the assistance provider's evacuation route is still usable.",
+     "refs": [
+      "R09",
+      "A13",
+      "R51"
+     ],
+     "pin": [
+      18.45,
+      -72.29
+     ],
+     "impact": 3,
+     "iso": [
+      "HT"
+     ]
+    },
+    {
+     "id": "02-H01",
+     "d": "H",
+     "r": "02",
+     "place": "Panama",
+     "head": "Malaria: new CDC Level 2 notice; more than 6,400 cases reported",
+     "pr": "orange",
+     "life": "New (posted 17 Nov)",
+     "adv": "CDC Level 2 – Practice Enhanced Precautions (17 Nov)",
+     "ev": "Confirmed (CDC); case count from one press report",
+     "date": "CDC notice 17 Nov; case count reported 23 Nov",
+     "changed": "CDC posted a Level 2 malaria notice for Panama on 17 November. A press report on 23 November cites the Ministry of Health: more than 6,400 cases, with active case finding continuing.",
+     "why": "Field, mining, canal-area and Darién-adjacent travel; also Panama City stopovers that include side trips.",
+     "trav": "See a travel clinician about antimalarial medication for the specific areas you will visit; use repellent and treated nets. Report any fever during or after the trip.",
+     "desk": "Compare the itinerary with the areas listed in the CDC notice before approval; make sure fever after return is triaged as possible malaria.",
+     "refs": [
+      "R03",
+      "A14"
+     ],
+     "pin": [
+      8.6,
+      -79.9
+     ],
+     "impact": 3,
+     "iso": [
+      "PA"
+     ]
+    },
+    {
+     "id": "02-H02",
+     "d": "H",
+     "r": "02",
+     "place": "Nicaragua; northwestern Costa Rica; San José province",
+     "head": "Chikungunya and hepatitis A notices continue",
+     "pr": "yellow",
+     "life": "Carried forward",
+     "adv": "CDC Level 2 chikungunya (Nicaragua 3 Sep; Costa Rica 30 Jul); Level 1 hepatitis A Costa Rica (18 Sep)",
+     "ev": "Confirmed (CDC)",
+     "date": "Notices still listed 28 Nov",
+     "changed": "No change this week; CDC still lists the three notices.",
+     "why": "Leisure extensions and field work in northwestern Costa Rica and Nicaragua; restaurants in San José.",
+     "trav": "Use daytime repellent; check hepatitis A vaccination before travel.",
+     "desk": "Pregnant travelers near term need individual advice before travel to the chikungunya areas.",
+     "refs": [
+      "R03"
+     ],
+     "pin": [
+      11.5,
+      -85.8
+     ],
+     "impact": 3,
+     "iso": [
+      "NI",
+      "CR"
+     ]
+    }
+   ]
+  },
+  {
+   "code": "03",
+   "name": "South America",
+   "coverage": "full",
+   "health": "Dengue is the dominant health issue on the Pacific side, with press reports of saturated intensive care in northern Peru and 50 deaths in Ecuador this year; Bolivia lost measles elimination status.",
+   "security": "Colombia saw a car bomb at the Meta governor's office in Villavicencio and a spread of armed-drone attacks on police posts; Bolivia had road blockades on the Oruro–Potosí corridor.",
+   "cards": [
+    {
+     "id": "03-S01",
+     "d": "S",
+     "r": "03",
+     "place": "Villavicencio (Meta) and southwest Colombia",
+     "head": "Car bomb at Meta governor's office injures 23; armed-drone attacks spread",
+     "pr": "orange",
+     "life": "New",
+     "adv": "US Level 3 Reconsider Travel; FCDO against all but essential travel to parts (updated 23 Nov); Germany partial travel warning",
+     "ev": "Confirmed (authorities via EFE/CNN Español and Infobae); drone attacks corroborated by several press reports",
+     "date": "Car bomb 24 Nov; drone attacks 21–28 Nov",
+     "changed": "A car bomb exploded at the Meta departmental government building in Villavicencio on 24 November, injuring at least 23 and causing heavy damage. Press reports collected by Angor list explosive-drone attacks on police posts in Condoto (Chocó), Curumaní (Cesar) and northern Colombia, on Cúcuta homes, a church near Dagua (Valle del Cauca) and solar farms in Nariño, and on the Venezuelan side of the border. Pasto banned drones near official buildings.",
+     "why": "Oil, energy and agribusiness travel to Meta, Cauca, Valle, Nariño, Cesar and Norte de Santander; hotels near government or police buildings.",
+     "trav": "Stay away from government buildings, police stations and military sites; choose hotels that are not next to them. Avoid road travel after dark outside main cities.",
+     "desk": "Review hotel selection and routes in the listed departments; require secure transfers between Villavicencio airport and sites. Reassess if attacks reach Bogotá, Medellín or Cali business districts.",
+     "refs": [
+      "R10",
+      "R11",
+      "A15",
+      "R51"
+     ],
+     "pin": [
+      4.14,
+      -73.63
+     ],
+     "impact": 4,
+     "iso": [
+      "CO"
+     ]
+    },
+    {
+     "id": "03-HS01",
+     "d": "HS",
+     "r": "03",
+     "place": "Northern Peru: Lambayeque (Chiclayo), Áncash, La Libertad, Piura",
+     "head": "Dengue saturates hospitals; no intensive care beds reported in Lambayeque and Áncash",
+     "pr": "orange",
+     "life": "New",
+     "adv": "CDC Global Dengue, Level 1 (10 Nov); FCDO against all but essential travel to parts (updated 26 Nov)",
+     "ev": "Early signal (press reports; Ministry of Health data not checked)",
+     "date": "Reported 25–26 Nov",
+     "changed": "Press reports collected by Angor say Lambayeque and Áncash have no intensive care beds available and La Libertad and Piura are at critical capacity because of dengue (25 November); Lambayeque reports more than 20,000 cases and 45 deaths (26 November).",
+     "why": "Admission or emergency surgery for any condition in Chiclayo, Trujillo and Piura may be delayed; mining and agribusiness staff in the north.",
+     "trav": "Use repellent day and night and choose air-conditioned or screened rooms. Seek care early for fever.",
+     "desk": "Before deployment, reconfirm a receiving private clinic in Chiclayo, Trujillo or Piura and a referral plan to Lima; confirm with the assistance provider how long an air transfer to Lima takes.",
+     "refs": [
+      "R03",
+      "A16",
+      "R51"
+     ],
+     "pin": [
+      -6.77,
+      -79.84
+     ],
+     "impact": 4,
+     "iso": [
+      "PE"
+     ]
+    },
+    {
+     "id": "03-H01",
+     "d": "H",
+     "r": "03",
+     "place": "Ecuador (including Napo and the coast)",
+     "head": "Dengue: 50 deaths and more than 48,000 cases in 2026",
+     "pr": "yellow",
+     "life": "Updated",
+     "adv": "CDC Global Dengue, Level 1 (10 Nov)",
+     "ev": "Corroborated (press citing the Ministry of Public Health)",
+     "date": "Reported 24 Nov",
+     "changed": "Ecuador has recorded 50 dengue deaths and more than 48,000 cases in 2026, one of its worst years since 1994, with Napo among the highest rates; rain is expected to raise transmission. Heavy rain flooded parts of Guayaquil on 28 November and Santa Cruz and San Cristóbal in the Galápagos on 27 November.",
+     "why": "Guayaquil, the coast and the Amazon provinces; oil and agribusiness field staff.",
+     "trav": "Use repellent and screened rooms; seek care for fever and urgently for abdominal pain, vomiting or bleeding.",
+     "desk": "Check the receiving hospital in Guayaquil or Quito for travelers with chronic conditions.",
+     "refs": [
+      "R12",
+      "A45"
+     ],
+     "pin": [
+      -1.0,
+      -77.8
+     ],
+     "impact": 3,
+     "iso": [
+      "EC"
+     ]
+    },
+    {
+     "id": "03-S02",
+     "d": "S",
+     "r": "03",
+     "place": "Bolivia: Oruro–Potosí–Chuquisaca roads; Cochabamba; La Paz",
+     "head": "Road blockades and cost-of-living protests; measles elimination lost",
+     "pr": "yellow",
+     "life": "New",
+     "adv": "US Level 2 Exercise Increased Caution; FCDO against all but essential travel to parts",
+     "ev": "Early signal (press) for blockades; Confirmed (PAHO) for measles",
+     "date": "Blockade 24 Nov; protests 27–28 Nov; PAHO 17 Nov",
+     "changed": "A blockade cut the road linking Oruro with Potosí and Chuquisaca (24 November); teachers' protests led to arrests in Cochabamba (27 November) and thousands marched against the cost of living (28 November). PAHO announced on 17 November that Bolivia had lost measles elimination status (see 01-H01).",
+     "why": "Mining and road logistics between Oruro, Potosí and Sucre.",
+     "trav": "Allow extra time and check road status the morning of travel; confirm measles vaccination.",
+     "desk": "Prefer flights over road travel on the Oruro–Potosí corridor while blockades continue.",
+     "refs": [
+      "R04",
+      "A17",
+      "R51"
+     ],
+     "pin": [
+      -18.5,
+      -66.5
+     ],
+     "impact": 3,
+     "iso": [
+      "BO"
+     ],
+     "icon": "unrest"
+    }
+   ]
+  },
+  {
+   "code": "04",
+   "name": "Europe",
+   "coverage": "full",
+   "health": "No new outbreak requiring traveler action was confirmed in the sources checked; a WHO notice on chikungunya in Switzerland (17 November) is pending review.",
+   "security": "Mobility, not terrorism, drove this week: a Belgian national strike grounded Brussels flights, red weather warnings hit the Balkans, and Estonia will shut its land border with Russia on 1 December. Poland's threat picture remains elevated after the 7 November Kraków attack.",
+   "cards": [
+    {
+     "id": "04-S01",
+     "d": "S",
+     "r": "04",
+     "place": "Brussels and Charleroi airports, Belgium",
+     "head": "National strike grounded flights on 23 November",
+     "pr": "yellow",
+     "life": "New (one-day action)",
+     "adv": "US Level 2 Exercise Increased Caution",
+     "ev": "Confirmed",
+     "date": "23 Nov",
+     "changed": "A national anti-austerity strike on 23 November, including air traffic control, halted most flights at Brussels and Charleroi (404 flights canceled at Brussels) and disrupted rail and public transport. The government faces a 31 December budget deadline.",
+     "why": "Brussels business travel and connections; knock-on cancellations at other airports, such as Budapest.",
+     "trav": "Check union strike calendars before booking Brussels trips in December.",
+     "desk": "Watch for new strike dates before the 31 December budget deadline; book flexible fares and rail alternatives (Paris, Amsterdam).",
+     "refs": [
+      "R13",
+      "A40",
+      "R51"
+     ],
+     "pin": [
+      50.9,
+      4.48
+     ],
+     "impact": 3,
+     "iso": [
+      "BE"
+     ]
+    },
+    {
+     "id": "04-S02",
+     "d": "S",
+     "r": "04",
+     "place": "Estonia–Russia land border (Narva and other crossings)",
+     "head": "Estonia will close its land border with Russia from 1 December",
+     "pr": "orange",
+     "life": "New (announced; effective 1 Dec)",
+     "adv": "US Level 1; Canada normal precautions (updated 27 Nov)",
+     "ev": "Confirmed (foreign minister's statement)",
+     "date": "Announced 20 and 27 Nov; effective 1 Dec",
+     "changed": "Estonia's foreign minister confirmed on 27 November that the land border with Russia will close on 1 December, citing Russian sabotage; earlier reports (20 November) spoke of all crossings for at least six months. Exceptions for freight or pedestrians were not stated.",
+     "why": "Any ground movement between Tallinn or Narva and St Petersburg; staff relying on overland exit from Russia (see 05).",
+     "trav": "Do not plan to leave or enter Russia overland via Estonia from 1 December.",
+     "desk": "Re-plan contingency exit routes from northwest Russia that relied on Estonian crossings; confirm the closure decree and any exceptions with the Estonian Police and Border Guard Board.",
+     "refs": [
+      "R14",
+      "R15",
+      "R51"
+     ],
+     "pin": [
+      59.38,
+      28.19
+     ],
+     "impact": 4,
+     "x": "Also relevant to 05 Russia and Eurasia.",
+     "iso": [
+      "EE"
+     ]
+    },
+    {
+     "id": "04-S03",
+     "d": "S",
+     "r": "04",
+     "place": "Northwestern and central Bulgaria (Vidin, Montana, Lovech and three more areas)",
+     "head": "Red warnings for snow, ice and wind on 28 November; heavy snow again on 29 November",
+     "pr": "orange",
+     "life": "New",
+     "adv": "Meteoalarm red (snow/ice and wind), 6 zones; orange in 22 zones",
+     "ev": "Confirmed (official warnings)",
+     "date": "Issued 27 Nov for 28 Nov; further warning for 29 Nov",
+     "changed": "Bulgaria issued its highest-level warning for snow and wind on 28 November in six northwestern and central areas, with orange warnings in 22 more, and a further warning for heavy snow on 29 November. Roads were blocked in several regions.",
+     "why": "Road travel on the Sofia–Vidin and Sofia–Veliko Tarnovo routes; flights from Sofia.",
+     "trav": "Do not drive in red-warning areas; carry winter equipment if road travel is unavoidable.",
+     "desk": "Postpone road movements in northwestern Bulgaria through 29 November; check Sofia airport operations before departure.",
+     "refs": [
+      "R16",
+      "R17",
+      "A18"
+     ],
+     "pin": [
+      43.4,
+      23.2
+     ],
+     "impact": 3,
+     "iso": [
+      "BG"
+     ]
+    },
+    {
+     "id": "04-S04",
+     "d": "S",
+     "r": "04",
+     "place": "Western Greece and Ionian Islands; Montenegro coast; Velebit channel (Croatia)",
+     "head": "Red rain, storm and wind warnings across the Adriatic and Ionian coasts",
+     "pr": "yellow",
+     "life": "New (expiring)",
+     "adv": "Meteoalarm red: Greece rain and storms (27 Nov), Montenegro rain (25 Nov), Croatia wind (27 Nov)",
+     "ev": "Confirmed (official warnings)",
+     "date": "25–28 Nov",
+     "changed": "National weather services issued red warnings for rain and thunderstorms in West Sterea, Epirus and the Ionian Islands (Greece), rain on the Montenegrin coast and wind in Croatia's Velebit channel; orange wind warnings followed for northern Greece on 28 November.",
+     "why": "Ferries to the Ionian Islands and Croatian islands, coastal roads and bridges closed during bora wind.",
+     "trav": "Check ferry status the morning of travel; avoid flooded streams and coastal roads.",
+     "desk": "Build a buffer day into island itineraries while warnings are active.",
+     "refs": [
+      "A18"
+     ],
+     "pin": [
+      39.2,
+      20.9
+     ],
+     "impact": 3,
+     "iso": [
+      "GR",
+      "ME",
+      "HR"
+     ]
+    },
+    {
+     "id": "04-S05",
+     "d": "S",
+     "r": "04",
+     "place": "Poland (Kraków and other cities)",
+     "head": "Lone-actor threat stays elevated after Kraków attack; second plot foiled",
+     "pr": "yellow",
+     "life": "Ongoing",
+     "adv": "US Level 1; FCDO no warning (updated 27 Nov)",
+     "ev": "Confirmed",
+     "date": "Attack 7 Nov; plot foiled 16 Nov; analysis 19 Nov",
+     "changed": "Nothing new this week. The 7 November attack in Kraków's Main Market Square killed six; on 16 November the internal security agency (ABW) foiled a plot by three far-right youths. ICCT (19 November) describes a string of mass-casualty events in Poland over two months.",
+     "why": "Crowded tourist squares, Christmas markets from late November, and events.",
+     "trav": "At crowded squares and markets, note the exits and leave if police give instructions.",
+     "desk": "Reassess if Poland raises its national terrorism alert level or announces specific threats against Christmas markets.",
+     "refs": [
+      "R18",
+      "R51"
+     ],
+     "pin": [
+      50.06,
+      19.94
+     ],
+     "impact": 3,
+     "iso": [
+      "PL"
+     ]
+    },
+    {
+     "id": "04-S06",
+     "d": "S",
+     "r": "04",
+     "place": "French ports (La Rochelle and all mainland ports)",
+     "head": "Port towage strike announced from 2 December",
+     "pr": "yellow",
+     "life": "New (announced)",
+     "adv": "None",
+     "ev": "Early signal (single press source; union notice not found)",
+     "date": "Announced 27 Nov; effective 2 Dec",
+     "changed": "A press report collected by Angor says port towage crews will start a rolling strike on 2 December in La Rochelle and every French port.",
+     "why": "Cargo, ferry and cruise operations; staff traveling by ferry to Corsica or the UK.",
+     "trav": "Ferry passengers should check the operator's status from 2 December.",
+     "desk": "Alert supply-chain and travel teams; confirm the strike notice with the port authority or operator.",
+     "refs": [
+      "A19"
+     ],
+     "pin": [
+      46.16,
+      -1.15
+     ],
+     "impact": 3,
+     "iso": [
+      "FR"
+     ]
+    }
+   ]
+  },
+  {
+   "code": "05",
+   "name": "Russia and Eurasia",
+   "coverage": "full",
+   "health": "No new health event was found in the sources checked; regional health ministries were not reviewed this edition.",
+   "security": "Russian strikes killed 10 across Ukraine on 28 November and hit a Kyiv shopping center on 25 November; Ukrainian drones struck St Petersburg and refineries deep in Russia, disrupting flights. A deep M6.7 earthquake near Petropavlovsk-Kamchatsky on 28 November carried a green USGS impact alert.",
+   "cards": [
+    {
+     "id": "05-S01",
+     "d": "S",
+     "r": "05",
+     "place": "Ukraine: Kyiv, Odesa, Kharkiv, Dnipro, Zaporizhzhia, Sumy",
+     "head": "Ballistic missiles hit a Kyiv shopping center; Odesa grid under attack",
+     "pr": "red",
+     "life": "Ongoing",
+     "adv": "US Level 4 Do Not Travel; Canada, France, Germany: avoid all travel; FCDO against all travel to parts; EASA CZIB Ukraine",
+     "ev": "Confirmed (Kyiv mayor via Reuters)",
+     "date": "23–28 Nov",
+     "changed": "Russian ballistic missiles struck a Kyiv shopping center on 25 November, injuring seven according to the mayor. Press reports collected by Angor add 12 dead in a strike on Dymer (24 November), daily strikes on Kharkiv, Dnipro, Zaporizhzhia and Sumy regions, and attacks on Odesa's power grid that moved schools online. On 28 November Russian attacks killed 10 and injured 55 across Ukraine in 24 hours, including a deadly strike on businesses in Chernihiv Oblast; the Air Force reported 162 drones overnight.",
+     "why": "All staff in Ukraine, including Kyiv offices and hotels; rail and road movements in the east and south.",
+     "trav": "Install the official air-raid alert app and go to shelter at every alert; keep power banks and water in your room.",
+     "desk": "Confirm shelter access and generator backup at the hotel and office; reconfirm the overland exit route to Poland or Moldova and rail status before each movement.",
+     "refs": [
+      "R19",
+      "R20",
+      "A20",
+      "R35",
+      "A41",
+      "R51"
+     ],
+     "pin": [
+      50.45,
+      30.52
+     ],
+     "impact": 4,
+     "iso": [
+      "UA"
+     ]
+    },
+    {
+     "id": "05-S02",
+     "d": "S",
+     "r": "05",
+     "place": "Russia: Rostov, Krasnodar, Samara, Volgograd, Tula, St Petersburg",
+     "head": "Ukrainian drones hit St Petersburg, refineries and airbases; flights disrupted",
+     "pr": "orange",
+     "life": "Ongoing",
+     "adv": "US Level 4; FCDO, France, Canada, Germany: against all travel; EASA CZIB Russian Federation",
+     "ev": "Corroborated (independent Russian-language media and Ukrainian General Staff)",
+     "date": "23–28 Nov",
+     "changed": "Ukrainian drones struck St Petersburg and three Russian regions on 27 November, injuring three and disrupting flights (Meduza). Earlier strikes hit refineries in Samara, Krasnodar, Perm and Rostov, a Su-34 base in Volgograd and a rocket-fuel plant in Tula; Russia said it shot down nearly 700 drones overnight on 24 November.",
+     "why": "Business travel to southern Russia and the Volga; accommodation near refineries, airbases and fuel depots.",
+     "trav": "Expect sudden flight delays; avoid hotels next to refineries or military airfields.",
+     "desk": "Build delay tolerance into Russia itineraries; confirm exit options now that Estonia closes its land border on 1 December (04-S02).",
+     "refs": [
+      "A21",
+      "R35",
+      "R51"
+     ],
+     "pin": [
+      53.2,
+      50.1
+     ],
+     "impact": 3,
+     "iso": [
+      "RU"
+     ]
+    },
+    {
+     "id": "05-S03",
+     "d": "S",
+     "r": "05",
+     "place": "Moldova",
+     "head": "National preparedness campaign after drone incursions",
+     "pr": "yellow",
+     "life": "New",
+     "adv": "US Level 2; FCDO against all travel to parts of the country",
+     "ev": "Early signal (single press source)",
+     "date": "Reported 25 Nov",
+     "changed": "A press report collected by Angor says Moldova launched a national preparedness campaign after drones entered its airspace.",
+     "why": "Chișinău business travel; Moldova as an exit route from Ukraine.",
+     "trav": "Follow local civil-protection instructions if alerts sound.",
+     "desk": "Keep Moldova in the Ukraine exit plan but confirm airspace and border status before use.",
+     "refs": [
+      "A22",
+      "R51"
+     ],
+     "pin": [
+      47.0,
+      28.86
+     ],
+     "impact": 3,
+     "iso": [
+      "MD"
+     ]
+    }
+   ]
+  },
+  {
+   "code": "06",
+   "name": "North Africa",
+   "coverage": "full",
+   "health": "No new public-health notice was found for the region in the sources checked.",
+   "security": "A fuel tanker fire on the Cairo Ring Road killed 31, and Benghazi port saw a Russian warship sunk by Ukrainian sea drones, a new maritime risk for Libya port calls.",
+   "cards": [
+    {
+     "id": "06-S01",
+     "d": "S",
+     "r": "06",
+     "place": "Cairo Ring Road (Giza), Egypt",
+     "head": "Fuel tanker crash and fire kill 31; driver detained",
+     "pr": "yellow",
+     "life": "New",
+     "adv": "US Level 2 (updated 23 Nov); FCDO against all travel to parts",
+     "ev": "Confirmed (Egyptian authorities via Al Jazeera)",
+     "date": "25 Nov; reported 25–26 Nov",
+     "changed": "A fuel tanker overturned and caught fire on the Cairo Ring Road on 25 November, killing at least 31; authorities detained the driver.",
+     "why": "Road safety on Cairo's main orbital route, used for airport and business-district transfers.",
+     "trav": "Use vetted drivers and wear a seat belt; avoid night road travel between cities.",
+     "desk": "Review ground-transport vendor standards (vehicle condition, driver hours, night-driving limits) for Egypt.",
+     "refs": [
+      "R21",
+      "R51"
+     ],
+     "pin": [
+      30.0,
+      31.2
+     ],
+     "impact": 3,
+     "iso": [
+      "EG"
+     ]
+    },
+    {
+     "id": "06-S02",
+     "d": "S",
+     "r": "06",
+     "place": "Benghazi port, Libya",
+     "head": "Russian warship sunk in port by Ukrainian sea drones",
+     "pr": "orange",
+     "life": "New",
+     "adv": "US Level 4; Canada avoid all travel; FCDO against all travel to parts; EASA CZIB Libya",
+     "ev": "Confirmed (Ukrainian president; Libyan officials)",
+     "date": "Reported 23 Nov",
+     "changed": "Ukrainian sea drones struck a Russian warship at Benghazi's naval base; President Zelenskyy confirmed the operation on 23 November and Libyan officials reported the strike. Angor also logged a UN call for an inquiry into drone attacks on ships off Libya (23 November).",
+     "why": "Ship crews, port agents and oil-sector staff using Benghazi port; the Ukraine–Russia war has reached the Mediterranean.",
+     "trav": "Stay away from the naval base area of Benghazi port.",
+     "desk": "Ask maritime security advisers whether port calls at Benghazi need extra measures; review crew-change plans.",
+     "refs": [
+      "R22",
+      "R23",
+      "R35",
+      "R51"
+     ],
+     "pin": [
+      32.1,
+      20.07
+     ],
+     "impact": 3,
+     "iso": [
+      "LY"
+     ]
+    }
+   ]
+  },
+  {
+   "code": "07",
+   "name": "West and Central Africa",
+   "coverage": "full",
+   "health": "Ebola (Bundibugyo) in the DRC passed 12,000 confirmed cases and press reports place a first case in Rutshuru territory; CDC updated yellow fever notices for Burkina Faso, Côte d'Ivoire and Ghana and added a drug-resistant typhoid notice for Senegal.",
+   "security": "Fighting north of Bunia forced Ebola responders out; in the Sahel, JNIM issued an ultimatum to the town of Tonka (Mali) and attacks killed security forces in Tillabéri and Diffa (Niger).",
+   "cards": [
+    {
+     "id": "07-H01",
+     "d": "H",
+     "r": "07",
+     "place": "DRC: Ituri, Nord-Kivu (Beni, Rutshuru), Haut-Uélé, Tshopo and four other provinces",
+     "head": "Ebola (Bundibugyo): 12,021 confirmed cases; first case reported in Rutshuru territory",
+     "pr": "red",
+     "life": "Updated",
+     "adv": "CDC Level 4 (Ituri, Nord-Kivu) and Level 3 (Haut-Uélé, Tshopo); US State Dept Level 4; Canada avoid all travel (updated 27 Nov); WHO PHEIC",
+     "ev": "Confirmed (ECDC); new locality is an early signal (press)",
+     "date": "ECDC update 26 Nov (data to 24 Nov); press 23–24 Nov",
+     "changed": "ECDC reported on 26 November 12,021 confirmed cases including 5,904 deaths (data to 24 November), up from 11,504 and 5,630 in its 19 November update (data to 16 November): 517 more cases and 274 more deaths in about eight days. Eight provinces are affected. Press reports collected by Angor cite a first confirmed case in Kanyabayonga (Kibirizi health zone, Rutshuru territory, 23 November) and 12 new cases in 24 hours in Beni, still the epicenter (24 November).",
+     "why": "Any travel to eastern DRC, including Goma–Butembo–Beni road corridors, mining sites and humanitarian operations; onward travel to the United States is subject to CDC entry measures.",
+     "trav": "Follow CDC advice: avoid Ituri and Nord-Kivu except for humanitarian or emergency response. Avoid health facilities except in emergencies and any contact with sick people or bodies.",
+     "desk": "Confirm current US entry rules for anyone with DRC travel history before booking onward flights. Ask the assistance provider in writing whether it can transport a suspected or confirmed Ebola patient; do not assume it can.",
+     "refs": [
+      "R01",
+      "R03",
+      "A01",
+      "A02",
+      "R51"
+     ],
+     "pin": [
+      0.5,
+      29.4
+     ],
+     "impact": 5,
+     "iso": [
+      "CD"
+     ]
+    },
+    {
+     "id": "07-HS01",
+     "d": "HS",
+     "r": "07",
+     "place": "North of Bunia, Ituri, DRC; Bwito chiefdom, Nord-Kivu",
+     "head": "Fighting forces Ebola responders out; kidnappings rise on Bwito roads",
+     "pr": "orange",
+     "life": "New",
+     "adv": "CDC Level 4 (Ituri, Nord-Kivu)",
+     "ev": "Corroborated (WHO statement relayed by press; local reports)",
+     "date": "23–27 Nov",
+     "changed": "Press reports collected by Angor say an Ebola response team was evacuated north of Bunia because of insecurity (23 November), that WHO said heavy fighting trapped responders (24 November), and that clashes between the army (FARDC) and the CRP armed group killed at least 10 north of Bunia (24 November). Kidnappings on Bwito roads in Nord-Kivu increased (27 November).",
+     "why": "Treatment centers and isolation capacity may be unavailable or unreachable; humanitarian and mining road movements.",
+     "trav": "Do not travel north of Bunia or on Bwito roads.",
+     "desk": "For any essential deployment, confirm with the operator which treatment center is open and reachable, and the secure transfer route to it.",
+     "refs": [
+      "A03",
+      "A04",
+      "A05",
+      "A06"
+     ],
+     "pin": [
+      1.9,
+      30.4
+     ],
+     "impact": 3,
+     "iso": [
+      "CD"
+     ],
+     "icon": "conflict"
+    },
+    {
+     "id": "07-S01",
+     "d": "S",
+     "r": "07",
+     "place": "Tonka and the Timbuktu region, Mali",
+     "head": "JNIM orders residents of Tonka to leave, then blockades the town; explosive device kills two",
+     "pr": "orange",
+     "life": "New",
+     "adv": "US Level 4; FCDO, France, Canada, Germany: against all travel; EASA CZIB Mali",
+     "ev": "Corroborated (France 24; press)",
+     "date": "25–27 Nov",
+     "changed": "The jihadist group JNIM gave residents of Tonka, near Timbuktu, an ultimatum to leave (France 24, 26 November) and then imposed a blockade on the town (France 24, 27 November). Two people died when a cart hit an explosive device in Tonka (27 November), and the army reported strikes around Niono, Nioro and Kidal after an attack on Niono.",
+     "why": "Road travel in the Timbuktu and Ségou regions; humanitarian operations.",
+     "trav": "No road travel in the Timbuktu region.",
+     "desk": "Suspend field movements around Tonka and Niono; confirm UNHAS or charter options for any essential access.",
+     "refs": [
+      "R24",
+      "A23b",
+      "R51"
+     ],
+     "pin": [
+      16.4,
+      -3.0
+     ],
+     "impact": 3,
+     "iso": [
+      "ML"
+     ],
+     "icon": "conflict"
+    },
+    {
+     "id": "07-S02",
+     "d": "S",
+     "r": "07",
+     "place": "Tillabéri and Diffa regions, Niger",
+     "head": "Attacks kill 13 national guards in Tillabéri and 11 soldiers in Diffa",
+     "pr": "orange",
+     "life": "New",
+     "adv": "US Level 4; FCDO, France, Canada, Germany: against all travel",
+     "ev": "Corroborated (Defense Ministry statements relayed by press)",
+     "date": "24–27 Nov",
+     "changed": "Press reports collected by Angor say 13 national guards were killed in Tillabéri (27 November) and 11 soldiers in a Boko Haram attack near Baroua, Diffa (24–25 November).",
+     "why": "Road travel outside Niamey, including the Niamey–Tillabéri road.",
+     "trav": "No road travel outside Niamey without approved security arrangements.",
+     "desk": "Keep movement restrictions outside Niamey; reassess if attacks reach the Niamey periphery.",
+     "refs": [
+      "A23",
+      "R51"
+     ],
+     "pin": [
+      14.2,
+      1.45
+     ],
+     "impact": 3,
+     "iso": [
+      "NE"
+     ]
+    },
+    {
+     "id": "07-S03",
+     "d": "S",
+     "r": "07",
+     "place": "Plateau and Delta States, Nigeria",
+     "head": "Gunmen kill 16 in Plateau; curfew in Ughelli North after political clash",
+     "pr": "yellow",
+     "life": "New",
+     "adv": "US Level 3 Reconsider Travel; FCDO against all travel to parts (10 Nov)",
+     "ev": "Early signal (press)",
+     "date": "23–26 Nov",
+     "changed": "Press reports collected by Angor: 16 killed when gunmen attacked a Plateau community (26 November); the Delta State government imposed a curfew in Ughelli North after APC–NDC clashes (23 November); the army reported air strikes in Borno.",
+     "why": "Oil-sector staff in Delta State; road travel around Jos.",
+     "trav": "Respect curfew hours in Ughelli North; avoid political gatherings.",
+     "desk": "Confirm curfew hours with the local security provider before field visits in Delta State.",
+     "refs": [
+      "A24",
+      "R51"
+     ],
+     "pin": [
+      5.5,
+      6.0
+     ],
+     "impact": 3,
+     "iso": [
+      "NG"
+     ],
+     "icon": "attack"
+    },
+    {
+     "id": "07-H02",
+     "d": "H",
+     "r": "07",
+     "place": "Burkina Faso, Côte d'Ivoire and Ghana",
+     "head": "Yellow fever: CDC notice updated",
+     "pr": "orange",
+     "life": "Updated (9 Nov)",
+     "adv": "CDC Level 2 – Practice Enhanced Precautions (9 Nov)",
+     "ev": "Confirmed (CDC)",
+     "date": "9 Nov",
+     "changed": "CDC updated its yellow fever notice on 9 November to cover Burkina Faso, Côte d'Ivoire and Ghana.",
+     "why": "All travelers to these countries, including Abidjan and Accra business trips.",
+     "trav": "Get yellow fever vaccine at least 10 days before arrival if a clinician confirms it is suitable; carry the certificate.",
+     "desk": "Check certificates before ticketing; flag travelers for whom the vaccine is contraindicated for medical advice.",
+     "refs": [
+      "R03"
+     ],
+     "pin": [
+      7.5,
+      -5.0
+     ],
+     "impact": 3,
+     "iso": [
+      "BF",
+      "CI",
+      "GH"
+     ]
+    },
+    {
+     "id": "07-H03",
+     "d": "H",
+     "r": "07",
+     "place": "Senegal",
+     "head": "Drug-resistant typhoid: new CDC notice",
+     "pr": "yellow",
+     "life": "New (18 Nov)",
+     "adv": "CDC Level 1 – Practice Usual Precautions (18 Nov)",
+     "ev": "Confirmed (CDC)",
+     "date": "18 Nov",
+     "changed": "CDC posted a notice on multidrug-resistant typhoid fever in Senegal on 18 November.",
+     "why": "Travelers to Dakar and beyond; treatment options are narrower if infection occurs.",
+     "trav": "Get typhoid vaccine; eat hot, freshly cooked food and drink sealed or treated water.",
+     "desk": "Tell the medical team that empiric treatment of fever after Senegal travel may need to allow for antibiotic resistance.",
+     "refs": [
+      "R03"
+     ],
+     "pin": [
+      14.7,
+      -17.4
+     ],
+     "impact": 3,
+     "iso": [
+      "SN"
+     ]
+    }
+   ]
+  },
+  {
+   "code": "08",
+   "name": "East Africa",
+   "coverage": "full",
+   "health": "Kenya's Ebola cluster has no patients in care and all contacts finished follow-up, but no end has been declared; press reports cholera alerts in Bujumbura.",
+   "security": "Drone strikes in Khartoum killed civilians and damaged UN premises; South Sudan lifted its state of emergency in four states, a formal closure that does not mean calmer conditions.",
+   "cards": [
+    {
+     "id": "08-S01",
+     "d": "S",
+     "r": "08",
+     "place": "Khartoum; Blue Nile and West Kordofan, Sudan",
+     "head": "Drone strikes kill civilians and damage UN premises in Khartoum",
+     "pr": "red",
+     "life": "Updated",
+     "adv": "US Level 4; Canada, France, Germany: avoid all travel; EASA CZIB Sudan",
+     "ev": "Confirmed (UN Resident Coordinator statement); attribution disputed",
+     "date": "22–26 Nov",
+     "changed": "Drone strikes on Khartoum on 22 November killed four and damaged a UN building; the UN Resident and Humanitarian Coordinator issued a statement. Press reports collected by Angor add at least 19 civilians killed by RSF drones in Blue Nile (25 November) and 11 in West Kordofan (26 November). The army points to launches from Ethiopia, which is not independently confirmed.",
+     "why": "Humanitarian staff and contractors in Khartoum, Port Sudan supply routes and Blue Nile.",
+     "trav": "Follow your organization's shelter procedures; avoid UN and military compounds' perimeters during alerts.",
+     "desk": "Reconfirm the hibernation and relocation plan with the UN security cell (UNDSS) where applicable; confirm medical evacuation options from Port Sudan.",
+     "refs": [
+      "R25",
+      "R26",
+      "A27",
+      "R35",
+      "R51"
+     ],
+     "pin": [
+      15.6,
+      32.5
+     ],
+     "impact": 5,
+     "iso": [
+      "SD"
+     ]
+    },
+    {
+     "id": "08-S02",
+     "d": "S",
+     "r": "08",
+     "place": "Lakes, Warrap, Western Bahr el Ghazal and Unity, South Sudan",
+     "head": "State of emergency lifted in four states; intercommunal violence continues",
+     "pr": "green",
+     "life": "Closed this week",
+     "adv": "US Level 4; FCDO against all travel; Canada avoid all travel (updated 27 Nov)",
+     "ev": "Corroborated (presidential order broadcast on SSBC, reported by Radio Tamazuj and Africanews)",
+     "date": "Order broadcast about 26 Nov; reported 27 Nov",
+     "changed": "President Salva Kiir lifted, with immediate effect, the state of emergency declared on 29 July 2026 (Republican Order RSS J2707-2026) in Lakes, Warrap, Western Bahr el Ghazal and Unity. The order was broadcast on SSBC; the exact date (about 26 November) is to confirm. The closure applies only to that state of emergency.",
+     "why": "Emergency powers end, but cattle raiding, revenge killings and pre-election tension remain, according to the analyst quoted.",
+     "trav": "Keep the same precautions as before: no road travel at night, movement only with local guidance.",
+     "desk": "Do not relax movement rules because the emergency ended; watch for unrest around voter registration and the election calendar.",
+     "refs": [
+      "R27",
+      "R28",
+      "R51"
+     ],
+     "pin": [
+      7.5,
+      29.0
+     ],
+     "impact": 3,
+     "iso": [
+      "SS"
+     ],
+     "icon": "info"
+    },
+    {
+     "id": "08-S03",
+     "d": "S",
+     "r": "08",
+     "place": "Somalia (Hiraan; Ethiopian bases)",
+     "head": "Al-Shabaab claims 43 killed at an Ethiopian base; Beledweyne airport to reopen",
+     "pr": "yellow",
+     "life": "New",
+     "adv": "US Level 4; EASA CZIB Somalia",
+     "ev": "Disputed (militant claim only; no Ethiopian or AUSSOM confirmation found)",
+     "date": "Claim 27 Nov; airport agreement 23 Nov",
+     "changed": "A press report collected by Angor relays an al-Shabaab claim of 43 soldiers killed in an attack on an Ethiopian base (27 November). Lawmakers and the AU mission (AUSSOM) agreed to reopen Beledweyne airport after deadly clashes (23 November).",
+     "why": "Humanitarian flights to Beledweyne; staff near AU bases.",
+     "trav": "No travel outside protected compounds without the security provider.",
+     "desk": "Confirm Beledweyne airport status with UNHAS before scheduling flights.",
+     "refs": [
+      "A25",
+      "R35",
+      "R51"
+     ],
+     "pin": [
+      4.74,
+      45.2
+     ],
+     "impact": 3,
+     "iso": [
+      "SO"
+     ],
+     "icon": "conflict"
+    },
+    {
+     "id": "08-H01",
+     "d": "H",
+     "r": "08",
+     "place": "Kenya",
+     "head": "Ebola cluster: all patients discharged and contacts released; no end declared yet",
+     "pr": "yellow",
+     "life": "Updated",
+     "adv": "CDC Level 1 (Ebola in Kenya, 19 Oct); US State Dept Level 3",
+     "ev": "Confirmed (Kenya Ministry of Health via ECDC)",
+     "date": "Discharges 3–11 Nov; contacts released 11 Nov",
+     "changed": "Kenya reported nine confirmed cases and two deaths, all linked to one imported case; the last case was reported on 20 October. The remaining patients were discharged between 3 and 11 November and all contacts finished 21-day follow-up by 11 November. No end of outbreak has been declared; Nigeria's single case was discharged on 11 November and its 62 contacts finished follow-up on 13 November.",
+     "why": "Kenya remains a hub for East Africa travel; US entry measures may still apply to travelers with relevant history.",
+     "trav": "No change to routine precautions in Nairobi.",
+     "desk": "Do not treat Kenya or Nigeria as closed events until health authorities declare the end; check CDC entry measures for travelers with DRC or affected-area history.",
+     "refs": [
+      "R02",
+      "R03",
+      "R51"
+     ],
+     "pin": [
+      -1.29,
+      36.82
+     ],
+     "impact": 3,
+     "iso": [
+      "KE"
+     ]
+    },
+    {
+     "id": "08-H02",
+     "d": "H",
+     "r": "08",
+     "place": "Bujumbura and Burunga provinces, Burundi",
+     "head": "Cholera alerts; 12 pupils ill at a Bujumbura school",
+     "pr": "yellow",
+     "life": "New",
+     "adv": "US Level 3 Reconsider Travel",
+     "ev": "Early signal (press)",
+     "date": "24–27 Nov",
+     "changed": "Press reports collected by Angor say Bujumbura and Burunga provinces are on cholera alert (24 November) and 12 pupils at Lycée Saint-Marc fell ill, with drinking-water shortage blamed (27 November).",
+     "why": "Bujumbura business and NGO travel; hotels depending on municipal water.",
+     "trav": "Drink sealed or treated water and wash hands; seek care quickly for watery diarrhea.",
+     "desk": "Confirm safe-water arrangements with hotels and offices in Bujumbura.",
+     "refs": [
+      "A26",
+      "R51"
+     ],
+     "pin": [
+      -3.38,
+      29.36
+     ],
+     "impact": 3,
+     "iso": [
+      "BI"
+     ]
+    }
+   ]
+  },
+  {
+   "code": "09",
+   "name": "Southern Africa and the Indian Ocean",
+   "coverage": "full",
+   "health": "No new outbreak notice for the region in the sources checked; CDC's Mayotte malaria notice continues.",
+   "security": "Zambian police banned a Lusaka protest over presidential term limits; a deep M6.4 earthquake in the Mauritius–Réunion region on 24 November produced no damage reports in the sources checked.",
+   "cards": [
+    {
+     "id": "09-S01",
+     "d": "S",
+     "r": "09",
+     "place": "Lusaka, Zambia",
+     "head": "Police ban protest against removing presidential term limits",
+     "pr": "yellow",
+     "life": "New",
+     "adv": "US Level 1",
+     "ev": "Corroborated (police statement via Zambia Monitor and Reuters)",
+     "date": "Protest planned 25 Nov",
+     "changed": "Police advised civil society against, then banned, a 25 November march in Lusaka opposing proposals to remove presidential term limits.",
+     "why": "Central Lusaka and government districts if supporters defy the ban.",
+     "trav": "Avoid demonstrations and the parliament and city-center areas if gatherings form.",
+     "desk": "Watch for new protest dates linked to the term-limits bill.",
+     "refs": [
+      "R45",
+      "R46",
+      "R51"
+     ],
+     "pin": [
+      -15.4,
+      28.3
+     ],
+     "impact": 3,
+     "iso": [
+      "ZM"
+     ]
+    },
+    {
+     "id": "09-HS01",
+     "d": "HS",
+     "r": "09",
+     "place": "Mozambique (Cabo Delgado and the south)",
+     "head": "WFP warns of a critical food-insecurity period worsened by El Niño and insurgency",
+     "pr": "yellow",
+     "life": "New",
+     "adv": "US Level 2; FCDO against all travel to parts",
+     "ev": "Early signal (press relaying WFP; WFP document not opened)",
+     "date": "Reported 23 Nov",
+     "changed": "A press report collected by Angor relays a WFP warning that Mozambique is entering a critical food-insecurity period worsened by El Niño and insurgent violence.",
+     "why": "Long-stay staff and contractors in Cabo Delgado (LNG and mining) and rural areas.",
+     "trav": "No change for short Maputo trips.",
+     "desk": "For Cabo Delgado deployments, confirm food supply and security arrangements with the site operator.",
+     "refs": [
+      "A37",
+      "R51"
+     ],
+     "pin": [
+      -12.5,
+      40.3
+     ],
+     "impact": 3,
+     "iso": [
+      "MZ"
+     ]
+    },
+    {
+     "id": "09-H01",
+     "d": "H",
+     "r": "09",
+     "place": "Mayotte",
+     "head": "Malaria notice continues",
+     "pr": "yellow",
+     "life": "Carried forward",
+     "adv": "CDC Level 2 (2 Jun)",
+     "ev": "Confirmed (CDC)",
+     "date": "Notice still listed 28 Nov",
+     "changed": "No change this week; CDC still lists the notice.",
+     "why": "Short stays still involve mosquito exposure.",
+     "trav": "Ask a travel clinician about antimalarial medication; use repellent.",
+     "desk": "Make sure fever after return from Mayotte is triaged as possible malaria.",
+     "refs": [
+      "R03"
+     ],
+     "pin": [
+      -12.8,
+      45.15
+     ],
+     "impact": 3,
+     "iso": [
+      "YT"
+     ]
+    }
+   ]
+  },
+  {
+   "code": "10",
+   "name": "Middle East",
+   "coverage": "full",
+   "health": "WHO warns of a meningitis surge among infants in Gaza, and an early influenza wave is reported in Iran.",
+   "security": "The Gulf is the week's most serious security picture: two Italian contractors were killed in Kuwait, Riyadh's financial district was hit twice in six days with 11 injured, a tanker was struck in the Strait of Hormuz, and Baghdad moved to take Kurdish border crossings.",
+   "cards": [
+    {
+     "id": "10-S01",
+     "d": "S",
+     "r": "10",
+     "place": "Kuwait",
+     "head": "Two Italian contractors killed at an air-defense site; Iranian attacks have resumed",
+     "pr": "red",
+     "life": "New",
+     "adv": "US Level 3 Reconsider Travel (22 Oct); Canada avoid non-essential travel; France formally advised against; FCDO regional-tensions update (18 Nov)",
+     "ev": "Confirmed (deaths: Kuwait Defense Ministry and Italian Foreign Ministry); attribution disputed (Iran denies)",
+     "date": "26 Nov, about 14:00 local",
+     "changed": "Two Italian technicians working for Rheinmetall Italia were killed on 26 November when drones, or debris from intercepted drones, struck an air-defense detection station in Kuwait; a Kuwaiti officer and a Pakistani national were injured. Kuwait and Italy blamed Iran, which denies involvement. Iranian drone attacks on Kuwait resumed in mid-November after about two months of calm. FCDO says Kuwait International Airport operates from Terminals 4 and 5 only, Terminal 1 is closed and schedules are reduced.",
+     "why": "Defense, energy and infrastructure contractors at or near military sites; all residents because of debris from interceptions.",
+     "trav": "Follow Kuwaiti civil-defense alerts; shelter in an interior room or stairwell; never approach drone or missile debris.",
+     "desk": "Review whether contractor staff need to be present at military or air-defense sites; reconfirm flights (Terminals 4 and 5) and land exit options, keeping in mind the parallel threat in Saudi Arabia (10-S02).",
+     "refs": [
+      "R29",
+      "R30",
+      "R31",
+      "R49",
+      "R51"
+     ],
+     "pin": [
+      29.37,
+      47.98
+     ],
+     "impact": 5,
+     "iso": [
+      "KW"
+     ],
+     "icon": "conflict"
+    },
+    {
+     "id": "10-S02",
+     "d": "S",
+     "r": "10",
+     "place": "Riyadh (King Abdullah Financial District), Saudi Arabia",
+     "head": "PIF Tower hit twice in six days; 11 injured on 24 November; most international flights to Riyadh canceled",
+     "pr": "red",
+     "life": "Updated",
+     "adv": "FCDO against all but essential travel, all travel within 10 km of Yemen border (18 Nov); US Level 3; Germany travel warning (20 Nov); France advises against stopping over at Riyadh and Dammam airports (13 Oct)",
+     "ev": "Confirmed (Saudi Civil Defense via Reuters); flight cancellations corroborated",
+     "date": "Strikes 19 and 24 Nov; Riyadh intercepts 25 and 28 Nov",
+     "changed": "A Houthi strike hit the Public Investment Fund tower, Riyadh's tallest building, on 24 November, injuring 11 (two Saudi, two Indian, three Nepali and four Egyptian nationals) according to Saudi Civil Defense; the same tower was hit on 19 November without injuries, and the Aramco tower in the district on 8 November. Reuters reports that the attacks have caused the cancellation of most international flights to Riyadh. Press reports collected by Angor cite missiles intercepted over Riyadh on 25 and 28 November. The Houthis also attacked the Jazan refinery in the south (26–27 November), condemned by Qatar.",
+     "why": "Staff working in or visiting KAFD and Riyadh hotels; anyone relying on King Khalid International Airport, which FCDO says remains at risk.",
+     "trav": "Follow Saudi Civil Defense alerts (one report says no phone alert preceded the 24 November strike); know the nearest interior shelter at the office and hotel.",
+     "desk": "Defer non-essential travel to Riyadh in line with FCDO; confirm each flight the day before. FCDO suggests that those wishing to leave consider traveling overland to a neighboring country and flying from there.",
+     "refs": [
+      "R32",
+      "R33",
+      "R36",
+      "A29",
+      "A42",
+      "R51"
+     ],
+     "pin": [
+      24.76,
+      46.64
+     ],
+     "impact": 5,
+     "iso": [
+      "SA"
+     ]
+    },
+    {
+     "id": "10-S03",
+     "d": "S",
+     "r": "10",
+     "place": "Strait of Hormuz and Gulf of Oman",
+     "head": "Tanker struck by a projectile; Gulf airspace bulletins need checking",
+     "pr": "orange",
+     "life": "Updated",
+     "adv": "UKMTO warnings; EASA CZIBs for the Persian Gulf, Iran and Saudi Arabia listed with validity 16 Nov",
+     "ev": "Confirmed incident (UKMTO via Reuters); attribution unknown",
+     "date": "26 Nov",
+     "changed": "UKMTO reported a tanker struck by an unknown projectile while transiting the Strait of Hormuz on 26 November, one of two vessels hit that day. EASA's bulletin page, checked on 28 November, still lists its Gulf-region bulletins with validity ending 16 November and no revision; their current status needs confirmation.",
+     "why": "Ship crews and offshore staff; airlines' Gulf routings and transfers through Dubai, Doha and Abu Dhabi.",
+     "trav": "Expect routing changes and delays on Gulf flights.",
+     "desk": "Confirm with EASA or the airlines which conflict-zone bulletins are in force before approving routes that overfly Iran, Iraq or the Gulf; brief vessel crews on current UKMTO guidance.",
+     "refs": [
+      "R34",
+      "R35"
+     ],
+     "pin": [
+      26.5,
+      56.4
+     ],
+     "impact": 3,
+     "iso": [
+      "OM",
+      "IR"
+     ]
+    },
+    {
+     "id": "10-S04",
+     "d": "S",
+     "r": "10",
+     "place": "Yemen: Lahj, Hodeidah, Taiz, Sanaa",
+     "head": "Coalition strikes kill dozens as the Saudi–Houthi war escalates",
+     "pr": "red",
+     "life": "Ongoing",
+     "adv": "US Level 4; FCDO, France, Canada, Germany: against all travel; EASA CZIB Yemen",
+     "ev": "Corroborated (local officials and Houthi media; figures not independently verified)",
+     "date": "24–27 Nov",
+     "changed": "Local officials said a coalition air strike on buses and trucks killed 26 in Lahj on 24 November. Press reports collected by Angor cite 17 killed in a strike on a telecom facility in Hodeidah (24 November) and 11 civilians in Taiz (27 November, Houthi media).",
+     "why": "Humanitarian staff and anyone in Yemen; telecommunications may be interrupted.",
+     "trav": "No travel except humanitarian or emergency response with a full security plan.",
+     "desk": "Confirm communications backup (satellite) and relocation plans for staff in Yemen.",
+     "refs": [
+      "R36",
+      "A28",
+      "R35",
+      "R51"
+     ],
+     "pin": [
+      14.8,
+      42.95
+     ],
+     "impact": 3,
+     "iso": [
+      "YE"
+     ]
+    },
+    {
+     "id": "10-S05",
+     "d": "S",
+     "r": "10",
+     "place": "Iraq: Kurdistan Region (Erbil) and border crossings with Iran and Syria",
+     "head": "Baghdad moves to take Kurdish oil and borders; two crossings closed",
+     "pr": "orange",
+     "life": "New",
+     "adv": "US Level 4; Germany travel warning (updated 27 Nov); FCDO against all travel to parts (18 Nov)",
+     "ev": "Confirmed (Iraqi government via The National); troop movements denied",
+     "date": "25–27 Nov",
+     "changed": "Thousands protested in Erbil on 26 November as the federal government moved to take control of Kurdish oil and border management; Baghdad denied reports of troop movements toward the Kurdistan Region. On 27 November the government closed two border crossings with Iran and Syria (crossings not identified in the sources checked). A protester was killed in clashes in Basra (25 November, press).",
+     "why": "Oil and gas staff in Kurdistan; overland logistics through northern border crossings; Erbil airport.",
+     "trav": "Avoid demonstrations in Erbil and Basra.",
+     "desk": "Identify which crossings are closed before approving overland movements; confirm Erbil airport operations and reassess if federal forces deploy toward the Kurdistan Region.",
+     "refs": [
+      "R37",
+      "R38",
+      "R39",
+      "A30",
+      "R51"
+     ],
+     "pin": [
+      36.19,
+      44.01
+     ],
+     "impact": 4,
+     "iso": [
+      "IQ"
+     ]
+    },
+    {
+     "id": "10-HS01",
+     "d": "HS",
+     "r": "10",
+     "place": "Gaza Strip",
+     "head": "Meningitis surge among infants; two MSF staff killed outside a clinic",
+     "pr": "orange",
+     "life": "New",
+     "adv": "US Level 4 Do Not Travel; Germany travel warning",
+     "ev": "Corroborated (WHO via WAFA; MSF statement reported by 7 independent outlets)",
+     "date": "24–27 Nov",
+     "changed": "WHO warned of a sharp rise in suspected meningitis among children in Gaza, with infants hardest hit. Médecins Sans Frontières said two of its staff were killed in an Israeli strike outside a Gaza clinic (27 November), bringing its staff deaths in Gaza to 17; strikes continued in Gaza City and the south.",
+     "why": "Humanitarian and medical staff; disease surveillance and treatment capacity are degraded.",
+     "trav": "Humanitarian staff should confirm meningococcal vaccination and respiratory-hygiene supplies.",
+     "desk": "Confirm with WHO or the health cluster which referral facilities still accept patients before deployment.",
+     "refs": [
+      "R40",
+      "A43",
+      "A38",
+      "R51"
+     ],
+     "pin": [
+      31.45,
+      34.4
+     ],
+     "impact": 3,
+     "iso": [
+      "PS"
+     ]
+    },
+    {
+     "id": "10-H01",
+     "d": "H",
+     "r": "10",
+     "place": "Iran (Sirjan and other cities)",
+     "head": "Early influenza wave; child deaths reported",
+     "pr": "yellow",
+     "life": "New",
+     "adv": "US Level 4; FCDO, France, Canada, Germany: against all travel",
+     "ev": "Early signal (Persian-language press)",
+     "date": "Reported 28 Nov",
+     "changed": "Persian-language press collected by Angor reports a spreading influenza wave in Iran and two child deaths in Sirjan (28 November), citing an infectious-disease specialists' association.",
+     "why": "Few corporate travelers given the war context; relevant to Iranian staff and neighboring hubs.",
+     "trav": "Seasonal influenza vaccination; mask in crowded indoor places.",
+     "desk": "No action beyond seasonal vaccination; reassess if WHO reports an unusual strain.",
+     "refs": [
+      "A31",
+      "R51"
+     ],
+     "pin": [
+      29.45,
+      55.68
+     ],
+     "impact": 3,
+     "iso": [
+      "IR"
+     ]
+    }
+   ]
+  },
+  {
+   "code": "11",
+   "name": "India and South Asia",
+   "coverage": "full",
+   "health": "Pakistan confirmed its tenth wild polio case of 2026, in Karak, a district free of polio for six years.",
+   "security": "An explosion near a school in Asadabad (Afghanistan) killed seven students; in Pakistan JUI-F called for nationwide road blockades, Bangladesh saw renewed garment-worker unrest, and Mumbai bus workers threaten a strike from 21 December.",
+   "cards": [
+    {
+     "id": "11-H01",
+     "d": "H",
+     "r": "11",
+     "place": "Karak, Khyber Pakhtunkhwa, Pakistan",
+     "head": "Tenth wild polio case of 2026; first in Karak in six years",
+     "pr": "orange",
+     "life": "New",
+     "adv": "CDC Global Polio, Level 2 (23 Sep); US State Dept Level 3",
+     "ev": "Confirmed (Pakistan Polio Eradication Programme via APP)",
+     "date": "Reported 25 Nov",
+     "changed": "Pakistan confirmed its tenth wild poliovirus case of 2026, in a girl from Karak district, the district's first case in six years.",
+     "why": "All travelers to Pakistan; long stays (over four weeks) may require proof of polio vaccination at exit.",
+     "trav": "Make sure your polio series is complete; ask about an adult booster.",
+     "desk": "For stays over four weeks, check the current polio exit-vaccination requirement and documentation before departure.",
+     "refs": [
+      "R41",
+      "R03",
+      "R51"
+     ],
+     "pin": [
+      33.1,
+      71.1
+     ],
+     "impact": 3,
+     "iso": [
+      "PK"
+     ]
+    },
+    {
+     "id": "11-S01",
+     "d": "S",
+     "r": "11",
+     "place": "Pakistan (nationwide; Rawalakot, AJK; Balochistan)",
+     "head": "JUI-F calls for nationwide road blockades; drone strikes in Balochistan",
+     "pr": "yellow",
+     "life": "New",
+     "adv": "US Level 3; FCDO against all travel to parts (18 Nov); EASA CZIB Pakistan",
+     "ev": "Early signal (press)",
+     "date": "23–28 Nov",
+     "changed": "Press reports collected by Angor: JUI-F leader Fazlur Rehman called for nationwide road blockades (26 November) and the party says scores were detained (28 November); protests continue in Rawalakot; civilians were injured in drone strikes in Washuk and Mastung (Balochistan).",
+     "why": "Road travel between cities and to airports on protest days.",
+     "trav": "Avoid rallies; allow extra time to reach airports.",
+     "desk": "Check blockade dates daily with the local security provider before road movements.",
+     "refs": [
+      "A32",
+      "R35",
+      "R51"
+     ],
+     "pin": [
+      30.2,
+      67.0
+     ],
+     "impact": 3,
+     "iso": [
+      "PK"
+     ],
+     "icon": "unrest"
+    },
+    {
+     "id": "11-S02",
+     "d": "S",
+     "r": "11",
+     "place": "Dhaka and garment belts, Bangladesh",
+     "head": "Garment workers' protests; tear gas and arson",
+     "pr": "yellow",
+     "life": "New",
+     "adv": "US Level 2; FCDO against all but essential travel to parts",
+     "ev": "Early signal (press)",
+     "date": "24–27 Nov",
+     "changed": "Press reports collected by Angor: police fired tear gas at fresh garment-worker protests (27 November), protests disrupted traffic (24 November) and a Grameen Bank branch was set on fire amid wider protests (25 November).",
+     "why": "Buyer and audit visits to factories around Dhaka, Gazipur and Savar; road access to the airport.",
+     "trav": "Avoid protest areas; travel to factories with the supplier's transport.",
+     "desk": "Confirm factory access with suppliers the day before audits.",
+     "refs": [
+      "A33",
+      "R51"
+     ],
+     "pin": [
+      23.8,
+      90.4
+     ],
+     "impact": 3,
+     "iso": [
+      "BD"
+     ]
+    },
+    {
+     "id": "11-S03",
+     "d": "S",
+     "r": "11",
+     "place": "Mumbai, India",
+     "head": "Bus workers threaten a strike from 21 December",
+     "pr": "yellow",
+     "life": "New (announced)",
+     "adv": "US Level 2",
+     "ev": "Early signal (press)",
+     "date": "Announced 27 Nov",
+     "changed": "Press reports collected by Angor say BEST bus workers protested at Azad Maidan and threaten a strike from 21 December, subject to a vote.",
+     "why": "Commuting and ground transport in Mumbai in late December.",
+     "trav": "No action now.",
+     "desk": "Recheck in mid-December; plan car services if the strike is confirmed.",
+     "refs": [
+      "A34",
+      "R51"
+     ],
+     "pin": [
+      19.0,
+      72.85
+     ],
+     "impact": 3,
+     "iso": [
+      "IN"
+     ]
+    },
+    {
+     "id": "11-S04",
+     "d": "S",
+     "r": "11",
+     "place": "Asadabad, Kunar province, Afghanistan",
+     "head": "Explosion near a school kills seven students and injures 99",
+     "pr": "orange",
+     "life": "New",
+     "adv": "US Level 4 Do Not Travel (updated 23 Nov); FCDO, France, Canada, Germany: against all travel; EASA CZIB Afghanistan",
+     "ev": "Confirmed (Taliban Interior Ministry spokesperson); cause under investigation",
+     "date": "28 Nov",
+     "changed": "At least seven students were killed and 99 injured in an explosion near a school in Asadabad, capital of Kunar province, the Interior Ministry spokesperson said on 28 November. The cause was still under investigation.",
+     "why": "Humanitarian and NGO staff in eastern Afghanistan; mass-casualty load on local health facilities.",
+     "trav": "No travel to Kunar without your organization's security approval.",
+     "desk": "For NGO staff in the east, confirm movement freezes and the casualty referral route to Jalalabad or Kabul.",
+     "refs": [
+      "A44",
+      "R51",
+      "R35"
+     ],
+     "pin": [
+      34.87,
+      71.15
+     ],
+     "impact": 3,
+     "iso": [
+      "AF"
+     ]
+    }
+   ]
+  },
+  {
+   "code": "12",
+   "name": "East and Southeast Asia",
+   "coverage": "full",
+   "health": "Dengue is rising locally in the Philippines (Cebu, Ilocos Norte); CDC's Bali Zika notice continues.",
+   "security": "A Myanmar military airstrike on a village school in Magway killed at least 18 and possibly 30; Taiwan held local elections on 28 November.",
+   "cards": [
+    {
+     "id": "12-S01",
+     "d": "S",
+     "r": "12",
+     "place": "Magway Region and Rakhine State, Myanmar",
+     "head": "Airstrike on a village school kills at least 18, possibly 30; Rakhine internet blackout",
+     "pr": "orange",
+     "life": "New",
+     "adv": "US Level 4 Do Not Travel; Canada avoid all travel",
+     "ev": "Corroborated (Myanmar Now; opposition via Reuters); tolls differ",
+     "date": "Reported 27–28 Nov",
+     "changed": "Myanmar Now reports at least 18 killed, including schoolchildren, in a military airstrike in Magway Region; the opposition, quoted by Reuters on 28 November, says at least 30 died at a village school. A press report collected by Angor says 120 Starlink terminals went offline in Rakhine State (26 November).",
+     "why": "Humanitarian operations in Magway and Rakhine; communications for field staff.",
+     "trav": "No travel to conflict-affected regions outside Yangon and Naypyidaw without a security plan.",
+     "desk": "Confirm alternative communications for staff in Rakhine.",
+     "refs": [
+      "R42",
+      "R43",
+      "A36",
+      "R51"
+     ],
+     "pin": [
+      20.15,
+      94.9
+     ],
+     "impact": 3,
+     "iso": [
+      "MM"
+     ],
+     "icon": "conflict"
+    },
+    {
+     "id": "12-S02",
+     "d": "S",
+     "r": "12",
+     "place": "Taiwan",
+     "head": "Local elections held on 28 November",
+     "pr": "yellow",
+     "life": "New (scheduled event)",
+     "adv": "US Level 1",
+     "ev": "Confirmed date (Wikipedia; Central Election Commission not checked)",
+     "date": "28 Nov",
+     "changed": "Taiwan held nationwide local elections on 28 November; authorities had opened 54 investigations into suspected foreign interference and electoral fraud.",
+     "why": "Rallies and post-result gatherings in Taipei and other cities.",
+     "trav": "Avoid election-night gatherings; expect traffic around party offices.",
+     "desk": "No action unless results are contested.",
+     "refs": [
+      "R44",
+      "R51"
+     ],
+     "pin": [
+      25.03,
+      121.56
+     ],
+     "impact": 3,
+     "iso": [
+      "TW"
+     ],
+     "icon": "info"
+    },
+    {
+     "id": "12-H01",
+     "d": "H",
+     "r": "12",
+     "place": "Cebu (Mandaue City) and Ilocos Norte, Philippines",
+     "head": "Dengue rises; hospital beds added in Mandaue",
+     "pr": "yellow",
+     "life": "New",
+     "adv": "CDC Global Dengue, Level 1; US State Dept Level 2",
+     "ev": "Early signal (press)",
+     "date": "27–28 Nov",
+     "changed": "Press reports collected by Angor: dengue cases rising in Mandaue City with beds added at the city hospital (27 November); Ilocos Norte logged 53 new cases in a week (28 November).",
+     "why": "Cebu manufacturing and outsourcing sites; Ilocos travel.",
+     "trav": "Use repellent and screened rooms; seek care early for fever.",
+     "desk": "Check the receiving private hospital in Cebu for travelers with chronic conditions.",
+     "refs": [
+      "A35",
+      "R51"
+     ],
+     "pin": [
+      10.33,
+      123.93
+     ],
+     "impact": 3,
+     "iso": [
+      "PH"
+     ]
+    },
+    {
+     "id": "12-H02",
+     "d": "H",
+     "r": "12",
+     "place": "Bali, Indonesia",
+     "head": "Zika notice continues",
+     "pr": "yellow",
+     "life": "Carried forward",
+     "adv": "CDC Level 2 (7 Aug)",
+     "ev": "Confirmed (CDC)",
+     "date": "Notice still listed 28 Nov",
+     "changed": "No change this week; CDC still lists the notice.",
+     "why": "Pregnant travelers and those planning pregnancy.",
+     "trav": "If pregnant or planning pregnancy, get specific advice before travel.",
+     "desk": "Route pregnant travelers to medical review before approving Bali trips.",
+     "refs": [
+      "R03"
+     ],
+     "pin": [
+      -8.4,
+      115.2
+     ],
+     "impact": 3,
+     "iso": [
+      "ID"
+     ]
+    }
+   ]
+  },
+  {
+   "code": "13",
+   "name": "Pacific and Oceania",
+   "coverage": "full",
+   "health": "No new outbreak notice was verified; the Pacific Community (SPC) alert digest was not reviewed this edition.",
+   "security": "The northern Cook Islands are recovering from Category 5 Cyclone Xavier; a deep M6.5 earthquake near Vanuatu on 23 November caused no reported damage.",
+   "cards": [
+    {
+     "id": "13-S01",
+     "d": "S",
+     "r": "13",
+     "place": "Northern Cook Islands (Nassau, Manihiki, Rakahanga)",
+     "head": "Recovery after Category 5 Cyclone Xavier; end of emergency not verified",
+     "pr": "yellow",
+     "life": "Updated",
+     "adv": "None",
+     "ev": "Corroborated for the cyclone; emergency lifting from one secondary source",
+     "date": "Cyclone 16–19 Nov; emergency reportedly lifted 24 Nov",
+     "changed": "Category 5 Cyclone Xavier crossed the northern Cook Islands around 18–19 November. A secondary report says the Nassau emergency was lifted on 24 November and recovery has begun; this was not confirmed with Emergency Management Cook Islands, so it is not shown as a closure.",
+     "why": "Inter-island flights and supply to the northern atolls; Rarotonga itself was not reported damaged in the sources checked.",
+     "trav": "Check inter-island flight status before planning northern-atoll travel.",
+     "desk": "Confirm with Emergency Management Cook Islands whether the emergency is formally over.",
+     "refs": [
+      "R47"
+     ],
+     "pin": [
+      -10.4,
+      -161.0
+     ],
+     "impact": 3,
+     "iso": [
+      "CK"
+     ]
+    }
+   ]
+  },
+  {
+   "code": "14",
+   "name": "Antarctica",
+   "coverage": "full",
+   "health": "Standing baseline: definitive medical care is days away and evacuation depends on weather and aircraft availability.",
+   "security": "No incident affecting a station, voyage or flight was found in the sources checked.",
+   "cards": [
+    {
+     "id": "14-G01",
+     "d": "G",
+     "r": "14",
+     "place": "Antarctic stations and voyages",
+     "head": "Standing baseline: distance from definitive care",
+     "pr": "gray",
+     "life": "Baseline",
+     "adv": "None",
+     "ev": "No new information (sources checked)",
+     "date": "Austral summer season, November–March",
+     "changed": "No incident affecting a station, voyage or flight was found in the Angor feed or other sources checked this week.",
+     "why": "Expedition cruises and station rotations peak in the austral summer; evacuation depends on weather and aircraft.",
+     "trav": "Complete the operator's medical and dental requirements and carry a medicine reserve.",
+     "desk": "Confirm the operator's evacuation plan and who funds it before departure.",
+     "refs": [],
+     "pin": null,
+     "impact": 3,
+     "iso": []
+    }
+   ]
+  }
+ ],
+ "refs": {
+  "R01": {
+   "publisher": "ECDC",
+   "issuer": "ECDC",
+   "title": "Updates for Ebola disease outbreak caused by Bundibugyo virus – Multi-country – 2026",
+   "date": "Update 26 Nov 2026 (data to 24 Nov); earlier updates 16 and 19 Nov",
+   "url": "https://www.ecdc.europa.eu/en/public-health-events/2026-eip-00026",
+   "supports": "DRC 12,021 confirmed cases, 5,904 deaths; 11,504 and 5,630 on 19 Nov; eight provinces"
+  },
+  "R02": {
+   "publisher": "ECDC",
+   "issuer": "Kenya MoH; NCDC; Geneva University Hospitals",
+   "title": "Ebola disease – multi-country (EpiPulse event)",
+   "date": "17 Nov 2026",
+   "url": "https://www.ecdc.europa.eu/en/epipulse_event/2144",
+   "supports": "Kenya 9 cases, 2 deaths, discharges 3–11 Nov, contacts released 11 Nov; Nigeria case discharged 11 Nov, contacts released 13 Nov"
+  },
+  "R03": {
+   "publisher": "CDC",
+   "issuer": "CDC",
+   "title": "Travel Health Notices (list)",
+   "date": "Accessed 28 Nov 2026",
+   "url": "https://wwwnc.cdc.gov/travel/notices",
+   "supports": "Notice levels and dates: Ebola DRC L4/L3 (4 Aug); malaria Panama L2 (17 Nov); yellow fever BF/CI/GH L2 (9 Nov); MDR typhoid Senegal L1 (18 Nov); global dengue L1 (10 Nov); others"
+  },
+  "R04": {
+   "publisher": "PAHO/WHO",
+   "issuer": "PAHO",
+   "title": "PAHO urges countries to step up efforts to stop measles outbreaks",
+   "date": "17 Nov 2026; commission met 10–13 Nov; data to 13 Nov",
+   "url": "https://www.paho.org/node/105661",
+   "supports": "US, Mexico, Bolivia lost elimination status; 58,213 cases and 82 deaths in the Americas"
+  },
+  "R05": {
+   "publisher": "Al Jazeera",
+   "issuer": "Virginia Department of Health",
+   "title": "Virginia reports first measles-linked death of 2026 in child younger than 5",
+   "date": "22 Nov 2026",
+   "url": "https://www.aljazeera.com/news/2026/11/22/virginia-reports-first-measles-linked-death-of-2026-in-child-younger-than-5",
+   "supports": "Child death in Virginia (headline only reviewed)"
+  },
+  "R06": {
+   "publisher": "ECDC",
+   "issuer": "US authorities",
+   "title": "Avian influenza A(H5N1) human cases – United States – 2024-2026",
+   "date": "Update 3 Nov 2026 (cases as of 1 Nov)",
+   "url": "https://www.ecdc.europa.eu/en/public-health-events/2024-irv-00003",
+   "supports": "Three human cases in Yakima County, one death"
+  },
+  "R07": {
+   "publisher": "The Hill",
+   "issuer": "Office of the Governor of New York",
+   "title": "Hochul declares state of emergency in New York counties ahead of Thanksgiving storm",
+   "date": "About 25 Nov 2026",
+   "url": "https://thehill.com/homenews/state-watch/6244382-hochul-declares-thanksgiving-emergency/",
+   "supports": "State of emergency (headline only reviewed)"
+  },
+  "R08": {
+   "publisher": "Anadolu Agency",
+   "issuer": "",
+   "title": "New York declares emergency as Thanksgiving storm disrupts parades, travel",
+   "date": "26 Nov 2026",
+   "url": "https://www.aa.com.tr/en/americas/new-york-declares-emergency-as-thanksgiving-storm-disrupts-parades-travel/4139551",
+   "supports": "Travel disruption (headline only reviewed)"
+  },
+  "R09": {
+   "publisher": "Le Nouvelliste",
+   "issuer": "Haitian National Police",
+   "title": "10 dead and 7 injured in Kenscoff, police announce the hunt for the 'terrorists'",
+   "date": "About 25 Nov 2026",
+   "url": "https://lenouvelliste.com/article/274288/10-dead-and-7-injured-in-kenscoff-police-announce-the-hunt-for-the-terrorists-behind-this-attack",
+   "supports": "10 dead, 7 injured (headline only reviewed)"
+  },
+  "R10": {
+   "publisher": "CNN en Español / EFE",
+   "issuer": "Colombian authorities",
+   "title": "Un atentado en Meta, Colombia, deja al menos 23 heridos",
+   "date": "24 Nov 2026",
+   "url": "https://cnnespanol.cnn.com/2026/11/24/colombia/atentado-meta-colombia-bomba-heridos-efe",
+   "supports": "At least 23 injured (headline only reviewed)"
+  },
+  "R11": {
+   "publisher": "Infobae",
+   "issuer": "",
+   "title": "Atentado con carro bomba contra la Gobernación del Meta dejó 23 heridos",
+   "date": "24 Nov 2026",
+   "url": "https://www.infobae.com/colombia/2026/11/24/atentado-con-carro-bomba-contra-la-gobernacion-del-meta-abelardo-de-la-espriella-se-pronuncio-tras-explosion-en-villavicencio/",
+   "supports": "Target: Meta governor's building, Villavicencio"
+  },
+  "R12": {
+   "publisher": "El Comercio (Ecuador)",
+   "issuer": "Ministry of Public Health",
+   "title": "Ecuador registra 50 muertes por dengue y supera los 48 000 contagios en 2026",
+   "date": "24 Nov 2026",
+   "url": "https://www.elcomercio.com/actualidad/ecuador/ecuador-registra-50-muertes-por-dengue/",
+   "supports": "50 deaths, >48,000 cases"
+  },
+  "R13": {
+   "publisher": "Al Jazeera",
+   "issuer": "Brussels Airport; skeyes",
+   "title": "Anti-austerity strike spurs transport chaos across Belgium",
+   "date": "23 Nov 2026",
+   "url": "https://www.aljazeera.com/news/2026/11/23/anti-austerity-strike-spurs-transport-chaos-across-belgium",
+   "supports": "Strike and flight cancellations; 404 flights figure from several aviation outlets"
+  },
+  "R14": {
+   "publisher": "Euronews",
+   "issuer": "Estonian Foreign Ministry",
+   "title": "Estonia will close border with Russia 'to secure Europe', foreign minister says",
+   "date": "27 Nov 2026",
+   "url": "https://www.euronews.com/2026/11/27/estonia-will-close-border-with-russia-to-secure-europe-foreign-minister-says-during-baku-v",
+   "supports": "Closure from 1 December"
+  },
+  "R15": {
+   "publisher": "Bloomberg",
+   "issuer": "Estonian government",
+   "title": "Estonia to close border with Russia for six months after sabotage incidents",
+   "date": "20 Nov 2026",
+   "url": "https://www.bloomberg.com/news/articles/2026-11-20/estonia-to-close-russian-border-as-moscow-threatens-response",
+   "supports": "Six-month duration (headline only; not opened)"
+  },
+  "R16": {
+   "publisher": "Sofia Globe",
+   "issuer": "NIMH Bulgaria",
+   "title": "Bulgaria issues highest-level dangerous weather warning for snow, wind on November 28",
+   "date": "27 Nov 2026",
+   "url": "https://sofiaglobe.com/2026/11/27/bulgaria-issues-highest-level-dangerous-weather-warning-for-snow-wind-on-november-28/",
+   "supports": "Red warning 28 Nov"
+  },
+  "R17": {
+   "publisher": "Sofia Globe",
+   "issuer": "NIMH Bulgaria",
+   "title": "Warning of dangerous weather in Bulgaria on November 29 because of forecast heavy snowfalls",
+   "date": "28 Nov 2026",
+   "url": "https://sofiaglobe.com/2026/11/28/warning-of-dangerous-weather-in-bulgaria-on-november-29-because-of-forecast-heavy-snowfalls/",
+   "supports": "Warning 29 Nov"
+  },
+  "R18": {
+   "publisher": "ICCT",
+   "issuer": "ABW (Poland)",
+   "title": "The Kraków attack and the alleged end of Poland's 'innocence'",
+   "date": "19 Nov 2026",
+   "url": "https://icct.nl/publication/krakow-attack-and-alleged-end-polands-innocence",
+   "supports": "Kraków attack 7 Nov; plot foiled 16 Nov"
+  },
+  "R19": {
+   "publisher": "Kyiv Independent",
+   "issuer": "Kyiv city authorities",
+   "title": "Russia slams Kyiv in ballistic missile attack, hits shopping center",
+   "date": "25 Nov 2026",
+   "url": "https://kyivindependent.com/russia-slams-kyiv-in-ballistic-missile-attack-hits-shopping-center/",
+   "supports": "Shopping center hit; injuries"
+  },
+  "R20": {
+   "publisher": "US News / Reuters",
+   "issuer": "Kyiv mayor",
+   "title": "Russian forces hit Kyiv with ballistic missiles, seven wounded, mayor says",
+   "date": "25 Nov 2026",
+   "url": "https://www.usnews.com/news/world/articles/2026-11-25/russian-forces-hit-kyiv-with-ballistic-missiles-mayor-says",
+   "supports": "Seven wounded"
+  },
+  "R21": {
+   "publisher": "Al Jazeera",
+   "issuer": "Egyptian authorities",
+   "title": "Egypt detains driver over Cairo fuel tanker fire that killed 31",
+   "date": "26 Nov 2026",
+   "url": "https://www.aljazeera.com/news/2026/11/26/egypt-detains-driver-over-cairo-fuel-tanker-fire-that-killed-31",
+   "supports": "31 dead; driver detained"
+  },
+  "R22": {
+   "publisher": "CNBC",
+   "issuer": "President of Ukraine",
+   "title": "Zelenskyy praises 'exemplary' drone operation that sank Russian warship in a Libyan port",
+   "date": "23 Nov 2026",
+   "url": "https://www.cnbc.com/2026/11/23/ukraine-russia-warship-libya.html",
+   "supports": "Warship sunk in Libyan port"
+  },
+  "R23": {
+   "publisher": "CBS News",
+   "issuer": "Libyan officials",
+   "title": "Russian warship struck by suspected Ukrainian sea drones at Benghazi naval base",
+   "date": "About 22–23 Nov 2026",
+   "url": "https://www.cbsnews.com/news/russian-warship-struck-suspected-ukrainian-sea-drones-benghazi-naval-base-libya-officials/",
+   "supports": "Location: Benghazi naval base"
+  },
+  "R24": {
+   "publisher": "France 24",
+   "issuer": "",
+   "title": "Mali : le JNIM lance un ultimatum aux habitants de Tonka",
+   "date": "26 Nov 2026",
+   "url": "https://www.france24.com/fr/vid%C3%A9o/20261126-mali-le-jnim-lance-un-ultimatum-aux-habitants-de-tonka",
+   "supports": "Ultimatum to Tonka residents"
+  },
+  "R25": {
+   "publisher": "United Nations Sudan",
+   "issuer": "UN Resident and Humanitarian Coordinator",
+   "title": "Statement by Denise Brown on drone strikes in Khartoum",
+   "date": "About 22–23 Nov 2026",
+   "url": "https://sudan.un.org/en/326492-statement-united-nations-resident-and-humanitarian-coordinator-sudan-denise-brown-drone",
+   "supports": "Official UN statement (title only reviewed)"
+  },
+  "R26": {
+   "publisher": "Al Jazeera",
+   "issuer": "",
+   "title": "Drone attacks kill four near Sudan's capital, damage UN building",
+   "date": "22 Nov 2026",
+   "url": "https://www.aljazeera.com/news/2026/11/22/rsf-drones-kill-four-in-khartoum",
+   "supports": "4 killed; UN building damaged"
+  },
+  "R27": {
+   "publisher": "Radio Tamazuj",
+   "issuer": "Office of the President, South Sudan (SSBC broadcast)",
+   "title": "Kiir ends state of emergency in 4 states as analyst questions impact",
+   "date": "27 Nov 2026",
+   "url": "https://www.radiotamazuj.org/en/news/article/kiir-ends-state-of-emergency-in-4-states-as-analyst-questions-impact",
+   "supports": "Four states; immediate effect; original order of 29 Jul"
+  },
+  "R28": {
+   "publisher": "Africanews",
+   "issuer": "",
+   "title": "South Sudan's president lifts state of emergency in four regions ahead of polls",
+   "date": "27 Nov 2026",
+   "url": "https://www.africanews.com/2026/11/27/south-sudans-president-lifts-state-of-emergency-in-four-regions-ahead-of-polls/",
+   "supports": "Corroboration"
+  },
+  "R29": {
+   "publisher": "CBC News",
+   "issuer": "Italian Foreign Ministry; Kuwait Defense Ministry",
+   "title": "Iran denies involvement after 2 Italian technicians killed in attack on Kuwait site",
+   "date": "26 Nov 2026",
+   "url": "https://www.cbc.ca/news/world/italian-workers-killed-kuwait-iran-strike-9.7437089",
+   "supports": "Two Rheinmetall Italia technicians killed at air-defense station"
+  },
+  "R30": {
+   "publisher": "ABC News (Australia)",
+   "issuer": "Kuwait Defense Ministry",
+   "title": "Two Italian workers killed in drone strike on Kuwait, Iran denies involvement",
+   "date": "27 Nov 2026",
+   "url": "https://www.abc.net.au/news/2026-11-27/italians-killed-in-kuwait-attack-iran/107432996",
+   "supports": "Injured: Kuwaiti officer, Pakistani national; vessels hit in Hormuz"
+  },
+  "R31": {
+   "publisher": "UK FCDO",
+   "issuer": "UK FCDO",
+   "title": "Kuwait travel advice",
+   "date": "Updated 18 Nov 2026; still current 28 Nov",
+   "url": "https://www.gov.uk/foreign-travel-advice/kuwait",
+   "supports": "Airport operating from T4/T5, T1 closed, reduced schedules; shelter guidance"
+  },
+  "R32": {
+   "publisher": "Reuters (via Yahoo News)",
+   "issuer": "Saudi Civil Defense",
+   "title": "Eleven hurt in second Houthi strike within days on Riyadh's tallest tower",
+   "date": "24 Nov 2026",
+   "url": "https://www.yahoo.com/news/world/articles/eleven-hurt-second-houthi-strike-164808701.html",
+   "supports": "11 injured; most international flights to Riyadh canceled; AFC Asian Cup postponed"
+  },
+  "R33": {
+   "publisher": "UK FCDO",
+   "issuer": "UK FCDO",
+   "title": "Saudi Arabia travel advice",
+   "date": "Updated 18 Nov 2026; still current 28 Nov",
+   "url": "https://www.gov.uk/foreign-travel-advice/saudi-arabia",
+   "supports": "Advice levels; airport struck 10 Oct; overland departure option"
+  },
+  "R34": {
+   "publisher": "MarketScreener / Reuters",
+   "issuer": "UKMTO",
+   "title": "Tanker struck by projectile while transiting Strait of Hormuz, UKMTO says",
+   "date": "26 Nov 2026",
+   "url": "https://www.marketscreener.com/news/tanker-struck-by-projectile-while-transiting-strait-of-hormuz-ukmto-says-ce7851d8d18ef125",
+   "supports": "Tanker struck; cause unknown"
+  },
+  "R35": {
+   "publisher": "EASA",
+   "issuer": "EASA",
+   "title": "Conflict Zone Information Bulletins (list)",
+   "date": "Accessed 28 Nov 2026",
+   "url": "https://www.easa.europa.eu/en/domains/air-operations/czibs",
+   "supports": "16 active CZIBs; Gulf-region bulletins listed with validity 16 Nov 2026"
+  },
+  "R36": {
+   "publisher": "South China Morning Post",
+   "issuer": "Saudi-led coalition; local officials (Yemen)",
+   "title": "Saudi capital's tallest skyscraper hit again in 'terrorist attack'",
+   "date": "25 Nov 2026",
+   "url": "https://www.scmp.com/news/world/middle-east/article/3375667/saudi-condemns-terrorist-attack-after-riyadh-skyscraper-hit-twice-week",
+   "supports": "Lahj strike killed 26; October airport attack killed 14"
+  },
+  "R37": {
+   "publisher": "The National",
+   "issuer": "Government of Iraq",
+   "title": "Iraq's government closes two border crossings with Iran and Syria",
+   "date": "27 Nov 2026",
+   "url": "https://www.thenationalnews.com/news/mena/2026/11/27/iraqs-government-closes-two-border-crossing-with-iran-and-syria/",
+   "supports": "Two crossings closed (headline only reviewed)"
+  },
+  "R38": {
+   "publisher": "Arab News / AP",
+   "issuer": "",
+   "title": "Thousands protest in Irbil as Baghdad moves to seize Kurdish oil and border control",
+   "date": "26 Nov 2026",
+   "url": "https://www.arabnews.com/middle-east/thousands-protest-in-irbil-as-baghdad-moves-to-seize-kurdish-oil-and-border-control-3014202",
+   "supports": "Erbil protests"
+  },
+  "R39": {
+   "publisher": "Al Jazeera",
+   "issuer": "Government of Iraq",
+   "title": "Iraq denies reports of troop movements towards Kurdish region",
+   "date": "26 Nov 2026",
+   "url": "https://www.aljazeera.com/news/2026/11/26/iraq-denies-reports-of-troop-movements-towards-kurdish-region",
+   "supports": "Denial of troop movements"
+  },
+  "R40": {
+   "publisher": "WAFA",
+   "issuer": "WHO",
+   "title": "WHO warns of sharp rise in suspected meningitis cases among children in Gaza",
+   "date": "About 26–27 Nov 2026",
+   "url": "https://english.wafa.ps/Pages/Details/177350",
+   "supports": "Meningitis rise, infants hardest hit (headline only reviewed)"
+  },
+  "R41": {
+   "publisher": "APP",
+   "issuer": "Pakistan Polio Eradication Programme",
+   "title": "Pakistan reports 10th polio case from Karak",
+   "date": "25 Nov 2026",
+   "url": "https://www.app.com.pk/national/pakistan-reports-10th-polio-case-from-karak/",
+   "supports": "10th case of 2026; first in Karak in six years"
+  },
+  "R42": {
+   "publisher": "Myanmar Now",
+   "issuer": "",
+   "title": "Myanmar junta airstrike kills at least 18, including schoolchildren, in Magway Region",
+   "date": "27 Nov 2026",
+   "url": "https://myanmar-now.org/en/news/myanmar-junta-airstrike-kills-at-least-18-including-schoolchildren-in-magway-region/",
+   "supports": "At least 18 killed"
+  },
+  "R43": {
+   "publisher": "Reuters (via Yahoo News)",
+   "issuer": "Myanmar opposition",
+   "title": "Myanmar military airstrike on village school kills at least 30 people, opposition says",
+   "date": "28 Nov 2026",
+   "url": "https://www.yahoo.com/news/articles/myanmar-military-airstrike-village-school-123055911.html",
+   "supports": "At least 30 killed (opposition figure)"
+  },
+  "R44": {
+   "publisher": "Wikipedia",
+   "issuer": "",
+   "title": "2026 Taiwanese local elections",
+   "date": "Accessed 28 Nov 2026",
+   "url": "https://en.wikipedia.org/wiki/2026_Taiwanese_local_elections",
+   "supports": "Election date 28 Nov; interference investigations"
+  },
+  "R45": {
+   "publisher": "Zambia Monitor",
+   "issuer": "Zambia Police Service",
+   "title": "Police advise civil society against planned November 25 term limits protest",
+   "date": "About 24 Nov 2026",
+   "url": "https://www.zambiamonitor.com/police-advise-civil-society-against-planned-november-25-term-limits-protest/",
+   "supports": "Police position on 25 Nov march"
+  },
+  "R46": {
+   "publisher": "Reuters (via Yahoo News)",
+   "issuer": "Zambia Police Service",
+   "title": "Zambia bans protest against push to remove presidential term limits",
+   "date": "About 25–26 Nov 2026",
+   "url": "https://www.yahoo.com/news/politics/articles/zambia-bans-protest-against-push-002215670.html",
+   "supports": "Protest banned"
+  },
+  "R47": {
+   "publisher": "1News (New Zealand)",
+   "issuer": "",
+   "title": "Cyclone Xavier slowly weakens as it tracks through Cook Islands",
+   "date": "19 Nov 2026",
+   "url": "https://www.1news.co.nz/2026/11/19/cyclone-xavier-slowly-weakens-as-it-tracks-through-cook-islands/",
+   "supports": "Cyclone path and timing"
+  },
+  "R48": {
+   "publisher": "Anadolu Agency",
+   "issuer": "USGS",
+   "title": "Magnitude 6.5 earthquake strikes Vanuatu region, no tsunami threat",
+   "date": "23 Nov 2026",
+   "url": "https://aa.com.tr/en/asia-pacific/magnitude-65-earthquake-strikes-vanuatu-region-no-tsunami-threat/4133942",
+   "supports": "No tsunami threat (regional assessment)"
+  },
+  "R49": {
+   "publisher": "Al Jazeera",
+   "issuer": "Kuwait authorities",
+   "title": "Kuwait reports drone attacks as Iran, US trade attacks on Qeshm and Bahrain",
+   "date": "17 Nov 2026",
+   "url": "https://aljazeera.com/news/2026/11/17/kuwait-reports-drone-attacks-as-iran-us-trade-attacks-on-qeshm-and-bahrain",
+   "supports": "Attacks resumed in mid-November"
+  },
+  "R50": {
+   "publisher": "UKHSA",
+   "issuer": "WHO; Africa CDC",
+   "title": "Outbreaks under monitoring: week 44 (week ending 1 November 2026)",
+   "date": "5 Nov 2026",
+   "url": "https://www.gov.uk/government/publications/outbreaks-under-monitoring-in-2026/outbreaks-under-monitoring-week-44-week-ending-1-november-2026",
+   "supports": "Uganda outbreak declared over 27 Aug 2026"
+  },
+  "R51": {
+   "publisher": "Angor Intelligence",
+   "issuer": "US State Dept; UK FCDO; France MEAE; Global Affairs Canada; Auswärtiges Amt",
+   "title": "Advisory levels aggregated by Angor (member layer)",
+   "date": "Snapshot 28 Nov 2026, 14:29 UTC; issuer update dates shown in each entry",
+   "url": "https://angor.fr",
+   "supports": "Official advisory levels quoted in the 'Official advisory level' field"
+  },
+  "A01": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (DRC)",
+   "title": "Ebola/Rutshuru: un premier cas confirmé à Kanyabayonga, dans la zone de santé de Kibirizi",
+   "date": "23 Nov",
+   "url": "https://actualite.cd/2026/11/23/ebolarutshuru-un-premier-cas-confirme-kanyabayonga-dans-la-zone-de-sante-de-kibirizi",
+   "supports": "Single collected item, Admiralty grade C4"
+  },
+  "A02": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (DRC)",
+   "title": "Ebola au Nord-Kivu : Beni reste l'épicentre avec 12 nouveaux cas en 24 heures",
+   "date": "24 Nov",
+   "url": "https://kivumorningpost.com/2026/11/24/ebola-au-nord-kivu-beni-reste-lepicentre-avec-12-nouveaux-cas-en-24-heures/",
+   "supports": "Single collected item, Admiralty grade C4"
+  },
+  "A03": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (DRC)",
+   "title": "RDC: une équipe de riposte à Ebola évacuée en raison de l'insécurité au nord de Bunia",
+   "date": "23 Nov",
+   "url": "https://angor.fr",
+   "supports": "Single collected item, Admiralty grade B4"
+  },
+  "A04": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (DRC)",
+   "title": "Ituri : au moins 10 morts dans des affrontements entre les FARDC et la CRP",
+   "date": "24 Nov",
+   "url": "https://angor.fr",
+   "supports": "Single collected item, Admiralty grade C4"
+  },
+  "A05": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (allAfrica)",
+   "title": "Heavy Fighting in Ituri Traps DR Congo Ebola Responders - WHO",
+   "date": "24 Nov",
+   "url": "https://t.me/africaintel/15994",
+   "supports": "Single collected item, Admiralty grade C4"
+  },
+  "A06": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (DRC)",
+   "title": "Recrudescence des enlèvements sur les routes de la chefferie de Bwito au Nord-Kivu",
+   "date": "27 Nov",
+   "url": "https://www.radiookapi.net/2026/11/27/actualite/securite/recrudescence-des-enlevements-sur-les-routes-de-la-chefferie-de-bwito",
+   "supports": "Single collected item, Admiralty grade B4"
+  },
+  "A07": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (US)",
+   "title": "Pennsylvania reports ninth measles death in ongoing state outbreak",
+   "date": "24 Nov",
+   "url": "https://www.aljazeera.com/news/2026/11/24/pennsylvania-reports-ninth-measles-death-in-ongoing-state-outbreak",
+   "supports": "Single collected item, Admiralty grade B4"
+  },
+  "A08": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "WHO feed",
+   "title": "Influenza A(H5N1) - United States of America",
+   "date": "24 Nov",
+   "url": "https://angor.fr",
+   "supports": "Single collected item, Admiralty grade A1"
+  },
+  "A09": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "NWS feed",
+   "title": "Coastal Flood, Flood and High Wind Warnings (NY, NJ, CT, MD, VA, NC, RI, FL, CA, OR, WA)",
+   "date": "24–28 Nov",
+   "url": "https://alerts.weather.gov/",
+   "supports": "Single collected item, Admiralty grade A1"
+  },
+  "A10": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (US)",
+   "title": "Pier collapses, seawalls breached, homes flooded as big waves, historic high tides hit California; Bay Area airports, coast under extreme flood threat",
+   "date": "23 and 27 Nov",
+   "url": "https://angor.fr",
+   "supports": "Single collected item, Admiralty grade B4"
+  },
+  "A11": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Mexico)",
+   "title": "Toque de queda en Guasave; Guardia Nacional mantendrá vigilancia permanente en carreteras de Guasave tras los bloqueos e incendios",
+   "date": "23 and 25 Nov",
+   "url": "https://angor.fr",
+   "supports": "Single collected item, Admiralty grade C4"
+  },
+  "A13": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Haiti)",
+   "title": "Haïti - FLASH : Au moins 54 terroristes tués en 2 jours",
+   "date": "23 Nov",
+   "url": "https://www.haitilibre.com/article-48957-haiti-flash-au-moins-54-terroristes-tues-en-2-jours-videos.html",
+   "supports": "Single collected item, Admiralty grade B3"
+  },
+  "A14": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Panama)",
+   "title": "Casos de malaria superan los 6,400 en Panamá; Minsa mantiene búsqueda de pacientes",
+   "date": "23 Nov",
+   "url": "https://www.tvn-2.com/nacionales/malaria-superan-panama-ministerio-de-salud-pacientes_1_2272289.html",
+   "supports": "Single collected item, Admiralty grade B4"
+  },
+  "A15": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Colombia, Venezuela)",
+   "title": "Drone attacks: Condoto (Chocó), Curumaní (Cesar), Cúcuta, Dagua (Valle), Nariño solar farms, northern Colombia; 'los cinco ataques terroristas entre el 21 y el 23 de noviembre'; Pasto drone ban; Venezuelan border families",
+   "date": "23–28 Nov",
+   "url": "https://www.eltiempo.com/colombia/otras-ciudades/drones-explosivos-y-un-carro-bomba-cinco-ataques-violentos-se-registraron-en-colombia-entre-el-21-y-el-23-de-noviembre-3603953",
+   "supports": "Single collected item, Admiralty grade B4–C3"
+  },
+  "A16": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Peru)",
+   "title": "Dengue pone al límite a los hospitales: Lambayeque y Áncash sin camas UCI disponibles; Lambayeque supera los 20.000 casos de dengue y reporta 45 muertes",
+   "date": "25–26 Nov",
+   "url": "https://elcomercio.pe/peru/lambayeque/lambayeque-supera-los-20000-casos-de-dengue-y-reporta-45-muertes-ultimas-noticia/",
+   "supports": "Single collected item, Admiralty grade B4"
+  },
+  "A17": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Bolivia)",
+   "title": "Bloqueo en la ruta Oruro–Potosí–Chuquisaca; protesta del magisterio en Cochabamba; miles protestan por el alto costo de la vida",
+   "date": "24–28 Nov",
+   "url": "https://angor.fr",
+   "supports": "Single collected item, Admiralty grade B4–C4"
+  },
+  "A18": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Meteoalarm feed",
+   "title": "Red warnings: Bulgaria snow/ice and wind (6 zones); Greece rain and thunderstorms (3 zones); Montenegro rain (2 zones); Croatia wind (1 zone)",
+   "date": "25–28 Nov",
+   "url": "https://angor.fr",
+   "supports": "Single collected item, Admiralty grade A1"
+  },
+  "A19": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (France)",
+   "title": "Le secteur du remorquage portuaire en grève reconductible à partir du 2 décembre à La Rochelle et dans tous les ports",
+   "date": "27 Nov",
+   "url": "https://www.sudouest.fr/economie/social/greve/le-secteur-du-remorquage-portuaire-en-greve-reconductible-a-partir-du-2-decembre-a-la-rochelle-et-dans-tous-les-ports-francais-31699060.php",
+   "supports": "Single collected item, Admiralty grade B4"
+  },
+  "A20": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Ukraine)",
+   "title": "Russian strike on Dymer claims 12 lives; Ukraine battles to keep lights on in Odesa; students to learn from home in Odesa",
+   "date": "23–25 Nov",
+   "url": "https://www.pravda.com.ua/eng/news/2026/11/24/8064333/",
+   "supports": "Single collected item, Admiralty grade B4"
+  },
+  "A21": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Ukraine, Russia)",
+   "title": "Refinery strikes (Samara, Krasnodar, Perm, Rostov); Su-34 base in Volgograd; Tula and St Petersburg; Russia says ~700 drones shot down overnight",
+   "date": "23–28 Nov",
+   "url": "https://meduza.io/en/news/2026/11/27/ukrainian-drones-strike-st-petersburg-and-three-russian-regions-injuring-three-and-disrupting-flights",
+   "supports": "Single collected item, Admiralty grade B3–C4"
+  },
+  "A22": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Moldova)",
+   "title": "Moldova launches national preparedness campaign after drone incursions",
+   "date": "25 Nov",
+   "url": "https://www.france24.com/en/moldova-launches-national-preparedness-campaign-after-drone-incursions",
+   "supports": "Single collected item, Admiralty grade B4"
+  },
+  "A23": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Niger)",
+   "title": "13 gardes nationaux tués à Tillabéri; 11 militaires tués dans une attaque de Boko Haram à Diffa (Baroua)",
+   "date": "24–27 Nov",
+   "url": "http://www.africanews.com/2026/11/27/armed-men-kill-13-guards-in-terrorist-attack-in-western-niger/",
+   "supports": "Single collected item, Admiralty grade B3–D4"
+  },
+  "A23b": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Mali)",
+   "title": "Tonka : deux morts après le passage d'une charrette sur un engin explosif; frappes des FAMa (Niono, Nioro, Kidal); attaque de Niono",
+   "date": "25–27 Nov",
+   "url": "https://www.france24.com/fr/%C3%A9missions/journal-de-l-afrique/20261127-mali-les-djihadistes-du-jnim-impose-un-blocus-sur-la-ville-de-tonka",
+   "supports": "Single collected item, Admiralty grade B3–C4"
+  },
+  "A24": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Nigeria)",
+   "title": "16 killed as gunmen attack Plateau community; Delta govt imposes curfew in Ughelli North LGA; Borno air strikes",
+   "date": "23–26 Nov",
+   "url": "https://punchng.com/what-to-know-about-efemena-umukoro-urhobo-youth-leader-killed-in-delta-attack/",
+   "supports": "Single collected item, Admiralty grade B2–C3"
+  },
+  "A25": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Somalia)",
+   "title": "Somali militants say kill 43 soldiers in attack on Ethiopian base; agreement to reopen Beledweyne airport",
+   "date": "23 and 27 Nov",
+   "url": "https://www.hiiraan.com/news4/2026/Nov/206843/somali_lawmakers_aussom_agree_to_reopen_beledweyne_airport_after_deadly_clashes.aspx",
+   "supports": "Single collected item, Admiralty grade C4"
+  },
+  "A26": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Burundi)",
+   "title": "Choléra : Bujumbura et Burunga en alerte; douze élèves atteints au Lycée Saint-Marc",
+   "date": "24 and 27 Nov",
+   "url": "https://www.sosmediasburundi.org/2026/11/27/burundi-douze-eleves-atteints-de-cholera-au-lycee-saint-marc-la-penurie-deau-potable-mise-en-cause/",
+   "supports": "Single collected item, Admiralty grade B4"
+  },
+  "A27": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Sudan)",
+   "title": "RSF drone attacks kill at least 19 in Blue Nile; drone attack kills 11 in West Kordofan; Khartoum strikes, Ethiopia blamed",
+   "date": "23–26 Nov",
+   "url": "https://angor.fr",
+   "supports": "Single collected item, Admiralty grade B3–C4"
+  },
+  "A28": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Yemen)",
+   "title": "Hodeidah telecom facility strike kills 17; Saudi strike kills 11 civilians in Taiz (Houthi media)",
+   "date": "24 and 27 Nov",
+   "url": "https://angor.fr",
+   "supports": "Single collected item, Admiralty grade B3–B4"
+  },
+  "A29": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Saudi Arabia)",
+   "title": "Saudis down missiles targeting capital; Saudi air defenses destroy Houthi cruise missile over Riyadh",
+   "date": "25 and 28 Nov",
+   "url": "https://angor.fr",
+   "supports": "Single collected item, Admiralty grade B3–C3"
+  },
+  "A30": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Iraq)",
+   "title": "One protester dead, 25 injured in clashes with security forces in Basra",
+   "date": "25 Nov",
+   "url": "https://angor.fr",
+   "supports": "Single collected item, Admiralty grade C4"
+  },
+  "A31": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Iran, Persian)",
+   "title": "Influenza wave; two children die in Sirjan",
+   "date": "28 Nov",
+   "url": "https://t.me/IranintlTV/369025",
+   "supports": "Single collected item, Admiralty grade C4"
+  },
+  "A32": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Pakistan)",
+   "title": "Fazlur Rehman calls for nationwide road blockades; JUI-F claims scores held; drone strikes in Washuk and Mastung",
+   "date": "23–28 Nov",
+   "url": "https://dailyk2.com/fazlur-rehman-calls-for-nationwide-road-blockades-as-jui-f-leaders-arrested-ahead-of-sargodha-conference/",
+   "supports": "Single collected item, Admiralty grade B4–D4"
+  },
+  "A33": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Bangladesh)",
+   "title": "Tear gas at garment worker protests; arson attack on Grameen Bank branch",
+   "date": "24–27 Nov",
+   "url": "https://www.asiaone.com/asia/police-use-tear-gas-disperse-fresh-bangladesh-garment-worker-protests",
+   "supports": "Single collected item, Admiralty grade C4–D4"
+  },
+  "A34": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (India)",
+   "title": "Mumbai BEST workers threaten strike from December 21",
+   "date": "27 Nov",
+   "url": "https://www.mid-day.com/mumbai/mumbai-news/article/mumbai-best-workers-protest-at-azad-maidan-threaten-strike-from-december-21-employees-to-vote-on-proposed-shutdown-23661664",
+   "supports": "Single collected item, Admiralty grade D4"
+  },
+  "A35": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Philippines)",
+   "title": "Dengue cases rise in Mandaue, beds added; Ilocos Norte logs 53 new dengue cases in a week",
+   "date": "27–28 Nov",
+   "url": "https://newsinfo.inquirer.net/2348432/ilocos-norte-logs-53-new-dengue-cases-in-a-week",
+   "supports": "Single collected item, Admiralty grade B4"
+  },
+  "A36": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Myanmar)",
+   "title": "Satellite internet blackout in Rakhine State as 120 Starlink terminals go offline",
+   "date": "26 Nov",
+   "url": "https://english.dvb.no/satellite-internet-blackout-in-rakhine-state-as-120-starlink-terminals-go-offline/",
+   "supports": "Single collected item, Admiralty grade B4"
+  },
+  "A37": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Mozambique)",
+   "title": "PAM alerta para período crítico de insegurança alimentar agravado pelo El Niño e terrorismo",
+   "date": "23 Nov",
+   "url": "https://mznews.co.mz/pam-alerta-para-periodo-critico-de-inseguranca-alimentar-em-mocambique-agravado-pelo-el-nino-e-terrorismo/",
+   "supports": "Single collected item, Admiralty grade C4"
+  },
+  "A38": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Gaza)",
+   "title": "Israeli strikes in Gaza City and southern Gaza",
+   "date": "24–28 Nov",
+   "url": "https://angor.fr",
+   "supports": "Single collected item, Admiralty grade B2–D2"
+  },
+  "A40": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Hungary)",
+   "title": "Belgium strike cancels 8 Budapest flights",
+   "date": "23 Nov",
+   "url": "https://angor.fr",
+   "supports": "Single collected item, Admiralty grade B4"
+  },
+  "A41": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Ukraine)",
+   "title": "Russian attacks kill 10, injure 55 across Ukraine over past day as deadly strike hits Chernihiv Oblast businesses",
+   "date": "28 Nov",
+   "url": "https://www.ukrinform.net/rubric-ato/4189520-eight-killed-ten-injured-in-russian-attacks-on-chernihiv-region-over-past-day.html",
+   "supports": "Single collected item, Admiralty grade B3"
+  },
+  "A42": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Qatar MFA statement)",
+   "title": "Qatar condemns Houthi attack on the Jazan refinery, Saudi Arabia",
+   "date": "26–27 Nov",
+   "url": "https://angor.fr",
+   "supports": "Single collected item, Admiralty grade B4"
+  },
+  "A43": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (7 independent outlets)",
+   "title": "Two Doctors Without Borders staff killed in Israeli strike outside Gaza clinic, MSF says",
+   "date": "27–28 Nov",
+   "url": "https://www.thejournal.ie/israeli-strike-kills-two-doctors-without-borders-staff-in-gaza-7241297-Nov2026/",
+   "supports": "Single collected item, Admiralty grade B2"
+  },
+  "A44": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (KabulNow, BBC)",
+   "title": "Seven students killed, 99 injured in explosion near school in eastern Afghanistan",
+   "date": "28 Nov",
+   "url": "https://kabulnow.com/2026/11/seven-students-killed-99-injured-in-explosion-near-school-in-eastern-afghanistan/",
+   "supports": "Single collected item, Admiralty grade B3"
+  },
+  "A45": {
+   "publisher": "Angor Intelligence collection",
+   "issuer": "Press (Ecuador)",
+   "title": "Guayaquil amanece con inundaciones; fuertes lluvias provocan inundaciones en Santa Cruz y San Cristóbal (Galápagos)",
+   "date": "27–28 Nov",
+   "url": "https://angor.fr",
+   "supports": "Single collected item, Admiralty grade B4"
+  }
+ },
+ "watch": [
+  {
+   "event": "Ebola (Bundibugyo), DRC",
+   "id": "07-H01",
+   "last_verified": "24 Nov data (ECDC 26 Nov)",
+   "uncertainty": "Spread south in Nord-Kivu (Rutshuru) toward Goma; access north of Bunia",
+   "trigger": "Confirmed case in Goma or another city with an international airport; new country"
+  },
+  {
+   "event": "Ebola clusters, Kenya and Nigeria",
+   "id": "08-H01",
+   "last_verified": "11 and 13 Nov (contacts released)",
+   "uncertainty": "End not declared",
+   "trigger": "Formal end-of-outbreak declarations, or any new case outside known contacts"
+  },
+  {
+   "event": "Gulf attacks: Kuwait, Saudi Arabia, Bahrain",
+   "id": "10-S01",
+   "last_verified": "26 Nov (Kuwait); 24 Nov (Riyadh)",
+   "uncertainty": "Attribution disputed; airport status changes daily",
+   "trigger": "Strike on an airport, hotel or business district causing deaths; FCDO or State Department level change for Kuwait, Qatar or UAE"
+  },
+  {
+   "event": "EASA Gulf conflict-zone bulletins",
+   "id": "10-S03",
+   "last_verified": "Listing checked 28 Nov",
+   "uncertainty": "Validity shown as 16 Nov with no revision",
+   "trigger": "Publication of revised CZIBs; airline routing notices"
+  },
+  {
+   "event": "Measles, Americas",
+   "id": "01-H01",
+   "last_verified": "13 Nov data (PAHO 17 Nov)",
+   "uncertainty": "Local chains in US, Mexico and Bolivia",
+   "trigger": "Outbreak linked to a conference, airport or hotel; new deaths"
+  },
+  {
+   "event": "H5N1, Washington State",
+   "id": "01-H02",
+   "last_verified": "1 Nov (ECDC 3 Nov)",
+   "uncertainty": "Content of WHO notice of 24 Nov not reviewed",
+   "trigger": "Any human-to-human transmission"
+  },
+  {
+   "event": "Colombia drone and car-bomb campaign",
+   "id": "03-S01",
+   "last_verified": "28 Nov",
+   "uncertainty": "Who is behind each attack",
+   "trigger": "Attack in Bogotá, Medellín or Cali business districts or at an airport"
+  },
+  {
+   "event": "Northern Peru hospital capacity",
+   "id": "03-HS01",
+   "last_verified": "26 Nov",
+   "uncertainty": "Ministry of Health figures not checked",
+   "trigger": "Official health emergency declaration; private clinics refusing admissions"
+  },
+  {
+   "event": "Estonia–Russia border closure",
+   "id": "04-S02",
+   "last_verified": "Announced 27 Nov",
+   "uncertainty": "Exceptions and duration",
+   "trigger": "Decree text published; Latvia or Finland measures"
+  },
+  {
+   "event": "Chikungunya, Switzerland (WHO notice 17 Nov)",
+   "id": null,
+   "last_verified": "17 Nov",
+   "uncertainty": "Content not reviewed this edition",
+   "trigger": "Locally acquired cases outside the summer season"
+  },
+  {
+   "event": "Shamonda virus, France (WHO notice 2 Nov)",
+   "id": null,
+   "last_verified": "2 Nov",
+   "uncertainty": "Carried from the previous edition; no new information checked",
+   "trigger": "Additional human detections"
+  }
+ ],
+ "closures": [
+  {
+   "event": "State of emergency in Lakes, Warrap, Western Bahr el Ghazal and Unity, South Sudan",
+   "id": "08-S02",
+   "declared": "Presidential order broadcast on SSBC, about 26 Nov 2026",
+   "shown_as": "Closed this week",
+   "ref": "R27"
+  },
+  {
+   "event": "Ebola (Bundibugyo) outbreak, Uganda",
+   "id": null,
+   "declared": "WHO and Africa CDC, 27 Aug 2026",
+   "shown_as": "Previous closure carried forward",
+   "ref": "R50"
+  }
+ ],
+ "ahead": [
+  {
+   "date": "29 Nov",
+   "place": "Bulgaria",
+   "text": "Heavy snow warning (04-S03)",
+   "id": null
+  },
+  {
+   "date": "1 Dec",
+   "place": "Estonia–Russia",
+   "text": "Land border closes (04-S02)",
+   "id": null
+  },
+  {
+   "date": "2 Dec",
+   "place": "France",
+   "text": "Port towage strike starts (04-S06)",
+   "id": null
+  },
+  {
+   "date": "Before 31 Dec",
+   "place": "Belgium",
+   "text": "Budget deadline; further strikes possible (04-S01)",
+   "id": null
+  },
+  {
+   "date": "21 Dec",
+   "place": "Mumbai",
+   "text": "Possible BEST bus strike (11-S03)",
+   "id": null
+  }
+ ],
+ "advisories": {
+  "AF": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "BD": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "BE": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "BF": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ]
+  },
+  "BG": {
+   "US": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "BI": {
+   "US": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ]
+  },
+  "BO": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "CD": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ]
+  },
+  "CI": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ]
+  },
+  "CK": {
+   "Canada": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "CO": {
+   "US": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ]
+  },
+  "CR": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "EC": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "EE": {
+   "US": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "EG": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ]
+  },
+  "FR": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "GH": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ]
+  },
+  "GR": {
+   "US": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "HR": {
+   "US": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "HT": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "ID": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "IN": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ]
+  },
+  "IQ": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "IR": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "KE": {
+   "US": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ]
+  },
+  "KW": {
+   "US": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "LY": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "MD": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "ME": {
+   "US": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "ML": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "MM": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "MX": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "MZ": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ]
+  },
+  "NE": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "NG": {
+   "US": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ]
+  },
+  "NI": {
+   "US": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "OM": {
+   "US": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "PA": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "PE": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "PH": {
+   "US": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ]
+  },
+  "PK": {
+   "US": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ]
+  },
+  "PL": {
+   "US": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "PS": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "RU": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "SA": {
+   "US": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "SD": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "SN": {
+   "US": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    2,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "SO": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "SS": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "UK": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "TW": {
+   "US": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "UA": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    true
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "US": {
+   "Canada": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "YE": {
+   "US": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    4,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  },
+  "ZM": {
+   "US": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Canada": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "France": [
+    3,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "UK": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ],
+   "Germany": [
+    1,
+    4,
+    "",
+    "2026-11-28",
+    null,
+    false
+   ]
+  }
+ },
+ "log": {
+  "checked": [
+   "Test edition of 28 Nov 2026 (manual)"
+  ],
+  "no_update": [],
+  "unavailable": [],
+  "unresolved": [],
+  "review": []
+ },
+ "candidates": 1227,
+ "brief": [
+  "10-S02",
+  "10-S01",
+  "07-H01",
+  "08-S01",
+  "05-S01",
+  "03-S01",
+  "01-H01",
+  "03-HS01",
+  "04-S02",
+  "10-S05"
+ ]
+}

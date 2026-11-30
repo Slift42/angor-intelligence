@@ -9,7 +9,7 @@ Elles existent pour qu'un développeur qui découvre le projet puisse le compren
 Une évolution n'est terminée que si **toutes** les cases sont cochées :
 
 - [ ] **Tests** : `pytest -q` vert ; un test ajouté pour chaque nouvelle fonction de calcul et pour chaque bug corrigé ;
-      `ruff check veille collecte.py historique.py tools tests` sans erreur ;
+      `ruff check veille collecte.py historique.py radar.py tools tests` sans erreur ;
       test de fumée du site (`tests/e2e`) vert si une page web a changé.
 - [ ] **Documentation technique** (`doc/`) à jour :
   - nouveau fichier publié, nouveau champ ou changement de format → [`doc/DONNEES.md`](doc/DONNEES.md) ;

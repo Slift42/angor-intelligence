@@ -4,6 +4,37 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.30 – Health & Security Radar hebdomadaire (novembre 2026)
+
+- **Nouveau bulletin hebdomadaire** santé et sûreté des voyageurs d'affaires, en anglais américain, au format du
+  « Health & Security Radar » : couverture paysage avec carte cliquable, « 60-second read », 14 régions (une phrase santé,
+  une phrase sûreté, fiches avec priorité, cycle de vie, niveau d'avis officiel, preuve, action voyageur, vérification du
+  desk), suivi, clôtures, agenda et annexe des sources. Livré en **PDF** et en **Word** éditable.
+- **Chaque lundi à 05:15 UTC**, un nouveau robot gèle la semaine close dans la mémoire d'Angor (candidats, avis officiels et
+  leurs changements, agenda, édition précédente), fait rédiger chaque région par l'IA avec recherche et lecture des sources
+  primaires, puis fait contrôler chaque fiche par un second passage qui n'a pas rédigé. Contrôles automatiques : 14 régions,
+  aucune source après la clôture, pas de « clos » sans autorité nommée, anglais américain, numérotation unique.
+- **Relecture avant diffusion** : le brouillon et un journal interne (couverture, lacunes, points à relire) partent au
+  relecteur ; la diffusion à la liste se lance d'un clic (Actions → Radar → diffuser), une seule fois par édition.
+- **Lecture facilitée (mise en page v2)** : pictogrammes par domaine (santé, sûreté, mixte) et par type de risque (épidémie,
+  conflit, attentat, troubles, météo, frontières, aviation…), fiches en blocs avec bandeau de priorité numéroté, faits clés
+  (date, jauge de preuve, niveaux des avis US / UK / FR / CA / DE en pastilles colorées), encadré d'actions voyageur / desk
+  teinté ; chaque région s'ouvre sur sa synthèse, une liste « en un coup d'œil » et une carte de situation numérotée ;
+  60-second read numéroté et repris sur la carte de couverture ; agenda en calendrier ; sources classées par type d'émetteur.
+  Même logique dans le Word (étiquettes colorées, tableaux de faits, encadrés teintés).
+- **Régions calmes en format court** : une région sans fiche rouge ni orange s'affiche en fiches réduites sur deux colonnes
+  (mêmes informations, en lignes courtes) et s'enchaîne à la suite sans changer de page, dans le PDF comme dans le Word.
+  Réglage `layout.compact` de `config/radar.json` : `calm_regions` (défaut), `low_priority` (réduit aussi le jaune, le vert
+  et le gris de toutes les régions) ou `off`.
+- Les éditions sont archivées dans un compartiment Supabase privé (`angor-radar`) : rien ne passe par le dépôt public.
+- Mise en service : `GUIDE_MISE_EN_LIGNE.md`, partie K (schéma Supabase à relancer, secrets `RADAR_*`, copie du robot).
+
+Pour le développeur : `radar.py`, paquet `veille/radar/` (regions, pack, writer, edition, checks, render + print.css, docx,
+journal, storage, mailer, icons + police Inter intégrée `veille/radar/fonts`, licence OFL), consignes `config/radar_prompt.md` et `config/radar_verify.md`, réglages `config/radar.json`,
+fond de carte `config/radar_world.svg` (`tools/build_radar_world.mjs`), robot `tools/github-actions-radar.yml`, compartiment
+`angor-radar` dans `supabase/schema.sql`, `tests/test_radar.py` et `tests/fixtures/radar_edition.json`. Aucune nouvelle
+dépendance Python (PDF par Chrome en ligne de commande, Word par la bibliothèque standard).
+
 ## v0.29 – Affinage, lot 4 : contrôle hors échantillon du tri, aide en anglais (octobre 2026)
 
 Quatrième lot de l'affinage de tout le site (plan et avancement : `claude/finetune_angor.md` dans le projet).

@@ -636,6 +636,22 @@ begin
     using (bucket_id = 'angor-data' and (private.is_approved() or private.is_admin()))$p$;
 end $do$;
 
+-- ------------------------------------------------------------------ archives du Health & Security Radar (v0.30)
+-- Le robot « Radar » (tools/github-actions-radar.yml, clé secrète SUPABASE_SERVICE_KEY) dépose ici chaque édition
+-- hebdomadaire (PDF, Word, journal interne, edition.json), puis la relit pour la diffusion et pour la continuité de
+-- l'édition suivante (veille/radar/storage.py). Compartiment privé SANS aucune règle de lecture : ni les visiteurs ni
+-- les comptes du site n'y accèdent ; seule la clé secrète (qui contourne les règles) le lit et l'écrit.
+do $do$
+begin
+  if to_regclass('storage.objects') is null then
+    raise notice 'Stockage Supabase absent (base de test) : compartiment du Radar non créé';
+    return;
+  end if;
+  insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types) values
+    ('angor-radar', 'angor-radar', false, 52428800, null)
+  on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = null;
+end $do$;
+
 -- ------------------------------------------------------------------ premier administrateur
 -- Après avoir créé votre compte depuis angor.fr/compte.html, exécutez UNE fois (avec votre e-mail) :
 --   update public.profiles set role = 'admin', status = 'approved', approved_at = now()

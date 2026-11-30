@@ -72,6 +72,7 @@ Responsable : l'éditeur (voir `config/legal.json`). Mettre à jour à chaque no
 | Gestion commerciale | Devis, contrats, factures | Contrat ; obligation légale | Clients, contacts de facturation | Identité, coordonnées, offre, factures | Éditeur ; expert-comptable | Non | Contrat 5 ans après fin ; factures 10 ans | Stockage hors dépôt public |
 | Support | Répondre aux demandes | Intérêt légitime | Demandeurs | E-mail, messages | Éditeur ; prestataire e-mail | Selon prestataire | 3 ans | Messagerie sécurisée |
 | Veille presse | Informer sur les événements | Intérêt légitime, liberté d'information | Personnes citées dans des titres publics | Titre, résumé, lien | Utilisateurs | Hébergeur du site (GitHub) | Durée d'archivage des incidents | Pas de recherche par personne ; retrait sur demande |
+| Radar hebdomadaire (diffusion) | Envoyer le bulletin hebdomadaire santé-sûreté | Intérêt légitime (diffusion interne demandée) | Destinataires du Radar | Adresse e-mail professionnelle, date d'envoi | Éditeur ; Brevo (envoi SMTP) ; GitHub (secret chiffré) | Non (Brevo, UE) | Jusqu'au retrait de la liste | Adresses uniquement dans les secrets GitHub `RADAR_*`, jamais dans le dépôt ni dans les journaux |
 | Journaux techniques | Sécurité | Intérêt légitime | Visiteurs, utilisateurs | IP, navigateur, horodatage | Hébergeurs | GitHub (DPF) | Durée fixée par l'hébergeur | – |
 
 ## Procédures

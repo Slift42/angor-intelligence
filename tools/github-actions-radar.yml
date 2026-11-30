@@ -1,0 +1,74 @@
+# Robot « Radar » : Health & Security Radar hebdomadaire (python radar.py).
+# - Chaque lundi à 05:15 UTC (6 h 15 à Paris l'hiver, 7 h 15 l'été) : prépare l'édition de la semaine close (lundi → dimanche),
+#   la fait rédiger et contrôler par l'IA, produit le PDF et le Word, les archive dans le compartiment privé « angor-radar »,
+#   puis envoie le brouillon au relecteur (config/radar.json → validation true) ou directement à la liste (validation false).
+# - À la main (onglet Actions → Radar → Run workflow) : etape = diffuser pour envoyer l'édition validée à la liste,
+#   ou etape = preparer pour refaire une édition (champ « fin » : dimanche de fin, vide = dernière semaine close).
+# À placer dans .github/workflows/radar.yml (voir GUIDE_MISE_EN_LIGNE.md, partie K). Durée : 10 à 30 minutes.
+# Le dépôt est public : aucun fichier de l'édition n'est déposé dans GitHub (ni commit, ni « artifact »).
+name: Radar
+
+on:
+  schedule:
+    - cron: "15 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      etape:
+        description: "preparer (rédiger l'édition) ou diffuser (envoyer l'édition validée à la liste)"
+        type: choice
+        options: [diffuser, preparer]
+        default: diffuser
+      fin:
+        description: "Dimanche de fin de semaine (AAAA-MM-JJ) ; vide = dernière semaine close"
+        default: ""
+      forcer:
+        description: "Renvoyer même si cette édition a déjà été diffusée"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: radar
+  cancel-in-progress: false
+
+jobs:
+  radar:
+    runs-on: ubuntu-24.04   # Google Chrome y est préinstallé (production du PDF)
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Lire la mémoire du robot (lecture seule, jamais réécrite par ce robot)
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            data
+            docs/data/profiles.js
+          key: robot-${{ github.run_id }}
+          restore-keys: robot-
+      - name: Radar
+        # valeurs saisies passées par variables d'environnement (jamais insérées telles quelles dans le script)
+        run: |
+          ARGS=()
+          if [ -n "$RADAR_FIN" ]; then ARGS+=(--fin "$RADAR_FIN"); fi
+          if [ "$RADAR_FORCER" = "true" ]; then ARGS+=(--forcer); fi
+          python radar.py "$RADAR_ETAPE" "${ARGS[@]}"
+        env:
+          RADAR_ETAPE: ${{ inputs.etape || 'preparer' }}
+          RADAR_FIN: ${{ inputs.fin }}
+          RADAR_FORCER: ${{ inputs.forcer }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          RADAR_SMTP_HOST: ${{ secrets.RADAR_SMTP_HOST }}
+          RADAR_SMTP_PORT: ${{ secrets.RADAR_SMTP_PORT }}
+          RADAR_SMTP_USER: ${{ secrets.RADAR_SMTP_USER }}
+          RADAR_SMTP_PASSWORD: ${{ secrets.RADAR_SMTP_PASSWORD }}
+          RADAR_FROM: ${{ secrets.RADAR_FROM }}
+          RADAR_REVIEWER: ${{ secrets.RADAR_REVIEWER }}
+          RADAR_RECIPIENTS: ${{ secrets.RADAR_RECIPIENTS }}

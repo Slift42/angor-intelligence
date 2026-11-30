@@ -150,6 +150,7 @@ planter (l'historique se reconstitue en quelques collectes, les référentiels s
 | `early_warning.json` | Mémoire de l'alerte précoce (v3) : climat compact par subdivision (`y0`, séries `P`, `T`, `W`), comptages mensuels par famille (`[sec, res, unrest, pol, haz, infra, health]`), humanitaire par pays, validation |
 | `ew_units/<ISO2>.json` | Limites simplifiées des subdivisions d'un pays (geoBoundaries), chargées une fois |
 | `indicators.json` | Indicateurs structurels (FMI, Banque mondiale, BCE) et dates de mise à jour |
+| `radar/<AAAA-MM-JJ>/` | Radar hebdomadaire (v0.30), par dimanche de fin de semaine : `edition.json`, `Health_Security_Radar_<date>.pdf` / `.docx`, `journal_interne_<date>.md`, `radar.html`, `sent.json` (trace de diffusion). Copie dans le compartiment privé `angor-radar`. Non conservé par le cache GitHub (le robot Radar ne l'écrit pas) |
 
 ## 5. Base des comptes (Supabase, `supabase/schema.sql`)
 
@@ -329,3 +330,19 @@ ce sont des événements déjà vérifiés par leur producteur.
 L'analyste garde le dernier mot (`config/verified.json`). Le recoupement travaille sur des copies : la mémoire du robot
 n'est jamais modifiée.
 
+
+## Radar hebdomadaire : `edition.json` (v0.30, `format: 1`)
+
+Produit par `veille/radar/edition.py`, relu par `radar.py diffuser` et par l'édition suivante (continuité).
+
+| Champ | Contenu |
+|---|---|
+| `week_start`, `week_end`, `freeze` | Semaine couverte (lundi, dimanche) et clôture des preuves (dimanche 23:59:59 UTC) |
+| `generated`, `model`, `cost_usd`, `searches`, `angor_version`, `candidates` | Production : date, modèle de rédaction, coût estimé, recherches web facturées, version, candidats Angor de la semaine |
+| `regions[]` | 14 entrées `{code "01"…"14", name, coverage full/partial/gap, health, security, cards[]}` |
+| `cards[]` | `{id "RR-D00", d H/S/HS/G, r, place, head, pr red/orange/yellow/green/gray, life, adv, ev, date, changed, why, trav, desk, refs[R..], pin [lat, lon] ou null, impact 1-5, iso[] (pays concernés, pour les pastilles d'avis), icon? (pictogramme : outbreak, vaccine, vector, hospital, water, conflict, attack, unrest, crime, weather, flood, quake, aviation, border, maritime, road, outage, info ; déduit du texte s'il manque), x?}` |
+| `refs` | Annexe `{R01: {publisher, issuer, title, date, url, supports}}` (une URL = une référence) |
+| `brief[]` | Identifiants du 60-second read (rouges puis oranges, par impact) |
+| `watch[]`, `closures[]`, `ahead[]` | Suivi `{event, id, last_verified, uncertainty, trigger}` ; clôtures `{event, id, declared, shown_as, ref}` ; agenda `{date, place, text, id}` |
+| `advisories` | Niveaux d'avis officiels au moment du gel `{ISO: {émetteur US/UK/France/Canada/Germany: [niveau, échelle, libellé, mise à jour, url, partiel]}}` (pastilles des fiches ; calcul des changements de la semaine suivante) |
+| `log` | Interne, jamais diffusé : `checks` (contrôles automatiques), `review`, `unresolved`, `unavailable`, `no_update`, `checked` |

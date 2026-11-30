@@ -24,6 +24,8 @@ Organisation :
 - providers.py   : annuaire des prestataires (inscrits + repérés par Angor) → docs/data/providers.js
 - accounts.py    : signe de vie envoyé à la base des comptes Supabase (évite sa mise en pause)
 - publish.py     : historique local et fichiers lus par la carte
+- radar/         : Health & Security Radar hebdomadaire (radar.py, robot du lundi) : paquet de la semaine, rédaction et
+                   contrôle par IA, PDF, Word, envoi par e-mail
 """
 
-__version__ = "0.29.0"
+__version__ = "0.30.0"

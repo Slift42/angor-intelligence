@@ -88,3 +88,23 @@ listée la réduit si possible.
 - Les prestataires repérés par Angor (niveau E) ne peuvent pas recevoir d'avis ni de demandes (pas de fiche en base).
 - Pas de contrat ni de paiement en ligne entre client et prestataire (mise en relation uniquement).
 - Vidéos par lien seulement (espace de stockage de l'offre gratuite).
+
+### Radar hebdomadaire (v0.30) – limites connues
+- **Rédaction par IA non déterministe** : deux lancements sur la même semaine ne donnent pas exactement la même édition.
+  Le contrôle indépendant et `checks.py` limitent les erreurs, la relecture humaine (circuit `validation`) reste nécessaire.
+- **Tarifs codés en dur** dans `config/radar.json` (`price_*`) : le coût affiché est une estimation à recaler sur la console
+  Anthropic. Les versions des outils serveur (`web_search_*`, `web_fetch_*`) évoluent : repli automatique sur les versions de
+  base si l'API refuse les récentes.
+- **Contrôle de date des sources** : `checks.py` ne lit que les dates écrites en AAAA-MM-JJ ou « 2 Dec 2026 » ; une date
+  écrite autrement n'est pas contrôlée.
+- **Étiquettes de la carte** placées par une règle simple (premier emplacement libre) : elles peuvent recouvrir un numéro de
+  région.
+- **Pas d'édition du Word renvoyée au robot** : une correction faite dans le Word après relecture doit être envoyée à la main
+  (ou l'édition relancée). Piste : déposer le Word corrigé dans le compartiment et le diffuser tel quel.
+- **Chrome requis pour le PDF** (ligne de commande, marges de page CSS : Chrome 131 ou plus).
+- **Longueur du PDF** (v2) : les fiches ne sont jamais coupées entre deux pages (lecture) ; l'édition d'essai passe de 28 à
+  40 pages. Mode compact (`layout.compact` de `config/radar.json`) : `calm_regions` (défaut) réduit les régions sans rouge
+  ni orange à des fiches sur deux colonnes, enchaînées sans saut de page (37 pages sur l'édition d'essai, qui n'a que trois
+  régions calmes) ; `low_priority` réduit aussi le jaune, le vert et le gris des autres régions (35 pages) ; `off` revient
+  au format v2. Le gain réel dépend du nombre de régions calmes de la semaine. Reste long : l'annexe des sources.
+- **Pictogramme déduit du texte** quand la rédaction ne le donne pas (`icons.hazard`, règles par mots-clés en anglais).

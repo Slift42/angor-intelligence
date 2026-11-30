@@ -30,6 +30,7 @@ Les trois premiers et le test de fumée tournent automatiquement à chaque `push
 | `test_providers.py` | Catégories et annuaire, fusion inscrits / repérés (même site = une seule ligne), lecture Supabase simulée, grille de qualité identique (SQL, JS, page publiée) |
 | `test_legal.py` | Pages légales (références valides vers `config/legal.json`), champs manquants, absence d'appel à Google Fonts / flagcdn, liens légaux, entretien Supabase |
 | `test_help_en.py` | Aide en anglais : chaque texte de `aide.html` a sa traduction dans `tools/aide_en.json`, `help.html` est à jour (`python tools/build_help_en.py`), mêmes ancres, lien d'aide selon la langue |
+| `test_radar.py` | Radar hebdomadaire : rattachement des 250 pays, semaine gelée, paquet (tri, avertissements, changements d'avis), contrôles (vert injustifié, source après clôture, anglais américain, numérotation), API simulée (pause, repli des outils, plafond, réponse illisible), contrôle indépendant, HTML, étiquettes de carte, Word valide, fiches réduites (trois modes, aucune fiche perdue), e-mail, chaîne complète brouillon → diffusion unique |
 | `test_risk_workbook.py` | Classeur de revue des risques : onglets, réglages identiques au code, simulateurs en formules, pas d'écrasement, version anglaise complète |
 
 Règles :

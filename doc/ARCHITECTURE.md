@@ -84,8 +84,49 @@ Chaque étape « annexe » (7) est encadrée par un `try/except` qui journalise 
 | `accounts.py` | Signe de vie à la base Supabase à chaque collecte (projet gratuit maintenu actif) |
 | `publish.py` | Mémoire du robot, fusion, écriture des fichiers publiés, archives, empreintes de cache |
 
-Scripts hors robot : `historique.py` (base historique sur 5 ans, lancé à la main), `tools/` (outils ponctuels :
+| `radar/` | Health & Security Radar hebdomadaire (v0.30) : voir la partie « Radar hebdomadaire » ci-dessous |
+
+Scripts hors robot : `historique.py` (base historique sur 5 ans, lancé à la main), `radar.py` (Radar hebdomadaire, robot
+`radar.yml` du lundi), `tools/` (outils ponctuels :
 reconstruction des pays, sources presse, évaluation du tri, relais IA Cloudflare, modèles de workflow).
+
+## Radar hebdomadaire (`radar.py`, `veille/radar/`, v0.30)
+
+Bulletin hebdomadaire santé et sûreté des voyageurs d'affaires (14 régions, en anglais américain), au format de l'édition de
+référence « Health & Security Radar ». Il réutilise la mémoire d'Angor comme **filet à candidats** (le tri automatique garde
+presque tous les vrais incidents mais seulement la moitié de ses titres de presse en sont : tout candidat est vérifié).
+Robot à part (`.github/workflows/radar.yml`, modèle `tools/github-actions-radar.yml`), le lundi à 05:15 UTC, qui **lit**
+le cache de la collecte sans jamais l'écrire.
+
+```mermaid
+flowchart LR
+  S[(data/store.json<br>événements, avis)] --> P[pack.py<br>gel de la semaine<br>14 régions]
+  A[agenda, édition précédente] --> P
+  P --> W[writer.py<br>1 appel IA par région<br>recherche + lecture web]
+  W --> V[writer.verify_region<br>contrôle par un 2e appel]
+  V --> E[edition.py + checks.py<br>assemblage, contrôles]
+  E --> R[render.py<br>HTML → PDF Chrome]
+  E --> D[docx.py<br>Word .docx]
+  E --> J[journal.py<br>journal interne]
+  R & D & J --> B[(Supabase « angor-radar »<br>compartiment privé)]
+  B --> M[mailer.py<br>brouillon → relecteur<br>diffusion → liste]
+```
+
+| Module | Rôle |
+|---|---|
+| `regions.py` | Les 14 régions éditoriales et le rattachement des 250 codes pays d'Angor |
+| `pack.py` | Gel de la semaine (lundi 00:00 → dimanche 23:59:59 UTC) : candidats classés par région (gravité × catégorie × cotation × recoupement), avertissements météo regroupés, avis officiels et changements depuis l'édition précédente, agenda, fiches de la semaine passée |
+| `writer.py` | Rédaction d'une région par appel à l'API Anthropic avec les outils serveur `web_search` et `web_fetch` (consigne `config/radar_prompt.md`), puis contrôle indépendant (`config/radar_verify.md`) ; budget plafonné, reprise des pauses, repli sur les anciennes versions d'outils, région en échec = lacune déclarée |
+| `edition.py`, `checks.py` | Assemblage (identifiants `RR-D00`, annexe `R01…`, liens suivi / clôtures / agenda) et contrôles automatiques (14 régions, dates ≤ clôture, vert justifié, anglais américain, consignes creuses), choix du 60-second read |
+| `render.py`, `print.css`, `icons.py`, `fonts/` | Page HTML imprimable et PDF A4 par Chrome sans fenêtre (couverture paysage avec carte cliquable numérotée, cartes de situation par région, fiches réduites sur deux colonnes pour les régions calmes, pages numérotées), image de la carte ; pictogrammes SVG (domaine, type de risque) ; police Inter intégrée (OFL) |
+| `docx.py` | Version Word éditable (Office Open XML), bibliothèque standard uniquement |
+| `journal.py` | Journal interne (couverture, sources, contrôles, points à relire), jamais diffusé |
+| `storage.py` | Archive `data/radar/<dimanche>/` et compartiment privé Supabase `angor-radar` (le dépôt public ne reçoit rien) |
+| `mailer.py` | Envoi SMTP, un message par destinataire, PDF + Word en pièces jointes |
+
+Circuit de validation (réglage `validation` de `config/radar.json`) : le lundi, brouillon + journal au relecteur
+(`RADAR_REVIEWER`) ; la diffusion à la liste (`RADAR_RECIPIENTS`) se lance à la main (`etape = diffuser`), une seule fois par
+édition (trace `sent.json`). Sans validation : envoi direct à la liste.
 
 ## Site (`docs/`)
 
@@ -114,7 +155,8 @@ Détails : [FRONTEND.md](FRONTEND.md).
 | Cache GitHub Actions | Mémoire du robot (`data/`) entre deux collectes, sans commit | `collecte.yml` |
 | Cloudflare Worker | Relais IA (la clé Anthropic ne peut pas être dans un site public) | `tools/buddy-worker.js` |
 | Supabase | Comptes, validation admin, safety check, notifications, déclenchement d'une collecte | `supabase/` |
-| Anthropic API | Tri et résumés (robot), Travel buddy (relais) — facultatif | `veille/llm.py` |
+| Anthropic API | Tri et résumés (robot), Travel buddy (relais), rédaction du Radar hebdomadaire — facultatif | `veille/llm.py`, `veille/radar/writer.py` |
+| Brevo (SMTP) | Envoi du Radar hebdomadaire (et des e-mails de connexion via Supabase) | `veille/radar/mailer.py` |
 
 ## Principes de conception (à préserver)
 

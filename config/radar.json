@@ -1,0 +1,69 @@
+{
+  "_comment": "Health & Security Radar hebdomadaire (python radar.py, robot tools/github-actions-radar.yml). Aucun destinataire ici : les adresses sont des données personnelles, elles vont dans les secrets GitHub RADAR_REVIEWER et RADAR_RECIPIENTS. Voir doc/EXPLOITATION.md, partie « Radar hebdomadaire ».",
+  "brand": "Health & Security Radar",
+  "tagline": "Know what matters before you land.",
+  "validation": true,
+  "layout": {
+    "compact": "calm_regions",
+    "_compact_comment": "Fiches réduites sur deux colonnes. calm_regions : régions sans fiche rouge ni orange (enchaînées sans saut de page). low_priority : en plus, fiches jaunes, vertes et grises de toutes les régions. off : toutes les fiches en grand format."
+  },
+  "_validation_comment": "true : le lundi, l'édition part d'abord au relecteur (RADAR_REVIEWER) ; la diffusion à la liste se lance à la main (Actions → Radar → Run workflow → etape = diffuser). false : envoi direct à la liste, sans relecture.",
+  "ai": {
+    "model": "claude-sonnet-5-5",
+    "verifier_model": "claude-sonnet-5-5",
+    "price_in_per_mtok": 2.0,
+    "price_out_per_mtok": 10.0,
+    "price_per_search_usd": 0.01,
+    "max_usd_per_edition": 25,
+    "_max_comment": "Plafond dur par édition : au-delà, les régions restantes ne sont pas rédigées et apparaissent comme lacunes de couverture.",
+    "parallel": 4,
+    "max_tokens": 16000,
+    "web_search_tool": "web_search_20260318",
+    "web_fetch_tool": "web_fetch_20260318",
+    "_tools_comment": "Si l'API refuse ces versions, le robot repasse seul sur web_search_20250305 / web_fetch_20250910.",
+    "searches_per_region": 12,
+    "fetches_per_region": 15,
+    "fetches_per_check": 20,
+    "verify": true
+  },
+  "pack": {
+    "max_candidates_per_region": 45,
+    "min_severity_natural": 3,
+    "agenda_days": 14
+  },
+  "sources": {
+    "_comment": "Points de départ donnés à la rédaction (le prompt d'origine). global : pour toutes les régions ; ensuite par code de région.",
+    "global": [
+      "WHO Disease Outbreak News https://www.who.int/emergencies/disease-outbreak-news",
+      "ECDC public health events and weekly CDTR https://www.ecdc.europa.eu/en/public-health-events",
+      "CDC Travel Health Notices https://wwwnc.cdc.gov/travel/notices",
+      "GDACS https://www.gdacs.org/",
+      "IAEA news https://www.iaea.org/news",
+      "ReliefWeb (trace to the original issuer) https://reliefweb.int/",
+      "US State Department travel advisories https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html",
+      "UK FCDO foreign travel advice https://www.gov.uk/foreign-travel-advice",
+      "Australian Smartraveller https://www.smartraveller.gov.au/",
+      "International Crisis Group CrisisWatch https://www.crisisgroup.org/crisiswatch",
+      "EASA Conflict Zone Information Bulletins https://www.easa.europa.eu/en/domains/air-operations/czibs",
+      "FAA prohibitions, restrictions and notices https://www.faa.gov/air_traffic/publications/us_restrictions",
+      "CISA advisories (travel-impacting outages) https://www.cisa.gov/news-events/cybersecurity-advisories",
+      "SAHA Everywhere War Tracker https://sahasec.org/tracker/",
+      "WHO attacks on health care https://www.who.int/activities/stopping-attacks-on-health-care/",
+      "WOAH WAHIS https://wahis.woah.org/"
+    ],
+    "01": ["CDC https://www.cdc.gov/", "Public Health Agency of Canada https://www.canada.ca/en/public-health.html", "NWS https://www.weather.gov/", "NHC https://www.nhc.noaa.gov/"],
+    "02": ["PAHO epidemiological alerts https://www.paho.org/en/epidemiological-alerts-and-updates", "CARPHA https://carpha.org/"],
+    "03": ["PAHO epidemiological alerts https://www.paho.org/en/epidemiological-alerts-and-updates", "national ministries of health (Brazil, Peru, Colombia, Argentina)"],
+    "04": ["ECDC CDTR https://www.ecdc.europa.eu/en/publications-data/monitoring/weekly-threats-reports", "Meteoalarm https://www.meteoalarm.org/", "EASA https://www.easa.europa.eu/"],
+    "05": ["WHO Europe https://www.who.int/europe", "EASA CZIB Ukraine, Russian Federation"],
+    "06": ["WHO EMRO https://www.emro.who.int/", "Africa CDC https://africacdc.org/"],
+    "07": ["Africa CDC https://africacdc.org/", "WHO AFRO https://www.afro.who.int/", "NCDC Nigeria https://ncdc.gov.ng/"],
+    "08": ["Africa CDC https://africacdc.org/", "WHO AFRO https://www.afro.who.int/", "UN OCHA via ReliefWeb"],
+    "09": ["NICD South Africa https://www.nicd.ac.za/", "Santé publique France Réunion/Mayotte https://www.santepubliquefrance.fr/"],
+    "10": ["WHO EMRO https://www.emro.who.int/", "UKMTO https://www.ukmto.org/", "MARAD advisories https://www.maritime.dot.gov/msci-advisories"],
+    "11": ["WHO SEARO https://www.who.int/southeastasia", "IDSP India https://idsp.mohfw.gov.in/", "Pakistan Polio Eradication Programme https://www.endpolio.com.pk/"],
+    "12": ["WHO WPRO https://www.who.int/westernpacific", "Hong Kong CHP https://www.chp.gov.hk/", "Japan Meteorological Agency https://www.jma.go.jp/"],
+    "13": ["SPC/PPHSN Pacific alerts https://www.spc.int/", "Smartraveller https://www.smartraveller.gov.au/", "Fiji Meteorological Service https://www.met.gov.fj/"],
+    "14": ["COMNAP https://www.comnap.aq/", "IAATO https://iaato.org/", "national Antarctic programs (BAS, USAP, IPEV, AAD)"]
+  }
+}
