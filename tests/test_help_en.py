@@ -44,3 +44,22 @@ def test_lien_d_aide_selon_la_langue():
     assert "state.lang === 'en' ? 'help.html' : 'aide.html'" in js
     assert 'href="aide.html"' not in js
     assert "'help.html'" in (ROOT / "docs" / "sw.js").read_text(encoding="utf-8")
+
+
+# ------------------------------------------------------------------ page Méthode en anglais (v0.31)
+def test_methode_traduite_et_a_jour():
+    page, missing, _ = build_help_en.build_page("methodology")
+    assert not missing, ("textes de docs/methodologie.html sans traduction : ajoutez-les dans tools/methodo_en.json puis "
+                         "lancez python tools/build_help_en.py\n" + "\n".join(missing[:20]))
+    assert (ROOT / "docs" / "methodology.html").read_text(encoding="utf-8") == page, \
+        "docs/methodology.html n'est pas à jour : lancez python tools/build_help_en.py"
+
+
+def test_methode_memes_ancres_et_liens_croises():
+    fr = (ROOT / "docs" / "methodologie.html").read_text(encoding="utf-8")
+    en = (ROOT / "docs" / "methodology.html").read_text(encoding="utf-8")
+    assert re.findall(r'id="([^"]+)"', fr) == re.findall(r'id="([^"]+)"', en)
+    assert '<html lang="en">' in en and 'href="methodologie.html" hreflang="fr"' in en
+    assert 'href="methodology.html" hreflang="en"' in fr
+    assert "const EN = document.documentElement.lang === 'en'" in fr      # tableaux remplis dans la langue de la page
+    assert "METHOD()" in (ROOT / "docs" / "foresight.js").read_text(encoding="utf-8")

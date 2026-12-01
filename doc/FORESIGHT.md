@@ -44,6 +44,7 @@ et signale.
 | `config/early_warning.json` | Rythme de remplissage et priorité des régions de l'alerte précoce |
 | `docs/foresight.js` | Onglet « Tendances » (`window.AngorFS`) |
 | `docs/methodologie.html` | Méthode publique (lit `data/foresight_method.js`) |
+| `docs/methodology.html` | Version anglaise, **générée** par `python tools/build_help_en.py` (traductions : `tools/methodo_en.json`) ; ne jamais la modifier à la main. Les tableaux remplis par le script lisent `<html lang>` et les champs `en` des données (v0.32) |
 | `tools/check_foresight_sources.py` | Vérification des liens de la bibliographie |
 
 Sorties : `docs/data/foresight.js` (`VS_FS`, tendances complètes, **réservé aux comptes validés** par le coffre) et

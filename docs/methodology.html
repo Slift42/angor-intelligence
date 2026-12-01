@@ -1,0 +1,345 @@
+<!doctype html>
+<!-- Généré par tools/build_help_en.py depuis docs/methodologie.html : ne pas modifier à la main. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risk trends method – Angor Intelligence</title>
+<meta name="description" content="Angor Intelligence risk anticipation method: drivers, scales, score, quality control and sources.">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<style>
+:root { --ink: #111B27; --ink-2: #3E4C5B; --muted: #6B7886; --line: #DDE3E8; --navy: #13263D; --bg: #F4F6F8; --surface: #fff; --accent: #1F5FD1; --soft: #E6EEFC;
+  --font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ink: #E7EDF3; --ink-2: #B7C3CF; --muted: #8A98A7; --line: #2A3847; --navy: #E7EDF3; --bg: #0F1823; --surface: #152231; --accent: #6A9BF4; --soft: #1B2B45; } }
+:root[data-theme="dark"] { --ink: #E7EDF3; --ink-2: #B7C3CF; --muted: #8A98A7; --line: #2A3847; --navy: #E7EDF3; --bg: #0F1823; --surface: #152231; --accent: #6A9BF4; --soft: #1B2B45; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent); }
+header.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+header.top .brand { font-weight: 700; letter-spacing: -.01em; }
+header.top .sp { flex: 1; }
+header.top a.btn { display: inline-flex; align-items: center; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: var(--ink); font-size: 13.5px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 32px; }
+nav.toc { position: sticky; top: 72px; align-self: start; font-size: 13.5px; max-height: calc(100vh - 90px); overflow: auto; }
+nav.toc a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink-2); text-decoration: none; }
+nav.toc a:hover { background: var(--soft); color: var(--ink); }
+nav.toc .grp { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 14px 8px 4px; }
+main { min-width: 0; }
+h1 { font-size: 30px; line-height: 1.2; letter-spacing: -.02em; margin: 0 0 8px; }
+.lead { color: var(--ink-2); font-size: 16.5px; margin: 0 0 20px; max-width: 70ch; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 22px 26px; margin: 0 0 16px; scroll-margin-top: 70px; }
+h2 { font-size: 21px; margin: 0 0 10px; letter-spacing: -.01em; }
+h3 { font-size: 15.5px; margin: 18px 0 6px; }
+p, li { max-width: 75ch; }
+ul, ol { padding-left: 22px; }
+li { margin: 3px 0; }
+code { font-family: var(--mono); font-size: 13px; background: var(--bg); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--line); }
+.tip { border-left: 3px solid var(--accent); background: var(--soft); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 14px; }
+.warn { border-left-color: #D7263D; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+.muted { color: var(--muted); }
+td ul { margin: 0; }
+.steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 10px; }
+.steps li { counter-increment: s; position: relative; padding: 10px 14px 10px 50px; border: 1px solid var(--line); border-radius: 10px; max-width: none; }
+.steps li::before { content: counter(s); position: absolute; left: 14px; top: 10px; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: #fff;
+  display: grid; place-items: center; font: 700 12.5px/1 var(--font); }
+.steps strong { display: block; }
+.fam { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.ref { font-size: 12px; vertical-align: super; text-decoration: none; }
+.mat { display: grid; grid-template-columns: 26px repeat(5, 1fr); gap: 3px; max-width: 360px; font: 600 12px/1 var(--mono); }
+.mat div { aspect-ratio: 1.5; display: grid; place-items: center; border-radius: 5px; color: #fff; }
+.mat .ax { color: var(--muted); background: none; aspect-ratio: auto; }
+.src-list { list-style: none; padding: 0; display: grid; gap: 8px; }
+.src-list li { max-width: none; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; scroll-margin-top: 80px; }
+.src-list li:target { border-color: var(--accent); background: var(--soft); }
+.src-list .meta { font-size: 12.5px; color: var(--muted); }
+.badge { display: inline-block; font: 700 11px/1 var(--mono); padding: 3px 6px; border-radius: 5px; border: 1px solid var(--line); background: var(--bg); margin-right: 6px; }
+footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 24px; }
+@media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } nav.toc { position: static; max-height: none; } section { padding: 18px; } }
+@media print { header.top, nav.toc { display: none; } .wrap { display: block; } section { break-inside: avoid; border: 0; padding: 0 0 12px; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<header class="top"><span class="brand">Angor Intelligence · Risk trends method</span><span class="sp"></span><a class="btn" href="methodologie.html" hreflang="fr" lang="fr">Français</a><a class="btn" href="index.html?tab=trends">← Back to trends</a></header>
+<div class="wrap">
+<nav class="toc" aria-label="Contents">
+  <div class="grp">Principles</div>
+  <a href="#objet">Purpose and principles</a><a href="#cycle">The anticipation cycle</a>
+  <div class="grp">Assess</div>
+  <a href="#facteurs">Drivers and indicators</a><a href="#echelles">Scales</a><a href="#score">Score and levels</a><a href="#temps-reel">Real-time signals</a><a href="#alerte-precoce">Early warning by subdivision</a><a href="#indicateurs">Structural indicators</a>
+  <div class="grp">Reliability</div>
+  <a href="#qualite">Quality control and bias</a><a href="#fiche">Anatomy of a trend sheet</a><a href="#reperes">Benchmarks from reference reports</a>
+  <div class="grp">Coverage</div>
+  <a href="#monde">Region by region, country by country</a><a href="#limites">Limitations</a><a href="#sources">Bibliography</a>
+</nav>
+<main>
+  <h1>Anticipating risks: the trends method</h1>
+  <p class="lead">Spot, weeks or months ahead, the dynamics that may affect your operations and your travelling staff. Each trend is assessed with an explicit, sourced method and reviewed on a fixed date.</p>
+  <p class="muted" id="ver"></p>
+
+  <section id="objet">
+    <h2>Purpose and principles</h2>
+    <p>Angor's monitoring map shows what <em>is happening</em>. The <strong>Trends · early warning</strong> tab (Foresight space) shows what <em>is building up</em>, from the region down to the subdivision. A risk trend is a lasting dynamic, such as an energy crisis, social unrest or a wildfire season. It is likely to produce incidents that affect a company or a traveller.</p>
+    <ul>
+      <li><strong>Anticipating is not predicting.</strong> We estimate a likelihood and an impact, state what the estimate rests on and what would change it.</li>
+      <li><strong>All drivers matter.</strong> Climate, geopolitics, domestic politics, society, security, cyber, the economy, public finances, energy, infrastructure, health, demography and technology. Risks may be violent or not, as long as they affect operations or travel.</li>
+      <li><strong>Two points of view.</strong> The company (continuity, costs, supply chain, reputation) and the traveller (physical safety, mobility, conditions of stay).</li>
+      <li><strong>Transparency.</strong> Every fact is dated and linked to its source, and every source is graded. The scales and calculation rules are public (this page).</li>
+      <li><strong>Open sources, events not people.</strong> The method follows events and dynamics, never individuals (GDPR). Articles are not reproduced: only a headline, a summary and a link are kept.</li>
+    </ul>
+    <p>The approach draws on strategic foresight<a class="ref" href="#src-m_oecd">[OECD]</a><a class="ref" href="#src-m_jrc">[JRC]</a>, risk management<a class="ref" href="#src-m_iso31000">[ISO 31000]</a>, emerging risk governance<a class="ref" href="#src-m_irgc">[IRGC]</a> and intelligence indicator and warning methods<a class="ref" href="#src-m_heuer">[Heuer and Pherson]</a>. It relies on the main risk foresight reports: AXA Future Risks Report<a class="ref" href="#src-axa_frr26">[AXA]</a>, WEF Global Risks Report<a class="ref" href="#src-wef_grr26">[WEF]</a> and Allianz Risk Barometer<a class="ref" href="#src-allianz_rb26">[Allianz]</a>.</p>
+  </section>
+
+  <section id="cycle">
+    <h2>The anticipation cycle</h2>
+    <ol class="steps">
+      <li><strong>Horizon scanning</strong>Continuous reading of foresight reports, open data (climate, economy, energy, cyber, security) and Angor's stream of verified incidents. We look for weak signals as much as for established dynamics.</li>
+      <li><strong>Identifying drivers</strong>Each signal is attached to a driver in one of 14 families (extended PESTEL grid). Each driver has its own indicators and monitoring sources (see “Drivers and indicators”).</li>
+      <li><strong>Formulating the trend</strong>One clear sentence, a scope (region or country) and a horizon. It comes with the dated facts that justify it and links to other trends, because risks cascade: an energy shock feeds inflation, which feeds unrest.</li>
+      <li><strong>Assessment</strong>The analyst assesses likelihood (1 to 5), the impact on the company and on the traveller (1 to 5), momentum (rising, stable, falling) and their confidence (low, medium, high). The score is calculated automatically.</li>
+      <li><strong>Warning indicators and breakpoint scenario</strong>We state what would confirm or refute the trend, and the plausible worst case. This is what allows a quick review.</li>
+      <li><strong>Publication and review</strong>The sheet gives implications and recommendations for the company and the traveller. It carries a review date, at the latest 30, 60 or 120 days depending on the horizon. The robot flags sheets due for review and surprises from the ground (see “Real-time signals”). Scores are archived every month for later evaluation.</li>
+    </ol>
+  </section>
+
+  <section id="facteurs">
+    <h2>Driver families and indicators</h2>
+    <p>Fourteen families cover everything that can give rise to a risk. Each driver is followed through measurable indicators, with their sources (numbers refer to the bibliography). The label <span class="badge">built in</span> marks an indicator fed automatically by Angor: early warning by subdivision, structural indicators by country or the incident map. The others are monitoring sources read by the analyst.</p>
+    <div class="tbl" id="drivers"><p class="muted">Loading…</p></div>
+  </section>
+
+  <section id="echelles">
+    <h2>Assessment scales</h2>
+    <h3>Likelihood</h3>
+    <p>Probability that the trend materialises with the impact described, within the stated horizon. The ranges follow the probability scales of the US intelligence community (ICD 203)<a class="ref" href="#src-m_icd203">[ICD 203]</a> and of the UK<a class="ref" href="#src-m_phia">[PHIA]</a> : a word always matches the same range.</p>
+    <div class="tbl" id="sc-likelihood"></div>
+    <h3>Impact on the company and on the traveller</h3>
+    <div class="tbl" id="sc-impact"></div>
+    <h3>Horizon, momentum and confidence</h3>
+    <div class="tbl" id="sc-other"></div>
+  </section>
+
+  <section id="score">
+    <h2>Score, levels and risk pressure</h2>
+    <p><strong>Trend score</strong> = likelihood × impact, from 1 to 25. It is calculated for the company, for the traveller, and in the overall view (the higher of the two impacts). The matrix below gives the level of each cell.</p>
+    <div class="mat" id="mat" aria-label="Likelihood × impact matrix"></div>
+    <p class="muted">Rows: likelihood (5 at the top); columns: impact (1 to 5).</p>
+    <div class="tbl" id="levels"></div>
+    <p><strong>Risk pressure of a scope</strong> (0 to 100) = average of the <span id="topn">5</span> highest scores of the applicable trends, relative to the maximum (25). For a country, its national trends and those of its region are counted. For a region, its regional trends and those of its countries are counted. Pressure allows scopes to be compared; it does not replace reading the sheets.</p>
+    <p>The score summarises the analyst's judgement; it does not produce it: no algorithm sets likelihood or impact on its own.</p>
+  </section>
+
+  <section id="temps-reel">
+    <h2>Real-time signals</h2>
+    <p>A trend may name incident categories (civil unrest, terrorism, cyber, floods…). At each collection, the robot counts Angor's <strong>verified</strong> incidents within the scope (map, prior screening, cross-checking) <span id="live"></span>.</p>
+    <ul>
+      <li>Clear rise while the analyst did not judge the trend to be rising: <strong>surprise</strong>, the sheet is flagged “to re-examine”.</li>
+      <li>Clear fall while the trend is judged to be rising: also flagged.</li>
+    </ul>
+    <p>This signal never changes the score. It serves as a surprise detector, because many risks are seasonal (heat, floods): a fall in October does not herald a calm summer.</p>
+  </section>
+
+  <section id="alerte-precoce">
+    <h2>Early warning by subdivision</h2>
+    <p>This is the finest level of detail in the method. Trends and early warning form a single tool with three levels: <strong>region</strong>, <strong>country</strong>, <strong>subdivision</strong>. Regions, states and provinces (administrative level 1) are monitored worldwide, with the same 17 regions as the trends. Overseas territories belong to their geographical region: Guadeloupe to the Caribbean, Réunion to the Indian Ocean.</p>
+    <p>Each subdivision receives a monthly <strong>convergence index</strong> from 0 to 100. Its five components follow the driver families of the trends:</p>
+    <div class="tbl"><table>
+      <tr><th>Component</th><th>Points</th><th>Measure</th><th>Sources</th></tr>
+      <tr><td>Climate and environment</td><td>30</td><td>Rainfall over the last 3 months compared with the previous 15 years (deficit or excess), abnormal heat, soils drier than normal or than ever.</td><td><a class="ref" href="#src-nasa_power">NASA POWER</a></td></tr>
+      <tr><td>Terrorism, conflict and crime</td><td>30</td><td>Verified incidents over 3 months, rise compared with the previous 12 months, appearance in a calm area, resource conflicts (water, land, livestock).</td><td><a class="ref" href="#src-angor">Angor</a><a class="ref" href="#src-ucdp">UCDP</a><a class="ref" href="#src-gdelt">GDELT</a></td></tr>
+      <tr><td>Society and politics</td><td>15</td><td>Localised civil unrest and political crises, and their rise.</td><td><a class="ref" href="#src-angor">Angor</a></td></tr>
+      <tr><td>Hazards, infrastructure and health</td><td>10</td><td>Natural disasters, outages, cyberattacks and health alerts of severity 2 and above, and their rise.</td><td><a class="ref" href="#src-angor">Angor</a><a class="ref" href="#src-gdacs">GDACS</a><a class="ref" href="#src-who_don">WHO</a></td></tr>
+      <tr><td>Humanitarian crises</td><td>15</td><td>Share of the population in acute food insecurity (IPC 3 and above), displaced people. Where this data does not exist, the index is rescaled to 100.</td><td><a class="ref" href="#src-hdx_hapi">HDX HAPI</a><a class="ref" href="#src-ipc">IPC</a><a class="ref" href="#src-iom_dtm">IOM</a></td></tr>
+    </table></div>
+    <p>Levels: low (under 20), moderate (20 to 39), high (40 to 59), very high (60 and above). Each subdivision sheet shows its drivers in plain words and its charts, then the trends of its country and region. The other way round, each trend sheet lists the most exposed subdivisions for the matching component: climate for a climate trend, society and politics for a social trend, for example.</p>
+    <p><strong>Back-testing.</strong> Every day, the index is recalculated month by month over the last three years, using only the data available at each date. We then measure the share of subdivisions that deteriorated in the following 3 months. The calculation covers subdivisions with at least one incident; deterioration means at least 1.5 times more security incidents. A useful index shows a share that grows with the level. The table is published in the tool.</p>
+    <p><strong>Filling in.</strong> Administrative boundaries (<a class="ref" href="#src-geoboundaries">geoBoundaries</a>) and climate are loaded region by region: first West Africa and the Sahel, East Africa and Western Europe. Worldwide coverage, some 3,500 subdivisions, is completed in two to three days, then climate is re-read every ten days.</p>
+  </section>
+
+  <section id="indicateurs">
+    <h2>Structural indicators by country</h2>
+    <p>Each country sheet shows automatically updated public indicators that shed light on economic, financial and political trends:</p>
+    <ul>
+      <li><strong>IMF, World Economic Outlook</strong><a class="ref" href="#src-imf_datamapper">[IMF]</a> : GDP growth, inflation, public debt as % of GDP, unemployment. These are projections for the current year.</li>
+      <li><strong>World Bank, Governance Indicators</strong><a class="ref" href="#src-wgi">[WGI]</a> : political stability and absence of violence, government effectiveness, rule of law, control of corruption. These are scores from 0 to 100.</li>
+      <li><strong>ECB, long-term interest rates</strong><a class="ref" href="#src-ecb_irs">[ECB]</a> : 10-year sovereign yield and spread over Germany, for European Union countries.</li>
+    </ul>
+    <p>A <strong>structural signal</strong> is shown when a threshold is crossed:</p>
+    <ul>
+      <li>recession: negative growth;</li>
+      <li>high inflation: 10% or more;</li>
+      <li>heavy debt: 100% of GDP or more;</li>
+      <li>high unemployment: 15% or more;</li>
+      <li>severe political instability: stability score below 20 out of 100;</li>
+      <li>rate stress: spread over Germany of 150 basis points or more.</li>
+    </ul>
+    <p>These signals guide the reading; they set no assessment.</p>
+  </section>
+
+  <section id="qualite">
+    <h2>Quality control and bias</h2>
+    <h3>Automatically checked rules</h3>
+    <ul id="rules"></ul>
+    <h3>Source grading (Admiralty system)</h3>
+    <p>Each source carries a reliability letter, as for the incidents on the map<a class="ref" href="#src-m_admiralty">[NATO]</a>. A grade-D source (aggregator, collaborative encyclopedia) may report a fact. That fact must then be cross-checked against a primary source.</p>
+    <div class="tbl" id="rel"></div>
+    <h3>Techniques against bias</h3>
+    <p>The most frequent biases in anticipation are confirmation, anchoring on the last crisis, availability (overestimating what is in the news) and the status quo. The method counters them with structured techniques<a class="ref" href="#src-m_heuer">[Heuer and Pherson]</a> :</p>
+    <ul>
+      <li><strong>Key assumptions check</strong> : what does the likelihood rest on, and what happens if it is wrong?</li>
+      <li><strong>Competing hypotheses</strong> : for high-stakes trends, compare several explanations of the signals.</li>
+      <li><strong>Breakpoint scenario and pre-mortem</strong> : imagine the worst has happened and look for what would have announced it. Those signs become warning indicators.</li>
+      <li><strong>Challenge review</strong> : a second reading (tester, peer) before any rise or fall of two levels.</li>
+      <li><strong>Back-testing</strong> : scores archived every month are compared with what actually happened.</li>
+    </ul>
+  </section>
+
+  <section id="fiche">
+    <h2>Anatomy of a trend sheet</h2>
+    <div class="tbl"><table>
+      <tr><th>Section</th><th>Content</th></tr>
+      <tr><td>Title and summary</td><td>The dynamic in one sentence, then three or four lines, in French and English.</td></tr>
+      <tr><td>Family and drivers</td><td>Main family, secondary families and drivers at play.</td></tr>
+      <tr><td>Assessment</td><td>Likelihood, business impact, traveller impact, horizon, momentum, confidence; calculated scores and levels.</td></tr>
+      <tr><td>Signals</td><td>Dated facts, each linked to its numbered sources.</td></tr>
+      <tr><td>Warning indicators</td><td>What to watch, with thresholds where possible.</td></tr>
+      <tr><td>Breakpoint scenario</td><td>The plausible worst case within the horizon.</td></tr>
+      <tr><td>Implications and recommendations</td><td>For the company and for the traveller; most exposed sectors.</td></tr>
+      <tr><td>Linked trends</td><td>Cascading risks.</td></tr>
+      <tr><td>Review</td><td>Review date, revision deadline, real-time signal, monthly score history.</td></tr>
+    </table></div>
+  </section>
+
+  <section id="reperes">
+    <h2>Benchmarks drawn from reference reports</h2>
+    <p>These benchmarks were used to build the taxonomy and calibrate the first assessments (Western Europe, France). Each figure is cited in the relevant sheets.</p>
+    <h3>AXA Future Risks Report 2026<a class="ref" href="#src-axa_frr26">[AXA]</a></h3>
+    <ul>
+      <li>Experts' top 10: AI and big data, climate change, geopolitics, cybersecurity, energy, social tensions, social fragmentation, financial stability, macroeconomics, natural resources.</li>
+      <li>Underestimated risks: quantum computing, demography, power grids (Iberian blackout of April 2025), climate-related mental health.</li>
+      <li>Climate: destruction by extreme events is the top concern (54% of experts, 48% of the public). Only 13% of experts and 30% of the public consider the authorities prepared. Each degree above 20 °C cuts productivity by 2 to 3%.</li>
+      <li>Geopolitics: top risk for European experts; 50% of experts fear its economic consequences first, 85% a threat to food and energy supply.</li>
+      <li>Cyber: cyberwarfare and attacks on critical infrastructure are the top concern (35%). Claims at AXA France: ransomware 28%, fraudulent access 28%, fraud 21%.</li>
+      <li>Energy: prices are the top concern (38% of experts, 49% of the public); 43% of European experts cite sovereignty and import dependence.</li>
+      <li>Society: 63% of the general public see “fewer and fewer shared values” or a deep divide in their country, 4 points more in a year. Social tensions are the 3rd concern of the European public, the 1st in Germany; 89% of experts consider the authorities poorly prepared. In France, 66% of respondents believe democracy must be preserved whatever happens (74% of under-25s). 40% say they are ready to serve (8% in the armed forces, 32% in civil protection).</li>
+      <li>Finance and economy: systemic market failure (41% of experts, 37% of the public), trade wars and tariffs (28% of experts), lasting mass unemployment (the public's top concern). Demography: the European median age would rise from 42.5 to 46.2 years by 2050.</li>
+    </ul>
+    <h3>WEF Global Risks Report 2026<a class="ref" href="#src-wef_grr26">[WEF]</a></h3>
+    <ul>
+      <li>Short term: geoeconomic confrontation moves to first place, followed by disinformation and polarisation; extreme weather events fall to 4th place.</li>
+      <li>Ten-year horizon: extreme weather events and biodiversity loss dominate; adverse outcomes of AI make the biggest jump (from 30th to 5th place).</li>
+    </ul>
+    <h3>Allianz Risk Barometer 2026<a class="ref" href="#src-allianz_rb26">[Allianz]</a><a class="ref" href="#src-directindustry_allianz">[DirectIndustry]</a></h3>
+    <ul>
+      <li>World: cyber (42%), AI (32%, up from 10th place in 2025), business interruption (29%); political risk and violence reach 7th place.</li>
+      <li>France: cyber (40%), natural catastrophes (27%), fire and explosion (27%), business interruption (25%), political risk (23%), climate change (22%).</li>
+    </ul>
+    <h3>Other calibration references</h3>
+    <ul>
+      <li>Europol TE-SAT 2026: 45 attacks in the EU in 2025, 14 of them in France; 486 arrests, including 130 people aged 18 or under<a class="ref" href="#src-europol_tesat26">[Europol]</a>.</li>
+      <li>Copernicus, European State of the Climate 2025: record burnt area (about 1,034,550 ha)<a class="ref" href="#src-c3s_esotc25">[C3S]</a>. Météo-France, summer 2026: the hottest since 1900 (+3.6 °C)<a class="ref" href="#src-meteofrance_ete26">[Météo-France]</a>.</li>
+      <li>ECB, September 2026: growth of 0.9% and inflation of 3.0% in 2026, deposit rate raised to 2.50%<a class="ref" href="#src-ecb_proj_sep26">[ECB]</a>.</li>
+    </ul>
+  </section>
+
+  <section id="monde">
+    <h2>Region by region, country by country</h2>
+    <p>The world is divided into 17 regions, and each country belongs to exactly one of them. All countries already have early warning by subdivision and structural indicators. Trends, which require analyst work, are written region by region. A region sheet carries the trends common to its countries; a country sheet adds the trends specific to that country. A country without a sheet inherits its region's trends; it appears dotted on the map.</p>
+    <p><strong>Order of writing</strong> : first the countries where clients have sites or travellers, then high-risk countries, then the rest of the world.</p>
+    <div class="tbl" id="roadmap"></div>
+  </section>
+
+  <section id="limites">
+    <h2>Limitations and warnings</h2>
+    <div class="tip warn">Trends are a decision aid. They rest on open sources as of the stated review date, may be incomplete and do not guarantee that an event will or will not happen. They replace neither official instructions (warnings, travel advice) nor the analysis specific to each site or trip.</div>
+    <ul>
+      <li>Figures from opinion reports (AXA, WEF, Allianz) measure perceptions, not frequencies.</li>
+      <li>Public data is sometimes late: the date of each fact is shown.</li>
+      <li>Some databases require a licence for commercial use (ACLED, for example): they are integrated only once the licence is obtained.</li>
+    </ul>
+  </section>
+
+  <section id="sources">
+    <h2>Bibliography</h2>
+    <p>All sources cited by the sheets and indicators, with their grading and, where relevant, their integration into Angor or their licence.</p>
+    <div id="biblio"><p class="muted">Loading…</p></div>
+  </section>
+  <footer>Angor Intelligence – decision-support tool, non-exhaustive information, to be checked. <a href="index.html">Back to the map</a> · <a href="help.html">Help</a> · <a href="legal.html">Legal information</a></footer>
+</main>
+</div>
+<script>
+try { const th = JSON.parse(localStorage.getItem('vs-theme')); if (th) document.documentElement.dataset.theme = th; } catch (e) { /* thème par défaut */ }
+</script>
+<script src="data/foresight_method.js"></script>
+<script>
+(function () {
+  'use strict';
+  const M = window.VS_FS_METHOD;
+  // page française ou anglaise (docs/methodology.html, générée par tools/build_help_en.py) : mêmes données bilingues
+  const EN = document.documentElement.lang === 'en';
+  const L = (fr, en) => EN ? en : fr;
+  const T = (o, k) => o ? (EN ? (o[(k || '') + 'en'] || o[(k || '') + 'fr']) : o[(k || '') + 'fr']) : '';
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = id => document.getElementById(id);
+  if (!M) { ['drivers', 'biblio'].forEach(id => { $(id).innerHTML = `<p class="muted">${L('Données de méthode indisponibles : elles sont publiées par le robot à la prochaine collecte.', 'Method data unavailable: the robot publishes it at the next collection.')}</p>`; }); return; }
+  const fmt = d => { if (!d || !/^\d{4}/.test(d)) return d || ''; const p = d.split('-'); const dt = new Date(Date.UTC(+p[0], p[1] ? +p[1] - 1 : 0, p[2] ? +p[2] : 1, 12));
+    return dt.toLocaleDateString(L('fr-FR', 'en-GB'), p.length === 3 ? { day: 'numeric', month: 'long', year: 'numeric' } : p.length === 2 ? { month: 'long', year: 'numeric' } : { year: 'numeric' }); };
+  const ids = Object.keys(M.sources).sort((a, b) => M.sources[a].t.localeCompare(M.sources[b].t, L('fr', 'en')));
+  const num = {}; ids.forEach((k, i) => { num[k] = i + 1; });
+  const ref = k => M.sources[k] ? `<a class="ref" href="#src-${esc(k)}" title="${esc(M.sources[k].pub)}">[${num[k]}]</a>` : '';
+  $('ver').textContent = L(`Version ${M.version} · mise à jour le ${fmt(M.updated)}.`, `Version ${M.version} · updated ${fmt(M.updated)}.`);
+  // facteurs
+  const byFam = {};
+  M.drivers.forEach(d => { (byFam[d.family] = byFam[d.family] || []).push(d); });
+  $('drivers').innerHTML = `<table><tr><th>${L('Famille', 'Family')}</th><th>${L('Facteur', 'Driver')}</th><th>${L('Indicateurs suivis', 'Indicators monitored')}</th></tr>${Object.entries(M.families).map(([k, f]) => (byFam[k] || []).map((d, i) =>
+    `<tr>${i === 0 ? `<td rowspan="${byFam[k].length}"><span class="fam"><i class="sw" style="background:${esc(f.color)}"></i>${esc(T(f))}</span></td>` : ''}<td>${esc(T(d))}</td><td><ul>${d.indicators.map(x => `<li>${esc(T(x))} ${(x.src || []).map(ref).join('')}${x.auto ? ` <span class="badge" title="${esc(T((M.auto || {})[x.auto]))}">${L('intégré', 'built in')}</span>` : ''}</li>`).join('')}</ul></td></tr>`).join('')).join('')}</table>`;
+  // échelles
+  const S = M.scales;
+  $('sc-likelihood').innerHTML = `<table><tr><th>${L('Niveau', 'Level')}</th><th>${L('Terme', 'Term')}</th><th>${L('Probabilité', 'Probability')}</th><th>${L('Repère', 'Guide')}</th></tr>${[1, 2, 3, 4, 5].map(n => `<tr><td>${n}</td><td>${esc(T(S.likelihood[n]))}</td><td>${esc(S.likelihood[n].p)}</td><td>${esc(T(S.likelihood[n], 'd_'))}</td></tr>`).join('')}</table>`;
+  $('sc-impact').innerHTML = `<table><tr><th>${L('Niveau', 'Level')}</th><th>${L('Terme', 'Term')}</th><th>${L('Entreprise', 'Business')}</th><th>${L('Voyageur', 'Traveller')}</th></tr>${[1, 2, 3, 4, 5].map(n => `<tr><td>${n}</td><td>${esc(T(S.impact_business[n]))}</td><td>${esc(T(S.impact_business[n], 'd_'))}</td><td>${esc(T(S.impact_travel[n], 'd_'))}</td></tr>`).join('')}</table>`;
+  $('sc-other').innerHTML = `<table><tr><th>${L('Horizon', 'Horizon')}</th><th>${L('Révision au plus tard', 'Review at the latest')}</th></tr>${Object.values(S.horizon).map(h => `<tr><td>${esc(T(h))}</td><td>${h.review_days} ${L('jours', 'days')}</td></tr>`).join('')}</table>
+    <table><tr><th>${L('Dynamique', 'Momentum')}</th><th>${L('Confiance', 'Confidence')}</th></tr><tr><td>↗ ${esc(T(S.momentum['1']))} · → ${esc(T(S.momentum['0']))} · ↘ ${esc(T(S.momentum['-1']))}</td>
+    <td>${Object.values(S.confidence).reverse().map(c => `<strong>${esc(T(c))}</strong>${L(' : ', ': ')}${esc(T(c, 'd_'))}`).join('<br>')}</td></tr></table>`;
+  // niveaux et matrice
+  const levelOf = v => S.levels.find(l => v >= l.min && v <= l.max);
+  let mat = '';
+  for (let l = 5; l >= 1; l--) { mat += `<div class="ax">${l}</div>`; for (let i = 1; i <= 5; i++) mat += `<div style="background:${levelOf(l * i).color}">${l * i}</div>`; }
+  mat += '<div class="ax"></div>' + [1, 2, 3, 4, 5].map(i => `<div class="ax">${i}</div>`).join('');
+  $('mat').innerHTML = mat;
+  $('levels').innerHTML = `<table><tr><th>${L('Niveau', 'Level')}</th><th>Score</th></tr>${S.levels.map(l => `<tr><td><i class="sw" style="background:${l.color}"></i>${esc(T(l))}</td><td>${l.min} ${L('à', 'to')} ${l.max}</td></tr>`).join('')}</table>`;
+  $('topn').textContent = M.rules.pressure_top_n || 5;
+  const lp = M.live_params;
+  $('live').textContent = L(`sur les ${lp.window_days} derniers jours, et compare ce nombre à la moyenne des ${lp.baseline_days} jours précédents (ramenée à ${lp.window_days} jours). Une hausse nette correspond à un rapport d'au moins ${String(lp.up_ratio).replace('.', ',')} avec ${lp.min_events} incidents ou plus ; une baisse nette, à un rapport de ${String(lp.down_ratio).replace('.', ',')} ou moins`,
+    `over the last ${lp.window_days} days, and compares this number with the average of the previous ${lp.baseline_days} days (scaled to ${lp.window_days} days). A clear rise means a ratio of at least ${lp.up_ratio} with ${lp.min_events} incidents or more; a clear fall, a ratio of ${lp.down_ratio} or less`);
+  const R = M.rules;
+  $('rules').innerHTML = (EN ? [`At least ${R.min_sources_per_trend} sources per trend, from at least ${R.min_independent_publishers} different publishers.`,
+    `At most ${Math.round(R.max_low_grade_share * 100)}% of low-grade sources (D, E, F) per trend.`,
+    'Every signal is dated, sourced and written in French and English; no date in the future.',
+    'Drivers, families, sectors, incident categories and linked trends must exist; likelihood, impacts, horizon, momentum and confidence must follow the scales.',
+    'A trend sheet past its review date is flagged “review due”.'] : [`Au moins ${R.min_sources_per_trend} sources par tendance, venant d'au moins ${R.min_independent_publishers} éditeurs différents.`,
+    `Au plus ${Math.round(R.max_low_grade_share * 100)} % de sources de faible cotation (D, E, F) par tendance.`,
+    'Chaque signal est daté, sourcé et rédigé en français et en anglais ; aucune date dans le futur.',
+    'Facteurs, familles, secteurs, catégories d\'incidents et tendances liées doivent exister ; vraisemblance, impacts, horizon, dynamique et confiance doivent respecter les échelles.',
+    'Une fiche dont la date de revue est dépassée est signalée « révision due ».']).map(x => `<li>${esc(x)}</li>`).join('');
+  $('rel').innerHTML = `<table><tr><th>${L('Lettre', 'Letter')}</th><th>${L('Signification', 'Meaning')}</th></tr>${Object.entries(S.source_reliability).map(([k, v]) => `<tr><td><span class="badge">${k}</span></td><td>${esc(T(v))}</td></tr>`).join('')}</table>`;
+  // couverture
+  const cov = {}; (M.coverage || []).forEach(c => { cov[c.id] = c; });
+  $('roadmap').innerHTML = `<table><tr><th>${L('Région', 'Region')}</th><th>${L('Pays', 'Countries')}</th><th>${L('Alerte précoce et indicateurs', 'Early warning and indicators')}</th><th>${L('Tendances', 'Trends')}</th><th>${L('Fiches pays', 'Country sheets')}</th></tr>${M.roadmap.map(r => { const c = cov[r.id] || {};
+    const ctry = (M.coverage || []).filter(x => x.type === 'country' && x.parent === r.id).map(x => L(`${x.fr} (${x.n} tendance(s), revue le ${fmt(x.reviewed)})`, `${T(x)} (${x.n} trend(s), reviewed ${fmt(x.reviewed)})`));
+    return `<tr><td>${esc(T(r))}</td><td>${c.nc || '—'}</td><td>${L('Oui', 'Yes')}</td><td>${c.n ? L(`<strong>${c.n} tendance(s)</strong>, revue le ${esc(fmt(c.reviewed))}`, `<strong>${c.n} trend(s)</strong>, reviewed ${esc(fmt(c.reviewed))}`) : `<span class="muted">${L('À rédiger', 'To be written')}</span>`}</td><td>${esc(ctry.join(', ') || '—')}</td></tr>`; }).join('')}</table>`;
+  // bibliographie
+  const KIND = EN ? { report: 'Foresight reports and barometers', official: 'Official assessments and publications', data: 'Data and monitoring tools', press: 'Press', aggregator: 'Aggregators (to cross-check)', method: 'Method' }
+    : { report: 'Rapports de prospective et baromètres', official: 'Évaluations et publications officielles', data: 'Données et outils de suivi', press: 'Presse', aggregator: 'Agrégateurs (à recouper)', method: 'Méthode' };
+  $('biblio').innerHTML = Object.entries(KIND).map(([k, label]) => { const list = ids.filter(id => M.sources[id].kind === k); if (!list.length) return '';
+    return `<h3>${esc(label)}</h3><ul class="src-list">${list.map(id => { const s = M.sources[id];
+      return `<li id="src-${esc(id)}"><span class="badge" title="${L('Cotation de la source', 'Source grading')}">${esc(s.rel)}</span><strong>[${num[id]}]</strong> <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.t)}</a>
+        <div class="meta">${esc(s.pub)}${s.d ? ` · ${esc(fmt(s.d))}` : ''}${T(s, 'note_') ? ` · ${esc(T(s, 'note_'))}` : ''}</div></li>`; }).join('')}</ul>`; }).join('');
+  if (location.hash) { const el = document.querySelector(location.hash); if (el) el.scrollIntoView(); }
+})();
+</script>
+</body>
+</html>

@@ -77,6 +77,7 @@
   };
   const LG = () => (B && B.lang() === 'en' ? 'en' : 'fr');
   const tx = k => (TXT[LG()] || TXT.fr)[k];
+  const METHOD = () => (LG() === 'en' ? 'methodology.html' : 'methodologie.html');   // page Méthode dans la langue (v0.31)
   const loc = o => (o ? (o[LG()] || o.fr || '') : '');
   const D = () => window.VS_FS;
   const ARROW = { 1: '↗', 0: '→', '-1': '↘' };
@@ -235,7 +236,7 @@
     };
     if (S.view === 'ew') {
       el.innerHTML = head + `<div id="fs-ew"></div>
-        <p class="hint"><a href="methodologie.html#alerte-precoce" target="_blank" rel="noopener">${B.icon('book-open-text', 14)} ${tx('method')}</a></p>`;
+        <p class="hint"><a href="${METHOD()}#alerte-precoce" target="_blank" rel="noopener">${B.icon('book-open-text', 14)} ${tx('method')}</a></p>`;
       bind();
       if (window.AngorEW) window.AngorEW.mount(document.getElementById('fs-ew'), ewScope());
       return;
@@ -262,7 +263,7 @@
           ${inh ? `<span class="chip ghost">${B.esc(tx('inherited'))}</span>` : ''}${ctry ? `<span class="chip ghost">${B.flagImg(ctry)}${B.esc(tx('own_country'))}</span>` : ''}
           ${t.flags.length ? `<span class="flag" title="${B.esc(t.flags.map(f => f === 'review_due' ? tx('flag_review_due')(t.review_by) : tx('flag_' + f)).join(' '))}">${B.icon('triangle-alert', 13)}</span>` : ''}</span></span>
           <span class="w">${sc(t)}</span></li>`).join('') || `<li class="empty">${tx('no_trend')}</li>`}</ol></div>` : ''}
-      <p class="hint"><a href="methodologie.html" target="_blank" rel="noopener">${B.icon('book-open-text', 14)} ${tx('method')}</a> · ${B.esc(tx('roadmap')(active, d.roadmap.length))}</p>
+      <p class="hint"><a href="${METHOD()}" target="_blank" rel="noopener">${B.icon('book-open-text', 14)} ${tx('method')}</a> · ${B.esc(tx('roadmap')(active, d.roadmap.length))}</p>
       <p class="hint">${tx('disclaimer')}</p>`;
     bind();
   }
@@ -276,7 +277,7 @@
   }
   function srcLink(k, n) {
     const s = D().sources[k]; if (!s) return '';
-    return `<a class="fs-src" href="methodologie.html#src-${B.esc(k)}" target="_blank" rel="noopener" title="${B.esc(s.pub + ' · ' + s.t)}">[${n}]</a>`;
+    return `<a class="fs-src" href="${METHOD()}#src-${B.esc(k)}" target="_blank" rel="noopener" title="${B.esc(s.pub + ' · ' + s.t)}">[${n}]</a>`;
   }
   function select(id) {
     const d = D(), t = d.trends.find(x => x.id === id); if (!t) return;
@@ -314,7 +315,7 @@
       ${spark(t.history)}
       ${t.links && t.links.length ? `<div class="d-sec"><h3>${tx('links')}</h3><ul class="mini-list">${t.links.map(k => d.trends.find(x => x.id === k)).filter(Boolean).map(x => `<li data-fsl="${x.id}" class="link"><span class="t">${B.esc(loc(x.title))}</span><span class="w">${x.score.all}</span></li>`).join('')}</ul></div>` : ''}
       <div class="d-sec"><h3>${tx('sources')}</h3><ol class="fs-sources">${nums.map(k => { const s = d.sources[k]; return s ? `<li><a href="${B.esc(s.url)}" target="_blank" rel="noopener">${B.esc(s.t)}</a> — ${B.esc(s.pub)}${s.d && /^\d/.test(s.d) ? `, ${B.esc(fmtDate(s.d))}` : ''} <span class="muted">(${B.esc(tx('rel'))} ${B.esc(s.rel)})</span></li>` : ''; }).join('')}</ol>
-        <p class="hint"><a href="methodologie.html" target="_blank" rel="noopener">${tx('method')}</a></p></div>`, 'fs', id);
+        <p class="hint"><a href="${METHOD()}" target="_blank" rel="noopener">${tx('method')}</a></p></div>`, 'fs', id);
     document.querySelectorAll('#drawer [data-fsl]').forEach(x => { x.onclick = () => select(x.dataset.fsl); });
     document.querySelectorAll('#drawer [data-unit]').forEach(x => { x.onclick = () => openUnit(x.dataset.unit, x.dataset.ureg); });
   }

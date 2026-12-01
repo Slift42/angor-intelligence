@@ -1349,5 +1349,77 @@
     "d": "continu",
     "kind": "official",
     "rel": "A"
+  },
+  "morningstar_moodys26": {
+    "t": "Moody's Keeps France's Credit Rating Unchanged",
+    "pub": "Morningstar (Dow Jones Newswires)",
+    "url": "https://www.morningstar.com/news/dow-jones/202610239456/moodys-keeps-frances-credit-rating-unchanged",
+    "d": "2026-10-23",
+    "kind": "press",
+    "rel": "B"
+  },
+  "euronews_fitch26": {
+    "t": "Dette : Fitch dégrade la perspective de la France à négative",
+    "pub": "Euronews",
+    "url": "https://fr.euronews.com/2026/10/31/dette-fitch-degrade-la-perspective-de-la-france-a-negative",
+    "d": "2026-10-31",
+    "kind": "press",
+    "rel": "B"
+  },
+  "te_oat_nov26": {
+    "t": "France 10-year government bond yield – news stream (S&P review, yields)",
+    "pub": "Trading Economics",
+    "url": "https://tradingeconomics.com/france/government-bond-yield/news/600368",
+    "d": "2026-11-30",
+    "kind": "data",
+    "rel": "C"
+  },
+  "moneyvox_plf27_rejet": {
+    "t": "L'Assemblée rejette à l'unanimité un budget 2027 profondément transformé, le texte part au Sénat",
+    "pub": "MoneyVox",
+    "url": "https://www.moneyvox.fr/impot/actualites/111122/assemblee-rejette-a-unanimite-un-budget-2027-profondement-transforme-le-texte-part-au-senat",
+    "d": "2026-11-05",
+    "kind": "press",
+    "rel": "C"
+  },
+  "lcp_plf27_calendrier": {
+    "t": "Budget 2027 : calendrier, procédure, pistes d'atterrissage… Où en est-on des débats budgétaires à l'Assemblée ?",
+    "pub": "LCP – Assemblée nationale",
+    "url": "https://lcp.fr/actualites/budget-2027-calendrier-procedure-pistes-d-atterrissage-ou-en-est-on-des-debats",
+    "d": "2026-11",
+    "kind": "press",
+    "rel": "B"
+  },
+  "pref_doubs_vigipirate26": {
+    "t": "Nouvelle posture Vigipirate « été – automne 2026 »",
+    "pub": "Préfecture du Doubs (services de l'État)",
+    "url": "https://www.doubs.gouv.fr/Actions-de-l-Etat/Securite-et-protection-de-la-population/Securite-publique/VIGIPIRATE/Nouvelle-posture-Vigipirate-ete-automne-2026",
+    "d": "2026-06",
+    "kind": "official",
+    "rel": "A"
+  },
+  "pref_ain_vigipirate26": {
+    "t": "Posture Vigipirate « été – automne 2026 »",
+    "pub": "Préfecture de l'Ain (services de l'État)",
+    "url": "https://www.ain.gouv.fr/Actions-de-l-Etat/Securite/Protection-civile/Grands-rassemblements-et-Vigipirate/Posture-Vigipirate-ete-automne-2026",
+    "d": "2026-08-07",
+    "kind": "official",
+    "rel": "A"
+  },
+  "euronews_trappes26": {
+    "t": "Attentat de Trappes : le suspect reconnaît avoir ciblé des musulmans et des personnes d'origine africaine ou nord-africaine",
+    "pub": "Euronews",
+    "url": "https://fr.euronews.com/2026/10/29/attentat-de-trappes-le-suspect-reconnait-avoir-cible-des-musulmans-et-des-personnes-dorigi",
+    "d": "2026-10-29",
+    "kind": "press",
+    "rel": "B"
+  },
+  "lavenir_trappes26": {
+    "t": "Un homme tue une personne et en blesse 5 autres en France : « un attentat à connotation raciste »",
+    "pub": "L'Avenir (Belga)",
+    "url": "https://www.lavenir.net/actu/monde/2026/10/23/un-homme-tue-une-personne-et-blesse-5-personnes-en-france-un-attentat-a-connotation-raciste-probablement-islamophobe-FJSACNECSZB5TG5ZY6GWGLYFUA/",
+    "d": "2026-10-23",
+    "kind": "press",
+    "rel": "C"
   }
 }

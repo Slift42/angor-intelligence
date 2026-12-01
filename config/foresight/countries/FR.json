@@ -6,10 +6,10 @@
   "en": "France",
   "perimeter_fr": "France métropolitaine (Hexagone et Corse). Les outre-mer feront l'objet de fiches dédiées, rattachées à leur région géographique.",
   "perimeter_en": "Metropolitan France (mainland and Corsica). Overseas territories will get dedicated sheets attached to their geographic region.",
-  "reviewed": "2026-10-23",
+  "reviewed": "2026-12-01",
   "outlook": {
-    "fr": "Fin octobre 2026, la France cumule une crise politique et budgétaire et une forte mobilisation sociale. Le gouvernement est minoritaire, le budget 2027 est menacé de censure, le taux à 10 ans dépasse 5 % et une dégradation de la note est attendue. La mobilisation contre la vie chère perturbe les transports, et une grève interprofessionnelle est prévue le 5 novembre. La menace terroriste reste au plus haut niveau, et la cybermenace se maintient sur un plateau élevé. À moyen terme, la présidentielle de 2027 est exposée aux ingérences, et d'autres étés extrêmes sont à prévoir après le record de 2026.",
-    "en": "In late October 2026, France faces a political and budget crisis together with strong social unrest. The government is a minority one, the 2027 budget faces a no-confidence threat, the 10-year yield is above 5% and a rating downgrade is expected. Cost-of-living protests are disrupting transport, and a cross-sector strike is set for 5 November. The terrorist threat stays at its highest level, and cyber threats remain on a high plateau. In the medium term, the 2027 presidential election is exposed to foreign interference, and more extreme summers are likely after the 2026 record."
+    "fr": "Début décembre 2026, la France reste en crise politique et budgétaire. Le gouvernement minoritaire n'a pas de majorité pour le budget 2027 : l'Assemblée a rejeté la partie « recettes » le 4 novembre, le Sénat l'examine depuis le 20 novembre, et le 49.3 ou une ordonnance budgétaire inédite restent possibles en décembre. Les trois grandes agences ont gardé leur note mais avec une perspective négative (Moody's, Fitch, S&P), et le taux à 10 ans est retombé vers 4,65 % après avoir franchi 5 % fin octobre ; l'économie s'est contractée au 3e trimestre. La menace terroriste reste élevée et diversifiée : attentat raciste de Trappes et La Verrière le 23 octobre, posture Vigipirate au niveau « vigilance renforcée » depuis le 22 juin. La cybermenace se maintient sur un plateau élevé ; à moyen terme, la présidentielle de 2027 est exposée aux ingérences.",
+    "en": "In early December 2026, France remains in a political and budget crisis. The minority government has no majority for the 2027 budget: the National Assembly rejected the revenue section on 4 November, the Senate has been examining it since 20 November, and article 49.3 or an unprecedented budget ordinance remain possible in December. All three major agencies kept their rating but with a negative outlook (Moody's, Fitch, S&P), and the 10-year yield fell back to about 4.65% after crossing 5% in late October; the economy contracted in the third quarter. The terrorist threat remains high and diverse: racist attack in Trappes and La Verrière on 23 October, Vigipirate posture at 'heightened vigilance' since 22 June. Cyber threats remain on a high plateau; in the medium term, the 2027 presidential election is exposed to foreign interference."
   },
   "trends": [
     {
@@ -18,19 +18,21 @@
       "also": ["finance"],
       "title": {"fr": "Gouvernement minoritaire : budget 2027 sous menace de censure", "en": "Minority government: 2027 budget under no-confidence threat"},
       "summary": {
-        "fr": "Le gouvernement Lecornu, minoritaire, doit faire adopter le dernier budget du quinquennat. Pour éviter la censure, il dépend du PS ou du RN. Le recours au 49.3, une loi spéciale, voire des ordonnances jamais utilisées sous la Ve République restent envisagés. L'approche de la présidentielle de 2027 durcit les positions.",
-        "en": "The Lecornu minority government must pass the last budget of the presidential term. It depends on the Socialists or the National Rally to avoid a no-confidence vote. Article 49.3, a stop-gap budget law or even budget ordinances, never used under the Fifth Republic, remain options. The approaching 2027 presidential election is hardening positions."
+        "fr": "Le gouvernement Lecornu, minoritaire, n'a pas de majorité pour le dernier budget du quinquennat. Le 4 novembre, 458 députés ont rejeté la partie « recettes » du projet de loi de finances 2027 ; le Sénat l'examine depuis le 20 novembre dans sa version initiale. Pour aboutir en décembre, il reste le compromis avec le Sénat, le 49.3 (qui suppose que le RN ou le PS ne censure pas) ou une ordonnance budgétaire jamais utilisée sous la Ve République. L'approche de la présidentielle de 2027 durcit les positions.",
+        "en": "The Lecornu minority government has no majority for the last budget of the presidential term. On 4 November, 458 deputies rejected the revenue section of the 2027 finance bill; the Senate has been examining the initial version since 20 November. To get it through in December, the options are a compromise with the Senate, article 49.3 (which requires the RN or the Socialists not to topple the government) or a budget ordinance never used under the Fifth Republic. The approaching 2027 presidential election is hardening positions."
       },
       "drivers": ["gov_stability", "elections"],
       "likelihood": 4, "impact": {"business": 4, "travel": 1}, "horizon": "3m", "momentum": 1, "confidence": "high",
       "signals": [
         {"fr": "Le débat sur le projet de loi de finances 2027 s'ouvre le 13 octobre ; la partie « recettes » a été rejetée en commission le 9 octobre.", "en": "Debate on the 2027 finance bill opens on 13 October; the revenue section was rejected in committee on 9 October.", "src": ["lcp_plf27"], "d": "2026-10-12"},
         {"fr": "Le PS menace de censurer si le texte n'évolue pas ; LFI déposera une motion en cas de 49.3 ; le RN refuse toute hausse d'impôts.", "en": "The Socialists threaten a no-confidence vote unless the bill changes; LFI will table a motion if 49.3 is used; the RN rejects any tax rise.", "src": ["lcp_plf27"], "d": "2026-10-12"},
-        {"fr": "Les marchés sanctionnent l'incertitude : le taux à 10 ans franchit 5 % le 21 octobre.", "en": "Markets punish the uncertainty: the 10-year yield crosses 5% on 21 October.", "src": ["boursorama_moodys"], "d": "2026-10-21"}
+        {"fr": "Les marchés sanctionnent l'incertitude : le taux à 10 ans franchit 5 % le 21 octobre.", "en": "Markets punish the uncertainty: the 10-year yield crosses 5% on 21 October.", "src": ["boursorama_moodys"], "d": "2026-10-21"},
+        {"fr": "Le 4 novembre, l'Assemblée rejette la partie « recettes » du budget 2027 (458 voix, tous groupes confondus) ; le texte part au Sénat, en séance à partir du 20 novembre. Le ministre chargé du budget estime que les amendements des députés porteraient le déficit à 5,9 % du PIB.", "en": "On 4 November, the Assembly rejected the revenue section of the 2027 budget (458 votes, from all groups); the bill went to the Senate, in plenary from 20 November. The budget minister estimated that the deputies' amendments would push the deficit to 5.9% of GDP.", "src": ["moneyvox_plf27_rejet", "lcp_plf27_calendrier"], "d": "2026-11-05"}
       ],
       "watch": [
+        {"fr": "Version du Sénat et recherche d'un compromis en décembre", "en": "Senate version and search for a compromise in December"},
         {"fr": "Recours au 49.3 et vote d'une motion de censure", "en": "Use of article 49.3 and a no-confidence vote"},
-        {"fr": "Adoption d'une loi spéciale fin décembre", "en": "Stop-gap budget law adopted in late December"},
+        {"fr": "Ordonnance budgétaire après le 18 décembre ou loi spéciale", "en": "Budget ordinance after 18 December or stop-gap budget law"},
         {"fr": "Démission du gouvernement ou dissolution de l'Assemblée", "en": "Government resignation or dissolution of the Assembly"},
         {"fr": "Déclarations de candidature et primaires pour 2027", "en": "Candidacy announcements and primaries for 2027"}
       ],
@@ -50,7 +52,7 @@
       "sectors": ["public", "construction", "finance"],
       "live": ["political"],
       "links": ["fr-debt", "fr-social", "fr-interference"],
-      "reviewed": "2026-10-23"
+      "reviewed": "2026-12-01"
     },
     {
       "id": "fr-debt",
@@ -58,20 +60,23 @@
       "also": ["political", "economy"],
       "title": {"fr": "Défiance des marchés envers la dette française", "en": "Market distrust of French debt"},
       "summary": {
-        "fr": "Le taux d'emprunt à 10 ans a franchi 5 %, et une dégradation par Moody's est attendue le 23 octobre 2026. La hausse du coût de la dette réduit les marges budgétaires et se répercute sur le crédit aux entreprises et aux ménages.",
-        "en": "The 10-year borrowing rate has crossed 5%, and a Moody's downgrade is expected on 23 October 2026. Rising debt costs shrink fiscal room and feed through to credit for companies and households."
+        "fr": "Le taux à 10 ans a franchi 5 % le 21 octobre avant de retomber vers 4,65 % fin novembre. Les trois grandes agences ont gardé leur note mais avec une perspective négative : Moody's (Aa3) le 23 octobre, en conditionnant la note à un budget 2027 qui réduise le déficit ; Fitch (A+) le 30 octobre ; S&P (A+) fin novembre. L'économie s'est contractée au 3e trimestre. La hausse du coût de la dette réduit les marges budgétaires et se répercute sur le crédit aux entreprises et aux ménages.",
+        "en": "The 10-year yield crossed 5% on 21 October before falling back to about 4.65% in late November. All three major agencies kept their rating but with a negative outlook: Moody's (Aa3) on 23 October, making the rating conditional on a 2027 budget that cuts the deficit; Fitch (A+) on 30 October; S&P (A+) in late November. The economy contracted in the third quarter. Rising debt costs shrink fiscal room and feed through to credit for companies and households."
       },
       "drivers": ["sovereign", "gov_stability"],
-      "likelihood": 4, "impact": {"business": 4, "travel": 1}, "horizon": "3m", "momentum": 1, "confidence": "high",
+      "likelihood": 4, "impact": {"business": 4, "travel": 1}, "horizon": "3m", "momentum": 0, "confidence": "high",
       "signals": [
-        {"fr": "Taux à 10 ans au-dessus de 5 % le 21 octobre 2026 ; la plupart des économistes attendent une dégradation par Moody's le 23 octobre.", "en": "10-year yield above 5% on 21 October 2026; most economists expect a Moody's downgrade on 23 October.", "src": ["boursorama_moodys"], "d": "2026-10-21"},
+        {"fr": "23 octobre : Moody's maintient la note Aa3, perspective négative ; la note tient à l'adoption d'un budget 2027 qui réduise le déficit.", "en": "23 October: Moody's keeps the Aa3 rating with a negative outlook; the rating depends on passing a 2027 budget that cuts the deficit.", "src": ["morningstar_moodys26"], "d": "2026-10-23"},
+        {"fr": "30 octobre : Fitch maintient A+ mais passe la perspective à négative (croissance plus faible, coût de la dette, fragmentation politique). Le PIB a reculé de 0,1 % au 3e trimestre, chiffre révisé ensuite à −0,2 %.", "en": "30 October: Fitch keeps A+ but moves the outlook to negative (weaker growth, borrowing costs, political fragmentation). GDP fell 0.1% in Q3, later revised to −0.2%.", "src": ["euronews_fitch26", "te_oat_nov26"], "d": "2026-10-31"},
+        {"fr": "Fin novembre : S&P maintient A+ avec une perspective négative et prévoit un déficit de 5,3 % du PIB en 2027 sans effort supplémentaire ; le taux à 10 ans revient vers 4,65 %.", "en": "Late November: S&P keeps A+ with a negative outlook and forecasts a 2027 deficit of 5.3% of GDP without further consolidation; the 10-year yield eases to about 4.65%.", "src": ["te_oat_nov26"], "d": "2026-11-30"},
         {"fr": "En avril 2026, Moody's avait maintenu la note Aa3 avec une perspective négative.", "en": "In April 2026, Moody's kept the Aa3 rating with a negative outlook.", "src": ["xinhua_moodys"], "d": "2026-04-11"},
         {"fr": "La BCE relève le risque de contagion lié aux dettes publiques élevées.", "en": "The ECB flags contagion risk from high public debt.", "src": ["ecb_fsr", "bocconi_fsr"], "d": "2026-05"}
       ],
       "watch": [
-        {"fr": "Décision de Moody's du 23 octobre, puis calendrier des autres agences (AFT)", "en": "Moody's decision of 23 October, then the other agencies' calendar (AFT)"},
-        {"fr": "Écart de taux avec l'Allemagne", "en": "Spread over German Bunds"},
-        {"fr": "Adjudications de l'Agence France Trésor moins bien couvertes", "en": "Weaker cover at Agence France Trésor auctions"}
+        {"fr": "Adoption d'un budget 2027 qui réduise le déficit (condition posée par Moody's)", "en": "Adoption of a 2027 budget that cuts the deficit (Moody's condition)"},
+        {"fr": "Écart de taux avec l'Allemagne et retour du 10 ans au-dessus de 5 %", "en": "Spread over German Bunds and the 10-year yield back above 5%"},
+        {"fr": "Adjudications de l'Agence France Trésor moins bien couvertes", "en": "Weaker cover at Agence France Trésor auctions"},
+        {"fr": "Hausse des taux de la BCE en décembre", "en": "ECB rate hike in December"}
       ],
       "rupture": {"fr": "Spirale entre taux et déficit, intervention de la BCE et plan d'économies brutal.", "en": "Rate-deficit spiral, ECB intervention and an abrupt austerity plan."},
       "implications": {
@@ -87,7 +92,7 @@
       "sectors": ["finance", "public", "construction"],
       "live": [],
       "links": ["fr-gov", "weu-sovereign"],
-      "reviewed": "2026-10-23"
+      "reviewed": "2026-12-01"
     },
     {
       "id": "fr-social",
@@ -174,20 +179,22 @@
       "id": "fr-terror",
       "family": "security",
       "also": ["geopolitics"],
-      "title": {"fr": "Menace terroriste au plus haut niveau", "en": "Terrorist threat at its highest level"},
+      "title": {"fr": "Menace terroriste élevée et diversifiée", "en": "High and diverse terrorist threat"},
       "summary": {
-        "fr": "La France reste le pays de l'UE le plus visé : 14 des 45 attentats recensés dans l'Union en 2025. Le plan Vigipirate a été maintenu au niveau « urgence attentat ». La guerre au Moyen-Orient, la radicalisation en ligne des mineurs et l'ultradroite entretiennent la menace.",
-        "en": "France remains the most targeted EU country: 14 of the 45 attacks recorded in the EU in 2025. The Vigipirate plan was kept at its 'emergency attack' level. The Middle East war, online radicalisation of minors and the far right keep the threat alive."
+        "fr": "La France reste le pays de l'UE le plus visé : 14 des 45 attentats recensés dans l'Union en 2025. Le 23 octobre 2026, un attentat raciste à Trappes et La Verrière (Yvelines) a fait un mort et cinq blessés ; le parquet national antiterroriste est saisi. Le nouveau plan Vigipirate, en vigueur depuis le 22 juin 2026, compte trois niveaux (vigilance, vigilance renforcée, alerte attentat) ; tout le territoire est au niveau intermédiaire. La guerre au Moyen-Orient, la radicalisation en ligne des mineurs et l'ultradroite entretiennent la menace.",
+        "en": "France remains the most targeted EU country: 14 of the 45 attacks recorded in the EU in 2025. On 23 October 2026, a racist attack in Trappes and La Verrière (Yvelines) left one dead and five injured; the national counter-terrorism prosecutor took the case. The new Vigipirate plan, in force since 22 June 2026, has three levels (vigilance, heightened vigilance, attack alert); the whole country is at the intermediate level. The Middle East war, online radicalisation of minors and the far right keep the threat alive."
       },
       "drivers": ["terrorism", "middle_east"],
       "likelihood": 4, "impact": {"business": 3, "travel": 3}, "horizon": "12m", "momentum": 0, "confidence": "high",
       "signals": [
         {"fr": "France, 2025 : 14 attentats réussis, échoués ou déjoués sur 45 dans l'UE ; un attentat d'ultradroite commis et trois déjoués.", "en": "France, 2025: 14 completed, failed or foiled attacks out of 45 in the EU; one far-right attack carried out and three foiled.", "src": ["europol_tesat26", "eucrim_tesat"], "d": "2026-07"},
-        {"fr": "Posture Vigipirate « urgence attentat » maintenue sur tout le territoire à partir du 5 janvier 2026.", "en": "Vigipirate 'emergency attack' posture maintained nationwide from 5 January 2026.", "src": ["echo_vigipirate", "sgdsn"], "d": "2025-12-30"}
+        {"fr": "Nouveau plan Vigipirate à trois niveaux en vigueur le 22 juin 2026 ; posture « été – automne 2026 » : tout le territoire au niveau « vigilance renforcée ». Le niveau « alerte attentat » peut être activé 12 jours, renouvelables, sur décision du Premier ministre.", "en": "New three-level Vigipirate plan in force on 22 June 2026; 'summer – autumn 2026' posture: the whole country at 'heightened vigilance'. The 'attack alert' level can be activated for 12 renewable days by decision of the Prime Minister.", "src": ["pref_doubs_vigipirate26", "pref_ain_vigipirate26"], "d": "2026-06-22"},
+        {"fr": "23 octobre : attentat raciste à Trappes et La Verrière, un mort et cinq blessés ; l'assaillant, mis en examen et écroué le 29 octobre, reconnaît avoir ciblé des musulmans et des personnes d'origine africaine ou nord-africaine.", "en": "23 October: racist attack in Trappes and La Verrière, one dead and five injured; the attacker, charged and jailed on 29 October, admits targeting Muslims and people of African or North African origin.", "src": ["lavenir_trappes26", "euronews_trappes26"], "d": "2026-10-29"}
       ],
       "watch": [
-        {"fr": "Changement de posture Vigipirate (SGDSN)", "en": "Change in Vigipirate posture (SGDSN)"},
-        {"fr": "Projets déjoués et interpellations de mineurs", "en": "Foiled plots and arrests of minors"},
+        {"fr": "Activation du niveau « alerte attentat » ou nouvelle posture pour l'hiver (SGDSN)", "en": "Activation of the 'attack alert' level or a new winter posture (SGDSN)"},
+        {"fr": "Hommage national aux victimes de Trappes le 4 décembre à Paris", "en": "National tribute to the Trappes victims on 4 December in Paris"},
+        {"fr": "Projets déjoués et interpellations de mineurs ; passages à l'acte d'ultradroite", "en": "Foiled plots and arrests of minors; far-right attacks"},
         {"fr": "Menaces contre des intérêts juifs, israéliens ou américains liées au conflit au Moyen-Orient", "en": "Threats against Jewish, Israeli or US interests linked to the Middle East conflict"},
         {"fr": "Marchés de Noël et grands rassemblements", "en": "Christmas markets and large gatherings"}
       ],
@@ -207,7 +214,7 @@
       "sectors": ["tourism", "retail", "public"],
       "live": ["terrorism", "attack"],
       "links": ["weu-terror"],
-      "reviewed": "2026-10-23"
+      "reviewed": "2026-12-01"
     },
     {
       "id": "fr-heat",

@@ -6,7 +6,7 @@ import pytest
 
 from veille import foresight
 
-NOW = datetime(2026, 10, 23, 12, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)   # v0.31 : fiches France revues le 1er décembre
 
 
 @pytest.fixture(scope="module")
@@ -150,7 +150,7 @@ def test_historique_mensuel(cfg):
     foresight.snapshot(store, p, NOW)
     foresight.snapshot(store, p, NOW + timedelta(days=31))
     hist = store["state"]["foresight"]["history"]
-    assert sorted(hist) == ["2026-10", "2026-11"]
+    assert sorted(hist) == [NOW.strftime("%Y-%m"), (NOW + timedelta(days=31)).strftime("%Y-%m")]
     p2 = foresight.build(cfg, [], NOW + timedelta(days=31), hist)
     assert len(p2["trends"][0]["history"]) == 2
 

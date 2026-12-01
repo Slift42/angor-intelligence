@@ -4,6 +4,22 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.32 – Méthode en anglais, tendances France revues (1er décembre 2026)
+
+- **Page Méthode en anglais** (`methodology.html`), générée depuis la page française comme l'aide ; les tableaux
+  (facteurs, échelles, couverture, bibliographie) s'affichent dans la langue de la page. Lien « English / Français »
+  en haut de page ; l'onglet Tendances ouvre la méthode dans la langue de l'interface.
+- **Tendances France revues au 1er décembre** : décisions des agences (Moody's Aa3 et Fitch A+ maintenues avec
+  perspective négative, S&P A+ perspective négative), taux à 10 ans retombé vers 4,65 %, rejet de la partie recettes
+  du budget 2027 le 4 novembre et calendrier de décembre (Sénat, 49.3, ordonnance), attentat raciste de Trappes et
+  La Verrière (23 octobre), **nouveau plan Vigipirate** (trois niveaux, tout le territoire en « vigilance renforcée »
+  depuis le 22 juin 2026 : la fiche indiquait encore « urgence attentat »). 9 sources ajoutées.
+- **Sécurité** : les secrets sont débarrassés des espaces et sauts de ligne, et aucune clé ne peut plus apparaître
+  dans le journal du robot ni dans « État des sources » (`config.redact`, incident du 1er décembre).
+
+Pour le développeur : `tools/build_help_en.py` gère plusieurs pages (`PAGES`) et traduit la description de page ;
+nouveau `tools/methodo_en.json`. `tests/test_foresight.py` daté du 1er décembre. Cache du site `angor-v14`.
+
 ## v0.31 – Tri par IA mesuré, avis par zone, premières sources France (1er décembre 2026)
 
 - **Mesure honnête du tri** : 300 titres de la carte (23-30 novembre) tirés au hasard et étiquetés à la main
