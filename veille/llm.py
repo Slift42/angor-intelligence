@@ -21,7 +21,7 @@ import json
 import re
 
 from . import http
-from .config import secret
+from .config import redact, secret
 
 API = "https://api.anthropic.com/v1/messages"
 DEFAULTS = {"enabled": True, "model": "claude-haiku-5-5", "monthly_budget_usd": 20.0,
@@ -130,7 +130,7 @@ def complete(task, system, prompt, store, settings, now, log=print, key=None, ma
         _calls["n"] += 1
         r = http.post_json(API, body, headers=headers(secret("ANTHROPIC_API_KEY")))
     except Exception as exc:
-        log(f"  IA ({task}) indisponible : {type(exc).__name__}: {str(exc)[:200]}")
+        log(f"  IA ({task}) indisponible : {type(exc).__name__}: {redact(exc)[:200]}")
         return None
     account(store, settings, now, r.get("usage", {}), cfg)
     text = text_of(r).strip()

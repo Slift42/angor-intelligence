@@ -136,3 +136,34 @@ def test_score_eval_ia():
               {"relevant": False}]
     res, errors = eval_ia.score(rows, fiches)
     assert res["precision"] == 1 and res["rappel"] == 0.5 and res["categorie"] == 1 and res["pays"] == 1
+
+
+# ------------------------------------------------------------------ secrets (v0.31) : incident du 1er décembre 2026
+def test_secret_colle_avec_un_saut_de_ligne(monkeypatch):
+    from veille.config import secret
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-api03-abcdefghijklmnop\n")
+    assert secret("ANTHROPIC_API_KEY") == "sk-ant-api03-abcdefghijklmnop"
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "  \n")
+    assert secret("ANTHROPIC_API_KEY") is None
+
+
+def test_aucune_cle_dans_le_journal(monkeypatch):
+    from veille.config import redact
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-api03-SECRETSECRETSECRET")
+    msg = ("InvalidHeader: Invalid leading whitespace, reserved character(s), or return character(s) in header value: "
+           "'sk-ant-api03-SECRETSECRETSECRET\\n'")
+    out = redact(msg)
+    assert "SECRET" not in out and "header value: ***" in out
+    assert "SECRET" not in redact("clé sk-ant-xyz-AUTRECLEINCONNUE123 refusée")
+
+
+def test_erreur_d_en_tete_journalisee_sans_la_cle(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-api03-SECRETSECRETSECRET")
+
+    def boom(*a, **k):
+        raise ValueError("Invalid return character in header value: 'sk-ant-api03-SECRETSECRETSECRET\\n'")
+    monkeypatch.setattr(ai.http, "post_json", boom)
+    logs = []
+    ai.analyze([{"title": "Gunmen kill 11 coal miners in southwestern Pakistan", "outlet": "x"}], {}, SETTINGS,
+               logs.append, NOW)
+    assert logs and not any("SECRET" in m for m in logs)

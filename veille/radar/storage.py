@@ -11,7 +11,7 @@ from pathlib import Path
 
 import requests
 
-from ..config import ROOT, load_json, secret
+from ..config import ROOT, load_json, redact, secret
 
 BUCKET = "angor-radar"
 LOCAL = ROOT / "data" / "radar"
@@ -52,7 +52,7 @@ def upload(week_end, files, log=print, session=None):
             r.raise_for_status()
             sent += 1
         except Exception as exc:
-            log(f"✘ Radar : envoi de {name} au compartiment {BUCKET} impossible ({type(exc).__name__}: {str(exc)[:100]}) "
+            log(f"✘ Radar : envoi de {name} au compartiment {BUCKET} impossible ({type(exc).__name__}: {redact(exc)[:100]}) "
                 "– supabase/schema.sql relancé ?")
     return sent
 

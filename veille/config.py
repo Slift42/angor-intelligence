@@ -6,6 +6,7 @@
 """
 import json
 import os
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,6 +44,21 @@ def load_dotenv(path=ROOT / ".env"):
 
 
 def secret(name):
-    """Renvoie la valeur d'un secret, ou None s'il n'est pas défini."""
-    value = os.environ.get(name)
-    return value if value else None
+    """Renvoie la valeur d'un secret, ou None s'il n'est pas défini.
+    Espaces et retours à la ligne autour de la valeur retirés (v0.31) : un secret GitHub collé avec un saut de ligne
+    final rendait l'en-tête HTTP invalide, et le message d'erreur de requests recopiait alors la clé dans le journal."""
+    value = (os.environ.get(name) or "").strip()
+    return value or None
+
+
+SECRET_RE = re.compile(r"(sk-ant-[A-Za-z0-9_-]{2})[A-Za-z0-9_-]*|(header value:\s*)\S+", re.I)
+
+
+def redact(text):
+    """Texte sûr pour le journal : aucune valeur de secret, aucune valeur d'en-tête recopiée par une exception."""
+    text = str(text)
+    for k, v in os.environ.items():
+        v = (v or "").strip()
+        if len(v) >= 12 and any(w in k.upper() for w in ("KEY", "TOKEN", "PASSWORD", "SECRET", "COOKIE")):
+            text = text.replace(v, "***")
+    return SECRET_RE.sub(lambda m: (m.group(1) + "***") if m.group(1) else (m.group(2) + "***"), text)

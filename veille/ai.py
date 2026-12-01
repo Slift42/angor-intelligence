@@ -22,7 +22,7 @@ import json
 import re
 
 from . import http, llm
-from .config import secret
+from .config import redact, secret
 
 API = llm.API
 DEFAULTS = {"max_items_per_run": 400, "batch_size": 25, "prefilter_keywords": True}
@@ -170,7 +170,7 @@ def analyze(items, store, settings, log, now):
         try:
             fiches, usage = ask(batch, cfg, key)
         except Exception as exc:
-            log(f"  IA : lot ignoré ({type(exc).__name__}: {str(exc)[:200]})")
+            log(f"  IA : lot ignoré ({type(exc).__name__}: {redact(exc)[:200]})")
             continue
         llm.account(store, settings, now, usage, cfg)
         for b, f in zip(batch, fiches):

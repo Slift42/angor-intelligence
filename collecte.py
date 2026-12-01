@@ -28,7 +28,7 @@ from veille.model import now_iso, parse_iso, taxonomy, to_iso
 
 
 def log(msg):
-    print(msg, flush=True)
+    print(config.redact(msg), flush=True)   # v0.31 : jamais de secret dans le journal GitHub (public)
 
 
 def id_prefix(src):
@@ -219,7 +219,7 @@ def main():
             status.update({"ok": False, "count": 0, "error": f"Identifiants manquants : {exc}"})
             log(f"– {src['id']:<22} ignorée : identifiants manquants ({exc})")
         except Exception as exc:  # une source en panne ne bloque jamais les autres
-            status.update({"ok": False, "count": 0, "error": f"{type(exc).__name__}: {exc}"[:300],
+            status.update({"ok": False, "count": 0, "error": config.redact(f"{type(exc).__name__}: {exc}")[:300],
                            "fail_streak": status.get("fail_streak", 0) + 1})
             log(f"✘ {src['id']:<22} ERREUR : {type(exc).__name__}: {exc}")
         status["duration_s"] = round(time.time() - t0, 1)

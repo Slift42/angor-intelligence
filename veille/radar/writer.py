@@ -16,7 +16,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 
 from .. import http
-from ..config import ROOT, secret
+from ..config import ROOT, redact, secret
 from . import checks
 
 API = "https://api.anthropic.com/v1/messages"
@@ -159,7 +159,7 @@ def write_region(reg, pack, cfg, budget, today, log=print, post=None):
         text = call(system_prompt(pack, today), region_prompt(reg), cfg, budget, cfg.get("model", "claude-sonnet-5-5"),
                     _tools(cfg, cfg.get("searches_per_region", 12), cfg.get("fetches_per_region", 15)), log, post)
     except Exception as exc:
-        return gap(reg, f"{type(exc).__name__}: {str(exc)[:160]}")
+        return gap(reg, redact(f"{type(exc).__name__}: {exc}")[:160])
     out = extract(text, "edition")
     if not isinstance(out, dict) or not isinstance(out.get("cards"), list):
         return gap(reg, "réponse illisible (JSON attendu entre <edition>)")
@@ -178,7 +178,7 @@ def verify_region(section, pack, cfg, budget, log=print, post=None):
         text = call(system, prompt, cfg, budget, cfg.get("verifier_model", cfg.get("model")),
                     _tools(cfg, 4, cfg.get("fetches_per_check", 20)), log, post)
     except Exception as exc:
-        section.setdefault("log", {}).setdefault("unavailable", []).append(f"Contrôle indépendant en échec : {exc}"[:200])
+        section.setdefault("log", {}).setdefault("unavailable", []).append(redact(f"Contrôle indépendant en échec : {exc}")[:200])
         return section
     out = extract(text, "check") or {}
     fixed = {c.get("id"): c for c in out.get("cards", []) if isinstance(c, dict)}
