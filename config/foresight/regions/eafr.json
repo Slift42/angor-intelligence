@@ -25,6 +25,730 @@
   ],
   "perimeter_fr": "Corne de l'Afrique, Soudan, Soudan du Sud et Grands Lacs de l'Est.",
   "perimeter_en": "Horn of Africa, Sudan, South Sudan and the eastern Great Lakes.",
-  "outlook": null,
-  "trends": []
+  "reviewed": "2026-12-02",
+  "outlook": {
+    "fr": "Fin 2026 : la Corne de l'Afrique cumule trois guerres et une crise maritime. Au Soudan, la guerre entre l'armée et les FSR entre dans sa quatrième année ; en Éthiopie, la guerre a repris au Tigré en septembre 2026 et le risque d'un conflit avec l'Érythrée grandit ; en Somalie, les Shebab gagnent du terrain sur fond de crise politique. En mer Rouge, les Houthis et les pirates somaliens perturbent l'une des grandes routes du commerce mondial, ce qui renchérit le carburant dans toute la région. Le Kenya et la Tanzanie, plus stables, connaissent une contestation de la jeunesse réprimée ; la présidentielle kényane d'août 2027 est à surveiller.",
+    "en": "Late 2026: the Horn of Africa faces three wars and a maritime crisis. In Sudan, the war between the army and the RSF enters its fourth year; in Ethiopia, war resumed in Tigray in September 2026 and the risk of conflict with Eritrea is growing; in Somalia, al-Shabaab is gaining ground amid a political crisis. In the Red Sea, the Houthis and Somali pirates disrupt one of the world's main trade routes, pushing up fuel prices across the region. Kenya and Tanzania, more stable, face repressed youth protests; Kenya's August 2027 presidential election is one to watch."
+  },
+  "trends": [
+    {
+      "id": "eafr-sudan",
+      "family": "security",
+      "also": [
+        "humanitarian"
+      ],
+      "title": {
+        "fr": "Soudan : guerre entre l'armée et les FSR",
+        "en": "Sudan: war between the army and the RSF"
+      },
+      "summary": {
+        "fr": "Depuis avril 2023, l'armée soudanaise et les Forces de soutien rapide (FSR) se disputent le pays. Les FSR tiennent tout le Darfour depuis la chute d'El Fasher (octobre 2025) ; à l'automne 2026, l'armée progresse au Kordofan. Environ 150 000 morts et plus de 14 millions de déplacés : c'est la première crise humanitaire au monde.",
+        "en": "Since April 2023, Sudan's army and the Rapid Support Forces (RSF) have been fighting for the country. The RSF hold all of Darfur since El Fasher fell (October 2025); in autumn 2026 the army is advancing in Kordofan. About 150,000 dead and more than 14 million displaced: the world's largest humanitarian crisis."
+      },
+      "drivers": [
+        "armed_conflict",
+        "displacement",
+        "food_insecurity"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 5,
+        "travel": 5
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "Mi-novembre 2026 : l'armée lève le siège d'El Obeid et prend al-Khuwai (Kordofan-Occidental) ; les FSR tiennent les cinq États du Darfour ; 150 000 morts, plus de 14 millions de déplacés, 4,5 millions de réfugiés dans les pays voisins.",
+          "en": "Mid-November 2026: the army breaks the siege of El Obeid and takes al-Khuwai (West Kordofan); the RSF hold all five Darfur states; 150,000 dead, more than 14 million displaced, 4.5 million refugees in neighbouring countries.",
+          "src": [
+            "aj_sudan_nov26"
+          ],
+          "d": "2026-11-14"
+        },
+        {
+          "fr": "18 novembre 2026 : l'armée avance vers un bastion des FSR ; l'ONU alerte sur le bilan des frappes de drones.",
+          "en": "18 November 2026: the army pushes towards an RSF stronghold; the UN warns about the toll of drone strikes.",
+          "src": [
+            "national_sudan_nov26"
+          ],
+          "d": "2026-11-18"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Frappes de drones sur Port-Soudan ou sur l'aéroport de Khartoum",
+          "en": "Drone strikes on Port Sudan or Khartoum airport"
+        },
+        {
+          "fr": "Offensive des FSR vers l'est (Kosti, Sennar) ou vers le Soudan du Sud",
+          "en": "RSF offensive eastward (Kosti, Sennar) or towards South Sudan"
+        },
+        {
+          "fr": "Ouverture de vraies négociations de cessez-le-feu",
+          "en": "Start of genuine ceasefire talks"
+        }
+      ],
+      "rupture": {
+        "fr": "Partition de fait du pays et extension de la guerre au Tchad ou au Soudan du Sud.",
+        "en": "De facto partition of the country and spread of the war to Chad or South Sudan."
+      },
+      "implications": {
+        "business": {
+          "fr": "Activité impossible hors de Port-Soudan ; sanctions et contrôle des paiements ; ruptures logistiques dans toute la région.",
+          "en": "Business impossible outside Port Sudan; sanctions and payment controls; logistics disruption across the region."
+        },
+        "travel": {
+          "fr": "Pays à proscrire ; espace aérien et routes dangereux.",
+          "en": "Country to avoid; airspace and roads dangerous."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Contrôler l'exposition aux sanctions et aux partenaires liés aux belligérants.",
+            "en": "Check exposure to sanctions and to partners linked to the warring parties."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Aucun déplacement ; vigilance accrue aux frontières du Tchad, de l'Égypte et du Soudan du Sud.",
+            "en": "No travel; extra caution on the borders with Chad, Egypt and South Sudan."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "agri",
+        "aviation",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack"
+      ],
+      "links": [
+        "eafr-ethiopia",
+        "eafr-southsudan",
+        "eafr-costs"
+      ],
+      "reviewed": "2026-12-02"
+    },
+    {
+      "id": "eafr-ethiopia",
+      "family": "security",
+      "also": [
+        "geopolitics",
+        "political"
+      ],
+      "title": {
+        "fr": "Éthiopie : retour de la guerre au Tigré et risque de conflit avec l'Érythrée",
+        "en": "Ethiopia: war back in Tigray and risk of conflict with Eritrea"
+      },
+      "summary": {
+        "fr": "L'accord de paix de Pretoria (2022) s'est défait en 2026. Depuis le 23 septembre 2026, le TPLF et l'armée fédérale s'affrontent à nouveau au Tigré et en Afar. Addis-Abeba accuse l'Érythrée de soutenir ses adversaires, et le différend sur l'accès à la mer Rouge (port d'Assab) fait craindre une guerre entre États.",
+        "en": "The 2022 Pretoria peace deal unravelled in 2026. Since 23 September 2026, the TPLF and the federal army have been fighting again in Tigray and Afar. Addis Ababa accuses Eritrea of backing its enemies, and the dispute over Red Sea access (port of Assab) raises fears of an interstate war."
+      },
+      "drivers": [
+        "armed_conflict",
+        "gov_stability"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 4,
+        "travel": 5
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "23 septembre 2026 : le TPLF prend trois aéroports du Tigré ; les forces fédérales avancent vers Mekele ; frappes de drones signalées à Addis-Abeba ; l'Éthiopie ferme son ambassade en Érythrée.",
+          "en": "23 September 2026: the TPLF seizes three airports in Tigray; federal forces advance on Mekelle; drone strikes reported in Addis Ababa; Ethiopia closes its embassy in Eritrea.",
+          "src": [
+            "chatham_tigray_oct26"
+          ],
+          "d": "2026-10"
+        },
+        {
+          "fr": "Octobre 2026 : des incursions érythréennes font craindre une guerre régionale.",
+          "en": "October 2026: Eritrean incursions raise fears of a regional war.",
+          "src": [
+            "allafrica_eritrea_oct26"
+          ],
+          "d": "2026-10-13"
+        },
+        {
+          "fr": "Une « Alliance pour la survie » (TPLF, Fano, Armée de libération oromo et d'autres) vise à renverser le gouvernement d'Abiy Ahmed.",
+          "en": "An “Alliance for Survival” (TPLF, Fano, Oromo Liberation Army and others) aims to topple Abiy Ahmed's government.",
+          "src": [
+            "chatham_tigray_oct26"
+          ],
+          "d": "2026-10"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Combats ouverts entre armées éthiopienne et érythréenne",
+          "en": "Open fighting between the Ethiopian and Eritrean armies"
+        },
+        {
+          "fr": "Frappes répétées sur Addis-Abeba, Bahir Dar ou les aéroports",
+          "en": "Repeated strikes on Addis Ababa, Bahir Dar or airports"
+        },
+        {
+          "fr": "Coupure d'internet ou état d'urgence national",
+          "en": "Internet shutdown or national state of emergency"
+        }
+      ],
+      "rupture": {
+        "fr": "Guerre Éthiopie-Érythrée avec fermeture de l'espace aérien et blocage du corridor Djibouti-Addis.",
+        "en": "Ethiopia-Eritrea war with airspace closure and blockage of the Djibouti-Addis corridor."
+      },
+      "implications": {
+        "business": {
+          "fr": "Risque sur le corridor Djibouti-Addis (90 % du commerce éthiopien) ; coupures d'internet ; personnel exposé dans le nord.",
+          "en": "Risk to the Djibouti-Addis corridor (90% of Ethiopia's trade); internet cuts; staff exposed in the north."
+        },
+        "travel": {
+          "fr": "Tigré, Afar et Amhara à proscrire ; Addis-Abeba accessible avec vigilance ; vols perturbables.",
+          "en": "Tigray, Afar and Amhara to avoid; Addis Ababa accessible with caution; flights may be disrupted."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Préparer un plan de repli pour le personnel et les stocks hors d'Addis-Abeba.",
+            "en": "Prepare a fallback plan for staff and stock outside Addis Ababa."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Pas de déplacement dans le nord ; vols directs vers Addis uniquement, plan de sortie prêt.",
+            "en": "No travel in the north; direct flights to Addis only, exit plan ready."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "aviation",
+        "agri",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack",
+        "unrest"
+      ],
+      "links": [
+        "eafr-sudan",
+        "eafr-redsea"
+      ],
+      "reviewed": "2026-12-02"
+    },
+    {
+      "id": "eafr-redsea",
+      "family": "security",
+      "also": [
+        "economy",
+        "infrastructure"
+      ],
+      "title": {
+        "fr": "Mer Rouge et golfe d'Aden : Houthis et retour de la piraterie somalienne",
+        "en": "Red Sea and Gulf of Aden: Houthis and the return of Somali piracy"
+      },
+      "summary": {
+        "fr": "Les Houthis contrôlent désormais les abords du détroit de Bab el-Mandeb et frappent à nouveau des navires. Les patrouilles antipiraterie étant détournées, la piraterie somalienne a repris en 2026 (détournements de navires, rançons). Le trafic reste inférieur au tiers de son niveau de 2023.",
+        "en": "The Houthis now control the approaches to the Bab el-Mandeb Strait and are striking ships again. With anti-piracy patrols diverted, Somali piracy resumed in 2026 (hijackings, ransoms). Traffic remains below a third of its 2023 level."
+      },
+      "drivers": [
+        "maritime",
+        "middle_east",
+        "organised_crime"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 4,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "Depuis juillet 2026, 12 attaques ou tentatives contre des navires dans le sud de la mer Rouge ; trafic hebdomadaire tombé à 25 navires contre 80 avant octobre 2023 ; au moins 23 attaques de pirates dans le golfe d'Aden depuis avril 2026.",
+          "en": "Since July 2026, 12 attacks or attempts on ships in the southern Red Sea; weekly traffic down to 25 ships against 80 before October 2023; at least 23 pirate attacks in the Gulf of Aden since April 2026.",
+          "src": [
+            "acs_houthi_nov26"
+          ],
+          "d": "2026-11"
+        },
+        {
+          "fr": "Avril 2026 : au moins trois navires détournés au large de la Somalie, dont le pétrolier Honour 25 ; le niveau de menace UKMTO passe à « substantiel ».",
+          "en": "April 2026: at least three ships hijacked off Somalia, including the tanker Honour 25; the UKMTO threat level is raised to “substantial”.",
+          "src": [
+            "aj_piracy_may26"
+          ],
+          "d": "2026-05-01"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Nouvelle attaque houthie contre un navire non saoudien",
+          "en": "New Houthi attack on a non-Saudi ship"
+        },
+        {
+          "fr": "Détournement d'un navire de commerce au-delà de 500 milles nautiques des côtes somaliennes",
+          "en": "Hijacking of a merchant ship more than 500 nautical miles off Somalia"
+        }
+      ],
+      "rupture": {
+        "fr": "Fermeture de fait de Bab el-Mandeb : détour général par le cap de Bonne-Espérance.",
+        "en": "De facto closure of Bab el-Mandeb: general rerouting via the Cape of Good Hope."
+      },
+      "implications": {
+        "business": {
+          "fr": "Fret plus long et plus cher vers l'Europe et l'Asie ; primes de risque de guerre ; carburant plus cher dans la Corne.",
+          "en": "Longer, costlier freight to Europe and Asia; war-risk premiums; costlier fuel in the Horn."
+        },
+        "travel": {
+          "fr": "Croisières et liaisons maritimes de la région à éviter.",
+          "en": "Avoid cruises and sea links in the region."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Vérifier les routes de fret et les clauses de force majeure ; prévoir des délais supplémentaires.",
+            "en": "Check freight routes and force majeure clauses; plan extra lead time."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Aucune traversée maritime dans le golfe d'Aden.",
+            "en": "No sea crossing in the Gulf of Aden."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "energy",
+        "retail"
+      ],
+      "live": [
+        "attack",
+        "crime"
+      ],
+      "links": [
+        "eafr-somalia",
+        "eafr-costs"
+      ],
+      "reviewed": "2026-12-02"
+    },
+    {
+      "id": "eafr-somalia",
+      "family": "security",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Somalie : poussée des Shebab et crise politique",
+        "en": "Somalia: al-Shabaab advance and political crisis"
+      },
+      "summary": {
+        "fr": "Les Shebab ont repris en 2025 l'essentiel des territoires perdus depuis 2022 et encerclent peu à peu Mogadiscio. Le mandat du président a expiré en mai 2026 sans élection, sur fond de conflit avec le Puntland et le Jubaland. Les liens entre Shebab et Houthis se renforcent.",
+        "en": "In 2025, al-Shabaab retook most of the territory it had lost since 2022 and is gradually encircling Mogadishu. The president's term expired in May 2026 without an election, amid conflict with Puntland and Jubaland. Ties between al-Shabaab and the Houthis are growing."
+      },
+      "drivers": [
+        "terrorism",
+        "armed_conflict",
+        "gov_stability"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 4,
+        "travel": 5
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "2025 : offensive des Shebab dans les Chabeellé ; reprise de Moqokori, Tardo et Gumare en juillet ; mortiers sur la base d'Afgooye à 30 km de Mogadiscio.",
+          "en": "2025: al-Shabaab offensive in the Shabelle regions; Moqokori, Tardo and Gumare retaken in July; mortars fired at the Afgooye base 30 km from Mogadishu.",
+          "src": [
+            "garowe_shabaab_jul25"
+          ],
+          "d": "2025-07-27"
+        },
+        {
+          "fr": "Élection présidentielle reportée au-delà de la fin du mandat (mai 2026) ; Puntland et Jubaland contestent le processus.",
+          "en": "Presidential election postponed beyond the end of the term (May 2026); Puntland and Jubaland contest the process.",
+          "src": [
+            "acs_somalia_el26"
+          ],
+          "d": "2026"
+        },
+        {
+          "fr": "Liens croissants entre Houthis et Shebab depuis début 2025 : armes, formation, possibles transferts de drones.",
+          "en": "Growing Houthi-al-Shabaab ties since early 2025: weapons, training, possible drone transfers.",
+          "src": [
+            "acs_houthi_nov26"
+          ],
+          "d": "2026-11"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Attaque complexe contre l'aéroport ou la zone verte de Mogadiscio",
+          "en": "Complex attack on Mogadishu airport or green zone"
+        },
+        {
+          "fr": "Retrait de contingents de l'AUSSOM faute de financement",
+          "en": "Withdrawal of AUSSOM contingents for lack of funding"
+        },
+        {
+          "fr": "Affrontements armés entre forces fédérales et États membres",
+          "en": "Armed clashes between federal forces and member states"
+        }
+      ],
+      "rupture": {
+        "fr": "Chute de Mogadiscio ou effondrement du gouvernement fédéral.",
+        "en": "Fall of Mogadishu or collapse of the federal government."
+      },
+      "implications": {
+        "business": {
+          "fr": "Activité limitée à la zone sécurisée de Mogadiscio et au Somaliland ; risque d'enlèvement élevé.",
+          "en": "Business limited to Mogadishu's secure zone and Somaliland; high kidnapping risk."
+        },
+        "travel": {
+          "fr": "Pays à proscrire hors mission encadrée.",
+          "en": "Country to avoid except supervised missions."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Recourir à des prestataires de sûreté agréés pour toute présence.",
+            "en": "Use approved security providers for any presence."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Déplacements uniquement en mission encadrée, avec protection.",
+            "en": "Travel only on supervised, protected missions."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "public",
+        "all"
+      ],
+      "live": [
+        "terrorism",
+        "attack",
+        "armed_conflict"
+      ],
+      "links": [
+        "eafr-redsea"
+      ],
+      "reviewed": "2026-12-02"
+    },
+    {
+      "id": "eafr-southsudan",
+      "family": "political",
+      "also": [
+        "security"
+      ],
+      "title": {
+        "fr": "Soudan du Sud : violences à l'approche des élections de décembre 2026",
+        "en": "South Sudan: violence ahead of the December 2026 elections"
+      },
+      "summary": {
+        "fr": "L'accord de paix de 2018 s'effrite : le premier vice-président Riek Machar est jugé pour trahison, les combats ont repris dans le Haut-Nil et le Jonglei, et le pouvoir a supprimé en juillet 2026 les conditions préalables aux élections prévues en décembre 2026.",
+        "en": "The 2018 peace deal is crumbling: First Vice-President Riek Machar is on trial for treason, fighting has resumed in Upper Nile and Jonglei, and in July 2026 the government removed the preconditions for elections planned for December 2026."
+      },
+      "drivers": [
+        "gov_stability",
+        "elections",
+        "armed_conflict"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 3,
+        "travel": 4
+      },
+      "horizon": "3m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Plus de 100 000 personnes ont fui vers l'Éthiopie d'ici mars 2026 ; juillet 2026, le président Kiir signe une loi supprimant les préalables électoraux ; l'ONU alerte : « les armes reviennent ».",
+          "en": "More than 100,000 people fled to Ethiopia by March 2026; July 2026, President Kiir signs a law removing electoral preconditions; the UN warns that “the guns are returning”.",
+          "src": [
+            "jurist_ssd_aug26"
+          ],
+          "d": "2026-08"
+        },
+        {
+          "fr": "Le procès pour trahison de Riek Machar affaiblit encore l'accord de paix (experts de l'ONU).",
+          "en": "Riek Machar's treason trial further erodes the peace deal (UN experts).",
+          "src": [
+            "ap_machar_dec25"
+          ],
+          "d": "2025-12"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Report ou annulation du scrutin de décembre 2026",
+          "en": "Postponement or cancellation of the December 2026 vote"
+        },
+        {
+          "fr": "Combats à Djouba ou à Malakal",
+          "en": "Fighting in Juba or Malakal"
+        }
+      ],
+      "rupture": {
+        "fr": "Retour à la guerre civile généralisée, avec intervention de pays voisins.",
+        "en": "Return to full civil war, with intervention by neighbouring countries."
+      },
+      "implications": {
+        "business": {
+          "fr": "Insécurité à Djouba autour du scrutin ; corridors routiers vers l'Ouganda et le Kenya exposés.",
+          "en": "Insecurity in Juba around the vote; road corridors to Uganda and Kenya exposed."
+        },
+        "travel": {
+          "fr": "Déplacements à éviter autour du scrutin ; couvre-feux possibles.",
+          "en": "Avoid travel around the vote; curfews possible."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Réduire la présence à Djouba en décembre 2026 et janvier 2027.",
+            "en": "Reduce presence in Juba in December 2026 and January 2027."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Reporter les missions prévues pendant la période électorale.",
+            "en": "Postpone missions planned during the election period."
+          }
+        ]
+      },
+      "sectors": [
+        "public",
+        "energy",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "unrest",
+        "political"
+      ],
+      "links": [
+        "eafr-sudan"
+      ],
+      "reviewed": "2026-12-02"
+    },
+    {
+      "id": "eafr-protests",
+      "family": "social",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Kenya et Tanzanie : contestation de la jeunesse et répression",
+        "en": "Kenya and Tanzania: youth protests and repression"
+      },
+      "summary": {
+        "fr": "Au Kenya, la contestation de la « génération Z » est contenue par un déploiement policier massif ; au moins 127 morts en deux ans. En Tanzanie, l'élection contestée d'octobre 2025 a été suivie d'une répression meurtrière. La présidentielle kényane d'août 2027 fait craindre une nouvelle flambée.",
+        "en": "In Kenya, “Gen Z” protests are contained by massive police deployments; at least 127 dead in two years. In Tanzania, the disputed October 2025 election was followed by a deadly crackdown. Kenya's August 2027 presidential election raises fears of a new flare-up."
+      },
+      "drivers": [
+        "mobilisation",
+        "elections",
+        "governance"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 3,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "25 juin 2026 : routes fermées, écoles et commerces fermés à Nairobi pour l'anniversaire des manifestations ; au moins 127 morts en deux ans selon un observatoire de la police.",
+          "en": "25 June 2026: roads closed, schools and shops shut in Nairobi for the protest anniversary; at least 127 dead in two years according to a police watchdog.",
+          "src": [
+            "africanews_ke_jun26"
+          ],
+          "d": "2026-06-25"
+        },
+        {
+          "fr": "7 juillet 2026 : manifestations empêchées au Kenya (Saba Saba) et en Tanzanie ; la répression qui a suivi l'élection tanzanienne d'octobre 2025 a fait des centaines de morts ; l'opposant Tundu Lissu est emprisonné.",
+          "en": "7 July 2026: protests blocked in Kenya (Saba Saba) and Tanzania; the crackdown after Tanzania's October 2025 election killed hundreds; opposition leader Tundu Lissu is jailed.",
+          "src": [
+            "ap_ke_tz_jul26"
+          ],
+          "d": "2026-07-07"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Appel national à manifester ou grève générale au Kenya",
+          "en": "National call to protest or general strike in Kenya"
+        },
+        {
+          "fr": "Coupure d'internet en Tanzanie ou au Kenya",
+          "en": "Internet shutdown in Tanzania or Kenya"
+        },
+        {
+          "fr": "Violences pendant la campagne kényane de 2027",
+          "en": "Violence during Kenya's 2027 campaign"
+        }
+      ],
+      "rupture": {
+        "fr": "Crise post-électorale au Kenya en 2027, sur le modèle de 2007-2008.",
+        "en": "Post-election crisis in Kenya in 2027, on the 2007-2008 model."
+      },
+      "implications": {
+        "business": {
+          "fr": "Fermetures ponctuelles des centres-villes ; perturbations logistiques à Nairobi et Dar es Salaam.",
+          "en": "Occasional city-centre shutdowns; logistics disruption in Nairobi and Dar es Salaam."
+        },
+        "travel": {
+          "fr": "Éviter les centres-villes les jours de mobilisation ; prévoir des retards vers les aéroports.",
+          "en": "Avoid city centres on protest days; expect delays to airports."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Suivre le calendrier des mobilisations et prévoir le télétravail ces jours-là.",
+            "en": "Track the protest calendar and plan remote work on those days."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Ne pas photographier les forces de l'ordre ; garder ses papiers sur soi.",
+            "en": "Do not photograph security forces; carry ID at all times."
+          }
+        ]
+      },
+      "sectors": [
+        "retail",
+        "tourism",
+        "logistics"
+      ],
+      "live": [
+        "unrest"
+      ],
+      "links": [],
+      "reviewed": "2026-12-02"
+    },
+    {
+      "id": "eafr-costs",
+      "family": "economy",
+      "also": [
+        "energy"
+      ],
+      "title": {
+        "fr": "Flambée des prix du carburant et de l'alimentation",
+        "en": "Fuel and food price surge"
+      },
+      "summary": {
+        "fr": "La crise d'Ormuz et les attaques en mer Rouge renchérissent le carburant et les importations dans toute la Corne : l'Éthiopie, qui commerce à 90 % via Djibouti, la Somalie et le Soudan subissent de fortes hausses, qui nourrissent les tensions sociales.",
+        "en": "The Hormuz crisis and Red Sea attacks are driving up fuel and import costs across the Horn: Ethiopia, which trades 90% via Djibouti, Somalia and Sudan face steep rises that feed social tension."
+      },
+      "drivers": [
+        "cost_of_living",
+        "oil_gas",
+        "middle_east"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 3,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Carburant +63 % en Éthiopie depuis avril 2026 ; en Somalie, de 0,60 $ à 1,50 $ le litre ; prix alimentaires +40 % au Soudan depuis février.",
+          "en": "Fuel +63% in Ethiopia since April 2026; in Somalia, from $0.60 to $1.50 a litre; food prices +40% in Sudan since February.",
+          "src": [
+            "acs_houthi_nov26"
+          ],
+          "d": "2026-11"
+        },
+        {
+          "fr": "Brent au-dessus de 110 $, en hausse de plus de 50 % depuis le début de la guerre avec l'Iran.",
+          "en": "Brent above $110, up more than 50% since the Iran war began.",
+          "src": [
+            "aj_piracy_may26"
+          ],
+          "d": "2026-05-01"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Pénurie de carburant en Éthiopie ou au Kenya",
+          "en": "Fuel shortage in Ethiopia or Kenya"
+        },
+        {
+          "fr": "Manifestations contre la vie chère",
+          "en": "Protests against the cost of living"
+        }
+      ],
+      "rupture": {
+        "fr": "Pénuries prolongées et émeutes de la faim dans plusieurs capitales.",
+        "en": "Prolonged shortages and food riots in several capitals."
+      },
+      "implications": {
+        "business": {
+          "fr": "Coûts d'exploitation et de transport en hausse ; ruptures de carburant possibles.",
+          "en": "Higher operating and transport costs; possible fuel outages."
+        },
+        "travel": {
+          "fr": "Billets plus chers ; carburant parfois rare hors des capitales.",
+          "en": "Pricier tickets; fuel sometimes scarce outside capitals."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Sécuriser l'approvisionnement en carburant des sites (stocks, contrats).",
+            "en": "Secure fuel supply for sites (stocks, contracts)."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Vérifier la disponibilité de carburant avant les trajets routiers.",
+            "en": "Check fuel availability before road trips."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "logistics",
+        "agri",
+        "retail"
+      ],
+      "live": [
+        "unrest"
+      ],
+      "links": [
+        "eafr-redsea",
+        "eafr-protests"
+      ],
+      "reviewed": "2026-12-02"
+    }
+  ]
 }

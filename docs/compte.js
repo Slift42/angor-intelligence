@@ -125,7 +125,7 @@
       <span class="hint" id="loc-info">${P.location ? `Dernière position : ${esc(cname(P.location.iso) || '')} · ${esc(new Date(P.location.at).toLocaleString('fr-FR'))}` : 'Aucune position enregistrée.'}</span></div></div>
     <div class="card"><h2>Mes sites et trajets</h2><div id="m-sites"></div>
       <p>Compte : <strong>${(P.sites || []).length}</strong> site(s), <strong>${(P.corridors || []).length}</strong> trajet(s) · Ce navigateur : <strong>${locSites.length}</strong> site(s), <strong>${locCor.length}</strong> trajet(s)</p>
-      <div class="row"><button class="btn" id="push-sites">Enregistrer ceux de ce navigateur dans mon compte</button><button class="btn" id="pull-sites">Charger ceux de mon compte ici</button></div></div>
+      <div class="row"><button class="btn" id="push-sites">Enregistrer ceux de ce navigateur dans mon compte</button><button class="btn" id="pull-sites">Charger ceux de mon compte ici</button><a class="btn primary" href="rapport-sites.html">Rapport de mes sites (PDF)</a></div></div>
     <div class="card"><h2>Sécurité</h2><div id="m-sec"></div>
       <form id="f-pwd" class="row"><input class="i" name="p" type="password" minlength="10" placeholder="Nouveau mot de passe (10 caractères min.)" style="max-width:320px" autocomplete="new-password"><button class="btn" type="submit">Changer le mot de passe</button></form>
       <div class="row" style="margin-top:12px"><button class="btn" id="out">Se déconnecter</button></div>

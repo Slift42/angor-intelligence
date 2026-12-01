@@ -33,6 +33,17 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
   attente, abandon ; tuile en rouge et alerte si dépassement, suggestion de passer en D après deux demi-heures),
   capacité manquante chiffrée leviers compris, courbe reçus / traités face à la capacité normale et à la capacité avec
   leviers (depuis 6 h avant l'ouverture), tableau des chiffres. Mise à jour en direct à chaque import de KPI.
+- **Rapport de mes sites** (`docs/rapport-sites.html`, bouton « Rapport de mes sites (PDF) » de Mon compte, comptes
+  validés) : pour la période choisie (7, 30 ou 90 jours) et une gravité minimale, synthèse de tous les sites
+  (événements, graves, gravité maximale, évolution face à la période précédente), puis une page par site : niveau de
+  risque du pays, historique des 13 dernières semaines, catégories, point d'attention (le plus grave, puis le plus
+  proche), liste des événements avec distance et source. Imprimable en PDF (A4, une page par site). Sites du compte,
+  du navigateur et de la configuration, sans doublon.
+- **Tendances : Afrique de l'Est et Corne** (`config/foresight/regions/eafr.json`, 2e région) : perspective et
+  7 tendances sourcées (12 nouvelles sources) — guerre au Soudan, retour de la guerre au Tigré et risque de conflit
+  Éthiopie-Érythrée, mer Rouge (Houthis) et retour de la piraterie somalienne, Shebab et crise politique en Somalie,
+  Soudan du Sud avant les élections de décembre 2026, contestation réprimée au Kenya et en Tanzanie, flambée des prix
+  du carburant et de l'alimentation. Pression régionale 89/100.
 - **Tendances : Afrique de l'Ouest et Sahel** (`config/foresight/regions/wafr.json`, 1re des 16 régions restantes) :
   perspective et 8 tendances sourcées (19 nouvelles sources) — blocus de Bamako et offensive du JNIM, extension
   djihadiste vers le Bénin, le Togo et le Nigeria, Nigeria avant les élections du 16 janvier 2027, coups d'État,

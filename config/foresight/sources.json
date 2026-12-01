@@ -1589,5 +1589,101 @@
     "d": "2025-11",
     "kind": "report",
     "rel": "B"
+  },
+  "aj_sudan_nov26": {
+    "t": "How SAF successes in Sudan's Kordofan could turn tide against the RSF",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2026/11/14/how-saf-successes-in-sudans-kordofan-could-turn-tide-against-the-rsf",
+    "d": "2026-11-14",
+    "kind": "press",
+    "rel": "B"
+  },
+  "national_sudan_nov26": {
+    "t": "Al-Burhan's forces push towards RSF stronghold as UN warns of Sudan drone toll",
+    "pub": "The National",
+    "url": "https://www.thenationalnews.com/news/mena/2026/11/18/al-burhans-forces-push-towards-rsf-stronghold-as-un-warns-of-sudan-drone-toll/",
+    "d": "2026-11-18",
+    "kind": "press",
+    "rel": "B"
+  },
+  "chatham_tigray_oct26": {
+    "t": "War has returned to Tigray. This time it may not stay in Ethiopia",
+    "pub": "Chatham House",
+    "url": "https://www.chathamhouse.org/2026/10/war-has-returned-tigray-time-it-may-not-stay-ethiopia",
+    "d": "2026-10",
+    "kind": "report",
+    "rel": "B"
+  },
+  "allafrica_eritrea_oct26": {
+    "t": "Ethiopia: Eritrean incursions raise fears of a wider regional war",
+    "pub": "AllAfrica",
+    "url": "https://allafrica.com/stories/202610130014.html",
+    "d": "2026-10-13",
+    "kind": "press",
+    "rel": "C"
+  },
+  "acs_houthi_nov26": {
+    "t": "2026 Houthi Red Sea threats to Africa",
+    "pub": "Africa Center for Strategic Studies",
+    "url": "https://africacenter.org/spotlight/2026-houthi-red-sea-threats/",
+    "d": "2026-11",
+    "kind": "report",
+    "rel": "B"
+  },
+  "aj_piracy_may26": {
+    "t": "Why is piracy rising off Somalia again — and is the Iran war responsible?",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2026/5/1/why-is-piracy-rising-off-somalia-again-and-is-the-iran-war",
+    "d": "2026-05-01",
+    "kind": "press",
+    "rel": "B"
+  },
+  "acs_somalia_el26": {
+    "t": "Somalia: electoral process under construction amid a security crisis",
+    "pub": "Africa Center for Strategic Studies",
+    "url": "https://africacenter.org/spotlight/en-elections-2026/somalia/",
+    "d": "2026",
+    "kind": "report",
+    "rel": "B"
+  },
+  "garowe_shabaab_jul25": {
+    "t": "Al-Shabaab advances toward Mogadishu amid military withdrawals",
+    "pub": "Garowe Online",
+    "url": "https://www.garoweonline.com/en/news/somalia/al-shabaab-advances-toward-mogadishu-amid-military-withdrawals",
+    "d": "2025-07-27",
+    "kind": "press",
+    "rel": "C"
+  },
+  "jurist_ssd_aug26": {
+    "t": "Renewed violence arises in South Sudan as elections near, UN reports",
+    "pub": "JURIST",
+    "url": "https://www.jurist.org/news/2026/08/renewed-violence-arises-in-south-sudan-as-elections-near-un-reports/",
+    "d": "2026-08",
+    "kind": "press",
+    "rel": "C"
+  },
+  "ap_machar_dec25": {
+    "t": "Treason trial of South Sudan's suspended VP is further eroding peace deal, UN experts say",
+    "pub": "Associated Press (Star Tribune)",
+    "url": "https://www.startribune.com/treason-trial-of-south-sudans-suspended-vp-is-further-eroding-peace-deal-un-experts-say/601545056",
+    "d": "2025-12",
+    "kind": "press",
+    "rel": "B"
+  },
+  "africanews_ke_jun26": {
+    "t": "Kenya police in massive show of force on protest anniversary",
+    "pub": "Africanews (AFP)",
+    "url": "https://www.africanews.com/2026/06/25/kenya-police-in-massive-show-of-force-on-protest-anniversary/",
+    "d": "2026-06-25",
+    "kind": "press",
+    "rel": "B"
+  },
+  "ap_ke_tz_jul26": {
+    "t": "Kenya, Tanzania suppress protests with heavy police deployments",
+    "pub": "Associated Press (WTOP)",
+    "url": "https://wtop.com/world/2026/07/kenya-tanzania-suppress-protests-with-heavy-police-deployments/",
+    "d": "2026-07-07",
+    "kind": "press",
+    "rel": "B"
   }
 }
