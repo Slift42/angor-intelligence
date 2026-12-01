@@ -33,6 +33,23 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
   attente, abandon ; tuile en rouge et alerte si dépassement, suggestion de passer en D après deux demi-heures),
   capacité manquante chiffrée leviers compris, courbe reçus / traités face à la capacité normale et à la capacité avec
   leviers (depuis 6 h avant l'ouverture), tableau des chiffres. Mise à jour en direct à chaque import de KPI.
+- **Tendances : Afrique de l'Ouest et Sahel** (`config/foresight/regions/wafr.json`, 1re des 16 régions restantes) :
+  perspective et 8 tendances sourcées (19 nouvelles sources) — blocus de Bamako et offensive du JNIM, extension
+  djihadiste vers le Bénin, le Togo et le Nigeria, Nigeria avant les élections du 16 janvier 2027, coups d'État,
+  corridors routiers et énergétiques, insécurité alimentaire, inondations, piraterie en recul dans le golfe de Guinée.
+  Pression régionale 78/100. Toutes les familles de risques ont désormais au moins une tendance.
+- **Carte réservée aux comptes validés** : les visiteurs sans compte ne voient plus qu'un aperçu (événements de
+  gravité 2 et plus des 3 derniers jours, 300 au plus, positions arrondies à ≈ 10 km, sans résumé ni source), annoncé
+  dans le bandeau. Réglage `"guest_map": {"mode": "teaser" | "off" | "full"}` dans `config/settings.json` : `off` vide la
+  carte et affiche une invitation à se connecter ; `full` rétablit l'ancien comportement (7 jours).
+- **Qualité du tri mesurée chaque semaine** (Administration → « Qualité du tri ») : 40 événements classés par l'IA
+  sur les 7 derniers jours, tirés au hasard (même tirage toute la semaine) ; l'administrateur juge « vrai incident »,
+  « mauvaise catégorie », « pas un incident » ou « je ne sais pas » (10 à 15 minutes) ; précision et bonne catégorie de
+  la semaine, historique semaine par semaine, objectif 85 %. Table `triage_labels` (schema.sql, administrateurs seulement).
+- **Grèves annoncées dans l'agenda** (lot 2 France) : l'IA extrait la date d'un événement annoncé (« préavis de grève
+  pour jeudi », date de l'article fournie pour résoudre « jeudi », « demain ») ; l'agenda regroupe les articles par
+  jour, pays et secteur (SNCF, RATP, aérien, éducation…) et affiche « Annoncé par la presse (N articles) ». Le faisceau
+  « Grèves » de l'anticipation les lit directement.
 - **Anticipation automatique par le robot** (`veille/coordination.py`, `tools/anticipation_eval.js`) : après chaque
   collecte, pour les organisations qui l'activent (back-office → Organisation → « Anticipation automatique »), le robot
   évalue les faisceaux avec le même moteur que la page, crée le signal d'anticipation en cas de pré-alerte (une fois par

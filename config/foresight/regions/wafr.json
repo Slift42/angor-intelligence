@@ -31,6 +31,892 @@
   ],
   "perimeter_fr": "Afrique de l'Ouest (CEDEAO et Mauritanie) et Tchad, pour couvrir l'ensemble du Sahel central et du bassin du lac Tchad.",
   "perimeter_en": "West Africa (ECOWAS and Mauritania) plus Chad, to cover the whole central Sahel and Lake Chad Basin.",
-  "outlook": null,
-  "trends": []
+  "reviewed": "2026-12-01",
+  "outlook": {
+    "fr": "Fin 2026 : le Sahel central est la zone la plus dangereuse de la région. Au Mali, le JNIM impose un blocus à Bamako depuis avril 2026 et frappe jusqu'aux portes de la capitale ; le Burkina Faso et le Niger subissent la même pression. La violence descend vers le golfe de Guinée (nord du Bénin et du Togo, zone frontalière avec le Nigeria). Le Nigeria vit son pic de violence depuis 1997 à l'approche des élections du 16 janvier 2027. Les coups d'État (Guinée-Bissau, tentative au Bénin) rappellent la fragilité politique. Les villes côtières restent accessibles avec vigilance ; le Sahel est à proscrire.",
+    "en": "Late 2026: the central Sahel is the most dangerous part of the region. In Mali, JNIM has blockaded Bamako since April 2026 and strikes at the capital's doorstep; Burkina Faso and Niger face the same pressure. Violence is moving south towards the Gulf of Guinea (northern Benin and Togo, the border area with Nigeria). Nigeria is going through its worst violence since 1997 ahead of the 16 January 2027 elections. Coups (Guinea-Bissau, an attempt in Benin) highlight political fragility. Coastal cities remain accessible with caution; the Sahel should be avoided."
+  },
+  "trends": [
+    {
+      "id": "wafr-mali",
+      "family": "security",
+      "also": [
+        "political",
+        "economy"
+      ],
+      "title": {
+        "fr": "Mali : blocus de Bamako et offensive du JNIM",
+        "en": "Mali: blockade of Bamako and JNIM offensive"
+      },
+      "summary": {
+        "fr": "Depuis septembre 2025, le JNIM (affilié à al-Qaïda) asphyxie le Mali en attaquant les convois de carburant. Le 25 avril 2026, une offensive coordonnée a tué le ministre de la Défense et frappé Bamako, Kati, Mopti et Gao ; le JNIM a ensuite annoncé le blocus total de la capitale. Le pouvoir militaire tient Bamako, mais le pays vit au rythme des pénuries, des coupures et des attaques.",
+        "en": "Since September 2025, JNIM (an al-Qaeda affiliate) has been strangling Mali by attacking fuel convoys. On 25 April 2026 a coordinated offensive killed the defence minister and struck Bamako, Kati, Mopti and Gao; JNIM then announced a full blockade of the capital. The military government still holds Bamako, but the country lives with shortages, power cuts and attacks."
+      },
+      "drivers": [
+        "armed_conflict",
+        "terrorism",
+        "transport"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 5,
+        "travel": 5
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "Blocus du carburant annoncé le 3 septembre 2025 ; plus de 300 camions-citernes détruits depuis ; le Mali reçoit environ 95 % de son carburant par la route (Sénégal, Côte d'Ivoire).",
+          "en": "Fuel blockade announced on 3 September 2025; more than 300 tankers destroyed since; Mali gets about 95% of its fuel by road (Senegal, Côte d'Ivoire).",
+          "src": [
+            "rio_mali_jun26",
+            "wiki_mali_blockade"
+          ],
+          "d": "2026-06-15"
+        },
+        {
+          "fr": "Fin octobre 2025 : écoles fermées deux semaines, les États-Unis et le Royaume-Uni demandent à leurs ressortissants de quitter le pays.",
+          "en": "Late October 2025: schools shut for two weeks; the US and UK tell their citizens to leave the country.",
+          "src": [
+            "aljazeera_mali_nov25",
+            "rio_mali_jun26"
+          ],
+          "d": "2025-11-06"
+        },
+        {
+          "fr": "25 avril 2026 : attaques coordonnées (Bamako, Kati, Mopti, Gao, Kidal), mort du ministre de la Défense, aéroport de Bamako fermé ; 28 avril : blocus total de Bamako annoncé ; 29 avril : la France conseille à ses ressortissants de partir.",
+          "en": "25 April 2026: coordinated attacks (Bamako, Kati, Mopti, Gao, Kidal), defence minister killed, Bamako airport shut; 28 April: full blockade of Bamako announced; 29 April: France advises its nationals to leave.",
+          "src": [
+            "wiki_mali_off26"
+          ],
+          "d": "2026-04-29"
+        },
+        {
+          "fr": "10 septembre 2026 : l'attaque de Dioura tue plus de 100 soldats ; début octobre, l'armée reprend Kidal après le retrait du FLA.",
+          "en": "10 September 2026: the attack on Dioura kills more than 100 soldiers; in early October the army retakes Kidal after the FLA withdraws.",
+          "src": [
+            "wiki_mali_off26"
+          ],
+          "d": "2026-10"
+        },
+        {
+          "fr": "ACLED : plus de 10 000 morts de la violence politique au Burkina Faso, au Mali et au Niger en 2025 (au 28 novembre) ; 30 étrangers enlevés au Mali et au Niger.",
+          "en": "ACLED: more than 10,000 deaths from political violence in Burkina Faso, Mali and Niger in 2025 (to 28 November); 30 foreigners kidnapped in Mali and Niger.",
+          "src": [
+            "acled_sahel_dec25"
+          ],
+          "d": "2025-12-11"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Nouvelle attaque d'ampleur sur Bamako ou Kati, ou fermeture prolongée de l'aéroport",
+          "en": "New large-scale attack on Bamako or Kati, or prolonged airport closure"
+        },
+        {
+          "fr": "Rupture d'approvisionnement en carburant de plus de deux semaines à Bamako",
+          "en": "Fuel supply cut to Bamako for more than two weeks"
+        },
+        {
+          "fr": "Fracture au sein de la junte ou départ des forces russes (Africa Corps)",
+          "en": "Split within the junta or departure of Russian forces (Africa Corps)"
+        },
+        {
+          "fr": "Enlèvement d'un ressortissant occidental à Bamako",
+          "en": "Kidnapping of a Western national in Bamako"
+        }
+      ],
+      "rupture": {
+        "fr": "Chute de Bamako ou effondrement du pouvoir militaire : évacuation impossible par la route, effet domino sur le Burkina Faso et le Niger.",
+        "en": "Fall of Bamako or collapse of the military government: road evacuation impossible, domino effect on Burkina Faso and Niger."
+      },
+      "implications": {
+        "business": {
+          "fr": "Activité quasi impossible hors de Bamako ; dans la capitale, pénuries de carburant et d'électricité, coûts logistiques extrêmes, risque d'enlèvement du personnel expatrié.",
+          "en": "Business almost impossible outside Bamako; in the capital, fuel and power shortages, extreme logistics costs, kidnapping risk for expatriate staff."
+        },
+        "travel": {
+          "fr": "Déplacements à proscrire ; les principaux pays occidentaux demandent à leurs ressortissants de partir. Vols commerciaux incertains.",
+          "en": "Travel to be avoided; the main Western countries tell their citizens to leave. Commercial flights uncertain."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Réduire la présence expatriée au strict nécessaire et tenir à jour un plan d'évacuation par avion.",
+            "en": "Reduce expatriate presence to the strict minimum and keep an air evacuation plan up to date."
+          },
+          {
+            "fr": "Constituer des réserves de carburant et d'eau pour les sites, avec groupes électrogènes.",
+            "en": "Build fuel and water reserves for sites, with generators."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Suspendre les missions ; pour un déplacement indispensable, escorte, vol direct et point de contact quotidien.",
+            "en": "Suspend missions; for any essential trip, escort, direct flight and daily check-in."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "logistics",
+        "aviation",
+        "all"
+      ],
+      "live": [
+        "terrorism",
+        "armed_conflict",
+        "attack"
+      ],
+      "links": [
+        "wafr-coastal",
+        "wafr-corridors",
+        "wafr-coups"
+      ],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "id": "wafr-coastal",
+      "family": "security",
+      "also": [
+        "geopolitics"
+      ],
+      "title": {
+        "fr": "Extension djihadiste vers les pays côtiers (Bénin, Togo, Nigeria)",
+        "en": "Jihadist spread towards coastal states (Benin, Togo, Nigeria)"
+      },
+      "summary": {
+        "fr": "Les groupes du Sahel descendent vers le golfe de Guinée. Le nord du Bénin et la zone frontalière Bénin-Niger-Nigeria sont devenus un foyer de violence, avec des attaques meurtrières contre l'armée béninoise. Le JNIM a revendiqué sa première attaque au Nigeria fin 2025.",
+        "en": "Sahel groups are moving south towards the Gulf of Guinea. Northern Benin and the Benin-Niger-Nigeria border area have become a hotspot, with deadly attacks on Benin's army. JNIM claimed its first attack in Nigeria in late 2025."
+      },
+      "drivers": [
+        "terrorism",
+        "armed_conflict"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 4,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Bénin : près de 70 % de morts en plus qu'en 2024 sur les 11 premiers mois de 2025 ; avril 2025, plus de 50 soldats tués dans le parc W ; le JNIM progresse vers le Borgou.",
+          "en": "Benin: nearly 70% more deaths than in 2024 over the first 11 months of 2025; April 2025, more than 50 soldiers killed in Park W; JNIM pushes into Borgou.",
+          "src": [
+            "acled_sahel_dec25"
+          ],
+          "d": "2025-12-11"
+        },
+        {
+          "fr": "Première attaque revendiquée par le JNIM au Nigeria fin octobre 2025 ; l'État islamique au Sahel opère dans les États de Sokoto et Kebbi.",
+          "en": "First JNIM-claimed attack in Nigeria in late October 2025; Islamic State Sahel operates in Sokoto and Kebbi states.",
+          "src": [
+            "acled_sahel_dec25"
+          ],
+          "d": "2025-10"
+        },
+        {
+          "fr": "Février 2026 : les cellules d'al-Qaïda et de l'État islamique se multiplient le long des frontières Niger-Bénin-Nigeria.",
+          "en": "February 2026: al-Qaeda and Islamic State cells multiply along the Niger-Benin-Nigeria borders.",
+          "src": [
+            "sr_cells_feb26"
+          ],
+          "d": "2026-02-26"
+        },
+        {
+          "fr": "Mars 2026 : le JNIM accentue sa pression sur les pays côtiers.",
+          "en": "March 2026: JNIM steps up pressure on coastal states.",
+          "src": [
+            "adf_jnim_mar26"
+          ],
+          "d": "2026-03"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Attaque dans le sud du Bénin ou du Togo, ou contre une grande ville du nord (Parakou, Kara)",
+          "en": "Attack in southern Benin or Togo, or on a major northern city (Parakou, Kara)"
+        },
+        {
+          "fr": "Premiers enlèvements d'étrangers dans le nord du Ghana ou de la Côte d'Ivoire",
+          "en": "First kidnappings of foreigners in northern Ghana or Côte d'Ivoire"
+        },
+        {
+          "fr": "Attaques répétées sur l'oléoduc Bénin-Niger ou les axes Cotonou-Niamey",
+          "en": "Repeated attacks on the Benin-Niger pipeline or the Cotonou-Niamey roads"
+        }
+      ],
+      "rupture": {
+        "fr": "Attentat dans une capitale côtière (Cotonou, Lomé, Accra, Abidjan) visant des étrangers.",
+        "en": "Attack in a coastal capital (Cotonou, Lomé, Accra, Abidjan) targeting foreigners."
+      },
+      "implications": {
+        "business": {
+          "fr": "Zones nord à exclure pour les sites et les chantiers ; sûreté renforcée des corridors routiers vers le Sahel.",
+          "en": "Northern areas off-limits for sites and projects; tighter security on road corridors to the Sahel."
+        },
+        "travel": {
+          "fr": "Nord du Bénin, du Togo et des parcs nationaux à éviter ; les villes côtières restent accessibles avec vigilance.",
+          "en": "Avoid northern Benin, northern Togo and the national parks; coastal cities remain accessible with caution."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Cartographier les sites et fournisseurs situés au nord du 10e parallèle et prévoir des alternatives.",
+            "en": "Map sites and suppliers north of the 10th parallel and plan alternatives."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Pas de déplacement terrestre dans le nord du Bénin et du Togo ; vols intérieurs quand ils existent.",
+            "en": "No overland travel in northern Benin and Togo; use domestic flights where available."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "tourism",
+        "all"
+      ],
+      "live": [
+        "terrorism",
+        "armed_conflict",
+        "attack"
+      ],
+      "links": [
+        "wafr-mali",
+        "wafr-nigeria",
+        "wafr-corridors"
+      ],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "id": "wafr-nigeria",
+      "family": "security",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Nigeria : banditisme, enlèvements et élections de janvier 2027",
+        "en": "Nigeria: banditry, kidnappings and the January 2027 elections"
+      },
+      "summary": {
+        "fr": "Le Nigeria a connu au 2e trimestre 2026 son trimestre le plus violent depuis 1997. Les enlèvements contre rançon explosent dans le nord et le centre. La campagne pour les élections du 16 janvier 2027 (présidentielle et législatives) puis du 6 février 2027 (gouverneurs) ajoute une violence politique.",
+        "en": "Nigeria had its most violent quarter since 1997 in Q2 2026. Kidnappings for ransom are soaring in the north and centre. The campaign for the 16 January 2027 elections (presidential and legislative) and the 6 February 2027 governorship polls adds political violence."
+      },
+      "drivers": [
+        "organised_crime",
+        "elections",
+        "armed_conflict"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 4,
+        "travel": 5
+      },
+      "horizon": "3m",
+      "momentum": 1,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "ACLED : 2e trimestre 2026, le plus violent jamais enregistré ; civils ciblés +30 % ; SBM Intelligence : victimes d'enlèvement +66 % sur un an, rançons triplées à 5,8 M$.",
+          "en": "ACLED: Q2 2026 the most violent ever recorded; civilians targeted +30%; SBM Intelligence: kidnapping victims +66% year on year, ransoms tripled to $5.8m.",
+          "src": [
+            "sr_violence_sep26"
+          ],
+          "d": "2026-09-02"
+        },
+        {
+          "fr": "70 attaques liées aux élections dans 19 États et à Abuja, 27 morts, du 1er janvier au 27 octobre 2026 ; 61 % des Nigérians craignent que la violence les empêche de voter (78 % dans le Nord-Est).",
+          "en": "70 election-related attacks in 19 states and Abuja, 27 deaths, from 1 January to 27 October 2026; 61% of Nigerians fear violence could stop them voting (78% in the North-East).",
+          "src": [
+            "leadership_nov26"
+          ],
+          "d": "2026-11-09"
+        },
+        {
+          "fr": "Human Rights Watch : violences armées et enlèvements de masse, réponse sécuritaire marquée par des abus.",
+          "en": "Human Rights Watch: armed violence and mass kidnappings, security response marred by abuses.",
+          "src": [
+            "hrw_ng_2026"
+          ],
+          "d": "2026-01"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Contestation des résultats du 16 janvier 2027 ou violences post-électorales dans les grandes villes",
+          "en": "Disputed 16 January 2027 results or post-election violence in major cities"
+        },
+        {
+          "fr": "Enlèvements sur les axes Abuja-Kaduna ou dans des écoles",
+          "en": "Kidnappings on the Abuja-Kaduna road or in schools"
+        },
+        {
+          "fr": "Couvre-feux ou coupures d'internet autour des scrutins",
+          "en": "Curfews or internet shutdowns around the polls"
+        }
+      ],
+      "rupture": {
+        "fr": "Crise post-électorale nationale avec violences communautaires et paralysie de Lagos ou d'Abuja.",
+        "en": "National post-election crisis with communal violence and paralysis of Lagos or Abuja."
+      },
+      "implications": {
+        "business": {
+          "fr": "Fortes perturbations autour des 16 janvier et 6 février 2027 ; risque d'enlèvement du personnel sur les routes du nord et du centre.",
+          "en": "Heavy disruption around 16 January and 6 February 2027; kidnapping risk for staff on roads in the north and centre."
+        },
+        "travel": {
+          "fr": "Éviter les déplacements routiers hors des grandes villes ; éviter les rassemblements et les jours de scrutin.",
+          "en": "Avoid road travel outside major cities; avoid rallies and election days."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Prévoir le travail à distance et des stocks pour les semaines des scrutins.",
+            "en": "Plan remote working and stocks for election weeks."
+          },
+          {
+            "fr": "Renforcer la sûreté des trajets (itinéraires variés, véhicules suivis).",
+            "en": "Strengthen journey security (varied routes, tracked vehicles)."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Reporter les missions non essentielles prévues entre mi-janvier et mi-février 2027.",
+            "en": "Postpone non-essential missions planned between mid-January and mid-February 2027."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "finance",
+        "logistics",
+        "all"
+      ],
+      "live": [
+        "crime",
+        "unrest",
+        "terrorism",
+        "attack"
+      ],
+      "links": [
+        "wafr-coastal",
+        "wafr-coups"
+      ],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "id": "wafr-coups",
+      "family": "political",
+      "also": [
+        "geopolitics"
+      ],
+      "title": {
+        "fr": "Instabilité politique et risque de coups d'État",
+        "en": "Political instability and risk of coups"
+      },
+      "summary": {
+        "fr": "Après le coup d'État en Guinée-Bissau fin novembre 2025 et la tentative déjouée au Bénin le 7 décembre 2025, la région reste la plus exposée du continent aux prises de pouvoir militaires. Le Mali, le Burkina Faso et le Niger ont quitté la CEDEAO et forment l'Alliance des États du Sahel (AES).",
+        "en": "After the coup in Guinea-Bissau in late November 2025 and the foiled attempt in Benin on 7 December 2025, the region remains the continent's most exposed to military takeovers. Mali, Burkina Faso and Niger have left ECOWAS and formed the Alliance of Sahel States (AES)."
+      },
+      "drivers": [
+        "gov_stability",
+        "governance"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 4,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Guinée-Bissau : l'armée prend le pouvoir fin novembre 2025, juste après la présidentielle ; Bénin : tentative de coup d'État le 7 décembre 2025, repoussée avec l'aviation nigériane et des forces de la CEDEAO.",
+          "en": "Guinea-Bissau: the army seizes power in late November 2025, just after the presidential election; Benin: coup attempt on 7 December 2025, repelled with Nigerian jets and ECOWAS forces.",
+          "src": [
+            "aljazeera_benin_dec25",
+            "ecfr_benin_dec25"
+          ],
+          "d": "2025-12-16"
+        },
+        {
+          "fr": "De 2020 à 2025, neuf tentatives réussies ont renversé sept gouvernements en Afrique de l'Ouest.",
+          "en": "From 2020 to 2025, nine successful attempts toppled seven governments in West Africa.",
+          "src": [
+            "aljazeera_benin_dec25"
+          ],
+          "d": "2025-12-16"
+        },
+        {
+          "fr": "Nigeria : procès d'officiers accusés d'avoir préparé un coup d'État en 2025.",
+          "en": "Nigeria: trial of officers accused of plotting a coup in 2025.",
+          "src": [
+            "semafor_ng_coup_jan26"
+          ],
+          "d": "2026-01-28"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Mouvements de troupes inhabituels, coupure de la télévision nationale ou de l'internet",
+          "en": "Unusual troop movements, national TV or internet cut"
+        },
+        {
+          "fr": "Élection contestée ou report de scrutin (Nigeria, Guinée-Bissau)",
+          "en": "Disputed or postponed election (Nigeria, Guinea-Bissau)"
+        },
+        {
+          "fr": "Rupture entre la CEDEAO et l'AES sur la sécurité ou le commerce",
+          "en": "Rift between ECOWAS and the AES over security or trade"
+        }
+      ],
+      "rupture": {
+        "fr": "Coup d'État dans un grand pays côtier (Nigeria, Côte d'Ivoire, Ghana).",
+        "en": "Coup in a major coastal state (Nigeria, Côte d'Ivoire, Ghana)."
+      },
+      "implications": {
+        "business": {
+          "fr": "Fermetures de frontières et d'aéroports, sanctions régionales, gel de contrats publics.",
+          "en": "Border and airport closures, regional sanctions, frozen public contracts."
+        },
+        "travel": {
+          "fr": "Couvre-feux et vols annulés pendant plusieurs jours ; voyageurs bloqués.",
+          "en": "Curfews and flights cancelled for several days; travellers stranded."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Inclure les scénarios de coup d'État dans les plans de continuité (communication, cash, stocks).",
+            "en": "Include coup scenarios in continuity plans (communications, cash, stocks)."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Garder des réserves (espèces, médicaments, eau) et un point de contact ambassade à jour.",
+            "en": "Keep reserves (cash, medicine, water) and an up-to-date embassy contact."
+          }
+        ]
+      },
+      "sectors": [
+        "public",
+        "finance",
+        "aviation",
+        "all"
+      ],
+      "live": [
+        "political",
+        "unrest"
+      ],
+      "links": [
+        "wafr-mali",
+        "wafr-nigeria"
+      ],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "id": "wafr-corridors",
+      "family": "infrastructure",
+      "also": [
+        "economy",
+        "energy"
+      ],
+      "title": {
+        "fr": "Corridors routiers et énergétiques sous la menace",
+        "en": "Road and energy corridors under threat"
+      },
+      "summary": {
+        "fr": "Les groupes armés mènent une guerre économique : blocus du carburant au Mali, attaques contre les camions-citernes venus du Sénégal, de Côte d'Ivoire et de Guinée, sabotage de l'oléoduc Bénin-Niger. Les corridors qui relient les ports du golfe de Guinée au Sahel deviennent incertains.",
+        "en": "Armed groups wage economic warfare: fuel blockade in Mali, attacks on tankers from Senegal, Côte d'Ivoire and Guinea, sabotage of the Benin-Niger pipeline. The corridors linking Gulf of Guinea ports to the Sahel are becoming unreliable."
+      },
+      "drivers": [
+        "transport",
+        "armed_conflict",
+        "oil_gas"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 4,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Plus de 300 camions-citernes détruits depuis septembre 2025 sur les routes venant du Sénégal, de Côte d'Ivoire et de Guinée.",
+          "en": "More than 300 tankers destroyed since September 2025 on roads from Senegal, Côte d'Ivoire and Guinea.",
+          "src": [
+            "rio_mali_jun26",
+            "wiki_mali_blockade"
+          ],
+          "d": "2026-06-15"
+        },
+        {
+          "fr": "L'État islamique au Sahel intensifie ses attaques contre l'oléoduc Bénin-Niger (régions de Dosso et Tahoua).",
+          "en": "Islamic State Sahel steps up attacks on the Benin-Niger pipeline (Dosso and Tahoua regions).",
+          "src": [
+            "acled_sahel_dec25"
+          ],
+          "d": "2025-12-11"
+        },
+        {
+          "fr": "ISS Africa : la tactique du blocus menace les corridors commerciaux d'Afrique de l'Ouest.",
+          "en": "ISS Africa: blockade tactics threaten West Africa's trade corridors.",
+          "src": [
+            "iss_blockade"
+          ],
+          "d": "2025-11"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Blocus étendu à un autre axe (Dakar-Bamako, Abidjan-Ouagadougou, Cotonou-Niamey)",
+          "en": "Blockade extended to another route (Dakar-Bamako, Abidjan-Ouagadougou, Cotonou-Niamey)"
+        },
+        {
+          "fr": "Arrêt de l'oléoduc Bénin-Niger plus d'un mois",
+          "en": "Benin-Niger pipeline halted for more than a month"
+        }
+      ],
+      "rupture": {
+        "fr": "Paralysie durable des corridors vers le Sahel : ruptures d'approvisionnement à grande échelle.",
+        "en": "Lasting paralysis of Sahel corridors: large-scale supply disruption."
+      },
+      "implications": {
+        "business": {
+          "fr": "Délais et surcoûts de fret vers le Sahel ; escortes nécessaires ; ruptures de stock.",
+          "en": "Freight delays and extra costs to the Sahel; escorts needed; stock-outs."
+        },
+        "travel": {
+          "fr": "Routes interurbaines dangereuses au Sahel ; pénuries de carburant pouvant bloquer les déplacements.",
+          "en": "Intercity roads dangerous in the Sahel; fuel shortages can halt travel."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Diversifier les routes d'approvisionnement et augmenter les stocks de sécurité pour le Sahel.",
+            "en": "Diversify supply routes and raise safety stocks for the Sahel."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Privilégier l'avion ; vérifier la disponibilité du carburant avant tout trajet routier.",
+            "en": "Prefer air travel; check fuel availability before any road trip."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "energy",
+        "agri"
+      ],
+      "live": [
+        "attack",
+        "infrastructure",
+        "armed_conflict"
+      ],
+      "links": [
+        "wafr-mali",
+        "wafr-coastal"
+      ],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "id": "wafr-food",
+      "family": "humanitarian",
+      "also": [
+        "climate",
+        "social"
+      ],
+      "title": {
+        "fr": "Insécurité alimentaire de crise",
+        "en": "Crisis-level food insecurity"
+      },
+      "summary": {
+        "fr": "Plus de 40 millions de personnes sont en insécurité alimentaire de crise dans la région, et jusqu'à 52,8 millions pouvaient l'être pendant la soudure de juin à août 2026. Les conflits, les prix et la baisse de l'aide humanitaire en sont les causes principales.",
+        "en": "More than 40 million people face crisis-level food insecurity in the region, and up to 52.8 million could during the June-August 2026 lean season. Conflict, prices and shrinking humanitarian aid are the main causes."
+      },
+      "drivers": [
+        "food_insecurity",
+        "displacement",
+        "armed_conflict"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 2,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "Cadre Harmonisé : 41,8 millions de personnes en phase 3 ou plus d'octobre à décembre 2025, dont plus de 1,4 million en urgence ; projection de 52,8 millions pour juin-août 2026 ; plus de 15 000 personnes menacées de famine dans l'État de Borno (Nigeria).",
+          "en": "Cadre Harmonisé: 41.8 million people in phase 3 or worse from October to December 2025, including more than 1.4 million in emergency; 52.8 million projected for June-August 2026; more than 15,000 people at risk of famine in Borno State (Nigeria).",
+          "src": [
+            "fao_ch_jan26"
+          ],
+          "d": "2026-01-26"
+        },
+        {
+          "fr": "FAO et PAM appellent à plus de 200 M$ pour protéger près de 9 millions de personnes face aux inondations et aux chocs climatiques.",
+          "en": "FAO and WFP appeal for more than $200m to protect nearly 9 million people from floods and climate shocks.",
+          "src": [
+            "allafrica_floods_jul26"
+          ],
+          "d": "2026-07-13"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Classement en phase 5 (famine) d'une zone, notamment dans le Borno",
+          "en": "Any area classified phase 5 (famine), notably in Borno"
+        },
+        {
+          "fr": "Hausse brutale des prix des céréales ou émeutes de la faim",
+          "en": "Sharp rise in cereal prices or food riots"
+        }
+      ],
+      "rupture": {
+        "fr": "Famine déclarée dans une zone de conflit, avec déplacements massifs vers les villes et les pays voisins.",
+        "en": "Famine declared in a conflict zone, with mass displacement to cities and neighbouring countries."
+      },
+      "implications": {
+        "business": {
+          "fr": "Tensions sociales, hausse des prix alimentaires, pression migratoire vers les pays côtiers.",
+          "en": "Social tension, higher food prices, migration pressure towards coastal states."
+        },
+        "travel": {
+          "fr": "Peu d'effet direct ; tensions possibles autour des distributions et dans les zones de déplacés.",
+          "en": "Little direct effect; possible tension around food distributions and displacement areas."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Suivre les prix des denrées dans les pays d'implantation et le climat social local.",
+            "en": "Track food prices in host countries and the local social climate."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Éviter les zones de distribution et les camps de déplacés.",
+            "en": "Avoid food distribution points and displacement camps."
+          }
+        ]
+      },
+      "sectors": [
+        "agri",
+        "retail",
+        "public"
+      ],
+      "live": [
+        "unrest",
+        "drought"
+      ],
+      "links": [
+        "wafr-floods",
+        "wafr-mali"
+      ],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "id": "wafr-floods",
+      "family": "climate",
+      "also": [
+        "infrastructure"
+      ],
+      "title": {
+        "fr": "Inondations saisonnières de plus en plus graves",
+        "en": "Increasingly severe seasonal floods"
+      },
+      "summary": {
+        "fr": "Chaque saison des pluies (juillet à octobre) apporte des inondations meurtrières au Sahel : Niamey, Ouagadougou et Abidjan sont régulièrement touchées. En 2024, 4,4 millions de personnes ont été affectées dans la région.",
+        "en": "Every rainy season (July to October) brings deadly floods to the Sahel: Niamey, Ouagadougou and Abidjan are regularly hit. In 2024, 4.4 million people were affected across the region."
+      },
+      "drivers": [
+        "flood_storm",
+        "climate_adaptation"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 3,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Environ 4,4 millions de personnes affectées en 2024 et 590 000 en 2025 ; Mali, Niger, Burkina Faso, Tchad et Mauritanie les plus exposés ; un retour d'El Niño pourrait aggraver les extrêmes.",
+          "en": "About 4.4 million people affected in 2024 and 590,000 in 2025; Mali, Niger, Burkina Faso, Chad and Mauritania most exposed; a return of El Niño could worsen extremes.",
+          "src": [
+            "allafrica_floods_jul26"
+          ],
+          "d": "2026-07-13"
+        },
+        {
+          "fr": "Niger : 339 morts dans les inondations de la saison 2024.",
+          "en": "Niger: 339 deaths in the 2024 flood season.",
+          "src": [
+            "tchadinfos_niger_oct24"
+          ],
+          "d": "2024-10-09"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Prévisions saisonnières AGRHYMET au-dessus de la normale pour le Sahel central",
+          "en": "AGRHYMET seasonal forecast above normal for the central Sahel"
+        },
+        {
+          "fr": "Crue du fleuve Niger au-dessus du seuil d'alerte à Niamey",
+          "en": "Niger River above warning level in Niamey"
+        }
+      ],
+      "rupture": {
+        "fr": "Crue exceptionnelle du Niger coupant Niamey ou Bamako de leurs approvisionnements.",
+        "en": "Exceptional Niger River flood cutting off Niamey or Bamako supplies."
+      },
+      "implications": {
+        "business": {
+          "fr": "Routes et ponts coupés de juillet à octobre ; dégâts aux entrepôts en zone inondable.",
+          "en": "Roads and bridges cut from July to October; damage to warehouses in flood zones."
+        },
+        "travel": {
+          "fr": "Déplacements perturbés pendant la saison des pluies ; risques sanitaires (choléra, paludisme).",
+          "en": "Travel disrupted during the rainy season; health risks (cholera, malaria)."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Vérifier l'exposition des sites aux crues et protéger les stocks avant juillet.",
+            "en": "Check site exposure to floods and protect stock before July."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Prévoir des marges de temps de juillet à octobre et vérifier les vaccinations.",
+            "en": "Allow extra time from July to October and check vaccinations."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "agri",
+        "construction"
+      ],
+      "live": [
+        "flood",
+        "storm"
+      ],
+      "links": [
+        "wafr-food"
+      ],
+      "reviewed": "2026-12-01"
+    },
+    {
+      "id": "wafr-maritime",
+      "family": "security",
+      "also": [
+        "economy"
+      ],
+      "title": {
+        "fr": "Golfe de Guinée : piraterie en net recul, vigilance maintenue",
+        "en": "Gulf of Guinea: piracy sharply down, vigilance maintained"
+      },
+      "summary": {
+        "fr": "La piraterie dans le golfe de Guinée est tombée à un niveau très bas : deux incidents seulement sur les neuf premiers mois de 2026, grâce aux efforts des États riverains. Le risque n'a pas disparu, notamment pour les navires au mouillage.",
+        "en": "Piracy in the Gulf of Guinea has fallen to a very low level: only two incidents in the first nine months of 2026, thanks to coastal states' efforts. The risk has not vanished, especially for ships at anchor."
+      },
+      "drivers": [
+        "maritime",
+        "organised_crime"
+      ],
+      "likelihood": 2,
+      "impact": {
+        "business": 2,
+        "travel": 1
+      },
+      "horizon": "12m",
+      "momentum": -1,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "Bureau maritime international : 2 incidents dans le golfe de Guinée de janvier à septembre 2026 ; 51 dans le monde contre 116 un an plus tôt.",
+          "en": "International Maritime Bureau: 2 incidents in the Gulf of Guinea from January to September 2026; 51 worldwide against 116 a year earlier.",
+          "src": [
+            "mex_imb_oct26"
+          ],
+          "d": "2026-10-16"
+        },
+        {
+          "fr": "Bilan mondial 2025 du Bureau maritime international.",
+          "en": "International Maritime Bureau 2025 global report.",
+          "src": [
+            "icc_imb_2025"
+          ],
+          "d": "2026-01"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Enlèvement d'équipage au large du Nigeria ou du Bénin",
+          "en": "Crew kidnapping off Nigeria or Benin"
+        }
+      ],
+      "rupture": {
+        "fr": "Retour des enlèvements d'équipages en haute mer.",
+        "en": "Return of crew kidnappings on the high seas."
+      },
+      "implications": {
+        "business": {
+          "fr": "Primes d'assurance stables ; vigilance au mouillage dans les ports.",
+          "en": "Stable insurance premiums; vigilance at anchor in ports."
+        },
+        "travel": {
+          "fr": "Peu d'effet pour les voyageurs.",
+          "en": "Little effect for travellers."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Maintenir les consignes de sûreté au mouillage (BMP West Africa).",
+            "en": "Keep anchorage security guidance in place (BMP West Africa)."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Aucune mesure particulière.",
+            "en": "No specific measure."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "energy"
+      ],
+      "live": [
+        "crime"
+      ],
+      "links": [
+        "wafr-corridors"
+      ],
+      "reviewed": "2026-12-01"
+    }
+  ]
 }

@@ -30,10 +30,10 @@ def test_perimetres_europe_ouest_et_france(cfg):
 
 
 def test_toutes_les_familles_sont_couvertes(cfg):
-    """Chaque famille a des facteurs suivis ; toutes sauf l'humanitaire (sans objet en Europe de l'Ouest) ont des tendances."""
+    """Chaque famille a des facteurs suivis et des tendances (l'humanitaire depuis l'Afrique de l'Ouest, v0.33)."""
     fams = {t["family"] for s in cfg["scopes"].values() for t in s["trends"]} | \
            {f for s in cfg["scopes"].values() for t in s["trends"] for f in t.get("also", [])}
-    assert set(cfg["method"]["families"]) - fams == {"humanitarian"}
+    assert set(cfg["method"]["families"]) - fams == set()
     with_drivers = {d["family"] for d in cfg["method"]["drivers"]}
     assert set(cfg["method"]["families"]) == with_drivers
 

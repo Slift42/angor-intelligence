@@ -90,10 +90,25 @@ def test_carte_des_visiteurs():
            "title": "T", "summary": "résumé réservé", "sources": [{"url": "https://x"}], "url": "https://x"},
           {"id": "b", "date": (now - timedelta(days=12)).isoformat(), "severity": 4, "category": "attack", "lat": 1, "lon": 2, "title": "old"}]
     g = vault.guest_payload({"events": ev, "taxonomy": {"categories": {}}, "countries": {"FR": {"level": 2}},
-                             "news": [1], "settings": {"product_name": "Angor", "buddy_url": "https://secret"}}, now)
+                             "news": [1], "settings": {"product_name": "Angor", "buddy_url": "https://secret"}}, now,
+                            {"guest_map": {"mode": "full"}})
     assert [e["id"] for e in g["events"]] == ["a"] and g["guest"] is True
     assert "summary" not in g["events"][0] and "sources" not in g["events"][0] and "url" not in g["events"][0]
     assert g["countries"] == {} and g["news"] == [] and g["settings"] == {"product_name": "Angor"}
+
+
+def test_carte_des_visiteurs_apercu_par_defaut():
+    """v0.33 : aperçu (3 jours, gravité ≥ 2, 300 au plus, positions à ≈ 10 km) ; mode off : aucune donnée."""
+    now = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    ev = [{"id": "fort", "date": (now - timedelta(days=1)).isoformat(), "severity": 3, "lat": 48.85661, "lon": 2.35222, "title": "T"},
+          {"id": "faible", "date": (now - timedelta(hours=5)).isoformat(), "severity": 1, "lat": 1, "lon": 2, "title": "F"},
+          {"id": "ancien", "date": (now - timedelta(days=5)).isoformat(), "severity": 4, "lat": 1, "lon": 2, "title": "A"}]
+    g = vault.guest_payload({"events": ev, "taxonomy": {}}, now)
+    assert [e["id"] for e in g["events"]] == ["fort"] and g["guest_mode"] == "teaser"
+    assert g["events"][0]["lat"] == 48.9 and g["events"][0]["lon"] == 2.4
+    off = vault.guest_payload({"events": ev, "taxonomy": {}}, now, {"guest_map": {"mode": "off"}})
+    assert off["events"] == [] and off["guest_mode"] == "off"
+    assert vault.guest_config({"guest_map": {"mode": "inconnu", "days": 5}})["days"] == 5
 
 
 def test_compartiment_reserve_aux_comptes_valides():

@@ -2019,6 +2019,7 @@ def build(press_items, econ_items, countries, log, now, ai_results=None):
                      **({"title_fr": it["_tfr"]} if it.get("_tfr") else {}), **({"title_en": it["_ten"]} if it.get("_ten") else {}),
                      "summary_en": (ai or {}).get("summary_en", ""),
                      "date": to_iso(it["date"]), "lang": it.get("lang", ""), "category": cat, "severity": sev,
+                     **({"announced": ai["announced_date"]} if ai and ai.get("announced_date") else {}),
                      "country": (loc or {}).get("country"), "place": (loc or {}).get("place", ""),
                      **({"context": ctx} if ctx else {})})
         if loc and "lat" in loc and not ctx:

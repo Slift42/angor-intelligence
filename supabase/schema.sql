@@ -652,6 +652,28 @@ begin
   on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = null;
 end $do$;
 
+-- ------------------------------------------------------------------ qualité du tri : étiquetage hebdomadaire (v0.33)
+-- Chaque semaine, l'administrateur juge un échantillon de 40 événements classés par l'IA (Administration → Qualité du
+-- tri) : vrai incident, mauvaise catégorie, pas un incident. La précision réelle est suivie semaine après semaine, au
+-- lieu d'être supposée (écart 95 % affiché / 54 % réel découvert en octobre 2026). Administrateurs seulement.
+create table if not exists public.triage_labels (
+  week       text not null check (week ~ '^[0-9]{4}-W[0-9]{2}$'),
+  item_id    text not null,
+  title      text not null,
+  category   text,
+  country    text,
+  source     text,
+  verdict    text not null check (verdict in ('ok', 'categorie', 'faux', 'incertain')),
+  labeled_by uuid default auth.uid(),
+  labeled_at timestamptz not null default now(),
+  primary key (week, item_id)
+);
+alter table public.triage_labels enable row level security;
+revoke all on public.triage_labels from anon;
+grant select, insert, update, delete on public.triage_labels to authenticated;
+drop policy if exists triage_labels_admin on public.triage_labels;
+create policy triage_labels_admin on public.triage_labels for all to authenticated using (private.is_admin()) with check (private.is_admin());
+
 -- ------------------------------------------------------------------ premier administrateur
 -- Après avoir créé votre compte depuis angor.fr/compte.html, exécutez UNE fois (avec votre e-mail) :
 --   update public.profiles set role = 'admin', status = 'approved', approved_at = now()

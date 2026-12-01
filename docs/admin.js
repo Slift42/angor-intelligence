@@ -1,4 +1,4 @@
-/* Angor Intelligence – administration : validation des comptes, rôles, safety checks. */
+/* Angor Intelligence – administration : validation des comptes, rôles, safety checks, qualité du tri (v0.33). */
 (function () {
   'use strict';
   const A = window.AngorAccount;
@@ -39,10 +39,11 @@
     const pending = users.filter(u => u.status === 'pending').length;
     main.innerHTML = `<div class="tabs" role="tablist"><button data-tab="users" aria-selected="${tab === 'users'}">Utilisateurs${pending ? `<span class="badge">${pending}</span>` : ''}</button>
       <button data-tab="providers" aria-selected="${tab === 'providers'}">Prestataires${pdocs.filter(d => d.status === 'pending').length + provs.filter(x => x.status === 'submitted').length ? `<span class="badge">${pdocs.filter(d => d.status === 'pending').length + provs.filter(x => x.status === 'submitted').length}</span>` : ''}</button>
-      <button data-tab="checks" aria-selected="${tab === 'checks'}">Safety checks${checks.some(c => c.status === 'open') ? `<span class="badge">${checks.filter(c => c.status === 'open').length}</span>` : ''}</button></div>
+      <button data-tab="checks" aria-selected="${tab === 'checks'}">Safety checks${checks.some(c => c.status === 'open') ? `<span class="badge">${checks.filter(c => c.status === 'open').length}</span>` : ''}</button>
+      <button data-tab="quality" aria-selected="${tab === 'quality'}">Qualité du tri</button></div>
       <div id="body"></div>`;
     main.querySelector('.tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); } });
-    tab === 'users' ? renderUsers() : tab === 'providers' ? renderProviders() : renderChecks();
+    tab === 'users' ? renderUsers() : tab === 'providers' ? renderProviders() : tab === 'quality' ? renderQuality() : renderChecks();
   }
 
   /* ------------------------------------------------ utilisateurs */
@@ -205,6 +206,69 @@
         <td>${r ? `<span class="pill ${L[r.status][1]}">${L[r.status][0]}</span><br><span class="hint">${fmt(r.updated_at || r.created_at)}${r.lat != null ? ` · <a href="index.html?m=${r.lat},${r.lon},11" target="_blank">position</a>` : ''}</span>${r.note ? '<br>' + esc(r.note) : ''}` : '<span class="hint">sans réponse</span>'}</td></tr>`).join('')}</tbody></table></details>` : ''}
       ${open ? `<div class="row" style="margin-top:8px"><button class="btn small" data-resend="${c.id}">Relancer les notifications</button><button class="btn small" data-close="${c.id}">Clôturer</button></div>` : ''}</div>`;
   }
+
+  /* ------------------------------------------------ qualité du tri (v0.33) : étiquetage hebdomadaire de 40 événements IA */
+  const VERDICT = { ok: ['✓ Vrai incident', 'ok'], categorie: ['⚠ Mauvaise catégorie', ''], faux: ['✗ Pas un incident', 'bad'], incertain: ['? Je ne sais pas', ''] };
+  let labels = null, qualData = null;
+  function isoWeek(d) {
+    const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    const y = t.getUTCFullYear(), w = Math.ceil(((t - Date.UTC(y, 0, 1)) / 86400000 + 1) / 7);
+    return `${y}-W${String(w).padStart(2, '0')}`;
+  }
+  const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
+  function qualSample(week) {
+    const since = Date.now() - 7 * 86400000, done = new Set((labels || []).filter(l => l.week === week).map(l => l.item_id));
+    const evs = ((qualData || {}).events || []).filter(e => (e.tags || []).includes('ai') && new Date(e.date).getTime() >= since);
+    const pick = evs.filter(e => !done.has(String(e.id))).sort((a, b) => hash(a.id + week) - hash(b.id + week));
+    const labeled = (labels || []).filter(l => l.week === week).map(l => evs.find(e => String(e.id) === l.item_id) || { id: l.item_id, title: l.title, category: l.category, country: l.country, source: l.source });
+    return labeled.concat(pick).slice(0, Math.max(40, labeled.length));
+  }
+  function qualStats(rows) {
+    const n = k => rows.filter(r => r.verdict === k).length, judged = n('ok') + n('categorie') + n('faux');
+    return { n: rows.length, ok: n('ok'), cat: n('categorie'), faux: n('faux'), prec: judged ? (n('ok') + n('categorie')) / judged : null, catok: n('ok') + n('categorie') ? n('ok') / (n('ok') + n('categorie')) : null };
+  }
+  const pct = x => x == null ? '—' : Math.round(x * 100) + ' %';
+  async function renderQuality() {
+    const body = $('#body');
+    if (labels === null) {
+      body.innerHTML = '<div class="card"><p class="hint">Chargement des événements et des étiquettes…</p></div>';
+      labels = await A.rest('triage_labels?select=*&order=labeled_at.desc&limit=5000').catch(() => undefined);
+      try { if (window.AngorVault && !window.VS_DATA) await window.AngorVault.script('data/data.js'); } catch (e) { /* coffre indisponible */ }
+      qualData = window.VS_DATA || null;
+    }
+    if (labels === undefined) { body.innerHTML = '<div class="card"><h2>Table absente</h2><p>Relancer <code>supabase/schema.sql</code> dans Supabase (table <code>triage_labels</code>, v0.33).</p></div>'; return; }
+    const week = isoWeek(new Date()), items = qualSample(week), mine = Object.fromEntries(labels.filter(l => l.week === week).map(l => [l.item_id, l.verdict]));
+    const cur = qualStats(labels.filter(l => l.week === week));
+    const weeks = [...new Set(labels.map(l => l.week))].sort().reverse();
+    const cats = ((qualData || {}).taxonomy || {}).categories || {};
+    body.innerHTML = `<div class="card"><h2>Qualité du tri · semaine ${esc(week)}</h2>
+        <p>Jugez les événements ci-dessous, tirés au hasard parmi ceux que l'IA a placés sur la carte depuis 7 jours (même tirage toute la semaine). 10 à 15 minutes suffisent. La précision réelle se suit ainsi semaine après semaine. Objectif : 85 % ou plus.</p>
+        <div class="stats"><div class="stat"><div class="n">${cur.n} / ${items.length}</div><div class="l">jugés cette semaine</div></div>
+          <div class="stat"><div class="n"${cur.prec != null && cur.prec < 0.85 ? ' style="color:var(--bad)"' : ''}>${pct(cur.prec)}</div><div class="l">vrais incidents (précision)</div></div>
+          <div class="stat"><div class="n">${pct(cur.catok)}</div><div class="l">bonne catégorie</div></div>
+          <div class="stat"><div class="n">${cur.faux}</div><div class="l">erreurs « pas un incident »</div></div></div>
+        ${!qualData ? '<div class="msg warn">Données de la carte indisponibles (coffre) : seuls les événements déjà jugés s\'affichent.</div>' : ''}</div>
+      ${weeks.length ? `<div class="card"><h2>Historique</h2><div class="scroll"><table class="t"><thead><tr><th>Semaine</th><th>Jugés</th><th>Précision</th><th>Bonne catégorie</th></tr></thead><tbody>
+        ${weeks.map(w => { const s = qualStats(labels.filter(l => l.week === w)); return `<tr><td>${esc(w)}</td><td>${s.n}</td><td${s.prec != null && s.prec < 0.85 ? ' style="color:var(--bad)"' : ''}>${pct(s.prec)}</td><td>${pct(s.catok)}</td></tr>`; }).join('')}</tbody></table></div>
+        <p class="hint">Référence : 65 % avec les mots-clés seuls (jeu de contrôle de novembre), ≈ 88 % mesurés à la main sur les 51 premières fiches IA.</p></div>` : ''}
+      <div class="card" id="q-list">${items.length ? items.map(e => `<div class="check-card" data-q="${esc(e.id)}"><div class="h"><strong>${esc(e.title_fr || e.title)}</strong></div>
+          <div class="hint">${esc([e.date && fmt(e.date), (cats[e.category] || {}).fr || e.category, e.severity && 'gravité ' + e.severity, e.place, e.country, e.source].filter(Boolean).join(' · '))}${e.url ? ` · <a href="${esc(e.url)}" target="_blank" rel="noopener">source</a>` : ''}</div>
+          <div class="row" style="margin-top:6px">${Object.entries(VERDICT).map(([k, [l, c]]) => `<button class="btn small ${mine[e.id] === k ? c || 'primary' : ''}" data-v="${k}" aria-pressed="${mine[e.id] === k}">${l}</button>`).join('')}</div></div>`).join('')
+        : '<p class="empty">Aucun événement classé par l\'IA cette semaine.</p>'}</div>`;
+    $('#q-list').onclick = async ev => {
+      const b = ev.target.closest('[data-v]'); if (!b) return;
+      const box = b.closest('[data-q]'), e = items.find(x => String(x.id) === box.dataset.q); if (!e) return;
+      b.disabled = true;
+      try {
+        const row = { week, item_id: String(e.id), title: String(e.title_fr || e.title).slice(0, 300), category: e.category || null, country: e.country || null, source: e.source || null, verdict: b.dataset.v, labeled_at: new Date().toISOString() };
+        await A.rest('triage_labels?on_conflict=week,item_id', { method: 'POST', body: row, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
+        labels = labels.filter(l => !(l.week === week && l.item_id === row.item_id)).concat([row]);
+        const y = window.scrollY; renderQuality(); window.scrollTo(0, y);
+      } catch (err) { b.disabled = false; alertBox(err.message); }
+    };
+  }
+  function alertBox(t) { const m = document.createElement('div'); m.className = 'msg err'; m.textContent = t; $('#body').prepend(m); }
 
   /* ------------------------------------------------ démarrage */
   async function start() {

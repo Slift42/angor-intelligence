@@ -167,3 +167,36 @@ def test_erreur_d_en_tete_journalisee_sans_la_cle(monkeypatch):
     ai.analyze([{"title": "Gunmen kill 11 coal miners in southwestern Pakistan", "outlet": "x"}], {}, SETTINGS,
                logs.append, NOW)
     assert logs and not any("SECRET" in m for m in logs)
+
+
+# ------------------------------------------------------------------ grèves annoncées (v0.33) : IA → actualité → agenda
+def test_date_annoncee_gardee_si_valide():
+    f = ai.fiche({"relevant": True, "category": "unrest", "announced_date": "2026-12-03"})
+    assert f["announced_date"] == "2026-12-03"
+    assert ai.fiche({"category": "unrest", "announced_date": "jeudi"})["announced_date"] is None
+    assert "announced_date" in ai.SYSTEM and "item date" in ai.prompt([{"title": "t", "date": "2026-12-01T08:00"}])
+    assert "2026-12-01" in ai.prompt([{"title": "t", "date": "2026-12-01T08:00"}])
+
+
+def test_agenda_greves_annoncees_regroupees():
+    from datetime import date
+    from veille import agenda
+    news = [{"title": "Grève SNCF : préavis pour jeudi", "category": "unrest", "country": "FR", "announced": "2026-12-03", "date": "2026-12-01T08"},
+            {"title": "SNCF strike called for Thursday", "category": "unrest", "country": "FR", "announced": "2026-12-03", "date": "2026-12-01T09"},
+            {"title": "Tempête attendue jeudi", "category": "storm", "country": "FR", "announced": "2026-12-03"},
+            {"title": "Grève passée", "category": "unrest", "country": "FR", "announced": "2026-11-20"}]
+    out = agenda.announced(news, date(2026, 12, 1), date(2027, 1, 30))
+    assert len(out) == 1 and out[0]["type"] == "strike" and out[0]["iso"] == "FR" and "2 articles" in out[0]["note_fr"]
+    assert "SNCF" in out[0]["note_fr"] and out[0]["src"] == "Presse (Angor)"
+
+
+def test_qualite_du_tri_hebdomadaire():
+    """v0.33 : étiquetage hebdomadaire de 40 événements IA dans Administration → Qualité du tri (admins seulement)."""
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    sql = (root / "supabase" / "schema.sql").read_text(encoding="utf-8")
+    t = sql.split("create table if not exists public.triage_labels")[1].split("-- ----")[0]
+    assert "enable row level security" in t and "using (private.is_admin()) with check (private.is_admin())" in t
+    assert "revoke all on public.triage_labels from anon" in t and "'ok', 'categorie', 'faux', 'incertain'" in t
+    js = (root / "docs" / "admin.js").read_text(encoding="utf-8")
+    assert "renderQuality" in js and "(e.tags || []).includes('ai')" in js and "on_conflict=week,item_id" in js

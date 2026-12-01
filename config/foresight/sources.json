@@ -1421,5 +1421,173 @@
     "d": "2026-10-23",
     "kind": "press",
     "rel": "C"
+  },
+  "wiki_mali_blockade": {
+    "t": "Mali fuel blockade",
+    "pub": "Wikipédia",
+    "url": "https://en.wikipedia.org/wiki/Mali_fuel_blockade",
+    "d": "2026-05",
+    "kind": "aggregator",
+    "rel": "D",
+    "note_fr": "Chronologie collaborative ; à recouper avec la presse et ACLED.",
+    "note_en": "Collaborative timeline; cross-check with the press and ACLED."
+  },
+  "wiki_mali_off26": {
+    "t": "2026 Mali offensives",
+    "pub": "Wikipédia",
+    "url": "https://en.wikipedia.org/wiki/2026_Mali_offensives",
+    "d": "2026-10",
+    "kind": "aggregator",
+    "rel": "D",
+    "note_fr": "Chronologie collaborative de l'offensive d'avril 2026 ; à recouper.",
+    "note_en": "Collaborative timeline of the April 2026 offensive; cross-check."
+  },
+  "rio_mali_jun26": {
+    "t": "Mali fuel blockade: Bamako under siege (2026)",
+    "pub": "The Rio Times",
+    "url": "https://www.riotimesonline.com/mali-fuel-blockade-bamako-siege-2026/",
+    "d": "2026-06-15",
+    "kind": "press",
+    "rel": "C"
+  },
+  "acled_sahel_dec25": {
+    "t": "Economic warfare escalates as militants expand beyond the Sahel",
+    "pub": "ACLED",
+    "url": "https://acleddata.com/report/economic-warfare-escalates-militants-expand-beyond-sahel",
+    "d": "2025-12-11",
+    "kind": "data",
+    "rel": "B",
+    "note_fr": "Analyse fondée sur la base ACLED (données sous licence pour un usage commercial).",
+    "note_en": "Analysis based on the ACLED dataset (licensed for commercial use)."
+  },
+  "aljazeera_mali_nov25": {
+    "t": "Is Mali about to fall to al-Qaeda affiliate JNIM?",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2025/11/6/is-mali-about-to-fall-to-al-qaeda-affiliate-jnim",
+    "d": "2025-11-06",
+    "kind": "press",
+    "rel": "B"
+  },
+  "sr_cells_feb26": {
+    "t": "Al-Qaeda, ISIS cells expand along Niger-Benin-Nigeria borders, fighters intensify attacks – report",
+    "pub": "Sahara Reporters",
+    "url": "https://saharareporters.com/2026/02/26/al-qaeda-isis-cells-expand-niger-benin-nigeria-borders-fighters-intensify-attacks-report",
+    "d": "2026-02-26",
+    "kind": "press",
+    "rel": "C"
+  },
+  "adf_jnim_mar26": {
+    "t": "JNIM presses into coastal states",
+    "pub": "Africa Defense Forum (AFRICOM)",
+    "url": "https://adf-magazine.com/2026/03/jnim-presses-into-coastal-states/",
+    "d": "2026-03",
+    "kind": "press",
+    "rel": "C",
+    "note_fr": "Magazine du commandement américain pour l'Afrique : point de vue institutionnel.",
+    "note_en": "US Africa Command magazine: institutional viewpoint."
+  },
+  "sr_violence_sep26": {
+    "t": "Nigeria's most violent quarter since 1997 tests Tinubu's 2027 re-election bid – report",
+    "pub": "Sahara Reporters",
+    "url": "https://saharareporters.com/2026/09/02/nigerias-most-violent-quarter-1997-tests-tinubus-2027-re-election-bid-report",
+    "d": "2026-09-02",
+    "kind": "press",
+    "rel": "C",
+    "note_fr": "Reprend ACLED (Ladd Serwat, via Semafor) et SBM Intelligence.",
+    "note_en": "Quotes ACLED (Ladd Serwat, via Semafor) and SBM Intelligence."
+  },
+  "leadership_nov26": {
+    "t": "Nigeria: 19 states record 70 political violence, 27 deaths in 10 months – report",
+    "pub": "Leadership (via AllAfrica)",
+    "url": "https://allafrica.com/stories/202611090116.html",
+    "d": "2026-11-09",
+    "kind": "press",
+    "rel": "C",
+    "note_fr": "Données du CentreSGD et sondage Yiaga Africa (septembre 2026).",
+    "note_en": "CentreSGD data and Yiaga Africa survey (September 2026)."
+  },
+  "hrw_ng_2026": {
+    "t": "World Report 2026: Nigeria",
+    "pub": "Human Rights Watch",
+    "url": "https://www.hrw.org/world-report/2026/country-chapters/Nigeria",
+    "d": "2026-01",
+    "kind": "report",
+    "rel": "B"
+  },
+  "aljazeera_benin_dec25": {
+    "t": "Has Benin's foiled coup made ECOWAS a West African heavyweight once more?",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/features/2025/12/16/has-benins-foiled-coup-made-ecowas-a-west-african-heavyweight-once-more",
+    "d": "2025-12-16",
+    "kind": "press",
+    "rel": "B"
+  },
+  "semafor_ng_coup_jan26": {
+    "t": "Nigeria to try military officers accused of planning coup last year",
+    "pub": "Semafor",
+    "url": "https://www.semafor.com/article/01/28/2026/nigeria-to-try-military-officers-accused-of-planning-coup-last-year",
+    "d": "2026-01-28",
+    "kind": "press",
+    "rel": "B"
+  },
+  "ecfr_benin_dec25": {
+    "t": "When the army comes knocking: Benin's failed coup and West African instability",
+    "pub": "ECFR",
+    "url": "https://ecfr.eu/article/when-the-army-comes-knocking-benins-failed-coup-and-west-african-instability/",
+    "d": "2025-12",
+    "kind": "report",
+    "rel": "B"
+  },
+  "fao_ch_jan26": {
+    "t": "West Africa and the Sahel: nearly 52.8 million people could face acute food insecurity during the 2026 lean season",
+    "pub": "FAO",
+    "url": "https://www.fao.org/africa/news-stories/news-detail/west-africa-and-the-sahel--nearly-52.8-million-people-could-face-acute-food-insecurity-during-the-2026-lean-season-(june-august)/en",
+    "d": "2026-01-26",
+    "kind": "official",
+    "rel": "A",
+    "note_fr": "Résultats du Cadre Harmonisé (CILSS) de novembre 2025.",
+    "note_en": "Results of the November 2025 Cadre Harmonisé (CILSS)."
+  },
+  "allafrica_floods_jul26": {
+    "t": "Afrique de l'Ouest : la région face au défi des inondations",
+    "pub": "AllAfrica",
+    "url": "https://fr.allafrica.com/stories/202607130145.html",
+    "d": "2026-07-13",
+    "kind": "press",
+    "rel": "C"
+  },
+  "tchadinfos_niger_oct24": {
+    "t": "Niger : les inondations ont causé 339 morts",
+    "pub": "Tchadinfos",
+    "url": "https://tchadinfos.com/2024/10/09/niger-les-inondations-ont-cause-339-morts/",
+    "d": "2024-10-09",
+    "kind": "press",
+    "rel": "C"
+  },
+  "mex_imb_oct26": {
+    "t": "Maritime piracy in 2026 fell to 1992 levels despite Somalia, Yemen surge",
+    "pub": "The Maritime Executive",
+    "url": "https://maritime-executive.com/index.php/article/maritime-piracy-in-2026-fell-to-1992-levels-despite-somalia-yemen-surge",
+    "d": "2026-10-16",
+    "kind": "press",
+    "rel": "B",
+    "note_fr": "Chiffres du Bureau maritime international (IMB, CCI), janvier-septembre 2026.",
+    "note_en": "International Maritime Bureau (IMB, ICC) figures, January-September 2026."
+  },
+  "icc_imb_2025": {
+    "t": "Global maritime piracy and armed robbery increased in 2025",
+    "pub": "ICC International Maritime Bureau",
+    "url": "https://iccwbo.org/news-publications/report/global-maritime-piracy-and-armed-robbery-increased-in-2025/",
+    "d": "2026-01",
+    "kind": "official",
+    "rel": "A"
+  },
+  "iss_blockade": {
+    "t": "JNIM's blockade tactics threaten West Africa's trade corridors",
+    "pub": "ISS Africa",
+    "url": "https://issafrica.org/iss-today/jnim-s-blockade-tactics-threaten-west-africa-s-trade-corridors",
+    "d": "2025-11",
+    "kind": "report",
+    "rel": "B"
   }
 }

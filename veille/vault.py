@@ -40,6 +40,21 @@ KEEP = ROOT / "data" / "private"
 MANIFEST = ROOT / "data" / "vault_manifest.json"
 GUEST_DAYS = 7
 GUEST_MAX = 1500
+# Carte des visiteurs (sans compte validé), v0.33 : réglage config/settings.json → "guest_map": {"mode": …}
+#   teaser (défaut) : aperçu des événements notables (gravité ≥ 2) des 3 derniers jours, 300 au plus, positions arrondies
+#                     à 0,1° (≈ 10 km) ; le détail reste réservé aux comptes validés ;
+#   off             : aucune donnée, la carte invite à se connecter ;
+#   full            : comportement d'avant la v0.33 (7 jours, toutes gravités, positions exactes).
+# Les clés days, min_severity et max du réglage remplacent les valeurs du mode.
+GUEST_MODES = {"teaser": {"days": 3, "min_severity": 2, "max": 300, "round": 1},
+               "off": {"days": 0, "min_severity": 5, "max": 0, "round": None},
+               "full": {"days": GUEST_DAYS, "min_severity": 1, "max": GUEST_MAX, "round": None}}
+
+
+def guest_config(settings):
+    raw = (settings or {}).get("guest_map") or {}
+    mode = raw.get("mode") if raw.get("mode") in GUEST_MODES else "teaser"
+    return {**GUEST_MODES[mode], **{k: raw[k] for k in ("days", "min_severity", "max") if k in raw}, "mode": mode}
 GUEST_FIELDS = ("id", "category", "severity", "title", "title_en", "headline", "date", "lat", "lon", "place", "country",
                 "precision", "confidence", "tags", "admiralty", "source")
 TYPES = {".js": "text/javascript; charset=utf-8", ".json": "application/json", ".geojson": "application/geo+json"}
@@ -69,18 +84,27 @@ def private_files(root=None):
     return out
 
 
-def guest_payload(payload, now=None):
-    """Carte des visiteurs : même structure que data.js (la carte n'a rien à adapter), contenu réduit."""
+def guest_payload(payload, now=None, settings=None):
+    """Carte des visiteurs : même structure que data.js (la carte n'a rien à adapter), contenu réduit (mode guest_map)."""
     now = now or datetime.now(timezone.utc)
-    limit = (now - timedelta(days=GUEST_DAYS)).isoformat()
-    events = [e for e in payload.get("events", []) if str(e.get("date", "")) >= limit[:19]]
+    cfg = guest_config(settings)
+    limit = (now - timedelta(days=cfg["days"])).isoformat()
+    events = [e for e in payload.get("events", []) if str(e.get("date", "")) >= limit[:19]
+              and (e.get("severity") or 1) >= cfg["min_severity"]] if cfg["max"] else []
     events.sort(key=lambda e: (e.get("severity") or 0, str(e.get("date"))), reverse=True)  # plafond : les plus graves
-    events = sorted(events[:GUEST_MAX], key=lambda e: str(e.get("date")), reverse=True)
+    events = sorted(events[:cfg["max"]], key=lambda e: str(e.get("date")), reverse=True)
+    light = [{k: e[k] for k in GUEST_FIELDS if k in e} for e in events]
+    if cfg["round"] is not None:   # aperçu : position à ≈ 10 km, pas l'adresse exacte
+        for e in light:
+            for k in ("lat", "lon"):
+                if isinstance(e.get(k), (int, float)):
+                    e[k] = round(e[k], cfg["round"])
     s, cov = payload.get("settings") or {}, payload.get("coverage") or {}
     return {
         "generated": payload.get("generated"), "version": payload.get("version"), "guest": True,
+        "guest_mode": cfg["mode"], "guest_scope": {"days": cfg["days"], "min_severity": cfg["min_severity"]},
         "taxonomy": payload.get("taxonomy"),
-        "events": [{k: e[k] for k in GUEST_FIELDS if k in e} for e in events],
+        "events": light,
         "countries": {}, "news": [], "status": [], "source_quality": {},
         "coverage": {"total": cov["total"]} if "total" in cov else None, "sites": [], "corridors": [],
         "site_alerts": [], "crises": [], "country_stats": {}, "archives": [], "analytics": {}, "pulse": {}, "verified": {},
@@ -88,8 +112,8 @@ def guest_payload(payload, now=None):
     }
 
 
-def write_guest(payload, now=None):
-    publish.write_js("guest.js", "VS_DATA", guest_payload(payload, now))
+def write_guest(payload, now=None, settings=None):
+    publish.write_js("guest.js", "VS_DATA", guest_payload(payload, now, settings))
 
 
 def restore():

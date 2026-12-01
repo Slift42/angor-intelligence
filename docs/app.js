@@ -157,7 +157,7 @@
       cov_low: 'couverture faible', cov_low_tip: 'Nos sources remontent beaucoup moins d\'incidents que la moyenne historique : la situation est probablement sous-estimée.', cov_notice: (a, b) => `Couverture des sources faible : ${a} incident(s) sûreté sur 30 jours contre ${Math.round(b)} par mois en moyenne historique. Les incidents affichés sont probablement sous-estimés.`, cov_title: 'Zones sous-couvertes', cov_hint: 'Incidents sûreté sur 30 jours / moyenne mensuelle historique (UCDP, GDELT). Indicatif.', per_month: '/ mois',
       bm_fallback: 'Fond de carte indisponible : repli sur un fond plus simple.', sum_ai: 'Résumé IA – à vérifier', sum_source: 'Extrait de la source', sum_auto: 'Résumé automatique',
       basemap: 'Fond', bm_detail: 'Détaillé (routes, villes)', bm_bright: 'Contrasté', bm_clean: 'Épuré', bm_sat: 'Satellite', bm_topo: 'Topographique', bm_esri: 'Gris (Esri)', bm_plain: 'Neutre (hors ligne)', bm_real: 'Réaliste (relief)',
-      g_login: 'Se connecter', g_signup: 'Créer un compte', g_pending: 'Compte en attente de validation', g_tag: 'Veille sûreté mondiale, actualisée en continu',
+      g_login: 'Se connecter', g_signup: 'Créer un compte', g_pending: 'Compte en attente de validation', g_tag: 'Veille sûreté mondiale, actualisée en continu', g_teaser: 'Aperçu : événements notables des {d} derniers jours, positions approchées', g_off: 'Carte réservée aux comptes validés', g_off_text: 'Connectez-vous ou créez un compte pour voir les événements, leur détail et les analyses.',
       g_more: 'Détail, sources, fiches pays, filtres et alertes : réservés aux comptes validés.', g_cats: 'Catégories', g_zoom: 'Zoomer sur ces évènements',
       legend_sev: 'Gravité', legend_risk: 'Risque pays', legend_auto: 'Contour pointillé : détection automatique · point blanc : moins de 6 h · ondes : gravité élevée ou critique · survol d\'un groupe : ses catégories',
       sources_ok: (a, b) => `${a}/${b} <span class="src-word">sources</span>`, updated: 'Mise à jour', stale: 'Données anciennes',
@@ -344,7 +344,7 @@
       cov_low: 'low coverage', cov_low_tip: 'Our sources report far fewer incidents than the historical average: the situation is probably under-reported.', cov_notice: (a, b) => `Low source coverage: ${a} security incident(s) in 30 days vs ${Math.round(b)} per month historically. Displayed incidents are probably under-reported.`, cov_title: 'Under-covered areas', cov_hint: 'Security incidents in 30 days / historical monthly average (UCDP, GDELT). Indicative.', per_month: '/ month',
       bm_fallback: 'Basemap unavailable: switched to a simpler one.', sum_ai: 'AI summary – to be verified', sum_source: 'From the source', sum_auto: 'Automatic summary',
       basemap: 'Basemap', bm_detail: 'Detailed (roads, towns)', bm_bright: 'High contrast', bm_clean: 'Clean', bm_sat: 'Satellite', bm_topo: 'Topographic', bm_esri: 'Grey (Esri)', bm_plain: 'Neutral (offline)', bm_real: 'Realistic (relief)',
-      g_login: 'Sign in', g_signup: 'Create an account', g_pending: 'Account awaiting approval', g_tag: 'Worldwide security monitoring, continuously updated',
+      g_login: 'Sign in', g_signup: 'Create an account', g_pending: 'Account awaiting approval', g_tag: 'Worldwide security monitoring, continuously updated', g_teaser: 'Preview: notable events of the last {d} days, approximate positions', g_off: 'Map reserved for approved accounts', g_off_text: 'Sign in or create an account to see events, their details and analyses.',
       g_more: 'Details, sources, country sheets, filters and alerts are reserved for approved accounts.', g_cats: 'Categories', g_zoom: 'Zoom to these events',
       legend_sev: 'Severity', legend_risk: 'Country risk', legend_auto: 'Dashed outline: auto-detection · white dot: less than 6 h old · ripples: high or critical severity · hover a group: its categories',
       sources_ok: (a, b) => `${a}/${b} <span class="src-word">sources</span>`, updated: 'Updated', stale: 'Stale data',
@@ -3062,7 +3062,17 @@
       : `<a class="btn ghost g-signup" href="compte.html?mode=signup">${esc(t('g_signup'))}</a><a class="btn primary" href="compte.html">${icon('log-in', 15)}<span>${esc(t('g_login'))}</span></a>`;
     let tag = $('#guest-tag');
     if (!tag) { tag = document.createElement('span'); tag.id = 'guest-tag'; tag.className = 'guest-tag'; $('.brand').appendChild(tag); }
-    tag.textContent = t('g_tag');
+    const gm = D && D.guest_mode, gs = (D && D.guest_scope) || {};
+    tag.textContent = gm === 'teaser' ? t('g_teaser').replace('{d}', gs.days || 3) : gm === 'off' ? t('g_off') : t('g_tag');
+    if (gm === 'off' && !GUEST.pending && !$('#guest-off')) {   // carte réservée : invitation au centre de la carte
+      const box = document.createElement('div');
+      box.id = 'guest-off';
+      box.setAttribute('style', 'position:absolute;inset:0;z-index:500;display:grid;place-items:center;pointer-events:none;padding:16px');
+      box.innerHTML = `<div style="pointer-events:auto;max-width:420px;background:var(--surface,#fff);color:var(--ink,#13263D);border-radius:16px;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.25)">
+        <h2 style="margin:0 0 8px;font-size:19px">${esc(t('g_off'))}</h2><p style="margin:0 0 14px">${esc(t('g_off_text'))}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn primary" href="compte.html">${esc(t('g_login'))}</a><a class="btn ghost" href="compte.html?mode=signup">${esc(t('g_signup'))}</a></div></div>`;
+      (document.getElementById('map') || document.body).appendChild(box);
+    }
   }
   /** Changement de statut (connexion validée, déconnexion, compte non validé) : on recharge la carte dans le bon mode. */
   function setMember(ok) {

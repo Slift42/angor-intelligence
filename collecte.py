@@ -381,7 +381,7 @@ def main():
     notify.send_digest(events, country_risk, pulse_idx, store, settings, log, now, countries, payload["news"],
                        crisis_list, agenda_events)
     publish.write_outputs(payload)
-    vault.write_guest(payload)  # carte des visiteurs (sans compte validé) : version allégée, publique
+    vault.write_guest(payload, settings=settings)  # carte des visiteurs (sans compte validé) : aperçu public (guest_map)
     econ_by_country = {}
     for e in sorted(store["econ"].values(), key=lambda x: x["date"], reverse=True):
         econ_by_country.setdefault(e["country"], []).append(e)

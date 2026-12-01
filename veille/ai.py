@@ -84,7 +84,10 @@ Return ONLY a JSON array, one object per headline, in the same order:
   "title_en": the headline translated into plain English (max 18 words; copy it if already English),
   "title_fr": the headline translated into French (max 18 words; copy it if already French),
   "summary_en": neutral factual summary in English, 2-3 short sentences, max 45 words,
-  "summary_fr": the same summary in French, 2-3 short sentences, max 45 words}}
+  "summary_fr": the same summary in French, 2-3 short sentences, max 45 words,
+  "announced_date": only when the item ANNOUNCES a future dated event (strike, walkout, protest or blockade called,
+  planned closure or disruption): its first day as YYYY-MM-DD, resolving "tomorrow", "Thursday", "next week" from the
+  item date given in brackets; null otherwise (events already under way, no date, opinion)}}
 Summaries: use ONLY the facts in the headline and snippet (who, what, where, when, toll if stated);
 you may add neutral geographic context (province/region, country) but NEVER invent casualties, actors,
 causes or consequences that are not stated. For irrelevant items, titles and summaries may be null."""
@@ -100,10 +103,10 @@ def config(settings):
 
 
 def prompt(batch):
-    lines = "\n".join(f"{i + 1}. [{b.get('country_hint') or '?'} | {b.get('outlet', '')}] {b['title']}"
+    lines = "\n".join(f"{i + 1}. [{b.get('country_hint') or '?'} | {b.get('outlet', '')} | {str(b.get('date') or '')[:10] or '?'}] {b['title']}"
                       + (f" — snippet: {b['snippet'][:280]}" if b.get("snippet") else "")
                       for i, b in enumerate(batch))
-    return f"Headlines (country hint | outlet):\n{lines}"
+    return f"Headlines (country hint | outlet | item date):\n{lines}"
 
 
 def fiche(row):
@@ -118,8 +121,10 @@ def fiche(row):
         row["country"] = str(row["country"]).upper()[:2]
     if row.get("physical") not in (True, False):
         row["physical"] = None   # réponse incomplète : le tri par mots-clés tranche
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(row.get("announced_date") or "")):
+        row["announced_date"] = None   # date annoncée (grève, blocage…) : alimente l'agenda (v0.33)
     return {k: row.get(k) for k in ("relevant", "physical", "category", "severity", "country", "place",
-                                    "summary_en", "summary_fr", "title_en", "title_fr")}
+                                    "summary_en", "summary_fr", "title_en", "title_fr", "announced_date")}
 
 
 def ask(batch, cfg, key):

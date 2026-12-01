@@ -7,6 +7,8 @@ Sources :
   régionaux sont écartés. Couverture incomplète : complétez avec config/calendar.json.
 - Grandes fêtes religieuses musulmanes (début du Ramadan, Aïd el-Fitr, Aïd el-Adha, Achoura) : calcul
   par le calendrier hégirien arithmétique, date indicative à ±1-2 jours (l'observation de la lune fait foi).
+- Grèves et mobilisations annoncées par la presse (v0.33) : date extraite par l'IA (veille/ai.py, announced_date),
+  regroupées par jour, pays et secteur (fonction announced).
 - Vos propres échéances (sommets, grèves annoncées, procès, anniversaires sensibles…) : config/calendar.json
   {"events": [{"date": "2026-11-12", "end": "2026-11-13", "country": "FR", "type": "strike",
                "title": "Grève nationale interprofessionnelle", "note": "Transports perturbés", "url": ""}]}
@@ -166,6 +168,41 @@ def elections(state, now, log):
 
 
 # ------------------------------------------------------------------ assemblage
+STRIKE_WORDS = ("grève", "greve", "préavis", "preavis", "débrayage", "walkout", "strike", "huelga", "sciopero", "streik", "staking")
+SECTORS = (("sncf", "SNCF"), ("ratp", "RATP"), ("air france", "Air France"), ("contrôleurs aériens", "contrôle aérien"),
+           ("controleurs aeriens", "contrôle aérien"), ("air traffic", "contrôle aérien"), ("aéroport", "aéroports"),
+           ("airport", "aéroports"), ("enseignant", "éducation"), ("école", "éducation"), ("fonction publique", "fonction publique"),
+           ("routier", "routiers"), ("taxi", "taxis"), ("dépanneur", "dépanneurs"), ("raffiner", "raffineries"),
+           ("carburant", "raffineries"), ("hôpita", "santé"), ("médecin", "santé"), ("éboueur", "déchets"),
+           ("interprofessionnel", "interprofessionnelle"), ("rail", "rail"), ("train", "rail"), ("port", "ports"))
+
+
+def announced(news, start, end):
+    """Grèves et mobilisations annoncées par la presse (date extraite par l'IA, v0.33) → entrées d'agenda.
+    Plusieurs articles sur la même grève (même jour, même pays, même secteur) ne font qu'une entrée. Sert notamment au
+    faisceau « Grèves » d'Angor Coordination (anticipation des pics d'activité)."""
+    groups = {}
+    for n in news:
+        d = n.get("announced")
+        if not d or not (start.isoformat() <= d <= end.isoformat()) or n.get("category") != "unrest":
+            continue
+        t = f"{n.get('title_fr') or ''} {n.get('title') or ''}".lower()
+        typ = "strike" if any(w in t for w in STRIKE_WORDS) else "other"
+        sector = next((label for key, label in SECTORS if key in t), "")
+        g = groups.setdefault((d, n.get("country") or "", typ, sector), {"items": []})
+        g["items"].append(n)
+    out = []
+    for (d, iso, typ, sector), g in groups.items():
+        first = sorted(g["items"], key=lambda x: str(x.get("date")))[0]
+        n_art = len(g["items"])
+        label = first.get("title_fr") or first.get("title")
+        out.append({"d": d, "iso": iso or None, "type": typ, "t_fr": label[:160], "t_en": (first.get("title_en") or first.get("title"))[:160],
+                    "note_fr": f"Annoncé par la presse ({n_art} article{'s' if n_art > 1 else ''}){' · secteur : ' + sector if sector else ''}",
+                    "note_en": f"Announced in the press ({n_art} article{'s' if n_art > 1 else ''})", "url": first.get("url"),
+                    "src": "Presse (Angor)"})
+    return out
+
+
 def update(countries, store, settings, log, now):
     state = store.setdefault("state", {})
     start, end = (now - timedelta(days=2)).date(), (now + timedelta(days=366)).date()
@@ -184,6 +221,10 @@ def update(countries, store, settings, log, now):
                                    "t_en": name, "src": "Nager.Date"})
     events += elections(state, now, log)
     events += religious(start, end)
+    press = announced((store.get("news") or {}).values(), now.date(), (now + timedelta(days=60)).date())
+    if press:
+        log(f"  Agenda : {len(press)} grève(s) ou mobilisation(s) annoncée(s) par la presse")
+    events += press
     for m in (config.load_json("calendar.json", {}) or {}).get("events", []):
         if not m.get("date") or not m.get("title"):
             continue
