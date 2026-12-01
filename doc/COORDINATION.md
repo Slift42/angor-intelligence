@@ -29,9 +29,67 @@ l'administrateur des opérations (la personne doit avoir un compte Angor validé
   `ops_messages`, `ops_case_events`, `ops_case_levers`, `ops_cases`, soumis aux mêmes règles d'accès que les lectures,
   jeton renouvelé transmis au canal). Indicateur « en direct » ; sinon relecture toutes les 15 secondes.
 - Un bloc n'est jamais redessiné pendant qu'on y écrit (motif, message, résumé).
+- SitRep (lot 5) : bouton en haut du dossier. Texte composé à l'instant (situation, impact par plateau, décisions,
+  leviers, avancement, prochaines actions ou clôture, indices d'anticipation), retouchable avant diffusion : copier,
+  imprimer / PDF (seul le SitRep est imprimé), télécharger (.txt), publier dans le fil (2 000 caractères au plus).
+  Signé par la fonction du membre, jamais par son e-mail.
+- KPI (lot 4) : plateaux du dossier (tous les plateaux actifs si aucun), points `ops_kpi_points` depuis 6 h avant
+  l'ouverture. Tuiles de la dernière tranche face aux seuils du plateau ; alerte et suggestion « passer en D » après deux
+  tranches en dépassement ; capacité manquante = reçus − (capacité normale + gains des leviers activés) ; courbe
+  (Chart.js, déjà dans `docs/vendor`) et tableau. Rafraîchi en direct à chaque nouveau point de l'organisation.
 
 Les événements viennent des données détaillées de la carte (coffre des comptes validés, `vault.js`) ; à défaut, de la
 version publique `guest.js`. La liste se rafraîchit toutes les 30 secondes (temps réel au lot 3).
+
+## Anticipation (lot 6) : des alertes aux faisceaux d'indicateurs faibles
+**Fait ou prévision.** `ops_signals.nature` vaut `fait` (incident, accident, perturbation déjà survenus) ou `prevision`
+(pourrait arriver), avec `expected_at`. Les vigilances (Meteoalarm, Vigicrues, NWS, étiquette `warning`) importées
+d'Angor sont des prévisions ; la saisie manuelle demande la nature.
+
+**Indices** (`docs/coordination-anticipation.js`, fonctions pures) : événements Angor (prévisions jusqu'à l'horizon,
+faits des 24 dernières heures), actualités du fil qui annoncent quelque chose (mots « vigilance, prévu, attendu, préavis,
+grève, expected, forecast… »), agenda Angor (`calendar.js` : jours fériés, grèves annoncées), signaux de l'organisation,
+hausse naissante d'un plateau (dernière demi-heure ≥ 120 % de sa référence).
+
+**Faisceau** (`ops_patterns`) : code, nom, famille de dossier, horizon (h), seuil, hausse attendue par plateau (%),
+indicateurs `{label, source: event|news|calendar|signal|kpi|any, kind: prevision|fait|any, categories, words,
+min_severity, max_severity, scope: watch|abroad|all, desk, weight}`. Un indicateur compte une fois. Score ≥ seuil :
+pré-alerte ; ≥ seuil / 2 : à surveiller. Faisceaux types : bouton du back-office (tempête, crue, neige et verglas,
+canicule, grands départs, grèves, crise à l'étranger), une famille de dossier par scénario.
+
+**Projection** : référence d'un plateau = 3e quartile des appels reçus sur 7 jours ; pic = référence × (1 + hausse) ;
+manque = pic − capacité normale ; leviers proposés par gain décroissant jusqu'à couvrir le manque.
+
+**Apprentissage** : `ops_learned_impacts(org)` mesure, pour chaque dossier ayant une famille et un plateau, le pic
+(6 h avant l'ouverture → clôture, 48 h au plus) face à la référence des 7 jours précédents ; médiane par famille et par
+plateau, utilisée dès 3 dossiers. D'où l'importance de renseigner la famille à l'ouverture des dossiers.
+
+**Faisceaux « capacité »** (`effect = 'capacite'`) : les impacts sont des baisses de capacité en % ; pic = référence
+(demande habituelle), capacité restante = capacité normale × (1 − baisse). Types : prestataires (grève, défaillance),
+panne téléphonie ou informatique, épidémie chez les agents. Pas d'apprentissage automatique pour ces faisceaux (la baisse
+de capacité ne se lit pas dans les appels reçus).
+
+**Actualités** : une actualité qui annonce quelque chose est une prévision ; une actualité d'une catégorie
+opérationnelle (météo, panne, cyber, santé, mouvement social, attaque) qui n'annonce rien est un fait ; le reste est écarté.
+
+**Anticipation automatique (robot)** : `veille/coordination.py`, appelé en fin de collecte (toutes les 30 minutes).
+Pour chaque organisation dont `settings.auto_anticipation` est vrai (case du back-office) : lecture des faisceaux actifs,
+plateaux, signaux récents, KPI 7 jours, leviers et hausses apprises (clé `SUPABASE_SERVICE_KEY`) ; évaluation par
+`node tools/anticipation_eval.js` (même moteur que la page) sur les événements, actualités et agenda de la collecte ;
+pour chaque pré-alerte sans signal d'anticipation du même code dans l'horizon : création du signal (`evidence.auto`)
+et message Telegram au groupe `settings.telegram_chat_id` (bot `TELEGRAM_BOT_TOKEN`). Journal de collecte :
+« Coordination : N organisation(s) … pré-alerte(s) … signal(aux) créé(s) … message(s) Telegram ». Désactivé par défaut,
+sans effet sans clé de service, sans node ou sans organisation volontaire ; une erreur ne bloque jamais la collecte.
+Tests : `tests/test_coordination_robot.py` (vrai moteur, base et Telegram simulés).
+
+**Calibrage sur l'historique** : back-office → Faisceaux → « Calibrer sur votre historique ». 1) importer l'historique
+des KPI (onglet KPI, plusieurs mois) ; 2) coller les épisodes passés `debut;fin;famille;plateaux;titre`. Chaque épisode
+devient un dossier `HIST-AAAAMMJJ-xxxx` clos (`ops_import_episode`, back-office seulement ; dates passées, 30 jours au plus,
+plateaux reconnus ; réimport sans doublon ; deux lignes de journal, rien dans le fil). `ops_learned_impacts` mesure alors
+la hausse réelle de chaque épisode (référence : 7 jours avant).
+
+**Signal d'anticipation** : créé depuis un faisceau (`source = 'Anticipation · CODE'`, nature prévision, état B), avec
+les indices et les impacts dans `evidence` ; il se qualifie comme les autres (dossier préventif en C).
 
 ## Back-office des opérations (`docs/coordination-admin.html`)
 | Onglet | Contenu |
@@ -41,6 +99,7 @@ version publique `guest.js`. La liste se rafraîchit toutes les 30 secondes (tem
 | Plateaux | code, nom, capacité normale par demi-heure, seuils (réponse min. %, attente max. s, abandon max. %), actif |
 | Leviers | code, libellé, gain de capacité, fonction qui l'active, état minimal ; suppression refusée s'il a servi |
 | RACI | R, A, C, I par état (B à E) et par étape du workflow |
+| Faisceaux | scénarios d'anticipation et leurs indicateurs faibles ; faisceaux types ; hausses apprises sur les dossiers |
 | KPI | derniers points reçus (48 h) ; import CSV `plateau;debut;recus;traites;capacite;taux_reponse;attente_moy_s;taux_abandon;file`, une ligne par plateau et par demi-heure, vérifié avant envoi, tranche existante remplacée |
 
 L'administrateur des opérations ne lit pas la table des comptes : `ops_member_list` ne lui donne que le nom, l'e-mail
@@ -78,4 +137,4 @@ signal créé par un agent et d'un faux message système ; auteur usurpé rempla
 qui ne voit rien ; anonymes sans accès.
 
 ## Suite
-Lot 4 : KPI réels du plateau dans le dossier (courbe, seuils, projection avec les leviers) ; lot 5 : SitRep ; lot 4 : KPI réels ; lot 5 : SitRep.
+Lot 4 bis : connecteur téléphonie (ACD) pour remplacer l'import CSV ; SitRep rédigé par l'IA (synthèse) et export Word ; notifications de pré-alerte ; lot 4 : KPI réels ; lot 5 : SitRep.

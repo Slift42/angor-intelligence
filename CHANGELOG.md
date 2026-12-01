@@ -29,6 +29,41 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
   gain de capacité attendu affiché), « qui fait quoi » de l'état courant (RACI), fil de coordination en temps réel
   (Supabase Realtime, sans bibliothèque ; à défaut relecture toutes les 15 s), journal des décisions, clôture avec
   résumé (coordinateurs). Chaque décision passe par les fonctions de la base, qui la tracent dans le journal et le fil.
+- **KPI du plateau dans le dossier, lot 4** : dernière demi-heure face aux seuils du plateau (taux de réponse,
+  attente, abandon ; tuile en rouge et alerte si dépassement, suggestion de passer en D après deux demi-heures),
+  capacité manquante chiffrée leviers compris, courbe reçus / traités face à la capacité normale et à la capacité avec
+  leviers (depuis 6 h avant l'ouverture), tableau des chiffres. Mise à jour en direct à chaque import de KPI.
+- **Anticipation automatique par le robot** (`veille/coordination.py`, `tools/anticipation_eval.js`) : après chaque
+  collecte, pour les organisations qui l'activent (back-office → Organisation → « Anticipation automatique »), le robot
+  évalue les faisceaux avec le même moteur que la page, crée le signal d'anticipation en cas de pré-alerte (une fois par
+  faisceau et par horizon, marqué « robot ») et prévient le groupe Telegram de l'organisation (identifiant facultatif ;
+  bot du robot). Désactivé par défaut ; sans clé de service, sans node ou sans organisation volontaire : ne fait rien ;
+  ne bloque jamais la collecte. `ops_learned_impacts` est lisible par le robot (clé de service).
+- **Calibrer l'anticipation sur l'historique** (back-office → Faisceaux) : liste des épisodes passés
+  (`debut;fin;famille;plateaux;titre`), vérifiée ligne par ligne, importée en dossiers historiques clos
+  (`ops_import_episode`, sans message dans le fil, sans doublon). Avec l'historique des KPI importé pour les mêmes
+  périodes, les hausses réelles sont apprises dès le premier jour.
+- **SitRep, lot 5** : bouton « SitRep » du dossier ; point de situation composé à l'instant (situation, impact par
+  plateau face aux seuils, décisions, leviers, avancement, prochaines actions ou clôture, indices d'anticipation),
+  retouchable, à copier (e-mail, Teams), imprimer en PDF, télécharger ou publier dans le fil. Signé par la fonction,
+  jamais par l'e-mail.
+- **Faisceaux « capacité »** : un scénario peut annoncer une baisse de nos moyens (grève ou défaillance des prestataires,
+  panne téléphonie ou informatique, épidémie chez les agents) ; la projection compare alors la demande habituelle à la
+  capacité restante. Une actualité qui décrit une perturbation opérationnelle en cours compte comme un fait.
+- **Anticipation des pics d'activité, lot 6** (onglet « Anticipation » de la coordination, onglet « Faisceaux » du
+  back-office, moteur `docs/coordination-anticipation.js`) :
+  - chaque signal est un **fait** (déjà survenu) ou une **prévision** (pourrait arriver), avec sa date attendue ; les
+    vigilances Meteoalarm, Vigicrues et NWS importées d'Angor sont des prévisions ;
+  - des **faisceaux d'indicateurs faibles** (tempête, crue, neige et verglas, canicule, grands départs, grèves, crise à
+    l'étranger ; paramétrables) lisent les vigilances, les actualités qui annoncent quelque chose, l'agenda (jours fériés,
+    grèves annoncées), les signaux internes et la hausse naissante d'un plateau. Un indice seul : « à surveiller » ;
+    plusieurs qui convergent : « pré-alerte ». Les indices retenus sont affichés ;
+  - pour chaque faisceau en alerte : hausse attendue par plateau, pic estimé face à la capacité, manque et leviers qui
+    le couvrent ; un clic crée un **signal d'anticipation** (état B) avec ses indices, transformable en dossier préventif ;
+  - **apprentissage** : la base mesure la hausse réellement observée sur chaque dossier passé (`ops_learned_impacts`) ;
+    dès 3 dossiers d'une famille, la médiane remplace la hausse paramétrée.
+  Base : colonnes `nature`, `expected_at`, `evidence` des signaux, table `ops_patterns` ; **relancer
+  `supabase/coordination.sql` avant de publier**.
 - **Métronome de collecte** (`supabase/metronome.sql`) : la base Supabase relance le robot toutes les 30 minutes, car la
   planification de GitHub a sauté plus de 7 heures dans la nuit du 1er décembre (carte figée de 1 h 37 à 8 h).
 - **Tri par IA** : en ligne depuis la nuit, environ 88 % de précision sur les 51 premières fiches (65 % avec les

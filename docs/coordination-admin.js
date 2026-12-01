@@ -1,5 +1,5 @@
 /* Angor Coordination – back-office des opérations (v0.33) : organisation, membres et rôles, plateaux et seuils,
-   catalogue de leviers, RACI par état, import des KPI par plateau. Tables et droits : supabase/coordination.sql.
+   catalogue de leviers, RACI par état, faisceaux d'indicateurs faibles (anticipation), import des KPI par plateau. Tables et droits : supabase/coordination.sql.
    Accès : administrateur des opérations (ops_admin) de l'organisation, ou administrateur Angor. */
 (function () {
   'use strict';
@@ -12,9 +12,9 @@
   const ROLES = { ops_admin: 'Administrateur des opérations', coordinator: 'Coordinateur', supervisor: 'Superviseur', agent: 'Agent', viewer: 'Lecteur' };
   const STATES = { B: 'Surveillance', C: 'Perturbation', D: 'Incident', E: 'Crise' };
   const STEPS = ['Détecter et qualifier', 'Répondre', 'Communiquer', 'Suivre', 'Clore et améliorer'];
-  const TABS = { org: 'Organisation', members: 'Membres', desks: 'Plateaux', levers: 'Leviers', raci: 'RACI', kpi: 'KPI' };
+  const TABS = { org: 'Organisation', members: 'Membres', desks: 'Plateaux', levers: 'Leviers', raci: 'RACI', patterns: 'Faisceaux', kpi: 'KPI' };
   const KPI_COLS = ['plateau', 'debut', 'recus', 'traites', 'capacite', 'taux_reponse', 'attente_moy_s', 'taux_abandon', 'file'];
-  const S = { me: null, orgs: [], org: null, tab: 'org', members: [], desks: [], levers: [], raci: [], kpi: [], raciState: 'C', kpiRows: null };
+  const S = { me: null, orgs: [], org: null, tab: 'org', members: [], desks: [], levers: [], raci: [], kpi: [], patterns: [], learned: [], raciState: 'C', kpiRows: null };
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const q = (v) => encodeURIComponent(v);
 
@@ -45,6 +45,8 @@
       A.rest(`ops_raci?select=*&org_id=eq.${o}`),
       A.rest(`ops_kpi_points?select=desk_id,at,incoming,handled,answer_rate,source&org_id=eq.${o}&at=gte.${q(since)}&order=at.desc&limit=2000`),
       A.rest('ops_orgs?select=*&order=name').then(all => all.filter(x => S.orgs.some(y => y.id === x.id)))]);
+    [S.patterns, S.learned] = await Promise.all([A.rest(`ops_patterns?select=*&org_id=eq.${o}&order=code`).catch(() => []),
+      A.rpc('ops_learned_impacts', { p_org: S.org.id }).catch(() => [])]);
     S.org = S.orgs.find(x => x.id === S.org.id) || S.org;
   }
 
@@ -60,7 +62,7 @@
     main.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; history.replaceState(null, '', '#' + S.tab); render(); } };
     if ($('#org')) $('#org').onchange = async ev => { S.org = S.orgs.find(o => o.id === ev.target.value); store('angor-ops-org', S.org.id); await loadOrg(); render(); };
     if ($('#new-org')) $('#new-org').onclick = () => { S.org = null; renderNoOrg(true); };
-    ({ org: renderOrg, members: renderMembers, desks: renderDesks, levers: renderLevers, raci: renderRaci, kpi: renderKpi })[S.tab]();
+    ({ org: renderOrg, members: renderMembers, desks: renderDesks, levers: renderLevers, raci: renderRaci, patterns: renderPatterns, kpi: renderKpi })[S.tab]();
   }
   function renderNoOrg(creating) {
     if (S.me.role !== 'admin') {
@@ -92,6 +94,10 @@
       <label class="f">Familles de perturbations (une par ligne)<textarea class="i" id="o-fam" rows="5" placeholder="Demande · météo&#10;Capacité · panne téléphonie">${esc((st.families || []).join('\n'))}</textarea></label>
       <div class="grid2"><label class="f">Pays suivis dans la veille Angor (codes ISO séparés par des espaces)<input class="i" id="o-countries" maxlength="200" value="${esc((st.watch_countries || ['FR']).join(' '))}" placeholder="FR BE CH"></label>
       <label class="f">Gravité minimale des événements proposés<select class="i" id="o-sev">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === (st.watch_min_severity || 2) ? 'selected' : ''}>${n} · ${['faible', 'modérée', 'élevée', 'critique'][n - 1]} et plus</option>`).join('')}</select></label></div>
+      <div class="card" style="background:var(--bg);margin:8px 0"><label class="desks" style="font-weight:600"><input type="checkbox" id="o-auto" ${st.auto_anticipation ? 'checked' : ''}> Anticipation automatique</label>
+        <p class="hint" style="margin:4px 0">Toutes les 30 minutes, le robot d'Angor évalue les faisceaux (onglet Faisceaux). En cas de pré-alerte, il crée un signal d'anticipation (état B, une seule fois par faisceau et par horizon) et prévient le groupe Telegram ci-dessous. Rien n'est créé tant que la case n'est pas cochée.</p>
+        <label class="f" style="margin:0">Identifiant du groupe Telegram (facultatif)<input class="i" id="o-tg" maxlength="40" pattern="-?[0-9]{5,20}" value="${esc(st.telegram_chat_id || '')}" placeholder="-1001234567890"></label>
+        <p class="hint" style="margin:4px 0 0">Ajoutez le bot d'Angor au groupe, puis collez ici l'identifiant du groupe (nombre commençant souvent par -100). Le message ne contient que le scénario, les indices, l'impact par plateau et le lien vers l'onglet Anticipation.</p></div>
       <label class="f">Rappel affiché en tête du fil de discussion<input class="i" id="o-notice" maxlength="300" value="${esc(st.chat_notice || 'Pas de données personnelles de bénéficiaires dans le fil : seulement des faits opérationnels.')}"></label>
       <div class="row"><button class="btn primary">Enregistrer</button></div></form></div>
       <div class="card"><h2>Paramétrage type</h2><p>Charge les plateaux (Habitation, Dépannage automobile, Travel management), les 6 leviers et la RACI des états C, D et E de la maquette validée. Rien n'est remplacé : seules les rubriques encore vides sont remplies.</p>
@@ -100,7 +106,8 @@
       ev.preventDefault();
       const fam = $('#o-fam').value.split('\n').map(s => s.trim()).filter(Boolean);
       const countries = $('#o-countries').value.toUpperCase().split(/[\s,;]+/).filter(c => /^[A-Z]{2}$/.test(c));
-      const settings = Object.assign({}, st, { families: fam, chat_notice: $('#o-notice').value.trim(), watch_countries: countries.length ? countries : ['FR'], watch_min_severity: +$('#o-sev').value });
+      const settings = Object.assign({}, st, { families: fam, chat_notice: $('#o-notice').value.trim(), watch_countries: countries.length ? countries : ['FR'], watch_min_severity: +$('#o-sev').value,
+        auto_anticipation: $('#o-auto').checked, telegram_chat_id: $('#o-tg').value.trim() || null });
       act(ev.submitter, () => A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { name: $('#o-name').value.trim(), case_prefix: $('#o-prefix').value.trim().toUpperCase(), settings } }), 'Enregistré.');
     };
     $('#seed').onclick = ev => { let r; act(ev.target, async () => { r = await A.rpc('ops_seed_org', { p_org: S.org.id }); }).then(() => r && msg(r, 'ok')); };
@@ -196,6 +203,105 @@
       if (!body.code || !body.name) return msg('Code et libellé obligatoires.');
       act(b, () => id ? A.rest(`ops_lever_catalog?id=eq.${q(id)}`, { method: 'PATCH', body })
         : A.rest('ops_lever_catalog', { method: 'POST', body: Object.assign({ org_id: S.org.id }, body) }), 'Levier enregistré.');
+    };
+  }
+
+  /* ------------------------------------------------ faisceaux d'indicateurs faibles (lot 6) */
+  const SRC = { event: 'Événement Angor', news: 'Actualité Angor', calendar: 'Agenda', signal: 'Signal interne', kpi: 'Hausse d\'un plateau', any: 'Toute source' };
+  const KIND = { prevision: 'Prévision', fait: 'Fait', any: 'Les deux' };
+  const SCOPE = { watch: 'Pays suivis', abroad: 'Étranger', all: 'Partout' };
+  const list = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
+  function renderPatterns() {
+    const learnedRows = S.learned.map(l => `<tr><td>${esc(l.family)}</td><td>${esc((S.desks.find(d => d.id === l.desk_id) || {}).code || '?')}</td><td>${esc(l.n)}</td><td>+${esc(l.median_uplift)} %</td><td class="hint">${l.n >= 3 ? 'utilisé' : 'pas encore (3 dossiers)'}</td></tr>`).join('');
+    const indRow = (x, j) => `<tr data-j="${j}"><td><input class="i" data-k="label" maxlength="120" value="${esc(x.label || '')}" aria-label="Indicateur"></td>
+      <td><select class="i" data-k="source" aria-label="Source">${Object.entries(SRC).map(([k, l]) => `<option value="${k}" ${k === (x.source || 'event') ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+      <td><select class="i" data-k="kind" aria-label="Nature">${Object.entries(KIND).map(([k, l]) => `<option value="${k}" ${k === (x.kind || 'any') ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+      <td><input class="i" data-k="categories" value="${esc((x.categories || []).join(', '))}" placeholder="storm, flood…" aria-label="Catégories"></td>
+      <td><input class="i" data-k="words" value="${esc((x.words || []).join(', '))}" placeholder="tempête, rafales…" aria-label="Mots"></td>
+      <td><input class="i num" data-k="min_severity" type="number" min="0" max="4" value="${esc(x.min_severity ?? '')}" aria-label="Gravité min."></td>
+      <td><input class="i num" data-k="max_severity" type="number" min="0" max="4" value="${esc(x.max_severity ?? '')}" aria-label="Gravité max."></td>
+      <td><select class="i" data-k="scope" aria-label="Zone">${Object.entries(SCOPE).map(([k, l]) => `<option value="${k}" ${k === (x.scope || 'watch') ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+      <td><input class="i code" data-k="desk" maxlength="12" value="${esc(x.desk || '')}" placeholder="HAB" aria-label="Plateau (hausse)"></td>
+      <td><input class="i num" data-k="weight" type="number" min="0.5" step="0.5" value="${esc(x.weight ?? 1)}" aria-label="Poids"></td>
+      <td><button type="button" class="btn small" data-rm-ind>✕</button></td></tr>`;
+    const card = p => `<div class="card" data-p="${esc(p.id || '')}"><div class="grid2">
+        <label class="f">Nom<input class="i" data-f="name" required maxlength="120" value="${esc(p.name || '')}"></label>
+        <label class="f">Code<input class="i" data-f="code" required maxlength="16" value="${esc(p.code || '')}"></label>
+        <label class="f">Famille des dossiers (sert à l'apprentissage)<input class="i" data-f="family" list="fam-dl" maxlength="80" value="${esc(p.family || '')}"></label>
+        <div class="row"><label class="f" style="flex:1">Horizon (heures)<input class="i" data-f="window_h" type="number" min="6" max="336" value="${esc(p.window_h ?? 48)}"></label>
+          <label class="f" style="flex:1">Seuil de pré-alerte<input class="i" data-f="threshold" type="number" min="0.5" step="0.5" value="${esc(p.threshold ?? 4)}"></label>
+          <label class="desks" style="margin-top:18px"><input type="checkbox" data-f="active" ${p.active !== false ? 'checked' : ''}> actif</label></div></div>
+      <label class="f">Effet du scénario<select class="i" data-f="effect"><option value="demande" ${p.effect !== 'capacite' ? 'selected' : ''}>Hausse de la demande (afflux d'appels)</option><option value="capacite" ${p.effect === 'capacite' ? 'selected' : ''}>Baisse de nos moyens (capacité réduite)</option></select></label>
+      <h3>${p.effect === 'capacite' ? 'Baisse de capacité par plateau (%)' : 'Hausse attendue par plateau (%)'}</h3><div class="row">${S.desks.filter(d => d.active).map(d => `<label class="f" style="margin:0">${esc(d.code)}<input class="i num" data-impact="${esc(d.code)}" type="number" min="0" max="500" value="${esc((p.impacts || {})[d.code] ?? '')}"></label>`).join('')}</div>
+      <h3>Indicateurs faibles</h3><div class="scroll"><table class="t ed"><thead><tr><th>Indicateur</th><th>Source</th><th>Nature</th><th>Catégories</th><th>Mots</th><th>Grav. min.</th><th>Grav. max.</th><th>Zone</th><th>Plateau</th><th>Poids</th><th></th></tr></thead>
+      <tbody>${(p.indicators || []).map(indRow).join('')}</tbody></table></div>
+      <div class="row" style="margin-top:8px"><button type="button" class="btn small" data-add-ind>+ Indicateur</button><span class="sp" style="flex:1"></span>
+        <button type="button" class="btn small ok" data-save-p>${p.id ? 'Enregistrer' : 'Créer le faisceau'}</button>${p.id ? '<button type="button" class="btn small" data-del-p>Supprimer</button>' : ''}</div></div>`;
+    $('#body').innerHTML = `<div class="card"><h2>Faisceaux d'indicateurs faibles</h2>
+        <p>Un faisceau décrit un scénario de pic d'activité. Il additionne le poids des indicateurs présents : à la moitié du seuil, « à surveiller » ; au seuil, « pré-alerte ». Les prévisions sont retenues jusqu'à l'horizon, les faits sur les 24 dernières heures.</p>
+        <p class="hint">Catégories Angor : storm, flood, extreme_temp, wildfire, earthquake, cyclone, volcano, landslide, unrest, attack, terrorism, armed_conflict, crime, infrastructure, cyber, health, political, diplomatic. Agenda : holiday, strike, election, religious, summit. Une catégorie ou un mot de la liste suffit ; laisser vide = tous. Gravité : 1 faible (vigilance jaune = 2), 3 élevée (orange), 4 critique (rouge).</p>
+        <div class="row"><button class="btn" id="seed-p">Charger les faisceaux types</button><span class="hint">Demande : tempête, crue, neige, canicule, grands départs, grèves, crise à l'étranger. Capacité : prestataires, panne téléphonie, épidémie chez les agents. Un faisceau existant (même code) n'est pas remplacé.</span></div></div>
+      <div class="card"><h2>Ce que vos dossiers ont appris</h2><p class="hint">Hausse médiane observée (pic face à une demi-heure chargée habituelle) par famille de dossier et par plateau. Elle remplace la hausse paramétrée dès 3 dossiers.</p>
+        ${learnedRows ? `<div class="scroll"><table class="t"><thead><tr><th>Famille</th><th>Plateau</th><th>Dossiers</th><th>Hausse médiane</th><th></th></tr></thead><tbody>${learnedRows}</tbody></table></div>` : '<p class="empty">Rien encore : il faut des dossiers clos avec une famille, un plateau et des KPI importés.</p>'}</div>
+      <div class="card"><h2>Calibrer sur votre historique</h2>
+        <p>Pour que les hausses soient apprises dès le premier jour : 1) importez l'historique des KPI des plateaux (onglet KPI, plusieurs mois si possible) ; 2) listez ci-dessous les épisodes passés que vous connaissez. Chacun devient un dossier historique clos, sans message dans le fil ; la hausse réellement observée est alors mesurée (tableau ci-dessus, 3 épisodes par famille et par plateau).</p>
+        <label class="f">Une ligne par épisode : debut;fin;famille;plateaux;titre<textarea class="i" id="h-txt" rows="5" spellcheck="false" placeholder="debut;fin;famille;plateaux;titre&#10;15/01/2026 06:00;16/01/2026 20:00;Demande · tempête;HAB AUTO;Tempête Ingrid&#10;03/03/2026 05:00;04/03/2026 22:00;Demande · grève;TRAV;Grève SNCF"></textarea></label>
+        <div class="row"><button type="button" class="btn" id="h-check">Vérifier</button><span class="hint">Familles : celles des faisceaux (ex. « Demande · tempête »). Plateaux : codes séparés par des espaces.</span></div>
+        <div id="h-prev"></div></div>
+      <datalist id="fam-dl">${((S.org.settings || {}).families || []).map(f => `<option value="${esc(f)}">`).join('')}</datalist>
+      ${S.patterns.map(card).join('')}${card({ indicators: [{ label: '', source: 'event', kind: 'prevision', weight: 1 }] })}`;
+    $('#h-check').onclick = () => {
+      const codes = new Set(S.desks.map(d => d.code.toUpperCase())), fams = new Set([...S.patterns.map(p => p.family), ...(((S.org.settings || {}).families) || [])].filter(Boolean));
+      const rows = $('#h-txt').value.replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^debut/i.test(l)).map((l, i) => {
+        const c = l.split(l.includes(';') ? ';' : ','), a = parseWhen(c[0]), b = parseWhen(c[1]), fam = (c[2] || '').trim(), desks = (c[3] || '').toUpperCase().split(/[\s|,+]+/).filter(Boolean), title = (c.slice(4).join(' ') || '').trim() || fam;
+        const err = [];
+        if (!a || !b) err.push('date illisible'); else if (b <= a) err.push('fin avant début'); else if (b > new Date()) err.push('épisode pas terminé');
+        if (fam.length < 3) err.push('famille manquante'); else if (fams.size && !fams.has(fam)) err.push('famille inconnue des faisceaux (acceptée, mais rien ne l\'utilisera)');
+        if (!desks.some(d => codes.has(d))) err.push('aucun plateau reconnu');
+        return { n: i + 1, a, b, fam, desks: desks.filter(d => codes.has(d)), title, err, block: err.some(e => !e.startsWith('famille inconnue')) };
+      });
+      const ok = rows.filter(r => !r.block);
+      $('#h-prev').innerHTML = rows.length ? `<div class="scroll"><table class="t" style="margin-top:8px"><thead><tr><th>#</th><th>Début</th><th>Fin</th><th>Famille</th><th>Plateaux</th><th>Titre</th><th>Contrôle</th></tr></thead><tbody>
+        ${rows.map(r => `<tr${r.block ? ' style="color:var(--bad)"' : ''}><td>${r.n}</td><td>${r.a ? fmt(r.a) : '?'}</td><td>${r.b ? fmt(r.b) : '?'}</td><td>${esc(r.fam)}</td><td>${esc(r.desks.join(' '))}</td><td>${esc(r.title)}</td><td>${r.err.length ? esc(r.err.join(' ; ')) : 'ok'}</td></tr>`).join('')}</tbody></table></div>
+        <div class="row" style="margin-top:8px"><button type="button" class="btn primary" id="h-go" ${ok.length ? '' : 'disabled'}>Importer ${ok.length} épisode(s)</button></div>` : '<p class="hint">Rien à importer.</p>';
+      if ($('#h-go')) $('#h-go').onclick = ev => act(ev.target, async () => {
+        for (const r of ok) await A.rpc('ops_import_episode', { p_org: S.org.id, p_title: r.title, p_family: r.fam, p_desks: r.desks, p_start: r.a.toISOString(), p_end: r.b.toISOString() });
+      }, `${ok.length} épisode(s) historique(s) importé(s) : les hausses apprises sont recalculées.`);
+    };
+    $('#seed-p').onclick = ev => {
+      const D = (window.AngorAnticipation || {}).DEFAULT_PATTERNS || [];
+      const fams = [...new Set([...(((S.org.settings || {}).families) || []), ...D.map(p => p.family)])];
+      act(ev.target, async () => {
+        await A.rest('ops_patterns?on_conflict=org_id,code', { method: 'POST', body: D.map(p => Object.assign({ org_id: S.org.id }, p)), headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' } });
+        await A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { settings: Object.assign({}, S.org.settings || {}, { families: fams }) } });
+      }, 'Faisceaux types chargés ; leurs familles sont ajoutées à la liste des familles de dossiers.');
+    };
+    $('#body').onclick = ev => {
+      const b = ev.target.closest('button'); if (!b) return;
+      const box = b.closest('[data-p]'); if (!box) return;
+      if (b.hasAttribute('data-add-ind')) { box.querySelector('tbody').insertAdjacentHTML('beforeend', indRow({ source: 'event', kind: 'prevision', weight: 1 }, Date.now())); return; }
+      if (b.hasAttribute('data-rm-ind')) { b.closest('tr').remove(); return; }
+      const id = box.dataset.p;
+      if (b.hasAttribute('data-del-p')) {
+        if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Confirmer'; b.classList.add('bad'); return; }
+        return act(b, () => A.rest(`ops_patterns?id=eq.${q(id)}`, { method: 'DELETE' }), 'Faisceau supprimé.');
+      }
+      if (!b.hasAttribute('data-save-p')) return;
+      const f = k => box.querySelector(`[data-f="${k}"]`), num = (v, d) => v === '' || v == null ? d : Number(v);
+      const indicators = [...box.querySelectorAll('tbody tr')].map(tr => { const g = k => tr.querySelector(`[data-k="${k}"]`).value.trim();
+        const o = { label: g('label'), source: g('source'), kind: g('kind'), scope: g('scope'), weight: num(g('weight'), 1) };
+        if (list(g('categories')).length) o.categories = list(g('categories'));
+        if (list(g('words')).length) o.words = list(g('words'));
+        if (g('min_severity') !== '') o.min_severity = num(g('min_severity'), 0);
+        if (g('max_severity') !== '') o.max_severity = num(g('max_severity'), 4);
+        if (g('desk')) o.desk = g('desk').toUpperCase();
+        return o; }).filter(o => o.label);
+      const impacts = Object.fromEntries([...box.querySelectorAll('[data-impact]')].filter(x => x.value !== '').map(x => [x.dataset.impact, Number(x.value)]));
+      const body = { name: f('name').value.trim(), code: f('code').value.trim().toUpperCase(), family: f('family').value.trim() || null, active: f('active').checked, effect: f('effect').value,
+        window_h: num(f('window_h').value, 48), threshold: num(f('threshold').value, 4), indicators, impacts, updated_at: new Date().toISOString() };
+      if (!body.name || !body.code) return msg('Nom et code obligatoires.');
+      if (!indicators.length) return msg('Au moins un indicateur.');
+      act(b, () => id ? A.rest(`ops_patterns?id=eq.${q(id)}`, { method: 'PATCH', body }) : A.rest('ops_patterns', { method: 'POST', body: Object.assign({ org_id: S.org.id }, body) }), 'Faisceau enregistré.');
     };
   }
 

@@ -17,7 +17,7 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 
-from veille import (__version__, accounts, agenda, ai, analytics, config, corroborate, country_detail, crises, early_warning, enrich, foresight, indicators, legal, notify, providers, robots,
+from veille import (__version__, accounts, agenda, ai, analytics, config, coordination, corroborate, country_detail, crises, early_warning, enrich, foresight, indicators, legal, notify, providers, robots,
                     practical, press, profiles, reports, traffic,
                     publish, pulse, quality, risk, triage, vault)
 from veille.connectors import REGISTRY, Context
@@ -398,6 +398,10 @@ def main():
     legal.write(log)  # mentions légales, CGU, CGV… : config/legal.json → docs/data/legal.js
     accounts.ping(settings, log)  # signe de vie : le projet Supabase gratuit ne se met pas en pause
     providers.update(settings, log)  # annuaire : inscrits (Supabase) + repérés par Angor → docs/data/providers.js
+    try:  # Angor Coordination : faisceaux d'anticipation évalués par le robot (organisations volontaires seulement)
+        coordination.run(payload, agenda_events, settings, log)
+    except Exception as exc:  # ne fait jamais échouer la collecte
+        log(f"  Coordination : sautée ({type(exc).__name__})")
     publish.bust_cache()
     vault.publish_private(settings, log)  # en ligne : données réservées → Supabase, retirées du site public
     for msg in robots.messages():

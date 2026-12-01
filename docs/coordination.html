@@ -13,7 +13,8 @@
 <style>
   .wrap > * { min-width: 0; }
   .scroll { overflow-x: auto; }
-  @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+  .split > *, .split > div > .card, .card { min-width: 0; }   /* la courbe se rétrécit avec l'écran */
+  @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } .stats { grid-template-columns: 1fr 1fr; } }
   .orgbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
   .orgbar h1 { font-size: 22px; margin: 0; }
   .split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; align-items: start; }
@@ -44,7 +45,9 @@
 <script src="data/config.js" onerror="window.VS_CONFIG=null"></script>
 <script src="data/legal.js" onerror="window.VS_LEGAL=null"></script>
 <script src="account.js?v=0"></script>
-<script src="vault.js?v=0" data-need="data.js" data-guest="guest.js"></script>
+<script src="vault.js?v=0" data-need="data.js calendar.js" data-guest="guest.js"></script>
+<script src="coordination-anticipation.js?v=0"></script>
+<script src="vendor/chartjs/chart.umd.min.js"></script>
 <script src="coordination.js?v=0"></script>
 </body>
 </html>

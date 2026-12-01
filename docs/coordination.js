@@ -1,4 +1,4 @@
-/* Angor Coordination – page de travail, lots 2 et 3 (v0.33) : registre des signaux (veille Angor + saisie manuelle),
+/* Angor Coordination – page de travail, lots 2 à 6 (v0.33) : registre des signaux (veille Angor + saisie manuelle),
    qualification (surveiller, ignorer) et ouverture d'un dossier (fonction ops_open_case). Lot 3 : vue du dossier
    (état motivé, cycle en 5 étapes, leviers, RACI de l'état, fil de coordination en temps réel, journal, clôture). Tables et droits : supabase/coordination.sql. */
 (function () {
@@ -16,7 +16,7 @@
   const STATUS = { new: 'nouveau', watch: 'surveillé', qualified: 'dossier', ignored: 'écarté' };
   const DIMS = { demande: 'Demande (afflux d\'appels)', capacite: 'Capacité (moyens réduits)', combinee: 'Combinée' };
   const SOURCES = ['Indicateur interne', 'Superviseur de plateau', 'Prestataire', 'Client ou partenaire', 'Autorités', 'Autre'];
-  const TABS = { signals: 'Signaux', angor: 'Veille Angor', manual: 'Saisie manuelle', cases: 'Dossiers ouverts' };
+  const TABS = { signals: 'Signaux', antic: 'Anticipation', angor: 'Veille Angor', manual: 'Saisie manuelle', cases: 'Dossiers ouverts' };
   const S = { me: null, rank: 0, orgs: [], roles: {}, org: null, desks: [], signals: [], cases: [], tab: 'signals', filter: 'open', sel: null, timer: null };
 
   function msg(text, kind) { const el = $('#m'); if (el) el.innerHTML = text ? `<div class="msg ${kind || 'err'}">${esc(text)}</div>` : ''; }
@@ -31,8 +31,9 @@
   /* ------------------------------------------------ données */
   async function loadOrgs() {
     S.orgs = await A.rest('ops_orgs?select=*&order=name');
-    const mine = await A.rest(`ops_members?select=org_id,ops_role&user_id=eq.${q(S.me.id)}`);
+    const mine = await A.rest(`ops_members?select=org_id,ops_role,function&user_id=eq.${q(S.me.id)}`);
     S.roles = Object.fromEntries(mine.map(m => [m.org_id, m.ops_role]));
+    S.funcs = Object.fromEntries(mine.map(m => [m.org_id, m.function]));
     S.org = S.orgs.find(o => o.id === store('angor-ops-org')) || S.orgs[0] || null;
   }
   async function loadOrg() {
@@ -40,7 +41,7 @@
     S.rank = S.me.role === 'admin' ? 5 : RANK[S.roles[S.org.id]] || 0;
     const o = q(S.org.id), since = new Date(Date.now() - 14 * 86400000).toISOString();
     [S.desks, S.signals, S.cases] = await Promise.all([
-      A.rest(`ops_desks?select=id,code,name,active&org_id=eq.${o}&order=code`),
+      A.rest(`ops_desks?select=id,code,name,active,base_capacity,thresholds&org_id=eq.${o}&order=code`),
       A.rest(`ops_signals?select=*&org_id=eq.${o}&or=(created_at.gte.${q(since)},status.in.(new,watch))&order=created_at.desc&limit=500`),
       A.rest(`ops_cases?select=id,ref,title,state,dimension,family,desk_ids,perimeter,owner_function,opened_at&org_id=eq.${o}&closed_at=is.null&order=opened_at.desc`)]);
     $('#to-admin').hidden = S.rank < 5;
@@ -71,8 +72,70 @@
       <div class="tabs" role="tablist">${Object.entries(TABS).map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${l}${k === 'signals' && n ? `<span class="badge">${n}</span>` : ''}${k === 'cases' && S.cases.length ? `<span class="badge">${S.cases.length}</span>` : ''}</button>`).join('')}</div>
       <div id="m"></div><div id="body"></div>`;
     main.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; history.replaceState(null, '', '#' + S.tab); render(); } };
-    if ($('#org')) $('#org').onchange = async ev => { S.org = S.orgs.find(o => o.id === ev.target.value); store('angor-ops-org', S.org.id); S.sel = null; await loadOrg(); render(); };
-    ({ signals: renderSignals, angor: renderAngor, manual: renderManual, cases: renderCases })[S.tab]();
+    if ($('#org')) $('#org').onchange = async ev => { S.org = S.orgs.find(o => o.id === ev.target.value); store('angor-ops-org', S.org.id); S.sel = null; AN.loaded = null; await loadOrg(); render(); };
+    ({ signals: renderSignals, antic: renderAntic, angor: renderAngor, manual: renderManual, cases: renderCases })[S.tab]();
+  }
+
+  /* ------------------------------------------------ anticipation (lot 6) : faisceaux d'indicateurs faibles */
+  const LEVEL = { alert: ['Pré-alerte', 'E'], watch: ['À surveiller', 'C'], calm: ['Calme', 'A'] };
+  const AN = { loaded: null, patterns: [], learned: [], kpi: [], levers: [], open: {} };
+  async function loadAntic() {
+    const o = q(S.org.id), since = new Date(Date.now() - 7 * 86400000 - 3600000).toISOString();
+    [AN.patterns, AN.learned, AN.kpi, AN.levers] = await Promise.all([
+      A.rest(`ops_patterns?select=*&org_id=eq.${o}&active=is.true&order=code`).catch(() => []),
+      A.rpc('ops_learned_impacts', { p_org: S.org.id }).catch(() => []),
+      A.rest(`ops_kpi_points?select=desk_id,at,incoming&org_id=eq.${o}&at=gte.${q(since)}&order=at.asc&limit=5000`).catch(() => []),
+      A.rest(`ops_lever_catalog?select=name,capacity_gain,owner_function&org_id=eq.${o}`).catch(() => [])]);
+    AN.loaded = S.org.id;
+  }
+  const when = t => { const h = Math.round((t - Date.now()) / 3600000); return h > 1 ? `dans ${h} h (${hm(t)})` : h < -1 ? `il y a ${-h} h` : 'maintenant'; };
+  const kindBadge = x => x.kind === 'prevision' ? '<span class="st watch">prévision</span>' : '<span class="st ignored">fait</span>';
+  function anticIndices() {
+    const st = settings();
+    return window.AngorAnticipation.indices({ data: window.VS_DATA || {}, calendar: window.VS_CALENDAR || {}, watch: st.watch_countries || ['FR'],
+      signals: S.signals, desks: S.desks.filter(d => d.active), kpi: AN.kpi });
+  }
+  async function renderAntic() {
+    if (!window.AngorAnticipation) { $('#body').innerHTML = '<div class="card"><p>Module d\'anticipation absent.</p></div>'; return; }
+    if (AN.loaded !== S.org.id) { $('#body').innerHTML = '<div class="card"><p class="hint">Calcul des faisceaux…</p></div>'; try { await loadAntic(); } catch (e) { msg(e.message); } }
+    const xs = anticIndices(), opts = { desks: S.desks.filter(d => d.active), kpi: AN.kpi, learned: AN.learned, levers: AN.levers };
+    const res = AN.patterns.map(p => window.AngorAnticipation.evaluate(p, xs, opts)).sort((a, b) => (b.score / b.threshold) - (a.score / a.threshold));
+    const taken = p => S.signals.find(s => s.source === 'Anticipation · ' + p.code && ['new', 'watch', 'qualified'].includes(s.status) && Date.now() - new Date(s.created_at) < (p.window_h || 48) * 3600000);
+    const prev = xs.filter(x => x.kind === 'prevision' && x.at >= Date.now() - 24 * 3600000).sort((a, b) => a.at - b.at), done = xs.filter(x => x.kind === 'fait').sort((a, b) => b.at - a.at);
+    const limited = window.AngorVault && window.AngorVault.mode === 'guest';
+    const card = r => {
+      const p = r.pattern, [lab, col] = LEVEL[r.level], tk = taken(p), pct = Math.min(100, Math.round(r.score / r.threshold * 100)), capa = p.effect === 'capacite';
+      return `<div class="card"${r.level === 'alert' ? ' style="border-color:var(--bad)"' : ''}><div class="orgbar"><div><span class="state ${col}">${esc(lab)}</span> <strong>${esc(p.name)}</strong>
+          <div class="meta">${capa ? '<strong>baisse de nos moyens</strong> · ' : ''}${esc(p.family || '')} · indices ${fmtN(r.score)} / ${fmtN(r.threshold)}${r.level !== 'calm' ? ` · pic attendu ${r.from > Date.now() + 3600000 ? 'à partir de ' + hm(r.from) : 'dès maintenant'}, jusqu'à ${hm(r.until)}` : ''}</div></div>
+          ${r.level !== 'calm' && S.rank >= 3 ? (tk ? `<span class="meta">signal créé ${hm(tk.created_at)}</span>` : `<button class="btn small ${r.level === 'alert' ? 'ok' : ''}" data-anticipate="${esc(p.code)}">Créer un signal d'anticipation</button>`) : ''}</div>
+        <div style="height:6px;border-radius:3px;background:var(--line);margin:8px 0"><div style="height:6px;border-radius:3px;width:${pct}%;background:${r.level === 'alert' ? 'var(--bad)' : r.level === 'watch' ? 'var(--warn)' : 'var(--muted)'}"></div></div>
+        ${r.hits.length ? `<ul style="margin:4px 0 8px;padding-left:18px">${r.hits.map(h => `<li><strong>${esc(h.label)}</strong> <span class="meta">(poids ${h.weight})</span><div class="meta">${h.items.map(x => `${x.kind === 'prevision' ? 'prévision' : 'fait'} · ${esc(x.source)} · ${esc(String(x.label).slice(0, 110))} · ${x.kind === 'prevision' ? when(x.at) : hm(x.at)}`).join('<br>')}${h.more ? `<br>+ ${h.more} autre(s)` : ''}</div></li>`).join('')}</ul>` : '<p class="meta">Aucun indicateur présent.</p>'}
+        ${r.level !== 'calm' && r.impacts.length ? `<div class="scroll"><table class="t"><thead><tr><th>Plateau</th>${capa ? '<th>Baisse de capacité</th><th>Demande habituelle / 30 min</th><th>Capacité restante</th>' : '<th>Hausse attendue</th><th>Pic estimé / 30 min</th><th>Capacité</th>'}<th>Leviers pour couvrir</th></tr></thead><tbody>
+          ${r.impacts.map(i => `<tr><td>${esc(i.desk.code)} · ${esc(i.desk.name)}</td><td>${i.effect === 'capacite' ? '−' : '+'}${fmtN(i.uplift)} % <span class="meta">${i.learned ? `(appris sur ${i.learned} dossiers)` : '(paramétrée)'}</span></td>
+            <td>${i.peak != null ? fmtN(i.peak) + ` <span class="meta">(réf. ${fmtN(i.base)})</span>` : '<span class="meta">KPI insuffisants</span>'}</td><td>${i.capacity != null ? fmtN(i.capacity) + (i.effect === 'capacite' && i.normal_capacity != null ? ` <span class="meta">(au lieu de ${fmtN(i.normal_capacity)})</span>` : '') : '—'}</td>
+            <td>${i.gap > 0 ? `<strong style="color:var(--bad)">manque ≈ ${fmtN(i.gap)}</strong>${i.levers.length ? '<div class="meta">' + i.levers.map(l => esc(l.name) + ' (+' + fmtN(l.capacity_gain) + ')').join(', ') + '</div>' : ''}` : i.gap != null ? 'couvert' : '—'}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`;
+    };
+    const row = x => `<div class="ev"><div><div class="meta">${kindBadge(x)} ${esc(x.source)}${x.country ? ' · ' + esc(x.country) : ''}${x.place ? ' · ' + esc(x.place) : ''}</div><div style="font-size:14px">${esc(x.label)}</div></div><span class="meta">${x.kind === 'prevision' ? when(x.at) : hm(x.at)}</span></div>`;
+    $('#body').innerHTML = `<div class="card"><h2>Anticipation des pics d'activité</h2>
+        <p class="hint">Chaque faisceau additionne des indicateurs faibles (vigilances, annonces, agenda, signaux internes, hausse naissante d'un plateau). Un indice seul met « à surveiller » ; plusieurs indices qui convergent déclenchent la pré-alerte. La hausse attendue est apprise sur vos dossiers passés dès 3 cas, sinon elle vient du paramétrage (back-office, onglet Faisceaux).</p>
+        ${settings().auto_anticipation ? '<div class="msg info">Anticipation automatique active : le robot crée les signaux de pré-alerte toutes les 30 minutes' + (settings().telegram_chat_id ? ' et prévient le groupe Telegram' : '') + '.</div>' : ''}
+        ${limited ? '<div class="msg warn">Données détaillées indisponibles : seuls les événements publics sont lus (pas le fil ni l\'agenda).</div>' : ''}
+        ${!AN.patterns.length ? '<div class="msg info">Aucun faisceau paramétré : back-office → Faisceaux → « Charger les faisceaux types ».</div>' : ''}</div>
+      <div style="display:grid;gap:14px">${res.map(card).join('')}</div>
+      <div class="split"><div class="card"><h2>Ce qui pourrait arriver (${prev.length})</h2>${prev.slice(0, 60).map(row).join('') || '<p class="empty">Aucune prévision.</p>'}</div>
+        <div class="card"><h2>Ce qui est arrivé, 24 h (${done.length})</h2>${done.slice(0, 60).map(row).join('') || '<p class="empty">Aucun fait récent.</p>'}</div></div>`;
+    $('#body').onclick = ev => {
+      const b = ev.target.closest('[data-anticipate]'); if (!b) return;
+      const r = res.find(x => x.pattern.code === b.dataset.anticipate); if (!r) return;
+      const top = r.impacts.filter(i => i.peak != null).sort((a, c) => (c.gap || -1e9) - (a.gap || -1e9))[0] || r.impacts[0];
+      const evidence = { pattern: r.pattern.code, score: r.score, threshold: r.threshold, level: r.level,
+        indicators: r.hits.map(h => ({ label: h.label, weight: h.weight, items: h.items.map(x => ({ kind: x.kind, source: x.source, label: String(x.label).slice(0, 200), at: new Date(x.at).toISOString() })) })),
+        effect: r.pattern.effect || 'demande', impacts: r.impacts.map(i => ({ desk: i.desk.code, uplift: i.uplift, learned: i.learned, peak: i.peak, capacity: i.capacity, gap: i.gap })) };
+      act(b, () => A.rest('ops_signals', { method: 'POST', body: { org_id: S.org.id, source: 'Anticipation · ' + r.pattern.code, nature: 'prevision', status: 'watch',
+        expected_at: new Date(r.from).toISOString(), family: r.pattern.family || null, dimension: r.pattern.effect === 'capacite' ? 'capacite' : 'demande', desk_id: top ? top.desk.id : null, evidence,
+        title: (r.pattern.effect === 'capacite' ? `Baisse de capacité attendue : ${r.pattern.name}${top ? ` · ${top.desk.code} −${Math.round(top.uplift)} %` : ''}` : `Pic attendu : ${r.pattern.name}${top ? ` · ${top.desk.code} +${Math.round(top.uplift)} %` : ''}`).slice(0, 300) } }),
+        'Signal d\'anticipation créé (état B, surveillance) : à qualifier dans l\'onglet Signaux, éventuellement en dossier préventif.');
+    };
   }
 
   /* ------------------------------------------------ registre des signaux */
@@ -81,7 +144,7 @@
     const list = S.signals.filter(F[S.filter][1]);
     $('#body').innerHTML = `<div class="split"><div class="card"><div class="seg" id="flt" style="margin-bottom:10px;flex-wrap:wrap">${Object.entries(F).map(([k, [l, f]]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${l} (${S.signals.filter(f).length})</button>`).join('')}</div>
       ${list.length ? list.map(s => `<button class="sig" data-s="${esc(s.id)}" aria-current="${S.sel === s.id}"><div class="meta">${hm(s.created_at)} · ${esc(s.source)}${s.desk_id ? ' · ' + esc(deskName(s.desk_id)) : ''}</div>
-        <div class="t">${esc(s.title)}</div><span class="st ${esc(s.status)}">${STATUS[s.status] || esc(s.status)}</span>${s.place ? ` <span class="meta">${esc(s.place)}</span>` : ''}</button>`).join('')
+        <div class="t">${esc(s.title)}</div><span class="st ${esc(s.status)}">${STATUS[s.status] || esc(s.status)}</span> ${s.nature === 'prevision' ? `<span class="meta">⏱ prévision${s.expected_at ? ' · ' + hm(s.expected_at) : ''}${s.evidence && s.evidence.auto ? ' · robot' : ''}</span>` : ''}${s.place ? ` <span class="meta">${esc(s.place)}</span>` : ''}</button>`).join('')
         : `<p class="empty">Aucun signal dans cette liste.${S.filter === 'open' ? ' Les signaux viennent de la veille Angor ou de la saisie manuelle.' : ''}</p>`}</div>
       <div class="card" id="detail">${detail()}</div></div>`;
     $('#flt').onclick = ev => { const b = ev.target.closest('[data-f]'); if (b) { S.filter = b.dataset.f; renderSignals(); } };
@@ -93,7 +156,9 @@
     if (!s) return '<h2>Qualification</h2><p class="empty">Choisissez un signal dans la liste pour le qualifier : le surveiller, l\'écarter ou ouvrir un dossier.</p>';
     const c = s.case_id && S.cases.find(x => x.id === s.case_id);
     const head = `<div class="meta">${hm(s.created_at)} · ${esc(s.source)}${s.angor_event ? ' · événement Angor' : ''}</div><h2 style="margin:4px 0 6px">${esc(s.title)}</h2>
-      <p class="hint">${[s.place, s.desk_id && 'plateau ' + deskName(s.desk_id), s.dimension && DIMS[s.dimension], s.family].filter(Boolean).map(esc).join(' · ') || 'Lieu et plateau non précisés'}</p>`;
+      <p class="hint">${[s.nature === 'prevision' ? 'prévision' + (s.expected_at ? ', attendue ' + hm(s.expected_at) : '') : 'fait survenu', s.place, s.desk_id && 'plateau ' + deskName(s.desk_id), s.dimension && DIMS[s.dimension], s.family].filter(Boolean).map(esc).join(' · ')}</p>
+      ${s.evidence && s.evidence.indicators ? `<details><summary class="hint">Indices du faisceau (${esc(s.evidence.score)} / ${esc(s.evidence.threshold)})${s.evidence.auto ? ' · créé automatiquement par le robot' : ''}</summary><ul style="margin:4px 0;padding-left:18px">${s.evidence.indicators.map(i => `<li>${esc(i.label)}<div class="meta">${(i.items || []).map(x => esc(x.source + ' · ' + x.label)).join('<br>')}</div></li>`).join('')}</ul>
+        <div class="meta">${(s.evidence.impacts || []).map(i => `${esc(i.desk)} : +${esc(i.uplift)} %${i.gap > 0 ? ', manque ≈ ' + esc(i.gap) + ' appels / 30 min' : ''}`).join(' · ')}</div></details>` : ''}`;
     if (s.status === 'qualified') return head + `<div class="msg info">Rattaché au dossier ${c ? `<strong>${esc(c.ref)}</strong>, état <span class="state ${esc(c.state)}">${esc(c.state)}</span> ${esc(STATES[c.state])}` : '(clos)'}. </div>${c ? `<button class="btn primary" data-open-case="${esc(c.id)}">Suivre le dossier</button>` : ''}`;
     if (S.rank < 3) return head + '<p class="hint">La qualification est réservée aux superviseurs, coordinateurs et administrateurs.</p>';
     const fams = settings().families || [];
@@ -141,7 +206,9 @@
       const b = ev.target.closest('[data-take]'); if (!b) return;
       const e = angorEvents().find(x => String(x.id) === b.dataset.take); if (!e) return;
       const desk = $(`[data-desk-for="${CSS.escape(b.dataset.take)}"]`).value || null;
+      const isPrev = window.AngorAnticipation && (window.AngorAnticipation.WARNING_SOURCES.includes(e.source) || (e.tags || []).includes('warning'));
       act(b, () => A.rest('ops_signals', { method: 'POST', body: { org_id: S.org.id, source: 'Angor · ' + (catLabel(e.category) || 'veille'), angor_event: String(e.id),
+        nature: isPrev ? 'prevision' : 'fait', expected_at: isPrev ? new Date(e.date).toISOString() : null,
         title: String(e.title_fr || e.title).slice(0, 300), place: [e.place, e.country].filter(Boolean).join(', ') || null, lat: e.lat ?? null, lon: e.lon ?? null, desk_id: desk, status: 'new' } })
         .catch(err => { throw /ops_signals_angor|duplicate/i.test(err.raw || err.message) ? new Error('Cet événement vient d\'être transformé en signal par un autre membre.') : err; }),
         'Signal créé : à qualifier dans l\'onglet Signaux.');
@@ -154,18 +221,22 @@
     const fams = settings().families || [];
     $('#body').innerHTML = `<div class="card"><h2>Nouveau signal</h2>
       <p class="hint">Un fait opérationnel, pas une personne : pas de nom ni de coordonnées de bénéficiaire.</p>
-      <form id="f-sig"><label class="f">Ce qui se passe<input class="i" id="s-title" required minlength="3" maxlength="300" placeholder="Ex. Hausse des appels « dégât des eaux » sur la Gironde depuis 7 h"></label>
+      <form id="f-sig"><div class="seg" id="s-nature" role="radiogroup" aria-label="Nature" style="margin-bottom:6px"><button type="button" data-n="fait" aria-pressed="true">Fait survenu</button><button type="button" data-n="prevision" aria-pressed="false">Prévision : pourrait arriver</button></div>
+      <label class="f" id="s-when" hidden>Début attendu<input class="i" id="s-exp" type="datetime-local"></label>
+      <label class="f">Ce qui se passe<input class="i" id="s-title" required minlength="3" maxlength="300" placeholder="Ex. Hausse des appels « dégât des eaux » sur la Gironde depuis 7 h"></label>
       <div class="grid2"><label class="f">Source<select class="i" id="s-src">${SOURCES.map(x => `<option>${esc(x)}</option>`).join('')}</select></label>
       <label class="f">Lieu ou zone<input class="i" id="s-place" maxlength="120" placeholder="Ex. Bordeaux, Gironde"></label>
       <label class="f">Plateau<select class="i" id="s-desk"><option value="">À préciser</option>${S.desks.filter(d => d.active).map(d => `<option value="${esc(d.id)}">${esc(d.code)} · ${esc(d.name)}</option>`).join('')}</select></label>
       <label class="f">Dimension<select class="i" id="s-dim"><option value="">À préciser</option>${Object.entries(DIMS).map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('')}</select></label></div>
       <label class="f">Famille<input class="i" id="s-fam" list="fams2" maxlength="80"><datalist id="fams2">${fams.map(f => `<option value="${esc(f)}">`).join('')}</datalist></label>
       <div class="row"><button class="btn primary">Enregistrer le signal</button><label class="desks"><input type="checkbox" id="s-watch"> déjà en surveillance (état B)</label></div></form></div>`;
+    $('#s-nature').onclick = ev => { const b = ev.target.closest('[data-n]'); if (!b) return; $('#s-nature').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); $('#s-when').hidden = b.dataset.n !== 'prevision'; };
     $('#f-sig').onsubmit = ev => {
       ev.preventDefault();
       act(ev.submitter, async () => {
         const [row] = await A.rest('ops_signals', { method: 'POST', body: { org_id: S.org.id, source: $('#s-src').value, title: $('#s-title').value.trim(), place: $('#s-place').value.trim() || null,
-          desk_id: $('#s-desk').value || null, dimension: $('#s-dim').value || null, family: $('#s-fam').value.trim() || null, status: $('#s-watch').checked ? 'watch' : 'new' } });
+          desk_id: $('#s-desk').value || null, dimension: $('#s-dim').value || null, family: $('#s-fam').value.trim() || null, status: $('#s-watch').checked ? 'watch' : 'new',
+          nature: $('#s-nature [aria-pressed="true"]').dataset.n, expected_at: $('#s-nature [aria-pressed="true"]').dataset.n === 'prevision' && $('#s-exp').value ? new Date($('#s-exp').value).toISOString() : null } });
         S.sel = row && row.id; S.tab = 'signals'; S.filter = 'open';
       }, 'Signal enregistré.');
     };
@@ -188,7 +259,7 @@
     ['Suivre', ['Mesurer l\'impact', 'Réviser la gravité', 'Suivre les actions']],
     ['Clore et améliorer', ['Valider la résolution', 'Archiver les décisions', 'Capitaliser les enseignements']]];
   const LEV = { proposed: 'proposé', active: 'activé', released: 'levé' };
-  const C = { id: null, c: null, events: [], levers: [], catalog: [], raci: [], msgs: [], side: 'feed', ws: null, live: false, poll: null };
+  const C = { id: null, c: null, events: [], levers: [], catalog: [], raci: [], msgs: [], side: 'feed', ws: null, live: false, poll: null, kpi: [], kpiDesk: null, chart: null };
   const hhmm = d => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
 
   async function loadCase() {
@@ -202,24 +273,89 @@
       A.rest(`ops_raci?select=*&org_id=eq.${o}`),
       A.rest(`ops_messages?select=*&case_id=eq.${id}&order=at.desc&limit=300`)]);
     C.c = rows[0] || null; C.msgs.reverse();
+    if (C.c) await loadKpi();
   }
+  /* KPI du plateau (lot 4) : dernière demi-heure face aux seuils, courbe reçus / traités face à la capacité normale et à
+     la capacité attendue avec les leviers activés. Données : ops_kpi_points (import CSV du back-office, puis connecteur). */
+  function caseDesks() { const ids = (C.c.desk_ids || []).length ? C.c.desk_ids : S.desks.filter(d => d.active).map(d => d.id); return S.desks.filter(d => ids.includes(d.id)); }
+  async function loadKpi() {
+    const ds = caseDesks(); if (!ds.length) { C.kpi = []; return; }
+    const since = new Date(new Date(C.c.opened_at).getTime() - 6 * 3600000).toISOString();
+    C.kpi = await A.rest(`ops_kpi_points?select=*&desk_id=in.(${ds.map(d => q(d.id)).join(',')})&at=gte.${q(since)}&order=at.asc&limit=2000`);
+    if (!ds.some(d => d.id === C.kpiDesk)) C.kpiDesk = ds[0].id;
+  }
+  function breaches(p, t) {
+    const out = [];
+    if (p.answer_rate != null && t.answer_rate_min != null && +p.answer_rate < +t.answer_rate_min) out.push(`taux de réponse ${fmtN(p.answer_rate)} % (seuil ${t.answer_rate_min} %)`);
+    if (p.avg_wait_s != null && t.avg_wait_max_s != null && +p.avg_wait_s > +t.avg_wait_max_s) out.push(`attente moyenne ${p.avg_wait_s} s (seuil ${t.avg_wait_max_s} s)`);
+    if (p.abandon_rate != null && t.abandon_max != null && +p.abandon_rate > +t.abandon_max) out.push(`abandon ${fmtN(p.abandon_rate)} % (seuil ${t.abandon_max} %)`);
+    return out;
+  }
+  const fmtN = n => n == null ? '—' : Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+  function vizColors() {
+    const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+    const cs = getComputedStyle(document.body);
+    return { a: dark ? '#338ced' : '#257de0', b: dark ? '#e76624' : '#f47230', ref: cs.getPropertyValue('--muted').trim() || '#7A8694',
+      text: cs.getPropertyValue('--ink-2').trim() || '#3A4A5B', grid: cs.getPropertyValue('--line').trim() || '#E2E8F0', surface: cs.getPropertyValue('--surface').trim() || '#fff' };
+  }
+  function paintKpi() {
+    const box = $('#c-kpi'); if (!box || box.contains(document.activeElement)) return;
+    if (C.chart) { C.chart.destroy(); C.chart = null; }
+    const ds = caseDesks(), d = ds.find(x => x.id === C.kpiDesk);
+    if (!d) { box.innerHTML = '<h2>Performance du plateau</h2><p class="empty">Aucun plateau rattaché à ce dossier.</p>'; return; }
+    const pts = C.kpi.filter(p => p.desk_id === d.id), last = pts[pts.length - 1], t = d.thresholds || {};
+    const gain = C.levers.filter(l => l.status === 'active').reduce((a, l) => a + (+((C.catalog.find(x => x.id === l.lever_id) || {}).capacity_gain) || 0), 0);
+    const cap = d.base_capacity != null ? +d.base_capacity : null;
+    const pick = ds.length > 1 ? `<div class="seg" id="kpi-desk" style="margin-bottom:8px">${ds.map(x => `<button data-d="${esc(x.id)}" aria-pressed="${x.id === d.id}">${esc(x.code)}</button>`).join('')}</div>` : '';
+    if (!last) { box.innerHTML = `<h2>Performance du plateau · ${esc(d.name)}</h2>${pick}<p class="empty">Aucun indicateur reçu depuis 6 h avant l'ouverture du dossier. Import CSV : back-office, onglet KPI.</p>`; bindKpi(); return; }
+    const br = breaches(last, t), prev = pts[pts.length - 2], br2 = prev ? breaches(prev, t) : [];
+    const short = cap != null && last.incoming != null ? +last.incoming - (cap + gain) : null;
+    const tile = (n, l, bad) => `<div class="stat"${bad ? ' style="border-color:var(--bad)"' : ''}><div class="n"${bad ? ' style="color:var(--bad)"' : ''}>${n}</div><div class="l">${bad ? '⚠ ' : ''}${l}</div></div>`;
+    const age = Math.round((Date.now() - new Date(last.at).getTime()) / 60000);
+    box.innerHTML = `<div class="orgbar"><h2 style="margin:0">Performance du plateau · ${esc(d.name)}</h2><span class="meta">tranche de ${hhmm(last.at)}${age > 45 ? ` · <span style="color:var(--bad)">dernier point il y a ${age} min</span>` : ''}</span></div>${pick}
+      <div class="stats" style="margin:10px 0">${tile(fmtN(last.answer_rate) + ' %', 'taux de réponse · min. ' + esc(t.answer_rate_min ?? '—') + ' %', br.some(x => x.startsWith('taux')))}
+        ${tile(fmtN(last.avg_wait_s) + ' s', 'attente moyenne · max. ' + esc(t.avg_wait_max_s ?? '—') + ' s', br.some(x => x.startsWith('attente')))}
+        ${tile(fmtN(last.abandon_rate) + ' %', 'abandon · max. ' + esc(t.abandon_max ?? '—') + ' %', br.some(x => x.startsWith('abandon')))}
+        ${tile(fmtN(last.incoming) + ' / ' + fmtN(last.handled), 'reçus / traités (30 min)' + (last.backlog != null ? ' · file ' + fmtN(last.backlog) : ''), false)}</div>
+      ${br.length ? `<div class="msg ${br2.length ? 'err' : 'warn'}">Seuil dépassé : ${esc(br.join(' ; '))}.${br2.length && C.c.state < 'D' && !C.c.closed_at ? ' Deux demi-heures de suite : envisager le passage en D.' : ''}</div>` : ''}
+      ${short != null ? `<p class="hint">${short > 0 ? `Il manque environ <strong>${short} appels / 30 min</strong> de capacité, leviers activés compris (capacité normale ${cap}${gain ? ` + ${gain} des leviers` : ''}).` : `Capacité suffisante pour la dernière demi-heure (${cap}${gain ? ` + ${gain} des leviers` : ''} pour ${fmtN(last.incoming)} reçus).`}</p>` : ''}
+      <div style="position:relative;height:220px"><canvas id="kpi-chart" role="img" aria-label="Appels reçus et traités par demi-heure, face à la capacité"></canvas></div>
+      <details style="margin-top:8px"><summary class="hint">Voir les chiffres</summary><div class="scroll"><table class="t"><thead><tr><th>Tranche</th><th>Reçus</th><th>Traités</th><th>Réponse %</th><th>Attente s</th><th>Abandon %</th><th>File</th></tr></thead><tbody>
+        ${pts.slice().reverse().slice(0, 48).map(p => `<tr><td>${hm(p.at)}</td><td>${fmtN(p.incoming)}</td><td>${fmtN(p.handled)}</td><td>${fmtN(p.answer_rate)}</td><td>${fmtN(p.avg_wait_s)}</td><td>${fmtN(p.abandon_rate)}</td><td>${fmtN(p.backlog)}</td></tr>`).join('')}</tbody></table></div></details>`;
+    bindKpi();
+    if (!window.Chart) return;
+    const col = vizColors(), labels = pts.map(p => hhmm(p.at)), line = (label, data, c, extra) => Object.assign({ label, data, borderColor: c, backgroundColor: c, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, tension: 0.25, spanGaps: true }, extra || {});
+    const sets = [line('Reçus', pts.map(p => p.incoming), col.a), line('Traités', pts.map(p => p.handled), col.b)];
+    if (cap != null) sets.push(line('Capacité normale', pts.map(() => cap), col.ref, { borderDash: [6, 4], borderWidth: 1.5, pointHoverRadius: 0 }));
+    if (cap != null && gain) sets.push(line('Capacité avec leviers', pts.map(() => cap + gain), col.ref, { borderDash: [2, 3], borderWidth: 1.5, pointHoverRadius: 0 }));
+    C.chart = new window.Chart($('#kpi-chart'), { type: 'line', data: { labels, datasets: sets },
+      options: { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
+        plugins: { legend: { position: 'bottom', labels: { color: col.text, boxWidth: 14, boxHeight: 2, usePointStyle: false } },
+          tooltip: { callbacks: { label: c => `${c.dataset.label} : ${fmtN(c.parsed.y)}` } } },
+        scales: { x: { ticks: { color: col.text, maxTicksLimit: 8, autoSkip: true }, grid: { display: false } },
+          y: { beginAtZero: true, title: { display: true, text: 'appels / 30 min', color: col.text }, ticks: { color: col.text }, grid: { color: col.grid } } } } });
+  }
+  function bindKpi() { const s = $('#kpi-desk'); if (s) s.onclick = ev => { const b = ev.target.closest('[data-d]'); if (b) { C.kpiDesk = b.dataset.d; paintKpi(); } }; }
+
+
   function openCase(id) {
     C.id = id; C.side = 'feed'; history.replaceState(null, '', '#case-' + id);
     loadCase().then(() => { renderCase(); live(); }).catch(e => msg(e.message));
   }
-  function closeCaseView() { C.id = null; C.c = null; stopLive(); history.replaceState(null, '', '#' + S.tab); loadOrg().then(render); }
+  function closeCaseView() { if (C.chart) { C.chart.destroy(); C.chart = null; } C.id = null; C.c = null; stopLive(); history.replaceState(null, '', '#' + S.tab); loadOrg().then(render); }
 
   // un bloc n'est pas redessiné pendant qu'on y écrit (motif, message, résumé de clôture)
   function paint(sel, html) { const el = $(sel); if (el && !el.contains(document.activeElement)) el.innerHTML = html; }
 
   function renderCase() {
     if (!C.c) { main.innerHTML = '<div class="card"><p>Dossier introuvable.</p><button class="btn" id="back">← Retour</button></div>'; $('#back').onclick = closeCaseView; return; }
-    main.innerHTML = `<div class="row"><button class="btn small" id="back">← ${esc(S.org.name)}</button><span class="meta" id="live"></span></div>
+    main.innerHTML = `<div class="row"><button class="btn small" id="back">← ${esc(S.org.name)}</button><span class="meta" id="live"></span><span style="flex:1"></span><button class="btn small primary" id="sitrep">SitRep</button></div>
       <div id="m"></div><div class="card" id="c-head"></div>
-      <div class="split" style="grid-template-columns:minmax(0,3fr) minmax(0,2fr)"><div style="display:grid;gap:14px;min-width:0"><div class="card" id="c-steps"></div><div class="card" id="c-levers"></div><div class="card" id="c-raci"></div></div>
+      <div class="split" style="grid-template-columns:minmax(0,3fr) minmax(0,2fr)"><div style="display:grid;gap:14px;min-width:0"><div class="card" id="c-kpi"></div><div class="card" id="c-steps"></div><div class="card" id="c-levers"></div><div class="card" id="c-raci"></div></div>
       <div class="card" style="position:sticky;top:8px;min-width:0"><div class="tabs" id="c-side"></div><div id="c-feed"></div>
         ${S.rank >= 2 && !C.c.closed_at ? '<form id="f-msg" class="row" style="margin-top:8px;flex-wrap:nowrap"><input class="i" id="msg-in" maxlength="2000" autocomplete="off" placeholder="Message à l\'équipe…" aria-label="Message"><button class="btn primary">Envoyer</button></form>' : ''}</div></div>`;
     $('#back').onclick = closeCaseView;
+    $('#sitrep').onclick = openSitrep;
     if ($('#f-msg')) $('#f-msg').onsubmit = async ev => {
       ev.preventDefault(); const inp = $('#msg-in'), body = inp.value.trim(); if (!body) return;
       inp.disabled = true;
@@ -253,6 +389,7 @@
       : `<p class="empty">${c.state < 'C' ? 'En surveillance, le superviseur du plateau suit seul le signal.' : 'RACI de cet état non saisie (back-office → RACI).'}</p>`}`);
     paint('#c-side', `<button data-side="feed" aria-selected="${C.side === 'feed'}">Fil (${C.msgs.length})</button><button data-side="log" aria-selected="${C.side === 'log'}">Journal (${C.events.length})</button>`);
     paintSide();
+    paintKpi();
     bindCase(all);
   }
   function paintSide() {
@@ -290,6 +427,101 @@
     if (C.c) { if (chat && C.c.closed_at) { renderCase(); showLive(); } else paintCase(); }   // dossier clos (ici ou ailleurs) : plus de saisie
   }
 
+  /* SitRep (lot 5) : point de situation composé à partir du dossier (état, décisions, leviers, étapes, KPI, indices
+     d'anticipation), à copier (e-mail, Teams), imprimer en PDF, télécharger ou publier dans le fil. Aucune donnée
+     personnelle : fonctions, plateaux et chiffres agrégés seulement. */
+  function sitrepData() {
+    const c = C.c, now = new Date(), me = ((S.funcs || {})[S.org.id] || S.me.full_name || '');   // fonction, jamais l'e-mail
+    const stateEv = C.events.filter(e => e.kind === 'state').slice().reverse();
+    const since = stateEv.length ? stateEv[stateEv.length - 1].at : c.opened_at;
+    const lev = st => C.levers.filter(l => l.status === st).map(l => { const x = C.catalog.find(k => k.id === l.lever_id) || {}; return { name: x.name || '?', owner: l.owner_function || x.owner_function || '', gain: x.capacity_gain }; });
+    const done = (i, j) => !!((c.steps || {})[String(i + 1)] || [])[j];
+    const kpi = caseDesks().map(d => {
+      const pts = C.kpi.filter(p => p.desk_id === d.id), last = pts[pts.length - 1];
+      if (!last) return { d, none: true };
+      const during = pts.filter(p => new Date(p.at) >= new Date(new Date(c.opened_at).getTime() - 6 * 3600000));
+      const peak = during.reduce((m, p) => p.incoming != null && (!m || +p.incoming > +m.incoming) ? p : m, null);
+      return { d, last, peak, br: breaches(last, d.thresholds || {}) };
+    });
+    const gain = lev('active').reduce((a, l) => a + (+l.gain || 0), 0);
+    const sig = S.signals.find(s => s.case_id === c.id);
+    const todo = STEPS.flatMap(([n, a], i) => a.map((x, j) => ({ n, x, ok: done(i, j) }))).filter(z => !z.ok);
+    return { c, now, me, stateEv, since, active: lev('active'), proposed: lev('proposed'), released: lev('released'), kpi, gain, sig, todo,
+      progress: STEPS.map(([n, a], i) => ({ n, k: a.filter((_, j) => done(i, j)).length, t: a.length })),
+      closing: c.closed_at ? (C.events.find(e => e.kind === 'closed') || {}).text : null };
+  }
+  function sitrepText(R) {
+    const c = R.c, L = [], d = x => new Date(x).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+    L.push(`SITREP · ${c.ref} · ${c.title}`);
+    L.push(`Émis le ${d(R.now)}${R.me ? ' par ' + R.me : ''} · ${S.org.name}`);
+    L.push(`État ${c.state} · ${STATES[c.state]} (depuis ${d(R.since)}) · ouvert le ${d(c.opened_at)}${c.closed_at ? ' · clos le ' + d(c.closed_at) : ''}`, '');
+    L.push('1. SITUATION');
+    L.push(`- ${[c.dimension && DIMS[c.dimension], c.family].filter(Boolean).join(' · ') || 'Nature à préciser'}`);
+    L.push(`- Plateaux : ${caseDesks().map(x => x.name).join(', ') || 'à préciser'}${c.perimeter ? ' · périmètre : ' + c.perimeter : ''}`);
+    if (c.owner_function) L.push(`- Responsable : ${c.owner_function}`);
+    if (R.sig) L.push(`- Origine : ${R.sig.nature === 'prevision' ? 'prévision' : 'fait'} signalé par ${R.sig.source} le ${d(R.sig.created_at)}`);
+    if (R.sig && R.sig.evidence && R.sig.evidence.indicators) L.push(`- Indices d'anticipation (${R.sig.evidence.score} / ${R.sig.evidence.threshold}) : ${R.sig.evidence.indicators.map(i => i.label).join(' ; ')}`);
+    L.push('', '2. IMPACT OPÉRATIONNEL');
+    for (const k of R.kpi) {
+      if (k.none) { L.push(`- ${k.d.name} : pas d'indicateur reçu`); continue; }
+      const p = k.last;
+      L.push(`- ${k.d.name} (tranche de ${hhmm(p.at)}) : réponse ${fmtN(p.answer_rate)} %, attente ${fmtN(p.avg_wait_s)} s, abandon ${fmtN(p.abandon_rate)} %, reçus ${fmtN(p.incoming)} / traités ${fmtN(p.handled)}${p.backlog != null ? ', file ' + fmtN(p.backlog) : ''}`);
+      if (k.peak) L.push(`  pic : ${fmtN(k.peak.incoming)} appels reçus à ${hhmm(k.peak.at)}${k.d.base_capacity != null ? ` pour une capacité normale de ${fmtN(k.d.base_capacity)}${R.gain ? ` (+ ${R.gain} attendus des leviers)` : ''}` : ''}`);
+      L.push(k.br.length ? `  seuils dépassés : ${k.br.join(' ; ')}` : '  seuils respectés');
+    }
+    L.push('', '3. DÉCISIONS');
+    if (R.stateEv.length) R.stateEv.forEach(e => L.push(`- ${d(e.at)} · ${e.text}`)); else L.push('- Aucun changement d\'état depuis l\'ouverture');
+    L.push('', '4. LEVIERS');
+    L.push(R.active.length ? R.active.map(l => `- Activé : ${l.name}${l.owner ? ' (' + l.owner + ')' : ''}${l.gain ? ', +' + l.gain + ' appels / 30 min' : ''}`).join('\n') : '- Aucun levier activé');
+    if (R.proposed.length) L.push(R.proposed.map(l => `- Proposé, à décider : ${l.name}${l.owner ? ' (' + l.owner + ')' : ''}`).join('\n'));
+    if (R.released.length) L.push(R.released.map(l => `- Levé : ${l.name}`).join('\n'));
+    L.push('', '5. AVANCEMENT DU CYCLE');
+    L.push(R.progress.map((p, i) => `${i + 1}. ${p.n} : ${p.k}/${p.t}`).join(' · '));
+    if (!c.closed_at) { L.push('', '6. PROCHAINES ACTIONS'); L.push(R.todo.slice(0, 6).map(t => `- ${t.n} : ${t.x}`).join('\n') || '- Cycle complet : préparer la clôture'); }
+    if (R.closing) L.push('', '6. CLÔTURE', R.closing);
+    L.push('', `Source : journal du dossier ${c.ref} (Angor Coordination). Document opérationnel interne.`);
+    return L.join('\n');
+  }
+  function sitrepHtml(text) {
+    return text.split('\n').map(l => /^\d\. [A-ZÉÈ ]+$/.test(l) ? `<h3>${esc(l)}</h3>` : l.startsWith('SITREP') ? `<h2 style="margin:0">${esc(l)}</h2>` : l ? `<div${l.startsWith('  ') ? ' style="padding-left:16px"' : ''}>${esc(l)}</div>` : '<div style="height:6px"></div>').join('');
+  }
+  function openSitrep() {
+    const text = sitrepText(sitrepData());
+    const box = document.createElement('div');
+    box.id = 'sitrep-box';
+    box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'SitRep');
+    box.style.cssText = 'position:fixed;inset:0;z-index:2000;background:rgba(13,24,40,.55);display:grid;place-items:center;padding:16px';
+    box.innerHTML = `<div class="card" style="width:min(820px,100%);max-height:92vh;overflow:auto"><div class="orgbar"><h2 style="margin:0">Point de situation</h2>
+        <div class="row"><button class="btn small" data-sr="copy">Copier le texte</button><button class="btn small" data-sr="print">Imprimer / PDF</button><button class="btn small" data-sr="dl">Télécharger</button>
+        ${S.rank >= 2 && !C.c.closed_at ? '<button class="btn small ok" data-sr="post">Publier dans le fil</button>' : ''}<button class="btn small" data-sr="close" aria-label="Fermer">✕</button></div></div>
+      <p class="hint">Composé à partir du dossier à l'instant. Relisez avant de diffuser ; vous pouvez retoucher le texte ci-dessous.</p>
+      <textarea class="i" id="sr-text" spellcheck="true" style="min-height:52vh;font:13px/1.45 ui-monospace,Consolas,monospace">${esc(text)}</textarea><div id="sr-m"></div></div>`;
+    document.body.appendChild(box);
+    const close = () => { box.remove(); document.removeEventListener('keydown', onKey); };
+    const onKey = ev => { if (ev.key === 'Escape') close(); };
+    document.addEventListener('keydown', onKey);
+    const note = (t, k) => { box.querySelector('#sr-m').innerHTML = `<div class="msg ${k || 'ok'}">${esc(t)}</div>`; };
+    box.onclick = async ev => {
+      if (ev.target === box) return close();
+      const b = ev.target.closest('[data-sr]'); if (!b) return;
+      const t = box.querySelector('#sr-text').value;
+      if (b.dataset.sr === 'close') return close();
+      if (b.dataset.sr === 'copy') { try { await navigator.clipboard.writeText(t); note('Texte copié : collez-le dans un e-mail ou dans Teams.'); } catch (e) { box.querySelector('#sr-text').select(); note('Copie automatique refusée par le navigateur : le texte est sélectionné, faites Ctrl+C.', 'warn'); } }
+      if (b.dataset.sr === 'dl') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + t], { type: 'text/plain;charset=utf-8' })); a.download = `SitRep_${C.c.ref}_${new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '')}.txt`; document.body.appendChild(a); a.click(); a.remove(); }
+      if (b.dataset.sr === 'print') {
+        const p = document.createElement('div'); p.id = 'sitrep-print'; p.innerHTML = sitrepHtml(t); document.body.appendChild(p);
+        const st = document.createElement('style'); st.textContent = '@media print{body>*:not(#sitrep-print){display:none!important}#sitrep-print{display:block!important;font:11pt/1.45 Inter,Arial,sans-serif;color:#000}#sitrep-print h3{margin:12px 0 4px;font-size:11pt}}@media screen{#sitrep-print{display:none}}';
+        document.head.appendChild(st); window.print(); setTimeout(() => { p.remove(); st.remove(); }, 500);
+      }
+      if (b.dataset.sr === 'post') {
+        b.disabled = true;
+        try { await A.rest('ops_messages', { method: 'POST', body: { case_id: C.id, body: t.slice(0, 2000) }, headers: { Prefer: 'return=minimal' } }); note(t.length > 2000 ? 'Publié dans le fil (tronqué à 2 000 caractères ; le texte complet reste téléchargeable).' : 'Publié dans le fil.'); await refreshCase(); }
+        catch (e) { note(e.message, 'err'); } finally { b.disabled = false; }
+      }
+    };
+    box.querySelector('[data-sr="copy"]').focus();
+  }
+
   /* temps réel : client minimal du protocole Supabase Realtime (Phoenix), changements de la base filtrés par dossier.
      La base applique les mêmes règles d'accès qu'aux lectures (jeton de l'utilisateur). Sans connexion : relecture toutes les 15 s. */
   function live() {
@@ -306,7 +538,8 @@
     ws.onopen = () => {
       send('phx_join', { access_token: token, config: { broadcast: { self: false }, presence: { key: '' }, postgres_changes: [
         { event: '*', schema: 'public', table: 'ops_messages', filter: f }, { event: '*', schema: 'public', table: 'ops_case_events', filter: f },
-        { event: '*', schema: 'public', table: 'ops_case_levers', filter: f }, { event: 'UPDATE', schema: 'public', table: 'ops_cases', filter: 'id=eq.' + C.id }] } });
+        { event: '*', schema: 'public', table: 'ops_case_levers', filter: f }, { event: 'UPDATE', schema: 'public', table: 'ops_cases', filter: 'id=eq.' + C.id },
+        { event: '*', schema: 'public', table: 'ops_kpi_points', filter: 'org_id=eq.' + S.org.id }] } });
       hb = setInterval(() => {
         send('heartbeat', {}, 'phoenix');
         const now = A.session && A.session.access_token;   // jeton renouvelé par account.js : transmis au canal

@@ -138,6 +138,27 @@ create table if not exists public.ops_kpi_points (     -- indicateurs agrégés 
   primary key (desk_id, at)
 );
 create index if not exists ops_signals_org on public.ops_signals (org_id, created_at desc);
+-- anticipation (lot 6) : un signal est un fait (déjà survenu) ou une prévision (pourrait arriver), avec sa date attendue
+alter table public.ops_signals add column if not exists nature text not null default 'fait' check (nature in ('fait', 'prevision'));
+alter table public.ops_signals add column if not exists expected_at timestamptz;   -- début attendu (prévision)
+alter table public.ops_signals add column if not exists evidence jsonb;            -- indices d'un faisceau (signal d'anticipation)
+-- faisceaux d'indicateurs faibles : scénarios de pic d'activité (tempête, crue, grève…), paramétrés par le back-office
+create table if not exists public.ops_patterns (
+  id         uuid primary key default gen_random_uuid(),
+  org_id     uuid not null references public.ops_orgs (id) on delete cascade,
+  code       text not null,
+  name       text not null,
+  family     text,                                   -- même libellé que la famille des dossiers : sert à l'apprentissage
+  active     boolean not null default true,
+  window_h   int not null default 48 check (window_h between 6 and 336),   -- horizon d'anticipation
+  threshold  numeric not null default 4 check (threshold > 0),           -- poids cumulé qui déclenche la pré-alerte
+  indicators jsonb not null default '[]'::jsonb,     -- [{label, source, kind, categories, words, min_severity, scope, desk, weight}]
+  impacts    jsonb not null default '{}'::jsonb,     -- hausse attendue par plateau, en % : {"HAB": 60, "AUTO": 30}
+  updated_at timestamptz not null default now(),
+  unique (org_id, code)
+);
+-- effet du scénario : hausse de la demande (impacts = hausse en %) ou baisse de nos moyens (impacts = baisse de capacité en %)
+alter table public.ops_patterns add column if not exists effect text not null default 'demande' check (effect in ('demande', 'capacite'));
 -- un événement Angor ne devient qu'une fois un signal dans une organisation (lot 2)
 create unique index if not exists ops_signals_angor on public.ops_signals (org_id, angor_event) where angor_event is not null;
 create index if not exists ops_cases_org on public.ops_cases (org_id, state) where closed_at is null;
@@ -165,14 +186,14 @@ grant execute on function private.ops_rank(uuid), private.ops_case_org(uuid), pr
 
 do $$ declare t text; begin
   foreach t in array array['ops_orgs','ops_members','ops_desks','ops_lever_catalog','ops_raci','ops_signals','ops_cases',
-                           'ops_case_events','ops_case_levers','ops_messages','ops_kpi_points'] loop
+                           'ops_case_events','ops_case_levers','ops_messages','ops_kpi_points','ops_patterns'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from anon', t);
     execute format('grant select on public.%I to authenticated', t);
   end loop;
 end $$;
 grant insert, update, delete on public.ops_orgs, public.ops_members, public.ops_desks, public.ops_lever_catalog,
-  public.ops_raci, public.ops_kpi_points to authenticated;
+  public.ops_raci, public.ops_kpi_points, public.ops_patterns to authenticated;
 grant insert, update on public.ops_signals to authenticated;
 grant insert on public.ops_messages to authenticated;
 grant usage on sequence public.ops_messages_id_seq to authenticated;
@@ -187,7 +208,7 @@ create policy ops_orgs_update on public.ops_orgs for update to authenticated usi
   with check (private.ops_rank(id) >= 5);
 
 do $$ declare t text; begin   -- paramétrage : lu par tous les membres, écrit par le back-office
-  foreach t in array array['ops_members','ops_desks','ops_lever_catalog','ops_raci'] loop
+  foreach t in array array['ops_members','ops_desks','ops_lever_catalog','ops_raci','ops_patterns'] loop
     execute format('drop policy if exists %I on public.%I', t || '_read', t);
     execute format('create policy %I on public.%I for select to authenticated using (private.ops_rank(org_id) >= 1)', t || '_read', t);
     execute format('drop policy if exists %I on public.%I', t || '_write', t);
@@ -431,3 +452,69 @@ begin
 end $$;
 drop trigger if exists ops_keep_admin on public.ops_members;
 create trigger ops_keep_admin before update or delete on public.ops_members for each row execute function private.ops_keep_admin();
+
+-- ------------------------------------------------------------------ anticipation : apprentissage des impacts (lot 6)
+-- Pour chaque dossier d'une famille donnée, hausse réellement observée sur chaque plateau du dossier :
+--   pic = appels reçus maximum de 6 h avant l'ouverture à la clôture (48 h au plus) ;
+--   référence = 3e quartile des appels reçus sur les 7 jours précédents (une demi-heure chargée « normale »).
+-- La médiane par famille et par plateau remplace l'estimation paramétrée du faisceau dès 3 dossiers.
+create or replace function public.ops_learned_impacts(p_org uuid)
+returns table (family text, desk_id uuid, n int, median_uplift numeric, last_case timestamptz)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  -- membres de l'organisation, ou robot de collecte (clé de service : anticipation automatique, veille/coordination.py)
+  if private.ops_rank(p_org) < 1 and coalesce(nullif(current_setting('request.jwt.claim.role', true), ''),
+       nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'role', '') <> 'service_role' then
+    raise exception 'droits insuffisants';
+  end if;
+  return query
+  with cd as (
+    select c.family, c.opened_at, coalesce(c.closed_at, least(now(), c.opened_at + interval '48 hours')) as until, d.desk_id
+      from public.ops_cases c cross join lateral unnest(c.desk_ids) as d(desk_id)
+     where c.org_id = p_org and c.family is not null and c.opened_at < now() - interval '2 hours'),
+  m as (
+    select cd.family, cd.desk_id, cd.opened_at,
+      (select percentile_cont(0.75) within group (order by k.incoming) from public.ops_kpi_points k
+        where k.desk_id = cd.desk_id and k.incoming is not null
+          and k.at >= cd.opened_at - interval '7 days 6 hours' and k.at < cd.opened_at - interval '6 hours') as base,
+      (select max(k.incoming) from public.ops_kpi_points k
+        where k.desk_id = cd.desk_id and k.at >= cd.opened_at - interval '6 hours' and k.at <= cd.until) as peak
+    from cd)
+  select m.family, m.desk_id, count(*)::int,
+         round((percentile_cont(0.5) within group (order by (m.peak / m.base - 1) * 100))::numeric, 0), max(m.opened_at)
+    from m where m.base > 0 and m.peak is not null
+   group by m.family, m.desk_id;
+end $$;
+revoke execute on function public.ops_learned_impacts(uuid) from public, anon;
+grant execute on function public.ops_learned_impacts(uuid) to authenticated;
+
+-- ------------------------------------------------------------------ calibrage sur l'historique (lot 6)
+-- Un épisode passé (tempête de janvier, grève de mars…) importé par le back-office devient un dossier historique clos :
+-- avec l'historique des KPI importé pour la même période, ops_learned_impacts mesure la vraie hausse dès le premier jour.
+-- Les dossiers historiques n'écrivent rien dans le fil (pas d'annonce système), seulement deux lignes de journal.
+create or replace function public.ops_import_episode(p_org uuid, p_title text, p_family text, p_desks text[],
+  p_start timestamptz, p_end timestamptz) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare v_id uuid; v_desks uuid[];
+begin
+  if private.ops_rank(p_org) < 5 then raise exception 'droits insuffisants'; end if;
+  if coalesce(length(trim(p_title)), 0) < 3 or coalesce(length(trim(p_family)), 0) < 3 then raise exception 'titre et famille obligatoires'; end if;
+  if p_start is null or p_end is null or p_end <= p_start or p_end > now() then raise exception 'dates invalides (fin après début, dans le passé)'; end if;
+  if p_end - p_start > interval '30 days' then raise exception 'épisode de plus de 30 jours'; end if;
+  select coalesce(array_agg(d.id), '{}') into v_desks from public.ops_desks d where d.org_id = p_org and upper(d.code) = any (
+    select upper(trim(x)) from unnest(p_desks) x);
+  if cardinality(v_desks) = 0 then raise exception 'aucun plateau reconnu'; end if;
+  select id into v_id from public.ops_cases where org_id = p_org and opened_at = p_start and family = trim(p_family)
+    and ref like 'HIST-%' limit 1;
+  if v_id is not null then return v_id; end if;   -- réimport : déjà présent
+  insert into public.ops_cases (org_id, ref, title, state, family, desk_ids, perimeter, opened_at, closed_at, steps)
+    values (p_org, 'HIST-' || to_char(p_start at time zone 'Europe/Paris', 'YYYYMMDD') || '-' || substr(md5(random()::text), 1, 4),
+            trim(p_title), 'A', trim(p_family), v_desks, 'épisode historique (calibrage)', p_start, p_end, '{}')
+    returning id into v_id;
+  insert into public.ops_case_events (case_id, at, kind, text, payload) values
+    (v_id, p_start, 'created', format('Épisode historique importé : « %s » (%s).', trim(p_title), trim(p_family)), '{"historical": true}'),
+    (v_id, p_end, 'closed', 'Fin de l''épisode historique.', '{"historical": true}');
+  return v_id;
+end $$;
+revoke execute on function public.ops_import_episode(uuid, text, text, text[], timestamptz, timestamptz) from public, anon;
+grant execute on function public.ops_import_episode(uuid, text, text, text[], timestamptz, timestamptz) to authenticated;
