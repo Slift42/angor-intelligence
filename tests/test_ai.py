@@ -88,7 +88,7 @@ def test_erreur_api_ne_casse_pas_la_collecte(monkeypatch):
 def test_consignes_couvrent_les_erreurs_du_jeu_de_controle():
     s = ai.SYSTEM.lower()
     for motif in ("huracán", "on this day", "forecasts and warnings", "judicial", "aid, funding", "albany",
-                  "earthquake", "poster"):
+                  "earthquake", "poster", "risk or a threat"):
         assert motif in s, motif
 
 

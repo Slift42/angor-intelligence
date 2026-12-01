@@ -4,6 +4,38 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.33 – Angor Coordination : base de données et back-office des opérations (1er décembre 2026)
+
+- **Nouvelle base « Coordination »** pour les centres d'assistance (`supabase/coordination.sql`, à exécuter après
+  `schema.sql`) : organisations et membres, rôles viewer / agent / supervisor / coordinator / ops_admin (back-office des
+  opérations), plateaux et seuils, catalogue de leviers, RACI, signaux, dossiers (états A à E), journal des décisions en
+  ajout seul, leviers par dossier, fil de discussion en temps réel, KPI par plateau et par demi-heure.
+- Chaque décision passe par une fonction qui la trace : ouverture, changement d'état (motif obligatoire, crise réservée
+  au coordinateur), levier, étape, clôture (résumé obligatoire). Droits vérifiés sur un PostgreSQL local.
+
+- **Back-office des opérations** (`docs/coordination-admin.html`, lien « Opérations » depuis l'administration) :
+  organisation et préfixe des dossiers, familles de perturbations ; membres ajoutés par leur e-mail de compte Angor, avec
+  rôle, fonction et plateaux suivis ; plateaux et seuils d'alerte ; catalogue de leviers (un levier déjà utilisé ne se
+  supprime pas) ; RACI par état et par étape ; import CSV des KPI par plateau et par demi-heure, vérifié ligne par ligne
+  avant envoi. Bouton « Charger le paramétrage type » (plateaux, leviers et RACI de la maquette validée). Côté base :
+  `ops_member_list`, `ops_add_member`, `ops_seed_org`, et une organisation garde toujours un administrateur.
+- **Page de coordination, lot 2** (`docs/coordination.html`) : registre des signaux (à traiter, dossiers, écartés),
+  veille Angor (événements des pays suivis, au-dessus d'une gravité choisie, des 72 dernières heures, transformés en signal
+  en un clic, jamais deux fois), saisie manuelle d'un signal, qualification (surveiller, écarter) et ouverture d'un
+  dossier en état C, D ou E (E réservé aux coordinateurs), liste des dossiers ouverts. Pays suivis et gravité minimale
+  se règlent dans le back-office. Le suivi du dossier (leviers, étapes, fil en temps réel, KPI, SitRep) suit au lot 3.
+- **Suivi du dossier, lot 3** (`docs/coordination.html#case-…`) : changement d'état avec motif obligatoire (escalade
+  ou désescalade, E réservé aux coordinateurs), cycle de traitement en 5 étapes, leviers (proposer, activer, lever ;
+  gain de capacité attendu affiché), « qui fait quoi » de l'état courant (RACI), fil de coordination en temps réel
+  (Supabase Realtime, sans bibliothèque ; à défaut relecture toutes les 15 s), journal des décisions, clôture avec
+  résumé (coordinateurs). Chaque décision passe par les fonctions de la base, qui la tracent dans le journal et le fil.
+- **Métronome de collecte** (`supabase/metronome.sql`) : la base Supabase relance le robot toutes les 30 minutes, car la
+  planification de GitHub a sauté plus de 7 heures dans la nuit du 1er décembre (carte figée de 1 h 37 à 8 h).
+- **Tri par IA** : en ligne depuis la nuit, environ 88 % de précision sur les 51 premières fiches (65 % avec les
+  mots-clés seuls) ; consigne renforcée contre les articles sur un risque, une menace ou une réaction.
+
+Pour le développeur : `doc/COORDINATION.md`, `tests/test_coordination.py`. Aucune page du site ne change encore.
+
 ## v0.32 – Méthode en anglais, tendances France revues (1er décembre 2026)
 
 - **Page Méthode en anglais** (`methodology.html`), générée depuis la page française comme l'aide ; les tableaux

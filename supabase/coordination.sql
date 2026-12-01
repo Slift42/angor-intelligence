@@ -1,0 +1,433 @@
+-- Angor Coordination (lot 1) : coordination des perturbations d'un centre d'assistance – v0.33.
+-- À exécuter APRÈS supabase/schema.sql (profils, private.is_admin…). Relançable sans perte de données.
+--
+-- Modèle (présentation « Résilience opérationnelle », générique et paramétrable) :
+--   états A Normal · B Surveillance · C Perturbation · D Incident · E Crise ; dimension demande / capacité / combinée ;
+--   cycle en 5 étapes (détecter et qualifier, répondre, communiquer, suivre, clore) ; matrice RACI par état.
+--
+-- Deux espaces :
+--   back-office des opérations (rôle d'organisation « ops_admin ») : membres et rôles, plateaux et seuils, familles,
+--     catalogue de leviers, RACI, numérotation des dossiers ;
+--   front des opérations (coordinator, supervisor, agent, viewer) : signaux, dossiers, leviers, journal, fil, KPI.
+-- Droits (fonctions private.ops_*) :
+--   viewer : lit tout ce qui concerne son organisation ;
+--   agent : + écrit dans le fil de discussion ;
+--   supervisor : + crée et qualifie des signaux, ouvre des dossiers jusqu'à D, coche les étapes, propose/active des leviers ;
+--   coordinator : + escalade jusqu'à E (crise), clôt un dossier ;
+--   ops_admin : + paramétrage et membres (back-office) ;
+--   administrateur Angor (private.is_admin) : crée les organisations, intervient partout.
+-- Le journal (ops_case_events) est en ajout seul : toute décision passe par une fonction qui l'écrit dans la même
+-- transaction (ops_open_case, ops_set_state, ops_set_lever, ops_set_step, ops_close_case).
+-- RGPD : aucune donnée de client final ; les messages ne contiennent que des informations opérationnelles (rappel affiché
+-- dans l'interface) ; les KPI sont agrégés par plateau et par tranche horaire, jamais par agent.
+
+-- ------------------------------------------------------------------ organisations et membres (back-office)
+create table if not exists public.ops_orgs (
+  id          uuid primary key default gen_random_uuid(),
+  name        text not null,
+  case_prefix text not null default 'PERT' check (case_prefix ~ '^[A-Z]{2,8}$'),
+  case_seq    int  not null default 0,
+  settings    jsonb not null default '{}'::jsonb,   -- libellés des états, familles, rappel RGPD du fil…
+  created_at  timestamptz not null default now()
+);
+create table if not exists public.ops_members (
+  org_id     uuid not null references public.ops_orgs (id) on delete cascade,
+  user_id    uuid not null references auth.users (id) on delete cascade,
+  ops_role   text not null default 'viewer' check (ops_role in ('ops_admin', 'coordinator', 'supervisor', 'agent', 'viewer')),
+  function   text,                                  -- fonction affichée et utilisée par la RACI (« Superviseur Habitation »)
+  desk_ids   uuid[] not null default '{}',          -- plateaux suivis (vide = tous)
+  created_at timestamptz not null default now(),
+  primary key (org_id, user_id)
+);
+create table if not exists public.ops_desks (          -- plateaux : habitation, dépannage automobile, travel…
+  id         uuid primary key default gen_random_uuid(),
+  org_id     uuid not null references public.ops_orgs (id) on delete cascade,
+  code       text not null,
+  name       text not null,
+  base_capacity numeric,                             -- appels traités par demi-heure en régime normal
+  thresholds jsonb not null default '{"answer_rate_min": 80, "avg_wait_max_s": 120, "abandon_max": 8}'::jsonb,
+  active     boolean not null default true,
+  unique (org_id, code)
+);
+create table if not exists public.ops_lever_catalog (
+  id            uuid primary key default gen_random_uuid(),
+  org_id        uuid not null references public.ops_orgs (id) on delete cascade,
+  code          text not null,
+  name          text not null,
+  capacity_gain numeric,                             -- gain de capacité attendu (appels par demi-heure), indicatif
+  owner_function text,                               -- fonction qui active habituellement ce levier
+  min_state     text not null default 'C' check (min_state in ('B', 'C', 'D', 'E')),
+  unique (org_id, code)
+);
+create table if not exists public.ops_raci (
+  org_id   uuid not null references public.ops_orgs (id) on delete cascade,
+  state    text not null check (state in ('B', 'C', 'D', 'E')),
+  step     int  not null check (step between 1 and 5),
+  r text, a text, c text, i text,                    -- fonctions (texte libre, paramétrable)
+  primary key (org_id, state, step)
+);
+
+-- ------------------------------------------------------------------ signaux et dossiers (front des opérations)
+create table if not exists public.ops_signals (
+  id          uuid primary key default gen_random_uuid(),
+  org_id      uuid not null references public.ops_orgs (id) on delete cascade,
+  created_at  timestamptz not null default now(),
+  created_by  uuid default auth.uid(),
+  source      text not null,                         -- « Vigicrues », « Angor · presse », « Indicateur interne »…
+  angor_event text,                                  -- identifiant de l'événement Angor d'origine, le cas échéant
+  title       text not null check (length(title) between 3 and 300),
+  place       text,
+  lat double precision, lon double precision,
+  desk_id     uuid references public.ops_desks (id) on delete set null,
+  dimension   text check (dimension in ('demande', 'capacite', 'combinee')),
+  family      text,
+  status      text not null default 'new' check (status in ('new', 'watch', 'qualified', 'ignored')),
+  case_id     uuid
+);
+create table if not exists public.ops_cases (
+  id          uuid primary key default gen_random_uuid(),
+  org_id      uuid not null references public.ops_orgs (id) on delete cascade,
+  ref         text not null,
+  title       text not null,
+  state       text not null check (state in ('A', 'B', 'C', 'D', 'E')),
+  dimension   text check (dimension in ('demande', 'capacite', 'combinee')),
+  family      text,
+  desk_ids    uuid[] not null default '{}',
+  perimeter   text,
+  owner_function text,
+  owner_user  uuid,
+  steps       jsonb not null default '{}'::jsonb,    -- {"1": [true,true,false], …}
+  opened_at   timestamptz not null default now(),
+  closed_at   timestamptz,
+  unique (org_id, ref)
+);
+create table if not exists public.ops_case_events (    -- journal des décisions, en ajout seul
+  id       bigserial primary key,
+  case_id  uuid not null references public.ops_cases (id) on delete cascade,
+  at       timestamptz not null default now(),
+  actor    uuid default auth.uid(),
+  kind     text not null check (kind in ('created', 'state', 'lever', 'step', 'closed', 'note')),
+  text     text not null,
+  payload  jsonb not null default '{}'::jsonb
+);
+create table if not exists public.ops_case_levers (
+  case_id   uuid not null references public.ops_cases (id) on delete cascade,
+  lever_id  uuid not null references public.ops_lever_catalog (id) on delete cascade,
+  status    text not null check (status in ('proposed', 'active', 'released')),
+  owner_function text,
+  updated_at timestamptz not null default now(),
+  updated_by uuid default auth.uid(),
+  primary key (case_id, lever_id)
+);
+create table if not exists public.ops_messages (       -- fil de coordination (temps réel)
+  id        bigserial primary key,
+  case_id   uuid not null references public.ops_cases (id) on delete cascade,
+  at        timestamptz not null default now(),
+  author    uuid default auth.uid(),
+  author_label text,                                  -- fonction au moment du message (posée par le serveur)
+  system    boolean not null default false,
+  body      text not null check (length(body) between 1 and 2000)
+);
+create table if not exists public.ops_kpi_points (     -- indicateurs agrégés par plateau et par tranche
+  org_id    uuid not null references public.ops_orgs (id) on delete cascade,
+  desk_id   uuid not null references public.ops_desks (id) on delete cascade,
+  at        timestamptz not null,                     -- début de la tranche (30 min)
+  incoming  int, handled int, capacity int,
+  answer_rate numeric, avg_wait_s int, abandon_rate numeric, backlog int,
+  source    text,                                     -- « import CSV », « ACD », « saisie »
+  primary key (desk_id, at)
+);
+create index if not exists ops_signals_org on public.ops_signals (org_id, created_at desc);
+-- un événement Angor ne devient qu'une fois un signal dans une organisation (lot 2)
+create unique index if not exists ops_signals_angor on public.ops_signals (org_id, angor_event) where angor_event is not null;
+create index if not exists ops_cases_org on public.ops_cases (org_id, state) where closed_at is null;
+create index if not exists ops_events_case on public.ops_case_events (case_id, at);
+create index if not exists ops_messages_case on public.ops_messages (case_id, at);
+create index if not exists ops_kpi_desk on public.ops_kpi_points (org_id, desk_id, at desc);
+
+-- ------------------------------------------------------------------ droits
+create or replace function private.ops_rank(p_org uuid) returns int
+language sql stable security definer set search_path = '' as $$
+  select case when private.is_admin() then 5 else coalesce((select case m.ops_role
+    when 'ops_admin' then 5 when 'coordinator' then 4 when 'supervisor' then 3 when 'agent' then 2 else 1 end
+    from public.ops_members m join public.profiles p on p.id = m.user_id
+    where m.org_id = p_org and m.user_id = auth.uid() and p.status = 'approved'), 0) end
+$$;
+create or replace function private.ops_case_org(p_case uuid) returns uuid
+language sql stable security definer set search_path = '' as $$ select org_id from public.ops_cases where id = p_case $$;
+create or replace function private.ops_label(p_org uuid) returns text
+language sql stable security definer set search_path = '' as $$
+  select coalesce(nullif(m.function, ''), nullif(p.full_name, ''), p.email)
+    from public.profiles p left join public.ops_members m on m.user_id = p.id and m.org_id = p_org where p.id = auth.uid()
+$$;
+revoke execute on function private.ops_rank(uuid), private.ops_case_org(uuid), private.ops_label(uuid) from public, anon;
+grant execute on function private.ops_rank(uuid), private.ops_case_org(uuid), private.ops_label(uuid) to authenticated;
+
+do $$ declare t text; begin
+  foreach t in array array['ops_orgs','ops_members','ops_desks','ops_lever_catalog','ops_raci','ops_signals','ops_cases',
+                           'ops_case_events','ops_case_levers','ops_messages','ops_kpi_points'] loop
+    execute format('alter table public.%I enable row level security', t);
+    execute format('revoke all on public.%I from anon', t);
+    execute format('grant select on public.%I to authenticated', t);
+  end loop;
+end $$;
+grant insert, update, delete on public.ops_orgs, public.ops_members, public.ops_desks, public.ops_lever_catalog,
+  public.ops_raci, public.ops_kpi_points to authenticated;
+grant insert, update on public.ops_signals to authenticated;
+grant insert on public.ops_messages to authenticated;
+grant usage on sequence public.ops_messages_id_seq to authenticated;
+-- dossiers, journal et leviers : jamais d'écriture directe, uniquement par les fonctions ci-dessous
+
+drop policy if exists ops_orgs_read on public.ops_orgs;
+create policy ops_orgs_read on public.ops_orgs for select to authenticated using (private.ops_rank(id) >= 1);
+drop policy if exists ops_orgs_admin on public.ops_orgs;
+create policy ops_orgs_admin on public.ops_orgs for all to authenticated using (private.is_admin()) with check (private.is_admin());
+drop policy if exists ops_orgs_update on public.ops_orgs;
+create policy ops_orgs_update on public.ops_orgs for update to authenticated using (private.ops_rank(id) >= 5)
+  with check (private.ops_rank(id) >= 5);
+
+do $$ declare t text; begin   -- paramétrage : lu par tous les membres, écrit par le back-office
+  foreach t in array array['ops_members','ops_desks','ops_lever_catalog','ops_raci'] loop
+    execute format('drop policy if exists %I on public.%I', t || '_read', t);
+    execute format('create policy %I on public.%I for select to authenticated using (private.ops_rank(org_id) >= 1)', t || '_read', t);
+    execute format('drop policy if exists %I on public.%I', t || '_write', t);
+    execute format('create policy %I on public.%I for all to authenticated using (private.ops_rank(org_id) >= 5) '
+                   'with check (private.ops_rank(org_id) >= 5)', t || '_write', t);
+  end loop;
+end $$;
+-- un membre voit sa propre ligne même s'il n'est pas encore approuvé
+drop policy if exists ops_members_self on public.ops_members;
+create policy ops_members_self on public.ops_members for select to authenticated using (user_id = auth.uid());
+
+drop policy if exists ops_signals_read on public.ops_signals;
+create policy ops_signals_read on public.ops_signals for select to authenticated using (private.ops_rank(org_id) >= 1);
+drop policy if exists ops_signals_insert on public.ops_signals;
+create policy ops_signals_insert on public.ops_signals for insert to authenticated
+  with check (private.ops_rank(org_id) >= 3 and status in ('new', 'watch') and case_id is null);
+drop policy if exists ops_signals_update on public.ops_signals;
+create policy ops_signals_update on public.ops_signals for update to authenticated
+  using (private.ops_rank(org_id) >= 3 and status <> 'qualified') with check (private.ops_rank(org_id) >= 3 and status in ('new', 'watch', 'ignored') and case_id is null);
+
+drop policy if exists ops_cases_read on public.ops_cases;
+create policy ops_cases_read on public.ops_cases for select to authenticated using (private.ops_rank(org_id) >= 1);
+drop policy if exists ops_events_read on public.ops_case_events;
+create policy ops_events_read on public.ops_case_events for select to authenticated using (private.ops_rank(private.ops_case_org(case_id)) >= 1);
+drop policy if exists ops_levers_read on public.ops_case_levers;
+create policy ops_levers_read on public.ops_case_levers for select to authenticated using (private.ops_rank(private.ops_case_org(case_id)) >= 1);
+drop policy if exists ops_messages_read on public.ops_messages;
+create policy ops_messages_read on public.ops_messages for select to authenticated using (private.ops_rank(private.ops_case_org(case_id)) >= 1);
+drop policy if exists ops_messages_insert on public.ops_messages;
+create policy ops_messages_insert on public.ops_messages for insert to authenticated
+  with check (private.ops_rank(private.ops_case_org(case_id)) >= 2 and system = false and author = auth.uid());
+drop policy if exists ops_kpi_read on public.ops_kpi_points;
+create policy ops_kpi_read on public.ops_kpi_points for select to authenticated using (private.ops_rank(org_id) >= 1);
+drop policy if exists ops_kpi_write on public.ops_kpi_points;
+create policy ops_kpi_write on public.ops_kpi_points for all to authenticated using (private.ops_rank(org_id) >= 5)
+  with check (private.ops_rank(org_id) >= 5);   -- import par le back-office ; un connecteur passera par la clé de service
+
+-- le serveur pose l'auteur et sa fonction : impossible d'écrire au nom d'un autre
+create or replace function private.ops_message_guard() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not new.system then
+    new.author := auth.uid();
+    new.author_label := private.ops_label(private.ops_case_org(new.case_id));
+  end if;
+  new.at := now();
+  return new;
+end $$;
+drop trigger if exists ops_message_guard on public.ops_messages;
+create trigger ops_message_guard before insert on public.ops_messages for each row execute function private.ops_message_guard();
+
+-- ------------------------------------------------------------------ décisions (une fonction = une décision tracée)
+create or replace function private.ops_trace(p_case uuid, p_kind text, p_text text, p_payload jsonb default '{}')
+returns void language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.ops_case_events (case_id, kind, text, payload) values (p_case, p_kind, p_text, p_payload);
+  insert into public.ops_messages (case_id, system, author_label, body) values (p_case, true, 'Système', p_text);
+end $$;
+revoke execute on function private.ops_trace(uuid, text, text, jsonb) from public, anon, authenticated;
+
+create or replace function public.ops_open_case(p_signal uuid, p_state text, p_dimension text, p_family text,
+  p_desk uuid, p_perimeter text, p_owner_function text) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare s public.ops_signals; o public.ops_orgs; v_id uuid; v_ref text;
+begin
+  select * into s from public.ops_signals where id = p_signal for update;
+  if s.id is null then raise exception 'signal inconnu'; end if;
+  if s.status = 'qualified' then raise exception 'signal déjà rattaché à un dossier'; end if;
+  if p_state not in ('C', 'D', 'E') then raise exception 'un dossier s''ouvre à partir de l''état C'; end if;
+  if private.ops_rank(s.org_id) < (case when p_state = 'E' then 4 else 3 end) then raise exception 'droits insuffisants'; end if;
+  update public.ops_orgs set case_seq = case_seq + 1 where id = s.org_id returning * into o;
+  v_ref := o.case_prefix || '-' || to_char(now(), 'YYYY') || '-' || lpad(o.case_seq::text, 3, '0');
+  insert into public.ops_cases (org_id, ref, title, state, dimension, family, desk_ids, perimeter, owner_function, owner_user, steps)
+    values (s.org_id, v_ref, s.title, p_state, p_dimension, p_family, case when p_desk is null then '{}'::uuid[] else array[p_desk] end,
+            coalesce(nullif(p_perimeter, ''), s.place), p_owner_function, auth.uid(), '{"1": [true, true, true]}')
+    returning id into v_id;
+  update public.ops_signals set status = 'qualified', case_id = v_id, dimension = p_dimension, family = p_family,
+    desk_id = coalesce(p_desk, desk_id) where id = s.id;
+  perform private.ops_trace(v_id, 'created', format('Dossier %s ouvert depuis le signal « %s » (%s), état %s.', v_ref, s.title, s.source, p_state),
+                            jsonb_build_object('signal', s.id, 'state', p_state));
+  return v_id;
+end $$;
+
+create or replace function public.ops_set_state(p_case uuid, p_state text, p_reason text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare c public.ops_cases;
+begin
+  select * into c from public.ops_cases where id = p_case for update;
+  if c.id is null or c.closed_at is not null then raise exception 'dossier inconnu ou clos'; end if;
+  if p_state not in ('A', 'B', 'C', 'D', 'E') or p_state = c.state then raise exception 'état invalide'; end if;
+  if coalesce(length(trim(p_reason)), 0) < 5 then raise exception 'motif obligatoire'; end if;
+  if private.ops_rank(c.org_id) < (case when p_state = 'E' or c.state = 'E' then 4 else 3 end) then raise exception 'droits insuffisants'; end if;
+  update public.ops_cases set state = p_state where id = p_case;
+  perform private.ops_trace(p_case, 'state', format('%s %s → %s : « %s » (%s).', case when p_state > c.state then 'Escalade' else 'Désescalade' end,
+                            c.state, p_state, trim(p_reason), private.ops_label(c.org_id)), jsonb_build_object('from', c.state, 'to', p_state));
+end $$;
+
+create or replace function public.ops_set_lever(p_case uuid, p_lever uuid, p_status text, p_owner_function text default null) returns void
+language plpgsql security definer set search_path = '' as $$
+declare c public.ops_cases; l public.ops_lever_catalog;
+begin
+  select * into c from public.ops_cases where id = p_case;
+  select * into l from public.ops_lever_catalog where id = p_lever and org_id = c.org_id;
+  if c.id is null or l.id is null or c.closed_at is not null then raise exception 'dossier ou levier inconnu'; end if;
+  if p_status not in ('proposed', 'active', 'released') then raise exception 'statut invalide'; end if;
+  if private.ops_rank(c.org_id) < 3 then raise exception 'droits insuffisants'; end if;
+  insert into public.ops_case_levers (case_id, lever_id, status, owner_function)
+    values (p_case, p_lever, p_status, coalesce(p_owner_function, l.owner_function))
+    on conflict (case_id, lever_id) do update set status = excluded.status, owner_function = excluded.owner_function,
+      updated_at = now(), updated_by = auth.uid();
+  perform private.ops_trace(p_case, 'lever', format('Levier %s : %s (%s).',
+    case p_status when 'active' then 'activé' when 'released' then 'levé' else 'proposé' end, l.name,
+    coalesce(p_owner_function, l.owner_function, private.ops_label(c.org_id))), jsonb_build_object('lever', l.code, 'status', p_status));
+end $$;
+
+create or replace function public.ops_set_step(p_case uuid, p_step int, p_item int, p_done boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+declare c public.ops_cases; arr jsonb;
+begin
+  select * into c from public.ops_cases where id = p_case for update;
+  if c.id is null or c.closed_at is not null then raise exception 'dossier inconnu ou clos'; end if;
+  if p_step not between 1 and 5 or p_item not between 0 and 2 then raise exception 'étape invalide'; end if;
+  if private.ops_rank(c.org_id) < 3 then raise exception 'droits insuffisants'; end if;
+  arr := coalesce(c.steps -> p_step::text, '[false, false, false]');
+  arr := jsonb_set(arr, array[p_item::text], to_jsonb(p_done));
+  update public.ops_cases set steps = jsonb_set(steps, array[p_step::text], arr) where id = p_case;
+  insert into public.ops_case_events (case_id, kind, text, payload)
+    values (p_case, 'step', format('Étape %s, action %s : %s', p_step, p_item + 1, case when p_done then 'faite' else 'rouverte' end),
+            jsonb_build_object('step', p_step, 'item', p_item, 'done', p_done));
+end $$;
+
+create or replace function public.ops_close_case(p_case uuid, p_summary text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare c public.ops_cases;
+begin
+  select * into c from public.ops_cases where id = p_case for update;
+  if c.id is null or c.closed_at is not null then raise exception 'dossier inconnu ou déjà clos'; end if;
+  if private.ops_rank(c.org_id) < 4 then raise exception 'seul un coordinateur peut clore'; end if;
+  if coalesce(length(trim(p_summary)), 0) < 10 then raise exception 'résumé de clôture obligatoire'; end if;
+  update public.ops_cases set closed_at = now(), state = 'A' where id = p_case;
+  perform private.ops_trace(p_case, 'closed', format('Clôture validée : %s', trim(p_summary)), '{}');
+end $$;
+
+revoke execute on function public.ops_open_case(uuid, text, text, text, uuid, text, text), public.ops_set_state(uuid, text, text),
+  public.ops_set_lever(uuid, uuid, text, text), public.ops_set_step(uuid, int, int, boolean), public.ops_close_case(uuid, text) from public, anon;
+grant execute on function public.ops_open_case(uuid, text, text, text, uuid, text, text), public.ops_set_state(uuid, text, text),
+  public.ops_set_lever(uuid, uuid, text, text), public.ops_set_step(uuid, int, int, boolean), public.ops_close_case(uuid, text) to authenticated;
+
+-- ------------------------------------------------------------------ temps réel (fil, journal, KPI)
+do $$ declare t text; begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    foreach t in array array['ops_messages', 'ops_case_events', 'ops_case_levers', 'ops_kpi_points', 'ops_cases', 'ops_signals'] loop
+      if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = t) then
+        execute format('alter publication supabase_realtime add table public.%I', t);
+      end if;
+    end loop;
+  end if;
+end $$;
+
+-- ------------------------------------------------------------------ back-office des opérations (v0.33)
+-- Utilisé par docs/coordination-admin.html. L'administrateur des opérations (ops_admin) ne lit pas la table des comptes
+-- (profiles) : les trois fonctions ci-dessous lui donnent juste ce qu'il faut, et seulement pour son organisation.
+
+-- membres d'une organisation, avec nom et e-mail (back-office seulement)
+create or replace function public.ops_member_list(p_org uuid)
+returns table (user_id uuid, email text, full_name text, account_status text, ops_role text, function text, desk_ids uuid[])
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  if private.ops_rank(p_org) < 5 then raise exception 'droits insuffisants'; end if;
+  return query select m.user_id, p.email, p.full_name, p.status, m.ops_role, m.function, m.desk_ids
+    from public.ops_members m join public.profiles p on p.id = m.user_id where m.org_id = p_org order by m.ops_role, p.full_name;
+end $$;
+
+-- ajouter (ou modifier) un membre par son adresse e-mail : le compte Angor doit exister
+create or replace function public.ops_add_member(p_org uuid, p_email text, p_role text, p_function text)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare v_user uuid;
+begin
+  if private.ops_rank(p_org) < 5 then raise exception 'droits insuffisants'; end if;
+  if p_role not in ('ops_admin', 'coordinator', 'supervisor', 'agent', 'viewer') then raise exception 'rôle inconnu'; end if;
+  select id into v_user from public.profiles where lower(email) = lower(trim(p_email)) limit 1;
+  if v_user is null then raise exception 'aucun compte Angor avec cette adresse : la personne doit d''abord créer son compte'; end if;
+  insert into public.ops_members (org_id, user_id, ops_role, function) values (p_org, v_user, p_role, nullif(trim(p_function), ''))
+    on conflict (org_id, user_id) do update set ops_role = excluded.ops_role, function = excluded.function;
+  return v_user;
+end $$;
+
+-- paramétrage type (maquette validée) : plateaux, leviers et RACI, seulement là où rien n'est encore saisi
+create or replace function public.ops_seed_org(p_org uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+declare n_d int := 0; n_l int := 0; n_r int := 0; s text; st int;
+begin
+  if private.ops_rank(p_org) < 5 then raise exception 'droits insuffisants'; end if;
+  if not exists (select 1 from public.ops_desks where org_id = p_org) then
+    insert into public.ops_desks (org_id, code, name, base_capacity) values
+      (p_org, 'HAB', 'Habitation', 60), (p_org, 'AUTO', 'Dépannage automobile', 80), (p_org, 'TRAV', 'Travel management', 40);
+    n_d := 3;
+  end if;
+  if not exists (select 1 from public.ops_lever_catalog where org_id = p_org) then
+    insert into public.ops_lever_catalog (org_id, code, name, capacity_gain, owner_function, min_state) values
+      (p_org, 'RENFORT', 'Renfort d''agents d''autres plateaux', 14, 'Planification', 'C'),
+      (p_org, 'DEBORD', 'Débordement vers un prestataire partenaire', 18, 'Achats prestataires', 'D'),
+      (p_org, 'SVI', 'Message d''attente SVI et rappel automatique', 8, 'Superviseur du plateau', 'C'),
+      (p_org, 'PRIO', 'Priorisation des dossiers urgents (personnes vulnérables)', 5, 'Superviseur du plateau', 'C'),
+      (p_org, 'HSUP', 'Heures supplémentaires et rappel de congés', 10, 'Responsable du plateau', 'D'),
+      (p_org, 'RESEAU2', 'Activation du réseau de dépanneurs secondaire', 6, 'Achats prestataires', 'D');
+    n_l := 6;
+  end if;
+  if not exists (select 1 from public.ops_raci where org_id = p_org) then
+    foreach s in array array['C', 'D', 'E'] loop
+      for st in 1..5 loop
+        insert into public.ops_raci (org_id, state, step, r, a, c, i) values (p_org, s, st,
+          case s when 'C' then 'Superviseur du plateau' when 'D' then 'Coordinateur central' else 'Cellule de crise' end,
+          case s when 'C' then 'Responsable du plateau' when 'D' then 'Directeur des opérations' else 'Direction générale' end,
+          case s when 'C' then 'Planification' when 'D' then 'Responsables des plateaux, Achats prestataires'
+                 else 'Juridique, Communication, Prestataires clés' end,
+          case s when 'C' then 'Coordination centrale' when 'D' then 'Direction, Communication' else 'Ensemble des équipes' end);
+        n_r := n_r + 1;
+      end loop;
+    end loop;
+  end if;
+  return format('%s plateaux, %s leviers, %s lignes RACI ajoutés', n_d, n_l, n_r);
+end $$;
+
+revoke execute on function public.ops_member_list(uuid), public.ops_add_member(uuid, text, text, text), public.ops_seed_org(uuid)
+  from public, anon;
+grant execute on function public.ops_member_list(uuid), public.ops_add_member(uuid, text, text, text), public.ops_seed_org(uuid)
+  to authenticated;
+
+-- une organisation garde toujours au moins un administrateur des opérations (sauf action d'un administrateur Angor)
+create or replace function private.ops_keep_admin() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if old.ops_role = 'ops_admin' and (tg_op = 'DELETE' or new.ops_role <> 'ops_admin') and not private.is_admin()
+     and exists (select 1 from auth.users where id = old.user_id)            -- compte supprimé : la cascade passe
+     and exists (select 1 from public.ops_orgs where id = old.org_id)        -- organisation supprimée : idem
+     and not exists (select 1 from public.ops_members where org_id = old.org_id and ops_role = 'ops_admin' and user_id <> old.user_id) then
+    raise exception 'dernier administrateur des opérations : nommez-en un autre avant';
+  end if;
+  return case when tg_op = 'DELETE' then old else new end;
+end $$;
+drop trigger if exists ops_keep_admin on public.ops_members;
+create trigger ops_keep_admin before update or delete on public.ops_members for each row execute function private.ops_keep_admin();

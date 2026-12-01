@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13263D">
+<meta name="robots" content="noindex">
+<title>Angor Coordination</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="account.css?v=0">
+<style>
+  .wrap > * { min-width: 0; }
+  .scroll { overflow-x: auto; }
+  @media (max-width: 600px) { .grid2 { grid-template-columns: 1fr; } }
+  .orgbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+  .orgbar h1 { font-size: 22px; margin: 0; }
+  .split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 14px; align-items: start; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+  .sig { display: block; width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 10px 12px; margin: 0 0 8px; cursor: pointer; font: inherit; color: var(--ink); }
+  .sig:hover { border-color: var(--ink-2); }
+  .sig[aria-current="true"] { border-color: var(--ink); box-shadow: inset 3px 0 0 var(--ink); }
+  .sig .meta, .meta { font-size: 12px; color: var(--muted); }
+  .sig .t { font-weight: 600; margin: 2px 0 4px; }
+  .st { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff; }
+  .st.new { background: #2563A8; } .st.watch { background: #B7791F; } .st.qualified { background: #2F7D4F; } .st.ignored { background: #7A8694; }
+  .state { display: inline-block; min-width: 22px; text-align: center; padding: 1px 7px; border-radius: 6px; font-size: 12px; font-weight: 800; color: #fff; }
+  .state.A { background: #2F7D4F; } .state.B { background: #2563A8; } .state.C { background: #B7791F; } .state.D { background: #C2522B; } .state.E { background: #A3192E; }
+  .sev { font-weight: 700; } .sev.s3, .sev.s4 { color: var(--bad); }
+  .ev { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .ev:last-child { border-bottom: 0; }
+  .empty { color: var(--muted); font-size: 14px; padding: 12px 0; }
+  .ladder { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 2px; }
+  .ladder label { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; cursor: pointer; font-size: 14px; }
+  .ladder label:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+  .ladder input:checked + .state { outline: 2px solid var(--ink); outline-offset: 1px; }
+</style>
+</head>
+<body>
+<header class="top"><a class="btn small" href="index.html">← Carte</a><span class="brand">Angor Coordination</span><span class="sp"></span><a class="btn small" href="coordination-admin.html" id="to-admin" hidden>Back-office</a><a class="btn small" href="compte.html">Mon compte</a></header>
+<main class="wrap wide" id="main"><div class="card"><p class="hint">Chargement…</p></div></main>
+<footer class="foot-legal"><a href="legal.html">Informations légales</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="cgu.html">CGU</a> · <a href="confidentialite.html">Confidentialité</a></footer>
+<script src="data/config.js" onerror="window.VS_CONFIG=null"></script>
+<script src="data/legal.js" onerror="window.VS_LEGAL=null"></script>
+<script src="account.js?v=0"></script>
+<script src="vault.js?v=0" data-need="data.js" data-guest="guest.js"></script>
+<script src="coordination.js?v=0"></script>
+</body>
+</html>

@@ -61,7 +61,9 @@ physical=false for security news WITHOUT a physical fact: arrests and investigat
 alarms, threats, warnings and ultimatums, statements, claims of responsibility for nothing new, condemnations,
 denials, visits, talks, resignations, analysis and statistics, follow-up human-interest stories, protests that are
 only announced or called off, strikes called off, WEATHER FORECASTS AND WARNINGS WITHOUT REPORTED DAMAGE OR
-DISRUPTION, military announcements and procurement, diplomatic signals.
+DISRUPTION, articles about a RISK or a THREAT rather than an event ("X people face flood risk", "authorities expect
+aftershocks", "rains threaten further flooding", "a double challenge"), reactions and condemnations after an event,
+investigations and reports published about an earlier event, military announcements and procurement, diplomatic signals.
 
 Category: pick the event itself, not the words. An earthquake is "earthquake" even if it "strikes" or "hits";
 missile or drone strikes and interceptions between states or armed groups are "armed_conflict"; a one-off attack on
