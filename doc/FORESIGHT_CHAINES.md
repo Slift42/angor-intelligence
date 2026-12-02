@@ -30,8 +30,8 @@ Le moteur dit **pourquoi** : pour chaque point, l'heure la plus grave et la vale
 | 2 (n° 80) | Une chaîne devient un faisceau « composé » de Coordination : projection par plateau, signal de pré-alerte, robot, Telegram | **fait (02/12, séance autonome)** |
 | 3 (n° 81) | Page « Risques à venir » (`docs/risques.html`) : carte des points en vigilance jour par jour (J0 à J+7), fiche « pourquoi » critère par critère, filtre par secteur, impacts projetés | **fait (02/12)** |
 | 4 (n° 82) | Calibration France : accidents ONISR (`tools/calibrer_onisr.py`, prêt, à lancer sur le PC), puis CatNat et BDIFF ; hausses apprises sur les KPI | **en cours** : outil ONISR livré le 02/12 |
-| 5 (n° 83) | Échelle mondiale (aéroports, villes, subdivisions ; ECMWF Open Data ; seuils relatifs au climat local ; CAP, METAR/TAF, FIRMS, FAA) | attend la fusion de l'étape 2 |
-| 6 (n° 84) | Notation automatique des pré-alertes (détection, fausses alertes, avance, score de Brier), prévisions saisonnières reliées aux Tendances | attend la fusion de l'étape 2 |
+| 5 (n° 83) | Échelle mondiale (aéroports, villes, subdivisions ; ECMWF Open Data ; seuils relatifs au climat local ; CAP, METAR/TAF, FIRMS, FAA) | à faire (étapes 1 et 2 fusionnées) |
+| 6 (n° 84) | Notation automatique des pré-alertes (détection, fausses alertes, avance, score de Brier), prévisions saisonnières reliées aux Tendances | à faire (étape 2 fusionnée) |
 
 ## 3. Fichiers
 
