@@ -243,6 +243,36 @@
    "url": "https://power.larc.nasa.gov"
   },
   {
+   "nom": "NOAA Aviation Weather Center",
+   "licence": "Domaine public (gouvernement des États-Unis)",
+   "mention": "TAF (prévisions d'aérodrome) des chaînes de risque mondiales : NOAA Aviation Weather Center",
+   "url": "https://aviationweather.gov/data/api/"
+  },
+  {
+   "nom": "FAA NAS Status",
+   "licence": "Domaine public (gouvernement des États-Unis)",
+   "mention": "État des aéroports des États-Unis : Federal Aviation Administration",
+   "url": "https://nasstatus.faa.gov"
+  },
+  {
+   "nom": "Vigilances CAP des services météorologiques nationaux",
+   "licence": "Alertes publiques, diffusées pour être relayées ; attribution au service émetteur",
+   "mention": "Vigilances officielles des services nationaux (registre OMM Severe Weather Information Centre)",
+   "url": "https://severeweather.wmo.int"
+  },
+  {
+   "nom": "airportsdata",
+   "licence": "MIT",
+   "mention": "Coordonnées et codes des aéroports (points de veille mondiaux)",
+   "url": "https://github.com/mborsetti/airportsdata"
+  },
+  {
+   "nom": "NASA FIRMS",
+   "licence": "Libre (NASA, attribution), clé d'accès gratuite",
+   "mention": "Feux actifs : NASA Fire Information for Resource Management System",
+   "url": "https://firms.modaps.eosdis.nasa.gov"
+  },
+  {
    "nom": "UK FCDO",
    "licence": "Open Government Licence v3.0",
    "mention": "Contains public sector information licensed under the Open Government Licence v3.0",

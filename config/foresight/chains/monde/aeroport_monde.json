@@ -1,0 +1,155 @@
+{
+  "_comment": "Chaîne mondiale (étape 5), aux grands aéroports. Le TAF (prévision officielle d'aérodrome, 24-30 h) prime ; la visibilité des modèles, trop pessimiste, reste plafonnée à « à surveiller ». Orages, neige et pluie verglaçante du TAF plafonnés à la pré-alerte.",
+  "code": "AEROPORT_MONDE",
+  "nom": {
+    "fr": "Aéroport dégradé → assistance voyage (monde)",
+    "en": "Disrupted airport → travel assistance (world)"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "aeroport"
+    ]
+  },
+  "condition": {
+    "op": "OU",
+    "items": [
+      {
+        "var": "taf_visibilite",
+        "agg": "min",
+        "sur_h": 1,
+        "duree_h": 3,
+        "plafond": 0.65,
+        "de": 400,
+        "a": 150,
+        "label": {
+          "fr": "Brouillard prévu par le TAF pendant 3 h (visibilité 400 → 150 m ; seul, au plus pré-alerte)",
+          "en": "Fog in the TAF for 3 h (visibility 400 → 150 m; alone, pre-alert at most)"
+        }
+      },
+      {
+        "var": "visibilite",
+        "agg": "min",
+        "sur_h": 1,
+        "duree_h": 6,
+        "plafond": 0.4,
+        "de": 300,
+        "a": 100,
+        "label": {
+          "fr": "Brouillard prévu par le modèle pendant 6 h (au plus « à surveiller »)",
+          "en": "Model fog for 6 h (watch at most)"
+        }
+      },
+      {
+        "var": "taf_rafales",
+        "agg": "max",
+        "sur_h": 3,
+        "de": 65,
+        "a": 100,
+        "label": {
+          "fr": "Vent ou rafales du TAF sur 3 h (65 → 100 km/h)",
+          "en": "TAF wind or gusts over 3 h (65 → 100 km/h)"
+        }
+      },
+      {
+        "var": "rafales",
+        "agg": "max",
+        "sur_h": 3,
+        "de": 75,
+        "a": 115,
+        "label": {
+          "fr": "Rafales maximales du modèle sur 3 h (75 → 115 km/h)",
+          "en": "Model peak gusts over 3 h (75 → 115 km/h)"
+        }
+      },
+      {
+        "var": "taf_orage",
+        "plafond": 0.65,
+        "de": 0.3,
+        "a": 1,
+        "label": {
+          "fr": "Orages au TAF (probabilité 30 % → certain ; au plus pré-alerte)",
+          "en": "Thunderstorms in the TAF (30 % → certain; pre-alert at most)"
+        }
+      },
+      {
+        "var": "taf_neige",
+        "de": 0.3,
+        "a": 1,
+        "label": {
+          "fr": "Neige au TAF (probabilité 30 % → certaine)",
+          "en": "Snow in the TAF (30 % → certain)"
+        }
+      },
+      {
+        "var": "taf_verglacant",
+        "de": 0.3,
+        "a": 1,
+        "label": {
+          "fr": "Pluie ou bruine verglaçante au TAF",
+          "en": "Freezing rain or drizzle in the TAF"
+        }
+      },
+      {
+        "var": "perturbation_atc",
+        "de": 0.5,
+        "a": 1,
+        "label": {
+          "fr": "Arrêt au sol, programme de retards ou fermeture (FAA, États-Unis)",
+          "en": "Ground stop, delay programme or closure (FAA, United States)"
+        }
+      },
+      {
+        "var": "greve_controle_aerien",
+        "de": 0,
+        "a": 1,
+        "label": {
+          "fr": "Grève du contrôle aérien annoncée (agenda)",
+          "en": "Air traffic control strike announced (calendar)"
+        }
+      },
+      {
+        "var": "vigilance_cyclone",
+        "de": 2,
+        "a": 3,
+        "label": {
+          "fr": "Vigilance officielle cyclone orange ou rouge",
+          "en": "Official orange or red cyclone warning"
+        }
+      },
+      {
+        "var": "cyclone_proche",
+        "de": 2,
+        "a": 3,
+        "label": {
+          "fr": "Cyclone GDACS orange ou rouge à moins de 400 km",
+          "en": "Orange or red GDACS cyclone within 400 km"
+        }
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Vols retardés, déroutés ou annulés ; correspondances manquées, voyageurs bloqués.",
+    "en": "Delayed, diverted or cancelled flights; missed connections, stranded travellers."
+  },
+  "impacts": [
+    {
+      "secteur": "voyage",
+      "plateau": "TRAV",
+      "delai_h": 0,
+      "duree_h": 24,
+      "hausse": 40
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Un seul aéroport suffit.",
+    "en": "A single airport is enough."
+  },
+  "cascade": [
+    {
+      "fr": "Hébergement et réacheminement des voyageurs bloqués",
+      "en": "Accommodation and rebooking for stranded travellers"
+    }
+  ]
+}

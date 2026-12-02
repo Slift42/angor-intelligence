@@ -40,7 +40,10 @@ FREEZING_CODES = {56, 57, 66, 67}   # codes de temps OMS/WMO : bruine et pluie v
 # variables qualitatives : vigilance (niveau 0 à 4) ou annonce (0 / 1)
 QUALITATIVE = ["vigilance_vent", "vigilance_orages", "vigilance_pluie_crue", "vigilance_neige_verglas",
                "vigilance_canicule", "vigilance_feux", "greve_controle_aerien"]
-VARIABLES = sorted(OPEN_METEO) + ["pluie_verglacante"] + QUALITATIVE
+# variables des chaînes mondiales (veille/chains_monde.py, v0.34) : relatives au climat local, vigilances CAP, aviation
+WORLD = ["chaleur_rel", "froid_rel", "vent_rel", "pluie_rel", "vigilance_froid", "vigilance_cyclone", "cyclone_proche",
+         "perturbation_atc", "feux_actifs", "taf_visibilite", "taf_rafales", "taf_orage", "taf_neige", "taf_verglacant"]
+VARIABLES = sorted(OPEN_METEO) + ["pluie_verglacante"] + QUALITATIVE + WORLD
 
 # vigilance Angor (titre de l'événement Meteoalarm « Vigilance orange vent – France … ») → variable
 WARNING_WORDS = [("vigilance_neige_verglas", ("neige", "verglas")), ("vigilance_orages", ("orage",)),
@@ -319,12 +322,20 @@ ATTRIBUTION = {"meteo": "Weather data by Open-Meteo.com (CC BY 4.0)", "meteo_url
                "points": "GeoNames (CC BY 4.0)", "vigilances": "Meteoalarm / EUMETNET, Météo-France, Vigicrues"}
 
 
-def page_payload(results, now, n_points):
+def page_payload(results, now, n_points, world=None, n_world=0):
     """Données de docs/risques.html : résultats par chaîne (points non calmes avec frise J0 à J+7 et explication),
-    secteurs touchés, date de calcul et attributions. Rien de personnel : des prévisions en des points fixes."""
-    sectors = sorted({im.get("secteur") for r in results for im in r.get("impacts") or [] if im.get("secteur")})
-    return {"generated": now.astimezone(timezone.utc).isoformat(), "points": n_points, "sectors": sectors,
-            "chains": results, "attribution": ATTRIBUTION}
+    secteurs touchés, date de calcul et attributions ; chaînes mondiales (zone « MONDE ») à la suite, v0.34.
+    Rien de personnel : des prévisions en des points fixes."""
+    for r in results:
+        r.setdefault("zone", "FR")
+    allr = list(results) + list(world or [])
+    sectors = sorted({im.get("secteur") for r in allr for im in r.get("impacts") or [] if im.get("secteur")})
+    attribution = dict(ATTRIBUTION)
+    if world:
+        from .chains_monde import ATTRIBUTION as WORLD_ATTR
+        attribution.update(WORLD_ATTR)
+    return {"generated": now.astimezone(timezone.utc).isoformat(), "points": n_points, "points_monde": n_world,
+            "sectors": sectors, "chains": allr, "attribution": attribution}
 
 
 # ------------------------------------------------------------------ 5. étape de la collecte
@@ -339,7 +350,7 @@ def _cached(path, now, refresh_h):
     return None
 
 
-def run(events, agenda_events, settings, log, now=None, data_dir=DATA, publish_page=True):
+def run(events, agenda_events, settings, log, now=None, data_dir=DATA, publish_page=True, world_step=False):
     """Étape de la collecte : ne lève jamais d'exception ; renvoie les résultats (liste vide si rien n'a pu être évalué)."""
     try:
         cfg = {**DEFAULTS, **((settings or {}).get("chains") or {})}
@@ -368,9 +379,13 @@ def run(events, agenda_events, settings, log, now=None, data_dir=DATA, publish_p
         results = evaluate(chains, points, series, now, timeout=int(cfg["node_timeout_s"]))
         (data_dir / "chains.json").write_text(json.dumps({"generated": now.isoformat(), "points": len(series),
                                                           "results": results}, ensure_ascii=False), encoding="utf-8")
-        if publish_page:   # étape 3 : page « Risques à venir » (docs/data/chains.js, réservé aux comptes validés)
-            publish.write_js("chains.js", "VS_CHAINS", page_payload(results, now, len(series)))
         log(f"  Chaînes de risque : {summary(results)}")
+        world, n_world = [], 0
+        if world_step:   # étape 5 : chaînes mondiales (jamais bloquant, résultats à part : data/chains_monde.json)
+            from . import chains_monde
+            world, n_world = chains_monde.run(events, agenda_events, settings, log, now=now, data_dir=data_dir)
+        if publish_page:   # étape 3 : page « Risques à venir » (docs/data/chains.js, réservé aux comptes validés)
+            publish.write_js("chains.js", "VS_CHAINS", page_payload(results, now, len(series), world, n_world))
         return results
     except Exception as exc:  # ne fait jamais échouer la collecte
         log(f"  Chaînes de risque : sautées ({type(exc).__name__})")

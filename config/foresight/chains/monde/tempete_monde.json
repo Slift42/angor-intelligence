@@ -1,0 +1,100 @@
+{
+  "_comment": "Chaîne mondiale (doc/FORESIGHT_CHAINES.md, étape 5). Vent fort au regard du climat du lieu (P98 NASA POWER), rafales très fortes, vigilance vent ou cyclone officielle (CAP), cyclone GDACS proche. Seuils de départ, à vérifier sur les premières semaines.",
+  "code": "TEMPETE_MONDE",
+  "nom": {
+    "fr": "Tempête, cyclone → habitation (monde)",
+    "en": "Windstorm, cyclone → home insurance (world)"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale",
+      "ville"
+    ]
+  },
+  "condition": {
+    "op": "OU",
+    "items": [
+      {
+        "var": "vent_rel",
+        "agg": "max",
+        "sur_h": 3,
+        "de": 1.0,
+        "a": 1.4,
+        "label": {
+          "fr": "Vent moyen maximal sur 3 h rapporté au vent fort habituel du lieu (1,0 → 1,4 × le P98 local)",
+          "en": "Peak mean wind over 3 h relative to the local strong-wind norm (1.0 → 1.4 × local P98)"
+        }
+      },
+      {
+        "var": "rafales",
+        "agg": "max",
+        "sur_h": 3,
+        "de": 90,
+        "a": 130,
+        "label": {
+          "fr": "Rafales maximales sur 3 h (90 → 130 km/h)",
+          "en": "Peak gusts over 3 h (90 → 130 km/h)"
+        }
+      },
+      {
+        "var": "vigilance_vent",
+        "de": 2,
+        "a": 3,
+        "label": {
+          "fr": "Vigilance officielle vent orange ou rouge",
+          "en": "Official orange or red wind warning"
+        }
+      },
+      {
+        "var": "vigilance_cyclone",
+        "de": 1,
+        "a": 2,
+        "label": {
+          "fr": "Vigilance officielle cyclone (jaune → orange)",
+          "en": "Official cyclone warning (yellow → orange)"
+        }
+      },
+      {
+        "var": "cyclone_proche",
+        "de": 1,
+        "a": 3,
+        "label": {
+          "fr": "Cyclone GDACS à moins de 400 km (vert → rouge)",
+          "en": "GDACS cyclone within 400 km (green → red)"
+        }
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Toitures et façades endommagées, chutes d'arbres, coupures d'électricité, routes et vols interrompus.",
+    "en": "Damaged roofs and façades, fallen trees, power cuts, roads and flights interrupted."
+  },
+  "impacts": [
+    {
+      "secteur": "habitation",
+      "plateau": "HAB",
+      "delai_h": 2,
+      "duree_h": 72,
+      "hausse": 60
+    },
+    {
+      "secteur": "voyage",
+      "plateau": "TRAV",
+      "delai_h": 0,
+      "duree_h": 48,
+      "hausse": 30
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Une ville suffit : les points de veille du monde sont éloignés les uns des autres.",
+    "en": "One city is enough: world watch points are far apart."
+  },
+  "cascade": [
+    {
+      "fr": "Voyageurs bloqués, rapatriements",
+      "en": "Stranded travellers, repatriations"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "_comment": "Chaîne mondiale (étape 5). Chaleur + air très sec + vent, ou feux actifs NASA FIRMS à moins de 30 km (si la clé FIRMS est fournie), ou vigilance feux officielle.",
+  "code": "FEU_MONDE",
+  "nom": {
+    "fr": "Feux de végétation → habitation, santé (monde)",
+    "en": "Wildfire → home insurance, health (world)"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale",
+      "ville"
+    ]
+  },
+  "condition": {
+    "op": "OU",
+    "items": [
+      {
+        "op": "ET",
+        "label": {
+          "fr": "Temps propice au feu : chaud, sec et venté",
+          "en": "Fire weather: hot, dry and windy"
+        },
+        "items": [
+          {
+            "var": "temperature",
+            "agg": "max",
+            "sur_h": 24,
+            "de": 30,
+            "a": 38,
+            "label": {
+              "fr": "Température maximale sur 24 h (30 → 38 °C)",
+              "en": "24 h maximum temperature (30 → 38 °C)"
+            }
+          },
+          {
+            "var": "humidite",
+            "agg": "min",
+            "sur_h": 24,
+            "de": 25,
+            "a": 12,
+            "label": {
+              "fr": "Humidité minimale sur 24 h (25 → 12 %)",
+              "en": "24 h minimum humidity (25 → 12 %)"
+            }
+          },
+          {
+            "var": "vent",
+            "agg": "max",
+            "sur_h": 6,
+            "de": 20,
+            "a": 45,
+            "label": {
+              "fr": "Vent moyen maximal sur 6 h (20 → 45 km/h)",
+              "en": "Peak mean wind over 6 h (20 → 45 km/h)"
+            }
+          }
+        ]
+      },
+      {
+        "var": "feux_actifs",
+        "de": 5,
+        "a": 30,
+        "label": {
+          "fr": "Feux actifs vus par satellite à moins de 30 km, 24 h (5 → 30 détections)",
+          "en": "Active fires seen by satellite within 30 km, 24 h (5 → 30 detections)"
+        }
+      },
+      {
+        "var": "vigilance_feux",
+        "de": 2,
+        "a": 3,
+        "label": {
+          "fr": "Vigilance officielle feux orange ou rouge",
+          "en": "Official orange or red fire warning"
+        }
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Habitations menacées, évacuations, fumées toxiques, routes coupées.",
+    "en": "Homes threatened, evacuations, toxic smoke, roads cut."
+  },
+  "impacts": [
+    {
+      "secteur": "habitation",
+      "plateau": "HAB",
+      "delai_h": 6,
+      "duree_h": 96,
+      "hausse": 40
+    },
+    {
+      "secteur": "santé",
+      "plateau": "SANTE",
+      "delai_h": 6,
+      "duree_h": 72,
+      "hausse": 15
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Une ville suffit.",
+    "en": "One city is enough."
+  },
+  "cascade": [
+    {
+      "fr": "Qualité de l'air dégradée sur une large zone",
+      "en": "Poor air quality over a wide area"
+    }
+  ]
+}
