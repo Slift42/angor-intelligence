@@ -1,12 +1,12 @@
 {
-  "_comment": "Chaîne de risque (doc/FORESIGHT_CHAINES.md). Aux grands aéroports seulement : brouillard très dense et durable, vent fort, ou grève du contrôle aérien annoncée → retards et annulations de vols. 02/12/2026 : seuils resserrés après la 1re collecte en ligne (15 aéroports sur 24 en alerte) : un grand aéroport atterrit par brouillard (ILS catégorie III), la gêne réelle commence vers 150 m de visibilité ; la visibilité des modèles est souvent trop pessimiste.",
+  "_comment": "Chaîne de risque (doc/FORESIGHT_CHAINES.md). Aux grands aéroports seulement : brouillard très dense et durable, vent fort, ou grève du contrôle aérien annoncée → retards et annulations de vols. 02/12/2026 : seuils resserrés après la 1re collecte en ligne (15 aéroports sur 24 en alerte) : un grand aéroport atterrit par brouillard (ILS catégorie III), la gêne réelle commence vers 150 m de visibilité ; la visibilité des modèles est souvent trop pessimiste. 2e réglage (02/12, 15 h 30 ; encore 11 aéroports sur 24 en alerte, visibilité prévue 60 m) : brouillard seul plafonné à la pré-alerte et exigé pendant 6 h ; l'alerte reste possible par le vent ou une grève du contrôle aérien.",
   "code": "AEROPORT_TRAV",
   "nom": {"fr": "Aéroport dégradé → assistance voyage", "en": "Disrupted airport → travel assistance"},
   "pays": "FR",
   "points": {"types": ["aeroport"]},
   "condition": {"op": "OU", "items": [
-    {"var": "visibilite", "agg": "min", "sur_h": 1, "de": 400, "a": 100, "duree_h": 4,
-     "label": {"fr": "Brouillard très dense pendant 4 h (visibilité 400 → 100 m)", "en": "Very dense fog for 4 h (visibility 400 → 100 m)"}},
+    {"var": "visibilite", "agg": "min", "sur_h": 1, "de": 400, "a": 100, "duree_h": 6, "plafond": 0.65,
+     "label": {"fr": "Brouillard très dense pendant 6 h (visibilité 400 → 100 m ; seul, au plus pré-alerte)", "en": "Very dense fog for 6 h (visibility 400 → 100 m; alone, pre-alert at most)"}},
     {"var": "rafales", "agg": "max", "sur_h": 3, "de": 70, "a": 110,
      "label": {"fr": "Rafales maximales sur 3 h (70 → 110 km/h)", "en": "Peak gusts over 3 h (70 → 110 km/h)"}},
     {"var": "greve_controle_aerien", "de": 0, "a": 1,
