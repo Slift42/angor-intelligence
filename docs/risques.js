@@ -146,6 +146,7 @@
       ${ok.length ? `<p style="margin:6px 0 2px"><strong>Vu venir</strong></p><ul class="why">${ok.map(x => li(x, x.preuves && x.preuves[0] ? `« ${esc(x.preuves[0].titre)} »` : '')).join('')}</ul>` : ''}
       ${ko.length ? `<p style="margin:6px 0 2px"><strong>Non confirmé</strong></p><ul class="why">${ko.map(x => li(x, esc(fmtT(x.debut)))).join('')}</ul>` : ''}
       ${ms.length ? `<p style="margin:6px 0 2px"><strong>Non anticipé</strong></p><ul class="why">${ms.map(x => li(x, `« ${esc(x.titre || '')} »`)).join('')}</ul>` : ''}
+      ${(B.pistes || []).filter(x => codes.has(x.chaine)).length ? `<p style="margin:6px 0 2px"><strong>Pistes d’amélioration</strong></p><ul class="why">${(B.pistes || []).filter(x => codes.has(x.chaine)).slice(0, 5).map(x => `<li>${nm(x)} · ${esc(x.pays)} : ${esc(x.piste)}</li>`).join('')}</ul>` : ''}
       ${ANALYST ? `<p style="margin:8px 0 0"><button type="button" class="btn small" id="rk-export-verdicts">Exporter verdicts.json (${Object.keys(MINE).length})</button> <span class="meta">puis remplacez config/foresight/verdicts.json et lancez publier.bat ; votre verdict prime et compte double.</span></p>` : ''}
       <p class="meta" style="margin:6px 0 0">Compétence : gain par rapport à une prévision naïve (le rythme habituel des incidents au même endroit) ; au-dessus de 0, la chaîne apporte une information.</p></div>`;
   }

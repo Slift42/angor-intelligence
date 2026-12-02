@@ -258,3 +258,12 @@ def test_coupure_internet_signal_d_instabilite():
     res, _ = chains_securite.run(ioda + unrest, [], {}, print, now=NOW)
     inst = next(r for r in res if r["code"] == "INSTABILITE_POLITIQUE")
     assert inst["level"] in ("prealerte", "alerte") and inst["points"][0]["nom"] == "Tehran"
+
+
+def test_pistes_d_amelioration():
+    led = {"manques": [{"chain": "ESCALADE_VIOLENCE", "incident": f"m{k}", "titre": f"Attaque {k}",
+                        "t": (NOW - timedelta(days=k + 1)).timestamp(), "point": "w-ml-bamako", "nom": "Bamako", "pays": "ML"}
+                       for k in range(4)]
+           + [{"chain": "ESCALADE_VIOLENCE", "incident": "x", "titre": "Isolé", "t": NOW.timestamp() - 86400, "pays": "NE"}]}
+    p = fv.leads(led, {"ESCALADE_VIOLENCE": "Escalade"}, NOW)
+    assert len(p) == 1 and p[0]["pays"] == "ML" and p[0]["manques"] == 4 and len(p[0]["exemples"]) == 3

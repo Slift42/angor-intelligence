@@ -242,6 +242,7 @@ def misses(ledger, chains_by_code, points_by_chain, incidents, now):
             if any(p["point"] in ids and p["debut"] - 6 * 3600 <= i["t"] <= p["fin"] + sp["marge_h"] * 3600 for p in cover):
                 continue
             seen.append({"chain": code, "incident": i["id"], "titre": i["title"], "t": i["t"], "point": near[0]["id"],
+                         "pays": i.get("pays") or _country(near[0]),
                          "nom": near[0].get("nom")})
             known.add((code, i["id"]))
             n += 1
@@ -361,6 +362,23 @@ def bilan(ledger, stats, names, now, n=12, verdicts=None):
                                                    "naive", "validee", "non_verifiables")} for k, v in stats.items()}}
 
 
+def leads(ledger, names, now, min_n=3):
+    """Pistes d'amélioration : une chaîne qui manque au moins `min_n` incidents dans le même pays en 30 jours ne voit
+    pas venir ce qui s'y passe (seuil, critère ou variable manquants) ; à examiner, et à corriger par une PR relue."""
+    since, grp = now.timestamp() - 30 * 86400, {}
+    for m in ledger.get("manques") or []:
+        if m["t"] >= since:
+            grp.setdefault((m["chain"], m.get("pays") or "?"), []).append(m)
+    out = []
+    for (code, pays), ms in sorted(grp.items(), key=lambda kv: -len(kv[1])):
+        if len(ms) >= min_n:
+            out.append({"chaine": code, "nom_chaine": names.get(code), "pays": pays, "manques": len(ms),
+                        "exemples": [m.get("titre") for m in ms[:3]],
+                        "piste": f"{len(ms)} incidents non anticipés en 30 jours ({pays}) : revoir les seuils ou ajouter "
+                                 f"un critère pour ce pays (variable absente, source muette, climat local)."})
+    return out[:10]
+
+
 def weekly(state, b, changes_7d, now, log, deliver=None):
     """Synthèse hebdomadaire (le lundi à partir de 7 h UTC, une fois par semaine ISO). Renvoie True si envoyée."""
     week = now.strftime("%G-W%V")
@@ -382,6 +400,8 @@ def weekly(state, b, changes_7d, now, log, deliver=None):
         blocks.append("Manqué : " + " ; ".join(f"{x['point']} ({x['chaine']}) : {x['titre']}" for x in b["manques"][:4]))
     if changes_7d:
         blocks.append("Seuils ajustés : " + " ; ".join(changes_7d))
+    if b.get("pistes"):
+        blocks.append("Pistes : " + " ; ".join(f"{x['chaine']} en {x['pays']} ({x['manques']} manqués)" for x in b["pistes"][:5]))
     if deliver is None:
         from . import notify
         deliver = notify.deliver
@@ -417,6 +437,7 @@ def run(results, chains_list, points_by_chain, events, now, log, data_dir, deliv
         annotate(results, stats, learning)
         names = {c["code"]: (c.get("nom") or {}).get("fr") for c in chains_list}
         b = bilan(ledger, stats, names, now, verdicts=verdicts)
+        b["pistes"] = leads(ledger, names, now)
         week_ago = (now - timedelta(days=7)).date().isoformat()
         last7 = [f"{code} : {h['raison']}" for code, L in learning.items() if isinstance(L, dict)
                  for h in L.get("historique") or [] if h.get("date", "") >= week_ago]
