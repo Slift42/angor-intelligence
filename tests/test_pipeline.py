@@ -185,3 +185,11 @@ def test_presse_jamais_absorbee_par_une_vigilance_meteo():
                     lat=37.94, lon=23.65, country="GR", tags=["press"])
     out = dedupe([alert, press_ev])
     assert {e["id"] for e in out} == {"ma1", "p1"}
+
+
+def test_pause_progressive_des_sources_en_echec():
+    """02/12/2026 : Vigicrues et GDACS restaient 24 h en pause après 3 délais dépassés ; pause désormais progressive."""
+    import collecte
+    assert [collecte.pause_seconds(n) for n in (0, 2, 3, 4, 5, 6, 12)] == [0, 0, 3600, 10800, 21600, 86400, 86400]
+    assert collecte.pause_seconds(3, "RobotsDisallowed: interdit par le robots.txt de x") == 86400
+    assert collecte.pause_seconds(3, "ConnectTimeout: …") == 3600

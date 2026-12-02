@@ -126,9 +126,11 @@ def summary(state, catalog):
     with_feed = [r for r in checked if mem[r[2]].get("f")]
     countries = {r[0] for r in rows}
     covered = {r[0] for r in with_feed}
+    # pays dont tous les médias ont été examinés sans trouver de flux : à compléter à la main (suivi n° 9, 02/12/2026)
+    done = {c for c in countries if all(r[2] in mem for r in rows if r[0] == c)}
     return {"outlets": len(rows), "checked": len(checked), "feeds": len(with_feed),
             "robots": sum(1 for r in checked if mem[r[2]].get("w") == "robots.txt"),
-            "countries": len(countries), "covered": len(covered)}
+            "countries": len(countries), "covered": len(covered), "missing": sorted(done - covered)}
 
 
 def fetch(cfg, ctx):

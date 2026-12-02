@@ -208,7 +208,7 @@ def test_lecture_par_roulement(monkeypatch, countries):
     assert set(ctx.state["outlet_feeds"]) == {"actuniger.com", "maliweb.net"}      # « + » (RFI) non examiné
     assert len(ctx.press) == 4 and ctx.press[0]["country_hint"] == "NE" and ctx.press[0]["site"] == "actuniger.com"
     s = outlet_feeds.summary(ctx.state, catalog)
-    assert s == {"outlets": 2, "checked": 2, "feeds": 1, "robots": 0, "countries": 2, "covered": 1}
+    assert s == {"outlets": 2, "checked": 2, "feeds": 1, "robots": 0, "countries": 2, "covered": 1, "missing": ["ML"]}
     # flux devenu interdit : retiré, redécouvert plus tard
     monkeypatch.setattr(outlet_feeds.http, "get", lambda url, **kw: (_ for _ in ()).throw(RobotsDisallowed("x")))
     outlet_feeds.fetch({"discover_per_run": 0}, ctx)

@@ -204,7 +204,8 @@
     {
       "id": "guardian_world",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/12/2026 : le robots.txt du site interdit désormais la lecture automatique (échecs en boucle depuis le 18/11) ; désactivé, à réactiver si le site change d'avis (tools/check_feeds ou État des sources)",
       "name": "The Guardian – World",
       "license": "Titre + lien",
       "lang": "en",
@@ -284,7 +285,8 @@
     {
       "id": "elpais_america",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/12/2026 : le robots.txt du site interdit désormais la lecture automatique (échecs en boucle depuis le 18/11) ; désactivé, à réactiver si le site change d'avis (tools/check_feeds ou État des sources)",
       "name": "El País – América",
       "license": "Titre + lien",
       "lang": "es",
@@ -417,7 +419,8 @@
     {
       "id": "ouest_france",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/12/2026 : le robots.txt du site interdit désormais la lecture automatique (échecs en boucle depuis le 18/11) ; désactivé, à réactiver si le site change d'avis (tools/check_feeds ou État des sources)",
       "name": "Ouest-France",
       "license": "Titre + lien",
       "lang": "fr",
@@ -1166,7 +1169,8 @@
     {
       "id": "crisis_group",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/12/2026 : le robots.txt du site interdit désormais la lecture automatique (échecs en boucle depuis le 18/11) ; désactivé, à réactiver si le site change d'avis (tools/check_feeds ou État des sources)",
       "name": "International Crisis Group",
       "license": "Titre + lien",
       "lang": "en",
@@ -1217,7 +1221,8 @@
     {
       "id": "guardian_business",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/12/2026 : le robots.txt du site interdit désormais la lecture automatique (échecs en boucle depuis le 18/11) ; désactivé, à réactiver si le site change d'avis (tools/check_feeds ou État des sources)",
       "name": "The Guardian – Business",
       "license": "Titre + lien",
       "lang": "en",
@@ -1284,7 +1289,8 @@
     {
       "id": "un_news",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/12/2026 : le robots.txt du site interdit désormais la lecture automatique (échecs en boucle depuis le 18/11) ; désactivé, à réactiver si le site change d'avis (tools/check_feeds ou État des sources)",
       "name": "UN News – Peace & Security",
       "license": "Libre",
       "lang": "en",
@@ -1482,7 +1488,8 @@
     {
       "id": "efectococuyo",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/12/2026 : le robots.txt du site interdit désormais la lecture automatique (échecs en boucle depuis le 18/11) ; désactivé, à réactiver si le site change d'avis (tools/check_feeds ou État des sources)",
       "name": "Efecto Cocuyo (Venezuela)",
       "license": "Titre + lien",
       "lang": "es",
@@ -1521,7 +1528,8 @@
     {
       "id": "tolonews",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/12/2026 : le robots.txt du site interdit désormais la lecture automatique (échecs en boucle depuis le 18/11) ; désactivé, à réactiver si le site change d'avis (tools/check_feeds ou État des sources)",
       "name": "TOLOnews (Afghanistan)",
       "license": "Titre + lien",
       "lang": "en",
@@ -1675,7 +1683,8 @@
     {
       "id": "un_news_fr",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/12/2026 : le robots.txt du site interdit désormais la lecture automatique (échecs en boucle depuis le 18/11) ; désactivé, à réactiver si le site change d'avis (tools/check_feeds ou État des sources)",
       "name": "ONU Info (FR)",
       "license": "Titre + lien",
       "lang": "fr",
@@ -1687,7 +1696,8 @@
     {
       "id": "un_news_africa",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/12/2026 : le robots.txt du site interdit désormais la lecture automatique (échecs en boucle depuis le 18/11) ; désactivé, à réactiver si le site change d'avis (tools/check_feeds ou État des sources)",
       "name": "UN News – Africa",
       "license": "Titre + lien",
       "lang": "en",
@@ -1699,7 +1709,8 @@
     {
       "id": "un_news_me",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/12/2026 : le robots.txt du site interdit désormais la lecture automatique (échecs en boucle depuis le 18/11) ; désactivé, à réactiver si le site change d'avis (tools/check_feeds ou État des sources)",
       "name": "UN News – Middle East",
       "license": "Titre + lien",
       "lang": "en",
@@ -1802,7 +1813,8 @@
     {
       "id": "cdc_thn",
       "type": "official_rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/12/2026 : le robots.txt du site interdit désormais la lecture automatique (échecs en boucle depuis le 18/11) ; désactivé, à réactiver si le site change d'avis (tools/check_feeds ou État des sources)",
       "name": "CDC – avis sanitaires aux voyageurs",
       "source": "CDC",
       "license": "Domaine public (CDC, États-Unis)",

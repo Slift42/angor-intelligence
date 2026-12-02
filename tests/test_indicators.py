@@ -58,3 +58,34 @@ def test_mise_a_jour_hors_ligne(tmp_path, monkeypatch):
     logs = []
     out = indicators.update(FakeCountries(), logs.append)
     assert out["FR"]["flags"] == ["heavy_debt"] and len(logs) == 3
+
+
+def test_repli_banque_mondiale_si_le_fmi_refuse(tmp_path, monkeypatch):
+    """FMI en 403 depuis les serveurs de GitHub (constaté le 02/12/2026) : repli WDI, signaux conservés, source signalée."""
+    import requests
+    monkeypatch.setattr(indicators, "CACHE", tmp_path / "indicators.json")
+    wdi = {"NY.GDP.MKTP.KD.ZG": [{"countryiso3code": "SDN", "date": "2025", "value": -13.5},
+                                 {"countryiso3code": "SDN", "date": "2024", "value": -20.1},
+                                 {"countryiso3code": "FRA", "date": "2025", "value": 0.8},
+                                 {"countryiso3code": "AFE", "date": "2025", "value": 3.0}],
+           "FP.CPI.TOTL.ZG": [{"countryiso3code": "SDN", "date": "2025", "value": 120.0}],
+           "GC.DOD.TOTL.GD.ZS": [{"countryiso3code": "FRA", "date": "2024", "value": 112.3}],
+           "SL.UEM.TOTL.ZS": []}
+
+    def get_json(url, params=None, **k):
+        if "imf.org" in url:
+            raise requests.HTTPError("403 Client Error: Forbidden")
+        for code, rows in wdi.items():
+            if f"/indicator/{code}" in url:
+                assert params.get("source") is None and params.get("mrv") == 3
+                return [{"page": 1}, rows]
+        return [{"page": 1}, []]
+    monkeypatch.setattr(indicators.http, "get_json", get_json)
+    monkeypatch.setattr(indicators.http, "get", lambda *a, **k: (_ for _ in ()).throw(OSError("hors ligne")))
+    logs = []
+    out = indicators.update(FakeCountries(), logs.append, now=datetime(2026, 12, 2, tzinfo=timezone.utc))
+    assert any("repli Banque mondiale WDI (2 pays)" in m for m in logs)
+    assert out["SD"]["imf"]["growth"] == {"2025": -13.5, "2024": -20.1} and out["SD"]["imf_src"] == "wdi"
+    assert {"recession", "high_inflation"} <= set(out["SD"]["flags"]) and "heavy_debt" in out["FR"]["flags"]
+    cache = json.loads((tmp_path / "indicators.json").read_text(encoding="utf-8"))
+    assert cache["imf_src"] == "wdi" and cache["fetched"]["imf"].startswith("2026-12-02")   # FMI retenté dans 7 jours
