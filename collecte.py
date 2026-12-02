@@ -421,7 +421,8 @@ def main():
     accounts.ping(settings, log)  # signe de vie : le projet Supabase gratuit ne se met pas en pause
     providers.update(settings, log)  # annuaire : inscrits (Supabase) + repérés par Angor → docs/data/providers.js
     # chaînes de risque composées (étape 1) : prévisions Open-Meteo + vigilances + agenda → data/chains.json (jamais bloquant)
-    chains.run(payload["events"], agenda_events, settings, log, now, world_step=True)   # + chaînes mondiales (v0.34)
+    chains.run(payload["events"], agenda_events, settings, log, now, world_step=True,   # + monde (v0.34), sécurité (v0.35)
+               context={"countries": country_risk, "pulse": pulse_idx})
     try:  # Angor Coordination : faisceaux d'anticipation évalués par le robot (organisations volontaires seulement)
         coordination.run(payload, agenda_events, settings, log)
     except Exception as exc:  # ne fait jamais échouer la collecte

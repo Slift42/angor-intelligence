@@ -20,5 +20,6 @@
   "cascade": [
     {"fr": "Coupures d'électricité prolongées (assistance aux personnes fragiles)", "en": "Prolonged power cuts (help for vulnerable people)"},
     {"code": "CRUE_HAB", "fr": "Pluies associées : risque de crue", "en": "Associated rain: flood risk"}
-  ]
+  ],
+  "verification": {"categories": ["storm", "cyclone"], "mots": ["tempête", "tempete", "rafale", "vent violent", "arbres tombés", "toiture", "coup de vent", "storm", "gale", "windstorm"], "rayon_km": 60, "marge_h": 24}
 }

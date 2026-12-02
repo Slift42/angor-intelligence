@@ -1,0 +1,99 @@
+{
+  "_comment": "Chaîne sécurité. Grève annoncée dans le pays : seule, « à surveiller » ; avec des troubles récents autour de la ville, pré-alerte puis alerte.",
+  "code": "GREVE_MOBILISATION",
+  "nom": {
+    "fr": "Grève, mobilisation → déplacements",
+    "en": "Strike, mobilisation → travel"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale",
+      "ville"
+    ]
+  },
+  "condition": {
+    "op": "OU",
+    "items": [
+      {
+        "var": "greve_annoncee",
+        "plafond": 0.4,
+        "de": 0,
+        "a": 1,
+        "label": {
+          "fr": "Grève annoncée dans le pays (agenda ; seule, au plus « à surveiller »)",
+          "en": "Strike announced in the country (calendar; alone, watch at most)"
+        }
+      },
+      {
+        "op": "ET",
+        "label": {
+          "fr": "Grève et rue déjà mobilisée",
+          "en": "Strike and streets already mobilised"
+        },
+        "items": [
+          {
+            "var": "greve_annoncee",
+            "de": 0,
+            "a": 1,
+            "label": {
+              "fr": "Grève annoncée dans le pays",
+              "en": "Strike announced in the country"
+            }
+          },
+          {
+            "var": "troubles_7j",
+            "de": 1,
+            "a": 4,
+            "label": {
+              "fr": "Troubles civils à moins de 100 km sur 7 jours (1 → 4)",
+              "en": "Civil unrest within 100 km over 7 days (1 → 4)"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Transports à l'arrêt, blocages, manifestations ; voyageurs et salariés bloqués.",
+    "en": "Transport halted, blockades, protests; travellers and staff stranded."
+  },
+  "impacts": [
+    {
+      "secteur": "voyage",
+      "plateau": "TRAV",
+      "delai_h": 0,
+      "duree_h": 48,
+      "hausse": 25
+    },
+    {
+      "secteur": "automobile",
+      "plateau": "AUTO",
+      "delai_h": 0,
+      "duree_h": 48,
+      "hausse": 10
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Une ville suffit.",
+    "en": "One city is enough."
+  },
+  "verification": {
+    "categories": [
+      "unrest",
+      "infrastructure"
+    ],
+    "mots": [
+      "grève",
+      "greve",
+      "strike",
+      "blocage",
+      "blockade",
+      "manifest",
+      "protest"
+    ],
+    "rayon_km": 150,
+    "marge_h": 24
+  }
+}

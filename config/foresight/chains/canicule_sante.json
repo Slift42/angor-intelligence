@@ -22,5 +22,6 @@
   "cascade": [
     {"code": "FEU_HAB", "fr": "Sécheresse : feux de végétation", "en": "Drought: wildfires"},
     {"fr": "Pannes de climatisation, surchauffe des moteurs, tension sur le réseau électrique", "en": "Air-conditioning failures, overheating engines, strain on the power grid"}
-  ]
+  ],
+  "verification": {"categories": ["extreme_temp"], "mots": ["canicule", "vague de chaleur", "fortes chaleurs", "coup de chaleur", "heatwave"], "rayon_km": 100, "marge_h": 48}
 }

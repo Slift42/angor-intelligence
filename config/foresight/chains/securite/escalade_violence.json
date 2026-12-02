@@ -1,0 +1,72 @@
+{
+  "_comment": "Chaîne sécurité. Violences nombreuses ET en forte hausse autour de la ville (7 jours contre le rythme des 23 jours précédents).",
+  "code": "ESCALADE_VIOLENCE",
+  "nom": {
+    "fr": "Escalade de violence → sûreté, voyage",
+    "en": "Violence escalating → security, travel"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale",
+      "ville"
+    ]
+  },
+  "condition": {
+    "op": "ET",
+    "items": [
+      {
+        "var": "violences_7j",
+        "de": 2,
+        "a": 6,
+        "label": {
+          "fr": "Attaques, attentats, combats à moins de 100 km sur 7 jours (2 → 6)",
+          "en": "Attacks, bombings, fighting within 100 km over 7 days (2 → 6)"
+        }
+      },
+      {
+        "var": "violences_anomalie",
+        "de": 1.5,
+        "a": 3,
+        "label": {
+          "fr": "Violences en hausse (× 1,5 → × 3 le rythme habituel)",
+          "en": "Violence rising (× 1.5 → × 3 the usual pace)"
+        }
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Zone qui se dégrade : itinéraires à revoir, sites à protéger, évacuations possibles.",
+    "en": "Deteriorating area: routes to review, sites to protect, possible evacuations."
+  },
+  "impacts": [
+    {
+      "secteur": "sûreté",
+      "plateau": "SUR",
+      "delai_h": 0,
+      "duree_h": 168,
+      "hausse": 40
+    },
+    {
+      "secteur": "voyage",
+      "plateau": "TRAV",
+      "delai_h": 0,
+      "duree_h": 168,
+      "hausse": 30
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Une ville suffit.",
+    "en": "One city is enough."
+  },
+  "verification": {
+    "categories": [
+      "attack",
+      "terrorism",
+      "armed_conflict"
+    ],
+    "rayon_km": 100,
+    "marge_h": 72
+  }
+}

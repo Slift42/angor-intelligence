@@ -1,0 +1,104 @@
+{
+  "_comment": "Chaîne sécurité (doc/FORESIGHT_APPRENTISSAGE.md). Élection dans le pays (J-3 à J+3) ET un contexte déjà tendu : troubles récents autour de la ville, troubles en hausse ou pays de niveau 3 et plus.",
+  "code": "TROUBLES_ELECTORAUX",
+  "nom": {
+    "fr": "Élection sous tension → troubles",
+    "en": "Tense election → unrest"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale",
+      "ville"
+    ]
+  },
+  "condition": {
+    "op": "ET",
+    "items": [
+      {
+        "var": "election_proche",
+        "de": 0,
+        "a": 1,
+        "label": {
+          "fr": "Élection dans le pays (J-3 à J+3)",
+          "en": "Election in the country (D-3 to D+3)"
+        }
+      },
+      {
+        "op": "OU",
+        "label": {
+          "fr": "Contexte tendu",
+          "en": "Tense context"
+        },
+        "items": [
+          {
+            "var": "troubles_7j",
+            "de": 1,
+            "a": 4,
+            "label": {
+              "fr": "Troubles civils à moins de 100 km sur 7 jours (1 → 4)",
+              "en": "Civil unrest within 100 km over 7 days (1 → 4)"
+            }
+          },
+          {
+            "var": "troubles_anomalie",
+            "de": 1.5,
+            "a": 3,
+            "label": {
+              "fr": "Troubles en hausse (× 1,5 → × 3 le rythme habituel)",
+              "en": "Unrest rising (× 1.5 → × 3 the usual pace)"
+            }
+          },
+          {
+            "var": "niveau_pays",
+            "de": 3,
+            "a": 5,
+            "label": {
+              "fr": "Niveau Angor du pays (3 → 5)",
+              "en": "Angor country level (3 → 5)"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Manifestations, heurts, couvre-feux, coupures d'internet ; déplacements et sites exposés.",
+    "en": "Protests, clashes, curfews, internet shutdowns; travel and sites exposed."
+  },
+  "impacts": [
+    {
+      "secteur": "sûreté",
+      "plateau": "SUR",
+      "delai_h": 0,
+      "duree_h": 96,
+      "hausse": 30
+    },
+    {
+      "secteur": "voyage",
+      "plateau": "TRAV",
+      "delai_h": 0,
+      "duree_h": 96,
+      "hausse": 20
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Une ville suffit.",
+    "en": "One city is enough."
+  },
+  "verification": {
+    "categories": [
+      "unrest",
+      "political"
+    ],
+    "rayon_km": 150,
+    "marge_h": 48
+  },
+  "cascade": [
+    {
+      "fr": "Report ou contestation des résultats, crise politique",
+      "en": "Postponed or contested results, political crisis"
+    }
+  ]
+}

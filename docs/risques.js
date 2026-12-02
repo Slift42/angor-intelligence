@@ -15,7 +15,7 @@
   const LV_FR = { calme: 'Calme', surveiller: 'À surveiller', prealerte: 'Pré-alerte', alerte: 'Alerte' };
   const LV_COLOR = { surveiller: '#B7791F', prealerte: '#C2522B', alerte: '#A3192E' };
   const THR = { surveiller: 0.25, prealerte: 0.5, alerte: 0.8 };
-  const SECTORS = { habitation: 'Habitation', automobile: 'Automobile', voyage: 'Assistance voyage', sante: 'Santé', 'santé': 'Santé' };
+  const SECTORS = { habitation: 'Habitation', automobile: 'Automobile', voyage: 'Assistance voyage', sante: 'Santé', 'santé': 'Santé', 'sûreté': 'Sûreté' };
   const QUAL = /^(vigilance_|greve_|perturbation_|cyclone_|taf_(orage|neige|verglacant))/;
   const sector = s => SECTORS[s] || s;
   const levelOf = d => d >= THR.alerte ? 'alerte' : d >= THR.prealerte ? 'prealerte' : d >= THR.surveiller ? 'surveiller' : 'calme';
@@ -23,7 +23,8 @@
   const fmtT = d => new Date(d).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const fmtDay = d => new Date(d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
   const nom = o => (o && (o.fr || o.en)) || '';
-  const S = { day: 0, sector: '', chain: null, data: null, map: null, layer: null, zone: 'FR' };
+  const S = { day: 0, sector: '', chain: null, data: null, map: null, layer: null, zone: 'FR', fam: '' };
+  const famOf = c => c.famille === 'securite' ? 'securite' : 'meteo';
   const zoneOf = c => c.zone || (c.pays === 'MONDE' ? 'MONDE' : 'FR');
   const world = () => S.zone === 'MONDE';
 
@@ -33,7 +34,7 @@
     return [fmtDay(gen + k * 86400000), `J+${k}`];
   }
   function visibleChains() {
-    return (S.data.chains || []).filter(c => zoneOf(c) === S.zone && (!S.sector || (c.impacts || []).some(i => i.secteur === S.sector)));
+    return (S.data.chains || []).filter(c => zoneOf(c) === S.zone && (!S.fam || famOf(c) === S.fam) && (!S.sector || (c.impacts || []).some(i => i.secteur === S.sector)));
   }
   function dayMax(c, k) { return Math.max(0, ...(c.points || []).map(p => (p.jours || [])[k] || 0)); }
 
@@ -65,6 +66,7 @@
         }).join('')}</div></div>
         ${D.points_monde ? `<div><div class="meta" style="margin-bottom:4px">Zone</div><div class="days" role="group" aria-label="Zone">${[['FR', 'France'], ['MONDE', 'Monde']].map(([z, t]) =>
           `<button type="button" data-zone="${z}" aria-pressed="${S.zone === z}">${t}<small>${z === 'FR' ? D.points : D.points_monde} points</small></button>`).join('')}</div></div>` : ''}
+        ${(D.chains || []).some(c => famOf(c) === 'securite' && zoneOf(c) === S.zone) ? `<label class="f">Famille<select class="i" id="rk-fam"><option value="">Toutes</option><option value="meteo"${S.fam === 'meteo' ? ' selected' : ''}>Météo et climat</option><option value="securite"${S.fam === 'securite' ? ' selected' : ''}>Sécurité et politique</option></select></label>` : ''}
         <label class="f">Secteur<select class="i" id="rk-sector"><option value="">Tous</option>${sectors.map(s => `<option value="${esc(s)}"${s === S.sector ? ' selected' : ''}>${esc(sector(s))}</option>`).join('')}</select></label>
         ${S.chain ? '<button class="btn small" id="rk-all" type="button">Toutes les chaînes</button>' : ''}
       </div></div>
@@ -84,6 +86,7 @@
     main.querySelectorAll('.days button[data-day]').forEach(b => { b.onclick = () => { S.day = +b.dataset.day; render(); }; });
     main.querySelectorAll('.days button[data-zone]').forEach(b => { b.onclick = () => { S.zone = b.dataset.zone; S.chain = null; render(); }; });
     $('#rk-sector').onchange = e => { S.sector = e.target.value; S.chain = null; render(); };
+    if ($('#rk-fam')) $('#rk-fam').onchange = e => { S.fam = e.target.value; S.chain = null; render(); };
     if ($('#rk-all')) $('#rk-all').onclick = () => { S.chain = null; render(); };
     main.querySelectorAll('.chain[data-code]').forEach(el => {
       el.onclick = () => { S.chain = S.chain === el.dataset.code ? null : el.dataset.code; render(); };
@@ -100,8 +103,17 @@
       <p>${esc(nom(c.consequence))}</p>
       <p class="meta">Jour choisi : ${l === 'calme' ? 'calme' : `${esc(LV_FR[l])} (${Math.round(m * 100)} %)`} · sur 7 jours : ${ex.prealerte || 0} point(s) en pré-alerte, ${ex.surveiller || 0} à surveiller${(ex.departements || []).length ? ` · ${world() ? 'pays' : 'dép.'} ${esc(ex.departements.slice(0, 15).join(', '))}${ex.departements.length > 15 ? '…' : ''}` : ''}${ex.population ? ` · ${Number(ex.population).toLocaleString('fr-FR')} hab. dans les ${world() ? 'villes' : 'communes'} en pré-alerte` : ''}</p>
       ${imp.length ? `<ul class="imp">${imp.map(i => `<li><span>${esc(sector(i.secteur))}${i.plateau ? ` <span class="meta">(${esc(i.plateau)})</span>` : ''}</span><span>${i.hausse_estimee ? `<b>+${i.hausse_estimee} %</b> <span class="meta">${i.debut ? `du ${esc(fmtT(i.debut))}` : ''}${i.fin ? ` au ${esc(fmtT(i.fin))}` : ''}</span>` : `<span class="meta">jusqu’à +${esc(i.hausse)} % si pré-alerte</span>`}</span></li>`).join('')}</ul>` : ''}
+      ${fiab(c)}
       ${(c.cascade || []).length ? `<p class="meta">Peut entraîner : ${c.cascade.map(x => esc(nom(x) || x.code)).join(' ; ')}</p>` : ''}
     </div>`;
+  }
+
+  // v0.35 : fiabilité mesurée (prévisions confrontées aux incidents constatés) et seuils appris
+  function fiab(c) {
+    const f = c.fiabilite, a = c.apprentissage;
+    if (!f && !a) return '<p class="meta">Fiabilité : en cours de mesure (prévisions confrontées aux incidents constatés).</p>';
+    const pct = x => x == null ? '—' : `${Math.round(x * 100)} %`;
+    return `<p class="meta">${f ? `Fiabilité sur 60 jours : <b>${f.pre_ok}/${f.pre}</b> pré-alertes confirmées par des incidents (${pct(f.precision)}), ${f.manques} incident(s) non anticipé(s)${f.validee ? ' · <b>validée par les faits</b>' : ''}` : ''}${a ? ` · seuils ajustés le ${esc(a.dernier.date)} (pré-alerte ${esc(a.niveaux.prealerte)}) : ${esc(a.dernier.raison)}` : ''}</p>`;
   }
 
   function drawMap(chains) {

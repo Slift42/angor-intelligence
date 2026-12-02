@@ -23,5 +23,6 @@
   "exposition": {"min_points": 1, "fr": "Un seul point suffit (crue locale, épisode méditerranéen).", "en": "A single point is enough (local flood, Mediterranean episode)."},
   "cascade": [
     {"fr": "Relogement des sinistrés, coupures d'électricité, pollution des réseaux d'eau", "en": "Rehousing, power cuts, polluted water supply"}
-  ]
+  ],
+  "verification": {"categories": ["flood", "landslide"], "mots": ["inondation", "crue", "inondé", "coulée de boue", "flood"], "rayon_km": 60, "marge_h": 48}
 }

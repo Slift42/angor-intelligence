@@ -88,5 +88,19 @@
       "fr": "Coupures d'électricité (climatisation), feux de végétation",
       "en": "Power cuts (air conditioning), wildfires"
     }
-  ]
+  ],
+  "verification": {
+    "categories": [
+      "extreme_temp"
+    ],
+    "mots": [
+      "heatwave",
+      "heat wave",
+      "canicule",
+      "ola de calor",
+      "heatstroke"
+    ],
+    "rayon_km": 150,
+    "marge_h": 48
+  }
 }

@@ -87,5 +87,22 @@
       "fr": "Épidémies liées à l'eau après la crue (choléra, dengue)",
       "en": "Water-borne epidemics after the flood (cholera, dengue)"
     }
-  ]
+  ],
+  "verification": {
+    "categories": [
+      "flood",
+      "landslide"
+    ],
+    "mots": [
+      "flood",
+      "inondation",
+      "inundación",
+      "inundacion",
+      "landslide",
+      "flash flood",
+      "banjir"
+    ],
+    "rayon_km": 100,
+    "marge_h": 48
+  }
 }

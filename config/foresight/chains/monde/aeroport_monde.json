@@ -151,5 +151,19 @@
       "fr": "Hébergement et réacheminement des voyageurs bloqués",
       "en": "Accommodation and rebooking for stranded travellers"
     }
-  ]
+  ],
+  "verification": {
+    "mots": [
+      "airport",
+      "flights cancelled",
+      "flights canceled",
+      "flight cancellations",
+      "ground stop",
+      "flights delayed",
+      "aéroport",
+      "vols annulés"
+    ],
+    "rayon_km": 40,
+    "marge_h": 12
+  }
 }

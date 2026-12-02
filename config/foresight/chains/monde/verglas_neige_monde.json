@@ -99,5 +99,19 @@
       "fr": "Aéroports ralentis (dégivrage)",
       "en": "Slower airports (de-icing)"
     }
-  ]
+  ],
+  "verification": {
+    "mots": [
+      "snowstorm",
+      "blizzard",
+      "black ice",
+      "icy roads",
+      "heavy snow",
+      "verglas",
+      "neige",
+      "nevada"
+    ],
+    "rayon_km": 100,
+    "marge_h": 24
+  }
 }

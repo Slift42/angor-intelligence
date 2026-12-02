@@ -31,7 +31,7 @@ Le moteur dit **pourquoi** : pour chaque point, l'heure la plus grave et la vale
 | 3 (n° 81) | Page « Risques à venir » (`docs/risques.html`) : carte des points en vigilance jour par jour (J0 à J+7), fiche « pourquoi » critère par critère, filtre par secteur, impacts projetés | **fait (02/12)** |
 | 4 (n° 82) | Calibration France : accidents ONISR (`tools/calibrer_onisr.py`, prêt, à lancer sur le PC), puis CatNat et BDIFF ; hausses apprises sur les KPI | **en cours** : outil ONISR livré le 02/12 |
 | 5 (n° 83) | Échelle mondiale : 930 points (capitales, villes d'un million d'habitants, 220 aéroports), 7 chaînes « monde », seuils relatifs au climat local (NASA POWER), vigilances CAP de plus de 100 pays (registre OMM), TAF, FAA, cyclones GDACS, feux FIRMS (clé) | **fait (02/12, v0.34)** ; ECMWF Open Data (usage commercial) reste à faire avant toute vente |
-| 6 (n° 84) | Notation automatique des pré-alertes (détection, fausses alertes, avance, score de Brier), prévisions saisonnières reliées aux Tendances | à faire (étape 2 fusionnée) |
+| 6 (n° 84) | Notation automatique des pré-alertes (détection, fausses alertes, score de Brier) et ajustement borné des seuils ; chaînes sécurité et politiques (6) | **fait (02/12, v0.35)** : `doc/FORESIGHT_APPRENTISSAGE.md` ; restent l'avance, la compétence face à une prévision naïve, le saisonnier |
 
 ## 3. Fichiers
 
