@@ -391,10 +391,16 @@ def main():
         "verified": {k: {x: v[x] for x in ("status", "severity", "category", "note", "date", "admiralty") if x in v}
                      for k, v in verified.items()},
     }
-    notify.send(events, watched, store, settings, log, now)
-    notify.send_pulse_alerts(pulse.alerts(pulse_idx, store, settings, now), settings, log, countries)
-    notify.send_digest(events, country_risk, pulse_idx, store, settings, log, now, countries, payload["news"],
-                       crisis_list, agenda_events)
+    # alertes (Telegram, e-mail) : une erreur d'envoi ne doit jamais empêcher la publication (incident du 02/12/2026)
+    for name, fn in (("alertes", lambda: notify.send(events, watched, store, settings, log, now)),
+                     ("Pulse", lambda: notify.send_pulse_alerts(pulse.alerts(pulse_idx, store, settings, now), settings, log,
+                                                                countries)),
+                     ("point quotidien", lambda: notify.send_digest(events, country_risk, pulse_idx, store, settings, log, now,
+                                                                    countries, payload["news"], crisis_list, agenda_events))):
+        try:
+            fn()
+        except Exception as exc:
+            log(f"  Notifications ({name}) : sautées ({type(exc).__name__}: {exc})")
     publish.write_outputs(payload)
     vault.write_guest(payload, settings=settings)  # carte des visiteurs (sans compte validé) : aperçu public (guest_map)
     econ_by_country = {}
