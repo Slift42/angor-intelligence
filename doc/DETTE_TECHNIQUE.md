@@ -89,6 +89,11 @@ listée la réduit si possible.
 - Pas de contrat ni de paiement en ligne entre client et prestataire (mise en relation uniquement).
 - Vidéos par lien seulement (espace de stockage de l'offre gratuite).
 
+### Chaînes de risque (v0.33, étape 1) – limites connues
+- Seuils nationaux uniques (canicule, vent, verglas), vigilance Meteoalarm supposée valable 36 h, pas d'indice forêt-météo
+  ni de débit des cours d'eau, métropole seulement : détail et suite dans [FORESIGHT_CHAINES.md](FORESIGHT_CHAINES.md) § 9.
+- Le moteur JS est appelé par node (comme Coordination) : sans node sur la machine de collecte, l'étape est sautée.
+
 ### Radar hebdomadaire (v0.30) – limites connues
 - **Rédaction par IA non déterministe** : deux lancements sur la même semaine ne donnent pas exactement la même édition.
   Le contrôle indépendant et `checks.py` limitent les erreurs, la relecture humaine (circuit `validation`) reste nécessaire.

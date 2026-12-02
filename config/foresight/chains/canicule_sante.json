@@ -1,0 +1,26 @@
+{
+  "_comment": "Chaîne de risque (doc/FORESIGHT_CHAINES.md). Jours et nuits chauds pendant 48 h, ou vigilance canicule → hausse des appels santé. Seuils nationaux simplifiés : Météo-France fixe des seuils par département (étape 4).",
+  "code": "CANICULE_SANTE",
+  "nom": {"fr": "Canicule → santé", "en": "Heatwave → health assistance"},
+  "pays": "FR",
+  "condition": {"op": "OU", "items": [
+    {"op": "ET", "duree_h": 48, "label": {"fr": "Jours et nuits chauds pendant au moins 48 h", "en": "Hot days and nights for at least 48 h"}, "items": [
+      {"var": "temperature", "agg": "max", "sur_h": 24, "de": 31, "a": 35,
+       "label": {"fr": "Température maximale sur 24 h (31 → 35 °C)", "en": "Max temperature over 24 h (31 → 35 °C)"}},
+      {"var": "temperature", "agg": "min", "sur_h": 24, "de": 18, "a": 21,
+       "label": {"fr": "Température minimale sur 24 h (18 → 21 °C)", "en": "Min temperature over 24 h (18 → 21 °C)"}}
+    ]},
+    {"var": "vigilance_canicule", "de": 2, "a": 3, "label": {"fr": "Vigilance canicule orange ou rouge", "en": "Orange or red heatwave warning"}}
+  ]},
+  "consequence": {"fr": "Malaises, déshydratation des personnes âgées ou fragiles, aggravation des maladies chroniques.",
+                  "en": "Heat illness, dehydration of elderly or vulnerable people, worsening chronic conditions."},
+  "impacts": [
+    {"secteur": "santé", "plateau": "SANTE", "delai_h": 24, "duree_h": 96, "hausse": 30},
+    {"secteur": "automobile", "plateau": "AUTO", "delai_h": 0, "duree_h": 72, "hausse": 15}
+  ],
+  "exposition": {"min_points": 3, "fr": "Au moins trois points de veille (épisode régional).", "en": "At least three watch points (regional episode)."},
+  "cascade": [
+    {"code": "FEU_HAB", "fr": "Sécheresse : feux de végétation", "en": "Drought: wildfires"},
+    {"fr": "Pannes de climatisation, surchauffe des moteurs, tension sur le réseau électrique", "en": "Air-conditioning failures, overheating engines, strain on the power grid"}
+  ]
+}

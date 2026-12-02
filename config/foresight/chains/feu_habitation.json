@@ -1,0 +1,29 @@
+{
+  "_comment": "Chaîne de risque (doc/FORESIGHT_CHAINES.md). Chaleur, air sec, vent et absence de pluie sur 72 h dans la même journée, ou vigilance feux → feux de végétation menaçant des habitations. Sans indice forêt-météo (IFM) à cette étape : seuils prudents, à calibrer sur la BDIFF (étape 4).",
+  "code": "FEU_HAB",
+  "nom": {"fr": "Feu de végétation → habitation", "en": "Wildfire → home insurance"},
+  "pays": "FR",
+  "condition": {"op": "OU", "items": [
+    {"op": "ET", "label": {"fr": "Temps propice au feu (chaud, sec, venté, sans pluie)", "en": "Fire weather (hot, dry, windy, no rain)"}, "items": [
+      {"var": "temperature", "agg": "max", "sur_h": 24, "de": 28, "a": 35,
+       "label": {"fr": "Température maximale sur 24 h (28 → 35 °C)", "en": "Max temperature over 24 h (28 → 35 °C)"}},
+      {"var": "humidite", "agg": "min", "sur_h": 24, "de": 40, "a": 20,
+       "label": {"fr": "Humidité minimale sur 24 h (40 → 20 %)", "en": "Min humidity over 24 h (40 → 20 %)"}},
+      {"var": "rafales", "agg": "max", "sur_h": 24, "de": 30, "a": 60,
+       "label": {"fr": "Rafales maximales sur 24 h (30 → 60 km/h)", "en": "Peak gusts over 24 h (30 → 60 km/h)"}},
+      {"var": "pluie", "agg": "somme", "sur_h": 72, "de": 5, "a": 0.5,
+       "label": {"fr": "Pluie cumulée sur 72 h (5 → 0,5 mm)", "en": "Rain over 72 h (5 → 0.5 mm)"}}
+    ]},
+    {"var": "vigilance_feux", "de": 2, "a": 3, "label": {"fr": "Vigilance feux de forêt orange ou rouge", "en": "Orange or red wildfire warning"}}
+  ]},
+  "consequence": {"fr": "Départs de feu près des zones habitées : évacuations, habitations et dépendances brûlées, fumées.",
+                  "en": "Fires near built-up areas: evacuations, burnt homes and outbuildings, smoke."},
+  "impacts": [
+    {"secteur": "habitation", "plateau": "HAB", "delai_h": 6, "duree_h": 72, "hausse": 30},
+    {"secteur": "voyage", "plateau": "TRAV", "delai_h": 6, "duree_h": 48, "hausse": 10}
+  ],
+  "exposition": {"min_points": 1, "fr": "Un seul point suffit (risque très local).", "en": "A single point is enough (very local risk)."},
+  "cascade": [
+    {"fr": "Routes coupées et évacuations (relogement, rapatriement de vacanciers)", "en": "Closed roads and evacuations (rehousing, repatriation of holidaymakers)"}
+  ]
+}

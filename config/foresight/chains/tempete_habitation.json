@@ -1,0 +1,24 @@
+{
+  "_comment": "Chaîne de risque (doc/FORESIGHT_CHAINES.md). Rafales fortes ou vigilance vent / orages → dégâts aux habitations. Seuils à calibrer à l'étape 4 (sinistres CatNat, historique des plateaux).",
+  "code": "TEMPETE_HAB",
+  "nom": {"fr": "Tempête, vent violent → habitation", "en": "Windstorm → home insurance"},
+  "pays": "FR",
+  "condition": {"op": "OU", "items": [
+    {"var": "rafales", "agg": "max", "sur_h": 3, "de": 70, "a": 100,
+     "label": {"fr": "Rafales maximales sur 3 h (70 → 100 km/h)", "en": "Peak gusts over 3 h (70 → 100 km/h)"}},
+    {"var": "vigilance_vent", "de": 2, "a": 3, "label": {"fr": "Vigilance vent orange ou rouge", "en": "Orange or red wind warning"}},
+    {"var": "vigilance_orages", "de": 2, "a": 3, "label": {"fr": "Vigilance orages orange ou rouge", "en": "Orange or red thunderstorm warning"}}
+  ]},
+  "consequence": {"fr": "Toitures, clôtures et vérandas endommagées, chutes d'arbres, coupures d'électricité.",
+                  "en": "Damaged roofs, fences and conservatories, fallen trees, power cuts."},
+  "impacts": [
+    {"secteur": "habitation", "plateau": "HAB", "delai_h": 2, "duree_h": 72, "hausse": 60},
+    {"secteur": "automobile", "plateau": "AUTO", "delai_h": 0, "duree_h": 24, "hausse": 20}
+  ],
+  "exposition": {"min_points": 2, "fr": "Au moins deux points de veille touchés (un point isolé peut être une rafale locale).",
+                 "en": "At least two watch points affected (a single point may be a local gust)."},
+  "cascade": [
+    {"fr": "Coupures d'électricité prolongées (assistance aux personnes fragiles)", "en": "Prolonged power cuts (help for vulnerable people)"},
+    {"code": "CRUE_HAB", "fr": "Pluies associées : risque de crue", "en": "Associated rain: flood risk"}
+  ]
+}

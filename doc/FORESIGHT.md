@@ -140,7 +140,12 @@ subdivisions les plus exposées (alerte précoce) et les signaux structurels aid
   avec l'Allemagne ≥ 150 pb. Affichés dans les fiches pays et, pour une région, la liste des pays concernés.
 - En cas de panne d'une source, la dernière mémoire est conservée (`data/indicators.json`).
 
-## 8. Pistes
+## 8. Chaînes de risque composées
+
+Des prévisions physiques en un lieu aux impacts métier (tempête → habitation, verglas → auto…) : voir
+[FORESIGHT_CHAINES.md](FORESIGHT_CHAINES.md) (v0.33, étape 1).
+
+## 9. Pistes
 
 - Indicateurs automatiques supplémentaires : Brent, stocks de gaz AGSI+ (clé gratuite), ruptures de carburant,
   coupures d'Internet (IODA), vigilances Météo-France, affichés à côté des seuils d'alerte.

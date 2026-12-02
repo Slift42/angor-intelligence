@@ -32,6 +32,7 @@ Les trois premiers et le test de fumée tournent automatiquement à chaque `push
 | `test_legal.py` | Pages légales (références valides vers `config/legal.json`), champs manquants, absence d'appel à Google Fonts / flagcdn, liens légaux, entretien Supabase |
 | `test_help_en.py` | Aide en anglais : chaque texte de `aide.html` a sa traduction dans `tools/aide_en.json`, `help.html` est à jour (`python tools/build_help_en.py`), mêmes ancres, lien d'aide selon la langue |
 | `test_radar.py` | Radar hebdomadaire : rattachement des 250 pays, semaine gelée, paquet (tri, avertissements, changements d'avis), contrôles (vert injustifié, source après clôture, anglais américain, numérotation), API simulée (pause, repli des outils, plafond, réponse illisible), contrôle indépendant, HTML, étiquettes de carte, Word valide, fiches réduites (trois modes, aucune fiche perdue), e-mail, chaîne complète brouillon → diffusion unique |
+| `test_chains.py` | Chaînes de risque (v0.33) : configuration contrôlée en Python et en JS, rampes, ET / OU / k parmi n / séquence / durée minimale (node), explication et frise par jour, exposition (minimum de points) et impacts projetés, chaîne réservée aux aéroports, lecture Open-Meteo par lots simulée (lot en échec sauté), vigilances par département et Vigicrues par distance, grève du contrôle aérien, étape complète avec mémoire de 3 h, jamais bloquante |
 | `test_risk_workbook.py` | Classeur de revue des risques : onglets, réglages identiques au code, simulateurs en formules, pas d'écrasement, version anglaise complète |
 
 Règles :

@@ -1,0 +1,26 @@
+{
+  "_comment": "Chaîne de risque (doc/FORESIGHT_CHAINES.md). Pluie verglaçante, pluie suivie de gel, neige ou vigilance neige-verglas → accidents et pannes sur la route.",
+  "code": "VERGLAS_AUTO",
+  "nom": {"fr": "Verglas, neige → automobile", "en": "Black ice, snow → motor assistance"},
+  "pays": "FR",
+  "condition": {"op": "OU", "items": [
+    {"var": "pluie_verglacante", "de": 0, "a": 1, "label": {"fr": "Pluie ou bruine verglaçante prévue", "en": "Freezing rain or drizzle forecast"}},
+    {"op": "SEQ", "ecart_h": 12, "label": {"fr": "Pluie, puis gel dans les 12 h", "en": "Rain, then frost within 12 h"}, "items": [
+      {"var": "pluie", "agg": "somme", "sur_h": 6, "de": 0.2, "a": 1,
+       "label": {"fr": "Pluie cumulée sur 6 h (0,2 → 1 mm)", "en": "Rain over 6 h (0.2 → 1 mm)"}},
+      {"var": "temperature", "de": 1, "a": -1, "label": {"fr": "Température (1 → −1 °C)", "en": "Temperature (1 → −1 °C)"}}
+    ]},
+    {"var": "neige", "agg": "somme", "sur_h": 6, "de": 1, "a": 5,
+     "label": {"fr": "Neige cumulée sur 6 h (1 → 5 cm)", "en": "Snowfall over 6 h (1 → 5 cm)"}},
+    {"var": "vigilance_neige_verglas", "de": 2, "a": 3, "label": {"fr": "Vigilance neige-verglas orange ou rouge", "en": "Orange or red snow-ice warning"}}
+  ]},
+  "consequence": {"fr": "Routes glissantes : accidents matériels, sorties de route, véhicules bloqués, batteries à plat.",
+                  "en": "Slippery roads: crashes, cars off the road or stranded, flat batteries."},
+  "impacts": [
+    {"secteur": "automobile", "plateau": "AUTO", "delai_h": 0, "duree_h": 24, "hausse": 70}
+  ],
+  "exposition": {"min_points": 2, "fr": "Au moins deux points de veille touchés.", "en": "At least two watch points affected."},
+  "cascade": [
+    {"fr": "Délais d'intervention des dépanneurs allongés (capacité)", "en": "Longer tow-truck response times (capacity)"}
+  ]
+}

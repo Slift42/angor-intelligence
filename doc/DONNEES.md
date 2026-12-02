@@ -127,6 +127,7 @@ plus pour `emergency` un 12e élément : `hijack` | `radio` | `emergency`.
 | `reports.json` | Flux de rapports et ajouts manuels | analyste |
 | `early_warning.json` | Paramètres de l'alerte précoce (rythme de remplissage, priorité des régions) ; les régions sont celles de `foresight/regions/` | développeur |
 | `foresight/` | Tendances de risques : `method.json` (échelles, facteurs), `sources.json` (bibliographie), `regions/*.json`, `countries/*.json` | analyste |
+| `foresight/chains/` | Chaînes de risque composées (v0.33) : une chaîne par fichier, `points_fr.json` (300 points de veille, généré par `tools/build_points_fr.py`) ; format dans [FORESIGHT_CHAINES.md](FORESIGHT_CHAINES.md) | analyste / développeur |
 | `press_outlets.json` | Médias de référence par pays et cotation | développeur |
 | `country_names.json` | Noms de pays en 28 langues (CLDR), pour situer les titres de presse ; généré par `tools/build_country_names.py`, ne pas modifier à la main | développeur |
 | `city_notes.json` | Notes d'analyste par ville (à valider) | analyste |
@@ -150,6 +151,7 @@ planter (l'historique se reconstitue en quelques collectes, les référentiels s
 | `early_warning.json` | Mémoire de l'alerte précoce (v3) : climat compact par subdivision (`y0`, séries `P`, `T`, `W`), comptages mensuels par famille (`[sec, res, unrest, pol, haz, infra, health]`), humanitaire par pays, validation |
 | `ew_units/<ISO2>.json` | Limites simplifiées des subdivisions d'un pays (geoBoundaries), chargées une fois |
 | `indicators.json` | Indicateurs structurels (FMI, Banque mondiale, BCE) et dates de mise à jour |
+| `chains.json`, `chains_forecast.json` | Chaînes de risque (v0.33) : résultat de la dernière évaluation (niveau, exposition, impacts, points non calmes avec explication) et dernière lecture Open-Meteo (relue toutes les 3 h) |
 | `radar/<AAAA-MM-JJ>/` | Radar hebdomadaire (v0.30), par dimanche de fin de semaine : `edition.json`, `Health_Security_Radar_<date>.pdf` / `.docx`, `journal_interne_<date>.md`, `radar.html`, `sent.json` (trace de diffusion). Copie dans le compartiment privé `angor-radar`. Non conservé par le cache GitHub (le robot Radar ne l'écrit pas) |
 
 ## 5. Base des comptes (Supabase, `supabase/schema.sql`)
