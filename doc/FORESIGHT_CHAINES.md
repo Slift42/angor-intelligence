@@ -27,11 +27,11 @@ Le moteur dit **pourquoi** : pour chaque point, l'heure la plus grave et la vale
 | Étape | Contenu | État |
 |---|---|---|
 | 1 (n° 79) | Format des chaînes, moteur JS commun, 6 chaînes France, lecture Open-Meteo sur 300 points, tests | **cette version** |
-| 2 (n° 80) | Une chaîne devient un faisceau « composé » de Coordination : projection par plateau, signal de pré-alerte, robot, Telegram | attend la fusion de l'étape 1 |
+| 2 (n° 80) | Une chaîne devient un faisceau « composé » de Coordination : projection par plateau, signal de pré-alerte, robot, Telegram | **fait (02/12, séance autonome)** |
 | 3 (n° 81) | Page « Risques à venir » (`docs/risques.html`) : carte des points en vigilance jour par jour (J0 à J+7), fiche « pourquoi » critère par critère, filtre par secteur, impacts projetés | **fait (02/12)** |
 | 4 (n° 82) | Calibration France : accidents ONISR (`tools/calibrer_onisr.py`, prêt, à lancer sur le PC), puis CatNat et BDIFF ; hausses apprises sur les KPI | **en cours** : outil ONISR livré le 02/12 |
-| 5 (n° 83) | Échelle mondiale (aéroports, villes, subdivisions ; ECMWF Open Data ; seuils relatifs au climat local ; CAP, METAR/TAF, FIRMS, FAA) | attend les étapes 1 et 2 |
-| 6 (n° 84) | Notation automatique des pré-alertes (détection, fausses alertes, avance, score de Brier), prévisions saisonnières reliées aux Tendances | attend l'étape 2 |
+| 5 (n° 83) | Échelle mondiale (aéroports, villes, subdivisions ; ECMWF Open Data ; seuils relatifs au climat local ; CAP, METAR/TAF, FIRMS, FAA) | attend la fusion de l'étape 2 |
+| 6 (n° 84) | Notation automatique des pré-alertes (détection, fausses alertes, avance, score de Brier), prévisions saisonnières reliées aux Tendances | attend la fusion de l'étape 2 |
 
 ## 3. Fichiers
 
@@ -119,7 +119,24 @@ publique du coffre : en ligne, il est réservé aux comptes validés. `docs/risq
 Accès : Anticipation → Tendances (lien en tête), Mon compte. Crédits Open-Meteo et GeoNames ajoutés à
 `config/legal.json` (page Licences).
 
-## 5 ter. Calibration sur les accidents (étape 4, `tools/calibrer_onisr.py`)
+## 5 ter. Lien avec Angor Coordination (étape 2)
+
+Chaque chaîne devient un **faisceau « composé »** de Coordination (détail dans [`COORDINATION.md`](COORDINATION.md)) :
+- l'onglet Anticipation lit `docs/data/chains.js` (comptes validés) ; le robot lit `data/chains.json`, écrit par la même
+  collecte juste avant ; un résultat de plus de 12 h est ignoré ;
+- pré-alerte de la chaîne → pré-alerte du faisceau ; « à surveiller » → à surveiller ; le pic attendu court du début de
+  la pré-alerte à la fin des impacts de la chaîne ;
+- projection par plateau : hausse apprise sur les dossiers de la même famille, sinon hausse de la chaîne × intensité
+  (`hausse_estimee`), face à la référence et à la capacité du plateau, avec les leviers qui couvrent le manque ;
+- le signal d'anticipation (`evidence.chain`) et le message Telegram donnent le « pourquoi » : pour les 3 points les plus
+  touchés, les deux critères les plus forts au pic (« Brest (29) : Rafales maximales sur 3 h (70 → 100 km/h) = 97 (90 %) ») ;
+- une tempête = un seul signal : le faisceau composé et le faisceau type de la même famille ne s'additionnent pas.
+
+Mise en route pour une organisation : back-office → Faisceaux → « Charger les faisceaux types » (ajoute les 6 faisceaux
+composés sans toucher aux autres). Le plateau SANTE de la chaîne canicule n'est projeté que si l'organisation a un plateau
+de ce code.
+
+## 5 quater. Calibration sur les accidents (étape 4, `tools/calibrer_onisr.py`)
 
 À lancer sur le PC (le cloud n'accède pas à data.gouv.fr) : `python tools/calibrer_onisr.py` (2019 à l'année dernière ;
 `--annees 2021-2024`, `--seuil 3` pour changer). L'outil télécharge les fichiers ONISR `caract-AAAA.csv` et
@@ -141,7 +158,7 @@ sinistres matériels ni les pannes ; la `hausse` d'une chaîne ne change qu'apr�
 | `AEROPORT_TRAV` | aux aéroports : brouillard 4 h (visibilité 400 → 100 m) OU rafales 70 → 110 km/h (resserré le 02/12 après la 1re collecte en ligne) OU grève du contrôle aérien | TRAV +40 % (0 h, 24 h) | 1 |
 
 Les seuils sont des valeurs de départ prudentes, à calibrer à l'étape 4. Les hausses reprennent l'ordre de grandeur des
-faisceaux types de Coordination ; à l'étape 2, les hausses apprises sur les dossiers (`ops_learned_impacts`) les remplaceront.
+faisceaux types de Coordination ; depuis l'étape 2, dans Coordination, les hausses apprises sur les dossiers (`ops_learned_impacts`, même famille) les remplacent.
 Pour l'aéroport, la grève du contrôle aérien est une cause de plus (OU), pas une condition supplémentaire.
 
 ## 7. Robot (`veille/chains.py`)

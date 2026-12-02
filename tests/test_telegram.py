@@ -1,4 +1,5 @@
 """Envoi Telegram (veille/notify.py) : raison du refus expliquée sans jeton, messages trop longs découpés (02/12/2026)."""
+from pathlib import Path
 from types import SimpleNamespace
 
 from veille import notify
@@ -33,3 +34,17 @@ def test_message_long_decoupe(monkeypatch):
     assert notify._telegram([text], lambda m: None) is True
     assert len(sent) == 3 and all(len(s) <= notify.TELEGRAM_MAX for s in sent)
     assert "".join(sent).replace("\n", "") == text.replace("\n", "")
+
+
+def test_chemin_complet_deliver(monkeypatch):
+    """Régression du 02/12/2026 : deliver() → _chunks(header, blocks, limite) → _telegram(), sans collision de noms."""
+    sent = _setup(monkeypatch)
+    monkeypatch.setattr(notify, "_email", lambda *a, **k: False)
+    blocks = [f"Incident {i} " + "y" * 300 for i in range(30)]
+    assert notify.deliver("Angor – 30 nouveaux incidents", blocks, {}, lambda m: None) is True
+    assert len(sent) >= 3 and all(len(s) <= 4096 for s in sent)
+
+
+def test_collecte_protege_les_notifications():
+    src = (Path(__file__).resolve().parents[1] / "collecte.py").read_text(encoding="utf-8")
+    assert "Notifications ({name}) : sautées" in src

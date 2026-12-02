@@ -5,9 +5,12 @@ back-office (onglet Organisation → « Anticipation automatique », réglage se
 1. lit ses faisceaux actifs, ses plateaux, ses signaux récents, ses KPI des 7 derniers jours, son catalogue de leviers et
    les hausses apprises sur ses dossiers (fonction ops_learned_impacts) ;
 2. évalue les faisceaux avec le MÊME moteur que la page (docs/coordination-anticipation.js, exécuté par node via
-   tools/anticipation_eval.js), sur les événements, actualités et agenda de la collecte qui vient de se terminer ;
-3. pour chaque faisceau en pré-alerte sans signal d'anticipation récent (même code, dans l'horizon du faisceau), crée
-   le signal (nature « prévision », état B, indices et impacts joints, marqué « automatique ») ;
+   tools/anticipation_eval.js), sur les événements, actualités et agenda de la collecte qui vient de se terminer, et sur
+   les chaînes de risque composées que veille/chains.py vient d'écrire dans data/chains.json (faisceaux « composés »,
+   chaînes de risque étape 2, suivi n° 80 ; ignorées si elles ont plus de 12 h) ;
+3. pour chaque faisceau en pré-alerte sans signal d'anticipation récent (même code, ou même famille : une tempête = un
+   seul signal, le faisceau composé passant en premier), dans l'horizon du faisceau, crée le signal (nature « prévision »,
+   état B, indices, « pourquoi » critère par critère et impacts joints, marqué « automatique ») ;
 4. prévient l'équipe sur Telegram si l'organisation a renseigné l'identifiant de son groupe (settings.telegram_chat_id),
    avec le bot du robot (Secret TELEGRAM_BOT_TOKEN).
 
@@ -29,6 +32,7 @@ from .config import redact, secret
 
 ROOT = Path(__file__).resolve().parents[1]
 ENGINE = ROOT / "tools" / "anticipation_eval.js"
+CHAINS = ROOT / "data" / "chains.json"
 SITE = "https://angor.fr"
 try:
     from zoneinfo import ZoneInfo
@@ -81,10 +85,23 @@ def _data(payload):
             "news": [{k: n[k] for k in keep_n if k in n} for n in payload.get("news", [])]}
 
 
+def _chains(path):
+    """Résultats des chaînes de risque écrits par veille/chains.py juste avant ({generated, results}), ou None."""
+    try:
+        doc = json.loads(Path(path).read_text(encoding="utf-8"))
+        return {"generated": doc["generated"], "chains": doc.get("results") or []}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def _taken(signals, r, now):
+    """Signal d'anticipation déjà ouvert pour ce faisceau, ou pour un autre faisceau de la même famille (même scénario)."""
     since = now - timedelta(hours=r["window_h"] or 48)
     for s in signals:
-        if s.get("source") != f"Anticipation · {r['code']}" or s.get("status") not in ("new", "watch", "qualified"):
+        src = str(s.get("source") or "")
+        same = src == f"Anticipation · {r['code']}" or (r.get("family") and src.startswith("Anticipation · ")
+                                                        and s.get("family") == r.get("family"))
+        if not same or s.get("status") not in ("new", "watch", "qualified"):
             continue
         try:
             if datetime.fromisoformat(str(s["created_at"]).replace("Z", "+00:00")) >= since:
@@ -105,8 +122,9 @@ def signal_body(org_id, r):
             "expected_at": r["from"], "family": r.get("family"), "dimension": "capacite" if capa else "demande",
             "desk_id": top["desk_id"] if top else None, "title": title[:300],
             "evidence": {"pattern": r["code"], "score": r["score"], "threshold": r["threshold"], "level": r["level"], "auto": True,
-                         "effect": r["effect"], "indicators": r["hits"],
-                         "impacts": [{k: i.get(k) for k in ("desk", "uplift", "learned", "peak", "capacity", "gap")} for i in r["impacts"]]}}
+                         "effect": r["effect"], "indicators": r["hits"], "chain": r.get("chain"),
+                         "impacts": [{k: i.get(k) for k in ("desk", "uplift", "learned", "from_chain", "peak", "capacity", "gap")}
+                                     for i in r["impacts"]]}}
 
 
 def message(org, r):
@@ -116,6 +134,9 @@ def message(org, r):
     lines = [f"⚠️ Pré-alerte · {org['name']}", f"{r['name']}" + (" (baisse de nos moyens)" if capa else ""),
              f"À partir du {start:%d/%m à %H:%M} (heure de Paris) · indices {r['score']:g} / {r['threshold']:g}", "", "Indices :"]
     lines += [f"• {h['label']}" for h in r["hits"][:5]]
+    why = (r.get("chain") or {}).get("why") or []
+    if why:   # faisceau composé : critère par critère, aux points les plus touchés (lieux publics, jamais de personne)
+        lines += ["", "Pourquoi :"] + [f"• {w}" for w in why[:3]]
     imp = [i for i in r["impacts"] if i.get("peak") is not None]
     if imp:
         lines += ["", "Impact estimé :"]
@@ -141,7 +162,7 @@ def _telegram(chat, text, log, session=None):
         return False
 
 
-def run(payload, agenda_events, settings, log=print, now=None, base=None, node=None, session=None):
+def run(payload, agenda_events, settings, log=print, now=None, base=None, node=None, session=None, chains_path=None):
     """Point d'entrée appelé par collecte.py. Renvoie un résumé {orgs, alerts, created, notified} ou None si inactif."""
     acc = settings.get("accounts") or {}
     url, key = (acc.get("supabase_url") or "").rstrip("/"), secret("SUPABASE_SERVICE_KEY")
@@ -160,6 +181,7 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
         log("  Coordination : node absent, anticipation automatique sautée")
         return None
     data, cal, out = _data(payload), _calendar(agenda_events), {"orgs": len(orgs), "alerts": 0, "created": 0, "notified": 0}
+    chains = _chains(chains_path or CHAINS)
     for org in orgs:
         o, st = quote(org["id"]), org.get("settings") or {}
         try:
@@ -179,19 +201,22 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
                 learned = []
             results = evaluate({"now": _iso(now), "data": data, "calendar": cal, "watch": st.get("watch_countries") or ["FR"],
                                 "signals": signals, "desks": desks, "kpi": kpi, "patterns": patterns, "learned": learned,
-                                "levers": levers}, node=node)
+                                "levers": levers, "chains": chains}, node=node)
         except Exception as exc:
             log(f"  Coordination « {org['name']} » : évaluation impossible ({type(exc).__name__}: {redact(str(exc))[:160]})")
             continue
-        for r in results:
+        # faisceaux composés d'abord : à scénario égal (même famille), le signal porte le « pourquoi » de la chaîne
+        for r in sorted(results, key=lambda x: not x.get("composed")):
             if r["level"] != "alert":
                 continue
             out["alerts"] += 1
             if _taken(signals, r, now):
                 continue
             try:
-                db.post("ops_signals", signal_body(org["id"], r))
+                body = signal_body(org["id"], r)
+                db.post("ops_signals", body)
                 out["created"] += 1
+                signals.append({**body, "created_at": _iso(now)})   # même famille plus loin dans la boucle : déjà prise
             except Exception as exc:
                 log(f"  Coordination « {org['name']} » : signal non créé ({type(exc).__name__})")
                 continue

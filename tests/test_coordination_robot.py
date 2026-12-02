@@ -17,6 +17,12 @@ NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(not NODE, reason="node absent")
 
 
+@pytest.fixture(autouse=True)
+def _sans_chaines_locales(monkeypatch, tmp_path):
+    """Ne jamais lire le data/chains.json d'une collecte locale : chaque test fournit le sien."""
+    monkeypatch.setattr(coordination, "CHAINS", tmp_path / "absent.json")
+
+
 def _defaults():
     out = subprocess.run([NODE, "-e", "process.stdout.write(JSON.stringify(require(process.argv[1]).DEFAULT_PATTERNS))",
                           str(ROOT / "docs" / "coordination-anticipation.js")], capture_output=True, text=True, check=True)
@@ -114,3 +120,54 @@ def test_base_absente_ne_bloque_pas_la_collecte():
 def test_sans_cle_de_service_inactif(monkeypatch):
     monkeypatch.delenv("SUPABASE_SERVICE_KEY", raising=False)
     assert coordination.run(PAYLOAD, [], {"accounts": {"supabase_url": "https://x.supabase.co"}}, lambda *_: None, now=NOW) is None
+
+
+def _chains_file(tmp_path, generated):
+    exp = {"op": "OU", "label": "x", "degre": 0.9, "criteres": [
+        {"var": "rafales", "label": "Rafales maximales sur 3 h (70 → 100 km/h)", "valeur": 97, "degre": 0.9}]}
+    iso = lambda d: d.isoformat()  # noqa: E731
+    res = {"code": "TEMPETE_HAB", "nom": {"fr": "Tempête, vent violent → habitation"}, "pays": "FR", "level": "prealerte",
+           "score": 0.9, "exposition": {"points": 300, "surveiller": 3, "prealerte": 2, "alerte": 0, "departements": ["33"],
+                                        "population": 300000},
+           "impacts": [{"secteur": "habitation", "plateau": "HAB", "hausse": 60, "hausse_estimee": 54,
+                        "debut": iso(NOW + timedelta(hours=8)), "fin": iso(NOW + timedelta(hours=80))}],
+           "points": [{"nom": nom, "dep": "33", "level": "prealerte", "score": 0.9, "pic": iso(NOW + timedelta(hours=10)),
+                       "debut": iso(NOW + timedelta(hours=6)), "fin": iso(NOW + timedelta(hours=14)), "explication": exp}
+                      for nom in ("Bordeaux", "Arcachon")]}
+    path = tmp_path / "chains.json"
+    path.write_text(json.dumps({"generated": generated.isoformat(), "points": 300, "results": [res]}), encoding="utf-8")
+    return path
+
+
+def test_chaine_composee_un_seul_signal_par_scenario(monkeypatch, tmp_path):
+    """Chaînes de risque, étape 2 : la chaîne TEMPETE_HAB en pré-alerte et le faisceau type TEMPETE (vigilance + presse)
+    décrivent la même tempête : un seul signal, celui du faisceau composé, avec le pourquoi critère par critère et la
+    hausse de la chaîne ; le message Telegram dit pourquoi et où (communes, jamais de personne)."""
+    monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "123:ABCdefGHIjklMNOpqrSTUvwxYZ")
+    db, tg, logs = FakeBase(), FakeSession(), []
+    out = coordination.run(PAYLOAD, [], {}, logs.append, now=NOW, base=db, session=tg,
+                           chains_path=_chains_file(tmp_path, NOW - timedelta(hours=1)))
+    assert out["alerts"] == 2 and out["created"] == 1 and out["notified"] == 1
+    path, body = db.posted[0]
+    assert body["source"] == "Anticipation · TEMPETE_HAB" and body["family"] == "Demande · tempête"
+    ev = body["evidence"]
+    assert ev["chain"]["code"] == "TEMPETE_HAB" and ev["chain"]["level"] == "prealerte"
+    assert ev["chain"]["why"][0].startswith("Bordeaux (33) : Rafales maximales sur 3 h")
+    assert ev["impacts"][0]["desk"] == "HAB" and ev["impacts"][0]["uplift"] == 54 and ev["impacts"][0]["from_chain"] is True
+    text = tg.sent[0][1]["text"]
+    assert "Pourquoi :" in text and "Bordeaux (33)" in text and "Chaîne · Tempête" in text
+    # collecte suivante : rien de plus (ni la chaîne ni le faisceau type de la même famille)
+    out2 = coordination.run(PAYLOAD, [], {}, logs.append, now=NOW + timedelta(minutes=30), base=db, session=tg,
+                            chains_path=_chains_file(tmp_path, NOW))
+    assert out2["created"] == 0 and len(tg.sent) == 1
+
+
+def test_chaines_perimees_ou_absentes_ignorees(tmp_path):
+    db = FakeBase()
+    out = coordination.run(PAYLOAD, [], {}, lambda *_: None, now=NOW, base=db,
+                           chains_path=_chains_file(tmp_path, NOW - timedelta(hours=13)))
+    assert out["created"] == 1 and db.posted[0][1]["source"] == "Anticipation · TEMPETE"   # faisceau type seul
+    (tmp_path / "chains.json").write_text("pas du json", encoding="utf-8")
+    db2 = FakeBase()
+    assert coordination.run(PAYLOAD, [], {}, lambda *_: None, now=NOW, base=db2,
+                            chains_path=tmp_path / "chains.json")["created"] == 1

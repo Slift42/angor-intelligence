@@ -63,7 +63,7 @@ def test_page_de_coordination_lot2():
     assert "create unique index if not exists ops_signals_angor" in SQL      # un événement Angor = un signal au plus
     assert "watch_countries" in js and "watch_min_severity" in js
     html = (root / "docs" / "coordination.html").read_text(encoding="utf-8")
-    assert 'data-need="data.js calendar.js"' in html and 'name="robots" content="noindex"' in html
+    assert 'data-need="data.js calendar.js chains.js"' in html and 'name="robots" content="noindex"' in html
 
 
 def test_suivi_du_dossier_lot3():
@@ -164,3 +164,62 @@ def test_calibrage_sur_historique():
     assert "'service_role'" in SQL.split("function public.ops_learned_impacts")[1].split("end $$;")[0]
     js = (Path(__file__).resolve().parents[1] / "docs" / "coordination-admin.js").read_text(encoding="utf-8")
     assert "'ops_import_episode'" in js and "auto_anticipation" in js and "telegram_chat_id" in js
+
+
+def test_faisceau_compose_chaine_de_risque():
+    """Chaînes de risque, étape 2 (suivi n° 80) : une chaîne en pré-alerte devient un indice « prévision » qui déclenche
+    son faisceau composé, avec le pourquoi critère par critère et la hausse de la chaîne pondérée par son intensité ;
+    une hausse apprise sur les dossiers la remplace ; « à surveiller » ne fait que surveiller ; un résultat périmé
+    (plus de 12 h) est ignoré ; les faisceaux composés suivent les chaînes de config/foresight/chains/."""
+    import json
+    import shutil
+    import subprocess
+    import pytest
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node absent")
+    root = Path(__file__).resolve().parents[1]
+    script = r"""
+const A = require(process.argv[1]); const H = 3600000, now = Date.parse('2026-12-01T21:00:00Z'), iso = t => new Date(t).toISOString();
+const desks = [{ id: 'd1', code: 'HAB', name: 'Habitation', base_capacity: 60 }, { id: 'd2', code: 'AUTO', name: 'Auto', base_capacity: 80 }];
+const kpi = []; for (let t = now - 7 * 24 * H; t <= now; t += H / 2) kpi.push({ desk_id: 'd1', at: iso(t), incoming: 40 });
+const exp = { op: 'OU', label: 'x', degre: 0.9, criteres: [
+  { var: 'rafales', label: 'Rafales maximales sur 3 h (70 → 100 km/h)', valeur: 97, degre: 0.9 },
+  { var: 'vigilance_vent', label: 'Vigilance vent orange', valeur: 0, degre: 0 }] };
+const chain = level => ({ code: 'TEMPETE_HAB', nom: { fr: 'Tempête, vent violent → habitation' }, pays: 'FR', level, score: 0.9,
+  exposition: { points: 300, surveiller: 4, prealerte: level === 'surveiller' ? 0 : 3, alerte: 0, departements: ['29'], population: 250000 },
+  impacts: [{ secteur: 'habitation', plateau: 'HAB', hausse: 60, hausse_estimee: level === 'surveiller' ? 0 : 54, debut: iso(now + 8 * H), fin: iso(now + 90 * H) },
+            { secteur: 'automobile', plateau: 'AUTO', hausse: 20, hausse_estimee: level === 'surveiller' ? 0 : 18, debut: iso(now + 6 * H), fin: iso(now + 40 * H) }],
+  points: ['Brest', 'Quimper', 'Lorient'].map((nom, i) => ({ nom, dep: '29', level: level === 'surveiller' ? 'surveiller' : 'prealerte', score: 0.9 - i / 10,
+    pic: iso(now + 12 * H), debut: iso(now + 6 * H), fin: iso(now + 20 * H), explication: exp })) });
+const P = A.DEFAULT_PATTERNS.find(p => p.code === 'TEMPETE_HAB'), opts = { desks, kpi };
+const run = (chains, o) => A.evaluate(P, A.indices({ watch: ['FR'], desks, kpi, chains }, now), Object.assign({}, opts, o || {}), now);
+const r = run({ generated: iso(now - 2 * H), chains: [chain('prealerte')] }), hab = r.impacts.find(i => i.desk.code === 'HAB');
+const learned = run({ generated: iso(now - 2 * H), chains: [chain('prealerte')] }, { learned: [{ family: P.family, desk_id: 'd1', n: 4, median_uplift: 100 }] });
+const fams = Object.fromEntries(A.DEFAULT_PATTERNS.map(p => [p.code, p.family]));
+console.log(JSON.stringify({ level: r.level, composed: r.composed, other: A.isComposed(A.DEFAULT_PATTERNS[0]), why: r.chain.why, until: iso(r.until), from: iso(r.from),
+  hab: [hab.uplift, hab.from_chain, hab.peak], learned: learned.impacts.find(i => i.desk.code === 'HAB').uplift,
+  watch: run([chain('surveiller')]).level, stale: run({ generated: iso(now - 13 * H), chains: [chain('alerte')] }).level, none: run(null).level,
+  family: [fams.TEMPETE_HAB === fams.TEMPETE, fams.CRUE_HAB === fams.CRUE], chainsFr: A.CHAINS_FR }));
+"""
+    out = json.loads(subprocess.run([node, "-e", script, str(root / "docs" / "coordination-anticipation.js")], capture_output=True,
+                                    text=True, check=True).stdout)
+    assert out["level"] == "alert" and out["composed"] is True and out["other"] is False
+    assert out["why"][0].startswith("Brest (29) : Rafales maximales sur 3 h (70 → 100 km/h) = 97 (90 %)")
+    assert "Vigilance vent" not in out["why"][0]                    # critère à 0 : pas dans le pourquoi
+    assert out["from"] == "2026-12-02T03:00:00.000Z" and out["until"] == "2026-12-05T15:00:00.000Z"
+    assert out["hab"] == [54, True, 62]                              # 60 % × intensité 0,9 ; 40 × 1,54
+    assert out["learned"] == 100                                     # hausse apprise (même famille) prioritaire
+    assert out["watch"] == "watch" and out["stale"] == "calm" and out["none"] == "calm"
+    assert out["family"] == [True, True]                             # une tempête = un seul signal (robot)
+    # les faisceaux composés suivent les chaînes du dépôt (code, plateaux, hausses)
+    conf = {}
+    for f in (root / "config" / "foresight" / "chains").glob("*.json"):
+        d = json.loads(f.read_text(encoding="utf-8"))
+        if "code" in d:
+            conf[d["code"]] = {i["plateau"]: i["hausse"] for i in d["impacts"] if i.get("plateau")}
+    assert {c["code"]: {i["plateau"]: i["hausse"] for i in c["impacts"]} for c in out["chainsFr"]} == conf
+    js = (root / "docs" / "coordination.js").read_text(encoding="utf-8")
+    assert "chains: window.VS_CHAINS" in js and "s.family === p.family" in js
+    assert "chains.js" in (root / "docs" / "coordination.html").read_text(encoding="utf-8")
+    assert "chain: 'Chaîne de risque'" in (root / "docs" / "coordination-admin.js").read_text(encoding="utf-8")
