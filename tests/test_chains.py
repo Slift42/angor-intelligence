@@ -133,7 +133,13 @@ def test_aeroport_seulement_aux_aeroports():
     ids = [p for p in pts if p["type"] == "aeroport"][:1] + [p for p in pts if p["type"] == "prefecture"][:1]
     script = RUN % "process.stdout.write(JSON.stringify(C.evaluateChain(inp.chain, inp.points, inp.s, Date.parse(inp.now))))"
     out = node_js(script, {"chain": apt, "points": ids, "s": {p["id"]: fog for p in ids}, "now": NOW.isoformat()})
-    assert out["exposition"]["points"] == 1 and out["points"][0]["type"] == "aeroport" and out["level"] == "alerte"
+    # brouillard seul : plafonné à la pré-alerte (visibilité des modèles peu fiable, réglage du 02/12)
+    assert out["exposition"]["points"] == 1 and out["points"][0]["type"] == "aeroport" and out["level"] == "prealerte"
+    assert out["points"][0]["explication"]["criteres"][0]["plafond"] == 0.65
+    # brouillard + rafales de 110 km/h : l'alerte reste possible par le vent
+    storm = _series(visibilite=[100] * HOURS, rafales=[115] * HOURS)
+    out2 = node_js(script, {"chain": apt, "points": ids, "s": {p["id"]: storm for p in ids}, "now": NOW.isoformat()})
+    assert out2["level"] == "alerte"
 
 
 # ------------------------------------------------------------------ Open-Meteo simulé

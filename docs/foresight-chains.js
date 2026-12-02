@@ -11,6 +11,7 @@
      - critère   : valeur agrégée sur une fenêtre glissante (`sur_h`, agrégat max / min / somme / moyenne), transformée en
                    degré de 0 à 1 par une rampe de `de` à `a` (si `de` > `a`, plus la valeur est basse, plus c'est grave :
                    visibilité, humidité) ; `duree_h` : le degré doit tenir autant d'heures (minimum glissant) ;
+                   `plafond` (0 à 1, sur tout nœud) : degré maximal (un indice peu fiable seul ne dépasse pas la pré-alerte) ;
      - ET = minimum, OU = maximum, K parmi n = k-ième plus grand degré, heure par heure, au même lieu ; « même fenêtre »
        s'obtient par l'agrégat glissant des critères (pluie cumulée sur 24 h ET rafales maximales sur 24 h) ;
      - SEQ [A, B] : B à l'heure t, précédé de A dans les `ecart_h` heures d'avant (pluie, puis gel) ;
@@ -84,6 +85,7 @@
       out = { node: n, kids, deg };
     }
     out.deg = sustain(out.deg, +n.duree_h || 0);
+    if (n.plafond != null) { const cap = Math.max(0, Math.min(1, +n.plafond)); out.deg = out.deg.map(d => Math.min(d, cap)); }
     return out;
   }
 
@@ -93,7 +95,7 @@
     const base = { label: lab, degre: round(r.deg[t] || 0) };
     if (n.var) {
       return Object.assign(base, { var: n.var, valeur: r.values[t] == null ? null : round(r.values[t], 1), de: n.de, a: n.a,
-        sur_h: n.sur_h || 1, agg: n.agg || 'max', duree_h: n.duree_h || 0, absente: r.missing || undefined });
+        sur_h: n.sur_h || 1, agg: n.agg || 'max', duree_h: n.duree_h || 0, plafond: n.plafond, absente: r.missing || undefined });
     }
     return Object.assign(base, { op: n.op, k: n.op === 'K' ? n.k : undefined, ecart_h: n.op === 'SEQ' ? (n.ecart_h || 24) : undefined,
       duree_h: n.duree_h || 0, criteres: r.kids.map(k => explain(k, t, lang)) });

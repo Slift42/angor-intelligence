@@ -13,6 +13,9 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
   Deux versions au choix : **Clients** (avec les sites du compte et leur niveau) et **Marketing** (vitrine à diffuser,
   sans site ni chiffre interne). Le robot garde pour cela un instantané quotidien des niveaux par pays
   (`veille/risk_history.py`, `docs/data/risk_history.js` réservé). Les évolutions apparaîtront au fil des semaines.
+- **Chaîne « aéroport dégradé », 2e réglage (2 décembre, 15 h 30)** : encore 11 aéroports sur 24 en alerte, par un
+  brouillard prévu à 60 m de visibilité. Le brouillard seul ne dépasse plus la pré-alerte (nouvelle option `plafond`
+  du moteur) et doit durer 6 h ; l'alerte reste possible par le vent ou une grève du contrôle aérien.
 - **Correctif urgent (2 décembre, 12 h 30)** : la collecte s'arrêtait à l'envoi des alertes depuis la PR n° 4 (deux
   fonctions `_chunks` de même nom dans `veille/notify.py`) ; renommée, et une erreur d'envoi (Telegram, e-mail) ne peut
   plus bloquer la publication.

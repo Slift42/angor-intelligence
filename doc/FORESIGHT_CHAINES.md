@@ -75,6 +75,8 @@ Le moteur dit **pourquoi** : pour chaque point, l'heure la plus grave et la vale
 - `SEQ` [A, B] : degré de B à l'heure t, plafonné par le meilleur degré de A dans les `ecart_h` heures précédentes
   (pluie, puis gel) ;
 - `duree_h` s'applique aussi à un nœud (canicule : jours ET nuits chauds pendant 48 h).
+- `plafond` (0 à 1, critère ou nœud) : degré maximal. Un indice peu fiable à lui seul (visibilité des modèles) ne dépasse
+  pas la pré-alerte : `"plafond": 0.65`.
 
 **Variables** (`veille/chains.VARIABLES`) :
 
@@ -155,7 +157,7 @@ sinistres matériels ni les pannes ; la `hausse` d'une chaîne ne change qu'apr�
 | `FEU_HAB` | (T max. 24 h 28 → 35 °C ET humidité min. 40 → 20 % ET rafales 30 → 60 km/h ET pluie 72 h 5 → 0,5 mm) OU vigilance feux | HAB +30 % (6 h, 72 h), TRAV +10 % | 1 |
 | `CRUE_HAB` | vigilance pluie-inondation / crue OU 2 parmi (pluie 24 h 40 → 80 mm, pluie 72 h 60 → 120 mm, intensité 15 → 30 mm/h) | HAB +80 % (12 h, 120 h), AUTO +20 % | 1 |
 | `CANICULE_SANTE` | (T max. 24 h 31 → 35 °C ET T min. 24 h 18 → 21 °C) pendant 48 h OU vigilance canicule | SANTE +30 % (24 h, 96 h), AUTO +15 % | 3 |
-| `AEROPORT_TRAV` | aux aéroports : brouillard 4 h (visibilité 400 → 100 m) OU rafales 70 → 110 km/h (resserré le 02/12 après la 1re collecte en ligne) OU grève du contrôle aérien | TRAV +40 % (0 h, 24 h) | 1 |
+| `AEROPORT_TRAV` | aux aéroports : brouillard 6 h (visibilité 400 → 100 m, seul plafonné à la pré-alerte) OU rafales 70 → 110 km/h (réglé deux fois le 02/12 sur les collectes en ligne) OU grève du contrôle aérien | TRAV +40 % (0 h, 24 h) | 1 |
 
 Les seuils sont des valeurs de départ prudentes, à calibrer à l'étape 4. Les hausses reprennent l'ordre de grandeur des
 faisceaux types de Coordination ; depuis l'étape 2, dans Coordination, les hausses apprises sur les dossiers (`ops_learned_impacts`, même famille) les remplacent.
