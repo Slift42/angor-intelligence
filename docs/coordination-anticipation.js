@@ -7,12 +7,19 @@
                           de prévision, hausse d'activité naissante d'un plateau).
       Sources : événements Angor (vigilances Meteoalarm / Vigicrues / NWS = prévisions), fil d'actualité Angor (articles
       sans fait physique : on ne garde que ceux qui annoncent quelque chose), agenda Angor (jours fériés, grèves annoncées),
-      signaux de l'organisation, et KPI des plateaux (hausse naissante).
+      signaux de l'organisation, KPI des plateaux (hausse naissante) et, depuis l'étape 2 des chaînes de risque (suivi
+      n° 80), les CHAÎNES DE RISQUE COMPOSÉES (docs/foresight-chains.js, résultats data/chains.js) : une chaîne qui n'est pas
+      calme devient un indice « prévision » (origine `chain`, catégorie = code de la chaîne, gravité 1 à surveiller, 3
+      pré-alerte, 4 alerte) qui porte son « pourquoi » critère par critère et ses impacts par plateau.
    2. FAISCEAUX : un scénario de pic (tempête, crue, grève…) additionne le poids de ses indicateurs présents. Score ≥ seuil
       → pré-alerte ; ≥ moitié du seuil → à surveiller. Chaque indicateur ne compte qu'une fois ; les indices retenus sont
       montrés (explicable).
    3. PROJECTION : hausse attendue par plateau (apprise sur les dossiers passés dès 3 cas, sinon paramétrée), pic estimé
       = référence (3e quartile des 7 derniers jours) × (1 + hausse), manque face à la capacité, leviers qui le couvrent.
+
+   4. FAISCEAUX « COMPOSÉS » : un par chaîne (chainPattern) ; il se déclenche quand la chaîne est en pré-alerte (ses
+      conditions ET / OU réunies au même lieu, dans la même fenêtre). Sa hausse par plateau est celle de la chaîne
+      pondérée par son intensité (hausse × score), sauf si une hausse a été apprise sur les dossiers (même famille).
 
    Module sans dépendance ni réseau : fonctions pures, testées par tests/test_coordination.py (node). */
 (function (root) {
@@ -77,6 +84,23 @@
       if (rise >= 20) push({ origin: 'kpi', kind: 'prevision', at: ts(last.at), label: `${d.name} : ${last.incoming} appels reçus, +${rise} % sur une demi-heure chargée habituelle`,
         source: 'KPI du plateau', category: 'kpi_rise', severity: rise >= 50 ? 3 : 2, country: [...watch][0], desk: d.id, desk_code: d.code, rise, ref: 'kpi-' + d.id });
     }
+    // chaînes de risque composées : résultats du moteur des chaînes (data/chains.js), ignorés s'ils ont plus de 12 h
+    const CH = input.chains, list = Array.isArray(CH) ? CH : (CH && CH.chains) || [];
+    const gen = CH && !Array.isArray(CH) && CH.generated ? ts(CH.generated) : null;
+    if (gen == null || (gen >= now - CHAIN_MAX_AGE_H * H && gen <= now + H)) {
+      for (const r of list) {
+        if (!r || !CHAIN_SEV[r.level]) continue;
+        const pts = (r.points || []).filter(p => p.level && p.level !== 'calme');
+        const starts = pts.map(p => ts(p.debut)).filter(x => x != null), pics = pts.map(p => ts(p.pic)).filter(x => x != null);
+        const at = starts.length ? Math.min(...starts) : pics.length ? Math.min(...pics) : null;
+        const e = r.exposition || {}, nb = r.level === 'surveiller' ? e.surveiller : e.prealerte;
+        push({ origin: 'chain', kind: 'prevision', at, label: `${chainName(r)} : ${CHAIN_LEVEL_FR[r.level]} · ${nb || pts.length} point(s)${pts.length ? ' (' + pts.slice(0, 3).map(p => p.nom).join(', ') + ')' : ''}`,
+          source: 'Chaînes de risque', category: r.code, severity: CHAIN_SEV[r.level], country: r.pays || 'FR', chain: r.code, chain_level: r.level,
+          why: chainWhy(r, 3), exposition: { points: e.points, surveiller: e.surveiller, prealerte: e.prealerte, alerte: e.alerte, departements: e.departements || [], population: e.population || 0 },
+          impacts: (r.impacts || []).map(i => ({ plateau: i.plateau || null, secteur: i.secteur, hausse: +i.hausse || 0, hausse_estimee: +i.hausse_estimee || 0, debut: ts(i.debut), fin: ts(i.fin) })),
+          ref: 'chain-' + r.code });
+      }
+    }
     return out.sort((a, b) => a.at - b.at);
   }
   // référence d'un plateau : 3e quartile des appels reçus sur les 7 jours précédents (une demi-heure chargée normale)
@@ -116,15 +140,21 @@
     // fenêtre du pic attendu : de la première prévision retenue (ou maintenant) à + horizon
     const prev = hits.flatMap(h => h.items).filter(x => x.kind === 'prevision' && x.at > now);
     const from = prev.length ? Math.min(...prev.map(x => x.at)) : now;
-    return { pattern, score, threshold: thr, level, hits, from, until: from + win, impacts: projection(pattern, opts, now) };
+    // faisceau composé : la chaîne la plus grave retenue donne la fin de la période d'impact et la hausse estimée
+    const chain = hits.flatMap(h => h.items).filter(x => x.origin === 'chain').sort((a, b) => b.severity - a.severity)[0] || null;
+    const fins = chain ? chain.impacts.map(i => i.fin).filter(x => x != null && x > from) : [];
+    return { pattern, score, threshold: thr, level, hits, from, until: fins.length ? Math.max(...fins) : from + win, chain,
+      composed: isComposed(pattern), impacts: projection(pattern, opts, now, chain) };
   }
-  function projection(pattern, opts, now) {
+  function projection(pattern, opts, now, chain) {
     const out = [];
     for (const [code, pct] of Object.entries(pattern.impacts || {})) {
       const d = (opts.desks || []).find(x => x.code === code); if (!d) continue;
       const capa = pattern.effect === 'capacite';   // faisceau « capacité » : la demande reste habituelle, nos moyens baissent
       const l = capa ? null : (opts.learned || []).find(x => x.family === pattern.family && x.desk_id === d.id && x.n >= 3);
-      const uplift = l ? +l.median_uplift : +pct;
+      // hausse de la chaîne pondérée par son intensité (pré-alerte seulement), sinon hausse paramétrée
+      const est = !capa && chain ? (chain.impacts || []).find(i => i.plateau === code && i.hausse_estimee > 0) : null;
+      const uplift = l ? +l.median_uplift : est ? +est.hausse_estimee : +pct;
       const base = reference((opts.kpi || []).filter(p => p.desk_id === d.id), now);
       const peak = base != null ? Math.round(capa ? base : base * (1 + uplift / 100)) : null;
       const cap0 = d.base_capacity != null ? +d.base_capacity : null;
@@ -132,10 +162,50 @@
       const gap = peak != null && cap != null ? peak - cap : null;
       const levers = [];
       if (gap > 0) { let left = gap; for (const v of (opts.levers || []).filter(x => +x.capacity_gain > 0).sort((a, b) => b.capacity_gain - a.capacity_gain)) { if (left <= 0) break; levers.push(v); left -= +v.capacity_gain; } }
-      out.push({ desk: d, effect: capa ? 'capacite' : 'demande', uplift, learned: l ? l.n : 0, base: base != null ? Math.round(base) : null, peak, capacity: cap, normal_capacity: cap0, gap, levers });
+      out.push({ desk: d, effect: capa ? 'capacite' : 'demande', uplift, learned: l ? l.n : 0, from_chain: !l && !!est, base: base != null ? Math.round(base) : null, peak, capacity: cap, normal_capacity: cap0, gap, levers });
     }
     return out;
   }
+
+  /* ------------------------------------------------ chaînes de risque composées → faisceaux « composés » (suivi n° 80) */
+  const CHAIN_SEV = { surveiller: 1, prealerte: 3, alerte: 4 };
+  const CHAIN_LEVEL_FR = { surveiller: 'à surveiller', prealerte: 'pré-alerte', alerte: 'alerte' };
+  const CHAIN_MAX_AGE_H = 12;   // prévisions relues toutes les 3 h : au-delà de 12 h, le résultat est périmé
+  const chainName = c => (c.nom && (c.nom.fr || c.nom.en)) || c.code;
+  const chainLeaves = e => !e ? [] : e.var ? [e] : (e.criteres || []).flatMap(chainLeaves);
+  // « pourquoi » : pour les points les plus touchés, les deux critères les plus forts au pic, valeur et degré (0 à 100 %)
+  function chainWhy(r, n) {
+    return (r.points || []).filter(p => p.level && p.level !== 'calme').slice(0, n || 3).map(p => {
+      const crit = chainLeaves(p.explication).filter(e => e.degre > 0 && !e.absente).sort((a, b) => b.degre - a.degre).slice(0, 2)
+        .map(e => `${e.label} = ${e.valeur == null ? '?' : e.valeur} (${Math.round(e.degre * 100)} %)`);
+      return `${p.nom}${p.dep ? ' (' + p.dep + ')' : ''} : ${crit.join(' ; ') || 'conditions réunies'}`;
+    });
+  }
+  const isComposed = p => !!p && (p.indicators || []).some(i => i.source === 'chain');
+  // Les familles reprennent celles des faisceaux types quand le scénario est le même : une tempête = un seul signal
+  // d'anticipation (voir le robot), et les hausses apprises sur les dossiers « tempête » servent aux deux.
+  const CHAIN_FAMILIES = { TEMPETE_HAB: 'Demande · tempête', VERGLAS_AUTO: 'Demande · neige et verglas', CRUE_HAB: 'Demande · crue',
+    CANICULE_SANTE: 'Demande · canicule', FEU_HAB: 'Demande · feux de végétation', AEROPORT_TRAV: 'Demande · aérien' };
+  // Une chaîne (définition config/foresight/chains/*.json ou résultat du moteur) → faisceau « composé » enregistrable
+  // tel quel dans ops_patterns (aucune colonne nouvelle : la source « chain » des indicateurs le distingue).
+  function chainPattern(c) {
+    const name = chainName(c), impacts = {};
+    for (const i of c.impacts || []) if (i.plateau && Number.isFinite(+i.hausse)) impacts[i.plateau] = +i.hausse;
+    const first = Object.keys(impacts)[0];
+    const indicators = [
+      I(`Chaîne « ${name} » en pré-alerte ou alerte (conditions réunies au même lieu)`, 'chain', 'prevision', { categories: [c.code], min_severity: 3 }, 3),
+      I(`Chaîne « ${name} » à surveiller`, 'chain', 'prevision', { categories: [c.code], max_severity: 1 }, 1.5)];
+    if (first) indicators.push(I(`Hausse naissante sur le plateau ${first}`, 'kpi', 'any', { desk: first }, 1));
+    return { code: c.code, name: 'Chaîne · ' + name, family: CHAIN_FAMILIES[c.code] || 'Demande · ' + name, window_h: 72, threshold: 3, impacts, indicators };
+  }
+  // Les 6 chaînes France (étape 1) ; tests/test_coordination.py vérifie qu'elles suivent config/foresight/chains/*.json.
+  const CHAINS_FR = [
+    { code: 'TEMPETE_HAB', nom: { fr: 'Tempête, vent violent → habitation' }, impacts: [{ plateau: 'HAB', hausse: 60 }, { plateau: 'AUTO', hausse: 20 }] },
+    { code: 'VERGLAS_AUTO', nom: { fr: 'Verglas, neige → automobile' }, impacts: [{ plateau: 'AUTO', hausse: 70 }] },
+    { code: 'FEU_HAB', nom: { fr: 'Feu de végétation → habitation' }, impacts: [{ plateau: 'HAB', hausse: 30 }, { plateau: 'TRAV', hausse: 10 }] },
+    { code: 'CRUE_HAB', nom: { fr: 'Fortes pluies, crue → habitation' }, impacts: [{ plateau: 'HAB', hausse: 80 }, { plateau: 'AUTO', hausse: 20 }] },
+    { code: 'CANICULE_SANTE', nom: { fr: 'Canicule → santé' }, impacts: [{ plateau: 'SANTE', hausse: 30 }, { plateau: 'AUTO', hausse: 15 }] },
+    { code: 'AEROPORT_TRAV', nom: { fr: 'Aéroport dégradé → assistance voyage' }, impacts: [{ plateau: 'TRAV', hausse: 40 }] }];
 
   /* ------------------------------------------------ faisceaux types (centre d'assistance : habitation, auto, travel) */
   const I = (label, source, kind, o, weight) => Object.assign({ label, source, kind, weight }, o);
@@ -188,8 +258,11 @@
     { code: 'CAPA_SANTE', name: 'Épidémie chez les agents (grippe, gastro, Covid)', family: 'Capacité · absentéisme', effect: 'capacite', window_h: 168, threshold: 4, impacts: { HAB: 15, AUTO: 15, TRAV: 15 }, indicators: [
       I('Signal interne : absentéisme en hausse', 'signal', 'any', { scope: 'all', words: ['absentéisme', 'absences', 'malades', 'arrêts maladie', 'épidémie'] }, 3),
       I('Épidémie saisonnière annoncée', 'news', 'any', { words: ['grippe', 'épidémie', 'gastro', 'bronchiolite', 'covid', 'santé publique france'] }, 2),
-      I('Alerte sanitaire dans les pays suivis', 'event', 'any', { categories: ['health'] }, 1)] }];
+      I('Alerte sanitaire dans les pays suivis', 'event', 'any', { categories: ['health'] }, 1)] },
+    // Faisceaux « composés » : un par chaîne de risque (conditions physiques prévues au même lieu, dans la même fenêtre)
+    ...CHAINS_FR.map(chainPattern)];
 
-  root.AngorAnticipation = { indices, evaluate, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES };
+  root.AngorAnticipation = { indices, evaluate, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy,
+    isComposed, CHAINS_FR, CHAIN_FAMILIES };
   if (typeof module !== 'undefined') module.exports = root.AngorAnticipation;
 })(typeof window !== 'undefined' ? window : globalThis);
