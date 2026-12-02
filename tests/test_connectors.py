@@ -77,6 +77,7 @@ def test_meteoalarm_brouillard_orange_et_mer_ecartes(monkeypatch, countries):
     monkeypatch.setattr(meteoalarm.http, "get_json", lambda *a, **k: data)
     out = meteoalarm.fetch({"countries": ["FI"]}, _ctx(countries))
     assert [(e["category"], e["severity"]) for e in out] == [("flood", 4)]
+    assert out[0]["areas"] == ["Lapland"] and out[0]["end"].startswith("2026-10-24T06:00")   # lus par les chaînes
 
 
 # ------------------------------------------------------------------ NHC : un cyclone = une fiche

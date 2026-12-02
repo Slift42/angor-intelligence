@@ -205,6 +205,33 @@ def test_vigilances_et_greve_du_controle_aerien():
     assert g[d4] == 1 and g[d4 + 24] == 0                                            # la grève SNCF ne compte pas
 
 
+def test_vigilance_departement_exact_liste_complete_et_fin_de_validite():
+    """Relecture du 02/12 : « Haute-Loire » ne touche pas la Loire ; zones au-delà des 12 du résumé (champ `areas`) ;
+    fin de validité Meteoalarm (`end`) respectée au lieu des 36 h supposées."""
+    _, pts = chains.load()
+    by_dep = {}
+    for p in pts:
+        by_dep.setdefault(p["dep_nom"], p)
+    loire, hloire, savoie = by_dep["Loire"], by_dep["Haute-Loire"], by_dep["Savoie"]
+    times = [T0 + 3600 * h for h in range(HOURS)]
+    zones = ["Ain", "Aisne", "Allier", "Ardèche", "Ardennes", "Ariège", "Aube", "Aude", "Aveyron", "Calvados",
+             "Cantal", "Charente", "Haute-Loire", "Haute-Savoie"]
+    ev = {"source": "Meteoalarm", "country": "FR", "severity": 3, "category": "storm",
+          "start": "2026-12-03T06:00:00Z", "end": "2026-12-03T18:00:00Z", "areas": zones,
+          "title": "Vigilance orange vent – France (14 zones)",
+          "summary": "Wind warning. Zones : " + ", ".join(zones[:12]) + " (+2).", "place": ", ".join(zones[:12])}
+    q = chains.qualitative([loire, hloire, savoie], times, [ev], [])
+    h = lambda d, hh: times.index(int(datetime(2026, 12, d, hh, tzinfo=timezone.utc).timestamp()))  # noqa: E731
+    assert max(q[hloire["id"]]["vigilance_vent"]) == 3                 # 13e zone : lue grâce à `areas`
+    assert "vigilance_vent" not in q[loire["id"]] and "vigilance_vent" not in q[savoie["id"]]
+    row = q[hloire["id"]]["vigilance_vent"]
+    assert row[h(3, 18)] == 3 and row[h(3, 19)] == 0                   # fin à 18 h, pas 36 h plus tard
+    # fiche ancienne (sans `areas`) : liste du résumé, tronquée mais sans confusion de noms
+    old = {k: v for k, v in ev.items() if k not in ("areas", "end")}
+    q2 = chains.qualitative([loire, hloire], times, [old], [])
+    assert "vigilance_vent" not in q2[loire["id"]] and "vigilance_vent" not in q2[hloire["id"]]
+
+
 # ------------------------------------------------------------------ étape complète
 def test_etape_de_collecte_de_bout_en_bout(monkeypatch, tmp_path):
     if not shutil.which("node"):

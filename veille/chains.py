@@ -16,6 +16,7 @@ Plafonné (nombre de points, temps, une requête par lot) et entièrement proté
 Aucune donnée personnelle : des prévisions météo en des points fixes (communes, aéroports).
 """
 import json
+import re
 import shutil
 import subprocess
 import time
@@ -46,7 +47,7 @@ WARNING_WORDS = [("vigilance_neige_verglas", ("neige", "verglas")), ("vigilance_
                  ("vigilance_vent", ("vent",)), ("vigilance_canicule", ("chaleur", "canicule")),
                  ("vigilance_feux", ("feux", "feu de")), ("vigilance_pluie_crue", ("pluie", "crue", "inondation", "submersion"))]
 WARNING_SOURCES = ("Meteoalarm", "Vigicrues")
-WARNING_HOURS = 36           # durée supposée d'une vigilance sans date de fin dans l'événement
+WARNING_HOURS = 36           # durée supposée d'une vigilance sans date de fin (champ `end`) dans l'événement
 VIGICRUES_KM = 40            # un tronçon en vigilance compte pour les points à moins de 40 km
 ATC_WORDS = ("contrôle aérien", "controle aerien", "contrôleurs aériens", "controleurs aeriens", "aiguilleurs du ciel",
              "dgac", "air traffic control", "atc strike")
@@ -199,15 +200,30 @@ def _warning_var(e):
     return None
 
 
+def _tok(s):
+    """Nom de zone comparable : sans accents ni casse, ponctuation (tirets, apostrophes) ramenée à des espaces."""
+    return " ".join(re.sub(r"[^a-z0-9]+", " ", _norm(s)).split())
+
+
+def _areas(e):
+    """Zones d'une vigilance Meteoalarm : liste complète (champ `areas`, v0.33), sinon la liste du résumé
+    (« Zones : Gironde, Landes (+3). »), qui peut être tronquée à 12 zones."""
+    if isinstance(e.get("areas"), list) and e["areas"]:
+        return {_tok(a) for a in e["areas"]}
+    m = re.search(r"Zones\s*:\s*(.+?)(?:\.\s|\.$|$)", e.get("summary") or "")
+    text = m.group(1) if m else (e.get("place") or "")
+    return {_tok(re.sub(r"\(\+\d+\)", "", a)) for a in text.split(",") if a.strip()}
+
+
 def _touches(e, p):
-    """Une vigilance concerne-t-elle ce point ? Meteoalarm : nom du département dans les zones ; Vigicrues : distance."""
+    """Une vigilance concerne-t-elle ce point ? Meteoalarm : le département du point est l'une des zones (égalité
+    stricte : « Haute-Loire » ne touche pas la Loire) ; Vigicrues : distance."""
     if e.get("source") == "Vigicrues":
         try:
             return haversine_km(float(e["lat"]), float(e["lon"]), p["lat"], p["lon"]) <= VIGICRUES_KM
         except (KeyError, TypeError, ValueError):
             return False
-    place = _norm(f"{e.get('place') or ''} {e.get('summary') or ''}")
-    return bool(p.get("dep_nom")) and _norm(p["dep_nom"]) in place
+    return bool(p.get("dep_nom")) and _tok(p["dep_nom"]) in _areas(e)
 
 
 def qualitative(points, times, events, agenda):
@@ -218,7 +234,9 @@ def qualitative(points, times, events, agenda):
             continue
         var, start = _warning_var(e), _ts(e.get("start") or e.get("date"))
         if var and start:
-            warns.append((var, start, start + WARNING_HOURS * 3600, int(e.get("severity") or 0), e))
+            end = _ts(e.get("end")) if e.get("end") else None   # fin de validité Meteoalarm (v0.33), sinon 36 h
+            warns.append((var, start, end if end and end > start else start + WARNING_HOURS * 3600,
+                          int(e.get("severity") or 0), e))
     strikes = []
     for a in agenda or []:
         if a.get("type") != "strike" or (a.get("iso") or "FR") != "FR":

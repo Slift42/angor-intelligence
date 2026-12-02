@@ -1,8 +1,9 @@
 # Chaînes de risque composées (Foresight, étape 1, v0.33)
 
-Note de conception et mode d'emploi. Version courte rédigée en séance autonome le 02/12/2026 à partir du cadrage validé
-par Stef (suivi n° 79 à 84) ; la note complète est le document de projet `claude/foresight_chaines.md`, à reporter ici
-si elle diffère.
+Note de conception et mode d'emploi, rédigés en séance autonome le 02/12/2026 à partir du cadrage validé par Stef
+(suivi n° 79 à 84). Le cadrage complet (modèle à 5 maillons, seuils relatifs au climat local, catalogue de 16 chaînes,
+données à brancher, calibration, boucle de vérification, garde-fous) est dans
+[`FORESIGHT_CHAINES_CADRAGE.md`](FORESIGHT_CHAINES_CADRAGE.md).
 
 ## 1. Idée
 
@@ -144,8 +145,10 @@ Journal de collecte : « Chaînes de risque : 6 chaîne(s), 1 en pré-alerte ou 
 
 - Seuils nationaux uniques, alors que Météo-France fixe des seuils de canicule par département et que la sensibilité au
   vent ou au verglas dépend du relief : calibration à l'étape 4.
-- Une vigilance Meteoalarm est supposée valable 36 h à partir de son début (l'événement Angor ne garde pas la date de
-  fin) ; le rattachement au point se fait par le nom du département dans la liste des zones.
+- Vigilances Meteoalarm : depuis la relecture du 02/12, l'événement garde la liste complète des zones (`areas`) et sa
+  fin de validité (`end`) ; le point est touché si son département figure **exactement** parmi les zones (« Haute-Loire »
+  ne touche pas la Loire). Une fiche plus ancienne, sans ces champs, retombe sur la liste du résumé (12 zones au plus)
+  et sur une validité supposée de 36 h.
 - Pas d'indice forêt-météo (IFM) pour le feu, ni de débit des cours d'eau pour la crue (Vigicrues par tronçon seulement).
 - Outre-mer non couvert (points de métropole uniquement) ; les vigilances outre-mer ne passent pas par Meteoalarm.
 - Population exposée = population de la commune du point (GeoNames), pas celle de la zone touchée.

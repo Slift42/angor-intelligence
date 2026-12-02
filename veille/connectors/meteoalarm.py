@@ -117,14 +117,18 @@ def fetch(cfg, ctx):
             name = ctx.countries.name(iso, "fr")
             until = f" jusqu'au {g['expires']:%d/%m %H:%M} UTC" if g["expires"] else ""
             uid = hashlib.sha1(f"{iso}{typ}{sev}{g['onset']:%Y%m%d}".encode()).hexdigest()[:10] if g["onset"] else typ
-            out.append(make_event(
+            ev = make_event(
                 id=f"meteoalarm-{iso}-{uid}", source="Meteoalarm", category=g["category"], severity=sev,
                 title=f"Vigilance {LEVEL_FR[sev]} {g['label'].lower()} – {name} ({n} zone{'s' if n > 1 else ''})",
                 summary=f"{g['event']}{until}. Zones : {areas}." + (f" Source : {g['sender']}." if g["sender"] else ""),
                 date=to_iso(g["sent"]), start=to_iso(g["onset"] or g["sent"]), lat=pt[0], lon=pt[1],
                 url=g["web"] or "https://meteoalarm.org", source_url="https://meteoalarm.org",
                 place=areas[:160], precision="region", country=iso,
-            ))
+            )
+            # v0.33 (chaînes de risque) : liste complète des zones et fin de validité, lues par veille/chains.py
+            ev["areas"] = g["areas"]
+            ev["end"] = to_iso(g["expires"]) if g["expires"] else None
+            out.append(ev)
     if not done:
         raise RuntimeError("aucun flux Meteoalarm joignable")
     ctx.log(f"  Meteoalarm : {done} pays lus, {len(out)} vigilance(s) orange/rouge")

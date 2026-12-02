@@ -107,6 +107,10 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
   grands aéroports), toutes les 3 heures au plus, y ajoute les vigilances et les grèves du contrôle aérien de l'agenda,
   et écrit le résultat dans sa mémoire (`data/chains.json`) avec une ligne au journal de collecte. **Rien de visible pour
   les clients à cette étape** (Coordination à l'étape 2, carte à l'étape 3). Ne bloque jamais la collecte.
+  Relecture du 2 décembre : une vigilance Meteoalarm touche un point seulement si son département figure exactement
+  parmi les zones (« Haute-Loire » ne touchait plus la Loire), avec la liste complète des zones et la vraie fin de
+  validité (deux champs ajoutés aux fiches Meteoalarm : `areas`, `end`) ; cadrage complet versé dans
+  `doc/FORESIGHT_CHAINES_CADRAGE.md`.
 
 Pour le développeur : `doc/COORDINATION.md`, `tests/test_coordination.py`. Chaînes : `veille/chains.py`,
 `tools/chains_eval.js`, `tools/build_points_fr.py` (GeoNames → `points_fr.json`), `tests/test_chains.py`.
