@@ -1,0 +1,103 @@
+{
+  "_comment": "Chaîne mondiale (étape 5). Même logique que VERGLAS_AUTO (France), vigilances CAP du pays.",
+  "code": "VERGLAS_NEIGE_MONDE",
+  "nom": {
+    "fr": "Verglas, neige → automobile (monde)",
+    "en": "Black ice, snow → motor assistance (world)"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale",
+      "ville"
+    ]
+  },
+  "condition": {
+    "op": "OU",
+    "items": [
+      {
+        "var": "pluie_verglacante",
+        "de": 0,
+        "a": 1,
+        "label": {
+          "fr": "Pluie ou bruine verglaçante prévue",
+          "en": "Freezing rain or drizzle forecast"
+        }
+      },
+      {
+        "op": "SEQ",
+        "ecart_h": 12,
+        "label": {
+          "fr": "Pluie, puis gel dans les 12 h",
+          "en": "Rain, then frost within 12 h"
+        },
+        "items": [
+          {
+            "var": "pluie",
+            "agg": "somme",
+            "sur_h": 6,
+            "de": 0.2,
+            "a": 1,
+            "label": {
+              "fr": "Pluie cumulée sur 6 h (0,2 → 1 mm)",
+              "en": "Rain over 6 h (0.2 → 1 mm)"
+            }
+          },
+          {
+            "var": "temperature",
+            "de": 1,
+            "a": -1,
+            "label": {
+              "fr": "Température (1 → −1 °C)",
+              "en": "Temperature (1 → −1 °C)"
+            }
+          }
+        ]
+      },
+      {
+        "var": "neige",
+        "agg": "somme",
+        "sur_h": 6,
+        "de": 2,
+        "a": 8,
+        "label": {
+          "fr": "Neige cumulée sur 6 h (2 → 8 cm)",
+          "en": "Snowfall over 6 h (2 → 8 cm)"
+        }
+      },
+      {
+        "var": "vigilance_neige_verglas",
+        "de": 2,
+        "a": 3,
+        "label": {
+          "fr": "Vigilance officielle neige ou verglas orange ou rouge",
+          "en": "Official orange or red snow or ice warning"
+        }
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Routes glissantes : accidents, véhicules bloqués, transports perturbés.",
+    "en": "Slippery roads: crashes, stranded cars, disrupted transport."
+  },
+  "impacts": [
+    {
+      "secteur": "automobile",
+      "plateau": "AUTO",
+      "delai_h": 0,
+      "duree_h": 24,
+      "hausse": 70
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Une ville suffit.",
+    "en": "One city is enough."
+  },
+  "cascade": [
+    {
+      "fr": "Aéroports ralentis (dégivrage)",
+      "en": "Slower airports (de-icing)"
+    }
+  ]
+}

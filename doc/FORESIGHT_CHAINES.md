@@ -30,7 +30,7 @@ Le moteur dit **pourquoi** : pour chaque point, l'heure la plus grave et la vale
 | 2 (n° 80) | Une chaîne devient un faisceau « composé » de Coordination : projection par plateau, signal de pré-alerte, robot, Telegram | **fait (02/12, séance autonome)** |
 | 3 (n° 81) | Page « Risques à venir » (`docs/risques.html`) : carte des points en vigilance jour par jour (J0 à J+7), fiche « pourquoi » critère par critère, filtre par secteur, impacts projetés | **fait (02/12)** |
 | 4 (n° 82) | Calibration France : accidents ONISR (`tools/calibrer_onisr.py`, prêt, à lancer sur le PC), puis CatNat et BDIFF ; hausses apprises sur les KPI | **en cours** : outil ONISR livré le 02/12 |
-| 5 (n° 83) | Échelle mondiale (aéroports, villes, subdivisions ; ECMWF Open Data ; seuils relatifs au climat local ; CAP, METAR/TAF, FIRMS, FAA) | à faire (étapes 1 et 2 fusionnées) |
+| 5 (n° 83) | Échelle mondiale : 930 points (capitales, villes d'un million d'habitants, 220 aéroports), 7 chaînes « monde », seuils relatifs au climat local (NASA POWER), vigilances CAP de plus de 100 pays (registre OMM), TAF, FAA, cyclones GDACS, feux FIRMS (clé) | **fait (02/12, v0.34)** ; ECMWF Open Data (usage commercial) reste à faire avant toute vente |
 | 6 (n° 84) | Notation automatique des pré-alertes (détection, fausses alertes, avance, score de Brier), prévisions saisonnières reliées aux Tendances | à faire (étape 2 fusionnée) |
 
 ## 3. Fichiers
@@ -148,6 +148,35 @@ celui d'un jour normal du même département et du même mois. Sorties versionna
 et `config/foresight/calibration_onisr.json` (chiffres). Ordre de grandeur seulement : accidents corporels, pas les
 sinistres matériels ni les pannes ; la `hausse` d'une chaîne ne change qu'après comparaison avec les KPI des plateaux.
 
+## 5 quinquies. Échelle mondiale (étape 5, `veille/chains_monde.py`, v0.34)
+
+Même moteur, mêmes règles ; les chaînes mondiales sont dans `config/foresight/chains/monde/` (code en `_MONDE`,
+`"pays": "MONDE"`), évaluées sur leurs propres points et écrites à part (`data/chains_monde.json`) : Angor Coordination
+et la France n'en dépendent pas. La page « Risques à venir » propose deux zones, **France** et **Monde** (`#monde`).
+
+| Donnée | Source | Rythme, plafond |
+|---|---|---|
+| Points de veille | `points_monde.json` : 240 capitales, 470 villes ≥ 1 million d'hab. (GeoNames), 220 aéroports (airportsdata) ; `tools/build_points_monde.py` | figé |
+| Prévisions horaires | Open-Meteo (non commercial) | rotation : 2 lots de 100 points par collecte, chaque point au plus toutes les 6 h (≈ 3 700 appels par jour, + 2 400 pour la France, sous la limite de 10 000) |
+| Climat local | NASA POWER, journalier 2014-2023, par maille de 0,5° : P95 des maximales, P5 des minimales, P98 du vent maximal, P99 de la pluie | 10 mailles par collecte (≈ 740 mailles : 2 à 3 jours) ; ou d'un coup sur le PC : `python tools/build_climat_monde.py` |
+| Vigilances officielles | flux CAP des services nationaux listés par le registre OMM (`severeweather.wmo.int/json/sources.json`, relu chaque semaine) | 40 flux par collecte, chacun au plus toutes les 3 h ; 150 alertes CAP téléchargées au plus ; niveau CAP Moderate = 1 (jaune), Severe = 2 (orange), Extreme = 3 (rouge) |
+| Aéroports | TAF (NOAA AWC, monde, relus toutes les heures, aussi pour les 24 aéroports France), état FAA (États-Unis), grèves du contrôle aérien de l'agenda (tous pays) | 3 requêtes TAF, 1 FAA |
+| Cyclones | événements GDACS déjà collectés : orange ou rouge à moins de 400 km, vert à moins de 250 km | — |
+| Feux actifs | NASA FIRMS VIIRS NOAA-20, 24 h, détections à moins de 30 km | seulement si le secret `FIRMS_MAP_KEY` existe |
+
+Variables propres au monde (aussi dans `chains.VARIABLES`) : `chaleur_rel` (°C au-dessus du P95 local), `froid_rel`
+(°C sous le P5 local), `vent_rel` (vent / P98 local, P98 au moins 20 km/h), `pluie_rel` (pluie horaire / P99 journalier
+local, au moins 10 mm : sa somme sur 24 h vaut 1 au niveau d'une journée rare ici), `vigilance_froid`,
+`vigilance_cyclone`, `cyclone_proche`, `taf_visibilite` (m), `taf_rafales` (km/h), `taf_orage`, `taf_neige`,
+`taf_verglacant` (1 si prévu, la probabilité d'un groupe PROB30/40), `perturbation_atc` (FAA), `feux_actifs`.
+Tant que le climat d'un point n'est pas connu, ses critères relatifs valent 0 (« donnée absente ») ; les seuils absolus
+et les vigilances jouent seuls.
+
+Les 7 chaînes monde : `TEMPETE_MONDE`, `PLUIE_CRUE_MONDE`, `CHALEUR_MONDE`, `FROID_MONDE`, `VERGLAS_NEIGE_MONDE`,
+`FEU_MONDE` (villes) et `AEROPORT_MONDE` (aéroports ; le TAF prime, la visibilité des modèles est plafonnée à « à
+surveiller »). Un seul point suffit à lever le niveau (points éloignés les uns des autres). Seuils de départ, à revoir
+après deux semaines de journal (`Chaînes monde : … par « critère » = valeur`).
+
 ## 6. Les 6 chaînes France
 
 | Code | Condition (résumé) | Impacts | Points min. |
@@ -196,3 +225,8 @@ Journal de collecte : « Chaînes de risque : 6 chaîne(s), 1 en pré-alerte ou 
 - Pas d'indice forêt-météo (IFM) pour le feu, ni de débit des cours d'eau pour la crue (Vigicrues par tronçon seulement).
 - Outre-mer non couvert (points de métropole uniquement) ; les vigilances outre-mer ne passent pas par Meteoalarm.
 - Population exposée = population de la commune du point (GeoNames), pas celle de la zone touchée.
+- Monde : Open-Meteo et le registre CAP sont gratuits pour un usage non commercial ou public ; avant toute vente, passer
+  à ECMWF Open Data (CC BY 4.0) ou à l'offre payante Open-Meteo, et relire les conditions de chaque service CAP. Le
+  climat NASA POWER est à 0,5° (≈ 50 km) : relief et littoral lissés. Une alerte CAP sans géométrie ne touche que les
+  points du même pays dont le nom figure dans la zone. Les flux CAP lents ou très volumineux sont lus en plusieurs
+  collectes.

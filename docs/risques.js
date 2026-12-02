@@ -2,7 +2,9 @@
    Lit docs/data/chains.js (window.VS_CHAINS, écrit par veille/chains.py à chaque relecture des prévisions, réservé aux
    comptes validés par le coffre) : pour chaque chaîne, son niveau, son exposition, ses impacts projetés par secteur et
    les points de veille non calmes avec leur frise J0 à J+7 et l'explication critère par critère à l'heure du pic.
-   La page montre, jour par jour, où une combinaison de conditions risque de provoquer un pic d'activité, et pourquoi. */
+   La page montre, jour par jour, où une combinaison de conditions risque de provoquer un pic d'activité, et pourquoi.
+   v0.34 : deux zones, France (300 points, vigilances Météo-France) et Monde (≈ 930 points, seuils relatifs au climat
+   local, vigilances officielles CAP, TAF) ; #monde dans l'adresse ouvre directement la zone Monde. */
 (function () {
   'use strict';
   const $ = s => document.querySelector(s);
@@ -13,14 +15,17 @@
   const LV_FR = { calme: 'Calme', surveiller: 'À surveiller', prealerte: 'Pré-alerte', alerte: 'Alerte' };
   const LV_COLOR = { surveiller: '#B7791F', prealerte: '#C2522B', alerte: '#A3192E' };
   const THR = { surveiller: 0.25, prealerte: 0.5, alerte: 0.8 };
-  const SECTORS = { habitation: 'Habitation', automobile: 'Automobile', voyage: 'Assistance voyage', sante: 'Santé' };
+  const SECTORS = { habitation: 'Habitation', automobile: 'Automobile', voyage: 'Assistance voyage', sante: 'Santé', 'santé': 'Santé' };
+  const QUAL = /^(vigilance_|greve_|perturbation_|cyclone_|taf_(orage|neige|verglacant))/;
   const sector = s => SECTORS[s] || s;
   const levelOf = d => d >= THR.alerte ? 'alerte' : d >= THR.prealerte ? 'prealerte' : d >= THR.surveiller ? 'surveiller' : 'calme';
   const rank = l => LEVELS.indexOf(l);
   const fmtT = d => new Date(d).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const fmtDay = d => new Date(d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
   const nom = o => (o && (o.fr || o.en)) || '';
-  const S = { day: 0, sector: '', chain: null, data: null, map: null, layer: null };
+  const S = { day: 0, sector: '', chain: null, data: null, map: null, layer: null, zone: 'FR' };
+  const zoneOf = c => c.zone || (c.pays === 'MONDE' ? 'MONDE' : 'FR');
+  const world = () => S.zone === 'MONDE';
 
   function dayLabel(k, gen) {
     if (k === 0) return ['Aujourd’hui', 'J0'];
@@ -28,13 +33,13 @@
     return [fmtDay(gen + k * 86400000), `J+${k}`];
   }
   function visibleChains() {
-    return (S.data.chains || []).filter(c => !S.sector || (c.impacts || []).some(i => i.secteur === S.sector));
+    return (S.data.chains || []).filter(c => zoneOf(c) === S.zone && (!S.sector || (c.impacts || []).some(i => i.secteur === S.sector)));
   }
   function dayMax(c, k) { return Math.max(0, ...(c.points || []).map(p => (p.jours || [])[k] || 0)); }
 
   function why(e) {
     if (!e) return '';
-    const unit = e.var ? (/^vigilance_|^greve_/.test(e.var) ? (e.valeur ? '' : ' (aucune)') : ` (valeur ${e.valeur == null ? '—' : esc(e.valeur)})`) : e.op ? ` (${{ ET: 'toutes', OU: 'l’une', K: `${e.k} parmi`, SEQ: 'puis' }[e.op] || esc(e.op)})` : '';
+    const unit = e.var ? (QUAL.test(e.var) ? (e.valeur ? '' : ' (aucune)') : ` (valeur ${e.valeur == null ? '—' : esc(e.valeur)})`) : e.op ? ` (${{ ET: 'toutes', OU: 'l’une', K: `${e.k} parmi`, SEQ: 'puis' }[e.op] || esc(e.op)})` : '';
     const kids = (e.criteres || []).map(why).join('');
     return `<li>${esc(e.label || (e.op === 'ET' ? 'Toutes les conditions' : e.op === 'OU' ? 'L’une des conditions' : 'Conditions'))}${unit} <span class="deg">· ${Math.round((e.degre || 0) * 100)} %</span>${e.absente ? ' <span class="deg">(donnée absente)</span>' : ''}${kids ? `<ul class="why">${kids}</ul>` : ''}</li>`;
   }
@@ -50,7 +55,7 @@
     const sectors = D.sectors || [];
     main.innerHTML = `<div class="card">
         <div class="rk-head"><h1>${top ? `${esc(LV_FR[top.level])} : ${esc(nom(top.nom))}` : 'Aucun risque composé prévu sur 7 jours'}</h1>
-          <span class="meta">Calculé ${esc(fmtT(gen))} · ${D.points} points de veille en France</span></div>
+          <span class="meta">Calculé ${esc(fmtT(gen))} · ${world() ? `${D.points_monde || 0} points de veille dans le monde` : `${D.points} points de veille en France`}</span></div>
         <p class="lede">${hot.length ? `${hot.length} chaîne(s) sur ${chains.length} ne sont pas calmes. Chaque point coloré combine plusieurs conditions prévues au même endroit (vent, pluie, gel, chaleur, brouillard, vigilances, grèves) qui annoncent un pic de sollicitations pour un métier.` : 'Les prévisions des 7 prochains jours ne réunissent aucune des combinaisons suivies. La page se met à jour toutes les 3 heures.'}</p>
       </div>
       <div class="card"><div class="rk-ctrl">
@@ -58,6 +63,8 @@
           const m = Math.max(0, ...chains.map(c => dayMax(c, k))), l = levelOf(m), [a, b] = dayLabel(k, gen);
           return `<button type="button" data-day="${k}" aria-pressed="${k === S.day}">${esc(a)}<small>${esc(b)}</small><span class="bar" style="background:${LV_COLOR[l] || 'var(--line)'}"></span></button>`;
         }).join('')}</div></div>
+        ${D.points_monde ? `<div><div class="meta" style="margin-bottom:4px">Zone</div><div class="days" role="group" aria-label="Zone">${[['FR', 'France'], ['MONDE', 'Monde']].map(([z, t]) =>
+          `<button type="button" data-zone="${z}" aria-pressed="${S.zone === z}">${t}<small>${z === 'FR' ? D.points : D.points_monde} points</small></button>`).join('')}</div></div>` : ''}
         <label class="f">Secteur<select class="i" id="rk-sector"><option value="">Tous</option>${sectors.map(s => `<option value="${esc(s)}"${s === S.sector ? ' selected' : ''}>${esc(sector(s))}</option>`).join('')}</select></label>
         ${S.chain ? '<button class="btn small" id="rk-all" type="button">Toutes les chaînes</button>' : ''}
       </div></div>
@@ -71,9 +78,11 @@
       </div>
       <div class="card foot-note">
         <p style="margin:0 0 6px"><strong>Comment lire.</strong> Une chaîne relie des conditions prévues (par exemple pluie puis gel) à une conséquence (routes glissantes) et à une hausse d’activité attendue pour un métier (assistance automobile). Chaque condition reçoit un degré de 0 à 100 % ; « toutes » retient le plus faible, « l’une » le plus fort. À surveiller dès 25 %, pré-alerte dès 50 %, alerte dès 80 %. Les hausses affichées sont des hypothèses de départ, en cours de calibration sur l’historique.</p>
-        <p style="margin:0">Sources : ${esc((D.attribution || {}).meteo || 'Open-Meteo.com')} – <a href="${esc((D.attribution || {}).meteo_url || 'https://open-meteo.com/')}" target="_blank" rel="noopener">open-meteo.com</a> ; vigilances ${esc((D.attribution || {}).vigilances || '')} ; points de veille ${esc((D.attribution || {}).points || 'GeoNames')}. Outil d’aide à la décision, sans garantie d’exhaustivité.</p>
+        ${world() ? `<p style="margin:0 0 6px"><strong>Monde.</strong> Les seuils de chaleur, de froid, de vent et de pluie sont relatifs au climat du lieu (« au-dessus de ce qui est rare ici ») ; ils s'ajoutent aux vigilances officielles des services météorologiques nationaux et, aux aéroports, aux prévisions d'aérodrome (TAF). Climat : ${esc((D.attribution || {}).climat || 'NASA POWER')} ; vigilances : ${esc((D.attribution || {}).vigilances_monde || '')} ; aviation : ${esc((D.attribution || {}).aviation || '')} ; points : ${esc((D.attribution || {}).points_monde || '')}.</p>` : ''}
+      <p style="margin:0">Sources : ${esc((D.attribution || {}).meteo || 'Open-Meteo.com')} – <a href="${esc((D.attribution || {}).meteo_url || 'https://open-meteo.com/')}" target="_blank" rel="noopener">open-meteo.com</a> ; vigilances ${esc((D.attribution || {}).vigilances || '')} ; points de veille ${esc((D.attribution || {}).points || 'GeoNames')}. Outil d’aide à la décision, sans garantie d’exhaustivité.</p>
       </div>`;
-    main.querySelectorAll('.days button').forEach(b => { b.onclick = () => { S.day = +b.dataset.day; render(); }; });
+    main.querySelectorAll('.days button[data-day]').forEach(b => { b.onclick = () => { S.day = +b.dataset.day; render(); }; });
+    main.querySelectorAll('.days button[data-zone]').forEach(b => { b.onclick = () => { S.zone = b.dataset.zone; S.chain = null; render(); }; });
     $('#rk-sector').onchange = e => { S.sector = e.target.value; S.chain = null; render(); };
     if ($('#rk-all')) $('#rk-all').onclick = () => { S.chain = null; render(); };
     main.querySelectorAll('.chain[data-code]').forEach(el => {
@@ -89,7 +98,7 @@
     return `<div class="chain" role="button" tabindex="0" data-code="${esc(c.code)}" aria-pressed="${S.chain === c.code}">
       <h3><span>${esc(nom(c.nom))}</span><span class="lv ${esc(c.level)}">${esc(LV_FR[c.level])}</span></h3>
       <p>${esc(nom(c.consequence))}</p>
-      <p class="meta">Jour choisi : ${l === 'calme' ? 'calme' : `${esc(LV_FR[l])} (${Math.round(m * 100)} %)`} · sur 7 jours : ${ex.prealerte || 0} point(s) en pré-alerte, ${ex.surveiller || 0} à surveiller${(ex.departements || []).length ? ` · dép. ${esc(ex.departements.join(', '))}` : ''}${ex.population ? ` · ${Number(ex.population).toLocaleString('fr-FR')} hab. dans les communes en pré-alerte` : ''}</p>
+      <p class="meta">Jour choisi : ${l === 'calme' ? 'calme' : `${esc(LV_FR[l])} (${Math.round(m * 100)} %)`} · sur 7 jours : ${ex.prealerte || 0} point(s) en pré-alerte, ${ex.surveiller || 0} à surveiller${(ex.departements || []).length ? ` · ${world() ? 'pays' : 'dép.'} ${esc(ex.departements.slice(0, 15).join(', '))}${ex.departements.length > 15 ? '…' : ''}` : ''}${ex.population ? ` · ${Number(ex.population).toLocaleString('fr-FR')} hab. dans les ${world() ? 'villes' : 'communes'} en pré-alerte` : ''}</p>
       ${imp.length ? `<ul class="imp">${imp.map(i => `<li><span>${esc(sector(i.secteur))}${i.plateau ? ` <span class="meta">(${esc(i.plateau)})</span>` : ''}</span><span>${i.hausse_estimee ? `<b>+${i.hausse_estimee} %</b> <span class="meta">${i.debut ? `du ${esc(fmtT(i.debut))}` : ''}${i.fin ? ` au ${esc(fmtT(i.fin))}` : ''}</span>` : `<span class="meta">jusqu’à +${esc(i.hausse)} % si pré-alerte</span>`}</span></li>`).join('')}</ul>` : ''}
       ${(c.cascade || []).length ? `<p class="meta">Peut entraîner : ${c.cascade.map(x => esc(nom(x) || x.code)).join(' ; ')}</p>` : ''}
     </div>`;
@@ -99,7 +108,7 @@
     const L = window.L, el = $('#rk-map');
     if (!L || !el) return;
     if (S.map) { S.map.remove(); S.map = null; }
-    const map = S.map = L.map(el, { zoomControl: true, scrollWheelZoom: false, attributionControl: true }).setView([46.6, 2.4], 5);
+    const map = S.map = L.map(el, { zoomControl: true, scrollWheelZoom: false, attributionControl: true }).setView(world() ? [20, 10] : [46.6, 2.4], world() ? 2 : 5);
     const dark = document.documentElement.dataset.theme === 'dark' ||
       (!document.documentElement.dataset.theme && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     try {
@@ -141,7 +150,7 @@
       return;
     }
     S.data = D;
-    try { const h = /^#(?:j|day)(\d)$/.exec(location.hash); if (h) S.day = +h[1]; } catch (e) { /* */ }
+    try { const h = /^#(?:j|day)(\d)$/.exec(location.hash); if (h) S.day = +h[1]; if (/^#monde$/i.test(location.hash) && D.points_monde) S.zone = 'MONDE'; } catch (e) { /* */ }
     render();
   }
   if (window.AngorVault) window.AngorVault.ready(start); else start();

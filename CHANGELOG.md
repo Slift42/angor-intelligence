@@ -4,6 +4,24 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.34 – Chaînes de risque à l'échelle mondiale (2 décembre 2026)
+
+- **« Risques à venir » passe au monde entier** : un sélecteur **France / Monde** (ou `risques.html#monde`). 930 points
+  de veille hors de France (240 capitales, 470 villes d'au moins un million d'habitants, 220 grands aéroports) et 7
+  chaînes : tempête et cyclone, pluies extrêmes et crue, vague de chaleur, vague de froid, verglas et neige, feux de
+  végétation, aéroport dégradé.
+- **Seuils relatifs au climat du lieu** : 35 °C n'a pas le même sens à Riyad et à Oslo. Les seuils de chaleur, de
+  froid, de vent et de pluie sont comparés à ce qui est rare au lieu même (centiles 2014-2023, NASA POWER), en plus des
+  seuils absolus. Le climat local se construit en 2 à 3 jours de collecte (ou d'un coup sur le PC).
+- **Vigilances officielles de plus de 100 pays** (format CAP, registre de l'Organisation météorologique mondiale) et,
+  aux aéroports, les **TAF** (prévisions officielles d'aérodrome, aussi pour les 24 aéroports France), l'état du trafic
+  aux États-Unis (FAA), les grèves du contrôle aérien de l'agenda, les cyclones GDACS proches et, avec une clé gratuite,
+  les feux actifs vus par satellite (NASA FIRMS).
+- Développeur : `veille/chains_monde.py`, `veille/cap_monde.py`, `veille/aviation.py`, `config/foresight/chains/monde/`,
+  `tools/build_points_monde.py`, `tools/build_climat_monde.py`, `tests/test_chains_monde.py` ; `chains.run(…,
+  world_step=True)` depuis `collecte.py` ; nouveau secret facultatif `FIRMS_MAP_KEY` (modèle
+  `tools/github-actions-collecte.yml`). Crédits ajoutés dans `config/legal.json`.
+
 ## v0.33 – Angor Coordination : base de données et back-office des opérations (1er décembre 2026)
 
 - **Nouvelle page « Carte des risques »** (`carte-risques.html`, comptes validés ; liens depuis Tendances et Mon compte) :

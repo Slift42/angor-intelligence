@@ -1,0 +1,91 @@
+{
+  "_comment": "Chaîne mondiale (étape 5). Pluie sur 24 h au-dessus du P99 journalier local (NASA POWER) ET au moins 30 mm, ou vigilance pluie / crue officielle (CAP).",
+  "code": "PLUIE_CRUE_MONDE",
+  "nom": {
+    "fr": "Pluies extrêmes, crue → habitation (monde)",
+    "en": "Extreme rain, flood → home insurance (world)"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale",
+      "ville"
+    ]
+  },
+  "condition": {
+    "op": "OU",
+    "items": [
+      {
+        "op": "ET",
+        "label": {
+          "fr": "Pluie exceptionnelle pour le lieu et abondante",
+          "en": "Rain exceptional for the place and heavy"
+        },
+        "items": [
+          {
+            "var": "pluie_rel",
+            "agg": "somme",
+            "sur_h": 24,
+            "de": 1.0,
+            "a": 1.8,
+            "label": {
+              "fr": "Pluie sur 24 h rapportée à la pluie journalière rare du lieu (1,0 → 1,8 × le P99 local)",
+              "en": "24 h rain relative to the local rare daily rain (1.0 → 1.8 × local P99)"
+            }
+          },
+          {
+            "var": "pluie",
+            "agg": "somme",
+            "sur_h": 24,
+            "de": 30,
+            "a": 60,
+            "label": {
+              "fr": "Pluie cumulée sur 24 h (30 → 60 mm)",
+              "en": "Rain over 24 h (30 → 60 mm)"
+            }
+          }
+        ]
+      },
+      {
+        "var": "vigilance_pluie_crue",
+        "de": 2,
+        "a": 3,
+        "label": {
+          "fr": "Vigilance officielle pluie ou crue orange ou rouge",
+          "en": "Official orange or red rain or flood warning"
+        }
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Inondations urbaines, crues, glissements de terrain ; logements et véhicules sinistrés, routes coupées.",
+    "en": "Urban flooding, river floods, landslides; damaged homes and cars, cut roads."
+  },
+  "impacts": [
+    {
+      "secteur": "habitation",
+      "plateau": "HAB",
+      "delai_h": 6,
+      "duree_h": 96,
+      "hausse": 50
+    },
+    {
+      "secteur": "automobile",
+      "plateau": "AUTO",
+      "delai_h": 0,
+      "duree_h": 48,
+      "hausse": 20
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Une ville suffit.",
+    "en": "One city is enough."
+  },
+  "cascade": [
+    {
+      "fr": "Épidémies liées à l'eau après la crue (choléra, dengue)",
+      "en": "Water-borne epidemics after the flood (cholera, dengue)"
+    }
+  ]
+}

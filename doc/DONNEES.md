@@ -151,6 +151,7 @@ planter (l'historique se reconstitue en quelques collectes, les référentiels s
 | `early_warning.json` | Mémoire de l'alerte précoce (v3) : climat compact par subdivision (`y0`, séries `P`, `T`, `W`), comptages mensuels par famille (`[sec, res, unrest, pol, haz, infra, health]`), humanitaire par pays, validation |
 | `ew_units/<ISO2>.json` | Limites simplifiées des subdivisions d'un pays (geoBoundaries), chargées une fois |
 | `indicators.json` | Indicateurs structurels (FMI, Banque mondiale, BCE) et dates de mise à jour |
+| `chains_monde.json`, `chains_forecast_monde.json`, `chains_climat.json`, `chains_taf.json`, `cap_monde.json` | Chaînes de risque mondiales (v0.34) : résultat, prévisions Open-Meteo lues par rotation (chaque point au plus toutes les 6 h), climat local NASA POWER par maille de 0,5° (construit au fil des collectes), derniers TAF (relus toutes les heures), vigilances CAP actives du monde entier avec l'état de lecture des flux |
 | `chains.json`, `chains_forecast.json` | Chaînes de risque (v0.33) : résultat de la dernière évaluation (niveau, exposition, impacts, points non calmes avec explication) et dernière lecture Open-Meteo (relue toutes les 3 h) |
 | `radar/<AAAA-MM-JJ>/` | Radar hebdomadaire (v0.30), par dimanche de fin de semaine : `edition.json`, `Health_Security_Radar_<date>.pdf` / `.docx`, `journal_interne_<date>.md`, `radar.html`, `sent.json` (trace de diffusion). Copie dans le compartiment privé `angor-radar`. Non conservé par le cache GitHub (le robot Radar ne l'écrit pas) |
 

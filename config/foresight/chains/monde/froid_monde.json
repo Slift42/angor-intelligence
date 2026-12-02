@@ -1,0 +1,92 @@
+{
+  "_comment": "Chaîne mondiale (étape 5). Froid sous le P5 local des minimales ET sous 0 °C, ou vigilance grand froid officielle.",
+  "code": "FROID_MONDE",
+  "nom": {
+    "fr": "Vague de froid → santé, automobile (monde)",
+    "en": "Cold wave → health, motor (world)"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale",
+      "ville"
+    ]
+  },
+  "condition": {
+    "op": "OU",
+    "items": [
+      {
+        "op": "ET",
+        "duree_h": 24,
+        "label": {
+          "fr": "Froid inhabituel pour le lieu, pendant 24 h",
+          "en": "Cold unusual for the place, for 24 h"
+        },
+        "items": [
+          {
+            "var": "froid_rel",
+            "agg": "max",
+            "sur_h": 24,
+            "de": 0,
+            "a": 4,
+            "label": {
+              "fr": "Minimale sur 24 h sous le froid habituel du lieu (P5 local − 0 → − 4 °C)",
+              "en": "24 h minimum below the local cold norm (local P5 − 0 → − 4 °C)"
+            }
+          },
+          {
+            "var": "temperature",
+            "agg": "min",
+            "sur_h": 24,
+            "de": 0,
+            "a": -15,
+            "label": {
+              "fr": "Température minimale sur 24 h (0 → −15 °C)",
+              "en": "24 h minimum temperature (0 → −15 °C)"
+            }
+          }
+        ]
+      },
+      {
+        "var": "vigilance_froid",
+        "de": 2,
+        "a": 3,
+        "label": {
+          "fr": "Vigilance officielle froid orange ou rouge",
+          "en": "Official orange or red cold warning"
+        }
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Hypothermies, intoxications au monoxyde de carbone, pannes de véhicules et de chauffage.",
+    "en": "Hypothermia, carbon-monoxide poisoning, car and heating breakdowns."
+  },
+  "impacts": [
+    {
+      "secteur": "santé",
+      "plateau": "SANTE",
+      "delai_h": 12,
+      "duree_h": 72,
+      "hausse": 20
+    },
+    {
+      "secteur": "automobile",
+      "plateau": "AUTO",
+      "delai_h": 0,
+      "duree_h": 48,
+      "hausse": 30
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Une ville suffit.",
+    "en": "One city is enough."
+  },
+  "cascade": [
+    {
+      "fr": "Tension sur le réseau électrique",
+      "en": "Strain on the power grid"
+    }
+  ]
+}

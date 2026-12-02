@@ -1,0 +1,92 @@
+{
+  "_comment": "Chaîne mondiale (étape 5). Chaleur au-dessus du P95 local des maximales ET au moins 32 °C, pendant 48 h, ou vigilance canicule officielle.",
+  "code": "CHALEUR_MONDE",
+  "nom": {
+    "fr": "Vague de chaleur → santé (monde)",
+    "en": "Heatwave → health (world)"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale",
+      "ville"
+    ]
+  },
+  "condition": {
+    "op": "OU",
+    "items": [
+      {
+        "op": "ET",
+        "duree_h": 48,
+        "label": {
+          "fr": "Chaleur inhabituelle pour le lieu, pendant 48 h",
+          "en": "Heat unusual for the place, for 48 h"
+        },
+        "items": [
+          {
+            "var": "chaleur_rel",
+            "agg": "max",
+            "sur_h": 24,
+            "de": 0,
+            "a": 3,
+            "label": {
+              "fr": "Maximale sur 24 h au-dessus de la chaleur habituelle du lieu (P95 local + 0 → + 3 °C)",
+              "en": "24 h maximum above the local heat norm (local P95 + 0 → + 3 °C)"
+            }
+          },
+          {
+            "var": "temperature",
+            "agg": "max",
+            "sur_h": 24,
+            "de": 32,
+            "a": 38,
+            "label": {
+              "fr": "Température maximale sur 24 h (32 → 38 °C)",
+              "en": "24 h maximum temperature (32 → 38 °C)"
+            }
+          }
+        ]
+      },
+      {
+        "var": "vigilance_canicule",
+        "de": 2,
+        "a": 3,
+        "label": {
+          "fr": "Vigilance officielle chaleur orange ou rouge",
+          "en": "Official orange or red heat warning"
+        }
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Malaises, déshydratation, décompensations de malades chroniques ; voyageurs âgés exposés.",
+    "en": "Heat illness, dehydration, chronic patients worsening; elderly travellers exposed."
+  },
+  "impacts": [
+    {
+      "secteur": "santé",
+      "plateau": "SANTE",
+      "delai_h": 12,
+      "duree_h": 96,
+      "hausse": 30
+    },
+    {
+      "secteur": "voyage",
+      "plateau": "TRAV",
+      "delai_h": 12,
+      "duree_h": 72,
+      "hausse": 10
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Une ville suffit.",
+    "en": "One city is enough."
+  },
+  "cascade": [
+    {
+      "fr": "Coupures d'électricité (climatisation), feux de végétation",
+      "en": "Power cuts (air conditioning), wildfires"
+    }
+  ]
+}
