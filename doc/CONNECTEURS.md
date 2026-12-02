@@ -141,4 +141,5 @@ Non faits : Vigipirate (la page du SGDSN est protégée contre les robots : post
 
 Certaines données ne sont pas des événements et ont leur propre module, appelé par `collecte.py` :
 `profiles.py`, `practical.py`, `agenda.py`, `reports.py`, `early_warning.py`, `country_detail.py`, `fcdo.py`,
-`traffic.py`. Même règles : réseau via `http`, échec isolé, budget de temps, licence documentée en en-tête.
+`traffic.py`, `chains.py` (prévisions horaires Open-Meteo, API gratuite pour un usage non commercial, données CC BY 4.0,
+300 points France par lots de 100, relues toutes les 3 h ; voir [FORESIGHT_CHAINES.md](FORESIGHT_CHAINES.md)). Même règles : réseau via `http`, échec isolé, budget de temps, licence documentée en en-tête.

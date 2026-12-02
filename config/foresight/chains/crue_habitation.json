@@ -1,0 +1,27 @@
+{
+  "_comment": "Chaîne de risque (doc/FORESIGHT_CHAINES.md). Vigilance pluie-inondation ou crue, ou au moins deux signes de pluie extrême (24 h, 72 h, intensité horaire) → inondations des habitations. À relier à Vigicrues par tronçon à l'étape 5.",
+  "code": "CRUE_HAB",
+  "nom": {"fr": "Fortes pluies, crue → habitation", "en": "Heavy rain, flooding → home insurance"},
+  "pays": "FR",
+  "condition": {"op": "OU", "items": [
+    {"var": "vigilance_pluie_crue", "de": 2, "a": 3, "label": {"fr": "Vigilance pluie-inondation ou crue orange ou rouge", "en": "Orange or red rain-flood or river warning"}},
+    {"op": "K", "k": 2, "label": {"fr": "Au moins deux signes de pluie extrême", "en": "At least two signs of extreme rain"}, "items": [
+      {"var": "pluie", "agg": "somme", "sur_h": 24, "de": 40, "a": 80,
+       "label": {"fr": "Pluie cumulée sur 24 h (40 → 80 mm)", "en": "Rain over 24 h (40 → 80 mm)"}},
+      {"var": "pluie", "agg": "somme", "sur_h": 72, "de": 60, "a": 120,
+       "label": {"fr": "Pluie cumulée sur 72 h (60 → 120 mm)", "en": "Rain over 72 h (60 → 120 mm)"}},
+      {"var": "pluie", "agg": "max", "sur_h": 3, "de": 15, "a": 30,
+       "label": {"fr": "Intensité horaire maximale sur 3 h (15 → 30 mm/h)", "en": "Peak hourly intensity over 3 h (15 → 30 mm/h)"}}
+    ]}
+  ]},
+  "consequence": {"fr": "Caves, rez-de-chaussée et garages inondés, véhicules emportés, routes coupées.",
+                  "en": "Flooded cellars, ground floors and garages, cars swept away, closed roads."},
+  "impacts": [
+    {"secteur": "habitation", "plateau": "HAB", "delai_h": 12, "duree_h": 120, "hausse": 80},
+    {"secteur": "automobile", "plateau": "AUTO", "delai_h": 0, "duree_h": 48, "hausse": 20}
+  ],
+  "exposition": {"min_points": 1, "fr": "Un seul point suffit (crue locale, épisode méditerranéen).", "en": "A single point is enough (local flood, Mediterranean episode)."},
+  "cascade": [
+    {"fr": "Relogement des sinistrés, coupures d'électricité, pollution des réseaux d'eau", "en": "Rehousing, power cuts, polluted water supply"}
+  ]
+}

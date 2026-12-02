@@ -97,7 +97,19 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 - **Tri par IA** : en ligne depuis la nuit, environ 88 % de précision sur les 51 premières fiches (65 % avec les
   mots-clés seuls) ; consigne renforcée contre les articles sur un risque, une menace ou une réaction.
 
-Pour le développeur : `doc/COORDINATION.md`, `tests/test_coordination.py`. Aucune page du site ne change encore.
+- **Chaînes de risque composées, étape 1** (séance autonome du 2 décembre, `doc/FORESIGHT_CHAINES.md`) : des prévisions
+  physiques en un lieu aux impacts métier. Format `config/foresight/chains/*.json` (condition, conséquence, impacts par
+  secteur ou plateau avec délai, durée et hausse, exposition, cascade) ; moteur commun `docs/foresight-chains.js`
+  (rampes de 0 à 1 par critère, ET = minimum, OU = maximum, k parmi n, séquence A puis B, durée minimale, explication
+  critère par critère, niveaux à surveiller / pré-alerte / alerte) ; 6 chaînes France : tempête → habitation,
+  verglas → auto, feu → habitation, crue → habitation, canicule → santé, aéroport dégradé → assistance voyage. Le robot
+  lit les prévisions horaires Open-Meteo (gratuit, usage non commercial) sur 300 points (préfectures, sous-préfectures,
+  grands aéroports), toutes les 3 heures au plus, y ajoute les vigilances et les grèves du contrôle aérien de l'agenda,
+  et écrit le résultat dans sa mémoire (`data/chains.json`) avec une ligne au journal de collecte. **Rien de visible pour
+  les clients à cette étape** (Coordination à l'étape 2, carte à l'étape 3). Ne bloque jamais la collecte.
+
+Pour le développeur : `doc/COORDINATION.md`, `tests/test_coordination.py`. Chaînes : `veille/chains.py`,
+`tools/chains_eval.js`, `tools/build_points_fr.py` (GeoNames → `points_fr.json`), `tests/test_chains.py`.
 
 ## v0.32 – Méthode en anglais, tendances France revues (1er décembre 2026)
 

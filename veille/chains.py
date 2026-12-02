@@ -1,0 +1,332 @@
+"""Chaînes de risque composées, étape 1 (v0.33) : prévisions horaires → condition → conséquence → impact métier.
+
+Pour chaque point de veille France (config/foresight/chains/points_fr.json : préfectures, sous-préfectures, grands
+aéroports) :
+1. lit les prévisions horaires Open-Meteo (https://open-meteo.com, gratuit pour un usage non commercial, données sous
+   licence CC BY 4.0 ; usage validé par Stef le 02/12/2026) : rafales, vent, pluie, neige, température, humidité,
+   visibilité, code de temps (pluie verglaçante), 2 jours passés et 7 jours à venir, par lots de 100 points ;
+   relu au plus toutes les `refresh_h` heures (3 par défaut), sinon la dernière lecture est réutilisée ;
+2. ajoute les variables qualitatives déjà collectées : vigilances Meteoalarm (orange, rouge) par département et
+   Vigicrues près du point (niveau 0 à 4), grèves du contrôle aérien inscrites à l'agenda (0 ou 1) ;
+3. évalue les chaînes de config/foresight/chains/*.json avec le MÊME moteur que la page (docs/foresight-chains.js, exécuté
+   par node via tools/chains_eval.js) ;
+4. écrit le résultat dans data/chains.json (mémoire du robot, non publiée à cette étape) et une ligne dans le journal.
+
+Plafonné (nombre de points, temps, une requête par lot) et entièrement protégé : une panne ne bloque jamais la collecte.
+Aucune donnée personnelle : des prévisions météo en des points fixes (communes, aéroports).
+"""
+import json
+import shutil
+import subprocess
+import time
+import unicodedata
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from . import http
+from .geo import haversine_km
+
+ROOT = Path(__file__).resolve().parents[1]
+DIR = ROOT / "config" / "foresight" / "chains"
+ENGINE = ROOT / "tools" / "chains_eval.js"
+DATA = ROOT / "data"
+URL = "https://api.open-meteo.com/v1/forecast"
+
+# variable du moteur ← variable horaire Open-Meteo (unités : km/h, mm, cm, °C, %, m)
+OPEN_METEO = {"rafales": "wind_gusts_10m", "vent": "wind_speed_10m", "pluie": "precipitation", "neige": "snowfall",
+              "temperature": "temperature_2m", "humidite": "relative_humidity_2m", "visibilite": "visibility"}
+FREEZING_CODES = {56, 57, 66, 67}   # codes de temps OMS/WMO : bruine et pluie verglaçantes
+# variables qualitatives : vigilance (niveau 0 à 4) ou annonce (0 / 1)
+QUALITATIVE = ["vigilance_vent", "vigilance_orages", "vigilance_pluie_crue", "vigilance_neige_verglas",
+               "vigilance_canicule", "vigilance_feux", "greve_controle_aerien"]
+VARIABLES = sorted(OPEN_METEO) + ["pluie_verglacante"] + QUALITATIVE
+
+# vigilance Angor (titre de l'événement Meteoalarm « Vigilance orange vent – France … ») → variable
+WARNING_WORDS = [("vigilance_neige_verglas", ("neige", "verglas")), ("vigilance_orages", ("orage",)),
+                 ("vigilance_vent", ("vent",)), ("vigilance_canicule", ("chaleur", "canicule")),
+                 ("vigilance_feux", ("feux", "feu de")), ("vigilance_pluie_crue", ("pluie", "crue", "inondation", "submersion"))]
+WARNING_SOURCES = ("Meteoalarm", "Vigicrues")
+WARNING_HOURS = 36           # durée supposée d'une vigilance sans date de fin dans l'événement
+VIGICRUES_KM = 40            # un tronçon en vigilance compte pour les points à moins de 40 km
+ATC_WORDS = ("contrôle aérien", "controle aerien", "contrôleurs aériens", "controleurs aeriens", "aiguilleurs du ciel",
+             "dgac", "air traffic control", "atc strike")
+DEFAULTS = {"enabled": True, "refresh_h": 3, "max_points": 300, "batch": 100, "time_budget_s": 60, "past_days": 2,
+            "forecast_days": 7, "node_timeout_s": 90}
+
+
+def _norm(s):
+    s = unicodedata.normalize("NFD", str(s or "").lower())
+    return "".join(c for c in s if unicodedata.category(c) != "Mn")
+
+
+def load(directory=DIR):
+    """Chaînes (config/foresight/chains/*.json, sauf points_*.json) et points de veille France."""
+    chains = []
+    for p in sorted(Path(directory).glob("*.json")):
+        if p.name.startswith("points_"):
+            continue
+        chains.append(json.loads(p.read_text(encoding="utf-8")))
+    points = json.loads((Path(directory) / "points_fr.json").read_text(encoding="utf-8"))["points"]
+    return chains, points
+
+
+def validate(chains, points=None):
+    """Anomalies de configuration (liste vide si tout est publiable). Même contrôle que AngorChains.validate (JS)."""
+    err, codes = [], set()
+    for c in chains:
+        code = c.get("code") or "?"
+        if code in codes:
+            err.append(f"{code} : code en double")
+        codes.add(code)
+        for k in ("nom", "consequence"):
+            if not (c.get(k) or {}).get("fr") or not (c.get(k) or {}).get("en"):
+                err.append(f"{code} : {k} {{fr, en}} requis")
+        if not c.get("impacts"):
+            err.append(f"{code} : au moins un impact")
+        for im in c.get("impacts") or []:
+            if not im.get("secteur") or not isinstance(im.get("hausse"), (int, float)) or not isinstance(im.get("delai_h", 0), (int, float)):
+                err.append(f"{code} : impact incomplet (secteur, delai_h, hausse)")
+        err += _walk(code, c.get("condition"), "condition")
+        for cas in c.get("cascade") or []:
+            if cas.get("code") and cas["code"] not in {x.get("code") for x in chains}:
+                err.append(f"{code} : cascade vers une chaîne inconnue « {cas['code']} »")
+    if points is not None:
+        ids = [p.get("id") for p in points]
+        if len(ids) != len(set(ids)):
+            err.append("points_fr.json : identifiants en double")
+        for p in points:
+            if not (41 <= float(p.get("lat", 0)) <= 51.5 and -5.5 <= float(p.get("lon", 0)) <= 10):
+                err.append(f"points_fr.json : {p.get('id')} hors de France métropolitaine")
+    return err
+
+
+def _walk(code, n, path):
+    if not isinstance(n, dict):
+        return [f"{code} : nœud vide ({path})"]
+    if n.get("var"):
+        e = []
+        if n["var"] not in VARIABLES:
+            e.append(f"{code} : variable inconnue « {n['var']} » ({path})")
+        if not isinstance(n.get("de"), (int, float)) or not isinstance(n.get("a"), (int, float)):
+            e.append(f"{code} : rampe de/a requise ({path})")
+        if n.get("agg") and n["agg"] not in ("max", "min", "somme", "moyenne"):
+            e.append(f"{code} : agrégat inconnu « {n['agg']} » ({path})")
+        if not (n.get("label") or {}).get("fr") or not (n.get("label") or {}).get("en"):
+            e.append(f"{code} : libellé {{fr, en}} requis ({path})")
+        return e
+    op, items = n.get("op"), n.get("items") or []
+    if op not in ("ET", "OU", "K", "SEQ"):
+        return [f"{code} : opérateur inconnu « {op} » ({path})"]
+    e = [] if items else [f"{code} : {op} sans critère ({path})"]
+    if op == "SEQ" and len(items) != 2:
+        e.append(f"{code} : SEQ demande exactement 2 critères ({path})")
+    if op == "K" and not (isinstance(n.get("k"), int) and 1 <= n["k"] <= len(items)):
+        e.append(f"{code} : K demande 1 ≤ k ≤ n ({path})")
+    for i, k in enumerate(items):
+        e += _walk(code, k, f"{path}.{i}")
+    return e
+
+
+def needed_vars(chains):
+    """Variables utilisées par au moins une chaîne."""
+    out = set()
+
+    def walk(n):
+        if n.get("var"):
+            out.add(n["var"])
+        for k in n.get("items") or []:
+            walk(k)
+    for c in chains:
+        walk(c.get("condition") or {})
+    return out
+
+
+# ------------------------------------------------------------------ 1. prévisions Open-Meteo
+def _series_from(item):
+    """Une réponse Open-Meteo (un point) → {time: [s], vars: {variable: [...]}}."""
+    h = item.get("hourly") or {}
+    t = h.get("time") or []
+    vars_ = {name: h.get(om) for name, om in OPEN_METEO.items() if isinstance(h.get(om), list)}
+    if isinstance(h.get("weather_code"), list):
+        vars_["pluie_verglacante"] = [None if c is None else int(int(c) in FREEZING_CODES) for c in h["weather_code"]]
+    return {"time": [int(x) for x in t], "vars": vars_}
+
+
+def fetch_forecast(points, cfg, log):
+    """Prévisions horaires par lots ; renvoie {id_point: série}. Un lot en échec est sauté (journal), jamais d'exception."""
+    hourly = ",".join(list(OPEN_METEO.values()) + ["weather_code"])
+    out, budget, fails = {}, time.time() + float(cfg["time_budget_s"]), 0
+    step = max(1, int(cfg["batch"]))
+    for i in range(0, len(points), step):
+        if time.time() > budget:
+            log(f"  Chaînes de risque : budget de temps atteint après {len(out)} points")
+            break
+        lot = points[i:i + step]
+        params = {"latitude": ",".join(f"{p['lat']:.3f}" for p in lot), "longitude": ",".join(f"{p['lon']:.3f}" for p in lot),
+                  "hourly": hourly, "past_days": cfg["past_days"], "forecast_days": cfg["forecast_days"],
+                  "timezone": "UTC", "timeformat": "unixtime", "wind_speed_unit": "kmh"}
+        try:
+            data = http.get_json(URL, params=params, retries=1, timeout=30)
+        except Exception as exc:
+            fails += 1
+            log(f"  Chaînes de risque : lot {i // step + 1} Open-Meteo en échec ({type(exc).__name__})")
+            if fails >= 2 and not out:
+                break
+            continue
+        items = data if isinstance(data, list) else [data]
+        for p, item in zip(lot, items):
+            s = _series_from(item or {})
+            if s["time"]:
+                out[p["id"]] = s
+    return out
+
+
+# ------------------------------------------------------------------ 2. variables qualitatives
+def _ts(s):
+    try:
+        return int(datetime.fromisoformat(str(s).replace("Z", "+00:00")).timestamp())
+    except (TypeError, ValueError):
+        return None
+
+
+def _warning_var(e):
+    t = _norm(f"{e.get('title') or ''} {e.get('summary') or ''}")
+    if e.get("source") == "Vigicrues":
+        return "vigilance_pluie_crue"
+    for var, words in WARNING_WORDS:
+        if any(_norm(w) in t for w in words):
+            return var
+    return None
+
+
+def _touches(e, p):
+    """Une vigilance concerne-t-elle ce point ? Meteoalarm : nom du département dans les zones ; Vigicrues : distance."""
+    if e.get("source") == "Vigicrues":
+        try:
+            return haversine_km(float(e["lat"]), float(e["lon"]), p["lat"], p["lon"]) <= VIGICRUES_KM
+        except (KeyError, TypeError, ValueError):
+            return False
+    place = _norm(f"{e.get('place') or ''} {e.get('summary') or ''}")
+    return bool(p.get("dep_nom")) and _norm(p["dep_nom"]) in place
+
+
+def qualitative(points, times, events, agenda):
+    """Séries horaires des vigilances et des grèves du contrôle aérien pour chaque point (sur la grille `times`)."""
+    warns = []
+    for e in events or []:
+        if e.get("source") not in WARNING_SOURCES or (e.get("country") or "FR") != "FR":
+            continue
+        var, start = _warning_var(e), _ts(e.get("start") or e.get("date"))
+        if var and start:
+            warns.append((var, start, start + WARNING_HOURS * 3600, int(e.get("severity") or 0), e))
+    strikes = []
+    for a in agenda or []:
+        if a.get("type") != "strike" or (a.get("iso") or "FR") != "FR":
+            continue
+        if not any(_norm(w) in _norm(f"{a.get('t_fr') or ''} {a.get('t_en') or ''} {a.get('note_fr') or ''}") for w in ATC_WORDS):
+            continue
+        d0 = _ts(f"{a['d']}T00:00:00+00:00")
+        d1 = _ts(f"{a.get('e') or a['d']}T23:59:59+00:00")
+        if d0 and d1:
+            strikes.append((d0, d1))
+    out = {}
+    for p in points:
+        series = {}
+        for var, t0, t1, sev, e in warns:
+            if not _touches(e, p):
+                continue
+            row = series.setdefault(var, [0] * len(times))
+            for i, t in enumerate(times):
+                if t0 <= t <= t1:
+                    row[i] = max(row[i], sev)
+        if p.get("type") == "aeroport" and strikes:
+            series["greve_controle_aerien"] = [int(any(a <= t <= b for a, b in strikes)) for t in times]
+        out[p["id"]] = series
+    return out
+
+
+def merge(forecast, points, events, agenda):
+    """Prévisions + variables qualitatives, sur la grille horaire de chaque point. Les variables qualitatives absentes
+    valent 0 (aucune vigilance, aucune grève) dès qu'un point a des prévisions."""
+    grid = next((s["time"] for s in forecast.values() if s.get("time")), [])
+    qual = qualitative([p for p in points if p["id"] in forecast], grid, events, agenda)
+    out = {}
+    for pid, s in forecast.items():
+        times = s["time"]
+        q = qual.get(pid, {}) if times == grid else qualitative([p for p in points if p["id"] == pid], times, events, agenda).get(pid, {})
+        vars_ = dict(s["vars"])
+        for v in QUALITATIVE:
+            vars_[v] = q.get(v) or [0] * len(times)
+        out[pid] = {"time": times, "vars": vars_}
+    return out
+
+
+# ------------------------------------------------------------------ 3. évaluation (moteur JS commun)
+def evaluate(chains, points, series, now, node=None, timeout=90, max_points_out=30):
+    """Appelle tools/chains_eval.js ; renvoie la liste des résultats par chaîne (ou lève l'erreur)."""
+    node = node or shutil.which("node")
+    if not node:
+        raise FileNotFoundError("node")
+    inp = {"now": now.astimezone(timezone.utc).isoformat(), "chains": chains, "points": points, "series": series,
+           "max_points_out": max_points_out}
+    p = subprocess.run([node, str(ENGINE)], input=json.dumps(inp, ensure_ascii=False), capture_output=True, text=True,
+                       timeout=timeout, check=True, encoding="utf-8")
+    return json.loads(p.stdout)["results"]
+
+
+def summary(results):
+    """Ligne de journal : chaînes en pré-alerte ou en alerte, avec leurs points."""
+    hot = [r for r in results if r["level"] in ("prealerte", "alerte")]
+    watch = [r for r in results if r["level"] == "surveiller"]
+    parts = [f"{r['code']} {'alerte' if r['level'] == 'alerte' else 'pré-alerte'} ({r['exposition']['prealerte']} point(s), "
+             f"{', '.join(p['nom'] for p in r['points'][:3])})" for r in hot]
+    return (f"{len(results)} chaîne(s), {len(hot)} en pré-alerte ou alerte, {len(watch)} à surveiller"
+            + (" : " + " ; ".join(parts) if parts else ""))
+
+
+# ------------------------------------------------------------------ 4. étape de la collecte
+def _cached(path, now, refresh_h):
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        at = datetime.fromisoformat(doc["fetched"])
+        if now - at < timedelta(hours=refresh_h) and doc.get("series"):
+            return doc["series"]
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
+def run(events, agenda_events, settings, log, now=None, data_dir=DATA):
+    """Étape de la collecte : ne lève jamais d'exception ; renvoie les résultats (liste vide si rien n'a pu être évalué)."""
+    try:
+        cfg = {**DEFAULTS, **((settings or {}).get("chains") or {})}
+        if not cfg.get("enabled", True):
+            return []
+        now = now or datetime.now(timezone.utc)
+        chains, points = load()
+        bad = validate(chains, points)
+        if bad:
+            log(f"  Chaînes de risque : configuration à corriger ({bad[0]}{' …' if len(bad) > 1 else ''})")
+            chains = [c for c in chains if not any(m.startswith(f"{c.get('code')} :") for m in bad)]
+        points = points[:int(cfg["max_points"])]
+        data_dir = Path(data_dir)
+        data_dir.mkdir(parents=True, exist_ok=True)
+        cache = data_dir / "chains_forecast.json"
+        forecast = _cached(cache, now, float(cfg["refresh_h"]))
+        if forecast is None:
+            forecast = fetch_forecast(points, cfg, log)
+            if forecast:
+                cache.write_text(json.dumps({"fetched": now.isoformat(), "series": forecast}, separators=(",", ":")),
+                                 encoding="utf-8")
+        if not forecast:
+            log("  Chaînes de risque : aucune prévision disponible, étape sautée")
+            return []
+        series = merge(forecast, points, events, agenda_events)
+        results = evaluate(chains, points, series, now, timeout=int(cfg["node_timeout_s"]))
+        (data_dir / "chains.json").write_text(json.dumps({"generated": now.isoformat(), "points": len(series),
+                                                          "results": results}, ensure_ascii=False), encoding="utf-8")
+        log(f"  Chaînes de risque : {summary(results)}")
+        return results
+    except Exception as exc:  # ne fait jamais échouer la collecte
+        log(f"  Chaînes de risque : sautées ({type(exc).__name__})")
+        return []
