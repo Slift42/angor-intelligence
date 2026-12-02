@@ -168,7 +168,7 @@
       cr_unconf: 'Non confirmé par les capteurs officiels (USGS, EMSC, GDACS, NOAA…) : prudence, l’information peut être ancienne ou erronée.',
       cr_disputed: 'Démenti signalé', cr_magspread: (a, b) => `Magnitude différente selon les réseaux : ${a} à ${b}`,
       oh_title: 'Médias de référence', oh_line: (n, l) => `${n.toLocaleString('fr-FR')} médias suivis · ${l.toLocaleString('fr-FR')} ont déjà fourni des titres`,
-      oh_direct: (f, c, o, k, n) => `Flux RSS directs (robots.txt respecté) : ${f.toLocaleString('fr-FR')} trouvés sur ${c.toLocaleString('fr-FR')} médias examinés (${o.toLocaleString('fr-FR')} au catalogue) · ${k} pays couverts sur ${n}`,
+      oh_missing: n => `${n} pays sans aucun flux direct (tous leurs médias examinés)`, oh_missing_hint: 'Ajouter à la main un média de ces pays ayant un flux RSS dans config/press_outlets.json.', oh_direct: (f, c, o, k, n) => `Flux RSS directs (robots.txt respecté) : ${f.toLocaleString('fr-FR')} trouvés sur ${c.toLocaleString('fr-FR')} médias examinés (${o.toLocaleString('fr-FR')} au catalogue) · ${k} pays couverts sur ${n}`,
       oh_muted: n => `Médias muets à vérifier (${n})`,
       robots_exempt: 'robots.txt : exemption temporaire', robots_exempt_hint: 'Ce site interdit la lecture par les robots. Exemption provisoire, le temps que les flux directs des médias prennent le relais.', oh_hint: 'Aucun titre après 30 requêtes : domaine erroné, site fermé ou média sans actualité de sûreté.',
       tg_title: 'Contrôle des événements', tg_hint: 'Chaque nouveauté est vérifiée avant d’entrer sur la carte (fait physique, lieu et date plausibles, article lisible pour GDELT), puis revérifiée à chaque collecte. Seuls les événements retenus alimentent la carte, les alertes et les indices.',
@@ -177,7 +177,7 @@
       tg_recent: n => `Derniers titres refusés (${n})`, tg_restore: 'Rétablir', tg_restored: 'Rétabli', tg_restore_note: 'Rétabli depuis le contrôle des événements',
       tg_an_hint: 'Mode analyste : « Rétablir » force l’entrée sur la carte à la prochaine collecte (après export de verified.json).',
       cov_breakdown: c => `<strong>${c.total.toLocaleString('fr-FR')} sources surveillées</strong> : ${c.feeds} flux officiels, de presse et API · ${c.outlets.toLocaleString('fr-FR')} médias de référence dans ${c.countries} pays · ${c.telegram} canaux Telegram · ${c.report_feeds} producteurs de rapports. Flux en service : ${c.ok}/${c.checked}.`,
-      source_status: 'État des sources', ok: 'OK', error: 'Erreur', items: 'éléments', last_success: 'Dernier succès', paused: 'En pause (3 échecs)',
+      source_status: 'État des sources', ok: 'OK', error: 'Erreur', items: 'éléments', last_success: 'Dernier succès', paused: 'En pause (échecs répétés)',
       date: 'Date', start: 'Début', place: 'Lieu', country: 'Pays', precision: 'Précision', coords: 'Coordonnées',
       confidence: 'Confiance', sources: 'Sources', source_lbl: 'Source', outlets: n => `${n} média${n > 1 ? 's' : ''}`,
       near_sites: 'Sites concernés', zoom: 'Centrer la carte', open_source: 'Ouvrir la source', description: 'Description',
@@ -355,7 +355,7 @@
       cr_unconf: 'Not confirmed by official sensors (USGS, EMSC, GDACS, NOAA…): caution, the report may be old or wrong.',
       cr_disputed: 'Denial reported', cr_magspread: (a, b) => `Magnitude differs between networks: ${a} to ${b}`,
       oh_title: 'Reference outlets', oh_line: (n, l) => `${n.toLocaleString('en-GB')} outlets tracked · ${l.toLocaleString('en-GB')} have already returned headlines`,
-      oh_direct: (f, c, o, k, n) => `Direct RSS feeds (robots.txt respected): ${f.toLocaleString('en-GB')} found among ${c.toLocaleString('en-GB')} outlets checked (${o.toLocaleString('en-GB')} in the catalogue) · ${k} of ${n} countries covered`,
+      oh_missing: n => `${n} countries without any direct feed (all their outlets checked)`, oh_missing_hint: 'Add by hand an outlet with an RSS feed for these countries in config/press_outlets.json.', oh_direct: (f, c, o, k, n) => `Direct RSS feeds (robots.txt respected): ${f.toLocaleString('en-GB')} found among ${c.toLocaleString('en-GB')} outlets checked (${o.toLocaleString('en-GB')} in the catalogue) · ${k} of ${n} countries covered`,
       oh_muted: n => `Silent outlets to check (${n})`,
       robots_exempt: 'robots.txt: temporary exemption', robots_exempt_hint: 'This site does not allow robots. Temporary exemption until the outlets\' own feeds take over.', oh_hint: 'No headline after 30 queries: wrong domain, closed site or outlet without security news.',
       tg_title: 'Event control', tg_hint: 'Every new item is checked before it reaches the map (physical fact, plausible place and date, readable article for GDELT), then re-checked at every collection. Only accepted events feed the map, alerts and indices.',
@@ -364,7 +364,7 @@
       tg_recent: n => `Latest rejected headlines (${n})`, tg_restore: 'Restore', tg_restored: 'Restored', tg_restore_note: 'Restored from event control',
       tg_an_hint: 'Analyst mode: “Restore” forces the item onto the map at the next collection (after exporting verified.json).',
       cov_breakdown: c => `<strong>${c.total.toLocaleString('en-GB')} monitored sources</strong>: ${c.feeds} official, press and API feeds · ${c.outlets.toLocaleString('en-GB')} reference outlets in ${c.countries} countries · ${c.telegram} Telegram channels · ${c.report_feeds} report publishers. Feeds working: ${c.ok}/${c.checked}.`,
-      source_status: 'Source status', ok: 'OK', error: 'Error', items: 'items', last_success: 'Last success', paused: 'Paused (3 failures)',
+      source_status: 'Source status', ok: 'OK', error: 'Error', items: 'items', last_success: 'Last success', paused: 'Paused (repeated failures)',
       date: 'Date', start: 'Start', place: 'Location', country: 'Country', precision: 'Precision', coords: 'Coordinates',
       confidence: 'Confidence', sources: 'Sources', source_lbl: 'Source', outlets: n => `${n} outlet${n > 1 ? 's' : ''}`,
       near_sites: 'Affected sites', zoom: 'Center map', open_source: 'Open source', description: 'Description',
@@ -1908,6 +1908,7 @@
     const X = H.direct;
     return `<div class="d-sec triage"><h3>${icon('newspaper', 14)} ${esc(t('oh_title'))}</h3><div class="hint">${esc(t('oh_line', H.tracked, H.live))}</div>
       ${X && X.checked ? `<div class="hint">${esc(t('oh_direct', X.feeds, X.checked, X.outlets, X.covered, X.countries))}</div>` : ''}
+      ${X && (X.missing || []).length ? `<details class="tg-recent"><summary>${esc(t('oh_missing', X.missing.length))}</summary><div class="hint">${esc(t('oh_missing_hint'))}</div><div class="hint">${X.missing.map(c => `${flagImg(c)}${esc(countryName(c) || c)}`).join(' · ')}</div></details>` : ''}
       ${m.length ? `<details class="tg-recent"><summary>${esc(t('oh_muted', m.length))}</summary><div class="hint">${esc(t('oh_hint'))}</div><ul class="mini-list">${m.map(r =>
         `<li><span class="t">${flagImg(r.country)}${esc(r.name)} <span class="tg-why">${esc(r.domain)}</span></span><span class="w">${r.queries}</span></li>`).join('')}</ul></details>` : ''}</div>`;
   }

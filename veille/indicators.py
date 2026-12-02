@@ -2,7 +2,9 @@
 
 Sources publiques, sans clé, interrogées une fois par semaine (au plus) et gardées dans data/indicators.json :
 - FMI, World Economic Outlook via l'API DataMapper : croissance du PIB réel, inflation, dette publique (% du PIB),
-  chômage – année en cours et suivante (projections) ;
+  chômage – année en cours et suivante (projections) ; si le FMI refuse (403 depuis les serveurs de GitHub, constaté
+  depuis le 15/11/2026), repli sur la Banque mondiale (World Development Indicators, mêmes indicateurs, données
+  observées des dernières années, sans projection) – la page le signale ;
 - Banque mondiale, Worldwide Governance Indicators (source 3 de l'API) : stabilité politique et absence de violence,
   efficacité des pouvoirs publics, État de droit, maîtrise de la corruption (scores de 0 à 100) ;
 - BCE, taux d'intérêt à long terme de convergence (jeu IRS, 10 ans, pays de l'UE) : rendement souverain et écart avec
@@ -26,6 +28,9 @@ IMF = {"growth": "NGDP_RPCH", "inflation": "PCPIPCH", "debt": "GGXWDG_NGDP", "un
 WB_URL = "https://api.worldbank.org/v2/country/all/indicator/{code}"
 WGI = {"stability": "GOV_WGI_PV.SC", "effectiveness": "GOV_WGI_GE.SC", "rule_of_law": "GOV_WGI_RL.SC",
        "corruption": "GOV_WGI_CC.SC"}
+# repli du FMI : Banque mondiale, World Development Indicators (source 2), dernières valeurs observées
+WDI = {"growth": "NY.GDP.MKTP.KD.ZG", "inflation": "FP.CPI.TOTL.ZG", "debt": "GC.DOD.TOTL.GD.ZS",
+       "unemployment": "SL.UEM.TOTL.ZS"}
 ECB_URL = "https://data-api.ecb.europa.eu/service/data/IRS/M..L.L40.CI.0000.EUR.N.Z"
 REFRESH_DAYS = {"imf": 7, "wgi": 30, "ecb": 3}
 # seuils des signaux structurels : (clé, test, libellé de l'indicateur)
@@ -71,6 +76,28 @@ def parse_wgi(data, iso3_to_iso2):
     return out
 
 
+def parse_wdi(data, iso3_to_iso2):
+    """Réponse WDI de la Banque mondiale → {iso2: {année: valeur}} (même forme que parse_imf)."""
+    rows = data[1] if isinstance(data, list) and len(data) > 1 and isinstance(data[1], list) else []
+    out = {}
+    for r in rows:
+        iso2 = iso3_to_iso2.get(r.get("countryiso3code") or "")
+        if iso2 and r.get("value") is not None and r.get("date"):
+            out.setdefault(iso2, {})[str(r["date"])] = round(float(r["value"]), 1)
+    return out
+
+
+def _wdi(iso3_to_iso2):
+    out = {}
+    for key, code in WDI.items():
+        data = http.get_json(WB_URL.format(code=code), params={"format": "json", "mrv": 3, "per_page": 2000},
+                             timeout=60, retries=1)
+        out[key] = parse_wdi(data, iso3_to_iso2)
+    if not out.get("growth"):
+        raise ValueError("réponse WDI vide")
+    return out
+
+
 def parse_ecb(text):
     """CSV SDMX de la BCE → {iso2: [taux, mois]} (dernière observation de chaque pays)."""
     out = {}
@@ -107,11 +134,19 @@ def update(countries, log, now=None):
             imf = {}
             for key, code in IMF.items():
                 imf[key] = parse_imf(http.get_json(IMF_URL.format(code=code), timeout=60, retries=1), code, iso3_to_iso2, years)
-            cache["imf"] = imf
+            cache["imf"], cache["imf_src"] = imf, "imf"
             fetched["imf"] = now.isoformat()
             log(f"  Indicateurs : FMI mis à jour ({len(imf.get('growth') or {})} pays)")
         except Exception as exc:
-            log(f"  Indicateurs : FMI indisponible ({type(exc).__name__})")
+            try:  # repli : Banque mondiale (WDI), données observées ; le FMI sera retenté dans REFRESH_DAYS["imf"] jours
+                wdi = _wdi(iso3_to_iso2)
+                cache["imf"], cache["imf_src"] = wdi, "wdi"
+                fetched["imf"] = now.isoformat()
+                log(f"  Indicateurs : FMI indisponible ({type(exc).__name__}), repli Banque mondiale WDI "
+                    f"({len(wdi.get('growth') or {})} pays)")
+            except Exception as exc2:
+                log(f"  Indicateurs : FMI indisponible ({type(exc).__name__}), Banque mondiale WDI aussi "
+                    f"({type(exc2).__name__})")
     if _due(cache, "wgi", now):
         try:
             wgi = {}
@@ -143,7 +178,9 @@ def assemble(cache):
     out = {}
     for key, by_iso in (cache.get("imf") or {}).items():
         for iso, vals in by_iso.items():
-            out.setdefault(iso, {}).setdefault("imf", {})[key] = vals
+            rec = out.setdefault(iso, {})
+            rec.setdefault("imf", {})[key] = vals
+            rec["imf_src"] = cache.get("imf_src") or "imf"   # "wdi" : repli Banque mondiale, sans projection
     for key, by_iso in (cache.get("wgi") or {}).items():
         for iso, val in by_iso.items():
             out.setdefault(iso, {}).setdefault("wgi", {})[key] = val

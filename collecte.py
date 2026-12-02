@@ -125,6 +125,18 @@ def with_context(n):
     return n
 
 
+PAUSES_S = {3: 3600, 4: 3 * 3600, 5: 6 * 3600}   # au-delà : 24 h
+
+
+def pause_seconds(streak, error=None):
+    """Durée de pause d'une source après `streak` échecs de suite (0 : pas de pause)."""
+    if streak < 3:
+        return 0
+    if error and "RobotsDisallowed" in error:
+        return 86400   # interdit par le site : inutile de réessayer souvent
+    return PAUSES_S.get(streak, 86400)
+
+
 def main():
     try:  # console Windows : ne jamais planter sur un caractère spécial
         sys.stdout.reconfigure(errors="replace")
@@ -184,12 +196,15 @@ def main():
                 store["state"].pop("gdelt_last", None)
         sigs[src["id"]] = sig
         status = store["status"].get(src["id"], {})
-        # une source qui échoue 3 fois de suite est mise en pause 24 h (ménage le PC et les serveurs)
-        if status.get("fail_streak", 0) >= 3 and status.get("last_attempt") and \
-                (now - parse_iso(status["last_attempt"])).total_seconds() < 86400:
+        # une source qui échoue 3 fois de suite est mise en pause, de plus en plus longtemps (1 h, 3 h, 6 h, puis 24 h ;
+        # 24 h d'emblée si son robots.txt l'interdit) : ménage les serveurs sans perdre une journée de vigilances
+        # pour une coupure de quelques minutes (Vigicrues, GDACS, 01/12/2026)
+        streak = status.get("fail_streak", 0)
+        pause_s = pause_seconds(streak, status.get("error"))
+        if pause_s and status.get("last_attempt") and (now - parse_iso(status["last_attempt"])).total_seconds() < pause_s:
             status["paused"] = True
             store["status"][src["id"]] = status
-            log(f"… {src['id']:<22} en pause (3 échecs consécutifs) – nouvel essai d'ici 24 h")
+            log(f"… {src['id']:<22} en pause ({streak} échecs consécutifs) – nouvel essai d'ici {pause_s // 3600} h")
             continue
         status["paused"] = False
         status.update({"id": src["id"], "name": src.get("name", src["id"]), "type": src["type"],

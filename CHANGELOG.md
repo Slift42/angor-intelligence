@@ -6,6 +6,17 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 
 ## v0.33 – Angor Coordination : base de données et back-office des opérations (1er décembre 2026)
 
+- **Fiabilité des sources (2 décembre, d'après les journaux de collecte)** :
+  - une source en échec n'est plus mise en pause 24 h d'emblée : 1 h après 3 échecs, puis 3 h, 6 h et enfin 24 h
+    (24 h d'emblée si son robots.txt l'interdit). Vigicrues et GDACS étaient restés muets une journée entière après
+    quelques délais dépassés le 1er décembre au soir ;
+  - indicateurs structurels : le FMI refuse les serveurs de GitHub (erreur 403 depuis au moins le 15 novembre) ; repli
+    automatique sur la Banque mondiale (mêmes indicateurs, données observées sans projection), signalé sous le
+    tableau de la fiche pays. Le FMI est retenté chaque semaine ;
+  - 12 flux que leur site interdit désormais aux robots (Guardian ×2, El País, Ouest-France, Crisis Group, ONU Info ×4,
+    TOLOnews, Efecto Cocuyo, CDC) sont désactivés au lieu d'échouer en boucle (`config/sources.json`, champ `_disabled`) ;
+  - État des sources : liste des pays dont tous les médias ont été examinés sans trouver de flux RSS direct, à compléter
+    à la main dans `config/press_outlets.json`.
 - **Nouvelle base « Coordination »** pour les centres d'assistance (`supabase/coordination.sql`, à exécuter après
   `schema.sql`) : organisations et membres, rôles viewer / agent / supervisor / coordinator / ops_admin (back-office des
   opérations), plateaux et seuils, catalogue de leviers, RACI, signaux, dossiers (états A à E), journal des décisions en

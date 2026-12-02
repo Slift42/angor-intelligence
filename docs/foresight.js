@@ -38,6 +38,7 @@
       ew_sum: (n, h) => `Alerte précoce : ${n} subdivision(s) suivie(s), dont ${h} à niveau élevé ou très élevé.`, see_units: 'Voir les subdivisions',
       units: 'Subdivisions les plus exposées', units_hint: 'Alerte précoce : composante de l’indice correspondant à cette tendance.',
       ind_title: 'Indicateurs structurels', ind_src: 'FMI (Perspectives de l’économie mondiale, projections), Banque mondiale (indicateurs de gouvernance), BCE (taux souverains).',
+      ind_src_wdi: 'Banque mondiale (indicateurs du développement, données observées, le FMI étant momentanément indisponible ; indicateurs de gouvernance), BCE (taux souverains).',
       ind: { growth: 'Croissance du PIB', inflation: 'Inflation', debt: 'Dette publique (% du PIB)', unemployment: 'Chômage', stability: 'Stabilité politique (0–100)',
         effectiveness: 'Efficacité des pouvoirs publics (0–100)', rule_of_law: 'État de droit (0–100)', corruption: 'Maîtrise de la corruption (0–100)', yield: 'Taux souverain à 10 ans', spread: 'Écart avec l’Allemagne' },
       flags: { recession: 'Récession', high_inflation: 'Inflation forte', heavy_debt: 'Dette lourde', high_unemployment: 'Chômage élevé', unstable: 'Forte instabilité politique', spread: 'Tension sur les taux' },
@@ -69,6 +70,7 @@
       ew_sum: (n, h) => `Early warning: ${n} subdivision(s) tracked, ${h} at high or very high level.`, see_units: 'Show subdivisions',
       units: 'Most exposed subdivisions', units_hint: 'Early warning: index component matching this trend.',
       ind_title: 'Structural indicators', ind_src: 'IMF (World Economic Outlook, projections), World Bank (governance indicators), ECB (sovereign yields).',
+      ind_src_wdi: 'World Bank (development indicators, observed data, the IMF being temporarily unavailable; governance indicators), ECB (sovereign yields).',
       ind: { growth: 'GDP growth', inflation: 'Inflation', debt: 'Public debt (% of GDP)', unemployment: 'Unemployment', stability: 'Political stability (0–100)',
         effectiveness: 'Government effectiveness (0–100)', rule_of_law: 'Rule of law (0–100)', corruption: 'Control of corruption (0–100)', yield: '10-year sovereign yield', spread: 'Spread over Germany' },
       flags: { recession: 'Recession', high_inflation: 'High inflation', heavy_debt: 'Heavy debt', high_unemployment: 'High unemployment', unstable: 'Severe political instability', spread: 'Yield stress' },
@@ -163,7 +165,7 @@
     if (ind.spread != null) rows.push([I.spread, `${fmtNum(ind.spread)} ${tx('bp')}`]);
     if (!rows.length) return '';
     return `<div class="d-sec"><h3>${tx('ind_title')}</h3>${(ind.flags || []).length ? `<div class="fs-chips">${ind.flags.map(f => `<span class="chip warn">${B.esc(tx('flags')[f] || f)}</span>`).join('')}</div>` : ''}
-      <ul class="mini-list fs-ind">${rows.map(([l, v]) => `<li><span class="t">${B.esc(l)}</span><span class="w">${v}</span></li>`).join('')}</ul><p class="hint">${tx('ind_src')}</p></div>`;
+      <ul class="mini-list fs-ind">${rows.map(([l, v]) => `<li><span class="t">${B.esc(l)}</span><span class="w">${v}</span></li>`).join('')}</ul><p class="hint">${tx(ind.imf_src === 'wdi' ? 'ind_src_wdi' : 'ind_src')}</p></div>`;
   }
   function regionFlags(s) {
     const d = D(), list = s.countries.map(c => d.scopes[c]).filter(c => c && c.ind && (c.ind.flags || []).length);
