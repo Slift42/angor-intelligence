@@ -38,6 +38,7 @@
       ew_sum: (n, h) => `Alerte précoce : ${n} subdivision(s) suivie(s), dont ${h} à niveau élevé ou très élevé.`, see_units: 'Voir les subdivisions',
       units: 'Subdivisions les plus exposées', units_hint: 'Alerte précoce : composante de l’indice correspondant à cette tendance.',
       ind_title: 'Indicateurs structurels', ind_src: 'FMI (Perspectives de l’économie mondiale, projections), Banque mondiale (indicateurs de gouvernance), BCE (taux souverains).',
+      poster_link: 'Carte mondiale des risques à imprimer (PDF, PNG) →',
       chains_link: 'Risques à venir en France sur 7 jours (chaînes de risque : tempête, verglas, feu, crue, canicule, aéroports) →',
       ind_src_wdi: 'Banque mondiale (indicateurs du développement, données observées, le FMI étant momentanément indisponible ; indicateurs de gouvernance), BCE (taux souverains).',
       ind: { growth: 'Croissance du PIB', inflation: 'Inflation', debt: 'Dette publique (% du PIB)', unemployment: 'Chômage', stability: 'Stabilité politique (0–100)',
@@ -71,6 +72,7 @@
       ew_sum: (n, h) => `Early warning: ${n} subdivision(s) tracked, ${h} at high or very high level.`, see_units: 'Show subdivisions',
       units: 'Most exposed subdivisions', units_hint: 'Early warning: index component matching this trend.',
       ind_title: 'Structural indicators', ind_src: 'IMF (World Economic Outlook, projections), World Bank (governance indicators), ECB (sovereign yields).',
+      poster_link: 'Printable world risk map (PDF, PNG) →',
       chains_link: 'Upcoming risks in France over 7 days (risk chains: storm, ice, fire, flood, heatwave, airports) →',
       ind_src_wdi: 'World Bank (development indicators, observed data, the IMF being temporarily unavailable; governance indicators), ECB (sovereign yields).',
       ind: { growth: 'GDP growth', inflation: 'Inflation', debt: 'Public debt (% of GDP)', unemployment: 'Unemployment', stability: 'Political stability (0–100)',
@@ -219,7 +221,7 @@
     const ew = s.ew;
     const head = `
       <p class="hint">${tx('hint')}</p>
-      <p class="hint"><a href="risques.html" target="_blank" rel="noopener">${B.esc(tx('chains_link'))}</a></p>
+      <p class="hint"><a href="risques.html" target="_blank" rel="noopener">${B.esc(tx('chains_link'))}</a> · <a href="carte-risques.html" target="_blank" rel="noopener">${B.esc(tx('poster_link'))}</a></p>
       <div class="ew-controls fs-controls">
         <label>${tx('scope')}<select id="fs-scope">${opts}</select></label>
         <label>${tx('family')}<select id="fs-family"${S.view === 'ew' ? ' disabled' : ''}><option value="all">${tx('f_all')}</option>${famOpts}</select></label>
