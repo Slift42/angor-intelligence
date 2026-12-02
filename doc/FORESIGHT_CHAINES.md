@@ -28,7 +28,7 @@ Le moteur dit **pourquoi** : pour chaque point, l'heure la plus grave et la vale
 |---|---|---|
 | 1 (n° 79) | Format des chaînes, moteur JS commun, 6 chaînes France, lecture Open-Meteo sur 300 points, tests | **cette version** |
 | 2 (n° 80) | Une chaîne devient un faisceau « composé » de Coordination : projection par plateau, signal de pré-alerte, robot, Telegram | attend la fusion de l'étape 1 |
-| 3 (n° 81) | Calque « Risques à venir » sur la carte (J0 à J+7, curseur de temps, fiche « pourquoi », filtre par secteur) | attend l'étape 1 |
+| 3 (n° 81) | Page « Risques à venir » (`docs/risques.html`) : carte des points en vigilance jour par jour (J0 à J+7), fiche « pourquoi » critère par critère, filtre par secteur, impacts projetés | **fait (02/12)** |
 | 4 (n° 82) | Calibration France (ONISR accidents × météo passée, CatNat, BDIFF) et hausses apprises | attend l'étape 1 ; outil lancé par Stef sur le PC |
 | 5 (n° 83) | Échelle mondiale (aéroports, villes, subdivisions ; ECMWF Open Data ; seuils relatifs au climat local ; CAP, METAR/TAF, FIRMS, FAA) | attend les étapes 1 et 2 |
 | 6 (n° 84) | Notation automatique des pré-alertes (détection, fausses alertes, avance, score de Brier), prévisions saisonnières reliées aux Tendances | attend l'étape 2 |
@@ -103,6 +103,21 @@ communes en pré-alerte) ; impacts projetés : `hausse_estimee` = hausse × scor
 `data/chains.json` (mémoire du robot, non publiée) : `{generated, points, results}` ; seuls les points non calmes sont
 gardés (30 au plus par chaîne). `data/chains_forecast.json` : dernière lecture Open-Meteo, réutilisée pendant
 `refresh_h` heures.
+
+## 5 bis. Page « Risques à venir » (étape 3)
+
+`veille/chains.py` publie à chaque relecture des prévisions `docs/data/chains.js` (`window.VS_CHAINS` :
+`generated`, `points`, `sectors`, `chains` = résultats du moteur, `attribution`). Le fichier n'est pas dans la liste
+publique du coffre : en ligne, il est réservé aux comptes validés. `docs/risques.html` + `docs/risques.js` :
+- un sélecteur de jour (J0 à J+7) dont chaque bouton porte la couleur du niveau le plus haut du jour ;
+- une carte (Leaflet, fond OpenFreeMap) des points en vigilance ce jour-là, colorés par niveau ; un clic ouvre le
+  « pourquoi » au pic (arbre des critères, valeur et degré) ;
+- les chaînes non calmes (conséquence, exposition, impacts projetés par secteur et plateau avec leur période, cascade),
+  un clic filtre la carte ; les chaînes calmes en une ligne ;
+- un filtre par secteur, la lecture de la méthode et les attributions (Open-Meteo, Meteoalarm, Vigicrues, GeoNames).
+
+Accès : Anticipation → Tendances (lien en tête), Mon compte. Crédits Open-Meteo et GeoNames ajoutés à
+`config/legal.json` (page Licences).
 
 ## 6. Les 6 chaînes France
 

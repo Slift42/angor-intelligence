@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13263D">
+<meta name="robots" content="noindex">
+<title>Risques à venir – Angor Intelligence</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
+<link rel="stylesheet" href="account.css?v=0">
+<style>
+  .wrap > * { min-width: 0; }
+  .rk-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; }
+  .rk-head h1 { font-size: 28px; margin: 0; letter-spacing: -.01em; line-height: 1.1; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .lede { margin: 8px 0 0; color: var(--ink-2); max-width: 72ch; }
+  .rk-ctrl { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: end; }
+  .rk-ctrl > * { min-width: 0; max-width: 100%; }
+  .days { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+  .days button { flex: 0 0 auto; min-width: 64px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--surface); color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; text-align: center; line-height: 1.2; }
+  .days button small { display: block; color: var(--muted); font-size: 11px; }
+  .days button .bar { display: block; height: 4px; border-radius: 2px; margin-top: 4px; background: var(--line); }
+  .days button[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .rk-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+  .rk-grid > * { min-width: 0; }
+  @media (max-width: 860px) { .rk-grid { grid-template-columns: 1fr; } }
+  #rk-map { height: 560px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); }
+  @media (max-width: 860px) { #rk-map { height: 380px; } }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; font-size: 13px; color: var(--ink-2); }
+  .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .lv { display: inline-block; border-radius: 999px; padding: 1px 9px; font-size: 12px; font-weight: 700; color: #fff; white-space: nowrap; }
+  .lv.calme { background: transparent; color: var(--muted); border: 1px solid var(--line); font-weight: 600; }
+  .lv.surveiller { background: #B7791F; } .lv.prealerte { background: #C2522B; } .lv.alerte { background: #A3192E; }
+  .chains { display: flex; flex-direction: column; gap: 10px; }
+  .chain { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: var(--surface); cursor: pointer; }
+  .chain[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+  .chain.calm { cursor: default; opacity: .8; }
+  .chain h3 { margin: 0; font-size: 16px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .chain p { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); }
+  .imp { margin: 8px 0 0; padding: 0; list-style: none; font-size: 14px; }
+  .imp li { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding: 5px 0; }
+  .imp b { font-variant-numeric: tabular-nums; }
+  .why { font-size: 13px; margin: 6px 0 0; padding-left: 16px; }
+  .why li { margin: 2px 0; }
+  .why .deg { font-variant-numeric: tabular-nums; color: var(--muted); }
+  .leaflet-popup-content { font: 13px/1.4 var(--font); max-width: 300px; }
+  .leaflet-popup-content h4 { margin: 0 0 4px; font-size: 14px; }
+  .empty { padding: 14px; border: 1px dashed var(--line); border-radius: 10px; color: var(--ink-2); }
+  .foot-note { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<header class="top"><a class="btn small" href="index.html">← Carte</a><span class="brand">Risques à venir</span><span class="sp"></span><a class="btn small" href="compte.html">Mon compte</a></header>
+<main class="wrap wide" id="main"><div class="card"><p class="hint">Chargement des données…</p></div></main>
+<footer class="foot-legal"><a href="legal.html">Informations légales</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="cgu.html">CGU</a> · <a href="confidentialite.html">Confidentialité</a></footer>
+<script src="data/config.js" onerror="window.VS_CONFIG=null"></script>
+<script src="data/legal.js" onerror="window.VS_LEGAL=null"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/maplibre/maplibre-gl.js"></script>
+<script src="vendor/maplibre/leaflet-maplibre-gl.js"></script>
+<script src="account.js?v=0"></script>
+<script src="vault.js?v=0" data-need="chains.js"></script>
+<script src="risques.js?v=0"></script>
+</body>
+</html>

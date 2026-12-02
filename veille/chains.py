@@ -24,7 +24,7 @@ import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import http
+from . import http, publish
 from .geo import haversine_km
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -302,7 +302,20 @@ def summary(results):
             + (" : " + " ; ".join(parts) if parts else ""))
 
 
-# ------------------------------------------------------------------ 4. étape de la collecte
+# ------------------------------------------------------------------ 4. page « Risques à venir » (étape 3)
+ATTRIBUTION = {"meteo": "Weather data by Open-Meteo.com (CC BY 4.0)", "meteo_url": "https://open-meteo.com/",
+               "points": "GeoNames (CC BY 4.0)", "vigilances": "Meteoalarm / EUMETNET, Météo-France, Vigicrues"}
+
+
+def page_payload(results, now, n_points):
+    """Données de docs/risques.html : résultats par chaîne (points non calmes avec frise J0 à J+7 et explication),
+    secteurs touchés, date de calcul et attributions. Rien de personnel : des prévisions en des points fixes."""
+    sectors = sorted({im.get("secteur") for r in results for im in r.get("impacts") or [] if im.get("secteur")})
+    return {"generated": now.astimezone(timezone.utc).isoformat(), "points": n_points, "sectors": sectors,
+            "chains": results, "attribution": ATTRIBUTION}
+
+
+# ------------------------------------------------------------------ 5. étape de la collecte
 def _cached(path, now, refresh_h):
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
@@ -314,7 +327,7 @@ def _cached(path, now, refresh_h):
     return None
 
 
-def run(events, agenda_events, settings, log, now=None, data_dir=DATA):
+def run(events, agenda_events, settings, log, now=None, data_dir=DATA, publish_page=True):
     """Étape de la collecte : ne lève jamais d'exception ; renvoie les résultats (liste vide si rien n'a pu être évalué)."""
     try:
         cfg = {**DEFAULTS, **((settings or {}).get("chains") or {})}
@@ -343,6 +356,8 @@ def run(events, agenda_events, settings, log, now=None, data_dir=DATA):
         results = evaluate(chains, points, series, now, timeout=int(cfg["node_timeout_s"]))
         (data_dir / "chains.json").write_text(json.dumps({"generated": now.isoformat(), "points": len(series),
                                                           "results": results}, ensure_ascii=False), encoding="utf-8")
+        if publish_page:   # étape 3 : page « Risques à venir » (docs/data/chains.js, réservé aux comptes validés)
+            publish.write_js("chains.js", "VS_CHAINS", page_payload(results, now, len(series)))
         log(f"  Chaînes de risque : {summary(results)}")
         return results
     except Exception as exc:  # ne fait jamais échouer la collecte
