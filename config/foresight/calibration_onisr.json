@@ -1,0 +1,261 @@
+{
+ "source": "ONISR, data.gouv.fr (Licence Ouverte 2.0)",
+ "annees": [
+  2019,
+  2025
+ ],
+ "seuil": 2,
+ "accidents": 255673,
+ "conditions": {
+  "verglas": {
+   "fr": "Chaussée verglacée",
+   "chaine": "VERGLAS_AUTO",
+   "episodes": 113,
+   "departements": 45,
+   "rapport_median": 2.95,
+   "rapport_q1": 2.01,
+   "rapport_q3": 4.63,
+   "hausse_pct": 195,
+   "par_departement": [
+    {
+     "dep": "93",
+     "rapport_median": 2.22,
+     "episodes": 9
+    },
+    {
+     "dep": "95",
+     "rapport_median": 2.68,
+     "episodes": 9
+    },
+    {
+     "dep": "92",
+     "rapport_median": 1.7,
+     "episodes": 8
+    },
+    {
+     "dep": "91",
+     "rapport_median": 2.73,
+     "episodes": 6
+    },
+    {
+     "dep": "94",
+     "rapport_median": 1.81,
+     "episodes": 6
+    },
+    {
+     "dep": "49",
+     "rapport_median": 4.53,
+     "episodes": 5
+    },
+    {
+     "dep": "59",
+     "rapport_median": 2.36,
+     "episodes": 5
+    },
+    {
+     "dep": "14",
+     "rapport_median": 2.48,
+     "episodes": 5
+    }
+   ]
+  },
+  "neige": {
+   "fr": "Neige ou grêle (chaussée enneigée)",
+   "chaine": "VERGLAS_AUTO",
+   "episodes": 100,
+   "departements": 42,
+   "rapport_median": 2.92,
+   "rapport_q1": 1.9,
+   "rapport_q3": 4.36,
+   "hausse_pct": 192,
+   "par_departement": [
+    {
+     "dep": "93",
+     "rapport_median": 2.05,
+     "episodes": 7
+    },
+    {
+     "dep": "92",
+     "rapport_median": 1.48,
+     "episodes": 7
+    },
+    {
+     "dep": "75",
+     "rapport_median": 1.46,
+     "episodes": 7
+    },
+    {
+     "dep": "94",
+     "rapport_median": 1.72,
+     "episodes": 6
+    },
+    {
+     "dep": "01",
+     "rapport_median": 4.47,
+     "episodes": 5
+    },
+    {
+     "dep": "69",
+     "rapport_median": 2.34,
+     "episodes": 5
+    },
+    {
+     "dep": "42",
+     "rapport_median": 4.33,
+     "episodes": 4
+    },
+    {
+     "dep": "91",
+     "rapport_median": 3.21,
+     "episodes": 4
+    }
+   ]
+  },
+  "vent": {
+   "fr": "Vent fort, tempête",
+   "chaine": "TEMPETE_HAB (impact AUTO)",
+   "episodes": 58,
+   "departements": 31,
+   "rapport_median": 2.44,
+   "rapport_q1": 1.66,
+   "rapport_q3": 3.41,
+   "hausse_pct": 144,
+   "par_departement": [
+    {
+     "dep": "13",
+     "rapport_median": 1.83,
+     "episodes": 7
+    },
+    {
+     "dep": "75",
+     "rapport_median": 1.51,
+     "episodes": 5
+    },
+    {
+     "dep": "83",
+     "rapport_median": 2.4,
+     "episodes": 5
+    },
+    {
+     "dep": "69",
+     "rapport_median": 1.66,
+     "episodes": 5
+    },
+    {
+     "dep": "29",
+     "rapport_median": 2.58,
+     "episodes": 3
+    },
+    {
+     "dep": "50",
+     "rapport_median": 3.54,
+     "episodes": 3
+    }
+   ]
+  },
+  "brouillard": {
+   "fr": "Brouillard, fumée",
+   "chaine": "—",
+   "episodes": 179,
+   "departements": 55,
+   "rapport_median": 2.8,
+   "rapport_q1": 2.05,
+   "rapport_q3": 3.86,
+   "hausse_pct": 180,
+   "par_departement": [
+    {
+     "dep": "77",
+     "rapport_median": 2.83,
+     "episodes": 13
+    },
+    {
+     "dep": "60",
+     "rapport_median": 4.04,
+     "episodes": 10
+    },
+    {
+     "dep": "69",
+     "rapport_median": 1.49,
+     "episodes": 10
+    },
+    {
+     "dep": "33",
+     "rapport_median": 2.09,
+     "episodes": 9
+    },
+    {
+     "dep": "91",
+     "rapport_median": 1.99,
+     "episodes": 6
+    },
+    {
+     "dep": "93",
+     "rapport_median": 1.8,
+     "episodes": 6
+    },
+    {
+     "dep": "74",
+     "rapport_median": 3.23,
+     "episodes": 5
+    },
+    {
+     "dep": "35",
+     "rapport_median": 2.44,
+     "episodes": 5
+    }
+   ]
+  },
+  "pluie_forte": {
+   "fr": "Pluie forte",
+   "chaine": "CRUE_HAB (impact AUTO éventuel)",
+   "episodes": 877,
+   "departements": 77,
+   "rapport_median": 2.33,
+   "rapport_q1": 1.68,
+   "rapport_q3": 3.27,
+   "hausse_pct": 133,
+   "par_departement": [
+    {
+     "dep": "75",
+     "rapport_median": 1.8,
+     "episodes": 94
+    },
+    {
+     "dep": "93",
+     "rapport_median": 1.96,
+     "episodes": 72
+    },
+    {
+     "dep": "33",
+     "rapport_median": 2.07,
+     "episodes": 56
+    },
+    {
+     "dep": "94",
+     "rapport_median": 1.78,
+     "episodes": 54
+    },
+    {
+     "dep": "92",
+     "rapport_median": 1.98,
+     "episodes": 47
+    },
+    {
+     "dep": "69",
+     "rapport_median": 1.93,
+     "episodes": 45
+    },
+    {
+     "dep": "91",
+     "rapport_median": 2.07,
+     "episodes": 45
+    },
+    {
+     "dep": "13",
+     "rapport_median": 1.69,
+     "episodes": 35
+    }
+   ]
+  }
+ }
+}
