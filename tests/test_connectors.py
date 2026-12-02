@@ -215,3 +215,27 @@ def test_lecture_par_roulement(monkeypatch, countries):
     outlet_feeds.fetch({"discover_per_run": 0}, ctx)
     assert ctx.state["outlet_feeds"]["actuniger.com"]["f"] == "" and \
         ctx.state["outlet_feeds"]["actuniger.com"]["w"] == "robots.txt"
+
+
+# ------------------------------------------------------------------ IODA (coupures d'internet, v0.36)
+def test_ioda_coupures_nationales(countries):
+    from veille.connectors import ioda
+    t = int(NOW.timestamp())
+    data = {"type": "outages.events", "error": None, "data": [
+        {"datasource": "bgp", "location": "country/IR", "location_name": "Iran", "start": t - 10 * 3600,
+         "duration": 8 * 3600, "score": 250000},
+        {"datasource": "ping-slash24", "location": "country/IR", "location_name": "Iran", "start": t - 10 * 3600 + 60,
+         "duration": 8 * 3600, "score": 90000},                                     # même coupure, autre mesure
+        {"location": "country/GA", "location_name": "Gabon", "start": t - 3600, "duration": 2 * 3600, "score": 5000},
+        {"location": "country/FR", "start": t - 3600, "duration": 600, "score": 900000},   # trop brève
+        {"location": "region/1234", "start": t - 3600, "duration": 7200, "score": 900000},  # région : ignorée ici
+        {"location": "country/ZZ", "start": t - 3600, "duration": 7200, "score": 900000},  # pays inconnu
+        {"location": "country/BR", "start": t - 3600, "duration": 7200, "score": 10},      # score faible
+    ]}
+    ev = ioda.parse(data, _ctx(countries), {})
+    assert [(e["country"], e["severity"]) for e in ev] == [("IR", 3), ("GA", 2)]
+    assert ev[0]["category"] == "infrastructure" and ev[0]["precision"] == "country" and ev[0]["source"] == "IODA"
+    assert "8.0 h" in ev[0]["summary"] and ev[0]["url"].endswith("/IR")
+    assert ioda.parse({"data": {"events": data["data"][:1]}}, _ctx(countries), {})[0]["country"] == "IR"
+    assert ioda.parse([{"entityType": "country", "entityCode": "ir", "from": t - 7200, "until": t, "score": 5000}],
+                      _ctx(countries), {})[0]["country"] == "IR"                   # format « ioda »

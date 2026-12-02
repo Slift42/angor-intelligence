@@ -46,7 +46,7 @@ WORLD = ["chaleur_rel", "froid_rel", "vent_rel", "pluie_rel", "vigilance_froid",
 # variables des chaînes sécurité et politiques (veille/chains_securite.py, v0.35) : incidents, agenda, niveau, Pulse
 SECURITY = ["troubles_7j", "troubles_anomalie", "violences_7j", "violences_anomalie", "crime_7j", "crime_anomalie",
             "politique_7j", "terrorisme_30j", "election_proche", "greve_annoncee", "rassemblement", "niveau_pays",
-            "pulse", "pulse_baisse_7j", "epidemie_pays_7j", "epidemie_pays_30j", "epidemie_anomalie"]
+            "pulse", "pulse_baisse_7j", "epidemie_pays_7j", "epidemie_pays_30j", "epidemie_anomalie", "coupure_internet_7j"]
 VARIABLES = sorted(OPEN_METEO) + ["pluie_verglacante"] + QUALITATIVE + WORLD + SECURITY
 
 # vigilance Angor (titre de l'événement Meteoalarm « Vigilance orange vent – France … ») → variable

@@ -10,7 +10,7 @@ Pour ajouter une source : créer un module ici, l'ajouter à REGISTRY,
 puis déclarer la source dans config/sources.json (avec "enabled": true).
 """
 from . import (acled, bison_fute, ca_advisories, cisa_kev, de_advisories, emsc, eonet, fr_advisories, gdacs, gdelt_events, gnews,
-               jsonapi, meteoalarm, nws, official_rss, outlet_feeds, outlets, reliefweb, rss, telegram, uk_advisories,
+               ioda, jsonapi, meteoalarm, nws, official_rss, outlet_feeds, outlets, reliefweb, rss, telegram, uk_advisories,
                us_advisories, usgs, vigicrues, who_don)
 
 REGISTRY = {
@@ -20,6 +20,7 @@ REGISTRY = {
     "eonet": eonet,
     "gdelt_events": gdelt_events,
     "who_don": who_don,
+    "ioda": ioda,              # coupures d'internet par pays, mesurées (Georgia Tech, v0.36)
     "nws": nws,                # alertes météo officielles États-Unis (Severe/Extreme)
     "meteoalarm": meteoalarm,  # vigilances orange/rouge des services météo européens
     "vigicrues": vigicrues,    # France : vigilance crues orange/rouge par tronçon (Lot 2, v0.31)

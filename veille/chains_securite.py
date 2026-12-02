@@ -33,7 +33,7 @@ FAMILIES = {   # variable : (catégories d'incidents, rayon en km)
 TERROR = ({"terrorism", "attack"}, 200)
 VARIABLES = ["troubles_7j", "troubles_anomalie", "violences_7j", "violences_anomalie", "crime_7j", "crime_anomalie",
              "politique_7j", "terrorisme_30j", "election_proche", "greve_annoncee", "rassemblement", "niveau_pays",
-             "pulse", "pulse_baisse_7j", "epidemie_pays_7j", "epidemie_pays_30j", "epidemie_anomalie"]
+             "pulse", "pulse_baisse_7j", "epidemie_pays_7j", "epidemie_pays_30j", "epidemie_anomalie", "coupure_internet_7j"]
 DEFAULTS = {"enabled": True, "node_timeout_s": 90, "max_points_out": 60}
 
 
@@ -116,10 +116,21 @@ def _health_by_country(events, now_s):
     return out
 
 
+def _outages_by_country(events, now_s):
+    """Coupures d'internet nationales mesurées par IODA sur 7 jours, par pays (v0.36)."""
+    out = {}
+    for e in events or []:
+        t = _ts(e.get("date"))
+        if e.get("source") == "IODA" and e.get("country") and t is not None and t >= now_s - 7 * 86400:
+            out[e["country"].upper()] = out.get(e["country"].upper(), 0) + 1
+    return out
+
+
 def series(points, events, agenda, countries, pulse, now):
     """{id: {time, vars}} sur une grille horaire de J-1 à J+7."""
     now_s = int(now.timestamp()) // H * H
     health = _health_by_country(events, now_s)
+    outages = _outages_by_country(events, now_s)
     times = [now_s - 24 * H + k * H for k in range(24 * 8)]
     grids = {name: _grid(events, cats) for name, (cats, _) in FAMILIES.items()}
     tgrid = _grid(events, TERROR[0])
@@ -137,6 +148,7 @@ def series(points, events, agenda, countries, pulse, now):
         v["terrorisme_30j"] = _near(tgrid, p, TERROR[1], now_s - 30 * 86400, now_s + H)
         h7, h23 = health.get(iso, (0, 0))
         v["epidemie_pays_7j"], v["epidemie_pays_30j"], v["epidemie_anomalie"] = h7, h7 + h23, _anomaly(h7, h23)
+        v["coupure_internet_7j"] = outages.get(iso, 0)
         cr, pu = (countries or {}).get(iso) or {}, (pulse or {}).get(iso) or {}
         v["niveau_pays"] = cr.get("level")
         v["pulse"] = pu.get("value")

@@ -248,3 +248,13 @@ def test_verdict_de_l_analyste_prime_et_compte_double():
     assert fv.apply_verdicts(led, {pid: {"verdict": "confirmee"}}, NOW) == 0          # déjà appliqué
     assert fv.apply_verdicts(led, {pid: {"verdict": "peut-être"}}, NOW) == 0          # verdict inconnu ignoré
     assert (ROOT / "config" / "foresight" / "verdicts.json").exists()
+
+
+def test_coupure_internet_signal_d_instabilite():
+    if not shutil.which("node"):
+        pytest.skip("node absent")
+    ioda = [{**ev("infrastructure", 32.4, 53.7, 1, source="IODA", precision="country", country="IR"), "id": "i1"}]
+    unrest = [ev("unrest", 35.7, 51.4, d, country="IR") for d in (1, 2, 3)]
+    res, _ = chains_securite.run(ioda + unrest, [], {}, print, now=NOW)
+    inst = next(r for r in res if r["code"] == "INSTABILITE_POLITIQUE")
+    assert inst["level"] in ("prealerte", "alerte") and inst["points"][0]["nom"] == "Tehran"

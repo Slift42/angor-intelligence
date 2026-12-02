@@ -137,6 +137,15 @@ Non faits : Vigipirate (la page du SGDSN est protégée contre les robots : post
 (API à clé), calendrier des grèves (pas de source ouverte structurée ; la presse le couvre), vigilances Météo-France
 (déjà présentes via Meteoalarm, qui reprend le service national).
 
+## Coupures d'internet : IODA (v0.36)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| IODA (Internet Intelligence Lab, Georgia Tech) | `ioda` (`/v2/outages/events`, pays, 3 derniers jours) | coupures nationales d'au moins 30 min et de score ≥ 1 000 ; une fiche `infrastructure` au centre du pays (gravité 3 si ≥ 6 h ou score ≥ 100 000) ; lettre « A » (mesure) | données publiques de recherche, attribution |
+
+Les coupures alimentent aussi le Foresight : variable `coupure_internet_7j` des chaînes `INSTABILITE_POLITIQUE` (5e
+signal) et `TROUBLES_ELECTORAUX` (contexte tendu).
+
 ## Sources hors connecteurs
 
 Certaines données ne sont pas des événements et ont leur propre module, appelé par `collecte.py` :

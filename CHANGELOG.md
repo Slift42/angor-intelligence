@@ -19,7 +19,10 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
   manqué, les seuils ajustés.
 - **Nouvelle chaîne santé**, mondiale, à l'échelle du pays : épidémie qui s'étend (alertes en hausse sur 7 jours) ou
   épidémie active pendant un rassemblement → santé et voyageurs. Filtre « Famille » : météo, sécurité, santé.
-- Développeur : `veille/foresight_verif.py` (`apply_verdicts`, `bilan`, `weekly`, échelle « pays », probabilité naïve),
+- **Nouvelle source mondiale : coupures d'internet** mesurées par IODA (Georgia Tech) : une fiche « infrastructure »
+  par coupure nationale, et un signal de plus pour les chaînes « instabilité politique » et « élection sous tension »
+  (une coupure ordonnée accompagne souvent une crise).
+- Développeur : `veille/connectors/ioda.py` ; `veille/foresight_verif.py` (`apply_verdicts`, `bilan`, `weekly`, échelle « pays », probabilité naïve),
   `config/foresight/chains/securite/epidemie_deplacements.json`, `config/foresight/verdicts.json`, tests.
 
 ## v0.35 – Foresight sécurité et politique, et apprentissage par les faits (2 décembre 2026)

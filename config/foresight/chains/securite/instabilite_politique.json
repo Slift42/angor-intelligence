@@ -1,5 +1,5 @@
 {
-  "_comment": "Chaîne sécurité. Au moins deux signaux sur quatre : Pulse en chute, troubles en hausse, crise politique active, pays déjà de niveau 3+.",
+  "_comment": "Chaîne sécurité. Au moins deux signaux sur quatre : Pulse en chute, troubles en hausse, crise politique active, pays déjà de niveau 3+. v0.36 : 5e signal, coupure d'internet nationale mesurée par IODA (souvent ordonnée en période de crise).",
   "code": "INSTABILITE_POLITIQUE",
   "nom": {
     "fr": "Instabilité politique → sûreté, voyage",
@@ -15,8 +15,8 @@
     "op": "K",
     "k": 2,
     "label": {
-      "fr": "Deux signaux sur quatre",
-      "en": "Two signals out of four"
+      "fr": "Deux signaux sur cinq",
+      "en": "Two signals out of five"
     },
     "items": [
       {
@@ -53,6 +53,15 @@
         "label": {
           "fr": "Niveau Angor du pays (3 → 5)",
           "en": "Angor country level (3 → 5)"
+        }
+      },
+      {
+        "var": "coupure_internet_7j",
+        "de": 0,
+        "a": 1,
+        "label": {
+          "fr": "Coupure d'internet nationale sur 7 jours (IODA)",
+          "en": "Nationwide Internet outage over 7 days (IODA)"
         }
       }
     ]
