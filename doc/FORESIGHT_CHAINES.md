@@ -29,9 +29,9 @@ Le moteur dit **pourquoi** : pour chaque point, l'heure la plus grave et la vale
 | 1 (n° 79) | Format des chaînes, moteur JS commun, 6 chaînes France, lecture Open-Meteo sur 300 points, tests | **cette version** |
 | 2 (n° 80) | Une chaîne devient un faisceau « composé » de Coordination : projection par plateau, signal de pré-alerte, robot, Telegram | **fait (02/12, séance autonome)** |
 | 3 (n° 81) | Page « Risques à venir » (`docs/risques.html`) : carte des points en vigilance jour par jour (J0 à J+7), fiche « pourquoi » critère par critère, filtre par secteur, impacts projetés | **fait (02/12)** |
-| 4 (n° 82) | Calibration France (ONISR accidents × météo passée, CatNat, BDIFF) et hausses apprises | attend l'étape 1 ; outil lancé par Stef sur le PC |
-| 5 (n° 83) | Échelle mondiale (aéroports, villes, subdivisions ; ECMWF Open Data ; seuils relatifs au climat local ; CAP, METAR/TAF, FIRMS, FAA) | attend la fusion de l'étape 2 |
-| 6 (n° 84) | Notation automatique des pré-alertes (détection, fausses alertes, avance, score de Brier), prévisions saisonnières reliées aux Tendances | attend la fusion de l'étape 2 |
+| 4 (n° 82) | Calibration France : accidents ONISR (`tools/calibrer_onisr.py`, prêt, à lancer sur le PC), puis CatNat et BDIFF ; hausses apprises sur les KPI | **en cours** : outil ONISR livré le 02/12 |
+| 5 (n° 83) | Échelle mondiale (aéroports, villes, subdivisions ; ECMWF Open Data ; seuils relatifs au climat local ; CAP, METAR/TAF, FIRMS, FAA) | à faire (étapes 1 et 2 fusionnées) |
+| 6 (n° 84) | Notation automatique des pré-alertes (détection, fausses alertes, avance, score de Brier), prévisions saisonnières reliées aux Tendances | à faire (étape 2 fusionnée) |
 
 ## 3. Fichiers
 
@@ -135,6 +135,16 @@ Chaque chaîne devient un **faisceau « composé »** de Coordination (détail d
 Mise en route pour une organisation : back-office → Faisceaux → « Charger les faisceaux types » (ajoute les 6 faisceaux
 composés sans toucher aux autres). Le plateau SANTE de la chaîne canicule n'est projeté que si l'organisation a un plateau
 de ce code.
+
+## 5 quater. Calibration sur les accidents (étape 4, `tools/calibrer_onisr.py`)
+
+À lancer sur le PC (le cloud n'accède pas à data.gouv.fr) : `python tools/calibrer_onisr.py` (2019 à l'année dernière ;
+`--annees 2021-2024`, `--seuil 3` pour changer). L'outil télécharge les fichiers ONISR `caract-AAAA.csv` et
+`lieux-AAAA.csv` dans `data/onisr/` (cache), repère les jours d'épisode par département (au moins 2 accidents sur
+chaussée verglacée, par neige, vent fort, brouillard ou pluie forte) et compare leur nombre d'accidents corporels à
+celui d'un jour normal du même département et du même mois. Sorties versionnables : `doc/CALIBRATION_ONISR.md` (rapport)
+et `config/foresight/calibration_onisr.json` (chiffres). Ordre de grandeur seulement : accidents corporels, pas les
+sinistres matériels ni les pannes ; la `hausse` d'une chaîne ne change qu'après comparaison avec les KPI des plateaux.
 
 ## 6. Les 6 chaînes France
 
