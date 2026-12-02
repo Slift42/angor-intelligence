@@ -225,6 +225,18 @@
    "url": "https://www.digitraffic.fi/en/terms-of-service/"
   },
   {
+   "nom": "Open-Meteo",
+   "licence": "CC BY 4.0 (usage non commercial de l'API gratuite)",
+   "mention": "Weather data by Open-Meteo.com",
+   "url": "https://open-meteo.com/"
+  },
+  {
+   "nom": "GeoNames",
+   "licence": "CC BY 4.0",
+   "mention": "GeoNames (villes, points de veille des chaînes de risque)",
+   "url": "https://www.geonames.org"
+  },
+  {
    "nom": "NASA POWER",
    "licence": "Domaine public",
    "mention": "NASA Langley Research Center POWER Project",

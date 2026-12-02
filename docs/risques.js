@@ -1,0 +1,148 @@
+/* Angor Intelligence – « Risques à venir » (chaînes de risque, étape 3, v0.33).
+   Lit docs/data/chains.js (window.VS_CHAINS, écrit par veille/chains.py à chaque relecture des prévisions, réservé aux
+   comptes validés par le coffre) : pour chaque chaîne, son niveau, son exposition, ses impacts projetés par secteur et
+   les points de veille non calmes avec leur frise J0 à J+7 et l'explication critère par critère à l'heure du pic.
+   La page montre, jour par jour, où une combinaison de conditions risque de provoquer un pic d'activité, et pourquoi. */
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  try { const th = JSON.parse(localStorage.getItem('vs-theme')); if (th) document.documentElement.dataset.theme = th; } catch (e) { /* */ }
+  const main = $('#main');
+  const LEVELS = ['calme', 'surveiller', 'prealerte', 'alerte'];
+  const LV_FR = { calme: 'Calme', surveiller: 'À surveiller', prealerte: 'Pré-alerte', alerte: 'Alerte' };
+  const LV_COLOR = { surveiller: '#B7791F', prealerte: '#C2522B', alerte: '#A3192E' };
+  const THR = { surveiller: 0.25, prealerte: 0.5, alerte: 0.8 };
+  const SECTORS = { habitation: 'Habitation', automobile: 'Automobile', voyage: 'Assistance voyage', sante: 'Santé' };
+  const sector = s => SECTORS[s] || s;
+  const levelOf = d => d >= THR.alerte ? 'alerte' : d >= THR.prealerte ? 'prealerte' : d >= THR.surveiller ? 'surveiller' : 'calme';
+  const rank = l => LEVELS.indexOf(l);
+  const fmtT = d => new Date(d).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const fmtDay = d => new Date(d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
+  const nom = o => (o && (o.fr || o.en)) || '';
+  const S = { day: 0, sector: '', chain: null, data: null, map: null, layer: null };
+
+  function dayLabel(k, gen) {
+    if (k === 0) return ['Aujourd’hui', 'J0'];
+    if (k === 1) return ['Demain', 'J+1'];
+    return [fmtDay(gen + k * 86400000), `J+${k}`];
+  }
+  function visibleChains() {
+    return (S.data.chains || []).filter(c => !S.sector || (c.impacts || []).some(i => i.secteur === S.sector));
+  }
+  function dayMax(c, k) { return Math.max(0, ...(c.points || []).map(p => (p.jours || [])[k] || 0)); }
+
+  function why(e) {
+    if (!e) return '';
+    const unit = e.var ? (/^vigilance_|^greve_/.test(e.var) ? (e.valeur ? '' : ' (aucune)') : ` (valeur ${e.valeur == null ? '—' : esc(e.valeur)})`) : e.op ? ` (${{ ET: 'toutes', OU: 'l’une', K: `${e.k} parmi`, SEQ: 'puis' }[e.op] || esc(e.op)})` : '';
+    const kids = (e.criteres || []).map(why).join('');
+    return `<li>${esc(e.label || (e.op === 'ET' ? 'Toutes les conditions' : e.op === 'OU' ? 'L’une des conditions' : 'Conditions'))}${unit} <span class="deg">· ${Math.round((e.degre || 0) * 100)} %</span>${e.absente ? ' <span class="deg">(donnée absente)</span>' : ''}${kids ? `<ul class="why">${kids}</ul>` : ''}</li>`;
+  }
+
+  function render() {
+    const D = S.data, gen = Date.parse(D.generated) || Date.now();
+    const chains = visibleChains();
+    const horizon = Math.max(8, ...chains.flatMap(c => (c.points || []).map(p => (p.jours || []).length)));
+    const days = Array.from({ length: Math.min(horizon, 8) }, (_, k) => k);
+    const hot = chains.filter(c => rank(c.level) > 0).sort((a, b) => rank(b.level) - rank(a.level) || b.score - a.score);
+    const calm = chains.filter(c => rank(c.level) === 0);
+    const top = hot[0];
+    const sectors = D.sectors || [];
+    main.innerHTML = `<div class="card">
+        <div class="rk-head"><h1>${top ? `${esc(LV_FR[top.level])} : ${esc(nom(top.nom))}` : 'Aucun risque composé prévu sur 7 jours'}</h1>
+          <span class="meta">Calculé ${esc(fmtT(gen))} · ${D.points} points de veille en France</span></div>
+        <p class="lede">${hot.length ? `${hot.length} chaîne(s) sur ${chains.length} ne sont pas calmes. Chaque point coloré combine plusieurs conditions prévues au même endroit (vent, pluie, gel, chaleur, brouillard, vigilances, grèves) qui annoncent un pic de sollicitations pour un métier.` : 'Les prévisions des 7 prochains jours ne réunissent aucune des combinaisons suivies. La page se met à jour toutes les 3 heures.'}</p>
+      </div>
+      <div class="card"><div class="rk-ctrl">
+        <div><div class="meta" style="margin-bottom:4px">Jour</div><div class="days" role="group" aria-label="Jour affiché">${days.map(k => {
+          const m = Math.max(0, ...chains.map(c => dayMax(c, k))), l = levelOf(m), [a, b] = dayLabel(k, gen);
+          return `<button type="button" data-day="${k}" aria-pressed="${k === S.day}">${esc(a)}<small>${esc(b)}</small><span class="bar" style="background:${LV_COLOR[l] || 'var(--line)'}"></span></button>`;
+        }).join('')}</div></div>
+        <label class="f">Secteur<select class="i" id="rk-sector"><option value="">Tous</option>${sectors.map(s => `<option value="${esc(s)}"${s === S.sector ? ' selected' : ''}>${esc(sector(s))}</option>`).join('')}</select></label>
+        ${S.chain ? '<button class="btn small" id="rk-all" type="button">Toutes les chaînes</button>' : ''}
+      </div></div>
+      <div class="rk-grid">
+        <div class="card"><div id="rk-map" role="region" aria-label="Carte des points de veille en vigilance"></div>
+          <div class="legend"><span><i style="background:${LV_COLOR.surveiller}"></i>À surveiller</span><span><i style="background:${LV_COLOR.prealerte}"></i>Pré-alerte</span><span><i style="background:${LV_COLOR.alerte}"></i>Alerte</span><span class="meta">Niveau du jour choisi · cliquez un point pour le « pourquoi »</span></div></div>
+        <div class="chains" id="rk-chains">
+          ${hot.length ? hot.map(chainCard).join('') : '<div class="empty">Aucune chaîne en vigilance pour ce secteur.</div>'}
+          ${calm.length ? `<div class="card"><h3 style="margin:0 0 6px;font-size:15px">Calmes</h3><p class="meta" style="margin:0">${calm.map(c => esc(nom(c.nom))).join(' · ')}</p></div>` : ''}
+        </div>
+      </div>
+      <div class="card foot-note">
+        <p style="margin:0 0 6px"><strong>Comment lire.</strong> Une chaîne relie des conditions prévues (par exemple pluie puis gel) à une conséquence (routes glissantes) et à une hausse d’activité attendue pour un métier (assistance automobile). Chaque condition reçoit un degré de 0 à 100 % ; « toutes » retient le plus faible, « l’une » le plus fort. À surveiller dès 25 %, pré-alerte dès 50 %, alerte dès 80 %. Les hausses affichées sont des hypothèses de départ, en cours de calibration sur l’historique.</p>
+        <p style="margin:0">Sources : ${esc((D.attribution || {}).meteo || 'Open-Meteo.com')} – <a href="${esc((D.attribution || {}).meteo_url || 'https://open-meteo.com/')}" target="_blank" rel="noopener">open-meteo.com</a> ; vigilances ${esc((D.attribution || {}).vigilances || '')} ; points de veille ${esc((D.attribution || {}).points || 'GeoNames')}. Outil d’aide à la décision, sans garantie d’exhaustivité.</p>
+      </div>`;
+    main.querySelectorAll('.days button').forEach(b => { b.onclick = () => { S.day = +b.dataset.day; render(); }; });
+    $('#rk-sector').onchange = e => { S.sector = e.target.value; S.chain = null; render(); };
+    if ($('#rk-all')) $('#rk-all').onclick = () => { S.chain = null; render(); };
+    main.querySelectorAll('.chain[data-code]').forEach(el => {
+      el.onclick = () => { S.chain = S.chain === el.dataset.code ? null : el.dataset.code; render(); };
+      el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); } };
+    });
+    drawMap(chains);
+  }
+
+  function chainCard(c) {
+    const ex = c.exposition || {}, imp = (c.impacts || []).filter(i => !S.sector || i.secteur === S.sector);
+    const k = S.day, m = dayMax(c, k), l = levelOf(m);
+    return `<div class="chain" role="button" tabindex="0" data-code="${esc(c.code)}" aria-pressed="${S.chain === c.code}">
+      <h3><span>${esc(nom(c.nom))}</span><span class="lv ${esc(c.level)}">${esc(LV_FR[c.level])}</span></h3>
+      <p>${esc(nom(c.consequence))}</p>
+      <p class="meta">Jour choisi : ${l === 'calme' ? 'calme' : `${esc(LV_FR[l])} (${Math.round(m * 100)} %)`} · sur 7 jours : ${ex.prealerte || 0} point(s) en pré-alerte, ${ex.surveiller || 0} à surveiller${(ex.departements || []).length ? ` · dép. ${esc(ex.departements.join(', '))}` : ''}${ex.population ? ` · ${Number(ex.population).toLocaleString('fr-FR')} hab. dans les communes en pré-alerte` : ''}</p>
+      ${imp.length ? `<ul class="imp">${imp.map(i => `<li><span>${esc(sector(i.secteur))}${i.plateau ? ` <span class="meta">(${esc(i.plateau)})</span>` : ''}</span><span>${i.hausse_estimee ? `<b>+${i.hausse_estimee} %</b> <span class="meta">${i.debut ? `du ${esc(fmtT(i.debut))}` : ''}${i.fin ? ` au ${esc(fmtT(i.fin))}` : ''}</span>` : `<span class="meta">jusqu’à +${esc(i.hausse)} % si pré-alerte</span>`}</span></li>`).join('')}</ul>` : ''}
+      ${(c.cascade || []).length ? `<p class="meta">Peut entraîner : ${c.cascade.map(x => esc(nom(x) || x.code)).join(' ; ')}</p>` : ''}
+    </div>`;
+  }
+
+  function drawMap(chains) {
+    const L = window.L, el = $('#rk-map');
+    if (!L || !el) return;
+    if (S.map) { S.map.remove(); S.map = null; }
+    const map = S.map = L.map(el, { zoomControl: true, scrollWheelZoom: false, attributionControl: true }).setView([46.6, 2.4], 5);
+    const dark = document.documentElement.dataset.theme === 'dark' ||
+      (!document.documentElement.dataset.theme && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    try {
+      if (L.maplibreGL) L.maplibreGL({ style: `https://tiles.openfreemap.org/styles/${dark ? 'dark' : 'positron'}`, interactive: false,
+        attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+    } catch (e) { /* fond indisponible : les points restent lisibles */ }
+    const k = S.day, pts = [];
+    for (const c of chains) {
+      if (S.chain && c.code !== S.chain) continue;
+      for (const p of c.points || []) {
+        const d = (p.jours || [])[k] || 0, l = levelOf(d);
+        if (l === 'calme' || typeof p.lat !== 'number') continue;
+        pts.push({ c, p, d, l });
+      }
+    }
+    pts.sort((a, b) => a.d - b.d);   // les plus graves dessinés en dernier, au-dessus
+    const bounds = [];
+    for (const { c, p, d, l } of pts) {
+      const m = L.circleMarker([p.lat, p.lon], { radius: 5 + rank(l) * 2.5, color: '#fff', weight: 2, fillColor: LV_COLOR[l], fillOpacity: 0.92 }).addTo(map);
+      m.bindPopup(`<h4>${esc(p.nom)} <span class="lv ${l}">${esc(LV_FR[l])}</span></h4>
+        <div><strong>${esc(nom(c.nom))}</strong> · ${Math.round(d * 100)} % ce jour-là</div>
+        ${p.pic ? `<div class="meta">Pic prévu : ${esc(fmtT(p.pic))}${p.debut ? ` · pré-alerte du ${esc(fmtT(p.debut))} au ${esc(fmtT(p.fin))}` : ''}</div>` : ''}
+        ${p.explication ? `<div style="margin-top:6px"><strong>Pourquoi</strong> (au pic)</div><ul class="why">${why(p.explication)}</ul>` : ''}`);
+      m.bindTooltip(`${esc(p.nom)} · ${esc(nom(c.nom))}`);
+      bounds.push([p.lat, p.lon]);
+    }
+    if (S.chain && bounds.length) map.fitBounds(bounds, { padding: [40, 40], maxZoom: 8 });
+    if (!pts.length) {
+      const info = L.control({ position: 'topright' });
+      info.onAdd = () => { const d = L.DomUtil.create('div', 'empty'); d.style.background = 'var(--surface)'; d.textContent = 'Aucun point en vigilance ce jour-là.'; return d; };
+      info.addTo(map);
+    }
+  }
+
+  function start() {
+    const D = window.VS_CHAINS;
+    if (!D || !Array.isArray(D.chains)) {
+      main.innerHTML = '<div class="card"><div class="msg warn">Données indisponibles pour le moment : premier calcul en cours (toutes les 3 heures au plus), ou compte non validé.</div></div>';
+      return;
+    }
+    S.data = D;
+    try { const h = /^#(?:j|day)(\d)$/.exec(location.hash); if (h) S.day = +h[1]; } catch (e) { /* */ }
+    render();
+  }
+  if (window.AngorVault) window.AngorVault.ready(start); else start();
+})();

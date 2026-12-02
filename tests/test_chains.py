@@ -248,6 +248,7 @@ def test_etape_de_collecte_de_bout_en_bout(monkeypatch, tmp_path):
             out.append(_om_item(gust=120.0 if p["nom"] in windy else 30.0))
         return out
     monkeypatch.setattr(chains.http, "get_json", fake)
+    monkeypatch.setattr(chains.publish, "OUT_DIR", tmp_path / "site")
     logs = []
     res = chains.run([], [], {}, logs.append, now=NOW, data_dir=tmp_path)
     by = {r["code"]: r for r in res}
@@ -257,6 +258,14 @@ def test_etape_de_collecte_de_bout_en_bout(monkeypatch, tmp_path):
     assert by["AEROPORT_TRAV"]["level"] == "calme"                                  # rafales 30 km/h aux aéroports
     assert (tmp_path / "chains.json").exists() and (tmp_path / "chains_forecast.json").exists()
     assert any("TEMPETE_HAB alerte" in m for m in logs)
+    # étape 3 : données de la page « Risques à venir » (réservées aux comptes validés par le coffre)
+    js = (tmp_path / "site" / "chains.js").read_text(encoding="utf-8")
+    assert js.startswith("window.VS_CHAINS = ")
+    page = json.loads(js[len("window.VS_CHAINS = "):].rstrip().rstrip(";"))
+    assert len(page["chains"]) == 6 and page["points"] == 300 and "habitation" in page["sectors"]
+    assert "Open-Meteo" in page["attribution"]["meteo"]
+    brest = next(p for p in next(c for c in page["chains"] if c["code"] == "TEMPETE_HAB")["points"] if p["nom"] == "Brest")
+    assert brest["lat"] and len(brest["jours"]) >= 7 and brest["explication"]["criteres"]
     # 2e passage dans les 3 h : prévisions relues dans la mémoire, aucune requête
     monkeypatch.setattr(chains.http, "get_json", lambda *a, **k: (_ for _ in ()).throw(AssertionError("réseau")))
     assert chains.run([], [], {}, logs.append, now=NOW + timedelta(hours=1), data_dir=tmp_path)
@@ -272,3 +281,9 @@ def test_ne_bloque_jamais_la_collecte(tmp_path):
 def test_branchee_dans_la_collecte():
     src = (ROOT / "collecte.py").read_text(encoding="utf-8")
     assert "chains.run(" in src
+
+
+def test_donnees_de_la_page_reservees():
+    """chains.js n'est pas dans la liste des fichiers publics du coffre : réservé aux comptes validés."""
+    from veille import vault
+    assert "chains.js" not in vault.PUBLIC

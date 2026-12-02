@@ -6,6 +6,11 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 
 ## v0.33 – Angor Coordination : base de données et back-office des opérations (1er décembre 2026)
 
+- **Nouvelle page « Risques à venir »** (`risques.html`, comptes validés ; lien depuis Anticipation → Tendances et Mon
+  compte) : jour par jour sur 7 jours, la carte des points de veille où une combinaison de conditions prévues (vent,
+  pluie puis gel, chaleur, brouillard, vigilances, grève du contrôle aérien) annonce un pic d'activité ; pour chaque
+  point, le « pourquoi » critère par critère ; pour chaque chaîne, la conséquence, l'exposition et la hausse attendue
+  par secteur (habitation, automobile, assistance voyage, santé) avec sa période. Chaînes de risque, étape 3.
 - **Fiabilité des sources (2 décembre, d'après les journaux de collecte)** :
   - une source en échec n'est plus mise en pause 24 h d'emblée : 1 h après 3 échecs, puis 3 h, 6 h et enfin 24 h
     (24 h d'emblée si son robots.txt l'interdit). Vigicrues et GDACS étaient restés muets une journée entière après
