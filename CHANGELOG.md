@@ -6,6 +6,10 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 
 ## v0.33 – Angor Coordination : base de données et back-office des opérations (1er décembre 2026)
 
+- **Calibration des chaînes « route »** (`tools/calibrer_onisr.py`, à lancer sur le PC) : à partir des accidents
+  corporels ONISR 2019-2024 (data.gouv.fr), mesure combien d'accidents en plus un département connaît les jours de
+  verglas, neige, vent fort, brouillard ou pluie forte, par rapport à un jour normal du même mois. Rapport dans
+  `doc/CALIBRATION_ONISR.md`. Chaînes de risque, étape 4 (début).
 - **Première collecte en ligne des chaînes de risque (2 décembre)** : la chaîne « aéroport dégradé » mettait 15
   aéroports sur 24 en alerte ; seuils resserrés (brouillard 400 → 100 m pendant 4 h, rafales 70 → 110 km/h), car un
   grand aéroport atterrit par brouillard. Le journal de collecte indique désormais le critère qui déclenche chaque

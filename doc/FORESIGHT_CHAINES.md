@@ -29,7 +29,7 @@ Le moteur dit **pourquoi** : pour chaque point, l'heure la plus grave et la vale
 | 1 (n° 79) | Format des chaînes, moteur JS commun, 6 chaînes France, lecture Open-Meteo sur 300 points, tests | **cette version** |
 | 2 (n° 80) | Une chaîne devient un faisceau « composé » de Coordination : projection par plateau, signal de pré-alerte, robot, Telegram | attend la fusion de l'étape 1 |
 | 3 (n° 81) | Page « Risques à venir » (`docs/risques.html`) : carte des points en vigilance jour par jour (J0 à J+7), fiche « pourquoi » critère par critère, filtre par secteur, impacts projetés | **fait (02/12)** |
-| 4 (n° 82) | Calibration France (ONISR accidents × météo passée, CatNat, BDIFF) et hausses apprises | attend l'étape 1 ; outil lancé par Stef sur le PC |
+| 4 (n° 82) | Calibration France : accidents ONISR (`tools/calibrer_onisr.py`, prêt, à lancer sur le PC), puis CatNat et BDIFF ; hausses apprises sur les KPI | **en cours** : outil ONISR livré le 02/12 |
 | 5 (n° 83) | Échelle mondiale (aéroports, villes, subdivisions ; ECMWF Open Data ; seuils relatifs au climat local ; CAP, METAR/TAF, FIRMS, FAA) | attend les étapes 1 et 2 |
 | 6 (n° 84) | Notation automatique des pré-alertes (détection, fausses alertes, avance, score de Brier), prévisions saisonnières reliées aux Tendances | attend l'étape 2 |
 
@@ -118,6 +118,16 @@ publique du coffre : en ligne, il est réservé aux comptes validés. `docs/risq
 
 Accès : Anticipation → Tendances (lien en tête), Mon compte. Crédits Open-Meteo et GeoNames ajoutés à
 `config/legal.json` (page Licences).
+
+## 5 ter. Calibration sur les accidents (étape 4, `tools/calibrer_onisr.py`)
+
+À lancer sur le PC (le cloud n'accède pas à data.gouv.fr) : `python tools/calibrer_onisr.py` (2019 à l'année dernière ;
+`--annees 2021-2024`, `--seuil 3` pour changer). L'outil télécharge les fichiers ONISR `caract-AAAA.csv` et
+`lieux-AAAA.csv` dans `data/onisr/` (cache), repère les jours d'épisode par département (au moins 2 accidents sur
+chaussée verglacée, par neige, vent fort, brouillard ou pluie forte) et compare leur nombre d'accidents corporels à
+celui d'un jour normal du même département et du même mois. Sorties versionnables : `doc/CALIBRATION_ONISR.md` (rapport)
+et `config/foresight/calibration_onisr.json` (chiffres). Ordre de grandeur seulement : accidents corporels, pas les
+sinistres matériels ni les pannes ; la `hausse` d'une chaîne ne change qu'après comparaison avec les KPI des plateaux.
 
 ## 6. Les 6 chaînes France
 
