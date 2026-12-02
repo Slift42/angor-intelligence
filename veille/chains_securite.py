@@ -33,7 +33,7 @@ FAMILIES = {   # variable : (catégories d'incidents, rayon en km)
 TERROR = ({"terrorism", "attack"}, 200)
 VARIABLES = ["troubles_7j", "troubles_anomalie", "violences_7j", "violences_anomalie", "crime_7j", "crime_anomalie",
              "politique_7j", "terrorisme_30j", "election_proche", "greve_annoncee", "rassemblement", "niveau_pays",
-             "pulse", "pulse_baisse_7j"]
+             "pulse", "pulse_baisse_7j", "epidemie_pays_7j", "epidemie_pays_30j", "epidemie_anomalie"]
 DEFAULTS = {"enabled": True, "node_timeout_s": 90, "max_points_out": 60}
 
 
@@ -101,9 +101,25 @@ def _days(agenda, types, iso, before=0, after=0):
     return out
 
 
+def _health_by_country(events, now_s):
+    """Épidémies (catégorie health) par pays, toutes précisions (une alerte OMS vise souvent un pays entier) :
+    {pays: (7 derniers jours, 23 jours précédents)}."""
+    out = {}
+    for e in events or []:
+        if e.get("category") != "health" or not e.get("country"):
+            continue
+        t = _ts(e.get("date"))
+        if t is None or t < now_s - 30 * 86400:
+            continue
+        a, b = out.get(e["country"].upper(), (0, 0))
+        out[e["country"].upper()] = (a + 1, b) if t >= now_s - 7 * 86400 else (a, b + 1)
+    return out
+
+
 def series(points, events, agenda, countries, pulse, now):
     """{id: {time, vars}} sur une grille horaire de J-1 à J+7."""
     now_s = int(now.timestamp()) // H * H
+    health = _health_by_country(events, now_s)
     times = [now_s - 24 * H + k * H for k in range(24 * 8)]
     grids = {name: _grid(events, cats) for name, (cats, _) in FAMILIES.items()}
     tgrid = _grid(events, TERROR[0])
@@ -119,6 +135,8 @@ def series(points, events, agenda, countries, pulse, now):
             prior = _near(grids[name], p, km, now_s - 30 * 86400, now_s - 7 * 86400)
             v[f"{name}_7j"], v[f"{name}_anomalie"] = rec, _anomaly(rec, prior)
         v["terrorisme_30j"] = _near(tgrid, p, TERROR[1], now_s - 30 * 86400, now_s + H)
+        h7, h23 = health.get(iso, (0, 0))
+        v["epidemie_pays_7j"], v["epidemie_pays_30j"], v["epidemie_anomalie"] = h7, h7 + h23, _anomaly(h7, h23)
         cr, pu = (countries or {}).get(iso) or {}, (pulse or {}).get(iso) or {}
         v["niveau_pays"] = cr.get("level")
         v["pulse"] = pu.get("value")
@@ -150,9 +168,10 @@ def run(events, agenda_events, settings, log, now=None, context=None, learned=No
         ctx = context or {}
         ser = series(pts, events, agenda_events, ctx.get("countries"), ctx.get("pulse"), now)
         res = chains.evaluate(chs, pts, ser, now, timeout=int(cfg["node_timeout_s"]), max_points_out=int(cfg["max_points_out"]))
+        fam = {c["code"]: c.get("famille") or "securite" for c in chs}
         for r in res:
             r["zone"] = "MONDE"
-            r["famille"] = "securite"
+            r["famille"] = fam.get(r["code"], "securite")
         log(f"  Chaînes sécurité : {len(pts)} villes ; {chains.summary(res)}")
         return res, len(pts)
     except Exception as exc:  # ne fait jamais échouer la collecte

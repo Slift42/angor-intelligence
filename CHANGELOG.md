@@ -4,6 +4,24 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.36 – Bilan du foresight, verdicts de l'analyste, chaîne santé (2 décembre 2026)
+
+- **Bilan des prévisions** sur « Risques à venir » : pour chaque chaîne, pré-alertes confirmées par des incidents
+  réels, précision, **compétence** (gain par rapport à une prévision naïve fondée sur le rythme habituel des incidents au
+  même endroit) et incidents manqués ; les dernières prévisions vues venir (avec l'incident qui les confirme), non
+  confirmées et les incidents non anticipés.
+- **Pays peu couverts** : une prévision sans incident dans un pays dont nos sources ne disent presque rien est « non
+  vérifiable » et ne compte plus comme une fausse alerte.
+- **Mode analyste** (`risques.html?analyste=1`) : « Confirmer » ou « Infirmer » chaque prévision, puis « Exporter
+  verdicts.json » (à copier dans `config/foresight/verdicts.json`, puis publier.bat). Le verdict humain prime sur le
+  verdict automatique et compte double.
+- **Synthèse hebdomadaire** (Telegram ou e-mail, le lundi matin) : ce que le foresight avait vu venir, ce qu'il a
+  manqué, les seuils ajustés.
+- **Nouvelle chaîne santé**, mondiale, à l'échelle du pays : épidémie qui s'étend (alertes en hausse sur 7 jours) ou
+  épidémie active pendant un rassemblement → santé et voyageurs. Filtre « Famille » : météo, sécurité, santé.
+- Développeur : `veille/foresight_verif.py` (`apply_verdicts`, `bilan`, `weekly`, échelle « pays », probabilité naïve),
+  `config/foresight/chains/securite/epidemie_deplacements.json`, `config/foresight/verdicts.json`, tests.
+
 ## v0.35 – Foresight sécurité et politique, et apprentissage par les faits (2 décembre 2026)
 
 - **Six chaînes sécurité et politiques, dans le monde entier** (807 villes, France comprise), visibles dans « Risques

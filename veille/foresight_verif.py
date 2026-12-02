@@ -19,17 +19,31 @@ d'anticipation de l'International Crisis Group : on ne croit une prévision que 
    < 50 % avec au moins 3 incidents manqués → seuils abaissés de 0,05. Bornes : pré-alerte entre 0,35 et 0,75. Chaque
    ajustement est daté et motivé ; une chaîne à précision ≥ 60 % est marquée « validée par les faits ».
 
-Limites assumées : un incident non relayé par nos sources compte comme une fausse alerte ; la couverture de la presse
-varie selon les pays. Les ajustements restent donc prudents, bornés et lisibles (page « Risques à venir », journal).
+v0.36 :
+- **Couverture** : une prévision sans incident, dans un pays où nos sources n'ont relevé ni incident de la famille ni
+  30 incidents tout court en 30 jours, est « non vérifiable » (pas une fausse alerte) : un pays muet ne doit pas faire
+  passer une bonne prévision pour une erreur. Elle sort du calcul de la précision.
+- **Compétence** : chaque prévision vérifiée reçoit sa probabilité « naïve » (au moins un incident de la famille, au
+  même endroit, sur une fenêtre de même durée, au rythme des 30 derniers jours) ; la compétence d'une chaîne
+  = (précision − précision naïve) / (1 − précision naïve). Une chaîne qui ne bat pas la naïve n'apporte rien.
+- **Verdict de l'analyste** (config/foresight/verdicts.json, exporté depuis la page en mode analyste :
+  risques.html?analyste=1) : « confirmée » ou « non confirmée » remplace le verdict automatique et compte double.
+- **Bilan** publié sur la page (dernières prévisions confirmées avec leur preuve, non confirmées, incidents manqués) et
+  **synthèse hebdomadaire** (Telegram ou e-mail, le lundi) : « ce que nous avions vu venir, ce que nous avons manqué ».
+
+Limites assumées : la couverture de la presse varie selon les pays ; les ajustements restent donc prudents, bornés et
+lisibles (page « Risques à venir », journal).
 """
 import json
+import math
 import re
 import unicodedata
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from . import cap_monde
 
+VERDICTS = Path(__file__).resolve().parents[1] / "config" / "foresight" / "verdicts.json"
 DEFAULT_THR = {"surveiller": 0.25, "prealerte": 0.5, "alerte": 0.8}
 WARNINGS = re.compile(r"meteoalarm|vigicrues|\bnws\b|national weather service|vigilance|cap\b|swic", re.I)
 KEEP_DAYS = 60
@@ -37,6 +51,16 @@ MIN_N = 8
 STEP = 0.05
 BOUNDS = {"surveiller": (0.2, 0.45), "prealerte": (0.35, 0.75), "alerte": (0.65, 0.95)}
 MISS_LOOKBACK_D = 10
+COVER_DAYS = 30
+COVER_TOTAL = 30          # au-delà de 30 incidents en 30 jours, un pays est « couvert » même sans incident de la famille
+
+
+def _country(row):
+    """Pays d'un point : champ `pays`, sinon `dep` s'il ressemble à un code pays (deux lettres), sinon la France."""
+    if row.get("pays"):
+        return str(row["pays"]).upper()
+    dep = str(row.get("dep") or "")
+    return dep.upper() if len(dep) == 2 and dep.isalpha() else "FR"
 
 
 def _norm(s):
@@ -90,9 +114,10 @@ def record(ledger, results, now):
                 if (pt.get("score") or 0) > same["score"]:
                     same["score"], same["level"] = pt.get("score") or 0, pt.get("level")
                 continue
-            p = {"chain": r["code"], "zone": r.get("zone") or "FR", "point": pt["id"], "nom": pt.get("nom"),
+            p = {"id": f"{r['code']}|{pt['id']}|{int(t0) // 3600}",
+                 "chain": r["code"], "zone": r.get("zone") or "FR", "point": pt["id"], "nom": pt.get("nom"),
                  "lat": pt.get("lat"), "lon": pt.get("lon"), "debut": t0, "fin": t1, "score": pt.get("score") or 0,
-                 "level": pt.get("level"), "created": nows, "issue": None}
+                 "level": pt.get("level"), "created": nows, "issue": None, "pays": _country(pt)}
             preds.append(p)
             open_by.setdefault((r["code"], pt["id"]), []).append(p)
             added += 1
@@ -112,9 +137,11 @@ def observed(events):
             la, lo = float(e["lat"]), float(e["lon"])
         except (KeyError, TypeError, ValueError):
             continue
-        if t is None or e.get("precision") == "country":
+        if t is None:
             continue
         out.append({"id": e.get("id"), "cat": e.get("category"), "t": t, "lat": la, "lon": lo,
+                    "pays_seul": e.get("precision") == "country",
+                    "pays": str(e.get("country") or "").upper(),
                     "txt": _norm(f"{e.get('title') or ''} {e.get('summary') or ''}"), "title": (e.get("title") or "")[:140],
                     "source": e.get("source")})
     return out
@@ -145,12 +172,43 @@ def verify(ledger, chains_by_code, incidents, now):
         if nows < p["fin"] + sp["marge_h"] * 3600:
             continue
         t0, t1 = p["debut"] - 6 * 3600, p["fin"] + sp["marge_h"] * 3600
-        hits = [i for i in incidents if t0 <= i["t"] <= t1 and _matches(i, sp)
-                and p.get("lat") is not None and cap_monde._km(p["lat"], p["lon"], i["lat"], i["lon"]) <= sp["rayon_km"]]
-        p["issue"] = "confirmee" if hits else "non_confirmee"
+        fam = [i for i in incidents if _matches(i, sp)]
+        near = _near(p, fam, sp)
+        hits = [i for i in near if t0 <= i["t"] <= t1]
+        # probabilité naïve : au moins un incident ici sur une fenêtre de même durée, au rythme des 30 derniers jours
+        rate = sum(1 for i in near if nows - COVER_DAYS * 86400 <= i["t"] and not t0 <= i["t"] <= t1) / COVER_DAYS
+        p["base"] = round(1 - math.exp(-rate * max(1 / 24, (t1 - t0) / 86400)), 3)
+        pays = p.get("pays") or "FR"
+        covered = any(i["pays"] == pays for i in fam if nows - COVER_DAYS * 86400 <= i["t"]) or \
+            sum(1 for i in incidents if i["pays"] == pays and nows - COVER_DAYS * 86400 <= i["t"]) >= COVER_TOTAL
+        p["issue"] = "confirmee" if hits else "non_confirmee" if covered else "non_verifiable"
         p["preuves"] = [{"titre": i["title"], "source": i["source"], "id": i["id"]} for i in hits[:3]]
         p["verifie"] = nows
         n += 1
+    return n
+
+
+def _near(p, incidents, sp):
+    """Incidents qui concernent le lieu d'une prévision : même pays si la chaîne est à l'échelle du pays
+    (`"echelle": "pays"`, santé), sinon à moins de `rayon_km` (les incidents placés au centre d'un pays sont exclus)."""
+    if sp.get("echelle") == "pays":
+        return [i for i in incidents if i["pays"] and i["pays"] == (p.get("pays") or "")]
+    if p.get("lat") is None:
+        return []
+    return [i for i in incidents if not i.get("pays_seul") and abs(i["lat"] - p["lat"]) <= sp["rayon_km"] / 111
+            and cap_monde._km(p["lat"], p["lon"], i["lat"], i["lon"]) <= sp["rayon_km"]]
+
+
+def apply_verdicts(ledger, verdicts, now):
+    """Verdicts de l'analyste ({id: {verdict, note, date}}) : ils priment sur le verdict automatique."""
+    n = 0
+    for p in ledger.get("predictions") or []:
+        v = (verdicts or {}).get(p.get("id") or "")
+        if isinstance(v, dict) and v.get("verdict") in ("confirmee", "non_confirmee"):
+            if p.get("issue") != v["verdict"] or not p.get("humain"):
+                n += 1
+            p["issue"], p["humain"], p["note"] = v["verdict"], True, (v.get("note") or "")[:200]
+            p.setdefault("verifie", now.timestamp())
     return n
 
 
@@ -170,9 +228,14 @@ def misses(ledger, chains_by_code, points_by_chain, incidents, now):
         for i in incidents:
             if not (nows - MISS_LOOKBACK_D * 86400 <= i["t"] <= nows - 86400) or (code, i["id"]) in known or not _matches(i, sp):
                 continue
-            dlat = sp["rayon_km"] / 111
-            near = [q for q in pts if abs(q["lat"] - i["lat"]) <= dlat
-                    and cap_monde._km(q["lat"], q["lon"], i["lat"], i["lon"]) <= sp["rayon_km"]]
+            if sp.get("echelle") == "pays":
+                near = [q for q in pts if (q.get("pays") or "FR") == i["pays"]]
+            elif i.get("pays_seul"):
+                continue
+            else:
+                dlat = sp["rayon_km"] / 111
+                near = [q for q in pts if abs(q["lat"] - i["lat"]) <= dlat
+                        and cap_monde._km(q["lat"], q["lon"], i["lat"], i["lon"]) <= sp["rayon_km"]]
             if not near:
                 continue
             ids = {q["id"] for q in near}
@@ -194,23 +257,35 @@ def reliability(ledger, now):
         if p.get("issue") is None or p["fin"] < since:
             continue
         s = out.setdefault(p["chain"], {"verifiees": 0, "confirmees": 0, "pre": 0, "pre_ok": 0, "brier_sum": 0.0,
-                                         "manques": 0})
+                                         "manques": 0, "non_verifiables": 0, "base_sum": 0.0, "base_n": 0})
+        if p["issue"] == "non_verifiable":
+            s["non_verifiables"] += 1
+            continue
         ok = p["issue"] == "confirmee"
-        s["verifiees"] += 1
-        s["confirmees"] += ok
+        w = 2 if p.get("humain") else 1          # un verdict d'analyste compte double
+        s["verifiees"] += w
+        s["confirmees"] += ok * w
         s["brier_sum"] += (min(1.0, p["score"]) - (1.0 if ok else 0.0)) ** 2
         if p["level"] in ("prealerte", "alerte"):
-            s["pre"] += 1
-            s["pre_ok"] += ok
+            s["pre"] += w
+            s["pre_ok"] += ok * w
+            if p.get("base") is not None:
+                s["base_sum"] += p["base"]
+                s["base_n"] += 1
     for m in ledger.get("manques") or []:
         if m["t"] >= since:
             out.setdefault(m["chain"], {"verifiees": 0, "confirmees": 0, "pre": 0, "pre_ok": 0, "brier_sum": 0.0,
-                                        "manques": 0})["manques"] += 1
+                                        "manques": 0, "non_verifiables": 0, "base_sum": 0.0, "base_n": 0})["manques"] += 1
     for s in out.values():
         s["precision"] = round(s["pre_ok"] / s["pre"], 2) if s["pre"] else None
         s["detection"] = round(s["pre_ok"] / (s["pre_ok"] + s["manques"]), 2) if (s["pre_ok"] + s["manques"]) else None
         s["brier"] = round(s.pop("brier_sum") / s["verifiees"], 3) if s["verifiees"] else None
-        s["validee"] = bool(s["pre"] >= MIN_N and (s["precision"] or 0) >= 0.6)
+        bsum, bn = s.pop("base_sum"), s.pop("base_n")
+        base = bsum / bn if bn else None
+        s["naive"] = round(base, 2) if base is not None else None
+        s["competence"] = (round((s["precision"] - base) / (1 - base), 2)
+                           if s["precision"] is not None and base is not None and base < 0.99 else None)
+        s["validee"] = bool(s["pre"] >= MIN_N and (s["precision"] or 0) >= 0.6 and (s["competence"] is None or s["competence"] > 0))
     return out
 
 
@@ -258,13 +333,68 @@ def annotate(results, stats, learning):
         s = stats.get(r["code"])
         if s:
             r["fiabilite"] = {k: s[k] for k in ("verifiees", "confirmees", "pre", "pre_ok", "precision", "manques",
-                                                 "detection", "brier", "validee")}
+                                                 "detection", "brier", "validee", "non_verifiables", "naive", "competence")}
         L = (learning or {}).get(r["code"]) or {}
         if L.get("historique"):
             r["apprentissage"] = {"niveaux": L["niveaux"], "dernier": L["historique"][-1]}
 
 
-def run(results, chains_list, points_by_chain, events, now, log, data_dir):
+def bilan(ledger, stats, names, now, n=12, verdicts=None):
+    """Données du bilan de la page : dernières prévisions vérifiées (avec preuve), derniers incidents manqués."""
+    since = now.timestamp() - 14 * 86400
+    ver = sorted((p for p in ledger.get("predictions") or [] if p.get("issue") in ("confirmee", "non_confirmee")
+                  and p.get("verifie", 0) >= since and p["level"] in ("prealerte", "alerte")), key=lambda p: -p["fin"])
+    row = lambda p: {"id": p.get("id"), "humain": bool(p.get("humain")), "chaine": p["chain"],
+                     "nom_chaine": names.get(p["chain"]), "point": p.get("nom"), "pays": p.get("pays"),
+                     "debut": datetime.fromtimestamp(p["debut"], timezone.utc).isoformat(), "niveau": p["level"],
+                     "issue": p["issue"], "preuves": p.get("preuves") or []}
+    ok = [row(p) for p in ver if p["issue"] == "confirmee"][:n]
+    ko = [row(p) for p in ver if p["issue"] == "non_confirmee"][:n]
+    ms = sorted((m for m in ledger.get("manques") or [] if m["t"] >= since), key=lambda m: -m["t"])[:n]
+    miss = [{"chaine": m["chain"], "nom_chaine": names.get(m["chain"]), "point": m.get("nom"), "titre": m.get("titre"),
+             "date": datetime.fromtimestamp(m["t"], timezone.utc).isoformat()} for m in ms]
+    tot = {"pre": sum(s["pre"] for s in stats.values()), "pre_ok": sum(s["pre_ok"] for s in stats.values()),
+           "manques": sum(s["manques"] for s in stats.values()),
+           "non_verifiables": sum(s.get("non_verifiables", 0) for s in stats.values())}
+    return {"total": tot, "verdicts": verdicts or {}, "confirmees": ok, "non_confirmees": ko, "manques": miss,
+            "chaines": {k: {x: v.get(x) for x in ("pre", "pre_ok", "precision", "manques", "detection", "competence",
+                                                   "naive", "validee", "non_verifiables")} for k, v in stats.items()}}
+
+
+def weekly(state, b, changes_7d, now, log, deliver=None):
+    """Synthèse hebdomadaire (le lundi à partir de 7 h UTC, une fois par semaine ISO). Renvoie True si envoyée."""
+    week = now.strftime("%G-W%V")
+    if now.weekday() != 0 or now.hour < 7 or state.get("bilan_semaine") == week:
+        return False
+    t = b["total"]
+    blocks = [f"Pré-alertes vérifiées sur 60 jours : {t['pre_ok']}/{t['pre']} confirmées par des incidents réels ; "
+              f"{t['manques']} incident(s) non anticipé(s) ; {t['non_verifiables']} prévision(s) non vérifiable(s) "
+              f"(pays peu couverts)."]
+    best = sorted(((k, v) for k, v in b["chaines"].items() if v.get("pre")), key=lambda kv: -(kv[1].get("precision") or 0))
+    if best:
+        blocks.append("Par chaîne : " + " ; ".join(
+            f"{k} {v['pre_ok']}/{v['pre']}" + (f" (compétence {v['competence']:+.2f})" if v.get("competence") is not None else "")
+            for k, v in best[:8]))
+    if b["confirmees"]:
+        blocks.append("Vu venir : " + " ; ".join(f"{x['point']} ({x['chaine']}) : {x['preuves'][0]['titre']}"
+                                                 for x in b["confirmees"][:4] if x["preuves"]))
+    if b["manques"]:
+        blocks.append("Manqué : " + " ; ".join(f"{x['point']} ({x['chaine']}) : {x['titre']}" for x in b["manques"][:4]))
+    if changes_7d:
+        blocks.append("Seuils ajustés : " + " ; ".join(changes_7d))
+    if deliver is None:
+        from . import notify
+        deliver = notify.deliver
+    try:
+        ok = deliver(f"Angor Intelligence – bilan du foresight, semaine {week}", blocks, {"telegram": True, "email": True}, log)
+    except Exception as exc:
+        log(f"  Apprentissage : bilan hebdomadaire non envoyé ({type(exc).__name__})")
+        ok = False
+    state["bilan_semaine"] = week   # une seule tentative par semaine, même sans canal configuré
+    return bool(ok)
+
+
+def run(results, chains_list, points_by_chain, events, now, log, data_dir, deliver=None):
     """Étape complète (jamais d'exception) : registre, vérification, manques, fiabilité, ajustement."""
     try:
         data_dir = Path(data_dir)
@@ -274,6 +404,8 @@ def run(results, chains_list, points_by_chain, events, now, log, data_dir):
         added = record(ledger, results, now)
         inc = observed(events)
         n_ver = verify(ledger, by_code, inc, now)
+        verdicts = {k: v for k, v in (_load(VERDICTS, {}) or {}).items() if not k.startswith("_")}
+        n_hum = apply_verdicts(ledger, verdicts, now)
         n_miss = misses(ledger, by_code, points_by_chain, inc, now)
         keep = now.timestamp() - (KEEP_DAYS + 10) * 86400
         ledger["predictions"] = [p for p in ledger.get("predictions") or [] if p["fin"] >= keep][-20000:]
@@ -283,15 +415,24 @@ def run(results, chains_list, points_by_chain, events, now, log, data_dir):
         _save(lp, ledger)
         _save(gp, learning)
         annotate(results, stats, learning)
+        names = {c["code"]: (c.get("nom") or {}).get("fr") for c in chains_list}
+        b = bilan(ledger, stats, names, now, verdicts=verdicts)
+        week_ago = (now - timedelta(days=7)).date().isoformat()
+        last7 = [f"{code} : {h['raison']}" for code, L in learning.items() if isinstance(L, dict)
+                 for h in L.get("historique") or [] if h.get("date", "") >= week_ago]
+        state = learning.setdefault("_etat", {})
+        weekly(state, b, last7, now, log, deliver)
+        _save(gp, learning)
         ok = sum(s["pre_ok"] for s in stats.values())
         pre = sum(s["pre"] for s in stats.values())
-        log(f"  Apprentissage : {added} prévision(s) nouvelle(s), {n_ver} vérifiée(s), {n_miss} incident(s) manqué(s) ; "
+        log(f"  Apprentissage : {added} prévision(s) nouvelle(s), {n_ver} vérifiée(s), {n_miss} incident(s) manqué(s), "
+            f"{n_hum} verdict(s) d'analyste ; "
             f"sur 60 jours {ok}/{pre} pré-alertes confirmées par les faits"
             + (" ; ajustements : " + " ; ".join(changes) if changes else ""))
-        return stats, changes
+        return stats, changes, b
     except Exception as exc:  # ne fait jamais échouer la collecte
         log(f"  Apprentissage : sauté ({type(exc).__name__}: {exc})")
-        return {}, []
+        return {}, [], None
 
 
 def learned(data_dir):

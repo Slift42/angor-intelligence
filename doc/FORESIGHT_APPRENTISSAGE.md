@@ -53,6 +53,11 @@ la fenêtre, la veille capte « carambolage sur l'A7 », « routes verglacées �
 
 ### Axe B – Apprendre mieux
 
+Fait en v0.36 : points 2 (compétence face à la prévision naïve), 3 (pays peu couverts : « non vérifiable »),
+4 (verdicts de l'analyste, `risques.html?analyste=1` → `config/foresight/verdicts.json`) et 5 (bilan sur la page et
+synthèse hebdomadaire le lundi). Axe A : chaîne santé `EPIDEMIE_DEPLACEMENTS` (échelle du pays). Reste : 1 et 6.
+
+
 1. **Hausses apprises** : relier les pré-alertes vérifiées aux KPI des plateaux (Angor Coordination) pour apprendre la
    hausse réelle d'appels par chaîne et par secteur (aujourd'hui des hypothèses).
 2. **Score de compétence** : comparer chaque chaîne à une prévision naïve (fréquence habituelle des incidents au même

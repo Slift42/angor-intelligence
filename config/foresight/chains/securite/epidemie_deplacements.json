@@ -1,0 +1,113 @@
+{
+  "_comment": "Chaîne santé (doc/FORESIGHT_APPRENTISSAGE.md, axe A). À l'échelle du pays (les alertes sanitaires visent souvent un pays entier), évaluée à la capitale : épidémie qui s'étend (alertes OMS, ECDC, CDC, presse des 7 derniers jours en hausse), ou épidémie active pendant un rassemblement (fête religieuse, jour férié, pèlerinage).",
+  "code": "EPIDEMIE_DEPLACEMENTS",
+  "famille": "sante",
+  "nom": {
+    "fr": "Épidémie → santé, voyageurs",
+    "en": "Outbreak → health, travellers"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale"
+    ]
+  },
+  "condition": {
+    "op": "OU",
+    "items": [
+      {
+        "op": "ET",
+        "label": {
+          "fr": "Épidémie qui s'étend dans le pays",
+          "en": "Outbreak spreading in the country"
+        },
+        "items": [
+          {
+            "var": "epidemie_pays_7j",
+            "de": 1,
+            "a": 3,
+            "label": {
+              "fr": "Alertes ou cas signalés dans le pays sur 7 jours (1 → 3)",
+              "en": "Alerts or cases reported in the country over 7 days (1 → 3)"
+            }
+          },
+          {
+            "var": "epidemie_anomalie",
+            "de": 1.5,
+            "a": 3,
+            "label": {
+              "fr": "Alertes sanitaires en hausse (× 1,5 → × 3 le rythme habituel)",
+              "en": "Health alerts rising (× 1.5 → × 3 the usual pace)"
+            }
+          }
+        ]
+      },
+      {
+        "op": "ET",
+        "plafond": 0.65,
+        "label": {
+          "fr": "Épidémie active et rassemblement (au plus pré-alerte)",
+          "en": "Active outbreak and gathering (pre-alert at most)"
+        },
+        "items": [
+          {
+            "var": "epidemie_pays_30j",
+            "de": 1,
+            "a": 2,
+            "label": {
+              "fr": "Alertes sanitaires dans le pays sur 30 jours (1 → 2)",
+              "en": "Health alerts in the country over 30 days (1 → 2)"
+            }
+          },
+          {
+            "var": "rassemblement",
+            "de": 0,
+            "a": 1,
+            "label": {
+              "fr": "Fête religieuse ou jour férié (agenda)",
+              "en": "Religious feast or public holiday (calendar)"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Voyageurs exposés, consultations et rapatriements sanitaires, restrictions d'entrée possibles.",
+    "en": "Travellers exposed, medical consultations and evacuations, possible entry restrictions."
+  },
+  "impacts": [
+    {
+      "secteur": "santé",
+      "plateau": "SANTE",
+      "delai_h": 24,
+      "duree_h": 336,
+      "hausse": 20
+    },
+    {
+      "secteur": "voyage",
+      "plateau": "TRAV",
+      "delai_h": 24,
+      "duree_h": 336,
+      "hausse": 15
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Un pays suffit.",
+    "en": "One country is enough."
+  },
+  "verification": {
+    "categories": [
+      "health"
+    ],
+    "echelle": "pays",
+    "marge_h": 168
+  },
+  "cascade": [
+    {
+      "fr": "Restrictions de voyage, quarantaines",
+      "en": "Travel restrictions, quarantines"
+    }
+  ]
+}
