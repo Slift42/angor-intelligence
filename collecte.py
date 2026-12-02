@@ -19,7 +19,7 @@ from datetime import datetime, timedelta, timezone
 
 from veille import (__version__, accounts, agenda, ai, analytics, chains, config, coordination, corroborate, country_detail, crises, early_warning, enrich, foresight, indicators, legal, notify, providers, robots,
                     practical, press, profiles, reports, traffic,
-                    publish, pulse, quality, risk, triage, vault)
+                    publish, pulse, quality, risk, risk_history, triage, vault)
 from veille.connectors import REGISTRY, Context
 from veille.dedupe import dedupe
 from veille.geo import Countries, distance_to
@@ -312,6 +312,7 @@ def main():
 
     advisories = {v["name"]: v["data"] for v in store["advisories"].values()}
     country_risk = risk.compute(all_events, advisories, now, config.load_json("risk.json", {}))
+    risk_history.update(store, country_risk, now, log)   # instantanés datés (carte des risques, n° 90)
     watched = sites + corridors
     alerts = site_alerts(events, watched, settings.get("site_alert_min_severity", 2))
     pulse_idx = pulse.compute(all_events, country_risk, store, now)
