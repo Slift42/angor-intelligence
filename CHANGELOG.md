@@ -11,6 +11,16 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
   grand aéroport atterrit par brouillard. Le journal de collecte indique désormais le critère qui déclenche chaque
   chaîne. **Telegram** : la raison d'un refus est écrite au journal (« chat not found » → identifiant du groupe à
   corriger…), sans jamais le jeton ; les messages trop longs sont découpés.
+- **Coordination : faisceaux « composés » (chaînes de risque, étape 2)** : chaque chaîne de risque (tempête, verglas, feu
+  de végétation, crue, canicule, aéroport dégradé) devient un faisceau de l'onglet Anticipation. Il passe en pré-alerte
+  quand les conditions prévues sont réunies au même lieu (et plus seulement quand des alertes s'additionnent), montre le
+  « pourquoi » critère par critère pour les communes les plus touchées (« Brest (29) : rafales maximales sur 3 h = 97 km/h »),
+  projette la hausse par plateau (apprise sur les dossiers, sinon celle de la chaîne selon son intensité) et sa période.
+  Le robot crée le signal de pré-alerte et prévient Telegram avec ce « pourquoi ». **Une tempête = un seul signal** : un
+  faisceau type et un faisceau composé de la même famille ne s'additionnent plus. Les 6 faisceaux s'ajoutent par
+  back-office → Faisceaux → « Charger les faisceaux types » (les faisceaux existants ne changent pas). Développeur :
+  `chainPattern`, indices d'origine `chain` dans `docs/coordination-anticipation.js` ; `veille/coordination.py` lit
+  `data/chains.json` (ignoré au-delà de 12 h) ; aucune modification de base de données.
 - **Nouvelle page « Risques à venir »** (`risques.html`, comptes validés ; lien depuis Anticipation → Tendances et Mon
   compte) : jour par jour sur 7 jours, la carte des points de veille où une combinaison de conditions prévues (vent,
   pluie puis gel, chaleur, brouillard, vigilances, grève du contrôle aérien) annonce un pic d'activité ; pour chaque

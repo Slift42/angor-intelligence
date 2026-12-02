@@ -167,7 +167,7 @@
         debut: active ? Math.min(...starts) + (im.delai_h || 0) * H : null,
         fin: active ? Math.max(...ends) + ((im.delai_h || 0) + (im.duree_h || 24)) * H : null };
     });
-    return { code: chain.code, nom: chain.nom, level, score: top, exposition, impacts, consequence: chain.consequence || null,
+    return { code: chain.code, nom: chain.nom, pays: chain.pays || null, level, score: top, exposition, impacts, consequence: chain.consequence || null,
       cascade: chain.cascade || [], points: rows };
   }
 

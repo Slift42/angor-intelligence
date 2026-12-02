@@ -69,15 +69,31 @@ plateau, utilisée dès 3 dossiers. D'où l'importance de renseigner la famille 
 panne téléphonie ou informatique, épidémie chez les agents. Pas d'apprentissage automatique pour ces faisceaux (la baisse
 de capacité ne se lit pas dans les appels reçus).
 
+**Faisceaux « composés »** (chaînes de risque, étape 2, suivi n° 80 ; v0.33) : un faisceau par chaîne de risque
+(`docs/foresight-chains.js`, [`FORESIGHT_CHAINES.md`](FORESIGHT_CHAINES.md)). Les résultats des chaînes (`docs/data/chains.js`
+pour la page, `data/chains.json` pour le robot, ignorés au-delà de 12 h) deviennent des indices « prévision » d'origine
+`chain` : catégorie = code de la chaîne, gravité 1 à surveiller, 3 pré-alerte, 4 alerte ; date = début de la pré-alerte ;
+« pourquoi » = pour les 3 points les plus touchés, les deux critères les plus forts au pic (valeur, degré). Le faisceau
+composé (`chainPattern`) a un indicateur de source `chain` (pré-alerte, poids 3 = seuil ; à surveiller, poids 1,5) et la
+hausse naissante du plateau principal ; aucune colonne nouvelle dans `ops_patterns`. Hausse par plateau : apprise sur les
+dossiers (même famille) sinon celle de la chaîne × son intensité (`hausse_estimee`), sinon la hausse paramétrée ; fin de la
+période d'impact = fin des impacts de la chaîne. Familles partagées avec les faisceaux types (tempête, crue, neige et
+verglas, canicule) ; nouvelles : « Demande · feux de végétation », « Demande · aérien ». **Un seul signal par scénario** :
+un signal d'anticipation ouvert du même code **ou de la même famille** dans l'horizon bloque les autres (page et robot ;
+le robot traite les faisceaux composés en premier, pour que le signal porte le « pourquoi »). Les 6 faisceaux composés
+sont ajoutés par « Charger les faisceaux types » (les faisceaux existants ne changent pas). `tests/test_coordination.py`
+vérifie qu'ils suivent `config/foresight/chains/*.json` (codes, plateaux, hausses).
+
 **Actualités** : une actualité qui annonce quelque chose est une prévision ; une actualité d'une catégorie
 opérationnelle (météo, panne, cyber, santé, mouvement social, attaque) qui n'annonce rien est un fait ; le reste est écarté.
 
 **Anticipation automatique (robot)** : `veille/coordination.py`, appelé en fin de collecte (toutes les 30 minutes).
 Pour chaque organisation dont `settings.auto_anticipation` est vrai (case du back-office) : lecture des faisceaux actifs,
 plateaux, signaux récents, KPI 7 jours, leviers et hausses apprises (clé `SUPABASE_SERVICE_KEY`) ; évaluation par
-`node tools/anticipation_eval.js` (même moteur que la page) sur les événements, actualités et agenda de la collecte ;
-pour chaque pré-alerte sans signal d'anticipation du même code dans l'horizon : création du signal (`evidence.auto`)
-et message Telegram au groupe `settings.telegram_chat_id` (bot `TELEGRAM_BOT_TOKEN`). Journal de collecte :
+`node tools/anticipation_eval.js` (même moteur que la page) sur les événements, actualités et agenda de la collecte et
+sur `data/chains.json`, écrit juste avant par `veille/chains.py` ;
+pour chaque pré-alerte sans signal d'anticipation du même code ou de la même famille dans l'horizon : création du signal
+(`evidence.auto`, `evidence.chain` pour un faisceau composé) et message Telegram (rubrique « Pourquoi : » pour une chaîne) au groupe `settings.telegram_chat_id` (bot `TELEGRAM_BOT_TOKEN`). Journal de collecte :
 « Coordination : N organisation(s) … pré-alerte(s) … signal(aux) créé(s) … message(s) Telegram ». Désactivé par défaut,
 sans effet sans clé de service, sans node ou sans organisation volontaire ; une erreur ne bloque jamais la collecte.
 Tests : `tests/test_coordination_robot.py` (vrai moteur, base et Telegram simulés).

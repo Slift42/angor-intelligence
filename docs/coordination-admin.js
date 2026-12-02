@@ -207,7 +207,7 @@
   }
 
   /* ------------------------------------------------ faisceaux d'indicateurs faibles (lot 6) */
-  const SRC = { event: 'Événement Angor', news: 'Actualité Angor', calendar: 'Agenda', signal: 'Signal interne', kpi: 'Hausse d\'un plateau', any: 'Toute source' };
+  const SRC = { event: 'Événement Angor', news: 'Actualité Angor', calendar: 'Agenda', signal: 'Signal interne', kpi: 'Hausse d\'un plateau', chain: 'Chaîne de risque', any: 'Toute source' };
   const KIND = { prevision: 'Prévision', fait: 'Fait', any: 'Les deux' };
   const SCOPE = { watch: 'Pays suivis', abroad: 'Étranger', all: 'Partout' };
   const list = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -239,8 +239,8 @@
         <button type="button" class="btn small ok" data-save-p>${p.id ? 'Enregistrer' : 'Créer le faisceau'}</button>${p.id ? '<button type="button" class="btn small" data-del-p>Supprimer</button>' : ''}</div></div>`;
     $('#body').innerHTML = `<div class="card"><h2>Faisceaux d'indicateurs faibles</h2>
         <p>Un faisceau décrit un scénario de pic d'activité. Il additionne le poids des indicateurs présents : à la moitié du seuil, « à surveiller » ; au seuil, « pré-alerte ». Les prévisions sont retenues jusqu'à l'horizon, les faits sur les 24 dernières heures.</p>
-        <p class="hint">Catégories Angor : storm, flood, extreme_temp, wildfire, earthquake, cyclone, volcano, landslide, unrest, attack, terrorism, armed_conflict, crime, infrastructure, cyber, health, political, diplomatic. Agenda : holiday, strike, election, religious, summit. Une catégorie ou un mot de la liste suffit ; laisser vide = tous. Gravité : 1 faible (vigilance jaune = 2), 3 élevée (orange), 4 critique (rouge).</p>
-        <div class="row"><button class="btn" id="seed-p">Charger les faisceaux types</button><span class="hint">Demande : tempête, crue, neige, canicule, grands départs, grèves, crise à l'étranger. Capacité : prestataires, panne téléphonie, épidémie chez les agents. Un faisceau existant (même code) n'est pas remplacé.</span></div></div>
+        <p class="hint">Catégories Angor : storm, flood, extreme_temp, wildfire, earthquake, cyclone, volcano, landslide, unrest, attack, terrorism, armed_conflict, crime, infrastructure, cyber, health, political, diplomatic. Agenda : holiday, strike, election, religious, summit. Chaîne de risque : code de la chaîne (TEMPETE_HAB, VERGLAS_AUTO, FEU_HAB, CRUE_HAB, CANICULE_SANTE, AEROPORT_TRAV) ; gravité 1 = à surveiller, 3 = pré-alerte, 4 = alerte. Une catégorie ou un mot de la liste suffit ; laisser vide = tous. Gravité : 1 faible (vigilance jaune = 2), 3 élevée (orange), 4 critique (rouge).</p>
+        <div class="row"><button class="btn" id="seed-p">Charger les faisceaux types</button><span class="hint">Demande : tempête, crue, neige, canicule, grands départs, grèves, crise à l'étranger. Capacité : prestataires, panne téléphonie, épidémie chez les agents. Composés (chaînes de risque, conditions prévues réunies au même lieu) : tempête, verglas, feu de végétation, crue, canicule, aéroport dégradé. Un faisceau existant (même code) n'est pas remplacé.</span></div></div>
       <div class="card"><h2>Ce que vos dossiers ont appris</h2><p class="hint">Hausse médiane observée (pic face à une demi-heure chargée habituelle) par famille de dossier et par plateau. Elle remplace la hausse paramétrée dès 3 dossiers.</p>
         ${learnedRows ? `<div class="scroll"><table class="t"><thead><tr><th>Famille</th><th>Plateau</th><th>Dossiers</th><th>Hausse médiane</th><th></th></tr></thead><tbody>${learnedRows}</tbody></table></div>` : '<p class="empty">Rien encore : il faut des dossiers clos avec une famille, un plateau et des KPI importés.</p>'}</div>
       <div class="card"><h2>Calibrer sur votre historique</h2>
