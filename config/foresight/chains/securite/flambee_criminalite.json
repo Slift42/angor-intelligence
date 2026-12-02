@@ -1,0 +1,63 @@
+{
+  "_comment": "Chaîne sécurité. Criminalité signalée en nette hausse autour de la ville. Dépend fortement de la couverture de la presse locale.",
+  "code": "FLAMBEE_CRIMINALITE",
+  "nom": {
+    "fr": "Flambée de criminalité → sûreté",
+    "en": "Crime surge → security"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale",
+      "ville"
+    ]
+  },
+  "condition": {
+    "op": "ET",
+    "items": [
+      {
+        "var": "crime_7j",
+        "de": 2,
+        "a": 6,
+        "label": {
+          "fr": "Faits criminels à moins de 50 km sur 7 jours (2 → 6)",
+          "en": "Crimes within 50 km over 7 days (2 → 6)"
+        }
+      },
+      {
+        "var": "crime_anomalie",
+        "de": 1.5,
+        "a": 3,
+        "label": {
+          "fr": "Criminalité en hausse (× 1,5 → × 3 le rythme habituel)",
+          "en": "Crime rising (× 1.5 → × 3 the usual pace)"
+        }
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Enlèvements, vols violents, règlements de comptes : voyageurs et sites plus exposés.",
+    "en": "Kidnappings, violent robberies, gang killings: travellers and sites more exposed."
+  },
+  "impacts": [
+    {
+      "secteur": "sûreté",
+      "plateau": "SUR",
+      "delai_h": 0,
+      "duree_h": 168,
+      "hausse": 20
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Une ville suffit.",
+    "en": "One city is enough."
+  },
+  "verification": {
+    "categories": [
+      "crime"
+    ],
+    "rayon_km": 50,
+    "marge_h": 72
+  }
+}

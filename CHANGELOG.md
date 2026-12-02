@@ -4,6 +4,21 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.35 – Foresight sécurité et politique, et apprentissage par les faits (2 décembre 2026)
+
+- **Six chaînes sécurité et politiques, dans le monde entier** (807 villes, France comprise), visibles dans « Risques
+  à venir », zone Monde, famille « Sécurité et politique » : élection sous tension, grève et mobilisation,
+  rassemblement sous menace terroriste, escalade de violence, flambée de criminalité, instabilité politique. Elles
+  combinent les incidents récents autour de chaque ville (et leur hausse par rapport au rythme habituel), l'agenda
+  (élections, grèves, fêtes, jours fériés), le niveau du pays et le Pulse.
+- **Le foresight apprend de ses erreurs** : chaque prévision est enregistrée, puis confrontée aux incidents
+  réellement constatés par la veille une fois sa fenêtre passée (« confirmée » ou « non confirmée », avec la preuve) ;
+  les incidents que rien n'annonçait sont relevés. Chaque chaîne affiche sa fiabilité sur 60 jours, et ses seuils
+  s'ajustent d'eux-mêmes, dans des bornes, au plus une fois par semaine. Plan d'action : `doc/FORESIGHT_APPRENTISSAGE.md`.
+- Développeur : `veille/chains_securite.py`, `veille/foresight_verif.py`, `config/foresight/chains/securite/`, bloc
+  `verification` dans chaque chaîne, `tests/test_foresight_verif.py` ; `chains.run(…, context=…)` reçoit niveaux et
+  Pulse depuis `collecte.py` ; mémoires `data/foresight_ledger.json` et `data/foresight_learning.json`.
+
 ## v0.34 – Chaînes de risque à l'échelle mondiale (2 décembre 2026)
 
 - **« Risques à venir » passe au monde entier** : un sélecteur **France / Monde** (ou `risques.html#monde`). 930 points

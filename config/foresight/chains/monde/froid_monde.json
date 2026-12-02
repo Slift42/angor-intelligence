@@ -88,5 +88,21 @@
       "fr": "Tension sur le réseau électrique",
       "en": "Strain on the power grid"
     }
-  ]
+  ],
+  "verification": {
+    "categories": [
+      "extreme_temp"
+    ],
+    "mots": [
+      "cold wave",
+      "cold snap",
+      "vague de froid",
+      "grand froid",
+      "ola de frío",
+      "hypothermia",
+      "freezing temperatures"
+    ],
+    "rayon_km": 150,
+    "marge_h": 48
+  }
 }

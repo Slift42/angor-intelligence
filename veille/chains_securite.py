@@ -1,0 +1,161 @@
+"""Chaînes de risque sécuritaires et politiques (v0.35) : le même moteur que la météo, appliqué aux troubles, à la
+violence, au terrorisme, à la criminalité et à l'instabilité politique, dans le monde entier (France comprise).
+
+Une chaîne relie des **conditions mesurables** à une conséquence. Ici, les variables ne viennent pas de prévisions
+météo mais de ce qu'Angor collecte déjà :
+- incidents géolocalisés des 30 derniers jours (événements de la carte) autour de chaque point : nombres sur 7 jours
+  et **anomalies** (7 derniers jours rapportés au rythme des 23 jours précédents) par famille : troubles civils,
+  violences (attaque, terrorisme, conflit armé), terrorisme sur 30 jours, criminalité, crise politique ;
+- agenda (veille/agenda.py) : élections (fenêtre J-3 à J+3), grèves annoncées dans le pays, fêtes religieuses et jours
+  fériés (rassemblements) ;
+- niveau Angor du pays (1 à 5) et Pulse (indice de stabilité, baisse sur 7 jours).
+Ces faits sont projetés sur les 7 jours à venir (persistance), sauf l'agenda, daté. Points : capitales et villes du
+monde (points_monde.json) et préfectures françaises. Chaînes : config/foresight/chains/securite/*.json.
+
+Aucune donnée personnelle : des comptes d'incidents par zone, jamais des personnes.
+"""
+import json
+import math
+from datetime import datetime, timezone
+from pathlib import Path
+
+from . import chains, chains_monde
+
+ROOT = Path(__file__).resolve().parents[1]
+DIR = ROOT / "config" / "foresight" / "chains" / "securite"
+H = 3600
+FAMILIES = {   # variable : (catégories d'incidents, rayon en km)
+    "troubles": ({"unrest"}, 100),
+    "violences": ({"attack", "terrorism", "armed_conflict"}, 100),
+    "crime": ({"crime"}, 50),
+    "politique": ({"political", "diplomatic"}, 300),
+}
+TERROR = ({"terrorism", "attack"}, 200)
+VARIABLES = ["troubles_7j", "troubles_anomalie", "violences_7j", "violences_anomalie", "crime_7j", "crime_anomalie",
+             "politique_7j", "terrorisme_30j", "election_proche", "greve_annoncee", "rassemblement", "niveau_pays",
+             "pulse", "pulse_baisse_7j"]
+DEFAULTS = {"enabled": True, "node_timeout_s": 90, "max_points_out": 60}
+
+
+def load(directory=DIR):
+    chs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(directory).glob("*.json"))]
+    _, world = chains_monde.load()
+    _, fr = chains.load()
+    pts = [{**p, "dep": p["pays"]} for p in world if p.get("type") in ("capitale", "ville")]
+    pts += [{**p, "pays": "FR", "dep": "FR", "type": "ville" if p["type"] != "prefecture" or p["dep"] != "75" else "capitale"}
+            for p in fr if p.get("type") == "prefecture"]
+    return chs, pts
+
+
+def _ts(s):
+    try:
+        d = datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+        return (d if d.tzinfo else d.replace(tzinfo=timezone.utc)).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+def _grid(events, cats):
+    """Incidents des catégories `cats`, rangés par case de 1° : {(lat, lon): [(lat, lon, t)]}."""
+    g = {}
+    for e in events or []:
+        if e.get("category") not in cats:
+            continue
+        t = _ts(e.get("date"))
+        try:
+            la, lo = float(e["lat"]), float(e["lon"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if t is None or e.get("precision") == "country":   # un incident placé au centre du pays ne dit rien d'une ville
+            continue
+        g.setdefault((math.floor(la), math.floor(lo)), []).append((la, lo, t))
+    return g
+
+
+def _near(grid, p, km, t0, t1):
+    reach = int(km // 100) + 1
+    gy, gx = math.floor(p["lat"]), math.floor(p["lon"])
+    n = 0
+    for dy in range(-reach, reach + 1):
+        for dx in range(-reach, reach + 1):
+            for la, lo, t in grid.get((gy + dy, gx + dx), ()):
+                if t0 <= t <= t1 and chains_monde._km(p["lat"], p["lon"], la, lo) <= km:
+                    n += 1
+    return n
+
+
+def _anomaly(recent, prior):
+    """7 derniers jours rapportés au rythme des 23 jours précédents (+1 pour ne pas diviser par zéro)."""
+    return round(recent / (prior / 23 * 7 + 1), 2)
+
+
+def _days(agenda, types, iso, before=0, after=0):
+    """Intervalles [début, fin] (secondes) des entrées d'agenda d'un type, pour un pays (ou mondiales, iso absent)."""
+    out = []
+    for a in agenda or []:
+        if a.get("type") not in types or (a.get("iso") and a["iso"].upper() != iso):
+            continue
+        d0, d1 = _ts(f"{a['d']}T00:00:00+00:00"), _ts(f"{a.get('e') or a['d']}T23:59:59+00:00")
+        if d0 and d1:
+            out.append((d0 - before * 86400, d1 + after * 86400))
+    return out
+
+
+def series(points, events, agenda, countries, pulse, now):
+    """{id: {time, vars}} sur une grille horaire de J-1 à J+7."""
+    now_s = int(now.timestamp()) // H * H
+    times = [now_s - 24 * H + k * H for k in range(24 * 8)]
+    grids = {name: _grid(events, cats) for name, (cats, _) in FAMILIES.items()}
+    tgrid = _grid(events, TERROR[0])
+    out = {}
+    for p in points:
+        iso = p.get("pays") or ""
+        v = {}
+        for name, (_, km) in FAMILIES.items():
+            rec = _near(grids[name], p, km, now_s - 7 * 86400, now_s + H)
+            if name == "politique":
+                v["politique_7j"] = rec
+                continue
+            prior = _near(grids[name], p, km, now_s - 30 * 86400, now_s - 7 * 86400)
+            v[f"{name}_7j"], v[f"{name}_anomalie"] = rec, _anomaly(rec, prior)
+        v["terrorisme_30j"] = _near(tgrid, p, TERROR[1], now_s - 30 * 86400, now_s + H)
+        cr, pu = (countries or {}).get(iso) or {}, (pulse or {}).get(iso) or {}
+        v["niveau_pays"] = cr.get("level")
+        v["pulse"] = pu.get("value")
+        v["pulse_baisse_7j"] = -pu["d7"] if isinstance(pu.get("d7"), (int, float)) else None
+        spans = {"election_proche": _days(agenda, {"election"}, iso, 3, 3),
+                 "greve_annoncee": _days(agenda, {"strike"}, iso),
+                 "rassemblement": _days(agenda, {"religious", "holiday"}, iso)}
+        vars_ = {k: [x] * len(times) for k, x in v.items()}
+        for k, sp in spans.items():
+            vars_[k] = [int(any(a <= t <= b for a, b in sp)) for t in times]
+        out[p["id"]] = {"time": times, "vars": vars_}
+    return out
+
+
+def run(events, agenda_events, settings, log, now=None, context=None, learned=None):
+    """Étape de la collecte ; ne lève jamais d'exception ; renvoie (résultats, nombre de points)."""
+    try:
+        cfg = {**DEFAULTS, **((settings or {}).get("chains_securite") or {})}
+        if not cfg.get("enabled", True):
+            return [], 0
+        now = now or datetime.now(timezone.utc)
+        chs, pts = load()
+        bad = chains.validate(chs)
+        if bad:
+            log(f"  Chaînes sécurité : configuration à corriger ({bad[0]})")
+            chs = [c for c in chs if not any(m.startswith(f"{c.get('code')} :") for m in bad)]
+        if learned:
+            chs = learned(chs)
+        ctx = context or {}
+        ser = series(pts, events, agenda_events, ctx.get("countries"), ctx.get("pulse"), now)
+        res = chains.evaluate(chs, pts, ser, now, timeout=int(cfg["node_timeout_s"]), max_points_out=int(cfg["max_points_out"]))
+        for r in res:
+            r["zone"] = "MONDE"
+            r["famille"] = "securite"
+        log(f"  Chaînes sécurité : {len(pts)} villes ; {chains.summary(res)}")
+        return res, len(pts)
+    except Exception as exc:  # ne fait jamais échouer la collecte
+        log(f"  Chaînes sécurité : sautées ({type(exc).__name__}: {exc})")
+        return [], 0
+

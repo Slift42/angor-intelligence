@@ -1,0 +1,94 @@
+{
+  "_comment": "Chaîne sécurité. Au moins deux signaux sur quatre : Pulse en chute, troubles en hausse, crise politique active, pays déjà de niveau 3+.",
+  "code": "INSTABILITE_POLITIQUE",
+  "nom": {
+    "fr": "Instabilité politique → sûreté, voyage",
+    "en": "Political instability → security, travel"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale"
+    ]
+  },
+  "condition": {
+    "op": "K",
+    "k": 2,
+    "label": {
+      "fr": "Deux signaux sur quatre",
+      "en": "Two signals out of four"
+    },
+    "items": [
+      {
+        "var": "pulse_baisse_7j",
+        "de": 5,
+        "a": 15,
+        "label": {
+          "fr": "Pulse du pays en baisse sur 7 jours (5 → 15 points)",
+          "en": "Country Pulse falling over 7 days (5 → 15 points)"
+        }
+      },
+      {
+        "var": "troubles_anomalie",
+        "de": 1.5,
+        "a": 3,
+        "label": {
+          "fr": "Troubles en hausse autour de la capitale (× 1,5 → × 3)",
+          "en": "Unrest rising around the capital (× 1.5 → × 3)"
+        }
+      },
+      {
+        "var": "politique_7j",
+        "de": 2,
+        "a": 6,
+        "label": {
+          "fr": "Crise politique ou diplomatique à moins de 300 km sur 7 jours (2 → 6)",
+          "en": "Political or diplomatic crisis within 300 km over 7 days (2 → 6)"
+        }
+      },
+      {
+        "var": "niveau_pays",
+        "de": 3,
+        "a": 5,
+        "label": {
+          "fr": "Niveau Angor du pays (3 → 5)",
+          "en": "Angor country level (3 → 5)"
+        }
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Gouvernement fragilisé : manifestations, remaniement, coup de force possible, avis aux voyageurs relevés.",
+    "en": "Weakened government: protests, reshuffle, possible coup, travel advice raised."
+  },
+  "impacts": [
+    {
+      "secteur": "sûreté",
+      "plateau": "SUR",
+      "delai_h": 0,
+      "duree_h": 168,
+      "hausse": 20
+    },
+    {
+      "secteur": "voyage",
+      "plateau": "TRAV",
+      "delai_h": 0,
+      "duree_h": 168,
+      "hausse": 20
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Une capitale suffit.",
+    "en": "One capital is enough."
+  },
+  "verification": {
+    "categories": [
+      "political",
+      "unrest",
+      "armed_conflict"
+    ],
+    "rayon_km": 300,
+    "marge_h": 96
+  }
+}

@@ -96,5 +96,28 @@
       "fr": "Voyageurs bloqués, rapatriements",
       "en": "Stranded travellers, repatriations"
     }
-  ]
+  ],
+  "verification": {
+    "categories": [
+      "storm",
+      "cyclone"
+    ],
+    "mots": [
+      "storm",
+      "typhoon",
+      "hurricane",
+      "cyclone",
+      "gale",
+      "tempête",
+      "tempete",
+      "tormenta",
+      "huracán",
+      "tifón"
+    ],
+    "rayon_km": 100,
+    "marge_h": 24,
+    "exclure_sources": [
+      "GDACS"
+    ]
+  }
 }

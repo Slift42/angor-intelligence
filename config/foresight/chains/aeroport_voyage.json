@@ -20,5 +20,6 @@
   "exposition": {"min_points": 1, "fr": "Un seul aéroport suffit (Roissy ou Orly bloquent tout le réseau).", "en": "A single airport is enough (Roissy or Orly affect the whole network)."},
   "cascade": [
     {"fr": "Hébergement et réacheminement des voyageurs bloqués", "en": "Accommodation and rebooking for stranded travellers"}
-  ]
+  ],
+  "verification": {"mots": ["aéroport", "aeroport", "vols annulés", "vols retardés", "vol annulé", "vol dérouté", "airport", "flights cancelled", "flight cancelled", "delays"], "rayon_km": 40, "marge_h": 12}
 }

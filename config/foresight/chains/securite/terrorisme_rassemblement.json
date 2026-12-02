@@ -1,0 +1,107 @@
+{
+  "_comment": "Chaîne sécurité. Rassemblement prévisible (fête religieuse, jour férié, élection) ET menace présente : attentats ou attaques à moins de 200 km sur 30 jours, ou pays de niveau 4-5.",
+  "code": "TERRORISME_RASSEMBLEMENT",
+  "nom": {
+    "fr": "Rassemblement sous menace → terrorisme",
+    "en": "Gathering under threat → terrorism"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale",
+      "ville"
+    ]
+  },
+  "condition": {
+    "op": "ET",
+    "items": [
+      {
+        "op": "OU",
+        "label": {
+          "fr": "Rassemblement prévisible",
+          "en": "Foreseeable gathering"
+        },
+        "items": [
+          {
+            "var": "rassemblement",
+            "de": 0,
+            "a": 1,
+            "label": {
+              "fr": "Fête religieuse ou jour férié (agenda)",
+              "en": "Religious feast or public holiday (calendar)"
+            }
+          },
+          {
+            "var": "election_proche",
+            "de": 0,
+            "a": 1,
+            "label": {
+              "fr": "Élection dans le pays (J-3 à J+3)",
+              "en": "Election in the country (D-3 to D+3)"
+            }
+          }
+        ]
+      },
+      {
+        "op": "OU",
+        "label": {
+          "fr": "Menace présente",
+          "en": "Threat present"
+        },
+        "items": [
+          {
+            "var": "terrorisme_30j",
+            "de": 1,
+            "a": 3,
+            "label": {
+              "fr": "Attentats ou attaques à moins de 200 km sur 30 jours (1 → 3)",
+              "en": "Terror attacks or attacks within 200 km over 30 days (1 → 3)"
+            }
+          },
+          {
+            "var": "niveau_pays",
+            "de": 4,
+            "a": 5,
+            "label": {
+              "fr": "Niveau Angor du pays (4 → 5)",
+              "en": "Angor country level (4 → 5)"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Attentat ou attaque contre un lieu de culte, un marché, un rassemblement ; mesures de sécurité renforcées.",
+    "en": "Attack on a place of worship, a market or a gathering; tightened security measures."
+  },
+  "impacts": [
+    {
+      "secteur": "sûreté",
+      "plateau": "SUR",
+      "delai_h": 0,
+      "duree_h": 72,
+      "hausse": 30
+    },
+    {
+      "secteur": "voyage",
+      "plateau": "TRAV",
+      "delai_h": 0,
+      "duree_h": 72,
+      "hausse": 15
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Une ville suffit.",
+    "en": "One city is enough."
+  },
+  "verification": {
+    "categories": [
+      "terrorism",
+      "attack"
+    ],
+    "rayon_km": 200,
+    "marge_h": 48
+  }
+}

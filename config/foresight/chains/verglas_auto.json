@@ -22,5 +22,6 @@
   "exposition": {"min_points": 2, "fr": "Au moins deux points de veille touchés.", "en": "At least two watch points affected."},
   "cascade": [
     {"fr": "Délais d'intervention des dépanneurs allongés (capacité)", "en": "Longer tow-truck response times (capacity)"}
-  ]
+  ],
+  "verification": {"mots": ["verglas", "neige", "carambolage", "chaussée glissante", "routes glissantes", "black ice", "snow", "pile-up", "icy road"], "rayon_km": 60, "marge_h": 24}
 }

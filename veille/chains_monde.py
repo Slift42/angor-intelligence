@@ -300,7 +300,7 @@ def assemble(points, forecast, clim, cap_alerts, events, agenda, tafs, faa, fire
     return out
 
 
-def run(events, agenda_events, settings, log, now=None, data_dir=chains.DATA):
+def run(events, agenda_events, settings, log, now=None, data_dir=chains.DATA, learned=None):
     """Étape mondiale ; ne lève jamais d'exception ; renvoie (résultats, nombre de points évalués)."""
     try:
         cfg = {**DEFAULTS, **((settings or {}).get("chains_monde") or {})}
@@ -314,6 +314,8 @@ def run(events, agenda_events, settings, log, now=None, data_dir=chains.DATA):
         if bad:
             log(f"  Chaînes monde : configuration à corriger ({bad[0]}{' …' if len(bad) > 1 else ''})")
             chs = [c for c in chs if not any(m.startswith(f"{c.get('code')} :") for m in bad)]
+        if learned:   # seuils appris par la vérification des prévisions (veille/foresight_verif.py)
+            chs = learned(chs)
         # 1. prévisions par rotation
         fpath = data_dir / "chains_forecast_monde.json"
         store = _load(fpath, {})

@@ -43,7 +43,11 @@ QUALITATIVE = ["vigilance_vent", "vigilance_orages", "vigilance_pluie_crue", "vi
 # variables des chaînes mondiales (veille/chains_monde.py, v0.34) : relatives au climat local, vigilances CAP, aviation
 WORLD = ["chaleur_rel", "froid_rel", "vent_rel", "pluie_rel", "vigilance_froid", "vigilance_cyclone", "cyclone_proche",
          "perturbation_atc", "feux_actifs", "taf_visibilite", "taf_rafales", "taf_orage", "taf_neige", "taf_verglacant"]
-VARIABLES = sorted(OPEN_METEO) + ["pluie_verglacante"] + QUALITATIVE + WORLD
+# variables des chaînes sécurité et politiques (veille/chains_securite.py, v0.35) : incidents, agenda, niveau, Pulse
+SECURITY = ["troubles_7j", "troubles_anomalie", "violences_7j", "violences_anomalie", "crime_7j", "crime_anomalie",
+            "politique_7j", "terrorisme_30j", "election_proche", "greve_annoncee", "rassemblement", "niveau_pays",
+            "pulse", "pulse_baisse_7j"]
+VARIABLES = sorted(OPEN_METEO) + ["pluie_verglacante"] + QUALITATIVE + WORLD + SECURITY
 
 # vigilance Angor (titre de l'événement Meteoalarm « Vigilance orange vent – France … ») → variable
 WARNING_WORDS = [("vigilance_neige_verglas", ("neige", "verglas")), ("vigilance_orages", ("orage",)),
@@ -350,7 +354,13 @@ def _cached(path, now, refresh_h):
     return None
 
 
-def run(events, agenda_events, settings, log, now=None, data_dir=DATA, publish_page=True, world_step=False):
+def points_for(chain, points):
+    """Points auxquels une chaîne s'applique (même règle que AngorChains.applies)."""
+    types, deps = (chain.get("points") or {}).get("types") or [], (chain.get("points") or {}).get("deps") or []
+    return [p for p in points if (not types or p.get("type") in types) and (not deps or p.get("dep") in deps)]
+
+
+def run(events, agenda_events, settings, log, now=None, data_dir=DATA, publish_page=True, world_step=False, context=None):
     """Étape de la collecte : ne lève jamais d'exception ; renvoie les résultats (liste vide si rien n'a pu être évalué)."""
     try:
         cfg = {**DEFAULTS, **((settings or {}).get("chains") or {})}
@@ -365,6 +375,11 @@ def run(events, agenda_events, settings, log, now=None, data_dir=DATA, publish_p
         points = points[:int(cfg["max_points"])]
         data_dir = Path(data_dir)
         data_dir.mkdir(parents=True, exist_ok=True)
+        inject = None
+        if world_step:   # v0.35 : seuils appris par la confrontation des prévisions aux incidents constatés
+            from . import foresight_verif
+            inject = foresight_verif.apply(foresight_verif.learned(data_dir))
+            chains = inject(chains)
         cache = data_dir / "chains_forecast.json"
         forecast = _cached(cache, now, float(cfg["refresh_h"]))
         if forecast is None:
@@ -382,8 +397,23 @@ def run(events, agenda_events, settings, log, now=None, data_dir=DATA, publish_p
         log(f"  Chaînes de risque : {summary(results)}")
         world, n_world = [], 0
         if world_step:   # étape 5 : chaînes mondiales (jamais bloquant, résultats à part : data/chains_monde.json)
-            from . import chains_monde
-            world, n_world = chains_monde.run(events, agenda_events, settings, log, now=now, data_dir=data_dir)
+            from . import chains_monde, chains_securite, foresight_verif
+            world, n_world = chains_monde.run(events, agenda_events, settings, log, now=now, data_dir=data_dir, learned=inject)
+            # v0.35 : chaînes sécurité et politiques (troubles, violence, terrorisme, criminalité, instabilité)
+            sec, n_sec = chains_securite.run(events, agenda_events, settings, log, now=now, context=context, learned=inject)
+            world = world + sec
+            n_world = max(n_world, n_sec)
+            # v0.35 : apprentissage (registre des prévisions, vérification par les incidents, seuils ajustés)
+            try:
+                wch, wpts = chains_monde.load()
+                sch, spts = chains_securite.load()
+                defs = list(chains) + wch + sch
+                pbc = {c["code"]: points_for(c, points) for c in chains}
+                pbc.update({c["code"]: points_for(c, wpts) for c in wch})
+                pbc.update({c["code"]: points_for(c, spts) for c in sch})
+                foresight_verif.run(results + world, defs, pbc, events, now, log, data_dir)
+            except Exception as exc:
+                log(f"  Apprentissage : sauté ({type(exc).__name__})")
         if publish_page:   # étape 3 : page « Risques à venir » (docs/data/chains.js, réservé aux comptes validés)
             publish.write_js("chains.js", "VS_CHAINS", page_payload(results, now, len(series), world, n_world))
         return results

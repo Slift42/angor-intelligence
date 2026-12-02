@@ -107,5 +107,19 @@
       "fr": "Qualité de l'air dégradée sur une large zone",
       "en": "Poor air quality over a wide area"
     }
-  ]
+  ],
+  "verification": {
+    "categories": [
+      "wildfire"
+    ],
+    "mots": [
+      "wildfire",
+      "bushfire",
+      "forest fire",
+      "incendie",
+      "incendio forestal"
+    ],
+    "rayon_km": 100,
+    "marge_h": 48
+  }
 }

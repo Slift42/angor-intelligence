@@ -1,0 +1,99 @@
+# Foresight tous risques, mondial et auto-apprenant : plan d'action (v0.35, 2 décembre 2026)
+
+*Demande de Stef (02/12, 20 h 20) : le foresight doit couvrir tous les risques (politiques, sécuritaires, terrorisme,
+criminalité…), dans le monde entier (la France est un pilote, pas la finalité), et apprendre de lui-même en confrontant
+ses prévisions aux incidents qui se matérialisent, comme l'outil d'anticipation de l'International Crisis Group. En
+attendant des analystes, c'est Claude qui tient ce rôle. Copie dans le projet : `claude/foresight_apprentissage.md`.*
+
+## 1. Principe
+
+Une prévision n'a de valeur que si elle se vérifie. Chaque chaîne de risque dit trois choses vérifiables : **où**
+(un point de veille), **quand** (une fenêtre de temps), **quoi** (une famille d'incidents). Après coup, on regarde si un
+incident de cette famille a été constaté à cet endroit, à ce moment. Les chaînes qui se trompent souvent sont rendues
+plus exigeantes ; celles qui ratent des incidents, plus sensibles. Le tout est borné, daté, motivé et visible.
+
+```
+prévision (chaîne × point × fenêtre)  →  fenêtre close  →  incident constaté ?  →  fiabilité  →  seuils ajustés
+        ↑                                                      │ non anticipé ?                       │
+        └──────────────────────────────────────────────────────┴──────── registre ────────────────────┘
+```
+
+## 2. Ce qui est livré (v0.35)
+
+| Brique | Fichier | Contenu |
+|---|---|---|
+| Chaînes sécurité et politiques | `veille/chains_securite.py`, `config/foresight/chains/securite/` | 6 chaînes sur 807 villes du monde (capitales, villes d'un million d'habitants, préfectures françaises) : élection sous tension, grève et mobilisation, rassemblement sous menace terroriste, escalade de violence, flambée de criminalité, instabilité politique |
+| Variables | idem | incidents des 30 derniers jours autour de chaque ville (nombres sur 7 jours et **anomalies** : 7 jours contre le rythme des 23 précédents) par famille ; agenda (élections J-3 à J+3, grèves, fêtes religieuses, jours fériés) ; niveau Angor du pays ; Pulse et sa baisse sur 7 jours |
+| Registre des prévisions | `veille/foresight_verif.py` → `data/foresight_ledger.json` | chaque point au moins « à surveiller » de chaque chaîne (France, monde, sécurité), prolongé d'une collecte à l'autre sans doublon |
+| Vérification | idem | bloc `verification` de chaque chaîne : catégories Angor, mots du titre, rayon, marge ; seuls les incidents **constatés** comptent (vigilances et prévisions exclues, sources circulaires exclues) |
+| Incidents manqués | idem | incident de la famille près d'un point, que la chaîne n'avait pas vu venir |
+| Fiabilité (60 jours) | idem | précision, détection, score de Brier ; « validée par les faits » à partir de 8 pré-alertes et 60 % de précision |
+| Ajustement | `data/foresight_learning.json` | une fois par semaine au plus et par chaîne, à partir de 8 pré-alertes vérifiées : précision < 30 % → seuils + 0,05 ; précision > 70 % mais détection < 50 % (au moins 3 manqués) → seuils − 0,05 ; pré-alerte bornée entre 0,35 et 0,75 |
+| Affichage | `docs/risques.js` | filtre « Famille » (météo et climat / sécurité et politique), ligne « Fiabilité sur 60 jours : 8/11 pré-alertes confirmées… », seuils ajustés et leur raison |
+| Journal | collecte | `Apprentissage : n prévision(s) nouvelle(s), n vérifiée(s), n incident(s) manqué(s) ; sur 60 jours x/y pré-alertes confirmées par les faits ; ajustements : …` |
+
+Exemple voulu par Stef : « pluie + froid + vent → verglas → pic d'appels ». La chaîne prévoit (point, fenêtre) ; si, dans
+la fenêtre, la veille capte « carambolage sur l'A7 », « routes verglacées » près du point, la prévision est
+**confirmée** ; sinon **non confirmée**. Après 8 pré-alertes, la chaîne s'ajuste seule.
+
+## 3. Feuille de route
+
+### Axe A – Couvrir toutes les familles de risque (le moteur est le même pour toutes)
+
+| Priorité | Famille | Chaîne visée | Données (gratuites d'abord) |
+|---|---|---|---|
+| 1 | Santé | Épidémie + rassemblement (pèlerinage, fête) ou saison des pluies → santé, voyage | OMS DON, ECDC, CDC (déjà) ; ProMED, HealthMap, Africa CDC, PAHO |
+| 1 | Transport aérien | Espace aérien de conflit, fermetures | EASA CZIB, FAA NOTAM/KICZ, Safe Airspace ; NOTAM (API FAA, clé gratuite) |
+| 1 | Maritime | Piraterie, détournements | IMB PRC, MDAT-GoG, UKMTO, ReCAAP (Asie) |
+| 2 | Économie → troubles | Hausse brutale des prix (carburant, pain) + troubles récents → émeutes | FAO FPMA / WFP VAM (prix alimentaires), Banque mondiale, FMI (déjà) |
+| 2 | Infrastructures | Pannes électriques, internet coupé | Cloudflare Radar, IODA (Georgia Tech), NetBlocks (presse), ENTSO-E |
+| 2 | Cyber | Campagne active + secteur exposé | CISA KEV (déjà), CERT nationaux (flux RSS), abuse.ch |
+| 3 | Criminalité | Enlèvements, vols violents par ville | presse locale (25 pays déjà), InSight Crime, ACLED si licence |
+| 3 | Migrations, frontières | Fermetures, afflux | UNHCR, OIM DTM, Frontex |
+
+### Axe B – Apprendre mieux
+
+1. **Hausses apprises** : relier les pré-alertes vérifiées aux KPI des plateaux (Angor Coordination) pour apprendre la
+   hausse réelle d'appels par chaîne et par secteur (aujourd'hui des hypothèses).
+2. **Score de compétence** : comparer chaque chaîne à une prévision naïve (fréquence habituelle des incidents au même
+   endroit) ; une chaîne qui ne bat pas la naïve est revue.
+3. **Biais de couverture** : pondérer la vérification par la densité de nos sources dans le pays (un pays peu couvert
+   ne doit pas faire passer une bonne prévision pour une fausse alerte) ; tableau de couverture par pays.
+4. **Validation humaine** : en mode analyste, « confirmer / infirmer » une prévision ; le verdict humain prime sur le
+   verdict automatique et pèse double dans la fiabilité.
+5. **Synthèse hebdomadaire** (Telegram et rapport) : « ce que nous avions vu venir, ce que nous avons manqué ».
+6. **Propositions de chaînes** : quand une famille d'incidents est souvent manquée au même endroit, proposer (dans une
+   PR, jamais en direct) une chaîne ou un critère nouveau.
+
+### Axe C – Toujours plus de sources, toujours recoupées (séances autonomes)
+
+- Chaque séance autonome ajoute des sources, **hors d'Europe d'abord** (Afrique, Amérique latine, Asie, Moyen-Orient),
+  avec leur licence, `robots=True` pour la presse, et dit à quelle famille de vérification elles servent.
+- Toute source nouvelle passe par le recoupement existant (indépendance des éditeurs, cotation de l'Amirauté) et la
+  qualité mesurée par source (v0.13).
+- Indicateurs suivis à chaque séance : pays avec un flux CAP vivant, part des points mondiaux avec climat local,
+  nombre d'incidents constatés par pays et par famille sur 30 jours.
+
+### Axe D – Mondial avant tout
+
+La France reste le banc d'essai (vigilances fines, calibrage ONISR), mais toute brique nouvelle doit d'abord marcher
+partout : pas de source mono-pays sans équivalent mondial prévu, pas de seuil absolu sans seuil relatif au lieu.
+
+## 4. Garde-fous
+
+- Seuils ajustés **dans des bornes**, une fois par semaine au plus, avec date et raison ; jamais de modification des
+  fichiers de configuration en direct (toute nouvelle chaîne ou nouveau critère passe par une PR relue).
+- Une vigilance, une prévision ou une source qui alimente la chaîne ne peut pas la confirmer (pas de raisonnement
+  circulaire).
+- Événements, jamais personnes ; titres, résumés et liens seulement.
+- Usage non commercial des données gratuites (Open-Meteo, CAP) tant que les licences ne sont pas revues.
+
+## 5. Indicateurs de réussite (à 8 semaines)
+
+| Indicateur | Cible |
+|---|---|
+| Chaînes avec au moins 8 pré-alertes vérifiées | ≥ 12 sur 19 |
+| Précision médiane des pré-alertes | ≥ 50 %, puis ≥ 60 % |
+| Détection médiane | ≥ 40 % |
+| Pays avec vigilances officielles CAP vivantes | ≥ 100 |
+| Points mondiaux avec climat local | ≥ 95 % |
