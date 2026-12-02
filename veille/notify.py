@@ -120,7 +120,7 @@ def _telegram(texts, log):
         return False
     try:
         for text in texts:
-            for part in _chunks(text, TELEGRAM_MAX):
+            for part in _split_text(text, TELEGRAM_MAX):
                 r = http._session.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=20,
                                        json={"chat_id": chat, "text": part, "disable_web_page_preview": True})
                 if r.status_code >= 400:
@@ -150,7 +150,7 @@ def _tg_reason(r):
     return (desc or "réponse sans détail") + (f" ({hint})" if hint else "")
 
 
-def _chunks(text, n):
+def _split_text(text, n):
     """Coupe un texte trop long pour Telegram, de préférence entre deux lignes."""
     out, text = [], str(text or "")
     while len(text) > n:

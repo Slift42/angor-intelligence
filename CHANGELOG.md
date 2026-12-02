@@ -6,6 +6,9 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 
 ## v0.33 – Angor Coordination : base de données et back-office des opérations (1er décembre 2026)
 
+- **Correctif urgent (2 décembre, 12 h 30)** : la collecte s'arrêtait à l'envoi des alertes depuis la PR n° 4 (deux
+  fonctions `_chunks` de même nom dans `veille/notify.py`) ; renommée, et une erreur d'envoi (Telegram, e-mail) ne peut
+  plus bloquer la publication.
 - **Première collecte en ligne des chaînes de risque (2 décembre)** : la chaîne « aéroport dégradé » mettait 15
   aéroports sur 24 en alerte ; seuils resserrés (brouillard 400 → 100 m pendant 4 h, rafales 70 → 110 km/h), car un
   grand aéroport atterrit par brouillard. Le journal de collecte indique désormais le critère qui déclenche chaque
