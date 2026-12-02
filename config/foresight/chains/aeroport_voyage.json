@@ -1,14 +1,14 @@
 {
-  "_comment": "Chaîne de risque (doc/FORESIGHT_CHAINES.md). Aux grands aéroports seulement : brouillard dense et durable, vent fort, ou grève du contrôle aérien annoncée → retards et annulations de vols.",
+  "_comment": "Chaîne de risque (doc/FORESIGHT_CHAINES.md). Aux grands aéroports seulement : brouillard très dense et durable, vent fort, ou grève du contrôle aérien annoncée → retards et annulations de vols. 02/12/2026 : seuils resserrés après la 1re collecte en ligne (15 aéroports sur 24 en alerte) : un grand aéroport atterrit par brouillard (ILS catégorie III), la gêne réelle commence vers 150 m de visibilité ; la visibilité des modèles est souvent trop pessimiste.",
   "code": "AEROPORT_TRAV",
   "nom": {"fr": "Aéroport dégradé → assistance voyage", "en": "Disrupted airport → travel assistance"},
   "pays": "FR",
   "points": {"types": ["aeroport"]},
   "condition": {"op": "OU", "items": [
-    {"var": "visibilite", "agg": "min", "sur_h": 1, "de": 1000, "a": 200, "duree_h": 3,
-     "label": {"fr": "Brouillard dense pendant 3 h (visibilité 1 000 → 200 m)", "en": "Dense fog for 3 h (visibility 1,000 → 200 m)"}},
-    {"var": "rafales", "agg": "max", "sur_h": 3, "de": 60, "a": 90,
-     "label": {"fr": "Rafales maximales sur 3 h (60 → 90 km/h)", "en": "Peak gusts over 3 h (60 → 90 km/h)"}},
+    {"var": "visibilite", "agg": "min", "sur_h": 1, "de": 400, "a": 100, "duree_h": 4,
+     "label": {"fr": "Brouillard très dense pendant 4 h (visibilité 400 → 100 m)", "en": "Very dense fog for 4 h (visibility 400 → 100 m)"}},
+    {"var": "rafales", "agg": "max", "sur_h": 3, "de": 70, "a": 110,
+     "label": {"fr": "Rafales maximales sur 3 h (70 → 110 km/h)", "en": "Peak gusts over 3 h (70 → 110 km/h)"}},
     {"var": "greve_controle_aerien", "de": 0, "a": 1,
      "label": {"fr": "Grève du contrôle aérien annoncée (agenda)", "en": "Air traffic control strike announced (calendar)"}}
   ]},

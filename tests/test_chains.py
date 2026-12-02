@@ -257,7 +257,7 @@ def test_etape_de_collecte_de_bout_en_bout(monkeypatch, tmp_path):
     assert by["CANICULE_SANTE"]["level"] == "calme"
     assert by["AEROPORT_TRAV"]["level"] == "calme"                                  # rafales 30 km/h aux aéroports
     assert (tmp_path / "chains.json").exists() and (tmp_path / "chains_forecast.json").exists()
-    assert any("TEMPETE_HAB alerte" in m for m in logs)
+    assert any("TEMPETE_HAB alerte" in m and "par « Rafales" in m for m in logs)       # critère déclencheur au journal
     # étape 3 : données de la page « Risques à venir » (réservées aux comptes validés par le coffre)
     js = (tmp_path / "site" / "chains.js").read_text(encoding="utf-8")
     assert js.startswith("window.VS_CHAINS = ")

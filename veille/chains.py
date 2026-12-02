@@ -292,12 +292,24 @@ def evaluate(chains, points, series, now, node=None, timeout=90, max_points_out=
     return json.loads(p.stdout)["results"]
 
 
+def _driver(r):
+    """Critère le plus fort au pic du point le plus touché (« par Rafales maximales sur 3 h = 112 »), pour calibrer."""
+    def leaves(e):
+        return [e] if e.get("var") else [x for k in e.get("criteres") or [] for x in leaves(k)]
+    pts = r.get("points") or []
+    exp = (pts[0].get("explication") if pts else None) or {}
+    best = max(leaves(exp), key=lambda e: e.get("degre") or 0, default=None)
+    if not best or not best.get("degre"):
+        return ""
+    return f" ; par « {best.get('label', best.get('var'))} » = {best.get('valeur')}"
+
+
 def summary(results):
     """Ligne de journal : chaînes en pré-alerte ou en alerte, avec leurs points."""
     hot = [r for r in results if r["level"] in ("prealerte", "alerte")]
     watch = [r for r in results if r["level"] == "surveiller"]
     parts = [f"{r['code']} {'alerte' if r['level'] == 'alerte' else 'pré-alerte'} ({r['exposition']['prealerte']} point(s), "
-             f"{', '.join(p['nom'] for p in r['points'][:3])})" for r in hot]
+             f"{', '.join(p['nom'] for p in r['points'][:3])}{_driver(r)})" for r in hot]
     return (f"{len(results)} chaîne(s), {len(hot)} en pré-alerte ou alerte, {len(watch)} à surveiller"
             + (" : " + " ; ".join(parts) if parts else ""))
 

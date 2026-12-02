@@ -120,13 +120,45 @@ def _telegram(texts, log):
         return False
     try:
         for text in texts:
-            http._session.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=20,
-                               json={"chat_id": chat, "text": text,
-                                     "disable_web_page_preview": True}).raise_for_status()
+            for part in _chunks(text, TELEGRAM_MAX):
+                r = http._session.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=20,
+                                       json={"chat_id": chat, "text": part, "disable_web_page_preview": True})
+                if r.status_code >= 400:
+                    raise RuntimeError(f"{r.status_code} – {_tg_reason(r)}")
         return True
     except Exception as exc:
         log(f"  Telegram : envoi impossible : {str(exc).replace(token, '***')}")
         return False
+
+
+TELEGRAM_MAX = 4000   # limite de Telegram : 4 096 caractères par message (02/12/2026 : refus « 400 » à expliquer)
+TG_HINTS = {"chat not found": "identifiant TELEGRAM_CHAT_ID inconnu, ou le bot n'a jamais été ajouté au groupe",
+            "bot was kicked": "le bot a été retiré du groupe : le rajouter",
+            "not enough rights": "le bot n'a pas le droit d'écrire dans ce groupe",
+            "message is too long": "message trop long",
+            "group chat was upgraded": "le groupe est devenu un supergroupe : son identifiant a changé (commence par -100)",
+            "unauthorized": "jeton TELEGRAM_BOT_TOKEN refusé"}
+
+
+def _tg_reason(r):
+    """Raison renvoyée par Telegram (« Bad Request: chat not found ») + conseil ; jamais le jeton."""
+    try:
+        desc = str((r.json() or {}).get("description") or "")
+    except ValueError:
+        desc = ""
+    hint = next((h for k, h in TG_HINTS.items() if k in desc.lower()), "")
+    return (desc or "réponse sans détail") + (f" ({hint})" if hint else "")
+
+
+def _chunks(text, n):
+    """Coupe un texte trop long pour Telegram, de préférence entre deux lignes."""
+    out, text = [], str(text or "")
+    while len(text) > n:
+        cut = text.rfind("\n", 0, n)
+        cut = cut if cut > n // 2 else n
+        out.append(text[:cut])
+        text = text[cut:].lstrip("\n")
+    return out + [text]
 
 
 def _email(subject, body, log):

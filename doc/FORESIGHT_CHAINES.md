@@ -128,7 +128,7 @@ Accès : Anticipation → Tendances (lien en tête), Mon compte. Crédits Open-M
 | `FEU_HAB` | (T max. 24 h 28 → 35 °C ET humidité min. 40 → 20 % ET rafales 30 → 60 km/h ET pluie 72 h 5 → 0,5 mm) OU vigilance feux | HAB +30 % (6 h, 72 h), TRAV +10 % | 1 |
 | `CRUE_HAB` | vigilance pluie-inondation / crue OU 2 parmi (pluie 24 h 40 → 80 mm, pluie 72 h 60 → 120 mm, intensité 15 → 30 mm/h) | HAB +80 % (12 h, 120 h), AUTO +20 % | 1 |
 | `CANICULE_SANTE` | (T max. 24 h 31 → 35 °C ET T min. 24 h 18 → 21 °C) pendant 48 h OU vigilance canicule | SANTE +30 % (24 h, 96 h), AUTO +15 % | 3 |
-| `AEROPORT_TRAV` | aux aéroports : brouillard 3 h (visibilité 1 000 → 200 m) OU rafales 60 → 90 km/h OU grève du contrôle aérien | TRAV +40 % (0 h, 24 h) | 1 |
+| `AEROPORT_TRAV` | aux aéroports : brouillard 4 h (visibilité 400 → 100 m) OU rafales 70 → 110 km/h (resserré le 02/12 après la 1re collecte en ligne) OU grève du contrôle aérien | TRAV +40 % (0 h, 24 h) | 1 |
 
 Les seuils sont des valeurs de départ prudentes, à calibrer à l'étape 4. Les hausses reprennent l'ordre de grandeur des
 faisceaux types de Coordination ; à l'étape 2, les hausses apprises sur les dossiers (`ops_learned_impacts`) les remplaceront.

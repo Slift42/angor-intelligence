@@ -6,6 +6,11 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 
 ## v0.33 – Angor Coordination : base de données et back-office des opérations (1er décembre 2026)
 
+- **Première collecte en ligne des chaînes de risque (2 décembre)** : la chaîne « aéroport dégradé » mettait 15
+  aéroports sur 24 en alerte ; seuils resserrés (brouillard 400 → 100 m pendant 4 h, rafales 70 → 110 km/h), car un
+  grand aéroport atterrit par brouillard. Le journal de collecte indique désormais le critère qui déclenche chaque
+  chaîne. **Telegram** : la raison d'un refus est écrite au journal (« chat not found » → identifiant du groupe à
+  corriger…), sans jamais le jeton ; les messages trop longs sont découpés.
 - **Nouvelle page « Risques à venir »** (`risques.html`, comptes validés ; lien depuis Anticipation → Tendances et Mon
   compte) : jour par jour sur 7 jours, la carte des points de veille où une combinaison de conditions prévues (vent,
   pluie puis gel, chaleur, brouillard, vigilances, grève du contrôle aérien) annonce un pic d'activité ; pour chaque
