@@ -267,6 +267,12 @@
    "url": "https://github.com/mborsetti/airportsdata"
   },
   {
+   "nom": "IODA",
+   "licence": "Données publiques de recherche, attribution",
+   "mention": "Coupures d'internet : IODA, Internet Intelligence Lab, Georgia Tech",
+   "url": "https://ioda.inetintel.cc.gatech.edu"
+  },
+  {
    "nom": "NASA FIRMS",
    "licence": "Libre (NASA, attribution), clé d'accès gratuite",
    "mention": "Feux actifs : NASA Fire Information for Resource Management System",

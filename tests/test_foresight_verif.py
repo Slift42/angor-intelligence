@@ -15,16 +15,16 @@ ENGINE = ROOT / "docs" / "foresight-chains.js"
 NOW = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
 
 
-def ev(cat, lat, lon, days_ago=1, source="Presse", title="Incident", precision="city", eid=None):
+def ev(cat, lat, lon, days_ago=1, source="Presse", title="Incident", precision="city", eid=None, country="ML"):
     d = (NOW - timedelta(days=days_ago)).isoformat()
-    return {"id": eid or f"{cat}-{lat}-{lon}-{days_ago}", "category": cat, "lat": lat, "lon": lon, "date": d,
+    return {"id": eid or f"{cat}-{lat}-{lon}-{days_ago}", "category": cat, "lat": lat, "lon": lon, "date": d, "country": country,
             "source": source, "sources": [{"name": source}], "title": title, "precision": precision}
 
 
 # ------------------------------------------------------------------ chaînes sécurité
 def test_configuration_securite():
     cs, pts = chains_securite.load()
-    assert len(cs) == 6 and chains.validate(cs) == []
+    assert len(cs) == 7 and chains.validate(cs) == []
     assert chains.needed_vars(cs) <= set(chains.VARIABLES) and set(chains_securite.VARIABLES) == set(chains.SECURITY)
     assert all(c.get("verification", {}).get("categories") for c in cs)
     assert any(p["pays"] == "FR" for p in pts) and len({p["pays"] for p in pts}) > 200   # France comprise, monde entier
@@ -65,7 +65,8 @@ def test_etape_securite_de_bout_en_bout():
     logs = []
     res, n = chains_securite.run(events, agenda, {}, logs.append, now=NOW, context={"countries": {}, "pulse": {}})
     by = {r["code"]: r for r in res}
-    assert n > 800 and len(by) == 6 and all(r["famille"] == "securite" and r["zone"] == "MONDE" for r in res)
+    assert n > 800 and len(by) == 7 and all(r["zone"] == "MONDE" for r in res)
+    assert {r["famille"] for r in res} == {"securite", "sante"} and by["EPIDEMIE_DEPLACEMENTS"]["famille"] == "sante"
     assert by["ESCALADE_VIOLENCE"]["level"] == "alerte" and "Bamako" in {p["nom"] for p in by["ESCALADE_VIOLENCE"]["points"]}
     assert by["TROUBLES_ELECTORAUX"]["level"] in ("prealerte", "alerte") and by["TROUBLES_ELECTORAUX"]["points"][0]["nom"] == "Nairobi"
     assert by["FLAMBEE_CRIMINALITE"]["level"] == "calme"
@@ -75,7 +76,7 @@ def test_etape_securite_de_bout_en_bout():
 
 # ------------------------------------------------------------------ apprentissage
 CH = {"code": "ESCALADE_VIOLENCE", "verification": {"categories": ["attack"], "rayon_km": 100, "marge_h": 24}}
-PT = {"id": "w-ml-bamako", "nom": "Bamako", "lat": 12.65, "lon": -8.0}
+PT = {"id": "w-ml-bamako", "nom": "Bamako", "lat": 12.65, "lon": -8.0, "pays": "ML"}
 
 
 def result(level="prealerte", score=0.7, debut=None, fin=None):
@@ -155,10 +156,114 @@ def test_seuils_appris_appliques_par_le_moteur():
 
 def test_etape_complete_ne_bloque_jamais(tmp_path):
     logs = []
-    stats, changes = fv.run([{"code": "X", "points": [{"id": "p", "level": "alerte", "score": 1, "pic": NOW.isoformat()}]}],
+    stats, changes, b = fv.run([{"code": "X", "points": [{"id": "p", "level": "alerte", "score": 1, "pic": NOW.isoformat()}]}],
                             [{"code": "X"}], {"X": []}, [], NOW, logs.append, tmp_path)
     assert (tmp_path / "foresight_ledger.json").exists() and any("Apprentissage" in m for m in logs)
-    assert fv.run(None, None, None, None, NOW, logs.append, tmp_path) == ({}, [])
+    assert fv.run(None, None, None, None, NOW, logs.append, tmp_path) == ({}, [], None)
     src = (ROOT / "veille" / "chains.py").read_text(encoding="utf-8")
     assert "foresight_verif.run(" in src and "chains_securite.run(" in src
     assert 'context={"countries": country_risk, "pulse": pulse_idx}' in (ROOT / "collecte.py").read_text(encoding="utf-8")
+
+
+# ------------------------------------------------------------------ v0.36 : couverture, compétence, bilan, synthèse
+def test_pays_muet_non_verifiable_et_competence():
+    by = {"ESCALADE_VIOLENCE": CH}
+    led = {}
+    fv.record(led, result(), NOW)
+    led["predictions"][0]["pays"] = "TD"                                    # Tchad : aucune source n'en parle
+    fv.verify(led, by, fv.observed([ev("attack", 40.0, 2.0, 3, country="ES")]), NOW)
+    assert led["predictions"][0]["issue"] == "non_verifiable"
+    st = fv.reliability(led, NOW)["ESCALADE_VIOLENCE"]
+    assert st["pre"] == 0 and st["non_verifiables"] == 1                     # hors du calcul de la précision
+    # compétence : Bamako connaît une attaque tous les 3 jours, une fenêtre de 2 jours a donc ~50 % de chances naïves
+    led = {}
+    for k in range(4):
+        fv.record(led, result(debut=NOW - timedelta(days=20 - 4 * k)), NOW)
+    inc = fv.observed([ev("attack", 12.7, -8.1, d, eid=f"b{d}") for d in range(1, 30, 3)])
+    fv.verify(led, by, inc, NOW)
+    st = fv.reliability(led, NOW)["ESCALADE_VIOLENCE"]
+    assert 0.2 < st["naive"] < 0.8 and st["competence"] is not None
+    assert -1.5 <= st["competence"] <= 1
+
+
+def test_bilan_et_synthese_hebdomadaire():
+    by = {"ESCALADE_VIOLENCE": CH}
+    led = {}
+    fv.record(led, result(), NOW)
+    fv.record(led, result(debut=NOW - timedelta(days=3)), NOW)
+    inc = fv.observed([ev("attack", 12.7, -8.1, 4.8, title="Attaque à Bamako", eid="x1"),
+                       ev("attack", 12.7, -8.1, 0.5, title="Embuscade près de Bamako", eid="x2")])
+    fv.verify(led, by, inc, NOW)
+    fv.misses(led, by, {"ESCALADE_VIOLENCE": [PT]}, fv.observed([ev("attack", 12.7, -8.1, 8, eid="m1", title="Raté")]), NOW)
+    st = fv.reliability(led, NOW)
+    b = fv.bilan(led, st, {"ESCALADE_VIOLENCE": "Escalade"}, NOW)
+    assert b["confirmees"][0]["preuves"][0]["titre"] == "Attaque à Bamako" and b["confirmees"][0]["nom_chaine"] == "Escalade"
+    assert b["manques"][0]["titre"] == "Raté" and b["total"]["pre"] >= 1
+    sent = []
+    deliver = lambda head, blocks, cfg, log: sent.append((head, blocks)) or True
+    monday = datetime(2026, 12, 7, 8, 0, tzinfo=timezone.utc)
+    state = {}
+    assert not fv.weekly(state, b, [], NOW, print, deliver)                  # mercredi : rien
+    assert fv.weekly(state, b, ["ESCALADE_VIOLENCE : trop de fausses alertes"], monday, print, deliver)
+    assert not fv.weekly(state, b, [], monday + timedelta(hours=2), print, deliver)   # une fois par semaine
+    head, blocks = sent[0]
+    assert "bilan du foresight" in head and any("Vu venir" in x for x in blocks) and any("Manqué" in x for x in blocks)
+    assert any("Seuils ajustés" in x for x in blocks)
+
+
+def test_bilan_dans_les_donnees_de_la_page():
+    page = chains.page_payload([], NOW, 300, [], 0, {"total": {"pre": 3, "pre_ok": 2}})
+    assert page["bilan"]["total"]["pre_ok"] == 2
+
+
+def test_sante_a_l_echelle_du_pays():
+    if not shutil.which("node"):
+        pytest.skip("node absent")
+    who = [ev("health", 17.0, -4.0, d, source="WHO", precision="country", eid=f"w{d}") for d in (1, 2, 4)]
+    res, _ = chains_securite.run(who, [], {}, print, now=NOW)
+    e = next(r for r in res if r["code"] == "EPIDEMIE_DEPLACEMENTS")
+    assert e["level"] == "alerte" and [p["nom"] for p in e["points"]] == ["Bamako"]
+    # vérification : un cas signalé dans le pays (même sans position précise) confirme la prévision
+    cs, pts = chains_securite.load()
+    spec = next(c for c in cs if c["code"] == "EPIDEMIE_DEPLACEMENTS")
+    led = {}
+    fv.record(led, [{**e, "points": [{**p, "pays": "ML"} for p in e["points"]]}], NOW - timedelta(days=10))
+    led["predictions"][0].update(debut=(NOW - timedelta(days=10)).timestamp(), fin=(NOW - timedelta(days=9)).timestamp())
+    later = fv.observed([ev("health", 17.0, -4.0, 8, source="WHO", precision="country", eid="later")])
+    fv.verify(led, {"EPIDEMIE_DEPLACEMENTS": spec}, later, NOW)
+    assert led["predictions"][0]["issue"] == "confirmee"
+
+
+def test_verdict_de_l_analyste_prime_et_compte_double():
+    led = {}
+    fv.record(led, result(), NOW)
+    pid = led["predictions"][0]["id"]
+    assert pid.startswith("ESCALADE_VIOLENCE|w-ml-bamako|")
+    fv.verify(led, {"ESCALADE_VIOLENCE": CH}, [], NOW)                      # automatique : non confirmée (pays couvert ?)
+    assert fv.apply_verdicts(led, {pid: {"verdict": "confirmee", "note": "Vu sur place"}}, NOW) == 1
+    p = led["predictions"][0]
+    assert p["issue"] == "confirmee" and p["humain"] and p["note"] == "Vu sur place"
+    st = fv.reliability(led, NOW)["ESCALADE_VIOLENCE"]
+    assert (st["pre"], st["pre_ok"]) == (2, 2)
+    assert fv.apply_verdicts(led, {pid: {"verdict": "confirmee"}}, NOW) == 0          # déjà appliqué
+    assert fv.apply_verdicts(led, {pid: {"verdict": "peut-être"}}, NOW) == 0          # verdict inconnu ignoré
+    assert (ROOT / "config" / "foresight" / "verdicts.json").exists()
+
+
+def test_coupure_internet_signal_d_instabilite():
+    if not shutil.which("node"):
+        pytest.skip("node absent")
+    ioda = [{**ev("infrastructure", 32.4, 53.7, 1, source="IODA", precision="country", country="IR"), "id": "i1"}]
+    unrest = [ev("unrest", 35.7, 51.4, d, country="IR") for d in (1, 2, 3)]
+    res, _ = chains_securite.run(ioda + unrest, [], {}, print, now=NOW)
+    inst = next(r for r in res if r["code"] == "INSTABILITE_POLITIQUE")
+    assert inst["level"] in ("prealerte", "alerte") and inst["points"][0]["nom"] == "Tehran"
+
+
+def test_pistes_d_amelioration():
+    led = {"manques": [{"chain": "ESCALADE_VIOLENCE", "incident": f"m{k}", "titre": f"Attaque {k}",
+                        "t": (NOW - timedelta(days=k + 1)).timestamp(), "point": "w-ml-bamako", "nom": "Bamako", "pays": "ML"}
+                       for k in range(4)]
+           + [{"chain": "ESCALADE_VIOLENCE", "incident": "x", "titre": "Isolé", "t": NOW.timestamp() - 86400, "pays": "NE"}]}
+    p = fv.leads(led, {"ESCALADE_VIOLENCE": "Escalade"}, NOW)
+    assert len(p) == 1 and p[0]["pays"] == "ML" and p[0]["manques"] == 4 and len(p[0]["exemples"]) == 3

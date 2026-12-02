@@ -113,6 +113,14 @@
       "max_age_days": 60
     },
     {
+      "id": "ioda",
+      "type": "ioda",
+      "enabled": true,
+      "name": "IODA – coupures d'internet (Georgia Tech)",
+      "license": "Données publiques de recherche, attribution (IODA, Georgia Tech Internet Intelligence Lab)",
+      "days": 3
+    },
+    {
       "id": "nws",
       "type": "nws",
       "enabled": true,

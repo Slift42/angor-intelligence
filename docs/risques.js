@@ -24,7 +24,12 @@
   const fmtDay = d => new Date(d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
   const nom = o => (o && (o.fr || o.en)) || '';
   const S = { day: 0, sector: '', chain: null, data: null, map: null, layer: null, zone: 'FR', fam: '' };
-  const famOf = c => c.famille === 'securite' ? 'securite' : 'meteo';
+  const famOf = c => c.famille || 'meteo';
+  // v0.36 : mode analyste (?analyste=1) : confirmer ou infirmer une prévision, puis exporter config/foresight/verdicts.json
+  const ANALYST = /[?&]analyste=1/.test(location.search);
+  let MINE = {};
+  try { MINE = JSON.parse(localStorage.getItem('vs-verdicts') || '{}') || {}; } catch (e) { MINE = {}; }
+  const saveMine = () => { try { localStorage.setItem('vs-verdicts', JSON.stringify(MINE)); } catch (e) { /* */ } };
   const zoneOf = c => c.zone || (c.pays === 'MONDE' ? 'MONDE' : 'FR');
   const world = () => S.zone === 'MONDE';
 
@@ -66,7 +71,7 @@
         }).join('')}</div></div>
         ${D.points_monde ? `<div><div class="meta" style="margin-bottom:4px">Zone</div><div class="days" role="group" aria-label="Zone">${[['FR', 'France'], ['MONDE', 'Monde']].map(([z, t]) =>
           `<button type="button" data-zone="${z}" aria-pressed="${S.zone === z}">${t}<small>${z === 'FR' ? D.points : D.points_monde} points</small></button>`).join('')}</div></div>` : ''}
-        ${(D.chains || []).some(c => famOf(c) === 'securite' && zoneOf(c) === S.zone) ? `<label class="f">Famille<select class="i" id="rk-fam"><option value="">Toutes</option><option value="meteo"${S.fam === 'meteo' ? ' selected' : ''}>Météo et climat</option><option value="securite"${S.fam === 'securite' ? ' selected' : ''}>Sécurité et politique</option></select></label>` : ''}
+        ${(D.chains || []).some(c => famOf(c) !== 'meteo' && zoneOf(c) === S.zone) ? `<label class="f">Famille<select class="i" id="rk-fam"><option value="">Toutes</option>${[['meteo', 'Météo et climat'], ['securite', 'Sécurité et politique'], ['sante', 'Santé']].map(([k, t]) => `<option value="${k}"${S.fam === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
         <label class="f">Secteur<select class="i" id="rk-sector"><option value="">Tous</option>${sectors.map(s => `<option value="${esc(s)}"${s === S.sector ? ' selected' : ''}>${esc(sector(s))}</option>`).join('')}</select></label>
         ${S.chain ? '<button class="btn small" id="rk-all" type="button">Toutes les chaînes</button>' : ''}
       </div></div>
@@ -78,6 +83,7 @@
           ${calm.length ? `<div class="card"><h3 style="margin:0 0 6px;font-size:15px">Calmes</h3><p class="meta" style="margin:0">${calm.map(c => esc(nom(c.nom))).join(' · ')}</p></div>` : ''}
         </div>
       </div>
+      ${bilanCard(chains)}
       <div class="card foot-note">
         <p style="margin:0 0 6px"><strong>Comment lire.</strong> Une chaîne relie des conditions prévues (par exemple pluie puis gel) à une conséquence (routes glissantes) et à une hausse d’activité attendue pour un métier (assistance automobile). Chaque condition reçoit un degré de 0 à 100 % ; « toutes » retient le plus faible, « l’une » le plus fort. À surveiller dès 25 %, pré-alerte dès 50 %, alerte dès 80 %. Les hausses affichées sont des hypothèses de départ, en cours de calibration sur l’historique.</p>
         ${world() ? `<p style="margin:0 0 6px"><strong>Monde.</strong> Les seuils de chaleur, de froid, de vent et de pluie sont relatifs au climat du lieu (« au-dessus de ce qui est rare ici ») ; ils s'ajoutent aux vigilances officielles des services météorologiques nationaux et, aux aéroports, aux prévisions d'aérodrome (TAF). Climat : ${esc((D.attribution || {}).climat || 'NASA POWER')} ; vigilances : ${esc((D.attribution || {}).vigilances_monde || '')} ; aviation : ${esc((D.attribution || {}).aviation || '')} ; points : ${esc((D.attribution || {}).points_monde || '')}.</p>` : ''}
@@ -86,6 +92,16 @@
     main.querySelectorAll('.days button[data-day]').forEach(b => { b.onclick = () => { S.day = +b.dataset.day; render(); }; });
     main.querySelectorAll('.days button[data-zone]').forEach(b => { b.onclick = () => { S.zone = b.dataset.zone; S.chain = null; render(); }; });
     $('#rk-sector').onchange = e => { S.sector = e.target.value; S.chain = null; render(); };
+    main.querySelectorAll('button[data-vid]').forEach(b => {
+      b.onclick = () => { MINE[b.dataset.vid] = { verdict: b.dataset.v, date: new Date().toISOString().slice(0, 10) }; saveMine(); render(); };
+    });
+    if ($('#rk-export-verdicts')) $('#rk-export-verdicts').onclick = () => {
+      const all = Object.assign({ _comment: 'Verdicts de l’analyste sur les prévisions des chaînes de risque (exporté depuis risques.html?analyste=1).' },
+        (S.data.bilan || {}).verdicts || {}, MINE);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(all, null, 2)], { type: 'application/json' }));
+      a.download = 'verdicts.json'; document.body.appendChild(a); a.click(); a.remove();
+    };
     if ($('#rk-fam')) $('#rk-fam').onchange = e => { S.fam = e.target.value; S.chain = null; render(); };
     if ($('#rk-all')) $('#rk-all').onclick = () => { S.chain = null; render(); };
     main.querySelectorAll('.chain[data-code]').forEach(el => {
@@ -108,12 +124,39 @@
     </div>`;
   }
 
+  // v0.36 : bilan des prévisions (14 jours) : vu venir (avec la preuve), non confirmé, incidents manqués
+  function bilanCard() {
+    const B = S.data.bilan;
+    if (!B || !B.total) return '';
+    const codes = new Set((S.data.chains || []).filter(c => zoneOf(c) === S.zone && (!S.fam || famOf(c) === S.fam)).map(c => c.code));
+    const mine = xs => (xs || []).filter(x => codes.has(x.chaine)).slice(0, 6);
+    const ok = mine(B.confirmees), ko = mine(B.non_confirmees), ms = mine(B.manques);
+    const rows = Object.entries(B.chaines || {}).filter(([k, v]) => codes.has(k) && v.pre);
+    if (!ok.length && !ko.length && !ms.length && !rows.length) {
+      return '<div class="card"><h3 style="margin:0 0 6px;font-size:15px">Bilan des prévisions</h3><p class="meta" style="margin:0">Les premières prévisions sont en cours de vérification : chacune sera confrontée aux incidents réellement constatés une fois sa fenêtre passée.</p></div>';
+    }
+    const nm = c => esc(((S.data.chains || []).find(x => x.code === c.chaine) || {}).nom ? nom(((S.data.chains || []).find(x => x.code === c.chaine)).nom) : c.nom_chaine || c.chaine);
+    const cur = x => (MINE[x.id] || (B.verdicts || {})[x.id] || {}).verdict;
+    const act = x => !ANALYST || !x.id ? (x.humain ? ' <span class="meta">(analyste)</span>' : '') : [['confirmee', '✓ Confirmer'], ['non_confirmee', '✗ Infirmer']].map(([v, t]) => ` <button type="button" class="btn small" data-vid="${esc(x.id)}" data-v="${v}" aria-pressed="${cur(x) === v}"${cur(x) === v ? ' style="outline:2px solid currentColor;font-weight:700"' : ''}>${t}</button>`).join('');
+    const li = (x, extra) => `<li><b>${esc(x.point || '')}</b> · ${nm(x)}${extra ? ` · ${extra}` : ''}${x.id ? act(x) : ''}</li>`;
+    const pct = v => v == null ? '—' : `${Math.round(v * 100)} %`;
+    return `<div class="card"><h3 style="margin:0 0 6px;font-size:15px">Bilan des prévisions : ce que nous avions vu venir</h3>
+      <p class="meta" style="margin:0 0 8px">Chaque pré-alerte est confrontée aux incidents réellement constatés par la veille une fois sa fenêtre passée. Une prévision dans un pays où nos sources ne relèvent presque rien est « non vérifiable » et ne compte pas.</p>
+      ${rows.length ? `<table class="rk-bilan" style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px"><tr><th style="text-align:left">Chaîne</th><th>Confirmées</th><th>Précision</th><th>Compétence</th><th>Manqués</th></tr>${rows.map(([k, v]) => `<tr><td>${esc(nom(((S.data.chains || []).find(c => c.code === k) || {}).nom) || k)}${v.validee ? ' ✓' : ''}</td><td style="text-align:center">${v.pre_ok}/${v.pre}</td><td style="text-align:center">${pct(v.precision)}</td><td style="text-align:center">${v.competence == null ? '—' : (v.competence > 0 ? '+' : '') + v.competence}</td><td style="text-align:center">${v.manques}</td></tr>`).join('')}</table>` : ''}
+      ${ok.length ? `<p style="margin:6px 0 2px"><strong>Vu venir</strong></p><ul class="why">${ok.map(x => li(x, x.preuves && x.preuves[0] ? `« ${esc(x.preuves[0].titre)} »` : '')).join('')}</ul>` : ''}
+      ${ko.length ? `<p style="margin:6px 0 2px"><strong>Non confirmé</strong></p><ul class="why">${ko.map(x => li(x, esc(fmtT(x.debut)))).join('')}</ul>` : ''}
+      ${ms.length ? `<p style="margin:6px 0 2px"><strong>Non anticipé</strong></p><ul class="why">${ms.map(x => li(x, `« ${esc(x.titre || '')} »`)).join('')}</ul>` : ''}
+      ${(B.pistes || []).filter(x => codes.has(x.chaine)).length ? `<p style="margin:6px 0 2px"><strong>Pistes d’amélioration</strong></p><ul class="why">${(B.pistes || []).filter(x => codes.has(x.chaine)).slice(0, 5).map(x => `<li>${nm(x)} · ${esc(x.pays)} : ${esc(x.piste)}</li>`).join('')}</ul>` : ''}
+      ${ANALYST ? `<p style="margin:8px 0 0"><button type="button" class="btn small" id="rk-export-verdicts">Exporter verdicts.json (${Object.keys(MINE).length})</button> <span class="meta">puis remplacez config/foresight/verdicts.json et lancez publier.bat ; votre verdict prime et compte double.</span></p>` : ''}
+      <p class="meta" style="margin:6px 0 0">Compétence : gain par rapport à une prévision naïve (le rythme habituel des incidents au même endroit) ; au-dessus de 0, la chaîne apporte une information.</p></div>`;
+  }
+
   // v0.35 : fiabilité mesurée (prévisions confrontées aux incidents constatés) et seuils appris
   function fiab(c) {
     const f = c.fiabilite, a = c.apprentissage;
     if (!f && !a) return '<p class="meta">Fiabilité : en cours de mesure (prévisions confrontées aux incidents constatés).</p>';
     const pct = x => x == null ? '—' : `${Math.round(x * 100)} %`;
-    return `<p class="meta">${f ? `Fiabilité sur 60 jours : <b>${f.pre_ok}/${f.pre}</b> pré-alertes confirmées par des incidents (${pct(f.precision)}), ${f.manques} incident(s) non anticipé(s)${f.validee ? ' · <b>validée par les faits</b>' : ''}` : ''}${a ? ` · seuils ajustés le ${esc(a.dernier.date)} (pré-alerte ${esc(a.niveaux.prealerte)}) : ${esc(a.dernier.raison)}` : ''}</p>`;
+    return `<p class="meta">${f ? `Fiabilité sur 60 jours : <b>${f.pre_ok}/${f.pre}</b> pré-alertes confirmées par des incidents (${pct(f.precision)}), ${f.manques} incident(s) non anticipé(s)${f.competence != null ? `, compétence ${f.competence > 0 ? '+' : ''}${f.competence}` : ''}${f.non_verifiables ? `, ${f.non_verifiables} non vérifiable(s)` : ''}${f.validee ? ' · <b>validée par les faits</b>' : ''}` : ''}${a ? ` · seuils ajustés le ${esc(a.dernier.date)} (pré-alerte ${esc(a.niveaux.prealerte)}) : ${esc(a.dernier.raison)}` : ''}</p>`;
   }
 
   function drawMap(chains) {

@@ -1,0 +1,3 @@
+{
+  "_comment": "Verdicts de l'analyste sur les prévisions des chaînes de risque (doc/FORESIGHT_APPRENTISSAGE.md). Exporté depuis risques.html?analyste=1 (bouton « Exporter verdicts.json ») : remplacer ce fichier, puis publier.bat. Clé = identifiant de la prévision (chaîne|point|heure) ; verdict = confirmee ou non_confirmee ; il prime sur le verdict automatique et compte double."
+}

@@ -57,6 +57,15 @@
               "fr": "Niveau Angor du pays (3 → 5)",
               "en": "Angor country level (3 → 5)"
             }
+          },
+          {
+            "var": "coupure_internet_7j",
+            "de": 0,
+            "a": 1,
+            "label": {
+              "fr": "Coupure d'internet nationale sur 7 jours (IODA)",
+              "en": "Nationwide Internet outage over 7 days (IODA)"
+            }
           }
         ]
       }

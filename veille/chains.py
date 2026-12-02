@@ -46,7 +46,7 @@ WORLD = ["chaleur_rel", "froid_rel", "vent_rel", "pluie_rel", "vigilance_froid",
 # variables des chaînes sécurité et politiques (veille/chains_securite.py, v0.35) : incidents, agenda, niveau, Pulse
 SECURITY = ["troubles_7j", "troubles_anomalie", "violences_7j", "violences_anomalie", "crime_7j", "crime_anomalie",
             "politique_7j", "terrorisme_30j", "election_proche", "greve_annoncee", "rassemblement", "niveau_pays",
-            "pulse", "pulse_baisse_7j"]
+            "pulse", "pulse_baisse_7j", "epidemie_pays_7j", "epidemie_pays_30j", "epidemie_anomalie", "coupure_internet_7j"]
 VARIABLES = sorted(OPEN_METEO) + ["pluie_verglacante"] + QUALITATIVE + WORLD + SECURITY
 
 # vigilance Angor (titre de l'événement Meteoalarm « Vigilance orange vent – France … ») → variable
@@ -326,7 +326,7 @@ ATTRIBUTION = {"meteo": "Weather data by Open-Meteo.com (CC BY 4.0)", "meteo_url
                "points": "GeoNames (CC BY 4.0)", "vigilances": "Meteoalarm / EUMETNET, Météo-France, Vigicrues"}
 
 
-def page_payload(results, now, n_points, world=None, n_world=0):
+def page_payload(results, now, n_points, world=None, n_world=0, bilan=None):
     """Données de docs/risques.html : résultats par chaîne (points non calmes avec frise J0 à J+7 et explication),
     secteurs touchés, date de calcul et attributions ; chaînes mondiales (zone « MONDE ») à la suite, v0.34.
     Rien de personnel : des prévisions en des points fixes."""
@@ -339,7 +339,7 @@ def page_payload(results, now, n_points, world=None, n_world=0):
         from .chains_monde import ATTRIBUTION as WORLD_ATTR
         attribution.update(WORLD_ATTR)
     return {"generated": now.astimezone(timezone.utc).isoformat(), "points": n_points, "points_monde": n_world,
-            "sectors": sectors, "chains": allr, "attribution": attribution}
+            "sectors": sectors, "chains": allr, "attribution": attribution, "bilan": bilan}
 
 
 # ------------------------------------------------------------------ 5. étape de la collecte
@@ -395,7 +395,7 @@ def run(events, agenda_events, settings, log, now=None, data_dir=DATA, publish_p
         (data_dir / "chains.json").write_text(json.dumps({"generated": now.isoformat(), "points": len(series),
                                                           "results": results}, ensure_ascii=False), encoding="utf-8")
         log(f"  Chaînes de risque : {summary(results)}")
-        world, n_world = [], 0
+        world, n_world, bilan = [], 0, None
         if world_step:   # étape 5 : chaînes mondiales (jamais bloquant, résultats à part : data/chains_monde.json)
             from . import chains_monde, chains_securite, foresight_verif
             world, n_world = chains_monde.run(events, agenda_events, settings, log, now=now, data_dir=data_dir, learned=inject)
@@ -411,11 +411,11 @@ def run(events, agenda_events, settings, log, now=None, data_dir=DATA, publish_p
                 pbc = {c["code"]: points_for(c, points) for c in chains}
                 pbc.update({c["code"]: points_for(c, wpts) for c in wch})
                 pbc.update({c["code"]: points_for(c, spts) for c in sch})
-                foresight_verif.run(results + world, defs, pbc, events, now, log, data_dir)
+                _, _, bilan = foresight_verif.run(results + world, defs, pbc, events, now, log, data_dir)
             except Exception as exc:
                 log(f"  Apprentissage : sauté ({type(exc).__name__})")
         if publish_page:   # étape 3 : page « Risques à venir » (docs/data/chains.js, réservé aux comptes validés)
-            publish.write_js("chains.js", "VS_CHAINS", page_payload(results, now, len(series), world, n_world))
+            publish.write_js("chains.js", "VS_CHAINS", page_payload(results, now, len(series), world, n_world, bilan))
         return results
     except Exception as exc:  # ne fait jamais échouer la collecte
         log(f"  Chaînes de risque : sautées ({type(exc).__name__})")
