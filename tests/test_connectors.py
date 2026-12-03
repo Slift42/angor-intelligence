@@ -239,3 +239,58 @@ def test_ioda_coupures_nationales(countries):
     assert ioda.parse({"data": {"events": data["data"][:1]}}, _ctx(countries), {})[0]["country"] == "IR"
     assert ioda.parse([{"entityType": "country", "entityCode": "ir", "from": t - 7200, "until": t, "score": 5000}],
                       _ctx(countries), {})[0]["country"] == "IR"                   # format « ioda »
+
+
+# ------------------------------------------------------------------ Cloudflare Radar (coupures d'internet et cause, v0.36)
+def _cf(id, locs, cause, otype, start, end=None, **kw):
+    return {"id": id, "locations": locs, "startDate": start, "endDate": end, "eventType": "OUTAGE",
+            "outage": {"outageCause": cause, "outageType": otype}, "scope": kw.pop("scope", ""),
+            "description": kw.pop("description", ""), "linkedUrl": kw.pop("linkedUrl", ""), "asns": [], **kw}
+
+
+def test_cloudflare_radar_coupures_et_causes(countries):
+    from veille.connectors import cloudflare_radar as cf
+    h = lambda n: (NOW - timedelta(hours=n)).isoformat().replace("+00:00", "Z")   # noqa: E731
+    data = {"success": True, "result": {"annotations": [
+        _cf("a1", ["IQ"], "GOVERNMENT_DIRECTED", "NATIONWIDE", h(30), h(27), description="Exam-related shutdown.",
+            linkedUrl="https://x.com/CloudflareRadar/status/1"),
+        _cf("a2", ["CU", "ZZ"], "POWER_OUTAGE", "REGIONAL", h(5), scope="Multiple provinces"),     # pays inconnu ignoré
+        _cf("a3", ["PK"], "CABLE_CUT", "NETWORK", h(10), h(4)),                 # un seul réseau, cause de sûreté : gardé
+        _cf("a4", ["BR"], "TECHNICAL_PROBLEM", "NETWORK", h(10), h(9)),         # un seul réseau, panne banale : écarté
+        _cf("a5", ["US"], "MAINTENANCE", "NATIONWIDE", h(10), h(9)),            # maintenance programmée : écartée
+        _cf("a6", ["US"], "TECHNICAL_PROBLEM", "PLATFORM", h(10), h(9)),        # panne d'un service en ligne : écartée
+        _cf("a7", ["SD"], "MILITARY_ACTION", "REGIONAL", h(24 * 20)),           # trop ancienne
+        _cf("a8", ["UA"], "CYBERATTACK", "REGIONAL", h(3)),
+        {**_cf("a9", ["SY"], "UNKNOWN", "NATIONWIDE", h(3)), "eventType": "ANOMALY"},   # anomalie non confirmée
+    ]}}
+    ev = cf.parse(data, _ctx(countries), {})
+    assert [(e["country"], e["severity"], e["category"]) for e in ev] == [
+        ("IQ", 3, "infrastructure"), ("CU", 2, "infrastructure"), ("PK", 2, "infrastructure"), ("UA", 2, "cyber")]
+    iq, cu = ev[0], ev[1]
+    assert iq["source"] == "Cloudflare Radar" and iq["precision"] == "country" and iq["id"] == "cfradar-a1-IQ"
+    assert "government-directed" in iq["tags"] and "nationwide" in iq["tags"] and "internet" in iq["tags"]
+    assert iq["title"].endswith("shutdown ordered by the authorities") and "3.0 h" in iq["summary"]
+    assert iq["url"] == "https://x.com/CloudflareRadar/status/1" and "Exam-related" in iq["summary"]
+    assert "power" in cu["tags"] and "ongoing" in cu["summary"] and "Multiple provinces" in cu["title"]
+    assert cf.parse({"success": True, "result": {}}, _ctx(countries), {}) == []
+    assert cf.parse(None, _ctx(countries), {}) == []
+
+
+def test_cloudflare_radar_sans_jeton_ignore(countries, monkeypatch):
+    from veille.connectors import cloudflare_radar as cf
+    from veille.http import AuthMissing
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
+    with pytest.raises(AuthMissing):
+        cf.fetch({}, _ctx(countries))
+    seen = {}
+
+    def fake(url, **kw):
+        seen.update(kw)
+        return {"success": True, "result": {"annotations": []}}
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", " jeton-de-test\n")
+    monkeypatch.setattr(cf.http, "get_json", fake)
+    assert cf.fetch({}, _ctx(countries)) == []
+    assert seen["headers"]["Authorization"] == "Bearer jeton-de-test" and seen["params"]["dateRange"] == "7d"
+    monkeypatch.setattr(cf.http, "get_json", lambda url, **kw: {"success": False, "errors": [{"message": "Invalid token"}]})
+    with pytest.raises(RuntimeError, match="Invalid token"):
+        cf.fetch({}, _ctx(countries))

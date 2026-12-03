@@ -116,14 +116,23 @@ def _health_by_country(events, now_s):
     return out
 
 
+# causes de coupure sans lien avec une crise politique (étiquettes posées par Cloudflare Radar, v0.36)
+OUTAGE_NON_POLITICAL = {"power", "weather", "earthquake", "fire", "cable-cut", "technical"}
+
+
 def _outages_by_country(events, now_s):
-    """Coupures d'internet nationales mesurées par IODA sur 7 jours, par pays (v0.36)."""
-    out = {}
+    """Coupures d'internet nationales mesurées sur 7 jours, par pays : IODA (v0.36) et Cloudflare Radar (v0.36).
+    Une coupure dont la cause connue est une panne électrique, une intempérie, un câble… ne compte pas comme signal
+    politique ; une même coupure vue par les deux réseaux le même jour compte une fois."""
+    days = {}
     for e in events or []:
         t = _ts(e.get("date"))
-        if e.get("source") == "IODA" and e.get("country") and t is not None and t >= now_s - 7 * 86400:
-            out[e["country"].upper()] = out.get(e["country"].upper(), 0) + 1
-    return out
+        if e.get("source") not in ("IODA", "Cloudflare Radar") or not e.get("country") or t is None or t < now_s - 7 * 86400:
+            continue
+        if OUTAGE_NON_POLITICAL & set(e.get("tags") or []):
+            continue
+        days.setdefault(e["country"].upper(), set()).add(t // 86400)
+    return {iso: len(d) for iso, d in days.items()}
 
 
 def series(points, events, agenda, countries, pulse, now):

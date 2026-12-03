@@ -19,6 +19,12 @@ Après le regroupement des doublons (veille/dedupe.py) et avant la cotation de l
    par erreur, mal localisé ou imaginaire.
    Deux réseaux sismiques en désaccord sur la magnitude (écart ≥ 0,5) : écart signalé.
 
+   **Coupures d'internet (v0.36).** IODA (Georgia Tech) et Cloudflare Radar mesurent la connectivité par des moyens
+   indépendants : deux mesures d'un même pays à moins de 12 h d'écart sont une seule coupure, confirmée par deux
+   capteurs (la fiche IODA garde son identifiant et reçoit la cause donnée par Cloudflare : coupure ordonnée, panne
+   électrique, câble…). Les titres de presse qui parlent d'une coupure d'internet (une cinquantaine de formulations en
+   15 langues) dans le même pays, publiés de 6 h avant à 72 h après le début de la mesure, sont rattachés à la fiche.
+
 3. **Démentis.** Un titre de contexte qui dément (« fake », « hoax », « démenti », « no factual basis »,
    « desmiente »…) et raconte la même histoire (mêmes mots, même pays, ± 3 jours) marque l'événement
    « démenti signalé » (crédibilité 4) avec le lien vers le démenti. L'analyste tranche (verified.json).
@@ -32,8 +38,8 @@ from .dedupe import story_tokens
 from .geo import haversine_km
 from .model import parse_iso
 
-SENSORS = {"USGS", "EMSC", "GDACS", "NASA EONET", "NWS", "Meteoalarm", "NOAA NHC", "PTWC", "NTWC", "Smithsonian GVP",
-           "Copernicus EMS", "Vigicrues", "Bison Futé"}
+SENSORS = {"USGS", "EMSC", "GDACS", "IODA", "Cloudflare Radar", "NASA EONET", "NWS", "Meteoalarm", "NOAA NHC", "PTWC", "NTWC",
+           "Smithsonian GVP", "Copernicus EMS", "Vigicrues", "Bison Futé"}
 OFFICIAL = {"WHO", "CDC", "ECDC", "UCDP", "CISA", "MEAE", "FCDO", "Auswärtiges Amt"}
 # famille → (catégories, distance max km, heures avant l'article, heures après)
 CONFIRMABLE = {
@@ -42,6 +48,21 @@ CONFIRMABLE = {
     "volcano": ({"volcano"}, 150, 24 * 14, 48),
 }
 CAT_FAMILY = {"earthquake": "earthquake", "cyclone": "cyclone", "volcano": "volcano"}
+# coupures d'internet mesurées (v0.36) : capteurs, fenêtre entre deux mesures, fenêtre des articles (avant, après)
+OUTAGE_SENSORS = ("IODA", "Cloudflare Radar")
+OUTAGE_PAIR_HOURS = 12
+OUTAGE_PRESS_HOURS = (6, 72)
+OUTAGE_WORDS = [
+    "internet shutdown", "internet blackout", "internet outage", "internet cut", "internet disruption", "internet down",
+    "internet restored", "cut off internet", "cuts internet", "shut down the internet", "shuts down internet", "net shutdown",
+    "coupure d'internet", "coupure internet", "coupure du reseau internet", "internet coupe", "internet suspendu",
+    "panne d'internet", "corte de internet", "apagon de internet", "caida de internet", "sin internet",
+    "interrupcao da internet", "apagao de internet", "queda da internet", "blackout di internet", "internetsperre",
+    "internetausfall", "internet kesintisi", "internet padam", "pemutusan internet", "gangguan internet",
+    "отключение интернета", "отключили интернет", "отключения интернета", "відключення інтернету",
+    "قطع الإنترنت", "انقطاع الإنترنت", "قطع الانترنت", "انقطاع الانترنت", "قطعی اینترنت", "قطع اینترنت",
+    "इंटरनेट बंद", "इंटरनेट सेवा बंद", "انٹرنیٹ بند", "ইন্টারনেট বন্ধ", "kuzimwa kwa intaneti", "huduma ya intaneti",
+]
 MAG_RE = re.compile(r"\b(?:m|mag(?:nitude)?)\s*([1-9](?:\.\d)?)\b", re.I)
 
 # Groupes de presse : une reprise interne au groupe n'est pas une source indépendante
@@ -205,6 +226,84 @@ def sensor_check(events):
     return [e for e in events if e["id"] not in gone]
 
 
+_OUTAGE_RE = None
+
+
+def _outage_re():
+    global _OUTAGE_RE
+    if _OUTAGE_RE is None:
+        words = sorted({_norm(w) for w in OUTAGE_WORDS}, key=len, reverse=True)
+        _OUTAGE_RE = re.compile(r"(?<!\w)(?:" + "|".join(re.escape(w) for w in words) + r")", re.I)
+    return _OUTAGE_RE
+
+
+def is_outage_story(title):
+    """Vrai si le titre raconte une coupure d'internet (formulations multilingues de OUTAGE_WORDS)."""
+    return bool(_outage_re().search(_norm(title)))
+
+
+def _absorb(o, e):
+    o["sources"] = (o.get("sources") or []) + [s for s in e.get("sources") or [] if s not in (o.get("sources") or [])]
+    o["sources"] = o["sources"][:25]
+    o["merged"] = list(dict.fromkeys((o.get("merged") or []) + [e["id"]] + list(e.get("merged") or [])))
+    if "multi-source" not in (o.get("tags") or []):
+        o["tags"] = sorted(set(o.get("tags") or []) | {"multi-source"})
+
+
+def outage_check(events):
+    """Coupures d'internet (v0.36) : une seule fiche par coupure quand IODA et Cloudflare Radar la mesurent tous deux
+    (même pays, ± 12 h), et les articles de presse qui la racontent rattachés à la mesure.
+    Renvoie la liste sans les fiches absorbées."""
+    def start(e):
+        return parse_iso(e.get("start") or e["date"])
+
+    meas = [e for e in events if e.get("source") in OUTAGE_SENSORS and e.get("country") and "internet" in (e.get("tags") or [])]
+    if not meas:
+        return events
+    gone = set()
+    ioda = [e for e in meas if e["source"] == "IODA"]
+    for c in (e for e in meas if e["source"] == "Cloudflare Radar"):
+        best = None
+        for o in ioda:
+            if o["country"] != c["country"]:
+                continue
+            dh = abs((start(c) - start(o)).total_seconds()) / 3600
+            if dh <= OUTAGE_PAIR_HOURS and (best is None or dh < best[0]):
+                best = (dh, o)
+        if not best:
+            continue
+        o = best[1]
+        _absorb(o, c)
+        o["tags"] = sorted(set(o["tags"]) | set(c.get("tags") or []))
+        o["severity"] = max(o.get("severity") or 1, c.get("severity") or 1)
+        o["confirmed_by"] = sorted(set(o.get("confirmed_by") or []) | {"Cloudflare Radar"})
+        cause = (c.get("title") or "").rsplit(": ", 1)[-1]
+        if cause and "Cloudflare Radar" not in (o.get("summary") or ""):
+            o["summary"] = f"{o.get('summary') or ''} Confirmed by Cloudflare Radar (cause: {cause}).".strip()
+        gone.add(c["id"])
+    kept = [e for e in meas if e["id"] not in gone]
+    before, after = OUTAGE_PRESS_HOURS
+    for e in events:
+        if e["id"] in gone or e.get("source") in SENSORS | OFFICIAL or not e.get("country"):
+            continue
+        if not is_outage_story(e.get("title") or ""):
+            continue
+        t = start(e)
+        best = None
+        for o in kept:
+            if o["country"] != e["country"]:
+                continue
+            dh = (t - start(o)).total_seconds() / 3600
+            if -before <= dh <= after and (best is None or abs(dh) < best[0]):
+                best = (abs(dh), o)
+        if best:
+            o = best[1]
+            _absorb(o, e)
+            o["press_reports"] = o.get("press_reports", 0) + max(1, len(e.get("sources") or []))
+            gone.add(e["id"])
+    return [e for e in events if e["id"] not in gone]
+
+
 def denials(events, context_items, max_days=3):
     """Marque « disputed » les événements qu'un titre de démenti raconte (mêmes mots, même pays, ± max_days)."""
     cands = []
@@ -247,6 +346,7 @@ def run(events, context_items=(), log=print):
     # copies : la mémoire du robot garde les fiches d'origine (rien ne s'accumule d'une collecte à l'autre)
     events = [dict(e, sources=list(e.get("sources") or []), tags=list(e.get("tags") or [])) for e in events]
     events = sensor_check(events)
+    events = outage_check(events)
     for e in events:
         e["corroboration"] = independence(e)
     nd = denials(events, context_items)

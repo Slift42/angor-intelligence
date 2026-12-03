@@ -22,6 +22,15 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 - **Nouvelle source mondiale : coupures d'internet** mesurées par IODA (Georgia Tech) : une fiche « infrastructure »
   par coupure nationale, et un signal de plus pour les chaînes « instabilité politique » et « élection sous tension »
   (une coupure ordonnée accompagne souvent une crise).
+- **Nouvelle source mondiale : Cloudflare Radar** (coupures d'internet et leur **cause** : coupure ordonnée par les
+  autorités, panne électrique, câble sectionné, intempéries, action militaire, cyberattaque). Une coupure mesurée à la
+  fois par IODA et par Cloudflare n'a plus qu'**une fiche, confirmée par les deux réseaux**, avec sa cause ; les
+  articles de presse qui en parlent (15 langues) y sont rattachés. Une coupure due à une panne électrique ou à une
+  intempérie ne compte plus comme signal d'instabilité politique. Source activée dès que le jeton gratuit
+  `CLOUDFLARE_API_TOKEN` est en place (données CC BY-NC 4.0, usage non commercial).
+- Développeur : `veille/connectors/cloudflare_radar.py`, `corroborate.outage_check` (champ `confirmed_by`),
+  `chains_securite._outages_by_country` (jours de coupure, causes non politiques écartées) ; secret facultatif
+  `CLOUDFLARE_API_TOKEN` (`.env.example`, `tools/github-actions-collecte.yml`).
 - Développeur : `veille/connectors/ioda.py` ; `veille/foresight_verif.py` (`apply_verdicts`, `bilan`, `weekly`, échelle « pays », probabilité naïve),
   `config/foresight/chains/securite/epidemie_deplacements.json`, `config/foresight/verdicts.json`, tests.
 

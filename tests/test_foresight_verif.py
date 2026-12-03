@@ -267,3 +267,15 @@ def test_pistes_d_amelioration():
            + [{"chain": "ESCALADE_VIOLENCE", "incident": "x", "titre": "Isolé", "t": NOW.timestamp() - 86400, "pays": "NE"}]}
     p = fv.leads(led, {"ESCALADE_VIOLENCE": "Escalade"}, NOW)
     assert len(p) == 1 and p[0]["pays"] == "ML" and p[0]["manques"] == 4 and len(p[0]["exemples"]) == 3
+
+
+def test_coupures_comptees_par_jour_et_par_cause():
+    nows = NOW.timestamp()
+    io = {**ev("infrastructure", 32.4, 53.7, 1, source="IODA", precision="country", country="IR"), "tags": ["internet"]}
+    cf_same = {**ev("infrastructure", 32.4, 53.7, 1, source="Cloudflare Radar", precision="country", country="IR"),
+               "id": "c1", "tags": ["internet", "government-directed"]}                    # même jour : une seule coupure
+    cf_power = {**ev("infrastructure", 21.5, -79.5, 2, source="Cloudflare Radar", precision="country", country="CU"),
+                "tags": ["internet", "power"]}                                            # panne électrique : pas politique
+    cf_old = {**ev("infrastructure", 15.0, 30.0, 9, source="Cloudflare Radar", precision="country", country="SD"),
+              "tags": ["internet", "military"]}                                           # plus de 7 jours
+    assert chains_securite._outages_by_country([io, cf_same, cf_power, cf_old], nows) == {"IR": 1}

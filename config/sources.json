@@ -121,6 +121,15 @@
       "days": 3
     },
     {
+      "id": "cloudflare_radar",
+      "type": "cloudflare_radar",
+      "enabled": true,
+      "name": "Cloudflare Radar – coupures d'internet et leur cause",
+      "license": "CC BY-NC 4.0 (données de l'API Cloudflare Radar), attribution « Cloudflare Radar », usage non commercial",
+      "days": 7,
+      "_comment": "Jeton d'API gratuit (permission Account → Radar → Read) dans la variable CLOUDFLARE_API_TOKEN ; sans lui la source est ignorée."
+    },
+    {
       "id": "nws",
       "type": "nws",
       "enabled": true,
