@@ -19,6 +19,17 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
   manqué, les seuils ajustés.
 - **Nouvelle chaîne santé**, mondiale, à l'échelle du pays : épidémie qui s'étend (alertes en hausse sur 7 jours) ou
   épidémie active pendant un rassemblement → santé et voyageurs. Filtre « Famille » : météo, sécurité, santé.
+- **Nouvelle source : espaces aériens des zones de conflit** (EASA, bulletins CZIB : Moyen-Orient, Afrique, Amérique
+  latine…) : une fiche « infrastructure » par pays concerné, gravité élevée quand l'EASA recommande de ne pas voler.
+  C'est un avis : il ne « confirme » aucune prévision du foresight.
+- **Le foresight vérifie ses prévisions dans 15 à 20 langues** : une inondation à Jakarta (« banjir »), un typhon au
+  Japon (« 台風 »), une grève à Buenos Aires (« huelga ») confirment désormais les chaînes mondiales ; et moins de
+  fausses confirmations : « frappes aériennes » (*air strike*) ne valent plus « grève », « des manifestants prennent
+  d'assaut » (*storm*) ne valent plus « tempête », l'État du Nevada n'est plus de la neige, un incendie d'immeuble
+  n'est plus un feu de forêt.
+- Développeur (3 décembre) : `foresight_verif.word_match` (racines `*`, écritures sans espaces, `ı` turc),
+  `mots_exclus` dans les blocs `verification`, source `easa_czib` (`config/sources.json`),
+  `tests/test_verification_multilingue.py`.
 - **Nouvelle source mondiale : coupures d'internet** mesurées par IODA (Georgia Tech) : une fiche « infrastructure »
   par coupure nationale, et un signal de plus pour les chaînes « instabilité politique » et « élection sous tension »
   (une coupure ordonnée accompagne souvent une crise).
