@@ -22,6 +22,14 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 - **Nouvelle source mondiale : coupures d'internet** mesurées par IODA (Georgia Tech) : une fiche « infrastructure »
   par coupure nationale, et un signal de plus pour les chaînes « instabilité politique » et « élection sous tension »
   (une coupure ordonnée accompagne souvent une crise).
+- **Nouvelle source mondiale : sûreté maritime** (NGA, bulletins ASAM, domaine public) : piraterie, vols à main armée,
+  abordages, détournements, enlèvements d'équipage et attaques de navires (missile, drone) partout dans le monde – golfe
+  de Guinée, mer Rouge, golfe d'Aden, détroit de Singapour, Caraïbes. Une fiche par incident, à sa position en mer,
+  rattachée au pays des eaux concernées ; catégorie « Criminalité » ou « Attaque », cotée A. Ces incidents servent aussi
+  de preuves pour la vérification des chaînes « flambée de criminalité » (ports) et « escalade de violence ».
+- Développeur (4 décembre) : `veille/connectors/nga_asam.py` (source `nga_asam`, 30 jours glissants),
+  `quality.OFFICIAL` (« NGA ASAM »), `nga_asam` dans `config/foresight/sources.json` et les indicateurs maritimes de
+  `config/foresight/method.json`, `tests/test_nga_asam.py`.
 - Développeur : `veille/connectors/ioda.py` ; `veille/foresight_verif.py` (`apply_verdicts`, `bilan`, `weekly`, échelle « pays », probabilité naïve),
   `config/foresight/chains/securite/epidemie_deplacements.json`, `config/foresight/verdicts.json`, tests.
 
