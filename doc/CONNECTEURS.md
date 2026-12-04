@@ -146,6 +146,26 @@ Non faits : Vigipirate (la page du SGDSN est protégée contre les robots : post
 Les coupures alimentent aussi le Foresight : variable `coupure_internet_7j` des chaînes `INSTABILITE_POLITIQUE` (5e
 signal) et `TROUBLES_ELECTORAUX` (contexte tendu).
 
+## Avis aux voyageurs de l'Australie : Smartraveller (v0.36, 4 décembre)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| DFAT Smartraveller (gouvernement australien) | `au_advisories` (`https://www.smartraveller.gov.au/destinations-export`, export public annoncé sur la page « Resources », sans clé) | niveau général du pays (1 Exercise normal safety precautions, 2 Exercise a high degree of caution, 3 Reconsider your need to travel, 4 Do not travel), niveau le plus sévère des avis régionaux (`max`, `parts`), date et lien ; jamais le texte des avis | « latest Creative Commons Attribution licence » (CC BY 4.0) sauf armoiries, logos DFAT et Smartraveller ; crédit : « Department of Foreign Affairs and Trade's Smartraveller website, www.smartraveller.gov.au » |
+
+Avis officiel : fiabilité A comme les cinq autres gouvernements (pas de cotation par fiche : `KIND = "advisories"`).
+Le format de l'export n'est pas documenté et n'a pas pu être lu depuis le cloud de développement : la lecture est
+tolérante (JSON en liste, enveloppe ou objets imbriqués, ou XML de vues Drupal ; pays par code ISO à 2 lettres ou par
+nom ; niveau par phrase officielle de préférence, sinon nombre 1-4 d'un champ « level »). Dans le champ du niveau
+général, la **première** phrase citée fait foi (« Exercise a high degree of caution in Thailand overall. Do not travel
+to … » = 2, zones à 4) ; les textes libres (« latest update », résumé) sont ignorés, car ils citent souvent un autre
+pays. Si rien n'est reconnu, la source lève « aucun avis reconnu » dans « État des sources ». Le serveur retient les
+requêtes dont l'User-Agent contient une adresse web ou e-mail (constat d'un autre projet public, octobre 2026) : ne pas
+en ajouter à `http.USER_AGENT` (un test le vérifie).
+Usage dans le Foresight : la note pays (`niveaux`) et le Pulse reçus par les chaînes sécurité et politiques ; pas une
+preuve de vérification (un avis n'est pas un incident), mais une hausse de niveau est un signal précurseur pour
+`INSTABILITE_POLITIQUE` et `ESCALADE_VIOLENCE` dans le Pacifique (Nouvelle-Calédonie, Papouasie-Nouvelle-Guinée,
+Salomon, Vanuatu), zone que les avis européens et nord-américains suivent peu.
+
 ## Sources hors connecteurs
 
 Certaines données ne sont pas des événements et ont leur propre module, appelé par `collecte.py` :

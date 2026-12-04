@@ -24,7 +24,8 @@ NATURAL = {"earthquake", "cyclone", "storm", "flood", "wildfire", "volcano", "dr
 WARNING_FEEDS = {"NWS", "Meteoalarm"}   # avertissements météo : regroupés par pays (trop nombreux pour un par ligne)
 ADMIRALTY_WEIGHT = {"A": 1.0, "B": 0.9, "C": 0.7, "D": 0.5, "E": 0.35, "F": 0.2}
 ADVISORY_SOURCES = {"us_advisories": "US", "fcdo": "UK", "fcdo_advisories": "UK", "uk_advisories": "UK",
-                    "meae": "France", "fr_advisories": "France", "ca_advisories": "Canada", "de_advisories": "Germany"}
+                    "meae": "France", "fr_advisories": "France", "ca_advisories": "Canada", "de_advisories": "Germany",
+                    "au_advisories": "Australia"}
 
 
 def week_bounds(now, end=None):

@@ -22,6 +22,13 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 - **Nouvelle source mondiale : coupures d'internet** mesurées par IODA (Georgia Tech) : une fiche « infrastructure »
   par coupure nationale, et un signal de plus pour les chaînes « instabilité politique » et « élection sous tension »
   (une coupure ordonnée accompagne souvent une crise).
+- **Avis aux voyageurs de l'Australie** (Smartraveller, DFAT, licence CC BY) : un 6e gouvernement dans la note pays,
+  le premier d'Océanie, qui suit de près le Pacifique Sud, la Papouasie-Nouvelle-Guinée et l'Asie du Sud-Est. Même
+  échelle 1-4 que les États-Unis et le Canada ; les zones plus sévères (« Do not travel to … ») sont signalées comme
+  avis partiel. La composante « avis officiels » de la note pays et du Pulse devient la moyenne de six gouvernements
+  au lieu de cinq.
+- Développeur (4 décembre, après-midi) : `veille/connectors/au_advisories.py` (source `au_advisories`, export
+  `destinations-export`, lecture tolérante JSON ou XML), `tests/test_au_advisories.py`, `radar/pack.ADVISORY_SOURCES`.
 - Développeur : `veille/connectors/ioda.py` ; `veille/foresight_verif.py` (`apply_verdicts`, `bilan`, `weekly`, échelle « pays », probabilité naïve),
   `config/foresight/chains/securite/epidemie_deplacements.json`, `config/foresight/verdicts.json`, tests.
 
