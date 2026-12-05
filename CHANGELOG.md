@@ -4,6 +4,14 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.46 – Fiche d'un événement : boutons de validation masqués une fois la décision prise
+
+**Utilisateur.** Quand un analyste ou un administrateur clique sur « Valider » (ou « Fausse alerte »), les deux boutons
+disparaissent de la fiche : il ne reste que l'encart « Incident vérifié par un analyste Angor ». Pour revenir sur une
+décision : mode analyste → « Annuler ma décision ». Smartraveller : délai d'attente porté à 120 s (export lent).
+
+**Développeur.** `docs/app.js` (`openEvent`, condition de `.an-quick`), test `tests/test_confirm_masque.py`.
+
 ## v0.45 – Avis aux voyageurs de l'Australie : Smartraveller (séance autonome du 04/12/2026)
 
 - **Avis aux voyageurs de l'Australie** (Smartraveller, DFAT, licence CC BY) : un 6e gouvernement dans la note pays,

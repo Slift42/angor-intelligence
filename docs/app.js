@@ -1831,7 +1831,7 @@
         <div class="d-kicker"><span class="pill" style="background:${sevColor(e.severity)}">${esc(sevLabel(e.severity))}</span>
           <span style="display:inline-flex;gap:5px;align-items:center">${icon(cat(e.category).icon, 14)}${esc(catLabel(e.category))}</span></div>
         <h2 class="d-title">${ttl(e)}</h2>
-        ${state.analyst || (ACC.profile && ACC.profile.role === 'admin') ? `<div class="an-quick">
+        ${(state.analyst || (ACC.profile && ACC.profile.role === 'admin')) && !(e.verified && e.verified.status) ? `<div class="an-quick">
           <button class="btn small primary" data-an="verified" data-id="${esc(e.id)}">${icon('check', 13)}${esc(t('an_quick_ok'))}</button>
           <button class="btn small danger" data-an="false" data-id="${esc(e.id)}">${icon('circle-x', 13)}${esc(t('an_quick_false'))}</button></div>` : ''}
         ${(src => TR.enabled && !trSupported() && !(state.lang === 'fr' ? e.title_fr : e.title_en) && (src ? src !== state.lang : (e.tags || []).includes('press'))
