@@ -137,6 +137,17 @@ Non faits : Vigipirate (la page du SGDSN est protégée contre les robots : post
 (API à clé), calendrier des grèves (pas de source ouverte structurée ; la presse le couvre), vigilances Météo-France
 (déjà présentes via Meteoalarm, qui reprend le service national).
 
+## Espace aérien des zones de conflit : EASA (v0.36, 3 décembre)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| EASA, bulletins d'information sur les zones de conflit (CZIB) | `official_rss` (`easa_czib`, `czibs/feed.xml`) | bulletins de moins de 14 jours, hors retraits ; une fiche `infrastructure` au centre du pays cité dans le titre (« Airspace of Iran ») ; gravité 3 si le bulletin dit « should not operate » ou « all altitudes », 2 sinon ; lettre « A » | « Reproduction is authorised, provided the source is acknowledged » ([conditions](https://www.easa.europa.eu/en/copyright-disclaimer)) |
+
+Famille : transport aérien (axe A, priorité 1 du plan). Un CZIB est un **avis**, pas un incident : il est exclu de la
+vérification des prévisions (`foresight_verif.WARNINGS`), comme les vigilances. Il servira de signal à une future
+chaîne « espace aérien de conflit » et de contexte aux chaînes `ESCALADE_VIOLENCE` et `AEROPORT_MONDE`. Flux lu avec
+`robots=True`. Titres sans pays reconnu (« Airspace of the Middle East and Persian Gulf ») : ignorés.
+
 ## Coupures d'internet : IODA (v0.36)
 
 | Source | Connecteur | Ce qui est retenu | Licence |
@@ -145,6 +156,30 @@ Non faits : Vigipirate (la page du SGDSN est protégée contre les robots : post
 
 Les coupures alimentent aussi le Foresight : variable `coupure_internet_7j` des chaînes `INSTABILITE_POLITIQUE` (5e
 signal) et `TROUBLES_ELECTORAUX` (contexte tendu).
+
+## Coupures d'internet et leur cause : Cloudflare Radar (v0.41, séance autonome du 3 décembre)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| Cloudflare Radar, « Outage Center » | `cloudflare_radar` (`/client/v4/radar/annotations/outages?dateRange=7d`, jeton gratuit `CLOUDFLARE_API_TOKEN`) | coupures nationales et régionales, et pannes d'un seul opérateur quand la cause relève de la sûreté (coupure ordonnée, action militaire, panne électrique, câble, cyberattaque) ; une fiche par pays touché, au centre du pays ; gravité 3 si nationale, ordonnée ou militaire ; catégorie `cyber` pour une cyberattaque ; étiquette de cause (`government-directed`, `power`, `cable-cut`, `weather`, `military`…) ; écartés : maintenance, pannes de plateforme, anomalies non confirmées ; lettre « A » (mesure) | CC BY-NC 4.0 (données de l'API), attribution « Cloudflare Radar », **usage non commercial** |
+
+Jeton : compte Cloudflare gratuit → https://dash.cloudflare.com/profile/api-tokens → « Create Token » → « Create
+Custom Token » → permission « Account · Radar · Read » ; secret GitHub `CLOUDFLARE_API_TOKEN` (déjà prévu dans
+`tools/github-actions-collecte.yml`). Sans jeton, la source est ignorée proprement (`AuthMissing`).
+
+**Recoupement** (`corroborate.outage_check`) : IODA et Cloudflare mesurent la connectivité par des moyens indépendants
+(BGP, sondage et télescope pour IODA ; trafic reçu par Cloudflare). Deux mesures d'un même pays à moins de 12 h d'écart
+sont une seule coupure (fiche IODA, cause Cloudflare en étiquette et dans le résumé, `confirmed_by`) ; les titres de
+presse qui parlent d'une coupure d'internet (`OUTAGE_WORDS`, 15 langues dont arabe, persan, russe, hindi, ourdou,
+bengali, swahili, turc, indonésien) dans le même pays, de 6 h avant à 72 h après, y sont rattachés.
+
+**Foresight** : la variable `coupure_internet_7j` des chaînes `INSTABILITE_POLITIQUE` et `TROUBLES_ELECTORAUX` compte
+désormais les jours avec coupure (IODA ou Cloudflare), sans les coupures dont la cause connue n'est pas politique
+(panne électrique, intempérie, séisme, incendie, câble, problème technique). Vérification : les fiches de coupure
+sont placées au centre du pays et ne confirment aucune chaîne à rayon (pas de raisonnement circulaire avec le signal) ;
+elles comptent dans la couverture d'un pays (une prévision n'y est plus « non vérifiable » faute de sources) et
+serviront de bloc `verification` à la future chaîne « infrastructures » (axe A, priorité 2 : panne électrique,
+câble sectionné).
 
 ## Espaces aériens et routes maritimes : EASA et MARAD (v0.39)
 

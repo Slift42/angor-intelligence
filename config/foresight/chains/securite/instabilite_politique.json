@@ -60,8 +60,8 @@
         "de": 0,
         "a": 1,
         "label": {
-          "fr": "Coupure d'internet nationale sur 7 jours (IODA)",
-          "en": "Nationwide Internet outage over 7 days (IODA)"
+          "fr": "Coupure d'internet nationale sur 7 jours (IODA, Cloudflare Radar)",
+          "en": "Nationwide Internet outage over 7 days (IODA, Cloudflare Radar)"
         }
       }
     ]

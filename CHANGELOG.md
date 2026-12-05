@@ -4,8 +4,17 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
-## Version suivante (non publiée) – Sûreté maritime mondiale : incidents NGA ASAM
+## v0.41 – Coupures d'internet : Cloudflare Radar et recoupement (non publiée)
 
+- **Nouvelle source mondiale : Cloudflare Radar** (coupures d'internet et leur **cause** : coupure ordonnée par les
+  autorités, panne électrique, câble sectionné, intempéries, action militaire, cyberattaque). Une coupure mesurée à la
+  fois par IODA et par Cloudflare n'a plus qu'**une fiche, confirmée par les deux réseaux**, avec sa cause ; les
+  articles de presse qui en parlent (15 langues) y sont rattachés. Une coupure due à une panne électrique ou à une
+  intempérie ne compte plus comme signal d'instabilité politique. Source activée dès que le jeton gratuit
+  `CLOUDFLARE_API_TOKEN` est en place (données CC BY-NC 4.0, usage non commercial).
+- Développeur : `veille/connectors/cloudflare_radar.py`, `corroborate.outage_check` (champ `confirmed_by`),
+  `chains_securite._outages_by_country` (jours de coupure, causes non politiques écartées) ; secret facultatif
+  `CLOUDFLARE_API_TOKEN` (`.env.example`, `tools/github-actions-collecte.yml`).
 - **Nouvelle source mondiale : sûreté maritime** (NGA, bulletins ASAM, domaine public) : piraterie, vols à main armée,
   abordages, détournements, enlèvements d'équipage et attaques de navires (missile, drone) partout dans le monde – golfe
   de Guinée, mer Rouge, golfe d'Aden, détroit de Singapour, Caraïbes. Une fiche par incident, à sa position en mer,
@@ -102,6 +111,17 @@ Pour le développeur :
   manqué, les seuils ajustés.
 - **Nouvelle chaîne santé**, mondiale, à l'échelle du pays : épidémie qui s'étend (alertes en hausse sur 7 jours) ou
   épidémie active pendant un rassemblement → santé et voyageurs. Filtre « Famille » : météo, sécurité, santé.
+- **Nouvelle source : espaces aériens des zones de conflit** (EASA, bulletins CZIB : Moyen-Orient, Afrique, Amérique
+  latine…) : une fiche « infrastructure » par pays concerné, gravité élevée quand l'EASA recommande de ne pas voler.
+  C'est un avis : il ne « confirme » aucune prévision du foresight.
+- **Le foresight vérifie ses prévisions dans 15 à 20 langues** : une inondation à Jakarta (« banjir »), un typhon au
+  Japon (« 台風 »), une grève à Buenos Aires (« huelga ») confirment désormais les chaînes mondiales ; et moins de
+  fausses confirmations : « frappes aériennes » (*air strike*) ne valent plus « grève », « des manifestants prennent
+  d'assaut » (*storm*) ne valent plus « tempête », l'État du Nevada n'est plus de la neige, un incendie d'immeuble
+  n'est plus un feu de forêt.
+- Développeur (3 décembre) : `foresight_verif.word_match` (racines `*`, écritures sans espaces, `ı` turc),
+  `mots_exclus` dans les blocs `verification`, source `easa_czib` (`config/sources.json`),
+  `tests/test_verification_multilingue.py`.
 - **Nouvelle source mondiale : coupures d'internet** mesurées par IODA (Georgia Tech) : une fiche « infrastructure »
   par coupure nationale, et un signal de plus pour les chaînes « instabilité politique » et « élection sous tension »
   (une coupure ordonnée accompagne souvent une crise).
