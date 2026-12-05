@@ -1,4 +1,4 @@
-"""Australie (DFAT) – Smartraveller, conseils aux voyageurs de 175 à 180 destinations (v0.37, séance autonome du 04/12).
+"""Australie (DFAT) – Smartraveller, conseils aux voyageurs de 175 à 180 destinations (v0.39, séance autonome du 04/12).
 
 Source : export public et gratuit https://www.smartraveller.gov.au/destinations-export, annoncé par DFAT sur la page
 « Resources » de Smartraveller (« free public API ») à côté des flux RSS de mises à jour.

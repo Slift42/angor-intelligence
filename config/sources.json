@@ -47,7 +47,7 @@
       "enabled": true,
       "name": "Smartraveller (AU)",
       "license": "CC BY (DFAT Smartraveller, sauf logos et armoiries)",
-      "_comment": "v0.37 – avis aux voyageurs australiens (≈ 178 destinations, 4 niveaux comme les États-Unis), export public destinations-export ; premier avis officiel d'Océanie. Crédit : Department of Foreign Affairs and Trade's Smartraveller website."
+      "_comment": "v0.39 – avis aux voyageurs australiens (≈ 178 destinations, 4 niveaux comme les États-Unis), export public destinations-export ; premier avis officiel d'Océanie. Crédit : Department of Foreign Affairs and Trade's Smartraveller website."
     },
     {
       "id": "usgs",
@@ -127,6 +127,22 @@
       "name": "IODA – coupures d'internet (Georgia Tech)",
       "license": "Données publiques de recherche, attribution (IODA, Georgia Tech Internet Intelligence Lab)",
       "days": 3
+    },
+    {
+      "id": "easa_czib",
+      "type": "easa_czib",
+      "enabled": true,
+      "name": "EASA – bulletins de zone de conflit (espaces aériens à éviter)",
+      "license": "Contenu public de l'EASA, réutilisation avec attribution (© EASA)",
+      "max_age_days": 7
+    },
+    {
+      "id": "marad_msci",
+      "type": "marad_msci",
+      "enabled": true,
+      "name": "MARAD – avis de sûreté maritime MSCI (États-Unis)",
+      "license": "Domaine public (gouvernement des États-Unis, U.S. Maritime Administration)",
+      "max_age_days": 7
     },
     {
       "id": "nws",

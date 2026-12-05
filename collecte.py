@@ -18,7 +18,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 from veille import (__version__, accounts, agenda, ai, analytics, chains, config, coordination, corroborate, country_detail, crises, early_warning, enrich, foresight, indicators, legal, notify, providers, robots,
-                    practical, press, profiles, reports, traffic,
+                    practical, press, profiles, reports, traffic, transport,
                     publish, pulse, quality, risk, risk_history, triage, vault)
 from veille.connectors import REGISTRY, Context
 from veille.dedupe import dedupe
@@ -312,6 +312,7 @@ def main():
 
     advisories = {v["name"]: v["data"] for v in store["advisories"].values()}
     country_risk = risk.compute(all_events, advisories, now, config.load_json("risk.json", {}))
+    transport.attach(country_risk, store["state"])   # v0.39 : avis aériens (EASA) et maritimes (MARAD), fiche pays
     risk_history.update(store, country_risk, now, log)   # instantanés datés (carte des risques, n° 90)
     watched = sites + corridors
     alerts = site_alerts(events, watched, settings.get("site_alert_min_severity", 2))
@@ -422,7 +423,7 @@ def main():
     providers.update(settings, log)  # annuaire : inscrits (Supabase) + repérés par Angor → docs/data/providers.js
     # chaînes de risque composées (étape 1) : prévisions Open-Meteo + vigilances + agenda → data/chains.json (jamais bloquant)
     chains.run(payload["events"], agenda_events, settings, log, now, world_step=True,   # + monde (v0.34), sécurité (v0.35)
-               context={"countries": country_risk, "pulse": pulse_idx})
+               context={"countries": country_risk, "pulse": pulse_idx, "transport": transport.flags(store["state"])})
     try:  # Angor Coordination : faisceaux d'anticipation évalués par le robot (organisations volontaires seulement)
         coordination.run(payload, agenda_events, settings, log)
     except Exception as exc:  # ne fait jamais échouer la collecte

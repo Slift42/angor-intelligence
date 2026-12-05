@@ -21,7 +21,7 @@
     licences: ['Sources, crédits et licences', 'licences.html'] };
   const docs = Object.keys(DEFAULT_DOCS).map(k => Object.assign({ key: k, titre: DEFAULT_DOCS[k][0], page: DEFAULT_DOCS[k][1] }, (L.documents || {})[k] || {}));
   const get = path => path.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), L);
-  const todo = label => `<mark class="todo">[à compléter : ${esc(label)}]</mark>`;
+  const todo = label => `<mark class="todo">[à compléter : ${esc((window.AngorTr || (x => x))(label))}]</mark>`;
   const dateFr = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return d || ''; } };
   const link = (url, text) => url ? (/^https?:\/\//.test(url) ? `<a href="${esc(url)}" rel="noopener" target="_blank">${esc(text || url)}</a>` : esc(text || url)) : '';
   const cell = (label, html) => `<td data-l="${esc(label)}">${html || '—'}</td>`;
@@ -60,8 +60,9 @@
     if (L.status !== 'en vigueur') {
       const b = document.createElement('div');
       b.className = 'draft';
-      b.innerHTML = '<strong>Projet – document non contractuel.</strong> Ce texte est en cours de finalisation'
-        + (L.missing && L.missing.length ? ` (informations à compléter : ${esc(L.missing.join(', '))})` : '') + '. Il n\'engage pas encore l\'éditeur.';
+      const T = window.AngorTr || (x => x);
+      b.innerHTML = `<strong>${esc(T('Projet – document non contractuel.'))}</strong> ${esc(T('Ce texte est en cours de finalisation'))}`
+        + (L.missing && L.missing.length ? ` ${esc(T('(informations à compléter :'))} ${esc(L.missing.join(', '))})` : '') + esc(T('. Il n\'engage pas encore l\'éditeur.'));
       meta.after(b);
     }
     const hs = Array.from(art.querySelectorAll('h2'));

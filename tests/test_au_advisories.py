@@ -1,4 +1,4 @@
-"""Smartraveller (Australie, DFAT) : lecture tolérante de l'export destinations-export (v0.37).
+"""Smartraveller (Australie, DFAT) : lecture tolérante de l'export destinations-export (v0.39).
 
 Le format exact de l'export n'étant pas documenté, les réponses simulées couvrent les formes plausibles : liste JSON à
 plat, objets imbriqués (« country »: {"name", "alpha2"}), enveloppe {"data": […]} et XML de vues Drupal."""
