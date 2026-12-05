@@ -241,7 +241,7 @@ def test_ioda_coupures_nationales(countries):
                       _ctx(countries), {})[0]["country"] == "IR"                   # format « ioda »
 
 
-# ------------------------------------------------------------------ Cloudflare Radar (coupures d'internet et cause, v0.36)
+# ------------------------------------------------------------------ Cloudflare Radar (coupures d'internet et cause, v0.40)
 def _cf(id, locs, cause, otype, start, end=None, **kw):
     return {"id": id, "locations": locs, "startDate": start, "endDate": end, "eventType": "OUTAGE",
             "outage": {"outageCause": cause, "outageType": otype}, "scope": kw.pop("scope", ""),

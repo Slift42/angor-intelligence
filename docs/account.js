@@ -27,7 +27,12 @@
   async function http(path, opt = {}) {
     const headers = Object.assign({ apikey: KEY, 'Content-Type': 'application/json' }, opt.headers || {});
     if (opt.auth !== false && session && session.access_token) headers.Authorization = 'Bearer ' + session.access_token;
-    const r = await fetch(URL0 + path, { method: opt.method || 'GET', headers, body: opt.body ? JSON.stringify(opt.body) : undefined });
+    let r;
+    try {
+      r = await fetch(URL0 + path, { method: opt.method || 'GET', headers, body: opt.body ? JSON.stringify(opt.body) : undefined });
+    } catch (e) {   // « Load failed » (Safari), « Failed to fetch » (Chrome), « NetworkError… » (Firefox) : pas de réponse du serveur
+      const err = new Error(NETWORK_MSG); err.status = 0; err.raw = String(e && e.message || e); err.network = true; throw err;
+    }
     const text = await r.text();
     let data = null;
     try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
@@ -37,10 +42,15 @@
     }
     return data;
   }
+  const NETWORK_MSG = 'Connexion au serveur impossible. Vérifiez votre connexion (Wi-Fi ou 4G) et réessayez ; si le problème persiste, désactivez un éventuel VPN ou bloqueur de publicité, ou essayez depuis un autre réseau.';
   function translate(m) {
     const s = String(m);
+    if (/load failed|failed to fetch|networkerror/i.test(s)) return NETWORK_MSG;
+    if (/otp_expired|link is invalid or has expired|token has expired|invalid.*token/i.test(s))
+      return 'Ce lien a expiré ou a déjà servi. Demandez un nouvel e-mail de confirmation ci-dessous.';
+    if (/for security purposes, you can only request this after/i.test(s)) return 'Merci de patienter une minute avant de redemander un e-mail.';
     if (/invalid login credentials/i.test(s)) return 'E-mail ou mot de passe incorrect.';
-    if (/email not confirmed/i.test(s)) return 'Adresse e-mail non confirmée : cliquez sur le lien reçu par e-mail.';
+    if (/email not confirmed/i.test(s)) return 'Adresse e-mail non confirmée : cliquez sur le lien reçu par e-mail (pensez aux indésirables), ou demandez un nouveau lien ci-dessous.';
     if (/already registered|already exists/i.test(s)) return 'Un compte existe déjà avec cette adresse.';
     if (/password should be at least|weak password/i.test(s)) return 'Mot de passe trop faible (10 caractères minimum, lettres et chiffres).';
     if (/rate limit/i.test(s)) return 'Trop de tentatives : réessayez dans quelques minutes.';
@@ -81,11 +91,18 @@
     },
     async signOut() { try { await http('/auth/v1/logout', { method: 'POST' }); } catch (e) { /* déjà expirée */ } save(null); },
     // lien de l'e-mail → compte.html (l'adresse doit figurer dans Supabase → Authentication → URL Configuration → Redirect URLs)
+    /** Renvoie l'e-mail de confirmation d'inscription (lien expiré, perdu ou arrivé dans les indésirables). */
+    resend(email) { return http('/auth/v1/resend?redirect_to=' + encodeURIComponent(pageUrl('compte.html')), { method: 'POST', auth: false, body: { type: 'signup', email } }); },
     recover(email) { return http('/auth/v1/recover?redirect_to=' + encodeURIComponent(pageUrl('compte.html')), { method: 'POST', auth: false, body: { email } }); },
     async setPassword(password) { await fresh(); return http('/auth/v1/user', { method: 'PUT', body: { password } }); },
-    /** Lien de récupération (#access_token=…&type=recovery) : ouvre une session temporaire. */
+    /** Lien reçu par e-mail : #access_token=…&type=recovery|signup ouvre une session ; #error=…&error_code=otp_expired
+     *  (lien expiré ou déjà utilisé) renvoie « error:<code> » pour que la page l'explique au lieu de l'ignorer. */
     consumeHash() {
       const h = new URLSearchParams(location.hash.slice(1));
+      if (h.get('error') || h.get('error_code')) {
+        history.replaceState(null, '', location.pathname + location.search);
+        return 'error:' + (h.get('error_code') || h.get('error'));
+      }
       if (!h.get('access_token')) return null;
       save({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_at: Date.now() + (+h.get('expires_in') || 3600) * 1000, user: null });
       history.replaceState(null, '', location.pathname + location.search);

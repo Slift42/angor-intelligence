@@ -1,0 +1,114 @@
+{
+  "_comment": "Chaîne sécurité (v0.39). Avis officiel sur le transport (bulletin de zone de conflit de l'EASA pour l'espace aérien du pays, ou avis de sûreté maritime de la MARAD pour ses eaux) ET violences récentes autour de la ville : fermetures d'aéroports et d'espace aérien, déroutements de vols, ports et routes maritimes perturbés. Vérifiée par les incidents qui touchent le transport aérien ou maritime (mots du titre : aéroport, espace aérien, vols, navire, port, détroit…) à moins de 300 km, quelle que soit leur catégorie, ou par un incident de catégorie « infrastructure » (fermeture d'aéroport, de port).",
+  "code": "TRANSPORT_MENACE",
+  "nom": {
+    "fr": "Espace aérien ou routes maritimes menacés → voyage, logistique",
+    "en": "Airspace or sea lanes under threat → travel, logistics"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale",
+      "ville"
+    ]
+  },
+  "condition": {
+    "op": "ET",
+    "items": [
+      {
+        "op": "OU",
+        "label": {
+          "fr": "Avis officiel en vigueur sur l'espace aérien ou les eaux du pays",
+          "en": "Official advisory in force for the country's airspace or waters"
+        },
+        "items": [
+          {
+            "var": "czib_actif",
+            "de": 0,
+            "a": 1,
+            "label": {
+              "fr": "Bulletin de zone de conflit de l'EASA en vigueur (espace aérien à éviter)",
+              "en": "EASA Conflict Zone Information Bulletin in force (airspace to avoid)"
+            }
+          },
+          {
+            "var": "avis_maritime",
+            "de": 0,
+            "a": 1,
+            "label": {
+              "fr": "Avis de sûreté maritime de la MARAD en vigueur (attaques, piraterie)",
+              "en": "MARAD maritime security advisory in force (attacks, piracy)"
+            }
+          }
+        ]
+      },
+      {
+        "var": "violences_7j",
+        "de": 1,
+        "a": 4,
+        "label": {
+          "fr": "Attaques, attentats, combats à moins de 100 km sur 7 jours (1 → 4)",
+          "en": "Attacks, bombings, fighting within 100 km over 7 days (1 → 4)"
+        }
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Aéroport ou espace aérien fermé, vols déroutés ou annulés, ports et escales perturbés : voyageurs bloqués, marchandises retardées.",
+    "en": "Airport or airspace closed, flights diverted or cancelled, ports and port calls disrupted: travellers stranded, goods delayed."
+  },
+  "impacts": [
+    {
+      "secteur": "voyage",
+      "plateau": "TRAV",
+      "delai_h": 0,
+      "duree_h": 168,
+      "hausse": 30
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Une ville suffit.",
+    "en": "One city is enough."
+  },
+  "verification": {
+    "categories": [
+      "infrastructure"
+    ],
+    "mots": [
+      "aéroport",
+      "aeroport",
+      "espace aérien",
+      "vols annulés",
+      "vol annulé",
+      "vol dérouté",
+      "navire",
+      "pétrolier",
+      "cargo",
+      "détroit",
+      "airport",
+      "airspace",
+      "flights cancelled",
+      "flight cancelled",
+      "diverted",
+      "vessel",
+      "ship",
+      "tanker",
+      "port",
+      "strait",
+      "shipping"
+    ],
+    "rayon_km": 300,
+    "marge_h": 72
+  },
+  "cascade": [
+    {
+      "fr": "Rapatriements et réacheminements de voyageurs",
+      "en": "Repatriation and rerouting of travellers"
+    },
+    {
+      "fr": "Retards d'approvisionnement, surcoûts d'assurance maritime",
+      "en": "Supply delays, higher marine insurance costs"
+    }
+  ]
+}

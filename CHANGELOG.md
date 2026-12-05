@@ -4,6 +4,76 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.40 – Coupures d'internet : Cloudflare Radar et recoupement (non publiée)
+
+- **Nouvelle source mondiale : Cloudflare Radar** (coupures d'internet et leur **cause** : coupure ordonnée par les
+  autorités, panne électrique, câble sectionné, intempéries, action militaire, cyberattaque). Une coupure mesurée à la
+  fois par IODA et par Cloudflare n'a plus qu'**une fiche, confirmée par les deux réseaux**, avec sa cause ; les
+  articles de presse qui en parlent (15 langues) y sont rattachés. Une coupure due à une panne électrique ou à une
+  intempérie ne compte plus comme signal d'instabilité politique. Source activée dès que le jeton gratuit
+  `CLOUDFLARE_API_TOKEN` est en place (données CC BY-NC 4.0, usage non commercial).
+- Développeur : `veille/connectors/cloudflare_radar.py`, `corroborate.outage_check` (champ `confirmed_by`),
+  `chains_securite._outages_by_country` (jours de coupure, causes non politiques écartées) ; secret facultatif
+  `CLOUDFLARE_API_TOKEN` (`.env.example`, `tools/github-actions-collecte.yml`).
+
+## v0.39 – Espaces aériens et routes maritimes menacés (5 décembre 2026)
+
+- **Deux sources officielles mondiales** : bulletins de zone de conflit de l'**EASA** (espaces aériens que les
+  compagnies européennes doivent éviter : Russie, Ukraine, Iran, Irak, golfe Persique, Liban, Soudan, Sahel…) et avis
+  de sûreté maritime **MSCI** de la MARAD américaine (mer Rouge, détroit d'Ormuz, mer Noire, golfe d'Aden, golfe de
+  Guinée…). Gratuites, sans clé, robots.txt respectés.
+- **Fiche pays** : nouvelle section « Transport : espace aérien et routes maritimes », avec le numéro de l'avis, le lien
+  officiel, les zones maritimes et la date de fin. Ces avis ne changent pas le niveau de risque du pays.
+- **Fil** : un avis nouveau ou révisé y apparaît (« Revised: » pour une révision).
+- **Foresight** : nouvelle chaîne « Espace aérien ou routes maritimes menacés → voyage, logistique » (avis en vigueur et
+  violences récentes autour de la ville), vérifiée par les incidents touchant aéroports, vols, navires et ports ;
+  variables `czib_actif` et `avis_maritime`.
+
+## v0.38 – Menu du compte : Angor Coordination et administration à un clic (5 décembre 2026)
+
+- Un clic sur l'avatar (en haut à droite de la carte) ouvre un **menu** : Mon compte ; **Angor Coordination**
+  (centre de pilotage : signaux, anticipation, dossiers, chat, SitRep ; back-office : organisation, membres, plateaux,
+  leviers, RACI, faisceaux, KPI) ; **Administration** de la plateforme ; Se déconnecter.
+- Chaque entrée n'apparaît qu'avec les droits correspondants : centre de pilotage pour tout membre d'une organisation
+  (et l'administrateur de la plateforme), back-office pour l'administrateur des opérations, administration pour
+  l'administrateur de la plateforme. Le rôle s'affiche dans l'en-tête du menu.
+- L'avatar porte un anneau bleu quand Angor Coordination est accessible, et une pastille rouge avec le nombre de
+  **comptes en attente de validation** pour l'administrateur.
+- Sur mobile, l'entrée « Coordination » est aussi dans le menu « Plus ». Menu au clavier (flèches, Échap), en
+  français et en anglais.
+
+## v0.37 – Toute la plateforme en anglais (5 décembre 2026)
+
+- **Bouton EN / FR** en haut de chaque page : « Mon compte », administration, Angor Coordination (centre des
+  opérations et back-office), « Risques à venir », rapport « Mes sites », fiche prestataire et toutes les pages
+  juridiques passent en anglais. Le choix est partagé avec la carte (même réglage) et peut être forcé par l'adresse
+  (`?lang=en` ou `?lang=fr`), pratique pour envoyer un lien à un interlocuteur anglophone.
+- En anglais : libellés, boutons, messages d'erreur, boîtes de dialogue, dates au format britannique ; titres
+  d'événements en anglais quand la traduction existe ; noms de pays, catégories, chaînes de risque et explications
+  « Risques à venir » tirés des libellés anglais déjà présents dans les données.
+- **SitRep** composé directement en anglais (sections, KPI, leviers, étapes du cycle).
+- **Pages juridiques** : bandeau « Courtesy translation » ; la version française reste la seule qui fasse foi.
+- Ce que vous saisissez (titres de dossiers, messages du fil, noms de plateaux, avis) n'est jamais traduit.
+- Suppression du compte : « DELETE » est accepté comme « SUPPRIMER ».
+
+Pour le développeur :
+- `docs/i18n-pages.js` : traducteur au navigateur (dictionnaire exact, morceaux de gabarits, compteurs « (3) » et
+  numéros « 1. », observateur des contenus ajoutés) ; `window.AngorLang`, `AngorTr`, `AngorPick`, `AngorTitle`.
+  Un élément marqué `translate="no"` n'est pas traduit.
+- `tools/i18n_en.json` (dictionnaire français → anglais, ≈ 1 760 textes) ; `python tools/i18n_build.py` le confronte
+  aux textes des pages et écrit `docs/data/i18n_en.js` (chargé seulement en anglais). **Toute nouvelle phrase d'une de
+  ces pages doit y être ajoutée** : `tests/test_i18n_pages.py` échoue sinon (`--missing` liste les textes manquants).
+
+## v0.36.1 – Comptes : inscription et connexion plus fiables (5 décembre 2026)
+
+- **Lien de confirmation expiré ou déjà utilisé** : la page « Mon compte » l'explique au lieu de l'ignorer, et propose
+  « Renvoyer l'e-mail de confirmation ».
+- **« Adresse e-mail non confirmée »** à la connexion, ou **« Un compte existe déjà »** à l'inscription : même bouton
+  de renvoi.
+- **Coupure réseau** (« Load failed », « Failed to fetch ») : message clair en français (réseau, VPN, bloqueur).
+- `doc/SUPABASE_CHECKLIST.md` : mise en ordre de Supabase (SMTP Brevo, adresses de redirection, durée des liens portée à
+  24 h, modèles d'e-mails, nettoyage) et requête SQL pour confirmer un compte bloqué.
+
 ## v0.36 – Bilan du foresight, verdicts de l'analyste, chaîne santé (2 décembre 2026)
 
 - **Bilan des prévisions** sur « Risques à venir » : pour chaque chaîne, pré-alertes confirmées par des incidents
@@ -22,15 +92,6 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 - **Nouvelle source mondiale : coupures d'internet** mesurées par IODA (Georgia Tech) : une fiche « infrastructure »
   par coupure nationale, et un signal de plus pour les chaînes « instabilité politique » et « élection sous tension »
   (une coupure ordonnée accompagne souvent une crise).
-- **Nouvelle source mondiale : Cloudflare Radar** (coupures d'internet et leur **cause** : coupure ordonnée par les
-  autorités, panne électrique, câble sectionné, intempéries, action militaire, cyberattaque). Une coupure mesurée à la
-  fois par IODA et par Cloudflare n'a plus qu'**une fiche, confirmée par les deux réseaux**, avec sa cause ; les
-  articles de presse qui en parlent (15 langues) y sont rattachés. Une coupure due à une panne électrique ou à une
-  intempérie ne compte plus comme signal d'instabilité politique. Source activée dès que le jeton gratuit
-  `CLOUDFLARE_API_TOKEN` est en place (données CC BY-NC 4.0, usage non commercial).
-- Développeur : `veille/connectors/cloudflare_radar.py`, `corroborate.outage_check` (champ `confirmed_by`),
-  `chains_securite._outages_by_country` (jours de coupure, causes non politiques écartées) ; secret facultatif
-  `CLOUDFLARE_API_TOKEN` (`.env.example`, `tools/github-actions-collecte.yml`).
 - Développeur : `veille/connectors/ioda.py` ; `veille/foresight_verif.py` (`apply_verdicts`, `bilan`, `weekly`, échelle « pays », probabilité naïve),
   `config/foresight/chains/securite/epidemie_deplacements.json`, `config/foresight/verdicts.json`, tests.
 

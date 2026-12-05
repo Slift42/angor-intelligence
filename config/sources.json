@@ -130,6 +130,22 @@
       "_comment": "Jeton d'API gratuit (permission Account → Radar → Read) dans la variable CLOUDFLARE_API_TOKEN ; sans lui la source est ignorée."
     },
     {
+      "id": "easa_czib",
+      "type": "easa_czib",
+      "enabled": true,
+      "name": "EASA – bulletins de zone de conflit (espaces aériens à éviter)",
+      "license": "Contenu public de l'EASA, réutilisation avec attribution (© EASA)",
+      "max_age_days": 7
+    },
+    {
+      "id": "marad_msci",
+      "type": "marad_msci",
+      "enabled": true,
+      "name": "MARAD – avis de sûreté maritime MSCI (États-Unis)",
+      "license": "Domaine public (gouvernement des États-Unis, U.S. Maritime Administration)",
+      "max_age_days": 7
+    },
+    {
       "id": "nws",
       "type": "nws",
       "enabled": true,

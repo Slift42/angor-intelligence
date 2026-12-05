@@ -19,7 +19,7 @@ Après le regroupement des doublons (veille/dedupe.py) et avant la cotation de l
    par erreur, mal localisé ou imaginaire.
    Deux réseaux sismiques en désaccord sur la magnitude (écart ≥ 0,5) : écart signalé.
 
-   **Coupures d'internet (v0.36).** IODA (Georgia Tech) et Cloudflare Radar mesurent la connectivité par des moyens
+   **Coupures d'internet (v0.40).** IODA (Georgia Tech) et Cloudflare Radar mesurent la connectivité par des moyens
    indépendants : deux mesures d'un même pays à moins de 12 h d'écart sont une seule coupure, confirmée par deux
    capteurs (la fiche IODA garde son identifiant et reçoit la cause donnée par Cloudflare : coupure ordonnée, panne
    électrique, câble…). Les titres de presse qui parlent d'une coupure d'internet (une cinquantaine de formulations en
@@ -48,7 +48,7 @@ CONFIRMABLE = {
     "volcano": ({"volcano"}, 150, 24 * 14, 48),
 }
 CAT_FAMILY = {"earthquake": "earthquake", "cyclone": "cyclone", "volcano": "volcano"}
-# coupures d'internet mesurées (v0.36) : capteurs, fenêtre entre deux mesures, fenêtre des articles (avant, après)
+# coupures d'internet mesurées (v0.40) : capteurs, fenêtre entre deux mesures, fenêtre des articles (avant, après)
 OUTAGE_SENSORS = ("IODA", "Cloudflare Radar")
 OUTAGE_PAIR_HOURS = 12
 OUTAGE_PRESS_HOURS = (6, 72)
@@ -251,7 +251,7 @@ def _absorb(o, e):
 
 
 def outage_check(events):
-    """Coupures d'internet (v0.36) : une seule fiche par coupure quand IODA et Cloudflare Radar la mesurent tous deux
+    """Coupures d'internet (v0.40) : une seule fiche par coupure quand IODA et Cloudflare Radar la mesurent tous deux
     (même pays, ± 12 h), et les articles de presse qui la racontent rattachés à la mesure.
     Renvoie la liste sans les fiches absorbées."""
     def start(e):

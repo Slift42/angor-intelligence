@@ -41,7 +41,7 @@ Produit par `veille/model.py → make_event`, complété au fil de la chaîne. C
 | `press_reports` | int | — | Fiche officielle (USGS, GDACS…) : articles de presse qui lui ont été rattachés |
 | `unconfirmed` | str | — | `capteurs` : séisme chiffré rapporté par la presse sans mesure officielle correspondante (crédibilité 4) |
 | `disputed` | dict | — | Démenti publié (titre, lien, média, date) : crédibilité 4 jusqu'à la décision de l'analyste |
-| `confirmed_by` | [str] | — | Coupure d'internet (v0.36) : autres réseaux de mesure qui l'ont vue (fiche IODA confirmée par « Cloudflare Radar ») |
+| `confirmed_by` | [str] | — | Coupure d'internet (v0.40) : autres réseaux de mesure qui l'ont vue (fiche IODA confirmée par « Cloudflare Radar ») |
 | `mag_spread` | [float, float] | — | Séisme vu par deux réseaux (USGS, EMSC) avec un écart de magnitude ≥ 0,5 |
 | `admiralty` | str `A1`–`F6` | — | Cotation de l'Amirauté (`quality.py`) |
 | `verified` | dict | — | Validation de l'analyste (`config/verified.json`) |
@@ -329,7 +329,7 @@ ce sont des événements déjà vérifiés par leur producteur.
 |---|---|---|
 | Sources indépendantes | un témoin par domaine, par groupe de presse (`MEDIA_GROUPS` : EBRA, Schibsted, Gannett, ARD, RFE/RL…) et par titre identique repris mot pour mot | `corroboration` ; crédibilité 2 dès 3 sources indépendantes, ou 2 de types différents (officiel + presse) |
 | Confirmation par les capteurs | séisme (300 km, article publié dans les 72 h), cyclone (900 km, 5 jours), éruption (150 km, 14 jours) rapportés par la presse ou GDELT, rattachés à la fiche officielle (USGS, EMSC, GDACS, NOAA, GVP…) | une seule fiche, articles en sources (`press_reports`) ; séisme chiffré sans mesure : `unconfirmed`, crédibilité 4 |
-| Coupures d'internet (v0.36) | IODA et Cloudflare Radar, même pays, moins de 12 h d'écart ; titres de presse « coupure d'internet » (une cinquantaine de formulations, 15 langues, `OUTAGE_WORDS`) du même pays, de 6 h avant à 72 h après | une seule fiche IODA, cause Cloudflare en étiquette et dans le résumé (`confirmed_by`), articles en sources (`press_reports`) |
+| Coupures d'internet (v0.40) | IODA et Cloudflare Radar, même pays, moins de 12 h d'écart ; titres de presse « coupure d'internet » (une cinquantaine de formulations, 15 langues, `OUTAGE_WORDS`) du même pays, de 6 h avant à 72 h après | une seule fiche IODA, cause Cloudflare en étiquette et dans le résumé (`confirmed_by`), articles en sources (`press_reports`) |
 | Deux réseaux sismiques | USGS et EMSC fusionnés par lieu et heure | confiance haute ; écart de magnitude ≥ 0,5 : `mag_spread` |
 | Démentis | titre de contexte contenant un démenti (« fake », « hoax », « démenti », « desmiente », « no factual basis »…) qui partage au moins 3 mots significatifs (25 %) avec l'événement, même pays, ± 3 jours | `disputed`, crédibilité 4, lien vers le démenti sur la fiche |
 
