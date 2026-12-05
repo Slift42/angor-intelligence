@@ -786,6 +786,14 @@
     "kind": "data",
     "rel": "B"
   },
+  "nga_asam": {
+    "t": "Anti-Shipping Activity Messages (ASAM) – incidents de sûreté maritime dans le monde",
+    "pub": "National Geospatial-Intelligence Agency (États-Unis)",
+    "url": "https://msi.nga.mil/Piracy",
+    "d": "continu",
+    "kind": "data",
+    "rel": "A"
+  },
   "marad": {
     "t": "Avis de sûreté maritime (MSCI)",
     "pub": "U.S. Maritime Administration",

@@ -1179,7 +1179,7 @@
   try { TR.mem = JSON.parse(localStorage.getItem('vs-tr') || '{}') || {}; } catch (e) { TR.mem = {}; }
   const trSupported = () => 'Translator' in self;
   const trHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-  const OFFICIAL_EN = new Set(['USGS', 'GDACS', 'NASA EONET', 'WHO', 'NWS', 'CISA', 'NOAA NHC', 'Smithsonian GVP', 'Copernicus EMS', 'PTWC', 'NTWC', 'ECDC', 'GDELT', 'UCDP']);
+  const OFFICIAL_EN = new Set(['USGS', 'GDACS', 'NASA EONET', 'WHO', 'NWS', 'CISA', 'NOAA NHC', 'Smithsonian GVP', 'Copernicus EMS', 'PTWC', 'NTWC', 'ECDC', 'GDELT', 'UCDP', 'NGA ASAM']);
   function srcLangOf(x) {
     const l = String(x.lang || x.l || '').slice(0, 2).toLowerCase();
     if (l) return l;

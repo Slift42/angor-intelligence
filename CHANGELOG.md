@@ -4,6 +4,18 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## Version suivante (non publiée) – Sûreté maritime mondiale : incidents NGA ASAM
+
+- **Nouvelle source mondiale : sûreté maritime** (NGA, bulletins ASAM, domaine public) : piraterie, vols à main armée,
+  abordages, détournements, enlèvements d'équipage et attaques de navires (missile, drone) partout dans le monde – golfe
+  de Guinée, mer Rouge, golfe d'Aden, détroit de Singapour, Caraïbes. Une fiche par incident, à sa position en mer,
+  rattachée au pays des eaux concernées ; catégorie « Criminalité » ou « Attaque », cotée A. Ces incidents servent aussi
+  de preuves pour la vérification des chaînes « flambée de criminalité » (ports), « escalade de violence » et « espace
+  aérien ou routes maritimes menacés » (que les avis MARAD annoncent, et que les incidents ASAM confirment ou non).
+- Développeur : `veille/connectors/nga_asam.py` (source `nga_asam`, 30 jours glissants),
+  `quality.OFFICIAL` (« NGA ASAM »), `nga_asam` dans `config/foresight/sources.json` et les indicateurs maritimes de
+  `config/foresight/method.json`, `tests/test_nga_asam.py`.
+
 ## v0.40 – Piraterie en Asie, épidémies dans les Amériques et en Afrique (5 décembre 2026)
 
 - **ReCAAP ISC** (centre régional contre la piraterie en Asie, Singapour) : alertes de vols à main armée dans les

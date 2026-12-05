@@ -37,6 +37,8 @@ REFERENCE_EXTRA = {
     "The Economist", "Les Echos", "Ouest-France", "Le Parisien", "20 Minutes", "Jeune Afrique", "El País",
     "UN News", "International Crisis Group", "Radio Okapi", "Kyiv Independent", "The Hindu", "Dawn", "Japan Times",
 }
+# bulletins maritimes officiels (signalements de navires recoupés par l'agence) : fiabilité A, mais pas des capteurs
+OFFICIAL |= {"NGA ASAM"}
 _REF = None
 _LETTER = None
 _ADJ = {}   # source → décalage de lettre appris des décisions de l'analyste (+1 = moins fiable)
