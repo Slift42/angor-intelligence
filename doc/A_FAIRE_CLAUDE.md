@@ -7,12 +7,24 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 03/12/2026 | axe A/B/C | Source EASA CZIB (espaces aériens de zone de conflit, monde) ; vérification multilingue des 8 chaînes mondiales à mots (20 à 50 mots, 15 à 20 langues, racines `*`, écritures sans espaces) ; `mots_exclus` contre les fausses confirmations (« air strike », « protesters storm », « Nevada », « incendie » d'immeuble) | « Séance autonome 2026-12-03 : EASA CZIB et vérification multilingue » |
 | 02/12/2026 | n° 79 | Chaînes de risque, étape 1 : format, moteur `docs/foresight-chains.js`, 6 chaînes France, `veille/chains.py` (Open-Meteo, 300 points), tests | n° 1 (fusionnée) |
 | 02/12/2026 | n° 81 | Chaînes de risque, étape 3 : page « Risques à venir » (séance interactive) | n° 3 (fusionnée) |
 | 02/12/2026 | n° 80 | Chaînes de risque, étape 2 : faisceaux « composés » dans Coordination (onglet Anticipation, robot, Telegram, pourquoi critère par critère, un seul signal par scénario) | « Séance autonome 2026-12-02 : chaînes de risque, étape 2 » |
 | 03/12/2026 | axe A/C | Source mondiale Cloudflare Radar (coupures d'internet et cause) ; recoupement IODA ↔ Cloudflare ↔ presse (15 langues) ; signal politique sans les pannes électriques ou météo | « Séance autonome 2026-12-03 : Cloudflare Radar et recoupement des coupures d'internet » |
 
 ## Restant, par priorité
+
+**P1 – séance du 03/12 (12 h)** : après la vérification multilingue, à faire ensuite :
+- même travail pour les chaînes France (`config/foresight/chains/*.json`, mots français surtout : vérifier
+  « delays », trop générique, dans `aeroport_voyage`) et pour les chaînes sécurité sans mots (catégories seules) ;
+- mesurer en production, après 2 semaines, la part des confirmations obtenues par un mot non anglais ou non français
+  (preuves du registre) ; si elle reste nulle pour une langue, c'est que la presse de cette langue manque (axe C) ;
+- sources encore à trouver : MARAD/MSCI (avis maritimes américains : abonnement GovDelivery, pas de flux RSS public
+  trouvé le 03/12), NGA ASAM (incidents de piraterie : l'API `msi.nga.mil` répond 503 aux machines de GitHub depuis
+  novembre selon un autre projet public), CERT hors d'Europe (ACSC Australie, CCCS Canada, JPCERT : flux RSS publics).
+- Compteur des sources ajoutées par les séances : **Monde (zones de conflit hors d'Europe : Moyen-Orient, Afrique,
+  Amérique latine) : +1, EASA CZIB (03/12)** ; à reporter dans le tableau par région de la PR Cloudflare Radar.
 
 **P2**
 - n° 82 – Chaînes, étape 4 : outil de calibration ONISR en PR n° 5 (séance interactive) ; ensuite proposer les nouvelles

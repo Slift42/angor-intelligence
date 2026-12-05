@@ -9,7 +9,10 @@ d'anticipation de l'International Crisis Group : on ne croit une prévision que 
    prévision : Meteoalarm, Vigicrues, NWS, vigilances CAP sont exclus) de la bonne famille, à moins de `rayon_km` du
    point, entre le début de la fenêtre moins 6 h et sa fin plus `marge_h`, confirme la prévision (« confirmée ») ; sinon
    elle est « non confirmée ». La famille est donnée par le bloc `verification` de la chaîne : `categories` (catégories
-   Angor) et/ou `mots` (dans le titre).
+   Angor) et/ou `mots` (dans le titre). v0.36 (3 décembre) : mots multilingues ; « stem* » = racine (russe, turc : « шторм* »,
+   « fırtına* ») ; dans les écritures sans espaces ou à préfixes collés (chinois, japonais, thaï, arabe, devanagari…),
+   le mot est cherché tel quel dans le texte ; `mots_exclus` : un titre qui en contient un ne compte pas par ses mots
+   (« protesters storm parliament », « air strike » ne confirment ni une tempête ni une grève).
 3. **Incidents manqués** : un incident de la famille d'une chaîne, près d'un de ses points, que la chaîne n'avait pas
    vu venir (aucune prévision « à surveiller » ou plus ne couvrait ce lieu et ce moment).
 4. **Fiabilité** sur 60 jours, par chaîne : précision (part des pré-alertes confirmées), détection (part des incidents
@@ -45,7 +48,8 @@ from . import cap_monde
 
 VERDICTS = Path(__file__).resolve().parents[1] / "config" / "foresight" / "verdicts.json"
 DEFAULT_THR = {"surveiller": 0.25, "prealerte": 0.5, "alerte": 0.8}
-WARNINGS = re.compile(r"meteoalarm|vigicrues|\bnws\b|national weather service|vigilance|cap\b|swic", re.I)
+# vigilances, prévisions et avis (EASA : bulletins de zone de conflit) : ils annoncent, ils ne constatent pas
+WARNINGS = re.compile(r"meteoalarm|vigicrues|\bnws\b|national weather service|vigilance|cap\b|swic|\beasa\b", re.I)
 KEEP_DAYS = 60
 MIN_N = 8
 STEP = 0.05
@@ -64,8 +68,30 @@ def _country(row):
 
 
 def _norm(s):
-    s = unicodedata.normalize("NFD", str(s or "").lower())
+    s = unicodedata.normalize("NFD", str(s or "").lower().replace("ı", "i"))
     return "".join(c for c in s if unicodedata.category(c) != "Mn")
+
+
+def _unspaced(w):
+    """Écritures où `\\b` ne sépare pas les mots (pas d'espaces, préfixes collés, voyelles combinantes) : de l'hébreu
+    (U+0590) à la fin du plan multilingue, hors latin étendu (vietnamien) et ponctuation générale."""
+    return any(ord(c) >= 0x0590 and not 0x1E00 <= ord(c) <= 0x206F for c in w)
+
+
+def _word_re(w):
+    """Expression d'un mot de vérification (déjà normalisé)."""
+    if _unspaced(w):
+        return re.escape(w.rstrip("*"))
+    if w.endswith("*"):
+        return rf"\b{re.escape(w[:-1])}\w*"
+    return rf"\b{re.escape(w)}(s|e|es|ee|ees|x|d|ed|ing)?\b"
+
+
+def word_match(text, words, exclude=()):
+    """Un des `words` dans `text` (normalisé), sauf si `text` contient un des `exclude`."""
+    if any(x and re.search(_word_re(x), text) for x in exclude):
+        return False
+    return any(w and re.search(_word_re(w), text) for w in words)
 
 
 def _ts(s):
@@ -153,7 +179,8 @@ def _matches(inc, spec):
     if inc.get("source") in set(spec.get("exclure_sources") or []):
         return False
     cats, words = set(spec.get("categories") or []), [_norm(w) for w in spec.get("mots") or []]
-    return (inc["cat"] in cats) or any(w and re.search(rf"\b{re.escape(w)}(s|e|es|ee|ees|x|d|ed|ing)?\b", inc["txt"]) for w in words)
+    exclude = [_norm(w) for w in spec.get("mots_exclus") or []]
+    return (inc["cat"] in cats) or word_match(inc["txt"], words, exclude)
 
 
 def _spec(chain):

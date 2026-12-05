@@ -80,6 +80,12 @@ synthèse hebdomadaire le lundi), et 6 sous forme de « pistes d'amélioration �
 - Indicateurs suivis à chaque séance : pays avec un flux CAP vivant, part des points mondiaux avec climat local,
   nombre d'incidents constatés par pays et par famille sur 30 jours.
 
+Vérification multilingue (3 décembre) : les blocs `verification` des chaînes mondiales à mots comptent 20 à 50 mots en
+15 à 20 langues (espagnol, portugais, arabe, russe, turc, indonésien, swahili, hindi, bengali, ourdou, chinois,
+japonais, coréen, vietnamien, thaï, tagalog…). Syntaxe : `racine*` (langues à déclinaisons), mot cherché tel quel dans
+les écritures sans espaces, `mots_exclus` pour écarter les faux sens (« air strike » n'est pas une grève, « protesters
+storm » n'est pas une tempête). Test : `tests/test_verification_multilingue.py` (vrais et faux positifs par chaîne).
+
 ### Axe D – Mondial avant tout
 
 La France reste le banc d'essai (vigilances fines, calibrage ONISR), mais toute brique nouvelle doit d'abord marcher

@@ -137,6 +137,17 @@ Non faits : Vigipirate (la page du SGDSN est protégée contre les robots : post
 (API à clé), calendrier des grèves (pas de source ouverte structurée ; la presse le couvre), vigilances Météo-France
 (déjà présentes via Meteoalarm, qui reprend le service national).
 
+## Espace aérien des zones de conflit : EASA (v0.36, 3 décembre)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| EASA, bulletins d'information sur les zones de conflit (CZIB) | `official_rss` (`easa_czib`, `czibs/feed.xml`) | bulletins de moins de 14 jours, hors retraits ; une fiche `infrastructure` au centre du pays cité dans le titre (« Airspace of Iran ») ; gravité 3 si le bulletin dit « should not operate » ou « all altitudes », 2 sinon ; lettre « A » | « Reproduction is authorised, provided the source is acknowledged » ([conditions](https://www.easa.europa.eu/en/copyright-disclaimer)) |
+
+Famille : transport aérien (axe A, priorité 1 du plan). Un CZIB est un **avis**, pas un incident : il est exclu de la
+vérification des prévisions (`foresight_verif.WARNINGS`), comme les vigilances. Il servira de signal à une future
+chaîne « espace aérien de conflit » et de contexte aux chaînes `ESCALADE_VIOLENCE` et `AEROPORT_MONDE`. Flux lu avec
+`robots=True`. Titres sans pays reconnu (« Airspace of the Middle East and Persian Gulf ») : ignorés.
+
 ## Coupures d'internet : IODA (v0.36)
 
 | Source | Connecteur | Ce qui est retenu | Licence |
