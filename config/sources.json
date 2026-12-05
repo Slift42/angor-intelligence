@@ -145,6 +145,15 @@
       "max_age_days": 7
     },
     {
+      "id": "recaap_alerts",
+      "type": "recaap_alerts",
+      "enabled": true,
+      "name": "ReCAAP ISC – alertes de piraterie en Asie",
+      "license": "Contenu public du ReCAAP ISC, cité avec attribution",
+      "active_days": 90,
+      "max_age_days": 7
+    },
+    {
       "id": "nws",
       "type": "nws",
       "enabled": true,
@@ -1841,6 +1850,36 @@
       "reliability": "A",
       "_comment": "v0.11 – vérifié le 30/09/2026. En pause automatique si le flux ne répond pas.",
       "category": "health"
+    },
+    {
+      "id": "paho_alerts",
+      "type": "paho_alerts",
+      "enabled": true,
+      "name": "OPS / PAHO – alertes épidémiologiques (Amériques)",
+      "license": "Contenu public de l'OPS (PAHO/WHO), cité avec attribution ; titre et lien seulement",
+      "max_age_days": 30
+    },
+    {
+      "id": "africa_cdc",
+      "type": "official_rss",
+      "enabled": true,
+      "name": "Africa CDC – épidémies en Afrique",
+      "source": "Africa CDC",
+      "license": "Contenu public d'Africa CDC (Union africaine), cité avec attribution ; titre et lien seulement",
+      "url": "https://africacdc.org/feed/",
+      "category": "health",
+      "severity": 2,
+      "severity_words": {
+        "emergency": 3,
+        "ebola": 3,
+        "marburg": 3,
+        "cholera": 3
+      },
+      "keep": "outbreak|ebola|marburg|cholera|mpox|measles|anthrax|lassa|plague|yellow fever|dengue|meningitis|polio|chikungunya|epidemic|cases|deaths",
+      "drop": "\\blift|\\bend(s|ed)? of\\b|declares? the end|welcomes|conference|cphia|summit|launch|board|webinar|vaccine (manufacturing|production)",
+      "country_anywhere": true,
+      "max_age_days": 14,
+      "_comment": "v0.40 – flux d'actualité de l'agence de santé de l'Union africaine ; seuls les titres d'épidémie nommant un pays sont gardés (country_anywhere)."
     },
     {
       "id": "cdc_thn",
