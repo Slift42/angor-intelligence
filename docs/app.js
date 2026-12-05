@@ -28,6 +28,12 @@
       sc_title: 'Safety check', sc_safe: 'Je suis en sécurité', sc_help: 'J’ai besoin d’aide', sc_nc: 'Pas concerné', sc_later: 'Plus tard',
       sc_done: 'Réponse envoyée. Merci.', sc_err: 'Réponse non envoyée : vérifiez votre connexion.', sc_launch: 'Lancer un safety check',
       acc_login: 'Se connecter', acc_pending: 'Compte en attente de validation',
+      am_account_sub: 'Profil, sites suivis, notifications, sécurité', am_ops: 'Angor Coordination', am_center: 'Centre de pilotage',
+      am_center_sub: 'Signaux, anticipation, dossiers, chat, SitRep', am_bo: 'Back-office des opérations',
+      am_bo_sub: 'Organisation, membres, plateaux, leviers, RACI, faisceaux, KPI', am_admin_sub: 'Comptes à valider, rôles, safety checks',
+      am_to_validate: n => `${n} à valider`, am_logout: 'Se déconnecter', am_pending_sub: 'Votre demande est en cours d\'examen',
+      am_roles: { admin: 'Administrateur', ops_admin: 'Administrateur des opérations', coordinator: 'Coordinateur', supervisor: 'Superviseur', agent: 'Agent', viewer: 'Lecteur' },
+      am_platform: 'Administration de la plateforme', m_ops: 'Coordination',
       tab_agenda: 'Agenda', help: 'Aide', tab_reports: 'Rapports', tab_ew: 'Alerte précoce', tab_trends: 'Tendances · alerte précoce',
       sp_veille: 'Veille', sp_pays: 'Pays', sp_sites: 'Mes sites', sp_anticipation: 'Anticipation', sp_prestataires: 'Prestataires', tab_providers: 'Annuaire des prestataires',
       pb_q: 'Nom, service, ville, note…', pb_country: 'Tous les pays', pb_cat: 'Toutes les catégories', pb_scope: { all: 'Tous', local: 'Locaux', regional: 'Régionaux', global: 'Mondiaux' },
@@ -215,6 +221,12 @@
       sc_title: 'Safety check', sc_safe: 'I am safe', sc_help: 'I need help', sc_nc: 'Not concerned', sc_later: 'Later',
       sc_done: 'Answer sent. Thank you.', sc_err: 'Answer not sent: check your connection.', sc_launch: 'Launch a safety check',
       acc_login: 'Sign in', acc_pending: 'Account awaiting approval',
+      am_account_sub: 'Profile, followed sites, notifications, security', am_ops: 'Angor Coordination', am_center: 'Operations centre',
+      am_center_sub: 'Signals, early warning, cases, chat, SitRep', am_bo: 'Operations back-office',
+      am_bo_sub: 'Organisation, members, desks, levers, RACI, bundles, KPIs', am_admin_sub: 'Accounts to approve, roles, safety checks',
+      am_to_validate: n => `${n} to approve`, am_logout: 'Sign out', am_pending_sub: 'Your request is being reviewed',
+      am_roles: { admin: 'Administrator', ops_admin: 'Operations administrator', coordinator: 'Coordinator', supervisor: 'Supervisor', agent: 'Agent', viewer: 'Viewer' },
+      am_platform: 'Platform administration', m_ops: 'Coordination',
       tab_agenda: 'Agenda', help: 'Help', tab_reports: 'Reports', tab_ew: 'Early warning', tab_trends: 'Trends · early warning',
       sp_veille: 'Monitoring', sp_pays: 'Countries', sp_sites: 'My sites', sp_anticipation: 'Foresight', sp_prestataires: 'Providers', tab_providers: 'Provider directory',
       pb_q: 'Name, service, city, note…', pb_country: 'All countries', pb_cat: 'All categories', pb_scope: { all: 'All', local: 'Local', regional: 'Regional', global: 'Global' },
@@ -2438,6 +2450,7 @@
     renderMobileNav();
   }
   function renderMobileNav() {
+    renderAcctMenu();
     const nav = $('#mnav'), menu = $('#mmenu'); if (!nav) return;
     const open = $('#app').classList.contains('panel-open');
     const cur = !menu.hidden ? 'more' : !open ? 'map' : spaceOf(state.tab);
@@ -2448,10 +2461,11 @@
     const acc = window.AngorAccount && window.AngorAccount.enabled;
     menu.innerHTML = [['providers', 'handshake', t('sp_prestataires')], ['air', 'plane', t('sp_trafic')], ['refresh', 'refresh-cw', t('rf_title').split(' :')[0].split(':')[0]], ['reliable', state.reliable ? 'shield-check' : 'shield', state.reliable ? t('rel_off').split(' (')[0] : t('rel_on', 0)],
       ['analyst', 'clipboard-check', t('an_menu')], ['share', 'share-2', t('share')], ...(acc ? [['account', 'users', t('m_account')]] : []),
-      ...(ACC.profile && ACC.profile.role === 'admin' ? [['admin', 'shield', t('m_admin')]] : []), ['help', 'circle-help', t('help')], ['legal', 'scale', t('m_legal')],
+      ...(ACC.ops ? [['ops', 'radar', t('m_ops')]] : []), ...(ACC.profile && ACC.profile.role === 'admin' ? [['admin', 'shield', t('m_admin')]] : []), ['help', 'circle-help', t('help')], ['legal', 'scale', t('m_legal')],
       ['lang', 'globe', state.lang === 'fr' ? 'English' : 'Français'], ['theme', state.theme === 'dark' ? 'sun-medium' : 'moon', state.theme === 'dark' ? 'Clair' : 'Sombre'],
       ...(installEvt ? [['install', 'download', t('m_install')]] : [])]
       .map(([k, ic, lb]) => k === 'account' ? `<a class="mm" href="compte.html">${icon(ic, 20)}<span>${esc(lb)}</span></a>` : k === 'admin' ? `<a class="mm" href="admin.html">${icon(ic, 20)}<span>${esc(lb)}</span></a>`
+        : k === 'ops' ? `<a class="mm" href="coordination.html">${icon(ic, 20)}<span>${esc(lb)}</span></a>`
         : k === 'help' ? `<a class="mm" href="${helpPage()}">${icon(ic, 20)}<span>${esc(lb)}</span></a>`
         : k === 'legal' ? `<a class="mm" href="legal.html">${icon(ic, 20)}<span>${esc(lb)}</span></a>` : `<button class="mm" data-mm="${k}">${icon(ic, 20)}<span>${esc(lb)}</span></button>`).join('');
   }
@@ -2472,7 +2486,69 @@
   window.addEventListener('offline', offlineNotice);
 
   /* ------------------------------------------------------------------ compte, préférences, safety check */
-  const ACC = { profile: null };
+  const ACC = { profile: null, ops: null, pendingUsers: 0 };   // ops : {rank, role} si l'utilisateur a accès à Angor Coordination
+  const initials = p => esc((p.full_name || p.email || '?').trim().split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase());
+  /* Menu du compte (v0.38) : un clic sur l'avatar ouvre Mon compte, Angor Coordination (centre de pilotage, back-office)
+     et l'administration selon les droits ; sans session, l'avatar mène toujours à la page de connexion. */
+  function renderAcctMenu() {
+    const pop = $('#acct-pop'), btn = $('#btn-account'), p = ACC.profile;
+    if (!pop || !btn) return;
+    const ok = p && p.status === 'approved', R = t('am_roles');
+    const item = (href, ic, label, sub, extra = '', cls = '') => `<a role="menuitem" class="${cls}" href="${href}">${icon(ic, 18)}<span>${esc(label)}</span>${extra || '<span></span>'}${sub ? `<span class="ap-sub">${esc(sub)}</span>` : ''}</a>`;
+    if (!p) { pop.innerHTML = ''; pop.hidden = true; return; }
+    const role = p.role === 'admin' ? R.admin : ACC.ops && R[ACC.ops.role];
+    let h = `<div class="ap-head"><span class="avatar${ok ? '' : ' pending'}">${initials(p)}</span><span class="ap-who"><b>${esc(p.full_name || p.email || '')}</b>
+      <span>${esc(ok ? (p.organization || p.email || '') : t('acc_pending'))}</span></span>${role ? `<span class="ap-role">${esc(role)}</span>` : ''}</div>`;
+    h += item('compte.html', 'user', t('m_account'), ok ? t('am_account_sub') : t('am_pending_sub'));
+    if (ok && ACC.ops) {
+      h += `<div class="ap-sec">${esc(t('am_ops'))}</div>`;
+      h += item('coordination.html', 'radar', t('am_center'), t('am_center_sub'), '', 'ops');
+      if (ACC.ops.rank >= 5) h += item('coordination-admin.html', 'settings-2', t('am_bo'), t('am_bo_sub'), '', 'ops');
+    }
+    if (ok && p.role === 'admin') {
+      h += `<div class="ap-sec">${esc(t('am_platform'))}</div>`;
+      h += item('admin.html', 'shield', t('m_admin'), t('am_admin_sub'), ACC.pendingUsers ? `<span class="ap-badge">${esc(t('am_to_validate', ACC.pendingUsers))}</span>` : '');
+    }
+    h += `<div class="ap-sep"></div><button type="button" role="menuitem" data-acct="logout">${icon('log-out', 18)}<span>${esc(t('am_logout'))}</span><span></span></button>`;
+    pop.innerHTML = h;
+  }
+  function bindAcctMenu() {
+    const btn = $('#btn-account'), pop = $('#acct-pop');
+    if (!btn || !pop || btn.dataset.menu) return;
+    btn.dataset.menu = '1';
+    const close = () => { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); };
+    btn.addEventListener('click', ev => {
+      if (!ACC.profile) return;                     // pas de session : lien direct vers la connexion
+      ev.preventDefault(); ev.stopPropagation();
+      renderAcctMenu();
+      pop.hidden = !pop.hidden; btn.setAttribute('aria-expanded', String(!pop.hidden));
+      if (!pop.hidden) { const f = pop.querySelector('a,button'); if (f) f.focus(); }
+    });
+    pop.addEventListener('click', async ev => {
+      const b = ev.target.closest('[data-acct="logout"]'); if (!b) return;
+      b.disabled = true;
+      try { await window.AngorAccount.signOut(); } catch (e) { /* session déjà close */ }
+      store.set('vs-member', false); location.reload();
+    });
+    pop.addEventListener('keydown', ev => {
+      const items = [...pop.querySelectorAll('a,button')], i = items.indexOf(document.activeElement);
+      if (ev.key === 'Escape') { close(); btn.focus(); }
+      else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); const n = items[(i + (ev.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length]; if (n) n.focus(); }
+    });
+    document.addEventListener('click', ev => { if (!pop.hidden && !ev.target.closest('.acct-wrap')) close(); });
+  }
+  /* droits Angor Coordination (rôle le plus élevé parmi les organisations) et comptes en attente pour l'administrateur */
+  async function loadAcctRights(A, p) {
+    const RANK = { ops_admin: 5, coordinator: 4, supervisor: 3, agent: 2, viewer: 1 };
+    try {
+      const mine = await A.rest(`ops_members?select=ops_role&user_id=eq.${encodeURIComponent(p.id)}`) || [];
+      const best = mine.map(m => m.ops_role).sort((a, b) => (RANK[b] || 0) - (RANK[a] || 0))[0];
+      ACC.ops = p.role === 'admin' ? { rank: 5, role: best || 'ops_admin' } : best ? { rank: RANK[best] || 0, role: best } : null;
+    } catch (e) { ACC.ops = p.role === 'admin' ? { rank: 5, role: 'ops_admin' } : null; }
+    if (p.role === 'admin') {
+      try { ACC.pendingUsers = ((await A.rest('profiles?status=eq.pending&select=id')) || []).length; } catch (e) { ACC.pendingUsers = 0; }
+    }
+  }
   async function initAccount() {
     const A = window.AngorAccount;
     const btn = $('#btn-account');
@@ -2480,12 +2556,14 @@
     btn.hidden = false;
     const paint = () => {
       const p = ACC.profile;
-      btn.innerHTML = p ? `<span class="avatar${p.status === 'approved' ? '' : ' pending'}">${esc((p.full_name || p.email || '?').trim().split(/\s+/).map(x => x[0]).slice(0, 2).join('').toUpperCase())}</span>` : icon('users', 17);
+      const dot = ACC.pendingUsers ? `<b class="nb">${ACC.pendingUsers}</b>` : '';
+      btn.innerHTML = p ? `<span class="avatar${p.status === 'approved' ? '' : ' pending'}${ACC.ops ? ' ops' : ''}">${initials(p)}</span>${dot}` : icon('users', 17);
       btn.title = p ? (p.status === 'approved' ? (p.full_name || p.email) : t('acc_pending')) : t('acc_login');
     };
-    paint();
+    paint(); bindAcctMenu();
     if (!A.session) { setMember(false); return; }
     try { ACC.profile = await A.profile(); } catch (e) { ACC.profile = null; }
+    if (ACC.profile && ACC.profile.status === 'approved') await loadAcctRights(A, ACC.profile);
     paint(); renderMobileNav();
     const p = ACC.profile;
     if (p && p.status === 'approved') { if (setMember(true)) return; }

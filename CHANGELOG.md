@@ -4,6 +4,19 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.38 – Menu du compte : Angor Coordination et administration à un clic (5 décembre 2026)
+
+- Un clic sur l'avatar (en haut à droite de la carte) ouvre un **menu** : Mon compte ; **Angor Coordination**
+  (centre de pilotage : signaux, anticipation, dossiers, chat, SitRep ; back-office : organisation, membres, plateaux,
+  leviers, RACI, faisceaux, KPI) ; **Administration** de la plateforme ; Se déconnecter.
+- Chaque entrée n'apparaît qu'avec les droits correspondants : centre de pilotage pour tout membre d'une organisation
+  (et l'administrateur de la plateforme), back-office pour l'administrateur des opérations, administration pour
+  l'administrateur de la plateforme. Le rôle s'affiche dans l'en-tête du menu.
+- L'avatar porte un anneau bleu quand Angor Coordination est accessible, et une pastille rouge avec le nombre de
+  **comptes en attente de validation** pour l'administrateur.
+- Sur mobile, l'entrée « Coordination » est aussi dans le menu « Plus ». Menu au clavier (flèches, Échap), en
+  français et en anglais.
+
 ## v0.37 – Toute la plateforme en anglais (5 décembre 2026)
 
 - **Bouton EN / FR** en haut de chaque page : « Mon compte », administration, Angor Coordination (centre des
