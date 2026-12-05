@@ -5,7 +5,9 @@ Deux sources gouvernementales, mondiales, sans clé :
 - EASA (Agence de l'Union européenne pour la sécurité aérienne) : bulletins d'information sur les zones de conflit
   (CZIB), qui recommandent aux compagnies européennes d'éviter tout ou partie de l'espace aérien d'un pays ;
 - MARAD (administration maritime des États-Unis) : avis MSCI (Maritime Security Communications with Industry) sur les
-  menaces visant la navigation commerciale (attaques, piraterie, enlèvements, opérations militaires).
+  menaces visant la navigation commerciale (attaques, piraterie, enlèvements, opérations militaires) ;
+- ReCAAP ISC (centre régional de lutte contre la piraterie en Asie, v0.40) : alertes de vols à main armée et
+  d'enlèvements dans les détroits de Malacca et de Singapour, les mers de Sulu et de Célèbes (section « sea_recaap »).
 
 Chaque connecteur remplace sa propre liste d'avis en vigueur dans `store["state"]["transport"]` (un avis levé disparaît)
 et signale dans le Fil un avis nouveau ou révisé. Les pays visés par un avis reçoivent, dans `countries.js`, une entrée
@@ -26,17 +28,26 @@ def zones():
     return config.load_json(ZONES_FILE, {}) or {}
 
 
-def section(state, kind):
-    """Avis en vigueur d'un connecteur : {id: avis}."""
-    return ((state or {}).get("transport") or {}).get(kind) or {}
+def section(state, key):
+    """Avis en vigueur d'un connecteur : {id: avis}. key = « air » (EASA), « sea » (MARAD), « sea_recaap »…"""
+    return ((state or {}).get("transport") or {}).get(key) or {}
 
 
-def replace(ctx, kind, records, source, category_of, max_age_days=7):
+def sections(state):
+    """[(type « air » / « sea », {id: avis})] de tous les connecteurs (v0.40 : plusieurs sources maritimes)."""
+    tr = (state or {}).get("transport") or {}
+    return [(key.split("_")[0], recs) for key, recs in sorted(tr.items()) if key != "updated" and isinstance(recs, dict)]
+
+
+def replace(ctx, kind, records, source, category_of, max_age_days=7, key=None):
     """Remplace la liste des avis en vigueur d'un connecteur et annonce dans le Fil les avis nouveaux ou révisés
     depuis la collecte précédente (datés de moins de `max_age_days` : rien ne déferle à la première collecte).
-    records : [{id, ref, title, isos, url, effective, updated, until, regions?}] ; renvoie le nombre d'annonces."""
+    records : [{id, ref, title, isos, url, effective, updated, until, regions?}] ; renvoie le nombre d'annonces.
+    key : section propre au connecteur quand plusieurs sources partagent un type (« sea_recaap »)."""
+    key = key or kind
+    assert key.split("_")[0] == kind and kind in KINDS
     tr = ctx.state.setdefault("transport", {})
-    before = tr.get(kind) or {}
+    before = tr.get(key) or {}
     since = ctx.now - timedelta(days=max_age_days)
     news = 0
     for r in records:
@@ -55,16 +66,16 @@ def replace(ctx, kind, records, source, category_of, max_age_days=7):
             "summary_en": r.get("summary") or "",
         })
         news += 1
-    tr[kind] = {r["id"]: r for r in records}
-    tr.setdefault("updated", {})[kind] = to_iso(ctx.now)
+    tr[key] = {r["id"]: r for r in records}
+    tr.setdefault("updated", {})[key] = to_iso(ctx.now)
     return news
 
 
 def by_country(state):
     """{iso2: [{kind, ref, title, url, until, source}]} pour la fiche pays (avis aériens d'abord)."""
     out = {}
-    for kind in KINDS:
-        for r in sorted(section(state, kind).values(), key=lambda x: x.get("ref") or x.get("title") or ""):
+    for kind, recs in sorted(sections(state), key=lambda x: KINDS.index(x[0])):
+        for r in sorted(recs.values(), key=lambda x: x.get("ref") or x.get("title") or ""):
             item = {k: r.get(k) for k in ("ref", "title", "url", "until", "source")}
             item["kind"] = kind
             if r.get("regions"):

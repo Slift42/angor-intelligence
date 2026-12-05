@@ -25,7 +25,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 **P1 – sources (séance du 04/12 après-midi)**, en plus des PR ouvertes (Cloudflare Radar, EASA CZIB, NGA ASAM) :
 - Santé : remplacer CDC (désactivé, robots.txt) par les avis de santé aux voyageurs du Canada (travel.gc.ca, Licence du
   gouvernement ouvert) : flux ou JSON non trouvé le 04/12 (`data.international.gc.ca` ne contient que les avis de
-  sécurité) ; PAHO toujours sans flux ; Africa CDC : rapports hebdomadaires repris par ReliefWeb (API à appname).
+  sécurité) ; PAHO et Africa CDC : faits dans la PR n° 22 (v0.40).
 - ReliefWeb sans appname : flux RSS par recherche (page « help ») ; adresse exacte de `disasters/rss.xml` non vérifiée
   depuis le cloud : à essayer sur le PC (`python -c "import requests;print(requests.get('https://reliefweb.int/disasters/rss.xml').text[:500])"`).
 - Océanie : SPC/PPHSN (alertes santé du Pacifique), Fiji Meteorological Service (CAP ?), GeoNet (Nouvelle-Zélande, API

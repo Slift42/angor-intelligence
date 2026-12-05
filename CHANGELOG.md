@@ -4,6 +4,26 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.40 – Piraterie en Asie, épidémies dans les Amériques et en Afrique (5 décembre 2026)
+
+- **ReCAAP ISC** (centre régional contre la piraterie en Asie, Singapour) : alertes de vols à main armée dans les
+  détroits de Malacca et de Singapour et d'enlèvements d'équipages en mers de Sulu et de Célèbes. Elles rejoignent les
+  avis maritimes de la fiche pays (Singapour, Malaisie, Indonésie, Philippines) pendant 90 jours, et la chaîne
+  « Espace aérien ou routes maritimes menacés ».
+- **OPS / PAHO** : alertes et mises à jour épidémiologiques pour les Amériques (Oropouche, dengue, rougeole, grippe
+  aviaire, mpox…). Une alerte qui nomme un pays devient un incident « épidémie » sur ce pays ; une alerte régionale
+  rejoint le Fil.
+- **Africa CDC** : épidémies annoncées par l'agence de santé de l'Union africaine (Marburg, Ebola, choléra, mpox…),
+  placées sur le pays nommé ; levées de restrictions et conférences écartées.
+- Ces sources alimentent la chaîne santé « Épidémie → santé, voyageurs » (Axe A du Foresight, hors d'Europe d'abord).
+- **Avis aux voyageurs de l'Australie** (Smartraveller, DFAT, licence CC BY) : un 6e gouvernement dans la note pays,
+  le premier d'Océanie, qui suit de près le Pacifique Sud, la Papouasie-Nouvelle-Guinée et l'Asie du Sud-Est. Même
+  échelle 1-4 que les États-Unis et le Canada ; les zones plus sévères (« Do not travel to … ») sont signalées comme
+  avis partiel. La composante « avis officiels » de la note pays et du Pulse devient la moyenne de six gouvernements
+  au lieu de cinq.
+- Développeur (Smartraveller) : `veille/connectors/au_advisories.py` (source `au_advisories`, export
+  `destinations-export`, lecture tolérante JSON ou XML), `tests/test_au_advisories.py`, `radar/pack.ADVISORY_SOURCES`.
+
 ## v0.39 – Espaces aériens et routes maritimes menacés (5 décembre 2026)
 
 - **Deux sources officielles mondiales** : bulletins de zone de conflit de l'**EASA** (espaces aériens que les
@@ -16,13 +36,6 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 - **Foresight** : nouvelle chaîne « Espace aérien ou routes maritimes menacés → voyage, logistique » (avis en vigueur et
   violences récentes autour de la ville), vérifiée par les incidents touchant aéroports, vols, navires et ports ;
   variables `czib_actif` et `avis_maritime`.
-- **Avis aux voyageurs de l'Australie** (Smartraveller, DFAT, licence CC BY) : un 6e gouvernement dans la note pays,
-  le premier d'Océanie, qui suit de près le Pacifique Sud, la Papouasie-Nouvelle-Guinée et l'Asie du Sud-Est. Même
-  échelle 1-4 que les États-Unis et le Canada ; les zones plus sévères (« Do not travel to … ») sont signalées comme
-  avis partiel. La composante « avis officiels » de la note pays et du Pulse devient la moyenne de six gouvernements
-  au lieu de cinq.
-- Développeur (Smartraveller) : `veille/connectors/au_advisories.py` (source `au_advisories`, export
-  `destinations-export`, lecture tolérante JSON ou XML), `tests/test_au_advisories.py`, `radar/pack.ADVISORY_SOURCES`.
 
 ## v0.38 – Menu du compte : Angor Coordination et administration à un clic (5 décembre 2026)
 

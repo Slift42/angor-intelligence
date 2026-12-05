@@ -10,8 +10,8 @@ Pour ajouter une source : créer un module ici, l'ajouter à REGISTRY,
 puis déclarer la source dans config/sources.json (avec "enabled": true).
 """
 from . import (acled, au_advisories, bison_fute, ca_advisories, cisa_kev, de_advisories, easa_czib, emsc, eonet,
-               fr_advisories, gdacs, gdelt_events, gnews, ioda, marad_msci, jsonapi, meteoalarm, nws, official_rss,
-               outlet_feeds, outlets, reliefweb, rss, telegram, uk_advisories,
+               fr_advisories, gdacs, gdelt_events, gnews, ioda, marad_msci, paho_alerts, recaap_alerts, jsonapi,
+               meteoalarm, nws, official_rss, outlet_feeds, outlets, reliefweb, rss, telegram, uk_advisories,
                us_advisories, usgs, vigicrues, who_don)
 
 REGISTRY = {
@@ -24,6 +24,8 @@ REGISTRY = {
     "ioda": ioda,              # coupures d'internet par pays, mesurées (Georgia Tech, v0.36)
     "easa_czib": easa_czib,    # espaces aériens à éviter : bulletins de zone de conflit de l'EASA (v0.39)
     "marad_msci": marad_msci,  # routes maritimes menacées : avis MSCI de la MARAD (v0.39)
+    "recaap_alerts": recaap_alerts,  # piraterie en Asie : alertes du ReCAAP ISC (v0.40)
+    "paho_alerts": paho_alerts,      # santé, Amériques : alertes épidémiologiques de l'OPS / PAHO (v0.40)
     "nws": nws,                # alertes météo officielles États-Unis (Severe/Extreme)
     "meteoalarm": meteoalarm,  # vigilances orange/rouge des services météo européens
     "vigicrues": vigicrues,    # France : vigilance crues orange/rouge par tronçon (Lot 2, v0.31)
@@ -34,7 +36,7 @@ REGISTRY = {
     "fr_advisories": fr_advisories,  # MEAE – Conseils aux voyageurs (France)
     "uk_advisories": uk_advisories,  # FCDO – Foreign travel advice (Royaume-Uni)
     "de_advisories": de_advisories,  # Auswärtiges Amt – Reise- und Sicherheitshinweise (Allemagne)
-    "au_advisories": au_advisories,  # DFAT Smartraveller (Australie), v0.39
+    "au_advisories": au_advisories,  # DFAT Smartraveller (Australie), v0.40
     "official_rss": official_rss,    # bulletins officiels RSS/Atom (NOAA NHC, GVP, Copernicus EMS, tsunamis…)
     "gnews": gnews,      # presse locale de ~110 pays via Google News (rotation)
     "outlets": outlets,  # médias de référence par pays (≈ 200 pays), via Google News
