@@ -46,6 +46,7 @@
       "type": "au_advisories",
       "enabled": true,
       "name": "Smartraveller (AU)",
+      "timeout": 120,
       "license": "CC BY (DFAT Smartraveller, sauf logos et armoiries)",
       "_comment": "v0.41 – avis aux voyageurs australiens (≈ 178 destinations, 4 niveaux comme les États-Unis), export public destinations-export ; premier avis officiel d'Océanie. Crédit : Department of Foreign Affairs and Trade's Smartraveller website."
     },
