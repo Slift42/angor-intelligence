@@ -60,3 +60,45 @@ def test_credibilite_deux_types_de_sources():
     assert quality.credibility(e, "B") == 2
     e["corroboration"] = {"independent": 2, "outlets": 6, "copies": 4, "kinds": ["presse"]}
     assert quality.credibility(e, "B") == 3
+
+
+# ------------------------------------------------------------------ coupures d'internet (v0.41)
+def _outage(id, source, country, date, tags=("internet", "outage"), severity=2, title="Internet outage detected in Iraq"):
+    e = make(id, source=source, category="infrastructure", country=country, date=date, severity=severity, title=title,
+             lat=33.0, lon=44.0, tags=list(tags), precision="country")
+    e["sources"] = [_src(source, f"https://{'ioda.inetintel.cc.gatech.edu' if source == 'IODA' else 'radar.cloudflare.com'}/{id}",
+                         title)]
+    return e
+
+
+def test_coupure_internet_deux_capteurs_et_presse():
+    ioda = _outage("ioda-IQ-1", "IODA", "IQ", "2026-10-01T03:00:00+00:00")
+    cf = _outage("cfradar-a1-IQ", "Cloudflare Radar", "IQ", "2026-10-01T05:00:00+00:00", severity=3,
+                 tags=("internet", "outage", "government-directed", "nationwide"),
+                 title="Internet disruption in Iraq: shutdown ordered by the authorities")
+    other = _outage("cfradar-a2-IQ", "Cloudflare Radar", "IQ", "2026-10-03T05:00:00+00:00")       # 2 jours plus tard
+    press = make("p-ar", tags=["press"], category="infrastructure", country="IQ", date="2026-10-01T09:00:00+00:00",
+                 title="قطع الإنترنت في العراق بسبب الامتحانات الوزارية", lat=33.3, lon=44.4)
+    press["sources"] = [_src("Shafaq", "https://shafaq.com/x", press["title"])]
+    old = make("p-old", tags=["press"], category="infrastructure", country="IQ", date="2026-09-20T09:00:00+00:00",
+               title="Iraq internet shutdown during exams criticised", lat=33.3, lon=44.4)       # hors fenêtre
+    elsewhere = make("p-jo", tags=["press"], category="infrastructure", country="JO", date="2026-10-01T09:00:00+00:00",
+                     title="Internet blackout hits Amman", lat=31.9, lon=35.9)                 # autre pays
+    out = corroborate.run([ioda, cf, other, press, old, elsewhere], log=lambda m: None)
+    ids = [e["id"] for e in out]
+    assert ids == ["ioda-IQ-1", "cfradar-a2-IQ", "p-old", "p-jo"]
+    o = out[0]
+    assert o["severity"] == 3 and "government-directed" in o["tags"] and "multi-source" in o["tags"]
+    assert o["confirmed_by"] == ["Cloudflare Radar"] and "shutdown ordered by the authorities" in o["summary"]
+    assert set(o["merged"]) == {"cfradar-a1-IQ", "p-ar"} and o["press_reports"] == 1
+    assert o["corroboration"]["independent"] == 3 and "capteur" in o["corroboration"]["kinds"]
+    assert quality.rate(o) == "A1" and len(ioda["sources"]) == 1                  # la mémoire du robot n'est pas modifiée
+
+
+def test_titres_de_coupure_d_internet_multilingues():
+    for t in ["Internet shutdown in Ethiopia's Amhara region", "Coupure d'internet au Sénégal après les manifestations",
+              "Gobierno ordena corte de internet en Venezuela", "Отключение интернета в Дагестане", "İran'da internet kesintisi",
+              "Pemutusan internet di Papua", "कश्मीर में इंटरनेट बंद", "Apagão de internet atinge o Amapá"]:
+        assert corroborate.is_outage_story(t), t
+    for t in ["Internet banking fraud rises in Kenya", "Power cut hits Lagos hospital", "Cutting-edge internet startups"]:
+        assert not corroborate.is_outage_story(t), t

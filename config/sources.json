@@ -47,7 +47,7 @@
       "enabled": true,
       "name": "Smartraveller (AU)",
       "license": "CC BY (DFAT Smartraveller, sauf logos et armoiries)",
-      "_comment": "v0.40 – avis aux voyageurs australiens (≈ 178 destinations, 4 niveaux comme les États-Unis), export public destinations-export ; premier avis officiel d'Océanie. Crédit : Department of Foreign Affairs and Trade's Smartraveller website."
+      "_comment": "v0.41 – avis aux voyageurs australiens (≈ 178 destinations, 4 niveaux comme les États-Unis), export public destinations-export ; premier avis officiel d'Océanie. Crédit : Department of Foreign Affairs and Trade's Smartraveller website."
     },
     {
       "id": "usgs",
@@ -127,6 +127,15 @@
       "name": "IODA – coupures d'internet (Georgia Tech)",
       "license": "Données publiques de recherche, attribution (IODA, Georgia Tech Internet Intelligence Lab)",
       "days": 3
+    },
+    {
+      "id": "cloudflare_radar",
+      "type": "cloudflare_radar",
+      "enabled": true,
+      "name": "Cloudflare Radar – coupures d'internet et leur cause",
+      "license": "CC BY-NC 4.0 (données de l'API Cloudflare Radar), attribution « Cloudflare Radar », usage non commercial",
+      "days": 7,
+      "_comment": "Jeton d'API gratuit (permission Account → Radar → Read) dans la variable CLOUDFLARE_API_TOKEN ; sans lui la source est ignorée."
     },
     {
       "id": "easa_czib",
@@ -1969,6 +1978,23 @@
       "severity": 2,
       "max_age_days": 21,
       "_comment": "v0.11 – activations de cartographie rapide (catastrophes majeures)."
+    },
+    {
+      "id": "easa_czib",
+      "type": "official_rss",
+      "enabled": true,
+      "name": "EASA – bulletins de zone de conflit (CZIB)",
+      "source": "EASA",
+      "license": "EASA – reproduction autorisée avec mention de la source (easa.europa.eu/en/copyright-disclaimer)",
+      "url": "https://www.easa.europa.eu/en/domains/air-operations/czibs/feed.xml",
+      "category": "infrastructure",
+      "severity": 2,
+      "severity_words": {"should not operate": 3, "all altitudes": 3},
+      "title_prefix": "Conflict zone airspace bulletin (EASA) – ",
+      "drop": "withdraw|revoked|cancel",
+      "max_age_days": 14,
+      "reliability": "A",
+      "_comment": "v0.36 (03/12) – Agence de l'Union européenne pour la sécurité aérienne : espaces aériens dangereux pour l'aviation civile (Moyen-Orient, Afrique, Amérique latine…), placés au centre du pays cité dans le titre. Un avis, pas un incident : exclu de la vérification du foresight (foresight_verif.WARNINGS)."
     },
     {
       "id": "tsunami_ptwc",
