@@ -17,6 +17,8 @@ Options (config/sources.json) :
                  "country" (pays cité dans le titre : « … , Spain », « Krakatau (Indonesia) ») ; plusieurs
                  méthodes sont essayées dans l'ordre georss → text → country
   "max_age_days": ancienneté maximale (défaut 10)
+  "country_anywhere": true – le pays au nom complet le plus long cité n'importe où dans le titre est retenu, avant la
+                 recherche en fin de titre (« Ethiopia Declares Marburg Outbreak », v0.40 : Africa CDC)
   "group"      : expression régulière à un groupe (ex. nom de la tempête) : seul le bulletin le plus récent de chaque
                  groupe est gardé, sous un identifiant stable (v0.28 : « Hurricane Vance Advisory 7, 8, 9 » = une fiche)
 Titre, lien et résumé court uniquement."""
@@ -27,6 +29,7 @@ from datetime import timedelta
 
 from .. import http
 from ..model import make_event, to_iso
+from .paho_alerts import countries_in
 from .rss import TAG_RE, _date, _local, parse_xml
 
 KIND = "events"
@@ -141,7 +144,9 @@ def fetch(cfg, ctx):
         if lat is not None:
             iso = ctx.countries.locate(lat, lon)
         else:
-            item = _country(ctx, title)
+            # country_anywhere : nom complet le plus long d'abord (« Democratic Republic of the Congo », pas « Congo »)
+            item = next(iter(countries_in(title, ctx.countries)), None) if cfg.get("country_anywhere") else None
+            item = item or _country(ctx, title)
             if not item:
                 continue
             lat, lon = item["label"][1], item["label"][0]

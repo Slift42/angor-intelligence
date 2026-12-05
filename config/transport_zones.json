@@ -1,5 +1,5 @@
 {
-  "_comment": "Avis officiels sur les espaces aériens et les routes maritimes (v0.39, veille/transport.py). easa_aliases : intitulé « country » d'un bulletin CZIB de l'EASA → pays (codes ISO2) quand le nom ne suffit pas (régions, provinces, mers). maritime_regions : zones nommées dans les titres des avis MSCI de la MARAD (États-Unis) → pays riverains concernés ; un avis « Global » ou « Worldwide » ne vise aucun pays. Les pays riverains sont ceux dont les eaux ou les ports sont exposés : l'avis ne dit rien de la situation à terre.",
+  "_comment": "Avis officiels sur les espaces aériens et les routes maritimes (v0.39, veille/transport.py). easa_aliases : intitulé « country » d'un bulletin CZIB de l'EASA → pays (codes ISO2) quand le nom ne suffit pas (régions, provinces, mers). maritime_regions : zones nommées dans les titres des avis MSCI de la MARAD (États-Unis) et des alertes du ReCAAP ISC (Asie, v0.40) → pays riverains concernés ; un avis « Global » ou « Worldwide » ne vise aucun pays. Les pays riverains sont ceux dont les eaux ou les ports sont exposés : l'avis ne dit rien de la situation à terre.",
   "easa_aliases": {
     "Persian Gulf and Gulf of Oman": ["IR", "OM", "AE", "QA", "BH", "KW"],
     "Russian Federation": ["RU"],
@@ -25,7 +25,7 @@
     {"key": "eastern_med", "fr": "Méditerranée orientale", "en": "Eastern Mediterranean",
      "mots": ["eastern mediterranean"], "pays": ["IL", "LB", "SY", "CY", "EG"]},
     {"key": "southeast_asia", "fr": "détroits de Singapour et de Malacca, mers de Sulu et de Célèbes", "en": "Singapore and Malacca Straits, Sulu and Celebes Seas",
-     "mots": ["singapore strait", "strait of malacca", "malacca strait", "sulu sea", "celebes sea"], "pays": ["SG", "MY", "ID", "PH"]},
+     "mots": ["singapore strait", "strait of malacca", "straits of malacca", "malacca strait", "sulu sea", "celebes sea", "sulu-celebes", "sulu celebes"], "pays": ["SG", "MY", "ID", "PH"]},
     {"key": "south_china_sea", "fr": "mer de Chine méridionale", "en": "South China Sea",
      "mots": ["south china sea"], "pays": ["CN", "VN", "PH", "MY", "BN"]},
     {"key": "caribbean", "fr": "Caraïbes et Venezuela", "en": "Caribbean and Venezuela",
