@@ -1,4 +1,4 @@
-"""NGA ASAM (v0.36) : incidents de sûreté maritime dans le monde, cotation et usage pour la vérification du Foresight.
+"""NGA ASAM : incidents de sûreté maritime dans le monde, cotation et usage pour la vérification du Foresight.
 
 Réponses simulées (le cloud n'accède pas à msi.nga.mil) ; champs de l'API publique : reference, date, latitude,
 longitude, position, navArea, subreg, hostility, victim, description."""
@@ -92,3 +92,15 @@ def test_nga_asam_confirme_une_prevision_de_criminalite(countries):
     # Yémen : aucun incident « crime » connu dans le pays → la prévision est non vérifiable, pas une fausse alerte
     assert [p["issue"] for p in ledger["predictions"]] == ["confirmee", "non_verifiable", "confirmee"]
     assert ledger["predictions"][0]["preuves"][0]["source"] == "NGA ASAM"
+
+
+def test_nga_asam_verifie_la_chaine_transport_menace(countries):
+    """Les avis MARAD annoncent la menace (TRANSPORT_MENACE) ; un incident ASAM (« tanker ») la confirme : il passe le
+    bloc `verification` réel de la chaîne, alors qu'il n'est pas de catégorie « infrastructure »."""
+    import json
+    from pathlib import Path
+    chain = json.loads((Path(__file__).resolve().parents[1] / "config" / "foresight" / "chains" / "securite" /
+                        "transport_menace.json").read_text(encoding="utf-8"))
+    rows = [_asam("2026-301", "2026-10-21", 12.6, 43.4, "Houthi", "Tanker", "BAB-EL-MANDEB: drone attack on a tanker.")]
+    inc = fv.observed(nga_asam.parse({"asam": rows}, _ctx(countries)))
+    assert inc and inc[0]["cat"] == "attack" and fv._matches(inc[0], fv._spec(chain))

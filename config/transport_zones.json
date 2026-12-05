@@ -1,0 +1,34 @@
+{
+  "_comment": "Avis officiels sur les espaces aériens et les routes maritimes (v0.39, veille/transport.py). easa_aliases : intitulé « country » d'un bulletin CZIB de l'EASA → pays (codes ISO2) quand le nom ne suffit pas (régions, provinces, mers). maritime_regions : zones nommées dans les titres des avis MSCI de la MARAD (États-Unis) → pays riverains concernés ; un avis « Global » ou « Worldwide » ne vise aucun pays. Les pays riverains sont ceux dont les eaux ou les ports sont exposés : l'avis ne dit rien de la situation à terre.",
+  "easa_aliases": {
+    "Persian Gulf and Gulf of Oman": ["IR", "OM", "AE", "QA", "BH", "KW"],
+    "Russian Federation": ["RU"],
+    "Pakistan (Baluchistan and Khyber Pakhtunkhwa provinces)": ["PK"],
+    "Yemen (Sana'a Flight Information Region)": ["YE"],
+    "Iran": ["IR"],
+    "Syria": ["SY"],
+    "Libya": ["LY"]
+  },
+  "maritime_regions": [
+    {"key": "red_sea", "fr": "mer Rouge et Bab el-Mandeb", "en": "Red Sea and Bab el-Mandeb",
+     "mots": ["red sea", "bab el mandeb", "bab-el-mandeb"], "pays": ["YE", "ER", "DJ", "SA", "SD", "EG"]},
+    {"key": "gulf_aden", "fr": "golfe d'Aden et mer d'Arabie", "en": "Gulf of Aden and Arabian Sea",
+     "mots": ["gulf of aden", "somali basin", "arabian sea"], "pays": ["YE", "SO", "DJ", "OM"]},
+    {"key": "persian_gulf", "fr": "golfe Persique, détroit d'Ormuz et golfe d'Oman", "en": "Persian Gulf, Strait of Hormuz and Gulf of Oman",
+     "mots": ["persian gulf", "arabian gulf", "strait of hormuz", "gulf of oman"], "pays": ["IR", "OM", "AE", "QA", "BH", "KW", "SA", "IQ"]},
+    {"key": "black_sea", "fr": "mer Noire et mer d'Azov", "en": "Black Sea and Sea of Azov",
+     "mots": ["black sea", "sea of azov"], "pays": ["UA", "RU", "RO", "BG", "TR", "GE"]},
+    {"key": "gulf_guinea", "fr": "golfe de Guinée", "en": "Gulf of Guinea",
+     "mots": ["gulf of guinea"], "pays": ["NG", "BJ", "TG", "GH", "CI", "CM", "GQ", "GA", "ST"]},
+    {"key": "indian_ocean", "fr": "océan Indien occidental", "en": "Western Indian Ocean",
+     "mots": ["indian ocean"], "pays": ["SO", "KE", "TZ", "MZ", "MG", "SC"]},
+    {"key": "eastern_med", "fr": "Méditerranée orientale", "en": "Eastern Mediterranean",
+     "mots": ["eastern mediterranean"], "pays": ["IL", "LB", "SY", "CY", "EG"]},
+    {"key": "southeast_asia", "fr": "détroits de Singapour et de Malacca, mers de Sulu et de Célèbes", "en": "Singapore and Malacca Straits, Sulu and Celebes Seas",
+     "mots": ["singapore strait", "strait of malacca", "malacca strait", "sulu sea", "celebes sea"], "pays": ["SG", "MY", "ID", "PH"]},
+    {"key": "south_china_sea", "fr": "mer de Chine méridionale", "en": "South China Sea",
+     "mots": ["south china sea"], "pays": ["CN", "VN", "PH", "MY", "BN"]},
+    {"key": "caribbean", "fr": "Caraïbes et Venezuela", "en": "Caribbean and Venezuela",
+     "mots": ["caribbean", "venezuela"], "pays": ["VE", "TT", "HT"]}
+  ]
+}

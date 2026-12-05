@@ -1,4 +1,4 @@
-"""NGA ASAM – incidents de sûreté maritime dans le monde (v0.36). https://msi.nga.mil/Piracy
+"""NGA ASAM – incidents de sûreté maritime dans le monde. https://msi.nga.mil/Piracy
 
 Les « Anti-Shipping Activity Messages » de la National Geospatial-Intelligence Agency (États-Unis, service Maritime
 Safety Information) recensent, avec leur position, les actes hostiles contre des navires partout dans le monde :

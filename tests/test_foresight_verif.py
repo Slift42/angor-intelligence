@@ -24,7 +24,7 @@ def ev(cat, lat, lon, days_ago=1, source="Presse", title="Incident", precision="
 # ------------------------------------------------------------------ chaînes sécurité
 def test_configuration_securite():
     cs, pts = chains_securite.load()
-    assert len(cs) == 7 and chains.validate(cs) == []
+    assert len(cs) == 8 and chains.validate(cs) == []
     assert chains.needed_vars(cs) <= set(chains.VARIABLES) and set(chains_securite.VARIABLES) == set(chains.SECURITY)
     assert all(c.get("verification", {}).get("categories") for c in cs)
     assert any(p["pays"] == "FR" for p in pts) and len({p["pays"] for p in pts}) > 200   # France comprise, monde entier
@@ -65,7 +65,7 @@ def test_etape_securite_de_bout_en_bout():
     logs = []
     res, n = chains_securite.run(events, agenda, {}, logs.append, now=NOW, context={"countries": {}, "pulse": {}})
     by = {r["code"]: r for r in res}
-    assert n > 800 and len(by) == 7 and all(r["zone"] == "MONDE" for r in res)
+    assert n > 800 and len(by) == 8 and all(r["zone"] == "MONDE" for r in res)
     assert {r["famille"] for r in res} == {"securite", "sante"} and by["EPIDEMIE_DEPLACEMENTS"]["famille"] == "sante"
     assert by["ESCALADE_VIOLENCE"]["level"] == "alerte" and "Bamako" in {p["nom"] for p in by["ESCALADE_VIOLENCE"]["points"]}
     assert by["TROUBLES_ELECTORAUX"]["level"] in ("prealerte", "alerte") and by["TROUBLES_ELECTORAUX"]["points"][0]["nom"] == "Nairobi"
@@ -162,7 +162,8 @@ def test_etape_complete_ne_bloque_jamais(tmp_path):
     assert fv.run(None, None, None, None, NOW, logs.append, tmp_path) == ({}, [], None)
     src = (ROOT / "veille" / "chains.py").read_text(encoding="utf-8")
     assert "foresight_verif.run(" in src and "chains_securite.run(" in src
-    assert 'context={"countries": country_risk, "pulse": pulse_idx}' in (ROOT / "collecte.py").read_text(encoding="utf-8")
+    src = (ROOT / "collecte.py").read_text(encoding="utf-8")
+    assert 'context={"countries": country_risk, "pulse": pulse_idx, "transport": transport.flags(store["state"])}' in src
 
 
 # ------------------------------------------------------------------ v0.36 : couverture, compétence, bilan, synthèse

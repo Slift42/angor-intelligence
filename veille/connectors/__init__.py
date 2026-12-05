@@ -9,8 +9,8 @@ Chaque connecteur est un module qui expose :
 Pour ajouter une source : créer un module ici, l'ajouter à REGISTRY,
 puis déclarer la source dans config/sources.json (avec "enabled": true).
 """
-from . import (acled, bison_fute, ca_advisories, cisa_kev, de_advisories, emsc, eonet, fr_advisories, gdacs, gdelt_events, gnews,
-               ioda, jsonapi, meteoalarm, nws, official_rss, outlet_feeds, outlets, reliefweb, rss, telegram, uk_advisories,
+from . import (acled, bison_fute, ca_advisories, cisa_kev, de_advisories, easa_czib, emsc, eonet, fr_advisories, gdacs,
+               gdelt_events, gnews, ioda, marad_msci, jsonapi, meteoalarm, nws, official_rss, outlet_feeds, outlets, reliefweb, rss, telegram, uk_advisories,
                us_advisories, usgs, vigicrues, who_don)
 from . import nga_asam
 
@@ -22,6 +22,8 @@ REGISTRY = {
     "gdelt_events": gdelt_events,
     "who_don": who_don,
     "ioda": ioda,              # coupures d'internet par pays, mesurées (Georgia Tech, v0.36)
+    "easa_czib": easa_czib,    # espaces aériens à éviter : bulletins de zone de conflit de l'EASA (v0.39)
+    "marad_msci": marad_msci,  # routes maritimes menacées : avis MSCI de la MARAD (v0.39)
     "nws": nws,                # alertes météo officielles États-Unis (Severe/Extreme)
     "meteoalarm": meteoalarm,  # vigilances orange/rouge des services météo européens
     "vigicrues": vigicrues,    # France : vigilance crues orange/rouge par tronçon (Lot 2, v0.31)
@@ -41,7 +43,7 @@ REGISTRY = {
     "reliefweb": reliefweb,  # ONU OCHA – rapports humanitaires par pays (nom d'application requis)
     "jsonapi": jsonapi,  # générique : API JSON authentifiée (sources payantes)
     "acled": acled,      # exemple de source sous licence (désactivée par défaut)
-    "nga_asam": nga_asam,  # sûreté maritime mondiale : piraterie, abordages, attaques de navires (NGA, v0.36)
+    "nga_asam": nga_asam,  # sûreté maritime mondiale : piraterie, abordages, attaques de navires (NGA)
 }
 
 

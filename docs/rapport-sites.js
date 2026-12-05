@@ -11,7 +11,7 @@
   try { const th = JSON.parse(localStorage.getItem('vs-theme')); if (th) document.documentElement.dataset.theme = th; } catch (e) { /* */ }
   const ls = k => { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } };
   const main = $('#main'), DAY = 86400000;
-  const cat = c => (CATS[c] || {}).fr || c || '—';
+  const cat = c => (CATS[c] && (window.AngorPick || (o => o && o.fr))(CATS[c])) || c || '—';
   const fmt = d => new Date(d).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const fmtT = d => new Date(d).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   const S = { days: 7, minSev: 1, sites: [], profile: null };
@@ -53,7 +53,7 @@
   const sev = n => `<span class="sev s${n}">${n}</span>`;
   function riskLabel(iso) {   // niveau de risque pays d'Angor (1 minimal → 5), libellé de la taxonomie
     const r = RISK[iso], lv = r && ((D.taxonomy || {}).risk_levels || {})[r.level];
-    return r ? `Pays : ${esc(iso)} · niveau de risque ${esc(r.level)}${lv && lv.fr ? ' (' + esc(lv.fr) + ')' : ''}` : `Pays : ${esc(iso)}`;
+    return r ? `Pays : ${esc(iso)} · niveau de risque ${esc(r.level)}${lv && lv.fr ? ' (' + esc((window.AngorPick || (o => o && o.fr))(lv)) + ')' : ''}` : `Pays : ${esc(iso)}`;
   }
 
   function render() {
@@ -90,11 +90,11 @@
       <div class="bars" role="img" aria-label="Événements par semaine dans le rayon, 13 dernières semaines : ${r.weeks.join(', ')}">${r.weeks.map((n, i) => `<div class="${i === 12 ? 'cur' : ''}" style="height:${Math.round(n / mx * 100)}%" title="${n} événement(s)"></div>`).join('')}</div>
       <div class="bars-x"><span>il y a 13 semaines</span><span>max. ${mx} / semaine</span><span>cette semaine : ${r.weeks[12]}</span></div>
       ${cats.length ? `<h3>Catégories</h3><div class="cats">${cats.map(([c, n]) => `<span>${esc(cat(c))} · ${n}</span>`).join('')}</div>` : ''}
-      ${r.attn ? `<h3>Point d'attention</h3><div class="attn">${sev(r.attn.e.severity)} <strong>${esc(r.attn.e.title_fr || r.attn.e.title)}</strong><div class="meta">${esc(fmtT(r.attn.e.date))} · à ${Math.round(r.attn.d)} km · ${esc(r.attn.e.place || '')}</div></div>` : ''}
+      ${r.attn ? `<h3>Point d'attention</h3><div class="attn">${sev(r.attn.e.severity)} <strong>${esc(window.AngorTitle ? AngorTitle(r.attn.e) : r.attn.e.title_fr || r.attn.e.title)}</strong><div class="meta">${esc(fmtT(r.attn.e.date))} · à ${Math.round(r.attn.d)} km · ${esc(r.attn.e.place || '')}</div></div>` : ''}
       <h3>Événements de la période</h3>
       ${r.cur.length ? `<div class="scroll"><table class="t"><thead><tr><th>Date</th><th class="n">Distance</th><th>Gravité</th><th>Catégorie</th><th>Événement</th></tr></thead><tbody>
         ${r.cur.slice(0, 60).map(x => `<tr><td>${esc(fmtT(x.e.date))}</td><td class="n">${Math.round(x.d)} km</td><td>${sev(x.e.severity || 1)}</td><td>${esc(cat(x.e.category))}</td>
-          <td>${esc(x.e.title_fr || x.e.title)}<div class="meta">${esc(x.e.place || '')}${x.e.url ? ` · <a href="${esc(x.e.url)}" target="_blank" rel="noopener">source</a>` : ''}</div></td></tr>`).join('')}
+          <td translate="no">${esc(window.AngorTitle ? AngorTitle(x.e) : x.e.title_fr || x.e.title)}<div class="meta">${esc(x.e.place || '')}${x.e.url ? ` · <a href="${esc(x.e.url)}" target="_blank" rel="noopener">source</a>` : ''}</div></td></tr>`).join('')}
       </tbody></table></div>${r.cur.length > 60 ? `<p class="meta">… et ${r.cur.length - 60} autre(s).</p>` : ''}` : '<p class="meta">Aucun événement dans le rayon sur la période.</p>'}</section>`;
   }
 

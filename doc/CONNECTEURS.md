@@ -146,7 +146,22 @@ Non faits : Vigipirate (la page du SGDSN est protégée contre les robots : post
 Les coupures alimentent aussi le Foresight : variable `coupure_internet_7j` des chaînes `INSTABILITE_POLITIQUE` (5e
 signal) et `TROUBLES_ELECTORAUX` (contexte tendu).
 
-## Sûreté maritime : NGA ASAM (v0.36, 4 décembre)
+## Espaces aériens et routes maritimes : EASA et MARAD (v0.39)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| EASA – bulletins d'information sur les zones de conflit (CZIB) | `easa_czib` (`/czibs/export-json` + `/czibs/feed.xml`, sans « ? » : robots.txt de l'EASA) | bulletins au statut « Active » ; pays d'après `country` (alias dans `config/transport_zones.json` pour le golfe Persique, la Russie, les provinces) ; numéro et lien d'après le flux RSS | contenu public, attribution (© EASA) |
+| MARAD – avis MSCI (U.S. Maritime Administration) | `marad_msci` (tableau « Active Advisories » de `/msci-advisories`, robots.txt respecté) | avis en vigueur dont le titre nomme une zone de `maritime_regions` → pays riverains ; avis « Global » / « Worldwide » écartés | domaine public |
+
+Les deux connecteurs ne créent pas d'incident sur la carte : ils tiennent la liste des avis en vigueur
+(`store["state"]["transport"]`, `veille/transport.py`), signalent dans le Fil un avis nouveau ou révisé (gravité 2) et
+ajoutent `transport` aux pays concernés dans `countries` (section « Transport » de la fiche pays). Le niveau de risque
+du pays n'est pas modifié : un avis aérien ou maritime ne dit rien de la situation à terre. Le Foresight en tire
+`czib_actif` et `avis_maritime` (0 / 1) pour la chaîne `TRANSPORT_MENACE` (avis en vigueur et violences à moins de
+100 km sur 7 jours), vérifiée par les incidents qui touchent le transport (aéroport, vols, navire, port, détroit…)
+à moins de 300 km.
+
+## Sûreté maritime : NGA ASAM (version suivant la v0.39)
 
 | Source | Connecteur | Ce qui est retenu | Licence |
 |---|---|---|---|
@@ -157,7 +172,9 @@ terrestres élargies jusqu'à 1,5°, le pays cité par le bulletin l'emportant d
 le pays cité, sinon aucun (haute mer ; le lieu affiché est alors la zone NAVAREA). Les noms de mers (« Gulf of Guinea »)
 ne valent pas un pays. Fiabilité « A » (`quality.OFFICIAL`, pas un capteur). Un jour sans heure est placé à midi UTC.
 Vérification du Foresight : les fiches `crime` confirment `FLAMBEE_CRIMINALITE` (50 km : ports et mouillages des villes
-côtières, Lagos, Douala, Port Harcourt…), les fiches `attack` `ESCALADE_VIOLENCE` (100 km : Hodeïda, Aden…).
+côtières, Lagos, Douala, Port Harcourt…), les fiches `attack` `ESCALADE_VIOLENCE` (100 km : Hodeïda, Aden…), et toutes, par les mots du titre et du résumé
+(« tanker », « vessel », « ship »…), `TRANSPORT_MENACE` (300 km), à côté des avis MARAD MSCI ci-dessus : l'avis
+alimente la prévision, l'incident ASAM la confirme ou l'infirme.
 Limites connues : bulletins publiés avec quelques jours de retard ; l'API a répondu 503 aux machines de GitHub en
 novembre 2026 selon un autre projet public : la source est alors mise en pause par `collecte.py` (3 échecs) et
 reprend seule.
