@@ -4,7 +4,7 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
-## v0.40 – Coupures d'internet : Cloudflare Radar et recoupement (non publiée)
+## v0.41 – Coupures d'internet : Cloudflare Radar et recoupement (non publiée)
 
 - **Nouvelle source mondiale : Cloudflare Radar** (coupures d'internet et leur **cause** : coupure ordonnée par les
   autorités, panne électrique, câble sectionné, intempéries, action militaire, cyberattaque). Une coupure mesurée à la
@@ -15,6 +15,19 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 - Développeur : `veille/connectors/cloudflare_radar.py`, `corroborate.outage_check` (champ `confirmed_by`),
   `chains_securite._outages_by_country` (jours de coupure, causes non politiques écartées) ; secret facultatif
   `CLOUDFLARE_API_TOKEN` (`.env.example`, `tools/github-actions-collecte.yml`).
+
+## v0.40 – Piraterie en Asie, épidémies dans les Amériques et en Afrique (5 décembre 2026)
+
+- **ReCAAP ISC** (centre régional contre la piraterie en Asie, Singapour) : alertes de vols à main armée dans les
+  détroits de Malacca et de Singapour et d'enlèvements d'équipages en mers de Sulu et de Célèbes. Elles rejoignent les
+  avis maritimes de la fiche pays (Singapour, Malaisie, Indonésie, Philippines) pendant 90 jours, et la chaîne
+  « Espace aérien ou routes maritimes menacés ».
+- **OPS / PAHO** : alertes et mises à jour épidémiologiques pour les Amériques (Oropouche, dengue, rougeole, grippe
+  aviaire, mpox…). Une alerte qui nomme un pays devient un incident « épidémie » sur ce pays ; une alerte régionale
+  rejoint le Fil.
+- **Africa CDC** : épidémies annoncées par l'agence de santé de l'Union africaine (Marburg, Ebola, choléra, mpox…),
+  placées sur le pays nommé ; levées de restrictions et conférences écartées.
+- Ces sources alimentent la chaîne santé « Épidémie → santé, voyageurs » (Axe A du Foresight, hors d'Europe d'abord).
 
 ## v0.39 – Espaces aériens et routes maritimes menacés (5 décembre 2026)
 

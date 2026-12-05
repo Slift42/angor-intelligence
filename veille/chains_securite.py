@@ -119,12 +119,12 @@ def _health_by_country(events, now_s):
     return out
 
 
-# causes de coupure sans lien avec une crise politique (étiquettes posées par Cloudflare Radar, v0.40)
+# causes de coupure sans lien avec une crise politique (étiquettes posées par Cloudflare Radar, v0.41)
 OUTAGE_NON_POLITICAL = {"power", "weather", "earthquake", "fire", "cable-cut", "technical"}
 
 
 def _outages_by_country(events, now_s):
-    """Coupures d'internet nationales mesurées sur 7 jours, par pays : IODA (v0.36) et Cloudflare Radar (v0.40).
+    """Coupures d'internet nationales mesurées sur 7 jours, par pays : IODA (v0.36) et Cloudflare Radar (v0.41).
     Une coupure dont la cause connue est une panne électrique, une intempérie, un câble… ne compte pas comme signal
     politique ; une même coupure vue par les deux réseaux le même jour compte une fois."""
     days = {}

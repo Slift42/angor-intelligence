@@ -62,7 +62,7 @@ def test_credibilite_deux_types_de_sources():
     assert quality.credibility(e, "B") == 3
 
 
-# ------------------------------------------------------------------ coupures d'internet (v0.40)
+# ------------------------------------------------------------------ coupures d'internet (v0.41)
 def _outage(id, source, country, date, tags=("internet", "outage"), severity=2, title="Internet outage detected in Iraq"):
     e = make(id, source=source, category="infrastructure", country=country, date=date, severity=severity, title=title,
              lat=33.0, lon=44.0, tags=list(tags), precision="country")

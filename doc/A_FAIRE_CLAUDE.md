@@ -23,12 +23,11 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 - n° 9 – Pays sans flux RSS direct : compléter `config/press_outlets.json` d’après la liste d’État des sources (après publication).
 
 **P1 – sources (axe C, hors d'Europe d'abord)**, d'après `doc/FORESIGHT_APPRENTISSAGE.md` :
-- Santé : Africa CDC (bulletin hebdomadaire, PDF : chercher un flux), PAHO « alertes épidémiologiques » (page sans flux
-  RSS trouvé le 03/12 : vérifier un flux Drupal `/rss` avant toute lecture de page), ProMED (abonnement payant depuis
-  2023 : exclu sauf licence).
-- Maritime : UKMTO (« Recent Incidents » : page HTML avec carte, ni RSS ni API trouvés le 03/12, conditions
-  d'utilisation non publiées → demander l'accord ou passer par le JMIC), MDAT-GoG, ReCAAP, IMB.
-- Aviation : EASA CZIB, NOTAM FAA (clé gratuite).
+- Santé : PAHO et Africa CDC faits en v0.40 (PR n° 22) ; ProMED (abonnement payant depuis 2023 : exclu sauf licence).
+- Maritime : ReCAAP fait en v0.40, MARAD MSCI en v0.39 ; reste UKMTO (« Recent Incidents » : page HTML avec carte, ni
+  RSS ni API trouvés le 03/12, conditions d'utilisation non publiées → demander l'accord ou passer par le JMIC),
+  MDAT-GoG, IMB.
+- Aviation : EASA CZIB fait en v0.39 ; reste NOTAM FAA (clé gratuite).
 - Prix alimentaires et carburant : FAO FPMA, WFP VAM ; migrations : UNHCR, OIM DTM.
 - Chaîne « infrastructures » (panne électrique, câble) : les fiches Cloudflare Radar portent la cause ; reste à écrire
   la chaîne et son bloc `verification`.

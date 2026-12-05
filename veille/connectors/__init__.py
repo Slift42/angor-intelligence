@@ -10,8 +10,8 @@ Pour ajouter une source : créer un module ici, l'ajouter à REGISTRY,
 puis déclarer la source dans config/sources.json (avec "enabled": true).
 """
 from . import (acled, bison_fute, ca_advisories, cisa_kev, cloudflare_radar, de_advisories, easa_czib, emsc, eonet, fr_advisories,
-               gdacs, gdelt_events, gnews, ioda, jsonapi, marad_msci, meteoalarm, nws, official_rss, outlet_feeds, outlets, reliefweb,
-               rss, telegram, uk_advisories, us_advisories, usgs, vigicrues, who_don)
+               gdacs, gdelt_events, gnews, ioda, jsonapi, marad_msci, meteoalarm, nws, official_rss, outlet_feeds, outlets, paho_alerts,
+               recaap_alerts, reliefweb, rss, telegram, uk_advisories, us_advisories, usgs, vigicrues, who_don)
 
 REGISTRY = {
     "usgs": usgs,
@@ -21,9 +21,11 @@ REGISTRY = {
     "gdelt_events": gdelt_events,
     "who_don": who_don,
     "ioda": ioda,              # coupures d'internet par pays, mesurées (Georgia Tech, v0.36)
-    "cloudflare_radar": cloudflare_radar,  # coupures d'internet et leur cause (Cloudflare Radar, clé gratuite, v0.40)
+    "cloudflare_radar": cloudflare_radar,  # coupures d'internet et leur cause (Cloudflare Radar, clé gratuite, v0.41)
     "easa_czib": easa_czib,    # espaces aériens à éviter : bulletins de zone de conflit de l'EASA (v0.39)
     "marad_msci": marad_msci,  # routes maritimes menacées : avis MSCI de la MARAD (v0.39)
+    "recaap_alerts": recaap_alerts,  # piraterie en Asie : alertes du ReCAAP ISC (v0.40)
+    "paho_alerts": paho_alerts,      # santé, Amériques : alertes épidémiologiques de l'OPS / PAHO (v0.40)
     "nws": nws,                # alertes météo officielles États-Unis (Severe/Extreme)
     "meteoalarm": meteoalarm,  # vigilances orange/rouge des services météo européens
     "vigicrues": vigicrues,    # France : vigilance crues orange/rouge par tronçon (Lot 2, v0.31)

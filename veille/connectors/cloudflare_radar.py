@@ -1,4 +1,4 @@
-"""Cloudflare Radar – coupures d'internet et pannes constatées, avec leur cause (v0.40). https://radar.cloudflare.com/outage-center
+"""Cloudflare Radar – coupures d'internet et pannes constatées, avec leur cause (v0.41). https://radar.cloudflare.com/outage-center
 
 Le « Outage Center » de Cloudflare Radar recense les coupures d'internet observées sur le trafic de Cloudflare (environ
 20 % du web) et vérifiées par son équipe, avec leur **cause** : coupure ordonnée par les autorités, panne

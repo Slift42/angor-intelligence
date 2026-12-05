@@ -146,7 +146,7 @@ Non faits : Vigipirate (la page du SGDSN est protégée contre les robots : post
 Les coupures alimentent aussi le Foresight : variable `coupure_internet_7j` des chaînes `INSTABILITE_POLITIQUE` (5e
 signal) et `TROUBLES_ELECTORAUX` (contexte tendu).
 
-## Coupures d'internet et leur cause : Cloudflare Radar (v0.40, séance autonome du 3 décembre)
+## Coupures d'internet et leur cause : Cloudflare Radar (v0.41, séance autonome du 3 décembre)
 
 | Source | Connecteur | Ce qui est retenu | Licence |
 |---|---|---|---|
@@ -176,6 +176,7 @@ câble sectionné).
 |---|---|---|---|
 | EASA – bulletins d'information sur les zones de conflit (CZIB) | `easa_czib` (`/czibs/export-json` + `/czibs/feed.xml`, sans « ? » : robots.txt de l'EASA) | bulletins au statut « Active » ; pays d'après `country` (alias dans `config/transport_zones.json` pour le golfe Persique, la Russie, les provinces) ; numéro et lien d'après le flux RSS | contenu public, attribution (© EASA) |
 | MARAD – avis MSCI (U.S. Maritime Administration) | `marad_msci` (tableau « Active Advisories » de `/msci-advisories`, robots.txt respecté) | avis en vigueur dont le titre nomme une zone de `maritime_regions` → pays riverains ; avis « Global » / « Worldwide » écartés | domaine public |
+| ReCAAP ISC (piraterie en Asie, v0.40) | `recaap_alerts` (liens PDF de la page `/alerts`) | alertes datées de moins de `active_days` (90) jours dont le titre nomme une zone (détroits de Malacca et de Singapour, mers de Sulu et de Célèbes) ; section `sea_recaap` | contenu public, attribution |
 
 Les deux connecteurs ne créent pas d'incident sur la carte : ils tiennent la liste des avis en vigueur
 (`store["state"]["transport"]`, `veille/transport.py`), signalent dans le Fil un avis nouveau ou révisé (gravité 2) et
@@ -184,6 +185,17 @@ du pays n'est pas modifié : un avis aérien ou maritime ne dit rien de la situa
 `czib_actif` et `avis_maritime` (0 / 1) pour la chaîne `TRANSPORT_MENACE` (avis en vigueur et violences à moins de
 100 km sur 7 jours), vérifiée par les incidents qui touchent le transport (aéroport, vols, navire, port, détroit…)
 à moins de 300 km.
+
+## Santé hors d'Europe : OPS / PAHO et Africa CDC (v0.40)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| OPS / PAHO – alertes et mises à jour épidémiologiques | `paho_alerts` (liste de `/en/epidemiological-alerts-and-updates`, robots.txt respecté) | documents de moins de 30 jours ; un incident `health` par pays nommé dans le titre (gravité 3 pour « Alert », 2 pour « Update ») ; une alerte pour toute la région va dans le Fil | contenu public, attribution |
+| Africa CDC – actualités | `official_rss` (`/feed/`) avec `keep` (maladies), `drop` (levées de restrictions, conférences) et `country_anywhere` | titres d'épidémie qui nomment un pays, placés au centre du pays | contenu public, attribution |
+
+Ces incidents alimentent la chaîne santé `EPIDEMIE_DEPLACEMENTS` (`epidemie_pays_7j`, `epidemie_anomalie`), à côté de
+l'OMS, de l'ECDC et de la presse. `country_anywhere` (nouvelle option d'`official_rss`) retient le nom complet le plus
+long cité dans le titre (« Democratic Republic of the Congo » avant « Congo »).
 
 ## Sources hors connecteurs
 
