@@ -1,5 +1,5 @@
 {
-  "_comment": "Chaîne sécurité (v0.39). Avis officiel sur le transport (bulletin de zone de conflit de l'EASA pour l'espace aérien du pays, ou avis de sûreté maritime de la MARAD pour ses eaux) ET violences récentes autour de la ville : fermetures d'aéroports et d'espace aérien, déroutements de vols, ports et routes maritimes perturbés. Vérifiée par les incidents qui touchent le transport aérien ou maritime (mots du titre : aéroport, espace aérien, vols, navire, port, détroit…) à moins de 300 km, quelle que soit leur catégorie, ou par un incident de catégorie « infrastructure » (fermeture d'aéroport, de port).",
+  "_comment": "Chaîne sécurité (v0.39). Avis officiel sur le transport (bulletin de zone de conflit de l'EASA ou interdiction / avis de la FAA pour l'espace aérien du pays, ou avis de sûreté maritime de la MARAD pour ses eaux) ET violences récentes autour de la ville : fermetures d'aéroports et d'espace aérien, déroutements de vols, ports et routes maritimes perturbés. Vérifiée par les incidents qui touchent le transport aérien ou maritime (mots du titre : aéroport, espace aérien, vols, navire, port, détroit…) à moins de 300 km, quelle que soit leur catégorie, ou par un incident de catégorie « infrastructure » (fermeture d'aéroport, de port).",
   "code": "TRANSPORT_MENACE",
   "nom": {
     "fr": "Espace aérien ou routes maritimes menacés → voyage, logistique",
@@ -27,8 +27,8 @@
             "de": 0,
             "a": 1,
             "label": {
-              "fr": "Bulletin de zone de conflit de l'EASA en vigueur (espace aérien à éviter)",
-              "en": "EASA Conflict Zone Information Bulletin in force (airspace to avoid)"
+              "fr": "Espace aérien interdit ou déconseillé par l'EASA ou la FAA",
+              "en": "Airspace prohibited or advised against by EASA or the FAA"
             }
           },
           {

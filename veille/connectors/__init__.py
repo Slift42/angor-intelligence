@@ -9,9 +9,10 @@ Chaque connecteur est un module qui expose :
 Pour ajouter une source : créer un module ici, l'ajouter à REGISTRY,
 puis déclarer la source dans config/sources.json (avec "enabled": true).
 """
-from . import (acled, bison_fute, ca_advisories, cisa_kev, cloudflare_radar, de_advisories, easa_czib, emsc, eonet, fr_advisories,
-               gdacs, gdelt_events, gnews, ioda, jsonapi, marad_msci, meteoalarm, nws, official_rss, outlet_feeds, outlets, paho_alerts,
-               recaap_alerts, reliefweb, rss, telegram, uk_advisories, us_advisories, usgs, vigicrues, who_don)
+from . import (acled, au_advisories, bison_fute, ca_advisories, cisa_kev, cloudflare_radar, de_advisories, easa_czib,
+               emsc, eonet, faa_restrictions, fr_advisories, gdacs, gdelt_events, gnews, ioda, jsonapi, marad_msci,
+               meteoalarm, nga_asam, nws, official_rss, outlet_feeds, outlets, paho_alerts, recaap_alerts, reliefweb,
+               rss, telegram, uk_advisories, us_advisories, usgs, vigicrues, who_don)
 
 REGISTRY = {
     "usgs": usgs,
@@ -23,6 +24,7 @@ REGISTRY = {
     "ioda": ioda,              # coupures d'internet par pays, mesurées (Georgia Tech, v0.36)
     "cloudflare_radar": cloudflare_radar,  # coupures d'internet et leur cause (Cloudflare Radar, clé gratuite, v0.41)
     "easa_czib": easa_czib,    # espaces aériens à éviter : bulletins de zone de conflit de l'EASA (v0.39)
+    "faa_restrictions": faa_restrictions,  # espaces aériens interdits ou déconseillés par la FAA (v0.43)
     "marad_msci": marad_msci,  # routes maritimes menacées : avis MSCI de la MARAD (v0.39)
     "recaap_alerts": recaap_alerts,  # piraterie en Asie : alertes du ReCAAP ISC (v0.40)
     "paho_alerts": paho_alerts,      # santé, Amériques : alertes épidémiologiques de l'OPS / PAHO (v0.40)
@@ -36,6 +38,7 @@ REGISTRY = {
     "fr_advisories": fr_advisories,  # MEAE – Conseils aux voyageurs (France)
     "uk_advisories": uk_advisories,  # FCDO – Foreign travel advice (Royaume-Uni)
     "de_advisories": de_advisories,  # Auswärtiges Amt – Reise- und Sicherheitshinweise (Allemagne)
+    "au_advisories": au_advisories,  # DFAT Smartraveller (Australie), v0.41
     "official_rss": official_rss,    # bulletins officiels RSS/Atom (NOAA NHC, GVP, Copernicus EMS, tsunamis…)
     "gnews": gnews,      # presse locale de ~110 pays via Google News (rotation)
     "outlets": outlets,  # médias de référence par pays (≈ 200 pays), via Google News
@@ -45,6 +48,7 @@ REGISTRY = {
     "reliefweb": reliefweb,  # ONU OCHA – rapports humanitaires par pays (nom d'application requis)
     "jsonapi": jsonapi,  # générique : API JSON authentifiée (sources payantes)
     "acled": acled,      # exemple de source sous licence (désactivée par défaut)
+    "nga_asam": nga_asam,  # sûreté maritime mondiale : piraterie, abordages, attaques de navires (NGA)
 }
 
 

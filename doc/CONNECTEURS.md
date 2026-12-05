@@ -185,11 +185,12 @@ câble sectionné).
 
 | Source | Connecteur | Ce qui est retenu | Licence |
 |---|---|---|---|
-| EASA – bulletins d'information sur les zones de conflit (CZIB) | `easa_czib` (`/czibs/export-json` + `/czibs/feed.xml`, sans « ? » : robots.txt de l'EASA) | bulletins au statut « Active » ; pays d'après `country` (alias dans `config/transport_zones.json` pour le golfe Persique, la Russie, les provinces) ; numéro et lien d'après le flux RSS | contenu public, attribution (© EASA) |
-| MARAD – avis MSCI (U.S. Maritime Administration) | `marad_msci` (tableau « Active Advisories » de `/msci-advisories`, robots.txt respecté) | avis en vigueur dont le titre nomme une zone de `maritime_regions` → pays riverains ; avis « Global » / « Worldwide » écartés | domaine public |
+| EASA – bulletins d'information sur les zones de conflit (CZIB) | `easa_czib` (`/czibs/export-json` + `/czibs/feed.xml`, sans « ? » : robots.txt de l'EASA) | bulletins au statut « Active » ; pays d'après `country` (alias dans `config/transport_zones.json` pour le golfe Persique, la Russie, les provinces) ; numéro et lien d'après le flux RSS ; repli sur le tableau « Active » de la page si l'export ne répond pas en JSON | contenu public, attribution (© EASA) |
+| FAA – interdictions (SFAR, NOTAM KICZ) et avis de vol (v0.43) | `faa_restrictions` (page `/air_traffic/publications/us_restrictions`, une section `<h2>` par pays) | pays ayant un document « SFAR » / « Prohibit… » (interdiction) ou « Advisory » (avis) ; entrées domestiques et procédurales écartées ; date de la page à la première lecture, puis nouvelle date seulement si la liste de documents du pays change ; section `air_faa` | domaine public |
+| MARAD – avis MSCI (U.S. Maritime Administration) – **désactivée le 05/12/2026** (robots.txt refusé au robot, 403) | `marad_msci` (tableau « Active Advisories » de `/msci-advisories`, robots.txt respecté) | avis en vigueur dont le titre nomme une zone de `maritime_regions` → pays riverains ; avis « Global » / « Worldwide » écartés | domaine public |
 | ReCAAP ISC (piraterie en Asie, v0.40) | `recaap_alerts` (liens PDF de la page `/alerts`) | alertes datées de moins de `active_days` (90) jours dont le titre nomme une zone (détroits de Malacca et de Singapour, mers de Sulu et de Célèbes) ; section `sea_recaap` | contenu public, attribution |
 
-Les deux connecteurs ne créent pas d'incident sur la carte : ils tiennent la liste des avis en vigueur
+Ces connecteurs ne créent pas d'incident sur la carte : ils tiennent la liste des avis en vigueur
 (`store["state"]["transport"]`, `veille/transport.py`), signalent dans le Fil un avis nouveau ou révisé (gravité 2) et
 ajoutent `transport` aux pays concernés dans `countries` (section « Transport » de la fiche pays). Le niveau de risque
 du pays n'est pas modifié : un avis aérien ou maritime ne dit rien de la situation à terre. Le Foresight en tire
@@ -207,6 +208,61 @@ du pays n'est pas modifié : un avis aérien ou maritime ne dit rien de la situa
 Ces incidents alimentent la chaîne santé `EPIDEMIE_DEPLACEMENTS` (`epidemie_pays_7j`, `epidemie_anomalie`), à côté de
 l'OMS, de l'ECDC et de la presse. `country_anywhere` (nouvelle option d'`official_rss`) retient le nom complet le plus
 long cité dans le titre (« Democratic Republic of the Congo » avant « Congo »).
+
+## Cyber : CERT nationaux et européen (v0.42)
+
+Flux RSS / Atom lus par le connecteur générique `rss` en mode `"filter": "none"` (tout va dans le Fil, catégorie
+`cyber`, sans position sur la carte), avec le pays de l'émetteur (`country`) et, pour les flux très fournis, un filtre
+`keywords` sur le titre.
+
+| Source | Flux | Ce qui est retenu | Licence |
+|---|---|---|---|
+| CERT-FR (ANSSI) | `/alerte/feed/` | toutes les alertes | Licence Ouverte |
+| NCSC (Royaume-Uni) | `/api/1/services/v1/all-rss-feed.xml` | titres d'alerte, de menace, d'attaque ou de vulnérabilité (le flux mêle blog et guides) | Open Government Licence v3.0 |
+| CERT-EU | `/publications/security-advisories-rss` | avis critiques ou élevés | contenu public, attribution |
+| BSI CERT-Bund (Allemagne) | `wid.cert-bund.de/…/securityAdvisory/rss` | avis de niveau `[kritisch]` seulement (plusieurs dizaines d'avis par jour) | contenu public, attribution |
+| JPCERT/CC (Japon) | `/english/rss/jpcert-en.rdf` | toutes les alertes | contenu public, attribution |
+| Centre canadien pour la cybersécurité | `/webservice/en/rss/alerts` (Atom) | alertes `(ALaa-nnn)` seulement, pas les avis éditeurs `(AV…)` | Licence du gouvernement ouvert – Canada |
+
+Non retenus : CISA (le flux des avis refuse le robot), ACSC australien et CSA de Singapour (flux injoignables),
+HKCERT (bulletins sans niveau de gravité).
+
+## Sûreté maritime : NGA ASAM (v0.44, séance autonome du 04/12)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| NGA Maritime Safety Information, « Anti-Shipping Activity Messages » | `nga_asam` (`/api/publications/asam?output=json`, 30 derniers jours, sans clé) | tous les incidents datés et positionnés ; une fiche par référence ASAM, à la position du navire ; catégorie `attack` (missile, drone, embarcation-suicide, explosion) ou `crime` (piraterie, vol, abordage, détournement, enlèvement) ; gravité 3 (détournement, enlèvement, victimes, navire touché), 1 (approche suspecte, tentative repoussée), 2 sinon ; « no injuries », « crew safe » ne comptent pas comme victimes | domaine public (œuvre du gouvernement fédéral américain, 17 U.S.C. § 105), source citée |
+
+API documentée et publiée pour la réutilisation : `robots=True` n'est pas demandé. Pays : celui des eaux (frontières
+terrestres élargies jusqu'à 1,5°, le pays cité par le bulletin l'emportant dans un détroit : mer Rouge, Malacca), sinon
+le pays cité, sinon aucun (haute mer ; le lieu affiché est alors la zone NAVAREA). Les noms de mers (« Gulf of Guinea »)
+ne valent pas un pays. Fiabilité « A » (`quality.OFFICIAL`, pas un capteur). Un jour sans heure est placé à midi UTC.
+Vérification du Foresight : les fiches `crime` confirment `FLAMBEE_CRIMINALITE` (50 km : ports et mouillages des villes
+côtières, Lagos, Douala, Port Harcourt…), les fiches `attack` `ESCALADE_VIOLENCE` (100 km : Hodeïda, Aden…), et toutes, par les mots du titre et du résumé
+(« tanker », « vessel », « ship »…), `TRANSPORT_MENACE` (300 km), à côté des avis MARAD MSCI et ReCAAP ci-dessus : l'avis
+alimente la prévision, l'incident ASAM la confirme ou l'infirme.
+Limites connues : bulletins publiés avec quelques jours de retard ; l'API a répondu 503 aux machines de GitHub en
+novembre 2026 selon un autre projet public : la source est alors mise en pause par `collecte.py` (3 échecs) et
+reprend seule.
+## Avis aux voyageurs de l'Australie : Smartraveller (v0.41)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| DFAT Smartraveller (gouvernement australien) | `au_advisories` (`https://www.smartraveller.gov.au/destinations-export`, export public annoncé sur la page « Resources », sans clé) | niveau général du pays (1 Exercise normal safety precautions, 2 Exercise a high degree of caution, 3 Reconsider your need to travel, 4 Do not travel), niveau le plus sévère des avis régionaux (`max`, `parts`), date et lien ; jamais le texte des avis | « latest Creative Commons Attribution licence » (CC BY 4.0) sauf armoiries, logos DFAT et Smartraveller ; crédit : « Department of Foreign Affairs and Trade's Smartraveller website, www.smartraveller.gov.au » |
+
+Avis officiel : fiabilité A comme les cinq autres gouvernements (pas de cotation par fiche : `KIND = "advisories"`).
+Le format de l'export n'est pas documenté et n'a pas pu être lu depuis le cloud de développement : la lecture est
+tolérante (JSON en liste, enveloppe ou objets imbriqués, ou XML de vues Drupal ; pays par code ISO à 2 lettres ou par
+nom ; niveau par phrase officielle de préférence, sinon nombre 1-4 d'un champ « level »). Dans le champ du niveau
+général, la **première** phrase citée fait foi (« Exercise a high degree of caution in Thailand overall. Do not travel
+to … » = 2, zones à 4) ; les textes libres (« latest update », résumé) sont ignorés, car ils citent souvent un autre
+pays. Si rien n'est reconnu, la source lève « aucun avis reconnu » dans « État des sources ». Le serveur retient les
+requêtes dont l'User-Agent contient une adresse web ou e-mail (constat d'un autre projet public, octobre 2026) : ne pas
+en ajouter à `http.USER_AGENT` (un test le vérifie).
+Usage dans le Foresight : la note pays (`niveaux`) et le Pulse reçus par les chaînes sécurité et politiques ; pas une
+preuve de vérification (un avis n'est pas un incident), mais une hausse de niveau est un signal précurseur pour
+`INSTABILITE_POLITIQUE` et `ESCALADE_VIOLENCE` dans le Pacifique (Nouvelle-Calédonie, Papouasie-Nouvelle-Guinée,
+Salomon, Vanuatu), zone que les avis européens et nord-américains suivent peu.
 
 ## Sources hors connecteurs
 

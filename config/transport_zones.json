@@ -1,5 +1,5 @@
 {
-  "_comment": "Avis officiels sur les espaces aériens et les routes maritimes (v0.39, veille/transport.py). easa_aliases : intitulé « country » d'un bulletin CZIB de l'EASA → pays (codes ISO2) quand le nom ne suffit pas (régions, provinces, mers). maritime_regions : zones nommées dans les titres des avis MSCI de la MARAD (États-Unis) et des alertes du ReCAAP ISC (Asie, v0.40) → pays riverains concernés ; un avis « Global » ou « Worldwide » ne vise aucun pays. Les pays riverains sont ceux dont les eaux ou les ports sont exposés : l'avis ne dit rien de la situation à terre.",
+  "_comment": "Avis officiels sur les espaces aériens et les routes maritimes (v0.39, veille/transport.py). easa_aliases : intitulé « country » d'un bulletin CZIB de l'EASA, ou titre de pays de la page de la FAA (v0.43), → pays (codes ISO2) quand le nom ne suffit pas (régions, provinces, mers). maritime_regions : zones nommées dans les titres des avis MSCI de la MARAD (États-Unis) et des alertes du ReCAAP ISC (Asie, v0.40) → pays riverains concernés ; un avis « Global » ou « Worldwide » ne vise aucun pays. Les pays riverains sont ceux dont les eaux ou les ports sont exposés : l'avis ne dit rien de la situation à terre.",
   "easa_aliases": {
     "Persian Gulf and Gulf of Oman": ["IR", "OM", "AE", "QA", "BH", "KW"],
     "Russian Federation": ["RU"],
@@ -7,7 +7,9 @@
     "Yemen (Sana'a Flight Information Region)": ["YE"],
     "Iran": ["IR"],
     "Syria": ["SY"],
-    "Libya": ["LY"]
+    "Libya": ["LY"],
+    "Korea, North": ["KP"],
+    "Central America": ["GT", "BZ", "SV", "HN", "NI", "CR"]
   },
   "maritime_regions": [
     {"key": "red_sea", "fr": "mer Rouge et Bab el-Mandeb", "en": "Red Sea and Bab el-Mandeb",

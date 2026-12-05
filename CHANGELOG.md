@@ -4,6 +4,48 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.45 – Avis aux voyageurs de l'Australie : Smartraveller (séance autonome du 04/12/2026)
+
+- **Avis aux voyageurs de l'Australie** (Smartraveller, DFAT, licence CC BY) : un 6e gouvernement dans la note pays,
+  le premier d'Océanie, qui suit de près le Pacifique Sud, la Papouasie-Nouvelle-Guinée et l'Asie du Sud-Est. Même
+  échelle 1-4 que les États-Unis et le Canada ; les zones plus sévères (« Do not travel to … ») sont signalées comme
+  avis partiel. La composante « avis officiels » de la note pays et du Pulse devient la moyenne de six gouvernements
+  au lieu de cinq.
+- Développeur (Smartraveller) : `veille/connectors/au_advisories.py` (source `au_advisories`, export
+  `destinations-export`, lecture tolérante JSON ou XML), `tests/test_au_advisories.py`, `radar/pack.ADVISORY_SOURCES`.
+
+## v0.44 – Sûreté maritime mondiale : NGA ASAM (séance autonome du 04/12/2026)
+
+- **Nouvelle source mondiale : sûreté maritime** (NGA, bulletins ASAM, domaine public) : piraterie, vols à main armée,
+  abordages, détournements, enlèvements d'équipage et attaques de navires (missile, drone) partout dans le monde – golfe
+  de Guinée, mer Rouge, golfe d'Aden, détroit de Singapour, Caraïbes. Une fiche par incident, à sa position en mer,
+  rattachée au pays des eaux concernées ; catégorie « Criminalité » ou « Attaque », cotée A. Ces incidents servent aussi
+  de preuves pour la vérification des chaînes « flambée de criminalité » (ports), « escalade de violence » et « espace
+  aérien ou routes maritimes menacés » (que les avis MARAD annoncent, et que les incidents ASAM confirment ou non).
+- Développeur : `veille/connectors/nga_asam.py` (source `nga_asam`, 30 jours glissants),
+  `quality.OFFICIAL` (« NGA ASAM »), `nga_asam` dans `config/foresight/sources.json` et les indicateurs maritimes de
+  `config/foresight/method.json`, `tests/test_nga_asam.py`.
+
+## v0.43 – Espaces aériens : la FAA recoupe l'EASA (5 décembre 2026)
+
+- **FAA** (aviation civile américaine) : interdictions de vol (Afghanistan, Biélorussie, Haïti, Iran, Irak, Corée du
+  Nord, Libye, Russie, Somalie, Syrie, Ukraine, Yémen) et avis aux exploitants (Mali, Arabie saoudite, golfe Persique,
+  Mexique, Colombie, Équateur, Panama, Amérique centrale). Le pendant américain des bulletins de l'EASA : un espace visé
+  par les deux autorités a deux lignes dans la section « Transport » de la fiche pays ; Haïti, la Corée du Nord et
+  l'Amérique latine sont couvertes par la FAA seule.
+- La chaîne « Espace aérien ou routes maritimes menacés » tient compte des deux autorités.
+- **Une seule source EASA dans le Fil** : la séance autonome du 03/12 (PR n° 15) avait ajouté les bulletins de l'EASA
+  par leur flux RSS sous le même identifiant `easa_czib` que le connecteur de la v0.39. L'entrée RSS devient
+  `easa_czib_rss` (bulletins récents sur la carte et dans le Fil) ; le connecteur `easa_czib` tient la liste des
+  bulletins en vigueur (fiche pays, Foresight) sans rien annoncer, pour ne pas doubler les lignes.
+
+## v0.42 – Cyber : cinq CERT de plus dans le Fil (5 décembre 2026)
+
+- Le Fil cyber recoupe désormais six CERT gouvernementaux au lieu d'un seul : CERT-FR (déjà là), **NCSC** britannique,
+  **CERT-EU**, **BSI CERT-Bund** allemand (vulnérabilités critiques seulement), **JPCERT/CC** japonais et **Centre
+  canadien pour la cybersécurité** (alertes seulement). Chaque ligne porte le pays de l'émetteur ; les flux très
+  fournis sont filtrés pour ne garder que les alertes.
+
 ## v0.41 – Coupures d'internet : Cloudflare Radar et recoupement (non publiée)
 
 - **Nouvelle source mondiale : Cloudflare Radar** (coupures d'internet et leur **cause** : coupure ordonnée par les
@@ -28,6 +70,9 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 - **Africa CDC** : épidémies annoncées par l'agence de santé de l'Union africaine (Marburg, Ebola, choléra, mpox…),
   placées sur le pays nommé ; levées de restrictions et conférences écartées.
 - Ces sources alimentent la chaîne santé « Épidémie → santé, voyageurs » (Axe A du Foresight, hors d'Europe d'abord).
+- **Correctifs de la première collecte en ligne (v0.39)** : l'export JSON de l'EASA n'a pas répondu en JSON au robot ;
+  le tableau des bulletins en vigueur de la page est désormais lu en repli. Le site de la MARAD refuse son robots.txt au
+  robot (403) : la source est désactivée (motif dans config/sources.json), le ReCAAP prend le relais en Asie.
 
 ## v0.39 – Espaces aériens et routes maritimes menacés (5 décembre 2026)
 

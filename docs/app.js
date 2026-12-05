@@ -160,7 +160,7 @@
       zones_note: 'Pointillés : seules certaines zones sont concernées. Couleur = zone la plus sensible. La carte officielle fait foi.',
       official_map: 'Carte officielle', parts: 'certaines zones', no_adv: 'Pas d\'avis connu', updated_on: 'mis à jour',
       tr_title: 'Transport : espace aérien et routes maritimes', tr_air: 'Espace aérien à éviter', tr_sea: 'Avis de sûreté maritime',
-      tr_until: d => `valable jusqu'au ${d}`, tr_hint: 'Avis officiels destinés aux compagnies aériennes (EASA) et aux navires (MARAD, ReCAAP). Ils ne changent pas le niveau de risque du pays.',
+      tr_until: d => `valable jusqu'au ${d}`, tr_hint: 'Avis officiels destinés aux compagnies aériennes (EASA, FAA) et aux navires (MARAD, ReCAAP). Ils ne changent pas le niveau de risque du pays.',
       loading_hist: 'Chargement de la base historique…', hist_note: (a, b) => `base historique ${a} → ${b} (UCDP, GDELT, USGS, GDACS, NASA, OMS) puis veille en direct`,
       cov_low: 'couverture faible', cov_low_tip: 'Nos sources remontent beaucoup moins d\'incidents que la moyenne historique : la situation est probablement sous-estimée.', cov_notice: (a, b) => `Couverture des sources faible : ${a} incident(s) sûreté sur 30 jours contre ${Math.round(b)} par mois en moyenne historique. Les incidents affichés sont probablement sous-estimés.`, cov_title: 'Zones sous-couvertes', cov_hint: 'Incidents sûreté sur 30 jours / moyenne mensuelle historique (UCDP, GDELT). Indicatif.', per_month: '/ mois',
       bm_fallback: 'Fond de carte indisponible : repli sur un fond plus simple.', sum_ai: 'Résumé IA – à vérifier', sum_source: 'Extrait de la source', sum_auto: 'Résumé automatique',
@@ -355,7 +355,7 @@
       zones_note: 'Dashed: only some areas are concerned. Colour = most sensitive area. The official map prevails.',
       official_map: 'Official map', parts: 'some areas', no_adv: 'No known advice', updated_on: 'updated',
       tr_title: 'Transport: airspace and sea lanes', tr_air: 'Airspace to avoid', tr_sea: 'Maritime security advisory',
-      tr_until: d => `valid until ${d}`, tr_hint: 'Official advisories for airlines (EASA) and shipping (MARAD, ReCAAP). They do not change the country risk level.',
+      tr_until: d => `valid until ${d}`, tr_hint: 'Official advisories for airlines (EASA, FAA) and shipping (MARAD, ReCAAP). They do not change the country risk level.',
       loading_hist: 'Loading historical database…', hist_note: (a, b) => `historical database ${a} → ${b} (UCDP, GDELT, USGS, GDACS, NASA, WHO) then live monitoring`,
       cov_low: 'low coverage', cov_low_tip: 'Our sources report far fewer incidents than the historical average: the situation is probably under-reported.', cov_notice: (a, b) => `Low source coverage: ${a} security incident(s) in 30 days vs ${Math.round(b)} per month historically. Displayed incidents are probably under-reported.`, cov_title: 'Under-covered areas', cov_hint: 'Security incidents in 30 days / historical monthly average (UCDP, GDELT). Indicative.', per_month: '/ month',
       bm_fallback: 'Basemap unavailable: switched to a simpler one.', sum_ai: 'AI summary – to be verified', sum_source: 'From the source', sum_auto: 'Automatic summary',
@@ -1179,7 +1179,7 @@
   try { TR.mem = JSON.parse(localStorage.getItem('vs-tr') || '{}') || {}; } catch (e) { TR.mem = {}; }
   const trSupported = () => 'Translator' in self;
   const trHash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-  const OFFICIAL_EN = new Set(['USGS', 'GDACS', 'NASA EONET', 'WHO', 'NWS', 'CISA', 'NOAA NHC', 'Smithsonian GVP', 'Copernicus EMS', 'PTWC', 'NTWC', 'ECDC', 'GDELT', 'UCDP']);
+  const OFFICIAL_EN = new Set(['USGS', 'GDACS', 'NASA EONET', 'WHO', 'NWS', 'CISA', 'NOAA NHC', 'Smithsonian GVP', 'Copernicus EMS', 'PTWC', 'NTWC', 'ECDC', 'GDELT', 'UCDP', 'NGA ASAM']);
   function srcLangOf(x) {
     const l = String(x.lang || x.l || '').slice(0, 2).toLowerCase();
     if (l) return l;
