@@ -4,6 +4,13 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.41 – Cyber : cinq CERT de plus dans le Fil (5 décembre 2026)
+
+- Le Fil cyber recoupe désormais six CERT gouvernementaux au lieu d'un seul : CERT-FR (déjà là), **NCSC** britannique,
+  **CERT-EU**, **BSI CERT-Bund** allemand (vulnérabilités critiques seulement), **JPCERT/CC** japonais et **Centre
+  canadien pour la cybersécurité** (alertes seulement). Chaque ligne porte le pays de l'émetteur ; les flux très
+  fournis sont filtrés pour ne garder que les alertes.
+
 ## v0.40 – Piraterie en Asie, épidémies dans les Amériques et en Afrique (5 décembre 2026)
 
 - **ReCAAP ISC** (centre régional contre la piraterie en Asie, Singapour) : alertes de vols à main armée dans les

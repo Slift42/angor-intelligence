@@ -1342,6 +1342,90 @@
       "category": "cyber"
     },
     {
+      "id": "ncsc_uk",
+      "type": "rss",
+      "enabled": true,
+      "name": "NCSC (Royaume-Uni) – actualités et alertes",
+      "license": "Open Government Licence v3.0 (NCSC, Royaume-Uni)",
+      "lang": "en",
+      "url": "https://www.ncsc.gov.uk/api/1/services/v1/all-rss-feed.xml",
+      "filter": "none",
+      "category": "cyber",
+      "country": "GB",
+      "keywords": [
+        "urgent",
+        "alert",
+        "advisory",
+        "warn",
+        "threat",
+        "attack",
+        "ransomware",
+        "incident",
+        "exploit",
+        "vulnerab",
+        "compromise"
+      ],
+      "_comment": "v0.41 – flux complet du NCSC (blog compris) : seuls les titres d'alerte, de menace ou de vulnérabilité sont gardés."
+    },
+    {
+      "id": "cert_eu",
+      "type": "rss",
+      "enabled": true,
+      "name": "CERT-EU – avis de sécurité (institutions de l'UE)",
+      "license": "Contenu public de CERT-EU, cité avec attribution",
+      "lang": "en",
+      "url": "https://cert.europa.eu/publications/security-advisories-rss",
+      "filter": "none",
+      "category": "cyber",
+      "_comment": "v0.41 – avis critiques ou élevés (une à quatre par semaine)."
+    },
+    {
+      "id": "bsi_wid",
+      "type": "rss",
+      "enabled": true,
+      "name": "BSI CERT-Bund (Allemagne) – vulnérabilités critiques",
+      "license": "Contenu public du BSI, cité avec attribution",
+      "lang": "de",
+      "url": "https://wid.cert-bund.de/content/public/securityAdvisory/rss",
+      "filter": "none",
+      "category": "cyber",
+      "country": "DE",
+      "keywords": [
+        "[kritisch]"
+      ],
+      "max_items": 200,
+      "_comment": "v0.41 – plusieurs dizaines d'avis par jour : seuls ceux de niveau « kritisch » sont gardés."
+    },
+    {
+      "id": "jpcert",
+      "type": "rss",
+      "enabled": true,
+      "name": "JPCERT/CC (Japon) – alertes",
+      "license": "Contenu public de JPCERT/CC, cité avec attribution",
+      "lang": "en",
+      "url": "https://www.jpcert.or.jp/english/rss/jpcert-en.rdf",
+      "filter": "none",
+      "category": "cyber",
+      "country": "JP",
+      "_comment": "v0.41 – alertes de sécurité (une à quatre par mois)."
+    },
+    {
+      "id": "cccs_alerts",
+      "type": "rss",
+      "enabled": true,
+      "name": "Centre canadien pour la cybersécurité – alertes",
+      "license": "Licence du gouvernement ouvert – Canada",
+      "lang": "en",
+      "url": "https://www.cyber.gc.ca/webservice/en/rss/alerts",
+      "filter": "none",
+      "category": "cyber",
+      "country": "CA",
+      "keywords": [
+        "(al"
+      ],
+      "_comment": "v0.41 – flux « alertes et avis » : seules les alertes (référence ALaa-nnn) sont gardées, pas les avis éditeurs (AV)."
+    },
+    {
       "id": "africanews_en",
       "type": "rss",
       "enabled": true,
