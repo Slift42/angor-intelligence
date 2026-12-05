@@ -11,8 +11,8 @@ puis déclarer la source dans config/sources.json (avec "enabled": true).
 """
 from . import (acled, bison_fute, ca_advisories, cisa_kev, cloudflare_radar, de_advisories, easa_czib, emsc, eonet,
                faa_restrictions, fr_advisories, gdacs, gdelt_events, gnews, ioda, jsonapi, marad_msci, meteoalarm,
-               nws, official_rss, outlet_feeds, outlets, paho_alerts, recaap_alerts, reliefweb, rss, telegram,
-               uk_advisories, us_advisories, usgs, vigicrues, who_don)
+               nga_asam, nws, official_rss, outlet_feeds, outlets, paho_alerts, recaap_alerts, reliefweb, rss,
+               telegram, uk_advisories, us_advisories, usgs, vigicrues, who_don)
 
 REGISTRY = {
     "usgs": usgs,
@@ -47,6 +47,7 @@ REGISTRY = {
     "reliefweb": reliefweb,  # ONU OCHA – rapports humanitaires par pays (nom d'application requis)
     "jsonapi": jsonapi,  # générique : API JSON authentifiée (sources payantes)
     "acled": acled,      # exemple de source sous licence (désactivée par défaut)
+    "nga_asam": nga_asam,  # sûreté maritime mondiale : piraterie, abordages, attaques de navires (NGA)
 }
 
 

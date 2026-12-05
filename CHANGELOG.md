@@ -4,6 +4,18 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.44 – Sûreté maritime mondiale : NGA ASAM (séance autonome du 04/12/2026)
+
+- **Nouvelle source mondiale : sûreté maritime** (NGA, bulletins ASAM, domaine public) : piraterie, vols à main armée,
+  abordages, détournements, enlèvements d'équipage et attaques de navires (missile, drone) partout dans le monde – golfe
+  de Guinée, mer Rouge, golfe d'Aden, détroit de Singapour, Caraïbes. Une fiche par incident, à sa position en mer,
+  rattachée au pays des eaux concernées ; catégorie « Criminalité » ou « Attaque », cotée A. Ces incidents servent aussi
+  de preuves pour la vérification des chaînes « flambée de criminalité » (ports), « escalade de violence » et « espace
+  aérien ou routes maritimes menacés » (que les avis MARAD annoncent, et que les incidents ASAM confirment ou non).
+- Développeur : `veille/connectors/nga_asam.py` (source `nga_asam`, 30 jours glissants),
+  `quality.OFFICIAL` (« NGA ASAM »), `nga_asam` dans `config/foresight/sources.json` et les indicateurs maritimes de
+  `config/foresight/method.json`, `tests/test_nga_asam.py`.
+
 ## v0.43 – Espaces aériens : la FAA recoupe l'EASA (5 décembre 2026)
 
 - **FAA** (aviation civile américaine) : interdictions de vol (Afghanistan, Biélorussie, Haïti, Iran, Irak, Corée du
@@ -23,6 +35,7 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
   **CERT-EU**, **BSI CERT-Bund** allemand (vulnérabilités critiques seulement), **JPCERT/CC** japonais et **Centre
   canadien pour la cybersécurité** (alertes seulement). Chaque ligne porte le pays de l'émetteur ; les flux très
   fournis sont filtrés pour ne garder que les alertes.
+
 ## v0.41 – Coupures d'internet : Cloudflare Radar et recoupement (non publiée)
 
 - **Nouvelle source mondiale : Cloudflare Radar** (coupures d'internet et leur **cause** : coupure ordonnée par les
@@ -34,6 +47,7 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 - Développeur : `veille/connectors/cloudflare_radar.py`, `corroborate.outage_check` (champ `confirmed_by`),
   `chains_securite._outages_by_country` (jours de coupure, causes non politiques écartées) ; secret facultatif
   `CLOUDFLARE_API_TOKEN` (`.env.example`, `tools/github-actions-collecte.yml`).
+
 ## v0.40 – Piraterie en Asie, épidémies dans les Amériques et en Afrique (5 décembre 2026)
 
 - **ReCAAP ISC** (centre régional contre la piraterie en Asie, Singapour) : alertes de vols à main armée dans les

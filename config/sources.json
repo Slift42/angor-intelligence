@@ -72,6 +72,14 @@
       }
     },
     {
+      "id": "nga_asam",
+      "type": "nga_asam",
+      "enabled": true,
+      "name": "NGA ASAM – sûreté maritime mondiale (piraterie, attaques de navires)",
+      "license": "Domaine public (gouvernement fédéral des États-Unis, NGA Maritime Safety Information)",
+      "days": 30
+    },
+    {
       "id": "eonet",
       "type": "eonet",
       "enabled": true,

@@ -227,6 +227,24 @@ Flux RSS / Atom lus par le connecteur générique `rss` en mode `"filter": "none
 Non retenus : CISA (le flux des avis refuse le robot), ACSC australien et CSA de Singapour (flux injoignables),
 HKCERT (bulletins sans niveau de gravité).
 
+## Sûreté maritime : NGA ASAM (v0.44, séance autonome du 04/12)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| NGA Maritime Safety Information, « Anti-Shipping Activity Messages » | `nga_asam` (`/api/publications/asam?output=json`, 30 derniers jours, sans clé) | tous les incidents datés et positionnés ; une fiche par référence ASAM, à la position du navire ; catégorie `attack` (missile, drone, embarcation-suicide, explosion) ou `crime` (piraterie, vol, abordage, détournement, enlèvement) ; gravité 3 (détournement, enlèvement, victimes, navire touché), 1 (approche suspecte, tentative repoussée), 2 sinon ; « no injuries », « crew safe » ne comptent pas comme victimes | domaine public (œuvre du gouvernement fédéral américain, 17 U.S.C. § 105), source citée |
+
+API documentée et publiée pour la réutilisation : `robots=True` n'est pas demandé. Pays : celui des eaux (frontières
+terrestres élargies jusqu'à 1,5°, le pays cité par le bulletin l'emportant dans un détroit : mer Rouge, Malacca), sinon
+le pays cité, sinon aucun (haute mer ; le lieu affiché est alors la zone NAVAREA). Les noms de mers (« Gulf of Guinea »)
+ne valent pas un pays. Fiabilité « A » (`quality.OFFICIAL`, pas un capteur). Un jour sans heure est placé à midi UTC.
+Vérification du Foresight : les fiches `crime` confirment `FLAMBEE_CRIMINALITE` (50 km : ports et mouillages des villes
+côtières, Lagos, Douala, Port Harcourt…), les fiches `attack` `ESCALADE_VIOLENCE` (100 km : Hodeïda, Aden…), et toutes, par les mots du titre et du résumé
+(« tanker », « vessel », « ship »…), `TRANSPORT_MENACE` (300 km), à côté des avis MARAD MSCI et ReCAAP ci-dessus : l'avis
+alimente la prévision, l'incident ASAM la confirme ou l'infirme.
+Limites connues : bulletins publiés avec quelques jours de retard ; l'API a répondu 503 aux machines de GitHub en
+novembre 2026 selon un autre projet public : la source est alors mise en pause par `collecte.py` (3 échecs) et
+reprend seule.
+
 ## Sources hors connecteurs
 
 Certaines données ne sont pas des événements et ont leur propre module, appelé par `collecte.py` :
