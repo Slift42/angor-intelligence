@@ -131,10 +131,11 @@
     {
       "id": "marad_msci",
       "type": "marad_msci",
-      "enabled": true,
+      "enabled": false,
       "name": "MARAD – avis de sûreté maritime MSCI (États-Unis)",
       "license": "Domaine public (gouvernement des États-Unis, U.S. Maritime Administration)",
-      "max_age_days": 7
+      "max_age_days": 7,
+      "_disabled": "05/12/2026 : à la première collecte en ligne, www.maritime.dot.gov a refusé son robots.txt au robot (403, lu comme une interdiction) ; désactivé, à réactiver si le site change d'avis. Relais : ReCAAP (Asie) ; autres sources maritimes à l'étude."
     },
     {
       "id": "recaap_alerts",
