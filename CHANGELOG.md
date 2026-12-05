@@ -15,6 +15,12 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 - Développeur : `veille/connectors/cloudflare_radar.py`, `corroborate.outage_check` (champ `confirmed_by`),
   `chains_securite._outages_by_country` (jours de coupure, causes non politiques écartées) ; secret facultatif
   `CLOUDFLARE_API_TOKEN` (`.env.example`, `tools/github-actions-collecte.yml`).
+## v0.41 – Cyber : cinq CERT de plus dans le Fil (5 décembre 2026)
+
+- Le Fil cyber recoupe désormais six CERT gouvernementaux au lieu d'un seul : CERT-FR (déjà là), **NCSC** britannique,
+  **CERT-EU**, **BSI CERT-Bund** allemand (vulnérabilités critiques seulement), **JPCERT/CC** japonais et **Centre
+  canadien pour la cybersécurité** (alertes seulement). Chaque ligne porte le pays de l'émetteur ; les flux très
+  fournis sont filtrés pour ne garder que les alertes.
 
 ## v0.40 – Piraterie en Asie, épidémies dans les Amériques et en Afrique (5 décembre 2026)
 

@@ -208,6 +208,24 @@ Ces incidents alimentent la chaîne santé `EPIDEMIE_DEPLACEMENTS` (`epidemie_pa
 l'OMS, de l'ECDC et de la presse. `country_anywhere` (nouvelle option d'`official_rss`) retient le nom complet le plus
 long cité dans le titre (« Democratic Republic of the Congo » avant « Congo »).
 
+## Cyber : CERT nationaux et européen (v0.41)
+
+Flux RSS / Atom lus par le connecteur générique `rss` en mode `"filter": "none"` (tout va dans le Fil, catégorie
+`cyber`, sans position sur la carte), avec le pays de l'émetteur (`country`) et, pour les flux très fournis, un filtre
+`keywords` sur le titre.
+
+| Source | Flux | Ce qui est retenu | Licence |
+|---|---|---|---|
+| CERT-FR (ANSSI) | `/alerte/feed/` | toutes les alertes | Licence Ouverte |
+| NCSC (Royaume-Uni) | `/api/1/services/v1/all-rss-feed.xml` | titres d'alerte, de menace, d'attaque ou de vulnérabilité (le flux mêle blog et guides) | Open Government Licence v3.0 |
+| CERT-EU | `/publications/security-advisories-rss` | avis critiques ou élevés | contenu public, attribution |
+| BSI CERT-Bund (Allemagne) | `wid.cert-bund.de/…/securityAdvisory/rss` | avis de niveau `[kritisch]` seulement (plusieurs dizaines d'avis par jour) | contenu public, attribution |
+| JPCERT/CC (Japon) | `/english/rss/jpcert-en.rdf` | toutes les alertes | contenu public, attribution |
+| Centre canadien pour la cybersécurité | `/webservice/en/rss/alerts` (Atom) | alertes `(ALaa-nnn)` seulement, pas les avis éditeurs `(AV…)` | Licence du gouvernement ouvert – Canada |
+
+Non retenus : CISA (le flux des avis refuse le robot), ACSC australien et CSA de Singapour (flux injoignables),
+HKCERT (bulletins sans niveau de gravité).
+
 ## Sources hors connecteurs
 
 Certaines données ne sont pas des événements et ont leur propre module, appelé par `collecte.py` :
