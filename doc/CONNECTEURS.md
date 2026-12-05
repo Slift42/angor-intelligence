@@ -146,6 +146,21 @@ Non faits : Vigipirate (la page du SGDSN est protégée contre les robots : post
 Les coupures alimentent aussi le Foresight : variable `coupure_internet_7j` des chaînes `INSTABILITE_POLITIQUE` (5e
 signal) et `TROUBLES_ELECTORAUX` (contexte tendu).
 
+## Espaces aériens et routes maritimes : EASA et MARAD (v0.39)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| EASA – bulletins d'information sur les zones de conflit (CZIB) | `easa_czib` (`/czibs/export-json` + `/czibs/feed.xml`, sans « ? » : robots.txt de l'EASA) | bulletins au statut « Active » ; pays d'après `country` (alias dans `config/transport_zones.json` pour le golfe Persique, la Russie, les provinces) ; numéro et lien d'après le flux RSS | contenu public, attribution (© EASA) |
+| MARAD – avis MSCI (U.S. Maritime Administration) | `marad_msci` (tableau « Active Advisories » de `/msci-advisories`, robots.txt respecté) | avis en vigueur dont le titre nomme une zone de `maritime_regions` → pays riverains ; avis « Global » / « Worldwide » écartés | domaine public |
+
+Les deux connecteurs ne créent pas d'incident sur la carte : ils tiennent la liste des avis en vigueur
+(`store["state"]["transport"]`, `veille/transport.py`), signalent dans le Fil un avis nouveau ou révisé (gravité 2) et
+ajoutent `transport` aux pays concernés dans `countries` (section « Transport » de la fiche pays). Le niveau de risque
+du pays n'est pas modifié : un avis aérien ou maritime ne dit rien de la situation à terre. Le Foresight en tire
+`czib_actif` et `avis_maritime` (0 / 1) pour la chaîne `TRANSPORT_MENACE` (avis en vigueur et violences à moins de
+100 km sur 7 jours), vérifiée par les incidents qui touchent le transport (aéroport, vols, navire, port, détroit…)
+à moins de 300 km.
+
 ## Sources hors connecteurs
 
 Certaines données ne sont pas des événements et ont leur propre module, appelé par `collecte.py` :

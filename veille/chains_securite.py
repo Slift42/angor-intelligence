@@ -9,6 +9,8 @@ météo mais de ce qu'Angor collecte déjà :
 - agenda (veille/agenda.py) : élections (fenêtre J-3 à J+3), grèves annoncées dans le pays, fêtes religieuses et jours
   fériés (rassemblements) ;
 - niveau Angor du pays (1 à 5) et Pulse (indice de stabilité, baisse sur 7 jours).
+- avis officiels sur le transport (v0.39, veille/transport.py) : bulletin de zone de conflit de l'EASA en vigueur pour
+  l'espace aérien du pays (`czib_actif`), avis de sûreté maritime de la MARAD visant ses eaux (`avis_maritime`).
 Ces faits sont projetés sur les 7 jours à venir (persistance), sauf l'agenda, daté. Points : capitales et villes du
 monde (points_monde.json) et préfectures françaises. Chaînes : config/foresight/chains/securite/*.json.
 
@@ -33,7 +35,8 @@ FAMILIES = {   # variable : (catégories d'incidents, rayon en km)
 TERROR = ({"terrorism", "attack"}, 200)
 VARIABLES = ["troubles_7j", "troubles_anomalie", "violences_7j", "violences_anomalie", "crime_7j", "crime_anomalie",
              "politique_7j", "terrorisme_30j", "election_proche", "greve_annoncee", "rassemblement", "niveau_pays",
-             "pulse", "pulse_baisse_7j", "epidemie_pays_7j", "epidemie_pays_30j", "epidemie_anomalie", "coupure_internet_7j"]
+             "pulse", "pulse_baisse_7j", "epidemie_pays_7j", "epidemie_pays_30j", "epidemie_anomalie", "coupure_internet_7j",
+             "czib_actif", "avis_maritime"]
 DEFAULTS = {"enabled": True, "node_timeout_s": 90, "max_points_out": 60}
 
 
@@ -126,7 +129,7 @@ def _outages_by_country(events, now_s):
     return out
 
 
-def series(points, events, agenda, countries, pulse, now):
+def series(points, events, agenda, countries, pulse, now, transport=None):
     """{id: {time, vars}} sur une grille horaire de J-1 à J+7."""
     now_s = int(now.timestamp()) // H * H
     health = _health_by_country(events, now_s)
@@ -149,6 +152,8 @@ def series(points, events, agenda, countries, pulse, now):
         h7, h23 = health.get(iso, (0, 0))
         v["epidemie_pays_7j"], v["epidemie_pays_30j"], v["epidemie_anomalie"] = h7, h7 + h23, _anomaly(h7, h23)
         v["coupure_internet_7j"] = outages.get(iso, 0)
+        tr = (transport or {}).get(iso) or {}
+        v["czib_actif"], v["avis_maritime"] = tr.get("czib_actif", 0), tr.get("avis_maritime", 0)
         cr, pu = (countries or {}).get(iso) or {}, (pulse or {}).get(iso) or {}
         v["niveau_pays"] = cr.get("level")
         v["pulse"] = pu.get("value")
@@ -178,7 +183,7 @@ def run(events, agenda_events, settings, log, now=None, context=None, learned=No
         if learned:
             chs = learned(chs)
         ctx = context or {}
-        ser = series(pts, events, agenda_events, ctx.get("countries"), ctx.get("pulse"), now)
+        ser = series(pts, events, agenda_events, ctx.get("countries"), ctx.get("pulse"), now, ctx.get("transport"))
         res = chains.evaluate(chs, pts, ser, now, timeout=int(cfg["node_timeout_s"]), max_points_out=int(cfg["max_points_out"]))
         fam = {c["code"]: c.get("famille") or "securite" for c in chs}
         for r in res:

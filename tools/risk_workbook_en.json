@@ -1221,5 +1221,9 @@
  "v{0} (données en ligne, {1} oct. {2}) ; v{3} : annonce ou prévision, pas un fait": "v{0} (live data, {1} Oct. {2}); v{3}: announcement or forecast, not an event",
  "v{0} : annonce ou prévision, pas un fait": "v{0}: announcement or forecast, not an event",
  "Licence Ouverte / Open Licence (Etalab) – attribuer « Bison Futé »": "Licence Ouverte / Open Licence (Etalab) – credit “Bison Futé”",
- "Licence Ouverte / Open Licence (Etalab) – attribuer « Vigicrues »": "Licence Ouverte / Open Licence (Etalab) – credit “Vigicrues”"
+ "Licence Ouverte / Open Licence (Etalab) – attribuer « Vigicrues »": "Licence Ouverte / Open Licence (Etalab) – credit “Vigicrues”",
+ "EASA – bulletins de zone de conflit (espaces aériens à éviter)": "EASA – Conflict Zone Information Bulletins (airspace to avoid)",
+ "Contenu public de l'EASA, réutilisation avec attribution (© EASA)": "EASA public content, reuse with attribution (© EASA)",
+ "MARAD – avis de sûreté maritime MSCI (États-Unis)": "MARAD – MSCI maritime security advisories (United States)",
+ "Domaine public (gouvernement des États-Unis, U.S. Maritime Administration)": "Public domain (US Government, U.S. Maritime Administration)"
 }
