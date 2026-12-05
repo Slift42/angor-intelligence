@@ -4,6 +4,28 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.37 – Toute la plateforme en anglais (5 décembre 2026)
+
+- **Bouton EN / FR** en haut de chaque page : « Mon compte », administration, Angor Coordination (centre des
+  opérations et back-office), « Risques à venir », rapport « Mes sites », fiche prestataire et toutes les pages
+  juridiques passent en anglais. Le choix est partagé avec la carte (même réglage) et peut être forcé par l'adresse
+  (`?lang=en` ou `?lang=fr`), pratique pour envoyer un lien à un interlocuteur anglophone.
+- En anglais : libellés, boutons, messages d'erreur, boîtes de dialogue, dates au format britannique ; titres
+  d'événements en anglais quand la traduction existe ; noms de pays, catégories, chaînes de risque et explications
+  « Risques à venir » tirés des libellés anglais déjà présents dans les données.
+- **SitRep** composé directement en anglais (sections, KPI, leviers, étapes du cycle).
+- **Pages juridiques** : bandeau « Courtesy translation » ; la version française reste la seule qui fasse foi.
+- Ce que vous saisissez (titres de dossiers, messages du fil, noms de plateaux, avis) n'est jamais traduit.
+- Suppression du compte : « DELETE » est accepté comme « SUPPRIMER ».
+
+Pour le développeur :
+- `docs/i18n-pages.js` : traducteur au navigateur (dictionnaire exact, morceaux de gabarits, compteurs « (3) » et
+  numéros « 1. », observateur des contenus ajoutés) ; `window.AngorLang`, `AngorTr`, `AngorPick`, `AngorTitle`.
+  Un élément marqué `translate="no"` n'est pas traduit.
+- `tools/i18n_en.json` (dictionnaire français → anglais, ≈ 1 760 textes) ; `python tools/i18n_build.py` le confronte
+  aux textes des pages et écrit `docs/data/i18n_en.js` (chargé seulement en anglais). **Toute nouvelle phrase d'une de
+  ces pages doit y être ajoutée** : `tests/test_i18n_pages.py` échoue sinon (`--missing` liste les textes manquants).
+
 ## v0.36.1 – Comptes : inscription et connexion plus fiables (5 décembre 2026)
 
 - **Lien de confirmation expiré ou déjà utilisé** : la page « Mon compte » l'explique au lieu de l'ignorer, et propose

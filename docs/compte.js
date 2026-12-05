@@ -7,9 +7,10 @@
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* */ } } };
   try { const th = ls.get('vs-theme'); if (th) document.documentElement.dataset.theme = th; } catch (e) { /* */ }
-  const COUNTRIES = ((window.VS_COUNTRIES || {}).features || []).map(f => f.properties).sort((a, b) => a.name_fr.localeCompare(b.name_fr));
-  const cname = iso => (COUNTRIES.find(c => c.iso2 === iso) || {}).name_fr || iso;
-  const countryOpts = (sel, empty) => (empty ? `<option value="">${esc(empty)}</option>` : '') + COUNTRIES.map(c => `<option value="${c.iso2}"${c.iso2 === sel ? ' selected' : ''}>${esc(c.name_fr)}</option>`).join('');
+  const cn = c => (window.AngorLang === 'en' ? c.name_en || c.name_fr : c.name_fr) || '';
+  const COUNTRIES = ((window.VS_COUNTRIES || {}).features || []).map(f => f.properties).sort((a, b) => cn(a).localeCompare(cn(b)));
+  const cname = iso => cn(COUNTRIES.find(c => c.iso2 === iso) || {}) || iso;
+  const countryOpts = (sel, empty) => (empty ? `<option value="">${esc(empty)}</option>` : '') + COUNTRIES.map(c => `<option value="${c.iso2}"${c.iso2 === sel ? ' selected' : ''}>${esc(cn(c))}</option>`).join('');
   const main = $('#main');
   let P = null;          // profil
   const QS = new URLSearchParams(location.search);
@@ -211,7 +212,7 @@
     });
     $('#out').addEventListener('click', async () => { await A.signOut(); start(); });
     $('#del').addEventListener('click', async () => {
-      if ($('#del-confirm').value.trim().toUpperCase() !== 'SUPPRIMER') { msg($('#m-sec'), 'Tapez SUPPRIMER pour confirmer.'); return; }
+      if (!['SUPPRIMER', 'DELETE'].includes($('#del-confirm').value.trim().toUpperCase())) { msg($('#m-sec'), 'Tapez SUPPRIMER pour confirmer.'); return; }
       try { await A.deleteAccount(); mode = 'login'; renderAuth('Votre compte et vos données ont été supprimés.'); } catch (e) { msg($('#m-sec'), e.message); }
     });
     renderChecks();

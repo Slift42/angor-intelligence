@@ -56,7 +56,7 @@
     return (D.events || []).filter(e => e.id && countries.has(e.country) && (e.severity || 0) >= minSev && String(e.date || '') >= since.slice(0, 19) && !taken.has(String(e.id)))
       .sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 80);
   }
-  const catLabel = c => { const t = ((window.VS_DATA || {}).taxonomy || {}).categories || {}; return (t[c] && t[c].fr) || c || ''; };
+  const catLabel = c => { const t = ((window.VS_DATA || {}).taxonomy || {}).categories || {}; return (t[c] && (window.AngorPick || (o => o && o.fr))(t[c])) || c || ''; };
 
   /* ------------------------------------------------ cadre */
   function render() {
@@ -148,7 +148,7 @@
     const list = S.signals.filter(F[S.filter][1]);
     $('#body').innerHTML = `<div class="split"><div class="card"><div class="seg" id="flt" style="margin-bottom:10px;flex-wrap:wrap">${Object.entries(F).map(([k, [l, f]]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${l} (${S.signals.filter(f).length})</button>`).join('')}</div>
       ${list.length ? list.map(s => `<button class="sig" data-s="${esc(s.id)}" aria-current="${S.sel === s.id}"><div class="meta">${hm(s.created_at)} · ${esc(s.source)}${s.desk_id ? ' · ' + esc(deskName(s.desk_id)) : ''}</div>
-        <div class="t">${esc(s.title)}</div><span class="st ${esc(s.status)}">${STATUS[s.status] || esc(s.status)}</span> ${s.nature === 'prevision' ? `<span class="meta">⏱ prévision${s.expected_at ? ' · ' + hm(s.expected_at) : ''}${s.evidence && s.evidence.auto ? ' · robot' : ''}</span>` : ''}${s.place ? ` <span class="meta">${esc(s.place)}</span>` : ''}</button>`).join('')
+        <div class="t"><span translate="no">${esc(s.title)}</span></div><span class="st ${esc(s.status)}">${STATUS[s.status] || esc(s.status)}</span> ${s.nature === 'prevision' ? `<span class="meta">⏱ prévision${s.expected_at ? ' · ' + hm(s.expected_at) : ''}${s.evidence && s.evidence.auto ? ' · robot' : ''}</span>` : ''}${s.place ? ` <span class="meta">${esc(s.place)}</span>` : ''}</button>`).join('')
         : `<p class="empty">Aucun signal dans cette liste.${S.filter === 'open' ? ' Les signaux viennent de la veille Angor ou de la saisie manuelle.' : ''}</p>`}</div>
       <div class="card" id="detail">${detail()}</div></div>`;
     $('#flt').onclick = ev => { const b = ev.target.closest('[data-f]'); if (b) { S.filter = b.dataset.f; renderSignals(); } };
@@ -159,7 +159,7 @@
     const s = S.signals.find(x => x.id === S.sel);
     if (!s) return '<h2>Qualification</h2><p class="empty">Choisissez un signal dans la liste pour le qualifier : le surveiller, l\'écarter ou ouvrir un dossier.</p>';
     const c = s.case_id && S.cases.find(x => x.id === s.case_id);
-    const head = `<div class="meta">${hm(s.created_at)} · ${esc(s.source)}${s.angor_event ? ' · événement Angor' : ''}</div><h2 style="margin:4px 0 6px">${esc(s.title)}</h2>
+    const head = `<div class="meta">${hm(s.created_at)} · ${esc(s.source)}${s.angor_event ? ' · événement Angor' : ''}</div><h2 style="margin:4px 0 6px"><span translate="no">${esc(s.title)}</span></h2>
       <p class="hint">${[s.nature === 'prevision' ? 'prévision' + (s.expected_at ? ', attendue ' + hm(s.expected_at) : '') : 'fait survenu', s.place, s.desk_id && 'plateau ' + deskName(s.desk_id), s.dimension && DIMS[s.dimension], s.family].filter(Boolean).map(esc).join(' · ')}</p>
       ${s.evidence && s.evidence.indicators ? `<details><summary class="hint">Indices du faisceau (${esc(s.evidence.score)} / ${esc(s.evidence.threshold)})${s.evidence.auto ? ' · créé automatiquement par le robot' : ''}</summary><ul style="margin:4px 0;padding-left:18px">${s.evidence.indicators.map(i => `<li>${esc(i.label)}<div class="meta">${(i.items || []).map(x => esc(x.source + ' · ' + x.label) + (x.why && x.why.length ? '<br>Pourquoi : ' + x.why.map(esc).join('<br>') : '')).join('<br>')}</div></li>`).join('')}</ul>
         <div class="meta">${(s.evidence.impacts || []).map(i => `${esc(i.desk)} : +${esc(i.uplift)} %${i.gap > 0 ? ', manque ≈ ' + esc(i.gap) + ' appels / 30 min' : ''}`).join(' · ')}</div></details>` : ''}`;
@@ -203,7 +203,7 @@
       ${limited ? '<div class="msg warn">Données détaillées indisponibles (compte non validé ou données pas encore publiées) : liste réduite aux événements publics.</div>' : ''}
       ${S.rank < 3 ? '<div class="msg info">La création de signaux est réservée aux superviseurs, coordinateurs et administrateurs.</div>' : ''}
       ${evs.length ? evs.map(e => `<div class="ev"><div><div class="meta">${hm(e.date)} · ${esc(catLabel(e.category))} · <span class="sev s${+e.severity || 0}">gravité ${+e.severity || '?'}</span>${e.source ? ' · ' + esc(e.source) : ''}</div>
-        <div style="font-weight:600">${esc(e.title_fr || e.title)}</div><div class="meta">${esc([e.place, e.country].filter(Boolean).join(', '))}</div></div>
+        <div style="font-weight:600" translate="no">${esc(window.AngorTitle ? AngorTitle(e) : e.title_fr || e.title)}</div><div class="meta">${esc([e.place, e.country].filter(Boolean).join(', '))}</div></div>
         ${S.rank >= 3 ? `<div class="row"><select class="i" data-desk-for="${esc(e.id)}" aria-label="Plateau" style="min-height:34px;width:auto"><option value="">Plateau ?</option>${S.desks.filter(d => d.active).map(d => `<option value="${esc(d.id)}">${esc(d.code)}</option>`).join('')}</select><button class="btn small ok" data-take="${esc(e.id)}">Créer un signal</button></div>` : ''}</div>`).join('')
         : '<p class="empty">Aucun nouvel événement correspondant aux réglages.</p>'}</div>`;
     $('#body').onclick = ev => {
@@ -250,7 +250,7 @@
   function renderCases() {
     $('#body').innerHTML = `<div class="card"><h2>Dossiers ouverts</h2>
       ${S.cases.length ? `<div class="scroll"><table class="t"><thead><tr><th>État</th><th>Dossier</th><th>Plateau</th><th>Responsable</th><th>Ouvert</th></tr></thead><tbody>
-      ${S.cases.map(c => `<tr data-case="${esc(c.id)}" style="cursor:pointer"><td><span class="state ${esc(c.state)}">${esc(c.state)}</span> ${esc(STATES[c.state])}</td><td><a href="#case-${esc(c.id)}" data-case="${esc(c.id)}"><strong>${esc(c.ref)}</strong></a><br>${esc(c.title)}<div class="meta">${esc([c.dimension && DIMS[c.dimension], c.family, c.perimeter].filter(Boolean).join(' · '))}</div></td>
+      ${S.cases.map(c => `<tr data-case="${esc(c.id)}" style="cursor:pointer"><td><span class="state ${esc(c.state)}">${esc(c.state)}</span> ${esc(STATES[c.state])}</td><td><a href="#case-${esc(c.id)}" data-case="${esc(c.id)}"><strong>${esc(c.ref)}</strong></a><br><span translate="no">${esc(c.title)}</span><div class="meta">${esc([c.dimension && DIMS[c.dimension], c.family, c.perimeter].filter(Boolean).join(' · '))}</div></td>
         <td>${esc((c.desk_ids || []).map(deskName).join(', ') || 'plusieurs')}</td><td>${esc(c.owner_function || '—')}</td><td class="meta">${hm(c.opened_at)}</td></tr>`).join('')}</tbody></table></div>
       <p class="hint" style="margin-top:8px">Cliquez sur un dossier pour le suivre : état, étapes, leviers, fil de coordination, journal. KPI du plateau et SitRep : lots 4 et 5.</p>` : '<p class="empty">Aucun dossier ouvert.</p>'}</div>`;
     $('#body').onclick = ev => { const r = ev.target.closest('[data-case]'); if (r) { ev.preventDefault(); openCase(r.dataset.case); } };
@@ -374,7 +374,7 @@
       .sort((a, b) => (a < c.state) - (b < c.state) || (a < c.state ? b.localeCompare(a) : a.localeCompare(b)));   // escalade suivante d'abord
     const gain = C.levers.filter(l => l.status === 'active').reduce((a, l) => a + (+((C.catalog.find(x => x.id === l.lever_id) || {}).capacity_gain) || 0), 0);
     paint('#c-head', `<div class="orgbar"><div><span class="state ${esc(c.state)}">${esc(c.state)}</span> <strong>${esc(STATES[c.state])}</strong> <span class="meta">· ${esc(c.ref)} · ouvert le ${hm(c.opened_at)}${c.closed_at ? ' · clos le ' + hm(c.closed_at) : ''}</span>
-        <h1 style="margin:6px 0 4px">${esc(c.title)}</h1><p class="hint" style="margin:0">${esc([(c.desk_ids || []).map(deskName).join(', ') || 'plusieurs plateaux', c.dimension && DIMS[c.dimension], c.family, c.perimeter, c.owner_function && 'responsable : ' + c.owner_function].filter(Boolean).join(' · '))}</p></div>
+        <h1 style="margin:6px 0 4px"><span translate="no">${esc(c.title)}</span></h1><p class="hint" style="margin:0">${esc([(c.desk_ids || []).map(deskName).join(', ') || 'plusieurs plateaux', c.dimension && DIMS[c.dimension], c.family, c.perimeter, c.owner_function && (window.AngorTr || (x => x))('responsable :') + ' ' + c.owner_function].filter(Boolean).join(' · '))}</p></div>
         ${gain ? `<div class="stat"><div class="n">+${gain}</div><div class="l">appels / 30 min attendus<br>des leviers activés</div></div>` : ''}</div>
       ${can && st.length ? `<form id="f-state" class="row" style="margin-top:10px;align-items:end"><label class="f" style="margin:0">Changer l'état<select class="i" id="s-to">${st.map(k => `<option value="${k}">${k} · ${STATES[k]}</option>`).join('')}</select></label>
         <label class="f" style="margin:0;flex:1 1 260px">Motif (obligatoire, tracé)<input class="i" id="s-why" required minlength="5" maxlength="300" placeholder="Ex. débordement attendu sur le plateau Auto"></label><button class="btn primary">Valider</button></form>` : ''}
@@ -401,8 +401,8 @@
     const box = $('#c-feed'); if (!box) return;
     box.innerHTML = C.side === 'feed'
       ? `<p class="meta" style="margin:8px 0">${esc(notice)}</p><div id="feed" style="max-height:60vh;overflow:auto;display:grid;gap:8px">${C.msgs.length ? C.msgs.map(m => m.system
-          ? `<div class="meta" style="border-left:3px solid var(--line);padding-left:8px">${hhmm(m.at)} · ${esc(m.body)}</div>`
-          : `<div style="background:var(--bg);border-radius:10px;padding:8px 10px${m.author === S.me.id ? ';margin-left:24px' : ';margin-right:24px'}"><div class="meta">${esc(m.author_label || '—')} · ${hhmm(m.at)}</div><div style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(m.body)}</div></div>`).join('')
+          ? `<div class="meta" style="border-left:3px solid var(--line);padding-left:8px">${hhmm(m.at)} · <span translate="no">${esc(m.body)}</span></div>`
+          : `<div style="background:var(--bg);border-radius:10px;padding:8px 10px${m.author === S.me.id ? ';margin-left:24px' : ';margin-right:24px'}"><div class="meta">${esc(m.author_label || '—')} · ${hhmm(m.at)}</div><div style="white-space:pre-wrap;overflow-wrap:anywhere"><span translate="no">${esc(m.body)}</span></div></div>`).join('')
           : '<p class="empty">Aucun message.</p>'}</div>`
       : `<div style="max-height:66vh;overflow:auto">${C.events.map(e => `<div class="ev" style="grid-template-columns:auto minmax(0,1fr)"><span class="meta">${hm(e.at)}</span><span style="font-size:14px">${esc(e.text)}</span></div>`).join('') || '<p class="empty">Journal vide.</p>'}</div>`;
     const f = $('#feed'); if (f) f.scrollTop = f.scrollHeight;
@@ -455,39 +455,41 @@
       closing: c.closed_at ? (C.events.find(e => e.kind === 'closed') || {}).text : null };
   }
   function sitrepText(R) {
+    // v0.37 : composé dans la langue de la page (les données saisies, titres, fonctions, plateaux, restent telles quelles)
+    const EN = window.AngorLang === 'en', t = (fr, en) => EN ? en : fr, T = window.AngorTr || (x => x);
     const c = R.c, L = [], d = x => new Date(x).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
     L.push(`SITREP · ${c.ref} · ${c.title}`);
-    L.push(`Émis le ${d(R.now)}${R.me ? ' par ' + R.me : ''} · ${S.org.name}`);
-    L.push(`État ${c.state} · ${STATES[c.state]} (depuis ${d(R.since)}) · ouvert le ${d(c.opened_at)}${c.closed_at ? ' · clos le ' + d(c.closed_at) : ''}`, '');
-    L.push('1. SITUATION');
-    L.push(`- ${[c.dimension && DIMS[c.dimension], c.family].filter(Boolean).join(' · ') || 'Nature à préciser'}`);
-    L.push(`- Plateaux : ${caseDesks().map(x => x.name).join(', ') || 'à préciser'}${c.perimeter ? ' · périmètre : ' + c.perimeter : ''}`);
-    if (c.owner_function) L.push(`- Responsable : ${c.owner_function}`);
-    if (R.sig) L.push(`- Origine : ${R.sig.nature === 'prevision' ? 'prévision' : 'fait'} signalé par ${R.sig.source} le ${d(R.sig.created_at)}`);
-    if (R.sig && R.sig.evidence && R.sig.evidence.indicators) L.push(`- Indices d'anticipation (${R.sig.evidence.score} / ${R.sig.evidence.threshold}) : ${R.sig.evidence.indicators.map(i => i.label).join(' ; ')}`);
-    L.push('', '2. IMPACT OPÉRATIONNEL');
+    L.push(`${t('Émis le', 'Issued on')} ${d(R.now)}${R.me ? t(' par ', ' by ') + R.me : ''} · ${S.org.name}`);
+    L.push(`${t('État', 'State')} ${c.state} · ${T(STATES[c.state] || '')} (${t('depuis', 'since')} ${d(R.since)}) · ${t('ouvert le', 'opened on')} ${d(c.opened_at)}${c.closed_at ? ' · ' + t('clos le', 'closed on') + ' ' + d(c.closed_at) : ''}`, '');
+    L.push(t('1. SITUATION', '1. SITUATION'));
+    L.push(`- ${[c.dimension && T(DIMS[c.dimension]), c.family].filter(Boolean).join(' · ') || t('Nature à préciser', 'Type to be specified')}`);
+    L.push(`- ${t('Plateaux', 'Desks')} : ${caseDesks().map(x => x.name).join(', ') || t('à préciser', 'to be specified')}${c.perimeter ? ' · ' + t('périmètre', 'scope') + ' : ' + c.perimeter : ''}`);
+    if (c.owner_function) L.push(`- ${t('Responsable', 'Owner')} : ${c.owner_function}`);
+    if (R.sig) L.push(`- ${t('Origine', 'Origin')} : ${R.sig.nature === 'prevision' ? t('prévision', 'forecast') : t('fait', 'fact')} ${t('signalé par', 'reported by')} ${R.sig.source} ${t('le', 'on')} ${d(R.sig.created_at)}`);
+    if (R.sig && R.sig.evidence && R.sig.evidence.indicators) L.push(`- ${t('Indices d\'anticipation', 'Early-warning indicators')} (${R.sig.evidence.score} / ${R.sig.evidence.threshold}) : ${R.sig.evidence.indicators.map(i => T(i.label)).join(' ; ')}`);
+    L.push('', t('2. IMPACT OPÉRATIONNEL', '2. OPERATIONAL IMPACT'));
     for (const k of R.kpi) {
-      if (k.none) { L.push(`- ${k.d.name} : pas d'indicateur reçu`); continue; }
+      if (k.none) { L.push(`- ${k.d.name} : ${t('pas d\'indicateur reçu', 'no indicator received')}`); continue; }
       const p = k.last;
-      L.push(`- ${k.d.name} (tranche de ${hhmm(p.at)}) : réponse ${fmtN(p.answer_rate)} %, attente ${fmtN(p.avg_wait_s)} s, abandon ${fmtN(p.abandon_rate)} %, reçus ${fmtN(p.incoming)} / traités ${fmtN(p.handled)}${p.backlog != null ? ', file ' + fmtN(p.backlog) : ''}`);
-      if (k.peak) L.push(`  pic : ${fmtN(k.peak.incoming)} appels reçus à ${hhmm(k.peak.at)}${k.d.base_capacity != null ? ` pour une capacité normale de ${fmtN(k.d.base_capacity)}${R.gain ? ` (+ ${R.gain} attendus des leviers)` : ''}` : ''}`);
-      L.push(k.br.length ? `  seuils dépassés : ${k.br.join(' ; ')}` : '  seuils respectés');
+      L.push(`- ${k.d.name} (${t('tranche de', 'slot')} ${hhmm(p.at)}) : ${t('réponse', 'answered')} ${fmtN(p.answer_rate)} %, ${t('attente', 'wait')} ${fmtN(p.avg_wait_s)} s, ${t('abandon', 'abandoned')} ${fmtN(p.abandon_rate)} %, ${t('reçus', 'received')} ${fmtN(p.incoming)} / ${t('traités', 'handled')} ${fmtN(p.handled)}${p.backlog != null ? ', ' + t('file', 'queue') + ' ' + fmtN(p.backlog) : ''}`);
+      if (k.peak) L.push(`  ${t('pic', 'peak')} : ${fmtN(k.peak.incoming)} ${t('appels reçus à', 'calls received at')} ${hhmm(k.peak.at)}${k.d.base_capacity != null ? ` ${t('pour une capacité normale de', 'against a normal capacity of')} ${fmtN(k.d.base_capacity)}${R.gain ? ` (+ ${R.gain} ${t('attendus des leviers', 'expected from levers')})` : ''}` : ''}`);
+      L.push(k.br.length ? `  ${t('seuils dépassés', 'thresholds exceeded')} : ${k.br.map(T).join(' ; ')}` : '  ' + t('seuils respectés', 'thresholds met'));
     }
-    L.push('', '3. DÉCISIONS');
-    if (R.stateEv.length) R.stateEv.forEach(e => L.push(`- ${d(e.at)} · ${e.text}`)); else L.push('- Aucun changement d\'état depuis l\'ouverture');
-    L.push('', '4. LEVIERS');
-    L.push(R.active.length ? R.active.map(l => `- Activé : ${l.name}${l.owner ? ' (' + l.owner + ')' : ''}${l.gain ? ', +' + l.gain + ' appels / 30 min' : ''}`).join('\n') : '- Aucun levier activé');
-    if (R.proposed.length) L.push(R.proposed.map(l => `- Proposé, à décider : ${l.name}${l.owner ? ' (' + l.owner + ')' : ''}`).join('\n'));
-    if (R.released.length) L.push(R.released.map(l => `- Levé : ${l.name}`).join('\n'));
-    L.push('', '5. AVANCEMENT DU CYCLE');
-    L.push(R.progress.map((p, i) => `${i + 1}. ${p.n} : ${p.k}/${p.t}`).join(' · '));
-    if (!c.closed_at) { L.push('', '6. PROCHAINES ACTIONS'); L.push(R.todo.slice(0, 6).map(t => `- ${t.n} : ${t.x}`).join('\n') || '- Cycle complet : préparer la clôture'); }
-    if (R.closing) L.push('', '6. CLÔTURE', R.closing);
-    L.push('', `Source : journal du dossier ${c.ref} (Angor Coordination). Document opérationnel interne.`);
-    return L.join('\n');
+    L.push('', t('3. DÉCISIONS', '3. DECISIONS'));
+    if (R.stateEv.length) R.stateEv.forEach(e => L.push(`- ${d(e.at)} · ${e.text}`)); else L.push('- ' + t('Aucun changement d\'état depuis l\'ouverture', 'No change of state since opening'));
+    L.push('', t('4. LEVIERS', '4. LEVERS'));
+    L.push(R.active.length ? R.active.map(l => `- ${t('Activé', 'Activated')} : ${l.name}${l.owner ? ' (' + l.owner + ')' : ''}${l.gain ? ', +' + l.gain + ' ' + t('appels / 30 min', 'calls / 30 min') : ''}`).join('\n') : '- ' + t('Aucun levier activé', 'No lever activated'));
+    if (R.proposed.length) L.push(R.proposed.map(l => `- ${t('Proposé, à décider', 'Proposed, to be decided')} : ${l.name}${l.owner ? ' (' + l.owner + ')' : ''}`).join('\n'));
+    if (R.released.length) L.push(R.released.map(l => `- ${t('Levé', 'Released')} : ${l.name}`).join('\n'));
+    L.push('', t('5. AVANCEMENT DU CYCLE', '5. CYCLE PROGRESS'));
+    L.push(R.progress.map((p, i) => `${i + 1}. ${T(p.n)} : ${p.k}/${p.t}`).join(' · '));
+    if (!c.closed_at) { L.push('', t('6. PROCHAINES ACTIONS', '6. NEXT ACTIONS')); L.push(R.todo.slice(0, 6).map(z => `- ${T(z.n)} : ${T(z.x)}`).join('\n') || '- ' + t('Cycle complet : préparer la clôture', 'Cycle complete: prepare the closure')); }
+    if (R.closing) L.push('', t('6. CLÔTURE', '6. CLOSURE'), R.closing);
+    L.push('', t(`Source : journal du dossier ${c.ref} (Angor Coordination). Document opérationnel interne.`, `Source: log of case ${c.ref} (Angor Coordination). Internal operational document.`));
+    return EN ? L.join('\n').replace(/ : /g, ': ') : L.join('\n');
   }
   function sitrepHtml(text) {
-    return text.split('\n').map(l => /^\d\. [A-ZÉÈ ]+$/.test(l) ? `<h3>${esc(l)}</h3>` : l.startsWith('SITREP') ? `<h2 style="margin:0">${esc(l)}</h2>` : l ? `<div${l.startsWith('  ') ? ' style="padding-left:16px"' : ''}>${esc(l)}</div>` : '<div style="height:6px"></div>').join('');
+    return text.split('\n').map(l => /^\d\. [A-ZÉÈÔ ]+$/.test(l) ? `<h3>${esc(l)}</h3>` : l.startsWith('SITREP') ? `<h2 style="margin:0">${esc(l)}</h2>` : l ? `<div${l.startsWith('  ') ? ' style="padding-left:16px"' : ''}>${esc(l)}</div>` : '<div style="height:6px"></div>').join('');
   }
   function openSitrep() {
     const text = sitrepText(sitrepData());

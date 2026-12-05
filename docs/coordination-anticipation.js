@@ -48,7 +48,7 @@
       const prevision = WARNING_SOURCES.includes(e.source) || (e.tags || []).includes('warning');
       // prévision : valable de 24 h avant à l'horizon ; fait : seulement les 24 dernières heures
       if (prevision ? at < now - 24 * H : at < now - 24 * H || at > now + H) continue;
-      push({ origin: 'event', kind: prevision ? 'prevision' : 'fait', at, label: e.title_fr || e.title, source: e.source || 'Angor',
+      push({ origin: 'event', kind: prevision ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(e) : e.title_fr || e.title, source: e.source || 'Angor',
         category: e.category, severity: +e.severity || 1, country: e.country, place: e.place, ref: e.id });
     }
     for (const n of D.news || []) {
@@ -56,7 +56,7 @@
       const t = (n.title_fr || '') + ' ' + n.title, announce = has(t, ANNOUNCE);
       // qui annonce → prévision ; qui décrit une perturbation opérationnelle en cours → fait ; le reste (politique…) est écarté
       if (!announce && !OPERATIONAL.includes(n.category)) continue;
-      push({ origin: 'news', kind: announce ? 'prevision' : 'fait', at, label: n.title_fr || n.title, source: n.source || 'presse', category: n.category,
+      push({ origin: 'news', kind: announce ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(n) : n.title_fr || n.title, source: n.source || 'presse', category: n.category,
         severity: +n.severity || 1, country: n.country, place: n.place, ref: n.id });
     }
     const today = new Date(now); today.setHours(0, 0, 0, 0);
@@ -64,7 +64,7 @@
       const at = ts(c.d + 'T08:00:00'); if (at == null) continue;
       const end = ts((c.e || c.d) + 'T23:59:00');
       if (end < today.getTime() || at > now + 14 * 24 * H) continue;
-      push({ origin: 'calendar', kind: 'prevision', at, label: c.t_fr || c.t_en, source: 'Agenda', category: c.type, severity: 1,
+      push({ origin: 'calendar', kind: 'prevision', at, label: (globalThis.AngorLang === 'en' ? c.t_en || c.t_fr : c.t_fr || c.t_en), source: 'Agenda', category: c.type, severity: 1,
         country: c.iso, calendar_type: c.type, ref: 'cal-' + c.d + '-' + (c.iso || '') + '-' + c.type });
     }
     for (const s of input.signals || []) {
@@ -171,7 +171,7 @@
   const CHAIN_SEV = { surveiller: 1, prealerte: 3, alerte: 4 };
   const CHAIN_LEVEL_FR = { surveiller: 'à surveiller', prealerte: 'pré-alerte', alerte: 'alerte' };
   const CHAIN_MAX_AGE_H = 12;   // prévisions relues toutes les 3 h : au-delà de 12 h, le résultat est périmé
-  const chainName = c => (c.nom && (c.nom.fr || c.nom.en)) || c.code;
+  const chainName = c => (c.nom && (globalThis.AngorPick || (o => o && o.fr))(c.nom)) || c.code;
   const chainLeaves = e => !e ? [] : e.var ? [e] : (e.criteres || []).flatMap(chainLeaves);
   // « pourquoi » : pour les points les plus touchés, les deux critères les plus forts au pic, valeur et degré (0 à 100 %)
   function chainWhy(r, n) {
