@@ -16,6 +16,13 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 - **Africa CDC** : épidémies annoncées par l'agence de santé de l'Union africaine (Marburg, Ebola, choléra, mpox…),
   placées sur le pays nommé ; levées de restrictions et conférences écartées.
 - Ces sources alimentent la chaîne santé « Épidémie → santé, voyageurs » (Axe A du Foresight, hors d'Europe d'abord).
+- **Avis aux voyageurs de l'Australie** (Smartraveller, DFAT, licence CC BY) : un 6e gouvernement dans la note pays,
+  le premier d'Océanie, qui suit de près le Pacifique Sud, la Papouasie-Nouvelle-Guinée et l'Asie du Sud-Est. Même
+  échelle 1-4 que les États-Unis et le Canada ; les zones plus sévères (« Do not travel to … ») sont signalées comme
+  avis partiel. La composante « avis officiels » de la note pays et du Pulse devient la moyenne de six gouvernements
+  au lieu de cinq.
+- Développeur (Smartraveller) : `veille/connectors/au_advisories.py` (source `au_advisories`, export
+  `destinations-export`, lecture tolérante JSON ou XML), `tests/test_au_advisories.py`, `radar/pack.ADVISORY_SOURCES`.
 
 ## v0.39 – Espaces aériens et routes maritimes menacés (5 décembre 2026)
 

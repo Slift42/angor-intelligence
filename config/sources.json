@@ -42,6 +42,14 @@
       "_comment": "v0.11 – avertissements aux voyageurs allemands (247 pays), 4 niveaux comme le MEAE."
     },
     {
+      "id": "au_advisories",
+      "type": "au_advisories",
+      "enabled": true,
+      "name": "Smartraveller (AU)",
+      "license": "CC BY (DFAT Smartraveller, sauf logos et armoiries)",
+      "_comment": "v0.40 – avis aux voyageurs australiens (≈ 178 destinations, 4 niveaux comme les États-Unis), export public destinations-export ; premier avis officiel d'Océanie. Crédit : Department of Foreign Affairs and Trade's Smartraveller website."
+    },
+    {
       "id": "usgs",
       "type": "usgs",
       "enabled": true,
