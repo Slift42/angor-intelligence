@@ -6,7 +6,7 @@ DOCS = Path(__file__).resolve().parents[1] / "docs"
 
 def test_page_reservee_et_imprimable():
     html = (DOCS / "rapport-sites.html").read_text(encoding="utf-8")
-    assert 'name="robots" content="noindex"' in html and 'data-need="data.js"' in html
+    assert 'name="robots" content="noindex"' in html and 'data-need="data.js data_older.js"' in html
     assert "@media print" in html and "break-before: page" in html and "size: A4" in html
 
 

@@ -4,6 +4,25 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.48 – Chargement par période et contexte du lieu (chantiers UX 1 et 2 du benchmark)
+
+**Utilisateur.**
+- La carte s'ouvre plus vite : elle ne charge d'abord que les incidents des 8 derniers jours (fichier de données de
+  16,4 Mo ramené à environ 6,1 Mo sur les données du 05/12, soit 2 688 incidents au lieu de 9 351). Les incidents plus
+  anciens arrivent automatiquement quand on élargit la période (30 jours, 3 mois…), qu'on ouvre une fiche pays, une
+  crise, le Travel buddy ou un lien vers un incident ancien.
+- Fiche d'un incident : nouvelle section **Contexte du lieu** : nombre d'autres incidents à moins de 25 km dans les
+  30 jours précédents, répartition par catégorie et les 3 plus récents (cliquables). Pour un incident placé au centre
+  d'une région ou d'un pays, la section n'apparaît pas. Les sites concernés restent affichés juste au-dessus.
+- Rapports pays, brief de mission, carte des risques, rapport « Mes sites » et Coordination : inchangés, ils reçoivent
+  toujours les 30 jours complets.
+
+**Développeur.** `veille/place_context.py` (antécédents par mailles de 0,25°, incidents ville ou plus précis
+seulement), `publish.split_events` et `write_outputs` (`data.js` + `data_older.js`, résumé `older` avec les comptes
+sûreté par pays pour l'indicateur de couverture), ligne « Chargement par période » dans le journal de collecte ;
+`docs/app.js` (`ensureOlder`, `placeContext`), `docs/vault.js` (`mergeOlder`), `data-need` des 5 pages de rapport ;
+tests `tests/test_chargement_periode.py`.
+
 ## v0.47 – Sauvegarde hebdomadaire chiffrée de la mémoire du robot
 
 **Utilisateur.** Nouveau robot « Sauvegarde » (modèle à installer, `doc/EXPLOITATION.md`) : chaque dimanche, une copie

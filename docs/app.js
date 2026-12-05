@@ -16,6 +16,9 @@
     fr: {
       search_ph: 'Rechercher un pays, une ville, un événement…',
       crisis_major: 'Crise majeure', crisis_crisis: 'Crise', crisis_alert: 'Alerte', loading_archive: 'Chargement de l’historique…',
+      pc_title: 'Contexte du lieu', pc_none: 'Aucun autre incident connu à moins de 25 km dans les 30 jours précédents.',
+      pc_count: n => `${n} autre${n > 1 ? 's' : ''} incident${n > 1 ? 's' : ''} à moins de 25 km dans les 30 jours précédents`,
+      pc_load: 'Afficher les incidents précédents',
       tab_alerts: 'Alertes', tab_ongoing: 'En cours', tab_countries: 'Pays', tab_news: 'Fil', tab_sites: 'Mes sites', tab_buddy: 'Travel buddy',
       buddy_title: 'My travel buddy', buddy_ph: 'Votre question (pays, ville, trajet…)', buddy_send: 'Envoyer', buddy_clear: 'Effacer',
       buddy_hello: 'Bonjour ! Posez-moi une question sur une destination : sécurité, trajet, santé, tenue, usages, urgences… Je réponds à partir des avis officiels (MEAE, FCDO, US), des incidents récents et des fiches pays.',
@@ -211,6 +214,9 @@
     en: {
       search_ph: 'Search a country, city or event…',
       crisis_major: 'Major crisis', crisis_crisis: 'Crisis', crisis_alert: 'Alert', loading_archive: 'Loading history…',
+      pc_title: 'Place context', pc_none: 'No other known incident within 25 km in the previous 30 days.',
+      pc_count: n => `${n} other incident${n > 1 ? 's' : ''} within 25 km in the previous 30 days`,
+      pc_load: 'Show previous incidents',
       tab_alerts: 'Alerts', tab_ongoing: 'Ongoing', tab_countries: 'Countries', tab_news: 'Feed', tab_sites: 'My sites', tab_buddy: 'Travel buddy',
       buddy_title: 'My travel buddy', buddy_ph: 'Your question (country, city, route…)', buddy_send: 'Send', buddy_clear: 'Clear',
       buddy_hello: 'Hi! Ask me about a destination: security, routes, health, dress code, customs, emergency numbers… I answer from official advice (MEAE, FCDO, US), recent incidents and country sheets.',
@@ -413,6 +419,13 @@
   const TAX = (D && D.taxonomy) || FALLBACK_TAX;
   const EVENTS = (D && D.events) || [];
   const RISK = (D && D.countries) || {};
+  /* Chargement par période (v0.48) : data.js ne porte que les incidents des 8 derniers jours ; les plus anciens
+     (data_older.js) sont chargés à la demande : période élargie, fiche pays, crise, Travel buddy, lien vers un incident. */
+  const OLDER = (D && D.older) || null;
+  const OLDER_UNTIL = OLDER && OLDER.until ? Date.parse(OLDER.until) : -Infinity;
+  let olderStep = OLDER && OLDER.count && !OLDER.merged ? 'todo' : 'done';
+  const olderWait = [];
+  const olderPending = () => olderStep !== 'done';
   const NEWS = (D && D.news) || [];
   const STATUS = (D && D.status) || [];
   /* Base historique (5 ans) : sommaire chargé au démarrage, années et mois chargés à la demande */
@@ -511,6 +524,7 @@
     const base = (HIDX && HIDX.baseline_month) || {};
     const since = Date.now() - 30 * 864e5, live = {};
     EVENTS.forEach(e => { if (!e.hist && e.country && e._t >= since && SEC_CATS.has(e.category)) live[e.country] = (live[e.country] || 0) + 1; });
+    if (olderPending()) Object.entries(OLDER.sec_by_country || {}).forEach(([iso, n]) => { live[iso] = (live[iso] || 0) + n; });
     const out = {};
     Object.entries(base).forEach(([iso, b]) => {
       if (b < 15) return;
@@ -992,6 +1006,7 @@
   }
   function openCrisis(id, fly = true) {
     const c = CRISES.find(x => x.id === id); if (!c) return;
+    if (olderPending()) return ensureOlder(() => openCrisis(id, fly));   // chronologie complète de la crise
     closeAnalytics();
     const evs = EVENTS.filter(e => c.events.includes(e.id)).sort((a, b) => b._t - a._t);
     const byDay = {};
@@ -1803,9 +1818,24 @@
     $$('.alert.active').forEach(el => el.classList.remove('active'));
   }
 
+  /* Contexte du lieu (v0.48) : antécédents à moins de 25 km dans les 30 jours précédents, calculés par le robot
+     (veille/place_context.py) ; rien pour un incident placé au centre d'une région ou d'un pays. */
+  function placeContext(e) {
+    if (!['exact', 'city'].includes(e.precision || 'city')) return '';
+    const x = e.ctx;
+    if (!x || !x.n) return `<div class="d-sec place-ctx"><h3>${esc(t('pc_title'))}</h3><p class="hint">${esc(t('pc_none'))}</p></div>`;
+    const cats = Object.entries(x.c || {}).slice(0, 4).map(([c, n]) => `<span class="chip">${icon(cat(c).icon, 12)}${esc(catLabel(c))} · ${n}</span>`).join('');
+    const prev = (x.ids || []).map(id => EVENTS.find(o => o.id === id)).filter(Boolean);
+    const rows = prev.map(o => `<li data-event="${esc(o.id)}"><span class="dot" style="background:${sevColor(o.severity)}"></span>`
+      + `<span class="t">${esc((state.lang === 'fr' ? o.title_fr : o.title_en) || o.title)}</span><span class="w">${esc(fmtDay(o.date.slice(0, 10)))}</span></li>`).join('');
+    const more = prev.length < (x.ids || []).length && olderPending()
+      ? `<button class="btn small ghost" data-ctxload="${esc(e.id)}">${icon('clock', 13)}${esc(t('pc_load'))}</button>` : '';
+    return `<div class="d-sec place-ctx"><h3>${esc(t('pc_title'))}</h3><p>${esc(t('pc_count', x.n))}</p>
+      <div class="pc-cats">${cats}</div>${rows ? `<ul class="mini-list">${rows}</ul>` : ''}${more}</div>`;
+  }
   function openEvent(id, fly = true) {
     const e = EVENTS.find(x => x.id === id);
-    if (!e) return;
+    if (!e) { if (olderPending()) ensureOlder(() => { if (EVENTS.some(x => x.id === id)) openEvent(id, fly); }); return; }
     closeAnalytics();
     if (state.selected && markers[state.selected]) {
       const prev = EVENTS.find(x => x.id === state.selected);
@@ -1859,6 +1889,7 @@
         ${corroLine(e)}
       </dl></div>
       ${near}
+      ${placeContext(e)}
       <div class="d-sec"><h3>${t('sources')} (${(e.sources || []).length})</h3><ul class="src-list">${srcs}</ul>
         <div class="site-actions"><button class="btn" data-zoom="${esc(e.id)}">${icon('locate-fixed')}${t('zoom')}</button>
         ${e.country ? `<a class="btn" href="report.html#${e.country}" target="_blank" rel="noopener">${icon('file-text')}${t('country_report')}</a>` : ''}</div></div>`, 'event', id);
@@ -1876,6 +1907,7 @@
   function shortUrl(u) { try { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname.length > 1 ? x.pathname.slice(0, 32) + (x.pathname.length > 32 ? '…' : '') : ''); } catch (e) { return u; } }
 
   function openCountry(iso, fly = true) {
+    if (olderPending()) return ensureOlder(() => openCountry(iso, fly));   // statistiques sur 30 jours
     closeAnalytics();
     const r = RISK[iso];
     const name = countryName(iso) || iso;
@@ -2198,10 +2230,28 @@
     const live = EVENTS.filter(e => !e.hist && e._t > HIST_UNTIL);
     return HIST.length ? HIST.concat(live) : live;
   }
+  function ensureOlder(done) {
+    if (!olderPending()) return done();
+    olderWait.push(done);
+    if (olderStep === 'loading') return;
+    olderStep = 'loading'; toast(t('loading_archive'), 0);
+    loadScript('data/data_older.js').then(() => {
+      const list = window.VS_DATA_OLDER;
+      if (Array.isArray(list)) {
+        const known = new Set(EVENTS.map(e => e.id));
+        list.forEach(e => { if (!known.has(e.id)) EVENTS.push(e); });
+        window.VS_DATA_OLDER = null; olderStep = 'done'; computeProximity();
+      } else olderStep = 'todo';   // fichier absent ou hors ligne : on réessaiera au prochain besoin
+      $('#toast').hidden = true;
+      olderWait.splice(0).forEach(f => f());
+    });
+  }
+  const ensureOlderP = () => new Promise(r => ensureOlder(r));
   /* Historique au-delà de 30 jours : archives mensuelles chargées seulement si la période l'exige */
   const loadedMonths = new Set();
   function ensureArchives(done) {
     const [a] = windowBounds();
+    if (olderPending() && a < OLDER_UNTIL) return ensureOlder(() => ensureArchives(done));
     const inWin = m => Date.parse(m + '-01T00:00:00Z') + 31 * 864e5 >= a;
     const need = Object.keys((D && D.archives) || {}).filter(m => !loadedMonths.has(m) && inWin(m)).map(m => ['a', m])
       .concat(Object.keys((HIDX && HIDX.map_months) || {}).filter(m => !loadedMonths.has('h' + m) && inWin(m)).map(m => ['h', m]));
@@ -2329,6 +2379,8 @@
         store.set('vs-verified-local', LOCAL_V); renderAnalystBar(); openHealth();
         const d = $('#drawer .tg-recent'); if (d) d.open = true; return;
       }
+      const pcl = ev.target.closest('[data-ctxload]');
+      if (pcl) { ensureOlder(() => openEvent(pcl.dataset.ctxload, false)); return; }
       const c = ev.target.closest('[data-country]'); const e = ev.target.closest('[data-event]'); const z = ev.target.closest('[data-zoom]');
       const w = ev.target.closest('[data-watch]'); const an = ev.target.closest('[data-an]');
       const cr = ev.target.closest('[data-crisis]'); const fo = ev.target.closest('[data-focus]');
@@ -3090,6 +3142,7 @@
   }
   async function ask(q) {
     await ensureBuddyData();
+    await ensureOlderP();
     await new Promise(r => ensureCalendar(r));
     const det = detect(q), intents = intentsOf(q);
     if (det.isos.length) buddy.lastIso = det.isos[0];
@@ -3224,7 +3277,7 @@
     const ce = PARAMS.get('e'), cc = (PARAMS.get('c') || PARAMS.get('country') || '').toUpperCase(), ck = PARAMS.get('k');
     if (GUEST.on) { const ge = ce && EVENTS.find(x => x.id === ce); if (ge) { map.setView([ge.lat, ge.lon], Math.max(map.getZoom(), 6)); setTimeout(() => guestPopup(ge), 400); } return; }
     if (ck && CRISES.some(x => x.id === ck)) openCrisis(ck, mv.length !== 3);
-    else if (ce && EVENTS.some(x => x.id === ce)) openEvent(ce, !mv.length || mv.length !== 3);
+    else if (ce && (EVENTS.some(x => x.id === ce) || olderPending())) openEvent(ce, !mv.length || mv.length !== 3);
     else if (cc && countryProps[cc]) openCountry(cc, mv.length !== 3);
   });
   const hash = decodeURIComponent(location.hash.slice(1));

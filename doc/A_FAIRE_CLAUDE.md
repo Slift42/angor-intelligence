@@ -20,10 +20,10 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 **P1 – chantiers UX et analyse (benchmark du 05/12/2026, doc « Angor – benchmark UX, analyse et performance »)**.
 Principe : chaque chantier doit alléger la lecture de l'outil (trier, regrouper, accélérer), pas ajouter des écrans.
 Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui forment ensemble le « briefing du matin ».
-1. **Chargement par période** (effort faible) : publier les 24 dernières heures dans un petit fichier chargé d'abord,
+1. ✅ **Fait en v0.48 (PR « Chargement par période et contexte du lieu »)** – **Chargement par période** (effort faible) : publier les 24 dernières heures dans un petit fichier chargé d'abord,
    le reste (7 jours, 30 jours, archives) à la demande quand l'utilisateur élargit la période ; mesurer le poids et le
    temps d'affichage avant et après (ordinateur et mobile).
-2. **Contexte du lieu** (effort faible) : dans la bulle d'un événement, les sites et trajets du client à moins de X km
+2. ✅ **Fait en v0.48** – **Contexte du lieu** (effort faible) : dans la bulle d'un événement, les sites et trajets du client à moins de X km
    (distance affichée) et ce qui s'est passé au même endroit sur 30 jours (nombre et catégories, lien vers la liste).
 3. **Mon briefing** (effort moyen) : une page « ce qui a changé depuis votre dernière visite » pour les sites, trajets et
    pays suivis (nouveaux événements, niveaux de risque qui bougent, avis officiels nouveaux ou levés), à la place du

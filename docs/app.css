@@ -231,6 +231,10 @@ a.btn { text-decoration: none; color: var(--ink); }
 .mini-list li { display: flex; gap: 8px; align-items: baseline; font-size: 13px; cursor: pointer; }
 .mini-list li:hover .t { text-decoration: underline; }
 .mini-list .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; transform: translateY(-1px); }
+.place-ctx p { margin: 0 0 6px; font-size: 13px; }
+.place-ctx .pc-cats { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.place-ctx .chip { cursor: default; font-size: 12px; }
+.place-ctx .btn { margin-top: 6px; }
 .mini-list .w { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
 
 .toast { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); z-index: 950; background: var(--navy); color: var(--surface);

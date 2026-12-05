@@ -9,6 +9,12 @@ tel quel. Chaque script est une fonction auto-exécutée (IIFE) qui n'expose que
    `data/config.js`), puis les scripts (`account.js`, `gonogo.js`, `ew.js`, `app.js`).
 2. Les données lourdes ou rares sont chargées **à la demande** avec `loadScript()` : agenda (`calendar.js`),
    rapports, archives mensuelles, historique, fiches pays (`country/<ISO>.js`), trafic, données du Travel buddy.
+   Depuis la v0.48, `data.js` ne porte que les incidents des 8 derniers jours ; les plus anciens de la période de la
+   carte sont dans `data_older.js`, chargé par `ensureOlder()` quand la période s'élargit au-delà, ou à l'ouverture
+   d'une fiche pays, d'une crise, du Travel buddy ou d'un incident ancien. Les autres pages (rapport pays, brief,
+   carte des risques, rapport « Mes sites », Coordination) déclarent `data_older.js` dans `data-need` : `vault.js`
+   le fusionne dans `VS_DATA.events` avant de lancer la page. Chaque incident peut porter `ctx` (contexte du lieu,
+   `veille/place_context.py`), affiché dans sa fiche.
 3. Les URL des scripts portent une empreinte `?v=…` réécrite par le robot (`publish.bust_cache`) : après une
    mise à jour, le navigateur charge le nouveau code. **Ne jamais retirer ces `?v=`**.
 4. `sw.js` (service worker) : réseau d'abord pour les pages et les données, cache d'abord pour `vendor/` et `icons/`

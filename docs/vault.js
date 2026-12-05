@@ -116,6 +116,18 @@
       else { started = true; api.lock(api.mode === 'pending'); return; }   // page réservée : le code de la page ne démarre pas
     }
   }
-  function go() { started = true; queue.splice(0).forEach(fn => { try { fn(); } catch (e) { setTimeout(() => { throw e; }); } }); }
+  /** Chargement par période (v0.48) : data.js ne porte que les incidents récents. Une page qui déclare aussi
+      data_older.js (rapports, brief, coordination…) reçoit les incidents plus anciens fusionnés dans VS_DATA.events,
+      quel que soit l'ordre d'arrivée des deux fichiers. La carte, elle, les charge à la demande (app.js). */
+  function mergeOlder() {
+    const D = window.VS_DATA, older = window.VS_DATA_OLDER;
+    if (!D || !Array.isArray(D.events) || !Array.isArray(older)) return;
+    const known = new Set(D.events.map(e => e.id));
+    older.forEach(e => { if (!known.has(e.id)) D.events.push(e); });
+    window.VS_DATA_OLDER = null;
+    if (D.older) D.older.merged = true;
+  }
+  api.mergeOlder = mergeOlder;
+  function go() { mergeOlder(); started = true; queue.splice(0).forEach(fn => { try { fn(); } catch (e) { setTimeout(() => { throw e; }); } }); }
   boot().then(() => { if (!document.querySelector('.vault-lock')) go(); }, () => go());
 })();

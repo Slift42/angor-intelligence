@@ -63,7 +63,7 @@ def test_page_de_coordination_lot2():
     assert "create unique index if not exists ops_signals_angor" in SQL      # un événement Angor = un signal au plus
     assert "watch_countries" in js and "watch_min_severity" in js
     html = (root / "docs" / "coordination.html").read_text(encoding="utf-8")
-    assert 'data-need="data.js calendar.js chains.js"' in html and 'name="robots" content="noindex"' in html
+    assert 'data-need="data.js data_older.js calendar.js chains.js"' in html and 'name="robots" content="noindex"' in html
 
 
 def test_suivi_du_dossier_lot3():

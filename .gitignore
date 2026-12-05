@@ -5,6 +5,7 @@ config/sites.local.json
 # Mémoire du robot et fichiers générés (recréés à chaque collecte)
 /data/
 docs/data/data.js
+docs/data/data_older.js
 docs/data/events.geojson
 docs/data/econ.js
 docs/data/profiles.js

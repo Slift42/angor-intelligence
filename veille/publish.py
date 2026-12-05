@@ -1,14 +1,17 @@
 """Historique local et fichiers publiés pour la carte.
 
 - data/store.json            : mémoire du robot (événements bruts, avis, état des sources). Non publié.
-- docs/data/data.js          : tout ce que la carte affiche (lisible même en double-cliquant index.html)
+- docs/data/data.js          : tout ce que la carte affiche (lisible même en double-cliquant index.html) ; depuis la
+                               v0.48, seulement les incidents des 8 derniers jours (chargement rapide)
+- docs/data/data_older.js    : les incidents plus anciens de la période de la carte (30 jours), chargés à la demande
 - docs/data/events.geojson   : les mêmes événements au format standard GeoJSON (réutilisable ailleurs)
 """
 import json
 from datetime import timedelta
 
 from .config import ROOT
-from .model import parse_iso
+from . import place_context
+from .model import parse_iso, to_iso
 
 STORE = ROOT / "data" / "store.json"
 OUT_DIR = ROOT / "docs" / "data"
@@ -62,19 +65,47 @@ def write_js(name, var, payload):
         fh.write(";\n")
 
 
+# Chargement par période (v0.48) : data.js ne porte que les incidents récents ; les autres sont dans data_older.js,
+# que la carte charge seulement quand l'utilisateur élargit la période, ouvre un pays, une crise ou les analyses.
+FAST_DAYS = 8   # 7 jours affichés par défaut au plus, plus une journée de marge (page ouverte longtemps)
+SEC_CATS = ("armed_conflict", "attack", "terrorism", "crime", "unrest", "political")   # = SEC_CATS de docs/app.js
+
+
+def split_events(events, generated, days=FAST_DAYS):
+    """(récents, anciens, résumé des anciens) ; le résumé sert à la carte tant que les anciens ne sont pas chargés."""
+    cut = to_iso(parse_iso(generated) - timedelta(days=days))
+    recent = [e for e in events if e["date"] >= cut]
+    older = [e for e in events if e["date"] < cut]
+    sec = {}
+    for e in older:
+        if e.get("country") and e.get("category") in SEC_CATS and not e.get("hist"):
+            sec[e["country"]] = sec.get(e["country"], 0) + 1
+    return recent, older, {"count": len(older), "until": cut, "sec_by_country": sec}
+
+
 def write_outputs(payload):
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    ctx = place_context.compute(payload["events"])
+    events = [{**e, "ctx": ctx[e["id"]]} if e.get("id") in ctx else e for e in payload["events"]]
+    recent, older, meta = split_events(events, payload["generated"])
     with open(OUT_DIR / "data.js", "w", encoding="utf-8") as fh:
         fh.write("/* Généré automatiquement par collecte.py – ne pas modifier à la main */\n")
         fh.write("window.VS_DATA = ")
-        json.dump(payload, fh, ensure_ascii=False, separators=(",", ":"))
+        json.dump({**payload, "events": recent, "older": meta}, fh, ensure_ascii=False, separators=(",", ":"))
         fh.write(";\n")
+    with open(OUT_DIR / "data_older.js", "w", encoding="utf-8") as fh:
+        fh.write("/* Généré automatiquement par collecte.py – incidents de plus de 8 jours, chargés à la demande */\n")
+        fh.write("window.VS_DATA_OLDER = ")
+        json.dump(older, fh, ensure_ascii=False, separators=(",", ":"))
+        fh.write(";\n")
+    summary = {"recent": len(recent), "older": len(older), "place_context": len(ctx)}
     features = [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [e["lon"], e["lat"]]},
                  "properties": {k: v for k, v in e.items() if k not in ("lat", "lon")}}
                 for e in payload["events"]]
     with open(OUT_DIR / "events.geojson", "w", encoding="utf-8") as fh:
         json.dump({"type": "FeatureCollection", "generated": payload["generated"], "features": features},
                   fh, ensure_ascii=False)
+    return summary
 
 
 def write_archives(old_events):
