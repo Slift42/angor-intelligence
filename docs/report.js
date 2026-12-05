@@ -526,7 +526,21 @@
       ${list.map(x => `<tr><td><b>${esc(x.who)}</b><br><span class="small">${esc(x.src)}</span></td><td>${x.a ? `<span class="lvl" style="background:${MIN_COLORS[x.lvl]}">${x.lvl}</span>` : '—'}</td><td>${x.a ? esc(x.label) : `<span class="hint">${esc(L('Pas d\'avis publié', 'No advisory'))}</span>`}${x.mode === 'us' && us && (us.reasons || []).length ? `<br><span class="small">${esc(L('Motifs', 'Reasons'))} : ${(us.reasons || []).map(k => esc(US_REASONS()[k] || k)).join(', ')}</span>` : ''}</td><td class="small nowrap">${x.a && x.a.updated ? fmtDate(x.a.updated) : ''}</td><td>${x.a && x.a.url ? `<a href="${esc(x.a.url)}">${icon('external-link', 13)}</a>` : ''}</td></tr>`).join('')}</tbody></table>
       ${a && (a.excerpt || []).length ? `<h3>${icon('landmark', 13)} ${esc(L('France — Conseils aux voyageurs (extraits « Sécurité »)', 'France — Travel advice (security excerpts)'))}</h3><blockquote class="quote">${a.excerpt.map(x => `<p>« ${tx(x, 'fr')} »</p>`).join('')}<footer>${esc(L('Extraits du site diplomatie.gouv.fr — la page officielle fait foi.', 'Excerpts from diplomatie.gouv.fr — the official page prevails.'))} <a href="${esc(a.url)}">diplomatie.gouv.fr</a></footer></blockquote>` : ''}
       ${fc && (fc.parts || {}).warnings && fc.parts.warnings.length ? `<h3>${icon('landmark', 13)} ${esc(L('Royaume-Uni — Avertissements du FCDO', 'United Kingdom — FCDO warnings'))}</h3>${fcdoHtml(fc.parts.warnings)}` : ''}
+      ${transportHtml(r)}
       ${maps.length ? `<h3>${icon('map', 13)} ${esc(L('Cartes officielles des zones', 'Official zone maps'))}</h3><div class="maps">${maps.map(([u, s]) => `<figure><img src="${esc(u)}" alt="${esc(s)}" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption>${esc(L('Carte officielle', 'Official map'))} ${esc(s)}</figcaption></figure>`).join('')}</div>` : ''}`);
+  }
+
+  // v0.39 : avis destinés aux compagnies aériennes (EASA) et aux navires (MARAD), sans effet sur le niveau du pays
+  function transportHtml(r) {
+    const items = (r && r.transport) || [];
+    if (!items.length) return '';
+    const day = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString(lang === 'en' ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }) : '—';
+    return `<h3>${icon('plane', 13)} ${esc(L('Transport : espace aérien et routes maritimes', 'Transport: airspace and sea lanes'))}</h3>
+      <table><thead><tr><th>${esc(L('Avis', 'Advisory'))}</th><th>${esc(L('Émetteur', 'Issuer'))}</th><th>${esc(L('Jusqu\'au', 'Until'))}</th></tr></thead><tbody>
+      ${items.map(i => `<tr><td><b>${esc(i.kind === 'air' ? L('Espace aérien à éviter', 'Airspace to avoid') : L('Avis de sûreté maritime', 'Maritime security advisory'))}</b><br>
+        <a href="${esc(i.url)}" target="_blank" rel="noopener">${esc([i.ref, i.title].filter(Boolean).join(' – '))}</a>${(i.regions || []).length ? `<br><span class="small">${esc(i.regions.map(z => z[lang] || z.en).join(' · '))}</span>` : ''}</td>
+        <td>${esc(i.source || '')}</td><td>${esc(day(i.until))}</td></tr>`).join('')}</tbody></table>
+      <p class="small">${esc(L('Avis officiels destinés aux compagnies aériennes et aux navires ; ils ne modifient pas le niveau de risque du pays.', 'Official advisories for airlines and shipping; they do not change the country risk level.'))}</p>`;
   }
 
   function travelHtml(iso) {

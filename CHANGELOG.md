@@ -4,6 +4,19 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.39 – Espaces aériens et routes maritimes menacés (5 décembre 2026)
+
+- **Deux sources officielles mondiales** : bulletins de zone de conflit de l'**EASA** (espaces aériens que les
+  compagnies européennes doivent éviter : Russie, Ukraine, Iran, Irak, golfe Persique, Liban, Soudan, Sahel…) et avis
+  de sûreté maritime **MSCI** de la MARAD américaine (mer Rouge, détroit d'Ormuz, mer Noire, golfe d'Aden, golfe de
+  Guinée…). Gratuites, sans clé, robots.txt respectés.
+- **Fiche pays** : nouvelle section « Transport : espace aérien et routes maritimes », avec le numéro de l'avis, le lien
+  officiel, les zones maritimes et la date de fin. Ces avis ne changent pas le niveau de risque du pays.
+- **Fil** : un avis nouveau ou révisé y apparaît (« Revised: » pour une révision).
+- **Foresight** : nouvelle chaîne « Espace aérien ou routes maritimes menacés → voyage, logistique » (avis en vigueur et
+  violences récentes autour de la ville), vérifiée par les incidents touchant aéroports, vols, navires et ports ;
+  variables `czib_actif` et `avis_maritime`.
+
 ## v0.38 – Menu du compte : Angor Coordination et administration à un clic (5 décembre 2026)
 
 - Un clic sur l'avatar (en haut à droite de la carte) ouvre un **menu** : Mon compte ; **Angor Coordination**
