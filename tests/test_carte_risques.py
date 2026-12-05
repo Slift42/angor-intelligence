@@ -7,7 +7,7 @@ DOCS = Path(__file__).resolve().parents[1] / "docs"
 
 def test_page_et_donnees():
     html = (DOCS / "carte-risques.html").read_text(encoding="utf-8")
-    assert 'name="robots" content="noindex"' in html and 'data-need="data.js calendar.js risk_history.js"' in html
+    assert 'name="robots" content="noindex"' in html and 'data-need="data.js data_older.js calendar.js risk_history.js"' in html
     assert "@page { size: A3 landscape" in html and "googleapis" not in html and "unpkg" not in html
 
 

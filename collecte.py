@@ -403,7 +403,9 @@ def main():
             fn()
         except Exception as exc:
             log(f"  Notifications ({name}) : sautées ({type(exc).__name__}: {exc})")
-    publish.write_outputs(payload)
+    split = publish.write_outputs(payload)
+    log(f"  Chargement par période : {split['recent']} incident(s) dans data.js, {split['older']} chargé(s) à la demande ; "
+        f"contexte du lieu pour {split['place_context']} incident(s)")
     vault.write_guest(payload, settings=settings)  # carte des visiteurs (sans compte validé) : aperçu public (guest_map)
     econ_by_country = {}
     for e in sorted(store["econ"].values(), key=lambda x: x["date"], reverse=True):
