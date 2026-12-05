@@ -4,6 +4,16 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.36.1 – Comptes : inscription et connexion plus fiables (5 décembre 2026)
+
+- **Lien de confirmation expiré ou déjà utilisé** : la page « Mon compte » l'explique au lieu de l'ignorer, et propose
+  « Renvoyer l'e-mail de confirmation ».
+- **« Adresse e-mail non confirmée »** à la connexion, ou **« Un compte existe déjà »** à l'inscription : même bouton
+  de renvoi.
+- **Coupure réseau** (« Load failed », « Failed to fetch ») : message clair en français (réseau, VPN, bloqueur).
+- `doc/SUPABASE_CHECKLIST.md` : mise en ordre de Supabase (SMTP Brevo, adresses de redirection, durée des liens portée à
+  24 h, modèles d'e-mails, nettoyage) et requête SQL pour confirmer un compte bloqué.
+
 ## v0.36 – Bilan du foresight, verdicts de l'analyste, chaîne santé (2 décembre 2026)
 
 - **Bilan des prévisions** sur « Risques à venir » : pour chaque chaîne, pré-alertes confirmées par des incidents

@@ -17,6 +17,19 @@
   let accType = QS.get('type') === 'provider' ? 'provider' : 'client';   // type de compte choisi à l'inscription
 
   function msg(el, text, kind) { el.innerHTML = text ? `<div class="msg ${kind || 'err'}">${esc(text)}</div>` : ''; }
+  // v0.37 : renvoi de l'e-mail de confirmation (lien expiré, perdu, ou « adresse non confirmée » à la connexion)
+  function resendBox(el, email) {
+    const box = document.createElement('div');
+    box.className = 'row';
+    box.innerHTML = `<button type="button" class="btn" id="resend">Renvoyer l'e-mail de confirmation</button>`;
+    el.appendChild(box);
+    box.querySelector('#resend').addEventListener('click', async () => {
+      const mail = (email || ($('input[name=email]') || {}).value || '').trim();
+      if (!mail) return msg(el, 'Saisissez votre adresse e-mail, puis cliquez à nouveau sur « Renvoyer ».');
+      try { await A.resend(mail); msg(el, `Nouveau lien envoyé à ${mail}. Il est valable pour une durée limitée : cliquez-le dès réception (pensez aux indésirables).`, 'ok'); }
+      catch (e) { msg(el, e.message); }
+    });
+  }
 
   /* ------------------------------------------------ non configuré / déconnecté */
   function renderDisabled() {
@@ -51,7 +64,14 @@
       const d = Object.fromEntries(new FormData(ev.target).entries()), m = $('#m'), btn = ev.target.querySelector('button[type=submit]');
       btn.disabled = true;
       try {
-        if (mode === 'login') { await A.signIn(d.email.trim(), d.password); return start(); }
+        if (mode === 'login') {
+          try { await A.signIn(d.email.trim(), d.password); } catch (e) {
+            msg(m, e.message);
+            if (/not confirmed/i.test(e.raw || '')) resendBox(m, d.email.trim());
+            return;
+          }
+          return start();
+        }
         if (mode === 'recover') { await A.recover(d.email.trim()); msg(m, 'Si un compte existe, un lien de réinitialisation vient de vous être envoyé.', 'ok'); return; }
         if (d.password !== d.password2) throw new Error('Les deux mots de passe ne correspondent pas.');
         if (!/[a-z]/i.test(d.password) || !/\d/.test(d.password)) throw new Error('Le mot de passe doit contenir des lettres et des chiffres (10 caractères minimum).');
@@ -59,7 +79,10 @@
         if (A.session) return start();
         mode = 'login';
         renderAuth(r && r.id || (r && r.user) ? 'Compte créé. Confirmez votre adresse avec le lien reçu par e-mail, puis connectez-vous : un administrateur validera ensuite votre accès.' : 'Compte créé.');
-      } catch (e) { msg(m, e.message); } finally { btn.disabled = false; }
+      } catch (e) {
+        msg(m, e.message);
+        if (mode === 'signup' && /already registered|already exists/i.test(e.raw || '')) resendBox(m, (d.email || '').trim());
+      } finally { btn.disabled = false; }
     });
   }
   function renderNewPassword() {
@@ -250,6 +273,14 @@
     if (!A || !A.enabled) return renderDisabled();
     const type = A.consumeHash();
     if (type === 'recovery') return renderNewPassword();
+    if (type && type.startsWith('error:')) {   // lien expiré ou déjà utilisé : l'expliquer et proposer un nouveau lien
+      mode = 'login';
+      renderAuth();
+      msg($('#m'), /expired|otp/i.test(type) ? 'Ce lien de confirmation a expiré ou a déjà servi. Saisissez votre adresse ci-dessous et demandez un nouveau lien ; si vous aviez déjà confirmé, connectez-vous simplement.'
+        : 'Le lien n\'a pas pu être utilisé. Saisissez votre adresse et demandez un nouveau lien.');
+      resendBox($('#m'));
+      return;
+    }
     if (!A.session) return renderAuth(type === 'signup' ? 'Adresse confirmée : connectez-vous.' : '');
     try { P = await A.profile(); } catch (e) { P = null; }
     if (!P) { await A.signOut(); return renderAuth(); }
