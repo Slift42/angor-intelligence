@@ -4,6 +4,18 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.41 – Coupures d'internet : Cloudflare Radar et recoupement (non publiée)
+
+- **Nouvelle source mondiale : Cloudflare Radar** (coupures d'internet et leur **cause** : coupure ordonnée par les
+  autorités, panne électrique, câble sectionné, intempéries, action militaire, cyberattaque). Une coupure mesurée à la
+  fois par IODA et par Cloudflare n'a plus qu'**une fiche, confirmée par les deux réseaux**, avec sa cause ; les
+  articles de presse qui en parlent (15 langues) y sont rattachés. Une coupure due à une panne électrique ou à une
+  intempérie ne compte plus comme signal d'instabilité politique. Source activée dès que le jeton gratuit
+  `CLOUDFLARE_API_TOKEN` est en place (données CC BY-NC 4.0, usage non commercial).
+- Développeur : `veille/connectors/cloudflare_radar.py`, `corroborate.outage_check` (champ `confirmed_by`),
+  `chains_securite._outages_by_country` (jours de coupure, causes non politiques écartées) ; secret facultatif
+  `CLOUDFLARE_API_TOKEN` (`.env.example`, `tools/github-actions-collecte.yml`).
+
 ## v0.40 – Piraterie en Asie, épidémies dans les Amériques et en Afrique (5 décembre 2026)
 
 - **ReCAAP ISC** (centre régional contre la piraterie en Asie, Singapour) : alertes de vols à main armée dans les

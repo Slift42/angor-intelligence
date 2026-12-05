@@ -10,6 +10,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 | 02/12/2026 | n° 79 | Chaînes de risque, étape 1 : format, moteur `docs/foresight-chains.js`, 6 chaînes France, `veille/chains.py` (Open-Meteo, 300 points), tests | n° 1 (fusionnée) |
 | 02/12/2026 | n° 81 | Chaînes de risque, étape 3 : page « Risques à venir » (séance interactive) | n° 3 (fusionnée) |
 | 02/12/2026 | n° 80 | Chaînes de risque, étape 2 : faisceaux « composés » dans Coordination (onglet Anticipation, robot, Telegram, pourquoi critère par critère, un seul signal par scénario) | « Séance autonome 2026-12-02 : chaînes de risque, étape 2 » |
+| 03/12/2026 | axe A/C | Source mondiale Cloudflare Radar (coupures d'internet et cause) ; recoupement IODA ↔ Cloudflare ↔ presse (15 langues) ; signal politique sans les pannes électriques ou météo | « Séance autonome 2026-12-03 : Cloudflare Radar et recoupement des coupures d'internet » |
 
 ## Restant, par priorité
 
@@ -21,11 +22,26 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
   nam, bal, ceu, neu, oce.
 - n° 9 – Pays sans flux RSS direct : compléter `config/press_outlets.json` d’après la liste d’État des sources (après publication).
 
+**P1 – sources (axe C, hors d'Europe d'abord)**, d'après `doc/FORESIGHT_APPRENTISSAGE.md` :
+- Santé : PAHO et Africa CDC faits en v0.40 (PR n° 22) ; ProMED (abonnement payant depuis 2023 : exclu sauf licence).
+- Maritime : ReCAAP fait en v0.40, MARAD MSCI en v0.39 ; reste UKMTO (« Recent Incidents » : page HTML avec carte, ni
+  RSS ni API trouvés le 03/12, conditions d'utilisation non publiées → demander l'accord ou passer par le JMIC),
+  MDAT-GoG, IMB.
+- Aviation : EASA CZIB fait en v0.39 ; reste NOTAM FAA (clé gratuite).
+- Prix alimentaires et carburant : FAO FPMA, WFP VAM ; migrations : UNHCR, OIM DTM.
+- Chaîne « infrastructures » (panne électrique, câble) : les fiches Cloudflare Radar portent la cause ; reste à écrire
+  la chaîne et son bloc `verification`.
+
 **P3**
 - n° 84 – Chaînes, étape 6 : notation des pré-alertes. Attend la fusion de l'étape 2.
 - n° 12, 13, 14, 16, 17, 20, 25, 26, 27 et suivants : sources, localisation, doublons, traductions, dette technique.
 
 ## Actions en attente de Stef
+
+- **Cloudflare Radar** (PR du 03/12) : créer le jeton gratuit (compte Cloudflare → https://dash.cloudflare.com/profile/api-tokens
+  → Create Token → Create Custom Token → permission Account · Radar · Read), l'ajouter dans `.env` et dans les secrets
+  GitHub (`CLOUDFLARE_API_TOKEN`), recopier la ligne `CLOUDFLARE_API_TOKEN` de `tools/github-actions-collecte.yml`
+  dans `.github/workflows/collecte.yml`, ajouter le crédit dans `config/legal.json` (entrée dans la PR).
 
 - Fusionner d'abord la PR n° 6 (correctif urgent), puis relire et fusionner la PR « chaînes de risque, étape 2 » (aucune
   modification de base de données) ; après `publier.bat`, back-office → Faisceaux → « Charger les faisceaux types » pour
@@ -35,3 +51,14 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
   accès au projet), recopier la note complète ou demander à Claude de la fusionner.
 - Toujours en attente (suivi) : n° 70 (relancer `schema.sql` puis `coordination.sql` avant le prochain `publier.bat`),
   n° 23 (`tools/check_foresight_sources.py` sur le PC), n° 74 (historique KPI et épisodes).
+
+## Sources ajoutées par les séances autonomes, par région
+
+| Région | Sources | Détail |
+|---|---|---|
+| Monde | 1 | Cloudflare Radar (03/12/2026) |
+| Afrique | 0 | |
+| Amérique latine | 0 | |
+| Asie | 0 | |
+| Moyen-Orient | 0 | |
+| Océanie | 0 | |
