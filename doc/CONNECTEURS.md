@@ -150,8 +150,8 @@ signal) et `TROUBLES_ELECTORAUX` (contexte tendu).
 
 | Source | Connecteur | Ce qui est retenu | Licence |
 |---|---|---|---|
-| EASA – bulletins d'information sur les zones de conflit (CZIB) | `easa_czib` (`/czibs/export-json` + `/czibs/feed.xml`, sans « ? » : robots.txt de l'EASA) | bulletins au statut « Active » ; pays d'après `country` (alias dans `config/transport_zones.json` pour le golfe Persique, la Russie, les provinces) ; numéro et lien d'après le flux RSS | contenu public, attribution (© EASA) |
-| MARAD – avis MSCI (U.S. Maritime Administration) | `marad_msci` (tableau « Active Advisories » de `/msci-advisories`, robots.txt respecté) | avis en vigueur dont le titre nomme une zone de `maritime_regions` → pays riverains ; avis « Global » / « Worldwide » écartés | domaine public |
+| EASA – bulletins d'information sur les zones de conflit (CZIB) | `easa_czib` (`/czibs/export-json` + `/czibs/feed.xml`, sans « ? » : robots.txt de l'EASA) | bulletins au statut « Active » ; pays d'après `country` (alias dans `config/transport_zones.json` pour le golfe Persique, la Russie, les provinces) ; numéro et lien d'après le flux RSS ; repli sur le tableau « Active » de la page si l'export ne répond pas en JSON | contenu public, attribution (© EASA) |
+| MARAD – avis MSCI (U.S. Maritime Administration) – **désactivée le 05/12/2026** (robots.txt refusé au robot, 403) | `marad_msci` (tableau « Active Advisories » de `/msci-advisories`, robots.txt respecté) | avis en vigueur dont le titre nomme une zone de `maritime_regions` → pays riverains ; avis « Global » / « Worldwide » écartés | domaine public |
 | ReCAAP ISC (piraterie en Asie, v0.40) | `recaap_alerts` (liens PDF de la page `/alerts`) | alertes datées de moins de `active_days` (90) jours dont le titre nomme une zone (détroits de Malacca et de Singapour, mers de Sulu et de Célèbes) ; section `sea_recaap` | contenu public, attribution |
 
 Les deux connecteurs ne créent pas d'incident sur la carte : ils tiennent la liste des avis en vigueur

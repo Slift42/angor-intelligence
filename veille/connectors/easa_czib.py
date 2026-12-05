@@ -7,7 +7,10 @@ compagnies d'éviter tout ou partie de cet espace. Une quinzaine de bulletins so
 Ukraine, Iran, Irak, golfe Persique, Liban, Soudan, Sahel…).
 
 Lecture : export JSON de la liste (`/czibs/export-json`, sans paramètre : le robots.txt de l'EASA interdit les adresses
-avec « ? ») et flux RSS (`/czibs/feed.xml`) pour l'adresse et le numéro de chaque bulletin. Champs de l'export : `Nid`,
+avec « ? ») et flux RSS (`/czibs/feed.xml`) pour l'adresse et le numéro de chaque bulletin. v0.40 : si l'export ne
+répond pas en JSON (première collecte en ligne du 05/12/2026 : réponse vide ou HTML), le tableau « Active » de la page
+de la liste est lu à la place (dates d'émission, de révision et de fin, « Airspace of …, CZIB-… (Active) », lien).
+Champs de l'export : `Nid`,
 `name` (« Airspace of Iran »), `country`, `status` (Active / Withdrawn), `issued_date`, `valid_until_date` (jj/mm/aaaa),
 `updated` (balise <time datetime=…>). La date de fin de validité de l'export peut retarder sur la page : le statut
 « Active » fait foi. Contenu public de l'EASA, réutilisé avec attribution.
@@ -96,14 +99,65 @@ def parse(data, ctx, links=None, aliases=None):
     return out
 
 
-def fetch(cfg, ctx):
-    data = http.get_json(URL, retries=1, timeout=40, robots=True)
+ROW = re.compile(r"<tr\b.*?</tr>", re.S | re.I)
+ROW_LINK = re.compile(r'<a[^>]+href="([^"]*/czibs/[^"/]+)"', re.I)
+DMY = re.compile(r"\b(\d{2})/(\d{2})/(\d{4})\b")
+SUBJECT = re.compile(r"(Airspace of [^,<]+?),\s*((?:CZIB-)?\d{4}-\d{2}[^()<]*?)\s*\((\w+)\)", re.I)
+
+
+def parse_page(page, ctx, aliases=None):
+    """Bulletins « Active » du tableau HTML de la liste (repli quand l'export JSON ne répond pas)."""
+    aliases = aliases if aliases is not None else transport.zones().get("easa_aliases", {})
+    out, seen = [], set()
+    for row in ROW.findall(page or ""):
+        text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", row))
+        m = SUBJECT.search(text)
+        if not m or m.group(3).lower() != "active":
+            continue
+        name, ref = m.group(1).strip(), m.group(2).strip()
+        lk = ROW_LINK.search(row)
+        url = (lk.group(1) if lk.group(1).startswith("http") else "https://www.easa.europa.eu" + lk.group(1)) if lk else BASE
+        slug = url.rstrip("/").rsplit("/", 1)[-1]
+        key = re.sub(r"-?r\d+$", "", slug, flags=re.I) or ref
+        country = re.sub(r"^Airspace of (the )?", "", name, flags=re.I)
+        isos = isos_of({"country": country, "name": name}, ctx, aliases)
+        if not isos or key in seen:
+            continue
+        seen.add(key)
+        dates = [_date(f"{d}/{mo}/{y}") for d, mo, y in DMY.findall(text)]
+        out.append({"id": key, "ref": ref.upper() if ref.lower().startswith("czib") else f"CZIB-{ref}", "title": name,
+                    "isos": isos, "url": url, "source": SOURCE, "effective": dates[0] if dates else None,
+                    "updated": (dates[1] if len(dates) > 2 else dates[0]) if dates else None,
+                    "until": dates[-1][:10] if len(dates) > 1 else None,
+                    "summary": "EASA Conflict Zone Information Bulletin: operators are advised to avoid all or part of "
+                               "this airspace (risk to civil aviation from the conflict)."})
+    return out
+
+
+def _records(ctx):
+    """Export JSON d'abord ; tableau de la page en repli (réponse vide, HTML ou sans bulletin)."""
     try:
-        links = feed_links(http.get(FEED, retries=1, timeout=30, robots=True).text)
-    except Exception as exc:  # le flux ne sert qu'aux adresses : la liste reste utilisable sans lui
-        ctx.log(f"  EASA CZIB : flux RSS illisible ({type(exc).__name__}), liens génériques")
-        links = {}
-    records = parse(data, ctx, links)
+        data = http.get_json(URL, retries=1, timeout=40, robots=True)
+        try:
+            links = feed_links(http.get(FEED, retries=1, timeout=30, robots=True).text)
+        except Exception as exc:  # le flux ne sert qu'aux adresses : la liste reste utilisable sans lui
+            ctx.log(f"  EASA CZIB : flux RSS illisible ({type(exc).__name__}), liens génériques")
+            links = {}
+        records = parse(data, ctx, links)
+        if records:
+            return records
+        ctx.log("  EASA CZIB : export JSON sans bulletin en vigueur, lecture de la page")
+    except ValueError as exc:   # JSONDecodeError : page HTML, réponse vide…
+        ctx.log(f"  EASA CZIB : export JSON illisible ({type(exc).__name__}), lecture de la page")
+    page = http.get(BASE, retries=1, timeout=40, robots=True).text
+    records = parse_page(page, ctx)
+    if not records:
+        raise ValueError(f"aucun bulletin lu sur la page (début de la réponse : {page[:120]!r})")
+    return records
+
+
+def fetch(cfg, ctx):
+    records = _records(ctx)
     n = transport.replace(ctx, "air", records, SOURCE, lambda r: "armed_conflict", int(cfg.get("max_age_days", 7)))
     ctx.log(f"  EASA CZIB : {len(records)} bulletin(s) en vigueur ({sum(len(r['isos']) for r in records)} pays), "
             f"{n} nouveau(x) ou révisé(s)")
