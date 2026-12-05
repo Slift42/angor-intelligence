@@ -191,7 +191,8 @@ def parse(content, ctx):
 
 
 def fetch(cfg, ctx):
-    r = http.get(cfg.get("url", URL), retries=1, timeout=int(cfg.get("timeout", 45)))
+    # export de ≈ 280 Ko produit à la volée : le serveur met parfois plus de 45 s à répondre (PC de Stef, 05/12)
+    r = http.get(cfg.get("url", URL), retries=2, timeout=int(cfg.get("timeout", 120)))
     out = parse(r.content, ctx)
     if not out:
         raise ValueError("Smartraveller : aucun avis reconnu dans l'export (format changé ?)")

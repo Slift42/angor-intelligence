@@ -17,6 +17,29 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 ## Restant, par priorité
 
+**P1 – chantiers UX et analyse (benchmark du 05/12/2026, doc « Angor – benchmark UX, analyse et performance »)**.
+Principe : chaque chantier doit alléger la lecture de l'outil (trier, regrouper, accélérer), pas ajouter des écrans.
+Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui forment ensemble le « briefing du matin ».
+1. **Chargement par période** (effort faible) : publier les 24 dernières heures dans un petit fichier chargé d'abord,
+   le reste (7 jours, 30 jours, archives) à la demande quand l'utilisateur élargit la période ; mesurer le poids et le
+   temps d'affichage avant et après (ordinateur et mobile).
+2. **Contexte du lieu** (effort faible) : dans la bulle d'un événement, les sites et trajets du client à moins de X km
+   (distance affichée) et ce qui s'est passé au même endroit sur 30 jours (nombre et catégories, lien vers la liste).
+3. **Mon briefing** (effort moyen) : une page « ce qui a changé depuis votre dernière visite » pour les sites, trajets et
+   pays suivis (nouveaux événements, niveaux de risque qui bougent, avis officiels nouveaux ou levés), à la place du
+   Fil complet ; date de dernière visite gardée sur l'appareil.
+4. **Pertinence et situations** (effort moyen) : regrouper les articles d'un même événement en une seule « situation »
+   (s'appuyer sur le rattachement des doublons existant) et trier par distance aux sites du client puis par gravité.
+5. **À venir et « Que faire », fusionné avec le Travel buddy** (décision de Stef, 05/12) : les événements annoncés
+   (grèves, manifestations, sommets, élections de l'agenda) et, pour une situation grave, une conduite à tenir courte.
+   Pas de nouvel écran : c'est le Travel buddy qui répond, branché sur la clé Anthropic par le relais Cloudflare
+   (`tools/buddy-worker.js`, partie E du guide de mise en ligne), avec des réponses contextualisées et personnalisées :
+   le relais reçoit le pays ou la ville, les sites et trajets de l'utilisateur, les événements proches, les avis
+   officiels (voyage, espaces aériens, maritime), l'agenda à venir et le niveau de risque ; il répond en citant ses
+   sources Angor et sans rien inventer au-delà. Une réponse de repli sans IA reste disponible (comme aujourd'hui).
+   Garde-fous : plafond de dépenses Anthropic, limite de requêtes par compte dans le relais, aucune donnée nominative
+   envoyée (des lieux et des événements, jamais des personnes), mention « aide à la décision » sous chaque réponse.
+
 **P1 – séance du 03/12 (12 h)** : après la vérification multilingue, à faire ensuite :
 - même travail pour les chaînes France (`config/foresight/chains/*.json`, mots français surtout : vérifier
   « delays », trop générique, dans `aeroport_voyage`) et pour les chaînes sécurité sans mots (catégories seules) ;
@@ -65,6 +88,15 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 - n° 12, 13, 14, 16, 17, 20, 25, 26, 27 et suivants : sources, localisation, doublons, traductions, dette technique.
 
 ## Actions en attente de Stef
+
+- **Travel buddy avec IA** (chantier 5 ci-dessus) : créer le relais Cloudflare `angor-buddy` (partie E du guide de mise
+  en ligne), y mettre la clé Anthropic comme secret du Worker (jamais dans le dépôt, le site ni le chat), activer le
+  plafond de dépenses sur la console Anthropic, puis renseigner `ai_url` dans `config/settings.json`.
+- Essai sur le PC du 05/12 : Smartraveller a dépassé 45 s (export lent, le délai passe à 120 s avec 2 relances : à
+  relancer avec `python collecte.py --only au_advisories`) ; NGA ASAM a répondu 503 (site `msi.nga.mil` injoignable le
+  même jour depuis le cloud aussi, robots.txt compris) : relancer dans quelques jours, et si l'erreur dure plus d'une
+  semaine, Claude désactive la source. « Chaînes de risque : sautées (FileNotFoundError) » sur le PC = Node.js absent ;
+  sans conséquence, la collecte en ligne (GitHub) a Node.js.
 
 - PR « Séance autonome 2026-12-04 : NGA ASAM » : après fusion et publication, `python collecte.py --only nga_asam` sur
   le PC (l'API peut refuser les machines de GitHub), puis « État des sources » ; crédit à ajouter dans
