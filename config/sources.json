@@ -138,6 +138,14 @@
       "max_age_days": 7
     },
     {
+      "id": "faa_restrictions",
+      "type": "faa_restrictions",
+      "enabled": true,
+      "name": "FAA – interdictions et avis de vol (zones de conflit, États-Unis)",
+      "license": "Domaine public (gouvernement des États-Unis, Federal Aviation Administration)",
+      "max_age_days": 7
+    },
+    {
       "id": "marad_msci",
       "type": "marad_msci",
       "enabled": false,
