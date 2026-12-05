@@ -34,6 +34,9 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 - **Africa CDC** : épidémies annoncées par l'agence de santé de l'Union africaine (Marburg, Ebola, choléra, mpox…),
   placées sur le pays nommé ; levées de restrictions et conférences écartées.
 - Ces sources alimentent la chaîne santé « Épidémie → santé, voyageurs » (Axe A du Foresight, hors d'Europe d'abord).
+- **Correctifs de la première collecte en ligne (v0.39)** : l'export JSON de l'EASA n'a pas répondu en JSON au robot ;
+  le tableau des bulletins en vigueur de la page est désormais lu en repli. Le site de la MARAD refuse son robots.txt au
+  robot (403) : la source est désactivée (motif dans config/sources.json), le ReCAAP prend le relais en Asie.
 
 ## v0.39 – Espaces aériens et routes maritimes menacés (5 décembre 2026)
 

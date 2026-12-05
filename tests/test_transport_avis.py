@@ -47,8 +47,9 @@ def ctx(state=None):
 def test_connecteurs_enregistres_et_declares():
     assert REGISTRY["easa_czib"] is easa_czib and REGISTRY["marad_msci"] is marad_msci
     src = {s["id"]: s for s in json.load(open("config/sources.json", encoding="utf-8"))["sources"]}
-    for k in ("easa_czib", "marad_msci"):
-        assert src[k]["enabled"] and src[k]["type"] == k and src[k]["license"]
+    assert src["easa_czib"]["enabled"] and src["easa_czib"]["license"]
+    # MARAD : robots.txt refusé au robot (403) lors de la première collecte en ligne → désactivée, motif écrit
+    assert not src["marad_msci"]["enabled"] and "robots" in src["marad_msci"]["_disabled"]
     assert "?" not in easa_czib.URL and "?" not in easa_czib.FEED   # robots.txt de l'EASA : pas de « ? »
 
 
@@ -127,3 +128,42 @@ def test_chaine_transport_menace():
     assert set(chains_securite.VARIABLES) == set(chains.SECURITY)
     v = ch["verification"]
     assert "airport" in v["mots"] and "vessel" in v["mots"] and v["rayon_km"] == 300
+
+
+PAGE = """<h2>Active</h2><table><thead><tr><th>Issue date</th><th>Revision date</th><th>Valid until</th>
+<th>Subject/CZIB number</th><th>More info</th></tr></thead><tbody>
+<tr><td>30/09/2026</td><td>09/10/2026</td><td>16/11/2026</td><td>Airspace of Saudi Arabia, CZIB-2026-09-R1 (Active)</td>
+<td><a href="/en/domains/air-operations/czibs/czib-2026-09-r1">view</a></td></tr>
+<tr><td>14/07/2026</td><td>14/07/2026</td><td>16/11/2026</td>
+<td>Airspace of the Persian Gulf and Gulf of Oman, CZIB-2026-07R3 (Active)</td>
+<td><a href="/en/domains/air-operations/czibs/czib-2026-07r3">view</a></td></tr>
+<tr><td>09/01/2025</td><td>01/10/2026</td><td>31/01/2027</td><td>Airspace of the Russian Federation, 2025-01 R3 (Active)</td>
+<td><a href="/en/domains/air-operations/czibs/2025-01-r3">view</a></td></tr>
+</tbody></table><h2>Withdrawn</h2><table><tr><td>01/01/2019</td><td>01/01/2019</td><td>01/01/2020</td>
+<td>Airspace of Egypt, CZIB-2019-01R1 (Withdrawn)</td><td><a href="/en/domains/air-operations/czibs/czib-2019-01r1">view</a></td>
+</tr></table>"""
+
+
+def test_easa_repli_sur_la_page_quand_l_export_ne_repond_pas():
+    recs = easa_czib.parse_page(PAGE, ctx())
+    by = {r["id"]: r for r in recs}
+    assert set(by) == {"czib-2026-09", "czib-2026-07", "2025-01"}               # identifiant stable d'une révision à l'autre
+    sa = by["czib-2026-09"]
+    assert sa["isos"] == ["SA"] and sa["ref"] == "CZIB-2026-09-R1" and sa["until"] == "2026-11-16"
+    assert sa["updated"].startswith("2026-10-09") and sa["url"].endswith("/czibs/czib-2026-09-r1")
+    assert {"IR", "OM"} <= set(by["czib-2026-07"]["isos"]) and by["2025-01"]["isos"] == ["RU"]
+    assert by["2025-01"]["ref"] == "CZIB-2025-01 R3"
+
+
+def test_easa_export_illisible_puis_page(monkeypatch):
+    class R:
+        text = PAGE
+
+    def bad_json(*a, **k):
+        raise ValueError("Expecting value: line 1 column 1 (char 0)")
+    monkeypatch.setattr(easa_czib.http, "get_json", bad_json)
+    monkeypatch.setattr(easa_czib.http, "get", lambda url, **k: R())
+    logs = []
+    c = Context(COUNTRIES, {}, logs.append, NOW)
+    easa_czib.fetch({"max_age_days": 7}, c)
+    assert len(transport.section(c.state, "air")) == 3 and any("lecture de la page" in m for m in logs)
