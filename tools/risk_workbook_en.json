@@ -14,6 +14,7 @@
   "C",
   "CDC",
   "CISA",
+  "Cloudflare Radar",
   "Copernicus EMS",
   "D",
   "D, E, F",
@@ -33,6 +34,7 @@
   "GO",
   "Go-no-go",
   "HT",
+  "IODA",
   "International Crisis Group",
   "Japan Times",
   "Jeune Afrique",
@@ -44,6 +46,7 @@
   "MEAE",
   "Meteoalarm",
   "NASA EONET",
+  "NGA ASAM",
   "NO-GO",
   "NOAA NHC",
   "NTWC",
@@ -65,9 +68,6 @@
   "USGS",
   "Vigicrues",
   "WHO",
-  "IODA",
-  "Cloudflare Radar",
-  "NGA ASAM",
   "armed_conflict",
   "attack",
   "crime",
@@ -1249,5 +1249,6 @@
  "Centre canadien pour la cybersécurité – alertes": "Canadian Centre for Cyber Security – alerts",
  "Licence du gouvernement ouvert – Canada": "Open Government Licence – Canada",
  "FAA – interdictions et avis de vol (zones de conflit, États-Unis)": "FAA – flight prohibitions and advisories (conflict zones, United States)",
- "Domaine public (gouvernement des États-Unis, Federal Aviation Administration)": "Public domain (US Government, Federal Aviation Administration)"
+ "Domaine public (gouvernement des États-Unis, Federal Aviation Administration)": "Public domain (US Government, Federal Aviation Administration)",
+ "CC BY (DFAT Smartraveller, sauf logos et armoiries)": "CC BY (DFAT Smartraveller, except logos and coat of arms)"
 }

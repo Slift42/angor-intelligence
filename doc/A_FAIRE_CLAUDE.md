@@ -8,6 +8,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
 | 04/12/2026 | axe A/C | Source mondiale NGA ASAM (sûreté maritime : piraterie, abordages, détournements, attaques de navires) ; preuves pour la vérification des chaînes criminalité et violence ; pays des eaux et noms de mers ; cotation A | « Séance autonome 2026-12-04 : NGA ASAM, sûreté maritime mondiale » |
+| 04/12/2026 | axe C | Source Océanie : avis aux voyageurs de l'Australie (Smartraveller, DFAT, CC BY), 6e gouvernement de la note pays, lecture tolérante de l'export ; tests | « Séance autonome 2026-12-04 : Smartraveller, avis aux voyageurs de l'Australie » |
 | 03/12/2026 | axe A/B/C | Source EASA CZIB (espaces aériens de zone de conflit, monde) ; vérification multilingue des 8 chaînes mondiales à mots (20 à 50 mots, 15 à 20 langues, racines `*`, écritures sans espaces) ; `mots_exclus` contre les fausses confirmations (« air strike », « protesters storm », « Nevada », « incendie » d'immeuble) | « Séance autonome 2026-12-03 : EASA CZIB et vérification multilingue » |
 | 02/12/2026 | n° 79 | Chaînes de risque, étape 1 : format, moteur `docs/foresight-chains.js`, 6 chaînes France, `veille/chains.py` (Open-Meteo, 300 points), tests | n° 1 (fusionnée) |
 | 02/12/2026 | n° 81 | Chaînes de risque, étape 3 : page « Risques à venir » (séance interactive) | n° 3 (fusionnée) |
@@ -50,6 +51,14 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 - Compteur des sources ajoutées par les séances autonomes, par région : Monde/maritime (toutes mers, d'abord Afrique de
   l'Ouest, mer Rouge, océan Indien, Asie du Sud-Est) : **+1, NGA ASAM (04/12, PR n° 16)** ; Monde/internet : +1
   Cloudflare Radar (03/12) ; Monde/aviation : +1 EASA CZIB (03/12).
+- Santé (séance du 04/12) : remplacer CDC (désactivé, robots.txt) par les avis de santé aux voyageurs du Canada
+  (travel.gc.ca, Licence du gouvernement ouvert) : flux ou JSON non trouvé le 04/12.
+- ReliefWeb sans appname : flux RSS par recherche (page « help ») ; adresse exacte de `disasters/rss.xml` non vérifiée
+  depuis le cloud : à essayer sur le PC (`python -c "import requests;print(requests.get('https://reliefweb.int/disasters/rss.xml').text[:500])"`).
+- Océanie : SPC/PPHSN (alertes santé du Pacifique), Fiji Meteorological Service (CAP ?), GeoNet (Nouvelle-Zélande, API
+  publique séismes et volcans).
+- Compteur des sources ajoutées par les séances autonomes, par région : Océanie/avis officiels : **+1, Smartraveller
+  (04/12, PR n° 17)**.
 
 **P3**
 - n° 84 – Chaînes, étape 6 : notation des pré-alertes. Attend la fusion de l'étape 2.
@@ -60,6 +69,8 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 - PR « Séance autonome 2026-12-04 : NGA ASAM » : après fusion et publication, `python collecte.py --only nga_asam` sur
   le PC (l'API peut refuser les machines de GitHub), puis « État des sources » ; crédit à ajouter dans
   `config/legal.json` (texte exact dans la PR).
+- PR « Séance autonome 2026-12-04 : Smartraveller » : après fusion, `python collecte.py --only au_advisories` sur le PC,
+  puis « État des sources » (attendu : ≈ 175 pays) ; ajouter le crédit dans `config/legal.json` (texte exact dans la PR).
 - **Cloudflare Radar** (PR du 03/12) : créer le jeton gratuit (compte Cloudflare → https://dash.cloudflare.com/profile/api-tokens
   → Create Token → Create Custom Token → permission Account · Radar · Read), l'ajouter dans `.env` et dans les secrets
   GitHub (`CLOUDFLARE_API_TOKEN`), recopier la ligne `CLOUDFLARE_API_TOKEN` de `tools/github-actions-collecte.yml`
