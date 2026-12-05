@@ -4,6 +4,15 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.47 – Sauvegarde hebdomadaire chiffrée de la mémoire du robot
+
+**Utilisateur.** Nouveau robot « Sauvegarde » (modèle à installer, `doc/EXPLOITATION.md`) : chaque dimanche, une copie
+chiffrée de la mémoire du robot de collecte (historique, tendances, doublons, apprentissage du Foresight) est gardée
+90 jours dans GitHub. Elle protège contre l'effacement du cache GitHub après 7 jours sans usage.
+
+**Développeur.** `tools/github-actions-sauvegarde.yml` (lecture seule du cache `robot-*`, 7-Zip AES-256 avec noms
+chiffrés, secret `SAUVEGARDE_MOT_DE_PASSE` obligatoire), test `tests/test_sauvegarde_memoire.py`.
+
 ## v0.46 – Fiche d'un événement : boutons de validation masqués une fois la décision prise
 
 **Utilisateur.** Quand un analyste ou un administrateur clique sur « Valider » (ou « Fausse alerte »), les deux boutons
