@@ -1,4 +1,4 @@
-"""CERT nationaux et européen dans le Fil cyber (v0.41) : NCSC, CERT-EU, BSI, JPCERT/CC, Centre canadien."""
+"""CERT nationaux et européen dans le Fil cyber (v0.42) : NCSC, CERT-EU, BSI, JPCERT/CC, Centre canadien."""
 import json
 from datetime import datetime, timezone
 

@@ -110,7 +110,7 @@ ITEM = "<item><title>{t}</title><link>https://www.easa.europa.eu/en/domains/air-
 
 def _cfg():
     src = json.loads((ROOT / "config" / "sources.json").read_text(encoding="utf-8"))["sources"]
-    return next(s for s in src if s.get("id") == "easa_czib")
+    return next(s for s in src if s.get("id") == "easa_czib_rss")
 
 
 def test_easa_czib_espace_aerien_par_pays(countries):

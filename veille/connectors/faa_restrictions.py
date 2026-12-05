@@ -1,4 +1,4 @@
-"""FAA – interdictions et avis de vol au-dessus des zones de conflit (États-Unis, v0.42).
+"""FAA – interdictions et avis de vol au-dessus des zones de conflit (États-Unis, v0.43).
 
 https://www.faa.gov/air_traffic/publications/us_restrictions
 L'administration fédérale de l'aviation américaine interdit à ses exploitants certains espaces aériens (SFAR, NOTAM

@@ -1,4 +1,4 @@
-"""FAA : espaces aériens interdits ou déconseillés aux exploitants américains (v0.42), recoupés avec l'EASA."""
+"""FAA : espaces aériens interdits ou déconseillés aux exploitants américains (v0.43), recoupés avec l'EASA."""
 import json
 from datetime import datetime, timezone
 

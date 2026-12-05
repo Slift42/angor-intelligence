@@ -158,7 +158,8 @@ def _records(ctx):
 
 def fetch(cfg, ctx):
     records = _records(ctx)
-    n = transport.replace(ctx, "air", records, SOURCE, lambda r: "armed_conflict", int(cfg.get("max_age_days", 7)))
+    n = transport.replace(ctx, "air", records, SOURCE, lambda r: "armed_conflict", int(cfg.get("max_age_days", 7)),
+                          announce=cfg.get("announce", True))
     ctx.log(f"  EASA CZIB : {len(records)} bulletin(s) en vigueur ({sum(len(r['isos']) for r in records)} pays), "
             f"{n} nouveau(x) ou révisé(s)")
     return []

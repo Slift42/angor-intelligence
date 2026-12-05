@@ -135,7 +135,9 @@
       "enabled": true,
       "name": "EASA – bulletins de zone de conflit (espaces aériens à éviter)",
       "license": "Contenu public de l'EASA, réutilisation avec attribution (© EASA)",
-      "max_age_days": 7
+      "max_age_days": 7,
+      "announce": false,
+      "_comment": "v0.43 – tient la liste des bulletins en vigueur (fiche pays, rapport, Foresight) ; les annonces dans le Fil et la carte viennent de l'entrée easa_czib_rss (flux RSS), pour ne pas doubler les lignes."
     },
     {
       "id": "faa_restrictions",
@@ -1383,7 +1385,7 @@
         "vulnerab",
         "compromise"
       ],
-      "_comment": "v0.41 – flux complet du NCSC (blog compris) : seuls les titres d'alerte, de menace ou de vulnérabilité sont gardés."
+      "_comment": "v0.42 – flux complet du NCSC (blog compris) : seuls les titres d'alerte, de menace ou de vulnérabilité sont gardés."
     },
     {
       "id": "cert_eu",
@@ -1395,7 +1397,7 @@
       "url": "https://cert.europa.eu/publications/security-advisories-rss",
       "filter": "none",
       "category": "cyber",
-      "_comment": "v0.41 – avis critiques ou élevés (une à quatre par semaine)."
+      "_comment": "v0.42 – avis critiques ou élevés (une à quatre par semaine)."
     },
     {
       "id": "bsi_wid",
@@ -1412,7 +1414,7 @@
         "[kritisch]"
       ],
       "max_items": 200,
-      "_comment": "v0.41 – plusieurs dizaines d'avis par jour : seuls ceux de niveau « kritisch » sont gardés."
+      "_comment": "v0.42 – plusieurs dizaines d'avis par jour : seuls ceux de niveau « kritisch » sont gardés."
     },
     {
       "id": "jpcert",
@@ -1425,7 +1427,7 @@
       "filter": "none",
       "category": "cyber",
       "country": "JP",
-      "_comment": "v0.41 – alertes de sécurité (une à quatre par mois)."
+      "_comment": "v0.42 – alertes de sécurité (une à quatre par mois)."
     },
     {
       "id": "cccs_alerts",
@@ -1441,7 +1443,7 @@
       "keywords": [
         "(al"
       ],
-      "_comment": "v0.41 – flux « alertes et avis » : seules les alertes (référence ALaa-nnn) sont gardées, pas les avis éditeurs (AV)."
+      "_comment": "v0.42 – flux « alertes et avis » : seules les alertes (référence ALaa-nnn) sont gardées, pas les avis éditeurs (AV)."
     },
     {
       "id": "africanews_en",
@@ -2065,7 +2067,7 @@
       "_comment": "v0.11 – activations de cartographie rapide (catastrophes majeures)."
     },
     {
-      "id": "easa_czib",
+      "id": "easa_czib_rss",
       "type": "official_rss",
       "enabled": true,
       "name": "EASA – bulletins de zone de conflit (CZIB)",
@@ -2074,12 +2076,15 @@
       "url": "https://www.easa.europa.eu/en/domains/air-operations/czibs/feed.xml",
       "category": "infrastructure",
       "severity": 2,
-      "severity_words": {"should not operate": 3, "all altitudes": 3},
+      "severity_words": {
+        "should not operate": 3,
+        "all altitudes": 3
+      },
       "title_prefix": "Conflict zone airspace bulletin (EASA) – ",
       "drop": "withdraw|revoked|cancel",
       "max_age_days": 14,
       "reliability": "A",
-      "_comment": "v0.36 (03/12) – Agence de l'Union européenne pour la sécurité aérienne : espaces aériens dangereux pour l'aviation civile (Moyen-Orient, Afrique, Amérique latine…), placés au centre du pays cité dans le titre. Un avis, pas un incident : exclu de la vérification du foresight (foresight_verif.WARNINGS)."
+      "_comment": "v0.36 (03/12) – Agence de l'Union européenne pour la sécurité aérienne : espaces aériens dangereux pour l'aviation civile (Moyen-Orient, Afrique, Amérique latine…), placés au centre du pays cité dans le titre. Un avis, pas un incident : exclu de la vérification du foresight (foresight_verif.WARNINGS). v0.43 : identifiant renommé (easa_czib est le connecteur dédié de la v0.39) ; cette entrée garde les bulletins récents sur la carte et dans le Fil."
     },
     {
       "id": "tsunami_ptwc",
