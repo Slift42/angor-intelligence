@@ -4,13 +4,21 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.42 – Espaces aériens : la FAA recoupe l'EASA (5 décembre 2026)
+
+- **FAA** (aviation civile américaine) : interdictions de vol (Afghanistan, Biélorussie, Haïti, Iran, Irak, Corée du
+  Nord, Libye, Russie, Somalie, Syrie, Ukraine, Yémen) et avis aux exploitants (Mali, Arabie saoudite, golfe Persique,
+  Mexique, Colombie, Équateur, Panama, Amérique centrale). Le pendant américain des bulletins de l'EASA : un espace visé
+  par les deux autorités a deux lignes dans la section « Transport » de la fiche pays ; Haïti, la Corée du Nord et
+  l'Amérique latine sont couvertes par la FAA seule.
+- La chaîne « Espace aérien ou routes maritimes menacés » tient compte des deux autorités.
+
 ## v0.41 – Cyber : cinq CERT de plus dans le Fil (5 décembre 2026)
 
 - Le Fil cyber recoupe désormais six CERT gouvernementaux au lieu d'un seul : CERT-FR (déjà là), **NCSC** britannique,
   **CERT-EU**, **BSI CERT-Bund** allemand (vulnérabilités critiques seulement), **JPCERT/CC** japonais et **Centre
   canadien pour la cybersécurité** (alertes seulement). Chaque ligne porte le pays de l'émetteur ; les flux très
   fournis sont filtrés pour ne garder que les alertes.
-
 ## v0.40 – Piraterie en Asie, épidémies dans les Amériques et en Afrique (5 décembre 2026)
 
 - **ReCAAP ISC** (centre régional contre la piraterie en Asie, Singapour) : alertes de vols à main armée dans les

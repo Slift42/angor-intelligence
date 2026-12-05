@@ -151,10 +151,11 @@ signal) et `TROUBLES_ELECTORAUX` (contexte tendu).
 | Source | Connecteur | Ce qui est retenu | Licence |
 |---|---|---|---|
 | EASA – bulletins d'information sur les zones de conflit (CZIB) | `easa_czib` (`/czibs/export-json` + `/czibs/feed.xml`, sans « ? » : robots.txt de l'EASA) | bulletins au statut « Active » ; pays d'après `country` (alias dans `config/transport_zones.json` pour le golfe Persique, la Russie, les provinces) ; numéro et lien d'après le flux RSS ; repli sur le tableau « Active » de la page si l'export ne répond pas en JSON | contenu public, attribution (© EASA) |
+| FAA – interdictions (SFAR, NOTAM KICZ) et avis de vol (v0.42) | `faa_restrictions` (page `/air_traffic/publications/us_restrictions`, une section `<h2>` par pays) | pays ayant un document « SFAR » / « Prohibit… » (interdiction) ou « Advisory » (avis) ; entrées domestiques et procédurales écartées ; date de la page à la première lecture, puis nouvelle date seulement si la liste de documents du pays change ; section `air_faa` | domaine public |
 | MARAD – avis MSCI (U.S. Maritime Administration) – **désactivée le 05/12/2026** (robots.txt refusé au robot, 403) | `marad_msci` (tableau « Active Advisories » de `/msci-advisories`, robots.txt respecté) | avis en vigueur dont le titre nomme une zone de `maritime_regions` → pays riverains ; avis « Global » / « Worldwide » écartés | domaine public |
 | ReCAAP ISC (piraterie en Asie, v0.40) | `recaap_alerts` (liens PDF de la page `/alerts`) | alertes datées de moins de `active_days` (90) jours dont le titre nomme une zone (détroits de Malacca et de Singapour, mers de Sulu et de Célèbes) ; section `sea_recaap` | contenu public, attribution |
 
-Les deux connecteurs ne créent pas d'incident sur la carte : ils tiennent la liste des avis en vigueur
+Ces connecteurs ne créent pas d'incident sur la carte : ils tiennent la liste des avis en vigueur
 (`store["state"]["transport"]`, `veille/transport.py`), signalent dans le Fil un avis nouveau ou révisé (gravité 2) et
 ajoutent `transport` aux pays concernés dans `countries` (section « Transport » de la fiche pays). Le niveau de risque
 du pays n'est pas modifié : un avis aérien ou maritime ne dit rien de la situation à terre. Le Foresight en tire
