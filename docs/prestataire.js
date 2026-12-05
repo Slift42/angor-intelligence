@@ -11,15 +11,16 @@
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   try { const th = JSON.parse(localStorage.getItem('vs-theme')); if (th) document.documentElement.dataset.theme = th; } catch (e) { /* */ }
-  const COUNTRIES = ((window.VS_COUNTRIES || {}).features || []).map(f => f.properties).sort((a, b) => a.name_fr.localeCompare(b.name_fr));
-  const cname = iso => (COUNTRIES.find(c => c.iso2 === iso) || {}).name_fr || iso;
-  const countryOpts = (sel, empty) => (empty ? `<option value="">${esc(empty)}</option>` : '') + COUNTRIES.map(c => `<option value="${c.iso2}"${c.iso2 === sel ? ' selected' : ''}>${esc(c.name_fr)}</option>`).join('');
+  const cn = c => (window.AngorLang === 'en' ? c.name_en || c.name_fr : c.name_fr) || '';
+  const COUNTRIES = ((window.VS_COUNTRIES || {}).features || []).map(f => f.properties).sort((a, b) => cn(a).localeCompare(cn(b)));
+  const cname = iso => cn(COUNTRIES.find(c => c.iso2 === iso) || {}) || iso;
+  const countryOpts = (sel, empty) => (empty ? `<option value="">${esc(empty)}</option>` : '') + COUNTRIES.map(c => `<option value="${c.iso2}"${c.iso2 === sel ? ' selected' : ''}>${esc(cn(c))}</option>`).join('');
   const CATS = (AP && AP.data().categories) || {}, GROUPS = (AP && AP.data().groups) || {};
   const main = $('#main');
   const ID = new URLSearchParams(location.search).get('id');
   const STATUS = { draft: ['Brouillon – invisible', 'pending'], submitted: ['Publiée dans l\'annuaire', 'approved'], verified: ['Vérifiée par Angor', 'approved'], suspended: ['Suspendue', 'suspended'] };
   const DOC_KINDS = (AP && AP.DOC_KINDS) || {};
-  const docLabel = k => (DOC_KINDS[k] || {}).fr || k;
+  const docLabel = k => (DOC_KINDS[k] && (window.AngorPick || (o => o && o.fr))(DOC_KINDS[k])) || k;
   const UNITS = ['heure', 'demi-journée', 'jour', 'nuit', 'trajet', 'personne', 'forfait'];
   const CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF', 'AED', 'XOF', 'XAF', 'autre'];
   const fmtDate = d => d ? new Date(d).toLocaleDateString('fr-FR') : '';
@@ -127,7 +128,7 @@
     $('#score').innerHTML = `<div class="row" style="justify-content:space-between"><div><div class="pv-score">${sc.score}<small>/100</small></div>
         <div>${tierBadge(tier)}</div></div><span class="pill ${STATUS[P.status][1]}">${esc(STATUS[P.status][0])}</span></div>
       ${[['Fiche', sc.items.filter(i => !i.doc)], ['Justificatifs', sc.items.filter(i => i.doc)]].map(([h, its]) => `<h3 class="pv-ck-h">${h}<span>${its.reduce((a, i) => a + (i.ok ? i.pts : 0), 0)} / ${its.reduce((a, i) => a + i.pts, 0)}</span></h3>
-      <ul class="pv-check">${its.map(i => `<li class="${i.ok ? 'ok' : ''}"><span>${i.ok ? '✓' : '○'}</span>${esc(i.fr.replace(/^Justificatif : /, ''))}<b>+${i.pts}</b></li>`).join('')}</ul>`).join('')}
+      <ul class="pv-check">${its.map(i => `<li class="${i.ok ? 'ok' : ''}"><span>${i.ok ? '✓' : '○'}</span>${esc((window.AngorLang === 'en' ? i.en || i.fr : i.fr).replace(/^(Justificatif : |Document: )/, ''))}<b>+${i.pts}</b></li>`).join('')}</ul>`).join('')}
       ${AP.canSubmit(docs) ? '' : '<div class="msg warn">Pour soumettre la fiche à l\'annuaire, envoyez d\'abord votre <strong>extrait d\'immatriculation</strong> (rubrique 8).</div>'}
       <p class="hint">Votre place dans l'annuaire dépend uniquement de ce score et de la vérification par Angor (aucune option payante). Score indicatif : il est recalculé par Angor à l'enregistrement.</p>`;
   }
@@ -146,8 +147,8 @@
     $('#brand').textContent = 'Mon espace prestataire';
     state.countries = (P.countries || []).slice();
     const c = P.contacts || {}, g = P.guarantees || {};
-    const groups = Object.keys(GROUPS).map(gk => `<fieldset class="pv-group"><legend>${esc(GROUPS[gk].fr)}</legend>${Object.entries(CATS).filter(([, v]) => v.group === gk)
-      .map(([k, v]) => `<label class="switch"><input type="checkbox" name="cat" value="${k}"${(P.categories || []).includes(k) ? ' checked' : ''}><span>${esc(v.fr)}</span></label>`).join('')}</fieldset>`).join('');
+    const groups = Object.keys(GROUPS).map(gk => `<fieldset class="pv-group"><legend>${esc((window.AngorPick || (o => o && o.fr))(GROUPS[gk]))}</legend>${Object.entries(CATS).filter(([, v]) => v.group === gk)
+      .map(([k, v]) => `<label class="switch"><input type="checkbox" name="cat" value="${k}"${(P.categories || []).includes(k) ? ' checked' : ''}><span>${esc((window.AngorPick || (o => o && o.fr))(v))}</span></label>`).join('')}</fieldset>`).join('');
     const photos = (P.media || []).filter(m => m.type === 'photo'), videos = (P.media || []).filter(m => m.type === 'video');
     main.classList.add('wide');
     main.innerHTML = `
@@ -198,16 +199,16 @@
         Un document refusé ou expiré ne compte plus. PDF, JPEG ou PNG, 10 Mo maximum.</p>
       <table class="t resp pv-doclist"><thead><tr><th>Justificatif</th><th>Points</th><th>État</th><th></th></tr></thead><tbody>
       ${Object.entries(DOC_KINDS).filter(([, v]) => v.key).map(([k, v]) => { const it = scoreItem(v.key), st = docState(k);
-        return `<tr class="${st[0]}"><td data-l="Justificatif"><strong>${esc(v.fr)}</strong>${k === 'registration' ? ' <span class="pill pending">obligatoire</span>' : ''}${v.hint ? `<br><span class="hint">${esc(v.hint)}</span>` : ''}</td>
+        return `<tr class="${st[0]}"><td data-l="Justificatif"><strong>${esc((window.AngorPick || (o => o && o.fr))(v))}</strong>${k === 'registration' ? ' <span class="pill pending">obligatoire</span>' : ''}${v.hint ? `<br><span class="hint">${esc(v.hint)}</span>` : ''}</td>
           <td data-l="Points">+${it ? it.pts : 0}</td><td data-l="État"><span class="pill ${st[0]}">${esc(st[1])}</span></td>
           <td><button type="button" class="btn small" data-add-doc="${k}">${st[0] === 'missing' || st[0] === 'rejected' ? 'Ajouter' : '+ Autre'}</button></td></tr>`; }).join('')}
       <tr><td data-l="Justificatif"><strong>Validation par Angor</strong><br><span class="hint">Au moins 2 justificatifs validés, dont l'immatriculation.</span></td><td data-l="Points">+${(scoreItem('docs_ok') || {}).pts || 0}</td>
         <td data-l="État"><span class="pill ${(scoreItem('docs_ok') || {}).ok ? 'approved' : 'missing'}">${(scoreItem('docs_ok') || {}).ok ? 'acquis' : 'en attente'}</span></td><td></td></tr></tbody></table>
       ${docs.length ? `<h3>Documents envoyés</h3><table class="t resp"><thead><tr><th>Document</th><th>Expire le</th><th>Statut</th><th></th></tr></thead><tbody>${docs.map(d => `<tr><td data-l="Document">${esc(docLabel(d.kind))}${d.label ? ' – ' + esc(d.label) : ''}<br><span class="hint">envoyé le ${fmtDate(d.uploaded_at)}</span></td>
-        <td data-l="Expire le">${fmtDate(d.expires_on) || '–'}${AP.docActive(d, TODAY) || d.status === 'rejected' ? '' : ' <span class="pill rejected">expiré / sans date</span>'}</td><td data-l="Statut"><span class="pill ${d.status === 'validated' ? 'approved' : d.status === 'rejected' ? 'rejected' : 'pending'}">${{ pending: 'en attente', validated: 'validé', rejected: 'refusé' }[d.status]}</span>${d.note ? `<br><span class="hint">${esc(d.note)}</span>` : ''}</td>
+        <td data-l="Expire le">${fmtDate(d.expires_on) || '–'}${AP.docActive(d, TODAY) || d.status === 'rejected' ? '' : ' <span class="pill rejected">expiré / sans date</span>'}</td><td data-l="Statut"><span class="pill ${d.status === 'validated' ? 'approved' : d.status === 'rejected' ? 'rejected' : 'pending'}">${{ pending: 'en attente', validated: 'validé', rejected: 'refusé' }[d.status]}</span>${d.note ? `<br><span class="hint"><span translate="no">${esc(d.note)}</span></span>` : ''}</td>
         <td><div class="row"><button class="btn small" data-open-doc="${esc(d.path)}">Voir</button><button class="btn small bad" data-del-doc="${esc(d.id)}" data-path="${esc(d.path)}">Supprimer</button></div></td></tr>`).join('')}</tbody></table>` : ''}
       <h3>Envoyer un justificatif</h3>
-      <form id="f-doc" class="grid2"><label class="f">Type<select class="i" name="kind">${Object.entries(DOC_KINDS).map(([k, v]) => `<option value="${k}">${esc(v.fr)}</option>`).join('')}</select></label>
+      <form id="f-doc" class="grid2"><label class="f">Type<select class="i" name="kind">${Object.entries(DOC_KINDS).map(([k, v]) => `<option value="${k}">${esc((window.AngorPick || (o => o && o.fr))(v))}</option>`).join('')}</select></label>
         <label class="f">Libellé (facultatif)<input class="i" name="label" placeholder="ex. Kbis du 02/10/2026, ISO 18788"></label>
         <label class="f"><span id="doc-exp-l">Date de fin de validité (si applicable)</span><input class="i" name="expires_on" type="date"></label>
         <label class="f">Fichier<input class="i" name="file" type="file" accept="application/pdf,image/jpeg,image/png" required></label>
@@ -227,7 +228,7 @@
   function requestsCard() {
     if (!requests.length) return '<div class="card"><h2>Demandes reçues</h2><p class="hint">Aucune demande pour l\'instant. Les clients validés peuvent vous écrire depuis votre fiche.</p></div>';
     return `<div class="card"><h2>Demandes reçues <span class="badge">${requests.filter(r => r.status === 'new').length || ''}</span></h2>${requests.map(r => `<div class="check-card"><div class="h"><strong>${esc(r.requester_label || 'Client')}</strong><span class="hint">${fmtDate(r.created_at)}</span></div>
-      <p class="hint">${r.category ? esc(AP.catLabel(r.category)) : ''}${r.country ? ' · ' + esc(cname(r.country)) : ''}${r.period ? ' · ' + esc(r.period) : ''}</p><p>${esc(r.message)}</p>
+      <p class="hint">${r.category ? esc(AP.catLabel(r.category)) : ''}${r.country ? ' · ' + esc(cname(r.country)) : ''}${r.period ? ' · ' + esc(r.period) : ''}</p><p><span translate="no">${esc(r.message)}</span></p>
       <label class="f">Statut<select class="i" data-req="${esc(r.id)}" style="max-width:220px">${[['new', 'nouvelle'], ['read', 'lue'], ['answered', 'répondue'], ['closed', 'close']].map(([k, l]) => `<option value="${k}"${r.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div>`).join('')}</div>`;
   }
   function reviewsCard() {

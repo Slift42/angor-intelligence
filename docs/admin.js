@@ -5,8 +5,9 @@
   const $ = s => document.querySelector(s);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   try { const th = JSON.parse(localStorage.getItem('vs-theme')); if (th) document.documentElement.dataset.theme = th; } catch (e) { /* */ }
-  const COUNTRIES = ((window.VS_COUNTRIES || {}).features || []).map(f => f.properties).sort((a, b) => a.name_fr.localeCompare(b.name_fr));
-  const cname = iso => (COUNTRIES.find(c => c.iso2 === iso) || {}).name_fr || iso || '';
+  const cn = c => (window.AngorLang === 'en' ? c.name_en || c.name_fr : c.name_fr) || '';
+  const COUNTRIES = ((window.VS_COUNTRIES || {}).features || []).map(f => f.properties).sort((a, b) => cn(a).localeCompare(cn(b)));
+  const cname = iso => cn(COUNTRIES.find(c => c.iso2 === iso) || {}) || iso || '';
   const CITIES = ((window.VS_CITIES || {}).cities || []);
   const fmt = d => d ? new Date(d).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
   const main = $('#main');
@@ -102,7 +103,7 @@
           ${AP && !AP.canVerify(docs) && p.status !== 'verified' ? '<span class="hint">Vérification possible après validation de l\'immatriculation.</span>' : ''}</td></tr>`; }).join('')}</tbody></table>`
         : '<p class="hint">Aucune fiche prestataire pour l\'instant. Les prestataires s\'inscrivent depuis compte.html (« Prestataire de services »).</p>'}</div>
       <div class="card"><h2>Avis récents</h2>${previews.length ? `<table class="t resp"><thead><tr><th>Avis</th><th>Prestataire</th><th>Statut</th></tr></thead><tbody>${previews.map(r => `<tr>
-        <td>${'★'.repeat(r.rating)} ${esc(r.title || '')}<br><span class="hint">${esc(r.author_label || '')} · ${fmt(r.created_at)}</span><br>${esc(r.comment)}</td>
+        <td>${'★'.repeat(r.rating)} ${esc(r.title || '')}<br><span class="hint">${esc(r.author_label || '')} · ${fmt(r.created_at)}</span><br><span translate="no">${esc(r.comment)}</span></td>
         <td>${esc((provs.find(p => p.id === r.provider_id) || {}).name || '')}</td>
         <td>${r.status === 'published' ? `<button class="btn small bad" data-rev="${esc(r.id)}" data-st="hidden">Masquer</button>` : `<button class="btn small" data-rev="${esc(r.id)}" data-st="published">Republier</button>`}</td></tr>`).join('')}</tbody></table>` : '<p class="hint">Aucun avis.</p>'}</div>`;
     $('#body').onclick = async ev => {
@@ -132,7 +133,7 @@
         <label class="f">Message<textarea class="i" name="message" maxlength="500" placeholder="Consignes : restez à l'abri, évitez le centre-ville…"></textarea></label>
         <div class="seg" id="area-type"><button type="button" data-a="all" aria-pressed="${!pre.lat && !pre.iso}">Tous</button><button type="button" data-a="country" aria-pressed="${!!pre.iso && !pre.lat}">Un pays</button><button type="button" data-a="circle" aria-pressed="${!!pre.lat}">Autour d'un lieu</button></div>
         <div class="grid2">
-          <label class="f" data-for="country">Pays<select class="i" name="iso">${COUNTRIES.map(c => `<option value="${c.iso2}"${c.iso2 === pre.iso ? ' selected' : ''}>${esc(c.name_fr)}</option>`).join('')}</select></label>
+          <label class="f" data-for="country">Pays<select class="i" name="iso">${COUNTRIES.map(c => `<option value="${c.iso2}"${c.iso2 === pre.iso ? ' selected' : ''}>${esc(cn(c))}</option>`).join('')}</select></label>
           <label class="f" data-for="circle">Ville ou lieu<input class="i" name="place" list="cities" value="${esc(pre.place)}" placeholder="Ex. Bamako"><datalist id="cities">${CITIES.slice(0, 1500).map(c => `<option value="${esc(c[0])} (${c[1]})">`).join('')}</datalist></label>
           <label class="f" data-for="circle">Rayon (km)<input class="i" name="radius" type="number" min="1" max="2000" value="50"></label>
           <label class="f">Organisation (facultatif)<input class="i" name="organization" placeholder="Toutes"></label>
@@ -195,7 +196,7 @@
     const L = { safe: ['En sécurité', 'approved'], help: ['Besoin d\'aide', 'rejected'], not_concerned: ['Pas concerné', ''] };
     const rows = t.map(u => ({ u, r: byU[u.id] })).concat(resp.filter(r => !t.some(u => u.id === r.user_id)).map(r => ({ u: users.find(x => x.id === r.user_id) || { full_name: '?' }, r })))
       .sort((a, b) => (a.r ? (a.r.status === 'help' ? 0 : 2) : 1) - (b.r ? (b.r.status === 'help' ? 0 : 2) : 1));
-    return `<div class="check-card"><div class="h"><strong>${esc(c.title)}</strong><span><span class="pill ${open ? 'pending' : ''}">${open ? 'en cours' : 'clôturé'}</span></span></div>
+    return `<div class="check-card"><div class="h"><strong><span translate="no">${esc(c.title)}</span></strong><span><span class="pill ${open ? 'pending' : ''}">${open ? 'en cours' : 'clôturé'}</span></span></div>
       <div class="hint">${esc(areaLabel(c.area))}${c.organization ? ' · ' + esc(c.organization) : ''} · envoyé le ${fmt(c.created_at)} · jusqu'au ${fmt(c.expires_at)}</div>
       ${c.message ? `<p>${esc(c.message)}</p>` : ''}
       <div class="stats" style="margin:8px 0"><div class="stat"><div class="n">${t.length}</div><div class="l">concernés</div></div>
@@ -252,8 +253,8 @@
       ${weeks.length ? `<div class="card"><h2>Historique</h2><div class="scroll"><table class="t"><thead><tr><th>Semaine</th><th>Jugés</th><th>Précision</th><th>Bonne catégorie</th></tr></thead><tbody>
         ${weeks.map(w => { const s = qualStats(labels.filter(l => l.week === w)); return `<tr><td>${esc(w)}</td><td>${s.n}</td><td${s.prec != null && s.prec < 0.85 ? ' style="color:var(--bad)"' : ''}>${pct(s.prec)}</td><td>${pct(s.catok)}</td></tr>`; }).join('')}</tbody></table></div>
         <p class="hint">Référence : 65 % avec les mots-clés seuls (jeu de contrôle de novembre), ≈ 88 % mesurés à la main sur les 51 premières fiches IA.</p></div>` : ''}
-      <div class="card" id="q-list">${items.length ? items.map(e => `<div class="check-card" data-q="${esc(e.id)}"><div class="h"><strong>${esc(e.title_fr || e.title)}</strong></div>
-          <div class="hint">${esc([e.date && fmt(e.date), (cats[e.category] || {}).fr || e.category, e.severity && 'gravité ' + e.severity, e.place, e.country, e.source].filter(Boolean).join(' · '))}${e.url ? ` · <a href="${esc(e.url)}" target="_blank" rel="noopener">source</a>` : ''}</div>
+      <div class="card" id="q-list">${items.length ? items.map(e => `<div class="check-card" data-q="${esc(e.id)}"><div class="h"><strong>${esc(window.AngorTitle ? AngorTitle(e) : e.title_fr || e.title)}</strong></div>
+          <div class="hint">${esc([e.date && fmt(e.date), (window.AngorPick || (o => o && o.fr))(cats[e.category]) || e.category, e.severity && 'gravité ' + e.severity, e.place, e.country, e.source].filter(Boolean).join(' · '))}${e.url ? ` · <a href="${esc(e.url)}" target="_blank" rel="noopener">source</a>` : ''}</div>
           <div class="row" style="margin-top:6px">${Object.entries(VERDICT).map(([k, [l, c]]) => `<button class="btn small ${mine[e.id] === k ? c || 'primary' : ''}" data-v="${k}" aria-pressed="${mine[e.id] === k}">${l}</button>`).join('')}</div></div>`).join('')
         : '<p class="empty">Aucun événement classé par l\'IA cette semaine.</p>'}</div>`;
     $('#q-list').onclick = async ev => {

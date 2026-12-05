@@ -22,7 +22,8 @@
   const rank = l => LEVELS.indexOf(l);
   const fmtT = d => new Date(d).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const fmtDay = d => new Date(d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
-  const nom = o => (o && (o.fr || o.en)) || '';
+  const T = s => (window.AngorTr ? window.AngorTr(s) : s);
+  const nom = o => (window.AngorPick ? AngorPick(o) : o && (o.fr || o.en)) || '';
   const S = { day: 0, sector: '', chain: null, data: null, map: null, layer: null, zone: 'FR', fam: '' };
   const famOf = c => c.famille || 'meteo';
   // v0.36 : mode analyste (?analyste=1) : confirmer ou infirmer une prévision, puis exporter config/foresight/verdicts.json
@@ -47,7 +48,7 @@
     if (!e) return '';
     const unit = e.var ? (QUAL.test(e.var) ? (e.valeur ? '' : ' (aucune)') : ` (valeur ${e.valeur == null ? '—' : esc(e.valeur)})`) : e.op ? ` (${{ ET: 'toutes', OU: 'l’une', K: `${e.k} parmi`, SEQ: 'puis' }[e.op] || esc(e.op)})` : '';
     const kids = (e.criteres || []).map(why).join('');
-    return `<li>${esc(e.label || (e.op === 'ET' ? 'Toutes les conditions' : e.op === 'OU' ? 'L’une des conditions' : 'Conditions'))}${unit} <span class="deg">· ${Math.round((e.degre || 0) * 100)} %</span>${e.absente ? ' <span class="deg">(donnée absente)</span>' : ''}${kids ? `<ul class="why">${kids}</ul>` : ''}</li>`;
+    return `<li>${esc(e.label ? T(e.label) : (e.op === 'ET' ? 'Toutes les conditions' : e.op === 'OU' ? 'L’une des conditions' : 'Conditions'))}${unit} <span class="deg">· ${Math.round((e.degre || 0) * 100)} %</span>${e.absente ? ' <span class="deg">(donnée absente)</span>' : ''}${kids ? `<ul class="why">${kids}</ul>` : ''}</li>`;
   }
 
   function render() {
