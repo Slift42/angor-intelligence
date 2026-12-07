@@ -224,8 +224,19 @@ Flux RSS / Atom lus par le connecteur générique `rss` en mode `"filter": "none
 | JPCERT/CC (Japon) | `/english/rss/jpcert-en.rdf` | toutes les alertes | contenu public, attribution |
 | Centre canadien pour la cybersécurité | `/webservice/en/rss/alerts` (Atom) | alertes `(ALaa-nnn)` seulement, pas les avis éditeurs `(AV…)` | Licence du gouvernement ouvert – Canada |
 
-Non retenus : CISA (le flux des avis refuse le robot), ACSC australien et CSA de Singapour (flux injoignables),
-HKCERT (bulletins sans niveau de gravité).
+| ASD's ACSC (Australie), v0.49 | `cyber.gov.au/rss/alerts` | toutes les alertes (moins d'une par semaine : vulnérabilités critiques exploitées, campagnes visant l'Australie) ; le flux « advisories » (avis longs, quotidiens) n'est pas repris | © Commonwealth of Australia (ASD) : titre, lien et chapeau cités avec attribution (usage loyal), cotation A |
+| HKCERT (Hong Kong), v0.49 | `hkcert.org/getrss/en/securitybulletin` (jeu de données DATA.GOV.HK) | bulletins dont le titre signale une exploitation active (`exploit`, `zero-day`, `in the wild`), un rançongiciel ou un risque « extremely high » ; le flux n'a pas de champ de gravité (champs `title`, `link`, `guid`, `pubDate`, `category`, `description`) | DATA.GOV.HK : réutilisation libre, commerciale ou non, selon ses conditions ; propriété du HKCERT, attribution ; cotation A |
+
+Non retenus : CISA (le flux des avis refuse le robot), CSA de Singapour (pas de flux RSS public trouvé le 07/12),
+NCSC de Nouvelle-Zélande (pages HTML seulement), CERT-In (Inde, pas de flux). ACSC et HKCERT, écartés en v0.42
+(flux injoignables depuis le cloud, bulletins sans gravité), sont repris en v0.49 : le flux de l'ACSC publie toujours
+(dernier article mi-novembre 2026 selon un agrégateur public) et le filtre de titres du HKCERT ne garde que
+l'exploitation active. **À vérifier sur le PC** : `python collecte.py --only acsc_alerts` puis `--only hkcert_bulletins`.
+
+Familles servies : **cyber**. Les alertes des CERT qui nomment un pays (`country` du flux) alimentent la variable
+`alerte_cert_7j` de la chaîne `CYBER_CAMPAGNE` (v0.49) ; restées dans le Fil, elles ne peuvent pas confirmer la
+prévision (seules les cyberattaques constatées sur la carte le peuvent : bloc `verification`, catégorie `cyber` et mots
+en 15 langues).
 
 ## Sûreté maritime : NGA ASAM (v0.44, séance autonome du 04/12)
 

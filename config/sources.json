@@ -1463,6 +1463,42 @@
       "_comment": "v0.42 – flux « alertes et avis » : seules les alertes (référence ALaa-nnn) sont gardées, pas les avis éditeurs (AV)."
     },
     {
+      "id": "acsc_alerts",
+      "type": "rss",
+      "enabled": true,
+      "name": "ASD's ACSC (Australie) – alertes",
+      "license": "© Commonwealth of Australia (ASD) : titre, lien et chapeau cités avec attribution (usage loyal, aucune reproduction du texte)",
+      "lang": "en",
+      "url": "https://www.cyber.gov.au/rss/alerts",
+      "filter": "none",
+      "category": "cyber",
+      "country": "AU",
+      "reliability": "A",
+      "_comment": "v0.49 (séance autonome du 07/12/2026) – alertes du centre australien de cybersécurité (moins d'une par semaine : vulnérabilités critiques exploitées, campagnes visant l'Australie). Le flux « advisories » (avis longs, quotidiens) n'est pas repris."
+    },
+    {
+      "id": "hkcert_bulletins",
+      "type": "rss",
+      "enabled": true,
+      "name": "HKCERT (Hong Kong) – bulletins de sécurité",
+      "license": "DATA.GOV.HK : réutilisation libre, commerciale ou non, selon ses conditions d'utilisation ; propriété du HKCERT, cité avec attribution",
+      "lang": "en",
+      "url": "https://www.hkcert.org/getrss/en/securitybulletin",
+      "filter": "none",
+      "category": "cyber",
+      "country": "HK",
+      "reliability": "A",
+      "keywords": [
+        "exploit",
+        "zero-day",
+        "0-day",
+        "in the wild",
+        "ransomware",
+        "extremely high"
+      ],
+      "_comment": "v0.49 (séance autonome du 07/12/2026) – plusieurs bulletins par jour sur des vulnérabilités d'éditeurs : seuls les titres qui signalent une exploitation active, un rançongiciel ou un risque « extrêmement élevé » sont gardés (le flux n'a pas de champ de gravité)."
+    },
+    {
       "id": "africanews_en",
       "type": "rss",
       "enabled": true,

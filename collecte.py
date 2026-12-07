@@ -425,7 +425,8 @@ def main():
     providers.update(settings, log)  # annuaire : inscrits (Supabase) + repérés par Angor → docs/data/providers.js
     # chaînes de risque composées (étape 1) : prévisions Open-Meteo + vigilances + agenda → data/chains.json (jamais bloquant)
     chains.run(payload["events"], agenda_events, settings, log, now, world_step=True,   # + monde (v0.34), sécurité (v0.35)
-               context={"countries": country_risk, "pulse": pulse_idx, "transport": transport.flags(store["state"])})
+               context={"countries": country_risk, "pulse": pulse_idx, "transport": transport.flags(store["state"]),
+                        "news": payload["news"]})   # v0.49 : alertes des CERT nationaux (chaîne cyber)
     try:  # Angor Coordination : faisceaux d'anticipation évalués par le robot (organisations volontaires seulement)
         coordination.run(payload, agenda_events, settings, log)
     except Exception as exc:  # ne fait jamais échouer la collecte

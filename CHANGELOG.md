@@ -4,6 +4,25 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.49 – Cyber hors d'Europe : CERT australien et hongkongais, chaîne de risque cyber (séance autonome du 07/12/2026)
+
+**Utilisateur.**
+- **Fil cyber : deux CERT d'Asie-Pacifique** : les alertes du centre australien de cybersécurité (ASD's ACSC) et, parmi
+  les bulletins du HKCERT (Hong Kong), ceux qui signalent une faille exploitée, un « zero-day » ou un rançongiciel.
+  Le Fil cyber couvre désormais 8 CERT, dont 4 hors d'Europe (Japon, Canada, Australie, Hong Kong).
+- **Risques à venir, zone Monde : nouvelle famille « Cyber »** (filtre Famille) et nouvelle chaîne **« Campagne cyber →
+  entreprises, services publics »**, à l'échelle du pays : alerte quand les cyberattaques signalées dans un pays
+  augmentent nettement (au moins 1 à 3 sur 7 jours et un rythme 1,5 à 3 fois l'habituel) ; pré-alerte au plus quand un
+  CERT national lance une alerte dans un pays déjà touché le mois précédent. Comme les autres chaînes, elle est
+  vérifiée après coup : une cyberattaque constatée dans le pays (presse en 15 langues) la confirme ; une alerte de CERT
+  ne le peut pas (pas de raisonnement circulaire).
+
+**Développeur.** `config/sources.json` (`acsc_alerts`, `hkcert_bulletins`, connecteur `rss` en mode Fil),
+`config/foresight/chains/securite/cyber_campagne.json`, `veille/chains_securite.py` (variables `cyber_pays_7j`,
+`cyber_pays_30j`, `cyber_anomalie`, `alerte_cert_7j` ; `series(…, news=)`), `veille/chains.py` (`SECURITY`),
+`collecte.py` (le Fil passe dans le contexte des chaînes), `docs/risques.js` (famille « Cyber »), traductions
+(`tools/i18n_en.json`, `tools/risk_workbook_en.json`) ; tests `tests/test_cyber_hors_europe.py`.
+
 ## v0.48 – Chargement par période et contexte du lieu (chantiers UX 1 et 2 du benchmark)
 
 **Utilisateur.**
