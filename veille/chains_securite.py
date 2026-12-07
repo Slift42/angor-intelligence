@@ -36,7 +36,7 @@ TERROR = ({"terrorism", "attack"}, 200)
 VARIABLES = ["troubles_7j", "troubles_anomalie", "violences_7j", "violences_anomalie", "crime_7j", "crime_anomalie",
              "politique_7j", "terrorisme_30j", "election_proche", "greve_annoncee", "rassemblement", "niveau_pays",
              "pulse", "pulse_baisse_7j", "epidemie_pays_7j", "epidemie_pays_30j", "epidemie_anomalie", "coupure_internet_7j",
-             "czib_actif", "avis_maritime"]
+             "czib_actif", "avis_maritime", "cyber_pays_7j", "cyber_pays_30j", "cyber_anomalie", "alerte_cert_7j"]
 DEFAULTS = {"enabled": True, "node_timeout_s": 90, "max_points_out": 60}
 
 
@@ -104,18 +104,30 @@ def _days(agenda, types, iso, before=0, after=0):
     return out
 
 
-def _health_by_country(events, now_s):
+def _health_by_country(events, now_s, category="health"):
     """Épidémies (catégorie health) par pays, toutes précisions (une alerte OMS vise souvent un pays entier) :
-    {pays: (7 derniers jours, 23 jours précédents)}."""
+    {pays: (7 derniers jours, 23 jours précédents)}. Même calcul pour les cyberattaques (`category="cyber"`, v0.49)."""
     out = {}
     for e in events or []:
-        if e.get("category") != "health" or not e.get("country"):
+        if e.get("category") != category or not e.get("country"):
             continue
         t = _ts(e.get("date"))
         if t is None or t < now_s - 30 * 86400:
             continue
         a, b = out.get(e["country"].upper(), (0, 0))
         out[e["country"].upper()] = (a + 1, b) if t >= now_s - 7 * 86400 else (a, b + 1)
+    return out
+
+
+def _cert_by_country(news, now_s):
+    """Alertes cyber des CERT nationaux (Fil, catégorie cyber, pays du flux) des 7 derniers jours : {pays: nombre}.
+    Les lignes sans pays (CISA KEV, CERT-EU, CERT-FR) ne visent pas un pays en particulier et ne comptent pas."""
+    out = {}
+    for n in news or []:
+        t = _ts(n.get("date"))
+        if n.get("category") != "cyber" or not n.get("country") or t is None or not now_s - 7 * 86400 <= t <= now_s + H:
+            continue
+        out[n["country"].upper()] = out.get(n["country"].upper(), 0) + 1
     return out
 
 
@@ -138,10 +150,11 @@ def _outages_by_country(events, now_s):
     return {iso: len(d) for iso, d in days.items()}
 
 
-def series(points, events, agenda, countries, pulse, now, transport=None):
+def series(points, events, agenda, countries, pulse, now, transport=None, news=None):
     """{id: {time, vars}} sur une grille horaire de J-1 à J+7."""
     now_s = int(now.timestamp()) // H * H
     health = _health_by_country(events, now_s)
+    cyber, cert = _health_by_country(events, now_s, "cyber"), _cert_by_country(news, now_s)
     outages = _outages_by_country(events, now_s)
     times = [now_s - 24 * H + k * H for k in range(24 * 8)]
     grids = {name: _grid(events, cats) for name, (cats, _) in FAMILIES.items()}
@@ -160,6 +173,9 @@ def series(points, events, agenda, countries, pulse, now, transport=None):
         v["terrorisme_30j"] = _near(tgrid, p, TERROR[1], now_s - 30 * 86400, now_s + H)
         h7, h23 = health.get(iso, (0, 0))
         v["epidemie_pays_7j"], v["epidemie_pays_30j"], v["epidemie_anomalie"] = h7, h7 + h23, _anomaly(h7, h23)
+        c7, c23 = cyber.get(iso, (0, 0))
+        v["cyber_pays_7j"], v["cyber_pays_30j"], v["cyber_anomalie"] = c7, c7 + c23, _anomaly(c7, c23)
+        v["alerte_cert_7j"] = cert.get(iso, 0)
         v["coupure_internet_7j"] = outages.get(iso, 0)
         tr = (transport or {}).get(iso) or {}
         v["czib_actif"], v["avis_maritime"] = tr.get("czib_actif", 0), tr.get("avis_maritime", 0)
@@ -192,7 +208,8 @@ def run(events, agenda_events, settings, log, now=None, context=None, learned=No
         if learned:
             chs = learned(chs)
         ctx = context or {}
-        ser = series(pts, events, agenda_events, ctx.get("countries"), ctx.get("pulse"), now, ctx.get("transport"))
+        ser = series(pts, events, agenda_events, ctx.get("countries"), ctx.get("pulse"), now, ctx.get("transport"),
+                     ctx.get("news"))
         res = chains.evaluate(chs, pts, ser, now, timeout=int(cfg["node_timeout_s"]), max_points_out=int(cfg["max_points_out"]))
         fam = {c["code"]: c.get("famille") or "securite" for c in chs}
         for r in res:

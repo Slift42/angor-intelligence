@@ -7,7 +7,8 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
-| 07/12/2026 | axe B/C | Vérification des 6 chaînes France (23 à 37 mots, langues frontalières, `mots_exclus` : « delays » seul retiré, Rafale, gale, Blanche-Neige…) ; source NOAA CPHC (cyclones du Pacifique central, domaine public) ; tests | « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » |
+| 07/12/2026 | axe B/C | Vérification des 6 chaînes France (23 à 37 mots, langues frontalières, `mots_exclus` : « delays » seul retiré, Rafale, gale, Blanche-Neige…) ; source NOAA CPHC (cyclones du Pacifique central, domaine public) ; tests | « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » (n° 31) |
+| 07/12/2026 | axe A/C | Sources cyber hors d'Europe : ACSC (Australie, alertes) et HKCERT (Hong Kong, bulletins d'exploitation active) ; chaîne `CYBER_CAMPAGNE` (famille cyber, échelle du pays, vérification multilingue, alertes CERT exclues de la confirmation) ; famille « Cyber » sur « Risques à venir » (v0.49) | n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » |
 | 04/12/2026 | axe A/C | Source mondiale NGA ASAM (sûreté maritime : piraterie, abordages, détournements, attaques de navires) ; preuves pour la vérification des chaînes criminalité et violence ; pays des eaux et noms de mers ; cotation A | « Séance autonome 2026-12-04 : NGA ASAM, sûreté maritime mondiale » |
 | 04/12/2026 | axe C | Source Océanie : avis aux voyageurs de l'Australie (Smartraveller, DFAT, CC BY), 6e gouvernement de la note pays, lecture tolérante de l'export ; tests | « Séance autonome 2026-12-04 : Smartraveller, avis aux voyageurs de l'Australie » |
 | 03/12/2026 | axe A/B/C | Source EASA CZIB (espaces aériens de zone de conflit, monde) ; vérification multilingue des 8 chaînes mondiales à mots (20 à 50 mots, 15 à 20 langues, racines `*`, écritures sans espaces) ; `mots_exclus` contre les fausses confirmations (« air strike », « protesters storm », « Nevada », « incendie » d'immeuble) | « Séance autonome 2026-12-03 : EASA CZIB et vérification multilingue » |
@@ -49,7 +50,8 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   (preuves du registre) ; si elle reste nulle pour une langue, c'est que la presse de cette langue manque (axe C) ;
 - sources encore à trouver : MARAD/MSCI (avis maritimes américains : abonnement GovDelivery, pas de flux RSS public
   trouvé le 03/12 ; fait depuis en v0.39), NGA ASAM (fait le 04/12, PR n° 16 ; l'API `msi.nga.mil` répond 503 aux machines de GitHub depuis
-  novembre selon un autre projet public), CERT hors d'Europe (ACSC Australie, CCCS Canada, JPCERT : flux RSS publics).
+  novembre selon un autre projet public), CERT hors d'Europe (CCCS Canada et JPCERT en v0.42 ; ACSC Australie et HKCERT
+  faits le 07/12 ; restent CSA Singapour, CERT-In, NCSC Nouvelle-Zélande : pas de flux RSS public trouvé le 07/12).
 - Compteur des sources ajoutées par les séances : **Monde (zones de conflit hors d'Europe : Moyen-Orient, Afrique,
   Amérique latine) : +1, EASA CZIB (03/12)** ; à reporter dans le tableau par région de la PR Cloudflare Radar.
 
@@ -68,6 +70,10 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   MDAT-GoG, IMB.
 - Aviation : EASA CZIB fait en v0.39 ; reste NOTAM FAA (clé gratuite).
 - Prix alimentaires et carburant : FAO FPMA, WFP VAM ; migrations : UNHCR, OIM DTM.
+- Cyber, suite (séance du 07/12) : la chaîne `CYBER_CAMPAGNE` ne voit que les CERT qui nomment leur pays ; donner un
+  pays aux lignes CISA KEV (US) et CERT-FR (FR) demanderait de vérifier l'effet sur le filtre pays du Fil (pas fait) ;
+  ajouter des CERT d'Afrique et d'Amérique latine (CERT.br, CSIRT Chili, ngCERT…) si des flux publics existent ;
+  après 2 semaines, lire la fiabilité de la chaîne (la catégorie `cyber` de la presse est-elle assez fournie ?).
 - Chaîne « infrastructures » (panne électrique, câble) : les fiches Cloudflare Radar portent la cause ; reste à écrire
   la chaîne et son bloc `verification`.
 - Maritime, suite (séance du 04/12) : chaîne « menace maritime » (axe A : incidents NGA ASAM des 30 derniers jours par
@@ -96,10 +102,16 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 ## Actions en attente de Stef
 
-- PR « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » : après
+- PR n° 31 « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » : après
   fusion, `python collecte.py --only nhc_cpac` (zéro fiche est normal hors saison : la saison du Pacifique central va
   du 1er juin au 30 novembre) ; « État des sources » doit montrer la source sans erreur. Aucun crédit nouveau (NOAA
   déjà citée).
+- PR n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » : après fusion, sur le PC,
+  `python collecte.py --only acsc_alerts` puis `python collecte.py --only hkcert_bulletins` (attendu : quelques lignes
+  « cyber » dans le Fil, pays AU et HK ; 0 ligne HKCERT est normal si aucune faille exploitée n'est signalée) ; ajouter
+  les deux crédits dans `config/legal.json` (texte exact dans la PR) ; après publication, filtre Famille → Cyber sur
+  « Risques à venir », zone Monde.
+
 - **Travel buddy avec IA** (chantier 5 ci-dessus) : créer le relais Cloudflare `angor-buddy` (partie E du guide de mise
   en ligne), y mettre la clé Anthropic comme secret du Worker (jamais dans le dépôt, le site ni le chat), activer le
   plafond de dépenses sur la console Anthropic, puis renseigner `ai_url` dans `config/settings.json`.
@@ -132,9 +144,9 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 | Région | Sources | Détail |
 |---|---|---|
-| Monde | 1 | Cloudflare Radar (03/12/2026) |
+| Monde | 3 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12) |
 | Afrique | 0 | |
 | Amérique latine | 0 | |
-| Asie | 0 | |
+| Asie | 1 | HKCERT, Hong Kong (07/12) |
 | Moyen-Orient | 0 | |
-| Océanie | 1 | NOAA CPHC, cyclones du Pacifique central (07/12/2026) |
+| Océanie | 3 | Smartraveller (04/12), ACSC, Australie (07/12), NOAA CPHC, cyclones du Pacifique central (07/12) |

@@ -6,8 +6,6 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 
 ## v0.50 – Vérification des chaînes France et cyclones du Pacifique central (séance autonome du 07/12/2026)
 
-Numéro choisi après la v0.49 de la PR n° 30 (CERT d'Asie-Pacifique), pas encore fusionnée.
-
 **Utilisateur.**
 - **Risques à venir, zone France** : la ligne « Fiabilité sur 60 jours » des 6 chaînes France (aéroports, canicule,
   crue, feux, tempête, verglas) devient plus juste. Une prévision n'est plus confirmée par un titre sans rapport
@@ -22,6 +20,26 @@ Numéro choisi après la v0.49 de la PR n° 30 (CERT d'Asie-Pacifique), pas enco
 feu_habitation,tempete_habitation,verglas_auto}.json` (23 à 37 mots, `mots_exclus`) ; source `nhc_cpac`
 (`official_rss`) dans `config/sources.json` ; `tests/test_verification_france.py` ; `doc/CONNECTEURS.md`,
 `doc/FORESIGHT_APPRENTISSAGE.md`, `doc/TESTS.md`.
+## v0.49 – Cyber hors d'Europe : CERT australien et hongkongais, chaîne de risque cyber (séance autonome du 07/12/2026)
+
+**Utilisateur.**
+- **Fil cyber : deux CERT d'Asie-Pacifique** : les alertes du centre australien de cybersécurité (ASD's ACSC) et, parmi
+  les bulletins du HKCERT (Hong Kong), ceux qui signalent une faille exploitée, un « zero-day » ou un rançongiciel.
+  Le Fil cyber couvre désormais 8 CERT, dont 4 hors d'Europe (Japon, Canada, Australie, Hong Kong).
+- **Risques à venir, zone Monde : nouvelle famille « Cyber »** (filtre Famille) et nouvelle chaîne **« Campagne cyber →
+  entreprises, services publics »**, à l'échelle du pays : alerte quand les cyberattaques signalées dans un pays
+  augmentent nettement (au moins 1 à 3 sur 7 jours et un rythme 1,5 à 3 fois l'habituel) ; pré-alerte au plus quand un
+  CERT national lance une alerte dans un pays déjà touché le mois précédent. Comme les autres chaînes, elle est
+  vérifiée après coup : une cyberattaque constatée dans le pays (presse en 15 langues) la confirme ; une alerte de CERT
+  ne le peut pas (pas de raisonnement circulaire).
+
+**Développeur.** `config/sources.json` (`acsc_alerts`, `hkcert_bulletins`, connecteur `rss` en mode Fil),
+`config/foresight/chains/securite/cyber_campagne.json`, `veille/chains_securite.py` (variables `cyber_pays_7j`,
+`cyber_pays_30j`, `cyber_anomalie`, `alerte_cert_7j` ; `series(…, news=)`), `veille/chains.py` (`SECURITY`),
+`collecte.py` (le Fil passe dans le contexte des chaînes), `docs/risques.js` (famille « Cyber »), traductions
+(`tools/i18n_en.json`, `tools/risk_workbook_en.json`) ; tests `tests/test_cyber_hors_europe.py`. Correctif de l'intégration continue :
+`pyyaml` ajouté à `requirements-dev.txt` (le test de la v0.47 `tests/test_sauvegarde_memoire.py` l'importe ; les
+tests GitHub échouaient sans lui).
 
 ## v0.48 – Chargement par période et contexte du lieu (chantiers UX 1 et 2 du benchmark)
 
