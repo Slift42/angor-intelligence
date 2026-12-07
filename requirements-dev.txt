@@ -2,3 +2,4 @@
 pytest>=8
 ruff>=0.6
 openpyxl>=3.1   # tools/build_risk_workbook.py (classeur de revue des risques)
+pyyaml>=6       # tests/test_sauvegarde_memoire.py (lecture du modèle de workflow, v0.47)
