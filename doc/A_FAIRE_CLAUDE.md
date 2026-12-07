@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 07/12/2026 | axe B/C | Vérification des 6 chaînes France (23 à 37 mots, langues frontalières, `mots_exclus` : « delays » seul retiré, Rafale, gale, Blanche-Neige…) ; source NOAA CPHC (cyclones du Pacifique central, domaine public) ; tests | « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » |
 | 04/12/2026 | axe A/C | Source mondiale NGA ASAM (sûreté maritime : piraterie, abordages, détournements, attaques de navires) ; preuves pour la vérification des chaînes criminalité et violence ; pays des eaux et noms de mers ; cotation A | « Séance autonome 2026-12-04 : NGA ASAM, sûreté maritime mondiale » |
 | 04/12/2026 | axe C | Source Océanie : avis aux voyageurs de l'Australie (Smartraveller, DFAT, CC BY), 6e gouvernement de la note pays, lecture tolérante de l'export ; tests | « Séance autonome 2026-12-04 : Smartraveller, avis aux voyageurs de l'Australie » |
 | 03/12/2026 | axe A/B/C | Source EASA CZIB (espaces aériens de zone de conflit, monde) ; vérification multilingue des 8 chaînes mondiales à mots (20 à 50 mots, 15 à 20 langues, racines `*`, écritures sans espaces) ; `mots_exclus` contre les fausses confirmations (« air strike », « protesters storm », « Nevada », « incendie » d'immeuble) | « Séance autonome 2026-12-03 : EASA CZIB et vérification multilingue » |
@@ -41,8 +42,9 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
    envoyée (des lieux et des événements, jamais des personnes), mention « aide à la décision » sous chaque réponse.
 
 **P1 – séance du 03/12 (12 h)** : après la vérification multilingue, à faire ensuite :
-- même travail pour les chaînes France (`config/foresight/chains/*.json`, mots français surtout : vérifier
-  « delays », trop générique, dans `aeroport_voyage`) et pour les chaînes sécurité sans mots (catégories seules) ;
+- ✅ chaînes France faites le 07/12 (v0.50) ; chaînes sécurité sans mots : laissées à la catégorie seule (décision
+  motivée dans `doc/FORESIGHT_APPRENTISSAGE.md`), à revoir si la production montre des incidents manqués faute de
+  catégorie ;
 - mesurer en production, après 2 semaines, la part des confirmations obtenues par un mot non anglais ou non français
   (preuves du registre) ; si elle reste nulle pour une langue, c'est que la presse de cette langue manque (axe C) ;
 - sources encore à trouver : MARAD/MSCI (avis maritimes américains : abonnement GovDelivery, pas de flux RSS public
@@ -78,6 +80,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   (travel.gc.ca, Licence du gouvernement ouvert) : flux ou JSON non trouvé le 04/12.
 - ReliefWeb sans appname : flux RSS par recherche (page « help ») ; adresse exacte de `disasters/rss.xml` non vérifiée
   depuis le cloud : à essayer sur le PC (`python -c "import requests;print(requests.get('https://reliefweb.int/disasters/rss.xml').text[:500])"`).
+- Cyclones hors bassins NOAA : JTWC (Pacifique Ouest, océan Indien ; flux RSS non confirmé par recherche le 07/12),
+  CMRS La Réunion (Météo-France, océan Indien Sud-Ouest), BoM (Australie). NOAA CPHC (Pacifique central) fait le 07/12.
+- Presse Amérique latine : déjà couverte par le catalogue `config/press_outlets.json` et la découverte des flux
+  (`outlet_feeds`) ; ne pas ajouter de flux `rss` en double (constat du 07/12 : Reforma, El Universo, Le Nouvelliste,
+  g1 y sont déjà).
 - Océanie : SPC/PPHSN (alertes santé du Pacifique), Fiji Meteorological Service (CAP ?), GeoNet (Nouvelle-Zélande, API
   publique séismes et volcans).
 - Compteur des sources ajoutées par les séances autonomes, par région : Océanie/avis officiels : **+1, Smartraveller
@@ -89,6 +96,10 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 ## Actions en attente de Stef
 
+- PR « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » : après
+  fusion, `python collecte.py --only nhc_cpac` (zéro fiche est normal hors saison : la saison du Pacifique central va
+  du 1er juin au 30 novembre) ; « État des sources » doit montrer la source sans erreur. Aucun crédit nouveau (NOAA
+  déjà citée).
 - **Travel buddy avec IA** (chantier 5 ci-dessus) : créer le relais Cloudflare `angor-buddy` (partie E du guide de mise
   en ligne), y mettre la clé Anthropic comme secret du Worker (jamais dans le dépôt, le site ni le chat), activer le
   plafond de dépenses sur la console Anthropic, puis renseigner `ai_url` dans `config/settings.json`.
@@ -126,4 +137,4 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 | Amérique latine | 0 | |
 | Asie | 0 | |
 | Moyen-Orient | 0 | |
-| Océanie | 0 | |
+| Océanie | 1 | NOAA CPHC, cyclones du Pacifique central (07/12/2026) |

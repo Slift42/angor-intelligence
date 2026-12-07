@@ -21,5 +21,11 @@
     {"fr": "Coupures d'électricité prolongées (assistance aux personnes fragiles)", "en": "Prolonged power cuts (help for vulnerable people)"},
     {"code": "CRUE_HAB", "fr": "Pluies associées : risque de crue", "en": "Associated rain: flood risk"}
   ],
-  "verification": {"categories": ["storm", "cyclone"], "mots": ["tempête", "tempete", "rafale", "vent violent", "arbres tombés", "toiture", "coup de vent", "storm", "gale", "windstorm"], "rayon_km": 60, "marge_h": 24}
+  "verification": {
+    "categories": ["storm", "cyclone"],
+    "mots": ["tempête", "rafale", "rafales", "vent violent", "vents violents", "coup de vent", "arbres tombés", "arbre tombé", "arbres arrachés", "toiture arrachée", "toitures arrachées", "toits arrachés", "tornade", "mini-tornade", "trombe marine", "trombes d'eau", "trombes d’eau", "storm", "windstorm", "tornado", "Sturm", "Orkan", "Sturmböen", "Unwetter", "temporal", "vendaval", "tempesta", "burrasca", "windhoos", "ekaitz*"],
+    "mots_exclus": ["tempête politique", "tempête médiatique", "tempête boursière", "tempête financière", "tempête sous un crâne", "stormed", "storming", "storm the", "protesters storm*", "brainstorm", "storm shadow", "desert storm", "storm of criticism", "Sturm auf", "Sturm der Entrüstung", "Sturm Graz", "dassault", "avion rafale", "avions rafale", "chasseurs rafale", "rafale de tirs", "rafales de tirs", "temporal político", "tempesta politica"],
+    "rayon_km": 60,
+    "marge_h": 24
+  }
 }

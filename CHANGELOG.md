@@ -4,6 +4,25 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.50 – Vérification des chaînes France et cyclones du Pacifique central (séance autonome du 07/12/2026)
+
+Numéro choisi après la v0.49 de la PR n° 30 (CERT d'Asie-Pacifique), pas encore fusionnée.
+
+**Utilisateur.**
+- **Risques à venir, zone France** : la ligne « Fiabilité sur 60 jours » des 6 chaînes France (aéroports, canicule,
+  crue, feux, tempête, verglas) devient plus juste. Une prévision n'est plus confirmée par un titre sans rapport
+  (« delays » d'un procès, l'avion Rafale, une épidémie de gale, « arrivé en trombe », « Blanche-Neige », « standard
+  inondé de messages »). Elle peut l'être par la presse des pays voisins quand l'incident touche Strasbourg, Bâle-Mulhouse,
+  Nice, Biarritz ou Lille (allemand, espagnol, basque, italien, néerlandais). Les seuils appris évolueront en conséquence.
+- **Carte** : les cyclones du **Pacifique central** (Hawaï, Kiribati, atolls ; bulletins du Central Pacific Hurricane
+  Center de la NOAA) arrivent sur la carte comme ceux de l'Atlantique et du Pacifique Est, un cyclone = une fiche,
+  cotée A, sous le nom « NOAA NHC ».
+
+**Développeur.** Blocs `verification` de `config/foresight/chains/{aeroport_voyage,canicule_sante,crue_habitation,
+feu_habitation,tempete_habitation,verglas_auto}.json` (23 à 37 mots, `mots_exclus`) ; source `nhc_cpac`
+(`official_rss`) dans `config/sources.json` ; `tests/test_verification_france.py` ; `doc/CONNECTEURS.md`,
+`doc/FORESIGHT_APPRENTISSAGE.md`, `doc/TESTS.md`.
+
 ## v0.48 – Chargement par période et contexte du lieu (chantiers UX 1 et 2 du benchmark)
 
 **Utilisateur.**

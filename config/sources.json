@@ -2052,6 +2052,25 @@
       "_comment": "v0.11"
     },
     {
+      "id": "nhc_cpac",
+      "type": "official_rss",
+      "enabled": true,
+      "name": "NOAA CPHC – Pacifique central",
+      "source": "NOAA NHC",
+      "license": "Domaine public (NOAA)",
+      "url": "https://www.nhc.noaa.gov/index-cp.xml",
+      "category": "cyclone",
+      "severity": 2,
+      "keep": "Public Advisory|Summary for",
+      "severity_words": {
+        "hurricane": 3,
+        "major hurricane": 4
+      },
+      "max_age_days": 3,
+      "group": "(?:hurricane|typhoon|tropical storm|tropical depression|subtropical storm|post-tropical cyclone|potential tropical cyclone|remnants of)\\s+([a-z]+)",
+      "_comment": "v0.50 (séance autonome du 07/12/2026) : Central Pacific Hurricane Center (Honolulu), bassin 140°O – 180° (Hawaï, Kiribati, atolls du Pacifique central), même format que nhc_epac ; nom court « NOAA NHC » (le CPHC est un bureau du même réseau) pour garder la cotation A, le statut de capteur officiel (veille/quality.py, veille/corroborate.py) et la traduction de la carte. Adresse relevée sur le site de la NOAA le 07/12, non lue depuis le cloud. Sert la vérification de TEMPETE_MONDE (catégorie cyclone)."
+    },
+    {
       "id": "gvp_weekly",
       "type": "official_rss",
       "enabled": true,
