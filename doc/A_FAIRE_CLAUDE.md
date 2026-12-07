@@ -7,7 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
-| 07/12/2026 | axe A/C | Sources cyber hors d'Europe : ACSC (Australie, alertes) et HKCERT (Hong Kong, bulletins d'exploitation active) ; chaîne `CYBER_CAMPAGNE` (famille cyber, échelle du pays, vérification multilingue, alertes CERT exclues de la confirmation) ; famille « Cyber » sur « Risques à venir » (v0.49) | « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » |
+| 07/12/2026 | axe A/C | Sources cyber hors d'Europe : ACSC (Australie, alertes) et HKCERT (Hong Kong, bulletins d'exploitation active) ; chaîne `CYBER_CAMPAGNE` (famille cyber, échelle du pays, vérification multilingue, alertes CERT exclues de la confirmation) ; famille « Cyber » sur « Risques à venir » (v0.49) | n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » |
 | 04/12/2026 | axe A/C | Source mondiale NGA ASAM (sûreté maritime : piraterie, abordages, détournements, attaques de navires) ; preuves pour la vérification des chaînes criminalité et violence ; pays des eaux et noms de mers ; cotation A | « Séance autonome 2026-12-04 : NGA ASAM, sûreté maritime mondiale » |
 | 04/12/2026 | axe C | Source Océanie : avis aux voyageurs de l'Australie (Smartraveller, DFAT, CC BY), 6e gouvernement de la note pays, lecture tolérante de l'export ; tests | « Séance autonome 2026-12-04 : Smartraveller, avis aux voyageurs de l'Australie » |
 | 03/12/2026 | axe A/B/C | Source EASA CZIB (espaces aériens de zone de conflit, monde) ; vérification multilingue des 8 chaînes mondiales à mots (20 à 50 mots, 15 à 20 langues, racines `*`, écritures sans espaces) ; `mots_exclus` contre les fausses confirmations (« air strike », « protesters storm », « Nevada », « incendie » d'immeuble) | « Séance autonome 2026-12-03 : EASA CZIB et vérification multilingue » |
@@ -95,7 +95,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 ## Actions en attente de Stef
 
-- PR « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne cyber » : après fusion, sur le PC,
+- PR n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » : après fusion, sur le PC,
   `python collecte.py --only acsc_alerts` puis `python collecte.py --only hkcert_bulletins` (attendu : quelques lignes
   « cyber » dans le Fil, pays AU et HK ; 0 ligne HKCERT est normal si aucune faille exploitée n'est signalée) ; ajouter
   les deux crédits dans `config/legal.json` (texte exact dans la PR) ; après publication, filtre Famille → Cyber sur
