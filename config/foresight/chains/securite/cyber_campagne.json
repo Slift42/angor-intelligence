@@ -1,0 +1,167 @@
+{
+  "_comment": "Chaîne cyber (doc/FORESIGHT_APPRENTISSAGE.md, axe A, famille « Cyber », séance autonome du 07/12/2026). À l'échelle du pays, évaluée à la capitale : cyberattaques constatées en hausse (presse, 7 jours contre les 23 précédents), ou alerte d'un CERT national (Fil cyber : NCSC, BSI, JPCERT, Centre canadien, ACSC, HKCERT…) dans un pays déjà touché. Vérification : une cyberattaque constatée dans le pays (catégorie cyber ou mots en 15 langues) ; les alertes CERT, qui sont dans le Fil et non sur la carte, ne peuvent pas confirmer.",
+  "code": "CYBER_CAMPAGNE",
+  "famille": "cyber",
+  "nom": {
+    "fr": "Campagne cyber → entreprises, services publics",
+    "en": "Cyber campaign → businesses, public services"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale"
+    ]
+  },
+  "condition": {
+    "op": "OU",
+    "items": [
+      {
+        "op": "ET",
+        "label": {
+          "fr": "Cyberattaques en hausse dans le pays",
+          "en": "Cyberattacks rising in the country"
+        },
+        "items": [
+          {
+            "var": "cyber_pays_7j",
+            "de": 1,
+            "a": 3,
+            "label": {
+              "fr": "Cyberattaques signalées dans le pays sur 7 jours (1 → 3)",
+              "en": "Cyberattacks reported in the country over 7 days (1 → 3)"
+            }
+          },
+          {
+            "var": "cyber_anomalie",
+            "de": 1.5,
+            "a": 3,
+            "label": {
+              "fr": "Cyberattaques en hausse (× 1,5 → × 3 le rythme habituel)",
+              "en": "Cyberattacks rising (× 1.5 → × 3 the usual pace)"
+            }
+          }
+        ]
+      },
+      {
+        "op": "ET",
+        "plafond": 0.65,
+        "label": {
+          "fr": "Alerte d'un CERT national dans un pays déjà touché (au plus pré-alerte)",
+          "en": "National CERT alert in an already affected country (pre-alert at most)"
+        },
+        "items": [
+          {
+            "var": "alerte_cert_7j",
+            "de": 0,
+            "a": 1,
+            "label": {
+              "fr": "Alerte du CERT national sur 7 jours",
+              "en": "National CERT alert over 7 days"
+            }
+          },
+          {
+            "var": "cyber_pays_30j",
+            "de": 0,
+            "a": 1,
+            "label": {
+              "fr": "Cyberattaque signalée dans le pays sur 30 jours",
+              "en": "Cyberattack reported in the country over 30 days"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Services en ligne, paiements, hôpitaux ou transports perturbés ; fuites de données ; demandes d'assistance des entreprises.",
+    "en": "Online services, payments, hospitals or transport disrupted; data leaks; requests for assistance from businesses."
+  },
+  "impacts": [
+    {
+      "secteur": "sûreté",
+      "plateau": "SUR",
+      "delai_h": 12,
+      "duree_h": 168,
+      "hausse": 10
+    },
+    {
+      "secteur": "voyage",
+      "plateau": "TRAV",
+      "delai_h": 24,
+      "duree_h": 72,
+      "hausse": 5
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Un pays suffit.",
+    "en": "One country is enough."
+  },
+  "verification": {
+    "categories": [
+      "cyber"
+    ],
+    "echelle": "pays",
+    "marge_h": 168,
+    "mots": [
+      "cyberattack",
+      "cyber attack",
+      "cyber-attack",
+      "ransomware",
+      "hacked",
+      "hackers",
+      "data breach",
+      "ddos",
+      "cyberattaque",
+      "rançongiciel",
+      "piratage",
+      "ciberataque",
+      "ataque informático",
+      "secuestro de datos",
+      "ataque hacker",
+      "ataque cibernético",
+      "vazamento de dados",
+      "siber saldırı",
+      "fidye yazılım*",
+      "serangan siber",
+      "peretasan",
+      "shambulio la mtandao",
+      "кибератак*",
+      "хакерск*",
+      "утечк* данных",
+      "هجوم إلكتروني",
+      "هجوم سيبراني",
+      "साइबर हमला",
+      "रैनसमवेयर",
+      "网络攻击",
+      "勒索软件",
+      "黑客攻击",
+      "網絡攻擊",
+      "サイバー攻撃",
+      "ランサムウェア",
+      "사이버 공격",
+      "랜섬웨어",
+      "tấn công mạng",
+      "การโจมตีทางไซเบอร์",
+      "แฮก"
+    ],
+    "mots_exclus": [
+      "cyber monday",
+      "hackathon",
+      "life hack",
+      "cyberbullying",
+      "cyberharcèlement",
+      "ciberacoso"
+    ]
+  },
+  "cascade": [
+    {
+      "fr": "Services publics et paiements interrompus",
+      "en": "Public services and payments disrupted"
+    },
+    {
+      "fr": "Fuites de données, chantage",
+      "en": "Data leaks, extortion"
+    }
+  ]
+}
