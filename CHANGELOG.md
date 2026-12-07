@@ -21,7 +21,9 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 `config/foresight/chains/securite/cyber_campagne.json`, `veille/chains_securite.py` (variables `cyber_pays_7j`,
 `cyber_pays_30j`, `cyber_anomalie`, `alerte_cert_7j` ; `series(…, news=)`), `veille/chains.py` (`SECURITY`),
 `collecte.py` (le Fil passe dans le contexte des chaînes), `docs/risques.js` (famille « Cyber »), traductions
-(`tools/i18n_en.json`, `tools/risk_workbook_en.json`) ; tests `tests/test_cyber_hors_europe.py`.
+(`tools/i18n_en.json`, `tools/risk_workbook_en.json`) ; tests `tests/test_cyber_hors_europe.py`. Correctif de l'intégration continue :
+`pyyaml` ajouté à `requirements-dev.txt` (le test de la v0.47 `tests/test_sauvegarde_memoire.py` l'importe ; les
+tests GitHub échouaient sans lui).
 
 ## v0.48 – Chargement par période et contexte du lieu (chantiers UX 1 et 2 du benchmark)
 
