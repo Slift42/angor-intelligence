@@ -11,6 +11,9 @@ météo mais de ce qu'Angor collecte déjà :
 - niveau Angor du pays (1 à 5) et Pulse (indice de stabilité, baisse sur 7 jours).
 - avis officiels sur le transport (v0.39, veille/transport.py) : bulletin de zone de conflit de l'EASA en vigueur pour
   l'espace aérien du pays (`czib_actif`), avis de sûreté maritime de la MARAD visant ses eaux (`avis_maritime`).
+- pannes d'électricité (v0.52) : jours du mois où une panne de courant a été constatée dans le pays (coupure d'internet
+  de cause « électricité » mesurée par Cloudflare Radar, ou incident « infrastructure » de la presse dont le titre parle
+  de courant, de délestage ou de black-out, en 20 langues), et grande panne nationale récente.
 Ces faits sont projetés sur les 7 jours à venir (persistance), sauf l'agenda, daté. Points : capitales et villes du
 monde (points_monde.json) et préfectures françaises. Chaînes : config/foresight/chains/securite/*.json.
 
@@ -21,7 +24,7 @@ import math
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import chains, chains_monde
+from . import chains, chains_monde, foresight_verif
 
 ROOT = Path(__file__).resolve().parents[1]
 DIR = ROOT / "config" / "foresight" / "chains" / "securite"
@@ -36,7 +39,8 @@ TERROR = ({"terrorism", "attack"}, 200)
 VARIABLES = ["troubles_7j", "troubles_anomalie", "violences_7j", "violences_anomalie", "crime_7j", "crime_anomalie",
              "politique_7j", "terrorisme_30j", "election_proche", "greve_annoncee", "rassemblement", "niveau_pays",
              "pulse", "pulse_baisse_7j", "epidemie_pays_7j", "epidemie_pays_30j", "epidemie_anomalie", "coupure_internet_7j",
-             "czib_actif", "avis_maritime", "cyber_pays_7j", "cyber_pays_30j", "cyber_anomalie", "alerte_cert_7j"]
+             "czib_actif", "avis_maritime", "cyber_pays_7j", "cyber_pays_30j", "cyber_anomalie", "alerte_cert_7j",
+             "panne_elec_7j", "panne_elec_30j", "panne_elec_nationale_7j"]
 DEFAULTS = {"enabled": True, "node_timeout_s": 90, "max_points_out": 60}
 
 
@@ -150,12 +154,67 @@ def _outages_by_country(events, now_s):
     return {iso: len(d) for iso, d in days.items()}
 
 
+# Pannes d'électricité (v0.52, chaîne PANNE_ELECTRIQUE). Mots cherchés dans le titre et le résumé (normalisés, sans
+# accents) des incidents « infrastructure » : un déraillement ou un effondrement n'est pas une panne de courant. Ils
+# reprennent les mots du bloc `verification` de la chaîne (tests/test_pannes_electricite.py le contrôle).
+POWER_WORDS = ["power outage", "power cut", "power failure", "power blackout", "blackout", "load shedding", "load-shedding",
+               "loadshedding", "brownout", "grid collapse", "grid failure", "without electricity", "without power",
+               "coupure de courant", "coupures de courant", "panne d'électricité", "panne d’électricité", "panne de courant",
+               "délestage",
+               "sans électricité", "apagón", "corte de luz", "cortes de luz", "corte de energía", "cortes de energía",
+               "racionamiento eléctrico", "racionamiento de energía", "sin luz", "apagão", "falta de energia",
+               "queda de energia", "stromausfall", "black-out", "elektrik kesintisi", "отключение электроэнергии",
+               "отключения электроэнергии", "отключение света", "блэкаут", "انقطاع الكهرباء", "انقطاع التيار",
+               "قطعی برق", "خاموشی", "لوڈشیڈنگ", "لوڈ شیڈنگ", "بجلی کا بریک ڈاؤن", "बिजली गुल", "बिजली कटौती",
+               "लोडशेडिंग", "বিদ্যুৎ বিভ্রাট", "লোডশেডিং", "停电", "停電", "大停電", "정전", "mất điện", "pemadaman listrik",
+               "listrik padam", "gangguan bekalan elektrik", "walang kuryente", "kukatika kwa umeme", "mgao wa umeme",
+               "ไฟดับ"]
+POWER_EXCLUDE = ["itinéraire de délestage", "itinéraires de délestage", "route de délestage", "media blackout", "news blackout",
+                 "information blackout", "communications blackout", "blackout period",
+                 "blackout friday", "blackout tuesday", "blackout dates", "electoral blackout", "silencio electoral",
+                 "apagón informativo", "apagón de internet", "internet blackout", "blackout di internet", "blackout total de internet"]
+NATIONWIDE_WORDS = ["nationwide blackout", "nationwide power outage", "national blackout", "national grid collapse",
+                    "total blackout", "countrywide blackout", "apagón nacional", "apagón general", "apagón total",
+                    "apagão nacional", "apagão geral", "black-out général", "panne générale d'électricité",
+                    "panne générale d’électricité"]
+
+
+def _power_by_country(events, now_s):
+    """Pannes de courant constatées par pays sur 30 jours : {pays: (jours sur 7 j, jours sur 30 j, panne nationale sur 7 j)}.
+    Fiches Cloudflare Radar de cause « électricité » (étiquette `power`) et incidents « infrastructure » dont le texte
+    parle de courant ; un jour compte une fois quel que soit le nombre de fiches (une même panne vue par plusieurs
+    journaux, ou par la presse et par Cloudflare)."""
+    norm = foresight_verif._norm
+    words, excl, nat = [norm(w) for w in POWER_WORDS], [norm(w) for w in POWER_EXCLUDE], [norm(w) for w in NATIONWIDE_WORDS]
+    days, national = {}, set()
+    for e in events or []:
+        t = _ts(e.get("date"))
+        iso = str(e.get("country") or "").upper()
+        if not iso or t is None or not now_s - 30 * 86400 <= t <= now_s + H:
+            continue
+        tags = set(e.get("tags") or [])
+        txt = norm(f"{e.get('title') or ''} {e.get('summary') or ''}")
+        radar = e.get("source") == "Cloudflare Radar" and "power" in tags
+        press = e.get("category") == "infrastructure" and e.get("source") not in ("Cloudflare Radar", "IODA") \
+            and foresight_verif.word_match(txt, words, excl)
+        if not (radar or press):
+            continue
+        days.setdefault(iso, set()).add(int(t // 86400))
+        if t >= now_s - 7 * 86400 and ((radar and "nationwide" in tags) or (press and foresight_verif.word_match(txt, nat))):
+            national.add(iso)
+    out = {}
+    for iso, d in days.items():
+        out[iso] = (sum(1 for x in d if x >= (now_s - 7 * 86400) // 86400), len(d), int(iso in national))
+    return out
+
+
 def series(points, events, agenda, countries, pulse, now, transport=None, news=None):
     """{id: {time, vars}} sur une grille horaire de J-1 à J+7."""
     now_s = int(now.timestamp()) // H * H
     health = _health_by_country(events, now_s)
     cyber, cert = _health_by_country(events, now_s, "cyber"), _cert_by_country(news, now_s)
     outages = _outages_by_country(events, now_s)
+    power = _power_by_country(events, now_s)
     times = [now_s - 24 * H + k * H for k in range(24 * 8)]
     grids = {name: _grid(events, cats) for name, (cats, _) in FAMILIES.items()}
     tgrid = _grid(events, TERROR[0])
@@ -177,6 +236,7 @@ def series(points, events, agenda, countries, pulse, now, transport=None, news=N
         v["cyber_pays_7j"], v["cyber_pays_30j"], v["cyber_anomalie"] = c7, c7 + c23, _anomaly(c7, c23)
         v["alerte_cert_7j"] = cert.get(iso, 0)
         v["coupure_internet_7j"] = outages.get(iso, 0)
+        v["panne_elec_7j"], v["panne_elec_30j"], v["panne_elec_nationale_7j"] = power.get(iso, (0, 0, 0))
         tr = (transport or {}).get(iso) or {}
         v["czib_actif"], v["avis_maritime"] = tr.get("czib_actif", 0), tr.get("avis_maritime", 0)
         cr, pu = (countries or {}).get(iso) or {}, (pulse or {}).get(iso) or {}

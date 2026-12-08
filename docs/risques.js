@@ -72,7 +72,7 @@
         }).join('')}</div></div>
         ${D.points_monde ? `<div><div class="meta" style="margin-bottom:4px">Zone</div><div class="days" role="group" aria-label="Zone">${[['FR', 'France'], ['MONDE', 'Monde']].map(([z, t]) =>
           `<button type="button" data-zone="${z}" aria-pressed="${S.zone === z}">${t}<small>${z === 'FR' ? D.points : D.points_monde} points</small></button>`).join('')}</div></div>` : ''}
-        ${(D.chains || []).some(c => famOf(c) !== 'meteo' && zoneOf(c) === S.zone) ? `<label class="f">Famille<select class="i" id="rk-fam"><option value="">Toutes</option>${[['meteo', 'Météo et climat'], ['securite', 'Sécurité et politique'], ['sante', 'Santé'], ['cyber', 'Cyber']].map(([k, t]) => `<option value="${k}"${S.fam === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
+        ${(D.chains || []).some(c => famOf(c) !== 'meteo' && zoneOf(c) === S.zone) ? `<label class="f">Famille<select class="i" id="rk-fam"><option value="">Toutes</option>${[['meteo', 'Météo et climat'], ['securite', 'Sécurité et politique'], ['sante', 'Santé'], ['cyber', 'Cyber'], ['infrastructures', 'Infrastructures (électricité)']].map(([k, t]) => `<option value="${k}"${S.fam === k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>` : ''}
         <label class="f">Secteur<select class="i" id="rk-sector"><option value="">Tous</option>${sectors.map(s => `<option value="${esc(s)}"${s === S.sector ? ' selected' : ''}>${esc(sector(s))}</option>`).join('')}</select></label>
         ${S.chain ? '<button class="btn small" id="rk-all" type="button">Toutes les chaînes</button>' : ''}
       </div></div>
