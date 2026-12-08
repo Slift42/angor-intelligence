@@ -7,7 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
-| 08/12/2026 | axe A/B | Chaîne `PANNE_ELECTRIQUE` (famille « infrastructures », échelle du pays) : pannes de courant à répétition ou panne nationale ; variables Cloudflare Radar (cause électricité) + presse (20 langues) ; vérification « catégorie ET mot » (`mots_requis`) ; délestages hors d'Europe reconnus par le tri de la presse (v0.52) | « Séance autonome 2026-12-08 : chaîne de risque « pannes d'électricité » » |
+| 08/12/2026 | axe A/B | Chaîne `PANNE_ELECTRIQUE` (famille « infrastructures », échelle du pays) : pannes de courant à répétition ou panne nationale ; variables Cloudflare Radar (cause électricité) + presse (20 langues) ; vérification « catégorie ET mot » (`mots_requis`) ; délestages hors d'Europe reconnus par le tri de la presse (v0.52) | n° 33 « Séance autonome 2026-12-08 : chaîne de risque « pannes d'électricité » » |
 | 07/12/2026 | axe A/C | Sources cyber hors d'Europe : ACSC (Australie, alertes) et HKCERT (Hong Kong, bulletins d'exploitation active) ; chaîne `CYBER_CAMPAGNE` (famille cyber, échelle du pays, vérification multilingue, alertes CERT exclues de la confirmation) ; famille « Cyber » sur « Risques à venir » (v0.49) | n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » |
 | 04/12/2026 | axe A/C | Source mondiale NGA ASAM (sûreté maritime : piraterie, abordages, détournements, attaques de navires) ; preuves pour la vérification des chaînes criminalité et violence ; pays des eaux et noms de mers ; cotation A | « Séance autonome 2026-12-04 : NGA ASAM, sûreté maritime mondiale » |
 | 04/12/2026 | axe C | Source Océanie : avis aux voyageurs de l'Australie (Smartraveller, DFAT, CC BY), 6e gouvernement de la note pays, lecture tolérante de l'export ; tests | « Séance autonome 2026-12-04 : Smartraveller, avis aux voyageurs de l'Australie » |
@@ -100,7 +100,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 ## Actions en attente de Stef
 
-- PR « Séance autonome 2026-12-08 : chaîne de risque « pannes d'électricité » » : fusionner après les PR n° 31 et 32
+- PR n° 33 « Séance autonome 2026-12-08 : chaîne de risque « pannes d'électricité » » : fusionner après les PR n° 31 et 32
   (conflits simples : `CHANGELOG.md`, `doc/A_FAIRE_CLAUDE.md`, `doc/FORESIGHT_APPRENTISSAGE.md`, `veille/__init__.py`
   → garder 0.52) ; après publication, « Risques à venir » → zone Monde → Famille « Infrastructures (électricité) ».
   La chaîne ne s'allume que si des pannes sont constatées ; sans jeton Cloudflare Radar, elle ne lit que la presse.
