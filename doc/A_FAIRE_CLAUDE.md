@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 08/12/2026 | axe A/B/C | Source santé mondiale : CDC de Taïwan (veille épidémique internationale → incidents par pays ; avis aux voyageurs → Fil), données ouvertes, licence OGDL v1.0 ; fiches santé fusionnées seulement pour une même maladie (`dedupe.diseases`) ; OPS et Africa CDC cotés A (v0.51) | « Séance autonome 2026-12-08 : CDC de Taïwan et recoupement des épidémies » |
 | 07/12/2026 | axe A/C | Sources cyber hors d'Europe : ACSC (Australie, alertes) et HKCERT (Hong Kong, bulletins d'exploitation active) ; chaîne `CYBER_CAMPAGNE` (famille cyber, échelle du pays, vérification multilingue, alertes CERT exclues de la confirmation) ; famille « Cyber » sur « Risques à venir » (v0.49) | n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » |
 | 04/12/2026 | axe A/C | Source mondiale NGA ASAM (sûreté maritime : piraterie, abordages, détournements, attaques de navires) ; preuves pour la vérification des chaînes criminalité et violence ; pays des eaux et noms de mers ; cotation A | « Séance autonome 2026-12-04 : NGA ASAM, sûreté maritime mondiale » |
 | 04/12/2026 | axe C | Source Océanie : avis aux voyageurs de l'Australie (Smartraveller, DFAT, CC BY), 6e gouvernement de la note pays, lecture tolérante de l'export ; tests | « Séance autonome 2026-12-04 : Smartraveller, avis aux voyageurs de l'Australie » |
@@ -63,6 +64,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 **P1 – sources (axe C, hors d'Europe d'abord)**, d'après `doc/FORESIGHT_APPRENTISSAGE.md` :
 - Santé : PAHO et Africa CDC faits en v0.40 (PR n° 22) ; ProMED (abonnement payant depuis 2023 : exclu sauf licence).
+  CDC de Taïwan (veille internationale et avis aux voyageurs) fait le 08/12 (v0.51). Suite santé : mesurer après
+  2 semaines la part des pays où seule la source taïwanaise signale une épidémie (risque de biais : c'est une veille
+  de presse et de bulletins, pas une notification officielle du pays) ; étendre le lexique `dedupe.DISEASES` si des
+  fiches de même maladie restent séparées (noms locaux, arabe, russe) ; SPC/PPHSN (Pacifique) et NCDC Nigeria (rapports
+  PDF seulement le 08/12) restent à trouver.
 - Maritime : ReCAAP fait en v0.40, MARAD MSCI en v0.39 ; reste UKMTO (« Recent Incidents » : page HTML avec carte, ni
   RSS ni API trouvés le 03/12, conditions d'utilisation non publiées → demander l'accord ou passer par le JMIC),
   MDAT-GoG, IMB.
@@ -94,6 +100,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - n° 12, 13, 14, 16, 17, 20, 25, 26, 27 et suivants : sources, localisation, doublons, traductions, dette technique.
 
 ## Actions en attente de Stef
+
+- PR « Séance autonome 2026-12-08 : CDC de Taïwan » : après fusion, sur le PC, `python collecte.py --only tw_cdc_epidemic`
+  (attendu : quelques dizaines d'incidents « santé » par pays) puis `python collecte.py --only tw_cdc_travel` (attendu :
+  quelques lignes dans le Fil, 0 est possible si aucun avis n'a changé depuis 14 jours) ; ajouter le crédit dans
+  `config/legal.json` (texte exact dans la PR).
 
 - PR n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » : après fusion, sur le PC,
   `python collecte.py --only acsc_alerts` puis `python collecte.py --only hkcert_bulletins` (attendu : quelques lignes
@@ -136,6 +147,6 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 | Monde | 3 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12) |
 | Afrique | 0 | |
 | Amérique latine | 0 | |
-| Asie | 1 | HKCERT, Hong Kong (07/12) |
+| Asie | 3 | HKCERT, Hong Kong (07/12) ; CDC de Taïwan, veille épidémique mondiale et avis aux voyageurs (08/12) |
 | Moyen-Orient | 0 | |
 | Océanie | 2 | Smartraveller (04/12), ACSC, Australie (07/12) |

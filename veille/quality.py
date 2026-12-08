@@ -40,6 +40,8 @@ REFERENCE_EXTRA = {
 }
 # bulletins maritimes officiels (signalements de navires recoupés par l'agence) : fiabilité A, mais pas des capteurs
 OFFICIAL |= {"NGA ASAM"}
+# agences de santé publique (v0.51) : messages de veille épidémique d'une autorité sanitaire, comme l'OMS et l'ECDC
+OFFICIAL |= {"Taiwan CDC", "PAHO", "Africa CDC"}
 _REF = None
 _LETTER = None
 _ADJ = {}   # source → décalage de lettre appris des décisions de l'analyste (+1 = moins fiable)

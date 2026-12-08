@@ -4,6 +4,28 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.51 – Santé, monde : veille épidémique et avis aux voyageurs du CDC de Taïwan (séance autonome du 08/12/2026)
+
+Numérotée après la v0.50 de la PR n° 31 (non fusionnée à l'ouverture de cette PR).
+
+**Utilisateur.**
+- **Carte, catégorie Santé : nouvelle source mondiale, le CDC de Taïwan.** Ses messages de veille internationale
+  (environ 2 à 3 par jour, par exemple dengue au Brésil, choléra en Afrique de l'Ouest, grippe aviaire au Cambodge…) apparaissent
+  au centre de chaque pays cité, en anglais (« Cholera – Ethiopia (Taiwan CDC epidemic information) »), cotés A.
+- **Fil : avis sanitaires aux voyageurs** émis ou levés depuis 14 jours (niveau 1 « Watch », 2 « Alert »,
+  3 « Warning – éviter les voyages non essentiels »), par pays et par maladie. Ils remplacent en partie les avis du CDC
+  américain, désactivés le 02/12.
+- **Moins d'épidémies fusionnées à tort** : deux fiches santé d'un même pays ne sont plus regroupées si elles parlent
+  de maladies différentes (« choléra au Soudan » et « dengue au Soudan » restent deux fiches).
+- Les alertes de l'OPS / PAHO et d'Africa CDC sont désormais cotées A (autorités sanitaires), comme celles de l'OMS.
+- **Risques à venir, chaîne « Épidémie → santé, voyageurs »** : davantage de pays couverts, en particulier en Asie ;
+  ces incidents peuvent aussi confirmer ou infirmer la chaîne après coup.
+
+**Développeur.** `veille/connectors/tw_cdc.py` (modes `epidemic` et `travel`), `config/sources.json`
+(`tw_cdc_epidemic`, `tw_cdc_travel`), `veille/dedupe.py` (`DISEASES`, `diseases`, `_same_disease`),
+`veille/quality.py` (`OFFICIAL`), `tools/risk_workbook_en.json` ; tests `tests/test_tw_cdc.py` ;
+`doc/CONNECTEURS.md`, `doc/TESTS.md`, `doc/FORESIGHT_APPRENTISSAGE.md`, `doc/A_FAIRE_CLAUDE.md`.
+
 ## v0.49 – Cyber hors d'Europe : CERT australien et hongkongais, chaîne de risque cyber (séance autonome du 07/12/2026)
 
 **Utilisateur.**
