@@ -7,7 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
-| 09/12/2026 | axe C | Réseaux géophysiques d'Asie-Pacifique : GeoNet (Nouvelle-Zélande : niveaux d'alerte volcanique ≥ 2, séismes MMI ≥ 5, CC BY 3.0 NZ) et BMKG (Indonésie : séismes ressentis, intensité par localité, tsunami) ; capteurs officiels (fusion USGS/EMSC, rattachement de la presse) ; tests (v0.54) | « Séance autonome 2026-12-09 : GeoNet et BMKG, séismes et volcans d'Asie-Pacifique » |
+| 09/12/2026 | axe C | Réseaux géophysiques d'Asie-Pacifique : GeoNet (Nouvelle-Zélande : niveaux d'alerte volcanique ≥ 2, séismes MMI ≥ 5, CC BY 3.0 NZ) et BMKG (Indonésie : séismes ressentis, intensité par localité, tsunami) ; capteurs officiels (fusion USGS/EMSC, rattachement de la presse) ; tests (v0.54) | n° 35 « Séance autonome 2026-12-09 : GeoNet et BMKG, séismes et volcans d'Asie-Pacifique » |
 | 07/12/2026 | axe A/C | Sources cyber hors d'Europe : ACSC (Australie, alertes) et HKCERT (Hong Kong, bulletins d'exploitation active) ; chaîne `CYBER_CAMPAGNE` (famille cyber, échelle du pays, vérification multilingue, alertes CERT exclues de la confirmation) ; famille « Cyber » sur « Risques à venir » (v0.49) | n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » |
 | 04/12/2026 | axe A/C | Source mondiale NGA ASAM (sûreté maritime : piraterie, abordages, détournements, attaques de navires) ; preuves pour la vérification des chaînes criminalité et violence ; pays des eaux et noms de mers ; cotation A | « Séance autonome 2026-12-04 : NGA ASAM, sûreté maritime mondiale » |
 | 04/12/2026 | axe C | Source Océanie : avis aux voyageurs de l'Australie (Smartraveller, DFAT, CC BY), 6e gouvernement de la note pays, lecture tolérante de l'export ; tests | « Séance autonome 2026-12-04 : Smartraveller, avis aux voyageurs de l'Australie » |
@@ -99,7 +99,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 ## Actions en attente de Stef
 
-- PR « Séance autonome 2026-12-09 : GeoNet et BMKG » : après fusion, sur le PC, `python collecte.py --only geonet` puis
+- PR n° 35 « Séance autonome 2026-12-09 : GeoNet et BMKG » : après fusion, sur le PC, `python collecte.py --only geonet` puis
   `python collecte.py --only bmkg` (attendu : 0 à quelques volcans néo-zélandais au niveau 2 ou plus, 0 à 15 séismes
   indonésiens des 3 derniers jours ; 0 séisme néo-zélandais est fréquent, l'intensité 5 étant rare) ; ajouter les deux
   crédits dans `config/legal.json` (texte exact dans la PR).
