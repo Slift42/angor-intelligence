@@ -238,6 +238,29 @@ Familles servies : **cyber**. Les alertes des CERT qui nomment un pays (`country
 prévision (seules les cyberattaques constatées sur la carte le peuvent : bloc `verification`, catégorie `cyber` et mots
 en 15 langues).
 
+## Réseaux géophysiques nationaux d'Asie-Pacifique : GeoNet et BMKG (v0.54, séance autonome du 09/12)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| GeoNet (Nouvelle-Zélande : Earth Sciences New Zealand, NHC, LINZ, NEMA, MBIE) | `geonet` (`https://api.geonet.org.nz/volcano/val` et `/quake?MMI=5`, en-tête `Accept: application/vnd.geo+json;version=2`, sans clé) | niveau d'alerte volcanique officiel ≥ 2 (`min_level`) des 12 volcans surveillés : gravité 2 (agitation modérée à forte), 3 (éruption mineure), 4 (éruption modérée ou majeure), au moins 3 si le code couleur aviation est orange, 4 s'il est rouge ; date = première collecte où le volcan est à ce niveau (mémoire `geonet_val`, un niveau inchangé n'est pas un fait nouveau) ; séismes d'intensité ressentie MMI ≥ 5 (`min_mmi`) des 48 dernières heures, gravité selon l'intensité (5 → 2, 6 → 3, 7 et plus → 4) ou la magnitude si plus grave, solutions « deleted » écartées | CC BY 3.0 NZ (https://www.geonet.org.nz/policy) ; crédit : « GeoNet programme and its sponsors EQC/NHC, Earth Sciences New Zealand, LINZ, NEMA and MBIE » |
+| BMKG (Indonésie : Badan Meteorologi, Klimatologi, dan Geofisika) | `bmkg` (`https://data.bmkg.go.id/DataMKG/TEWS/gempadirasakan.json`, sans clé) | 15 derniers séismes ressentis, M ≥ 3 (`min_magnitude`), 72 dernières heures ; intensités MMI par localité (« III - IV Garut, II Tasikmalaya ») dans le résumé ; gravité selon la plus forte intensité (V → 2, VI → 3, VII et plus → 4) ou la magnitude, + 1 si BMKG signale un potentiel de tsunami (étiquette `tsunami`) | données ouvertes BMKG (https://data.bmkg.go.id, https://www.bmkg.go.id/ketentuan-penggunaan) : citer « BMKG » comme source et afficher ce crédit |
+
+API publiques de services de l'État, documentées pour la réutilisation : `robots=True` n'est pas demandé. Fiabilité « A »
+et mesure directe (`quality.OFFICIAL` et `quality.SENSORS`, `corroborate.SENSORS`), comme l'USGS et l'EMSC.
+Recoupement : un séisme vu aussi par l'USGS ou l'EMSC est fusionné en une fiche (`dedupe.py`, 100 km et 3 h, l'USGS
+en tête) ; un article de presse sur un séisme ou une éruption est rattaché à la fiche GeoNet ou BMKG la plus proche
+(`corroborate.sensor_check`). Gain mesuré par le test : un séisme modéré (M 3 à 4) ressenti en ville en Indonésie,
+absent de l'USGS et de l'EMSC (seuil M 4), n'est plus marqué « non confirmé par les capteurs » quand la presse en parle.
+Familles servies : **séismes, volcans** (aléas naturels). Vérification du Foresight : aucune chaîne ne prévoit encore
+les séismes ou les éruptions. Ces fiches entrent dans le total d'incidents qui rend un pays « couvert »
+(`foresight_verif`, 30 incidents en 30 jours) : sans effet pour l'Indonésie, déjà bien couverte par la presse, mais à
+surveiller pour la Nouvelle-Zélande (des séismes ne prouvent pas que la presse locale couvre les autres risques).
+Elles serviront la future chaîne « cendres volcaniques → aéroports » (code couleur aviation, aéroports à moins de
+300 km) : un niveau d'alerte relevé ou un séisme ressenti y vaudra constat.
+Limites connues : BMKG ne publie que les 15 derniers séismes ressentis (une collecte toutes les 30 minutes suffit) ;
+l'heure du séisme sert d'identifiant (`bmkg-AAAAMMJJhhmmss`, UTC) ; GeoNet ne date pas les niveaux d'alerte, d'où la
+mémoire du robot (une mémoire effacée redate les niveaux en cours au jour de la collecte).
+
 ## Sûreté maritime : NGA ASAM (v0.44, séance autonome du 04/12)
 
 | Source | Connecteur | Ce qui est retenu | Licence |

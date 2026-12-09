@@ -39,7 +39,7 @@ from .geo import haversine_km
 from .model import parse_iso
 
 SENSORS = {"USGS", "EMSC", "GDACS", "IODA", "Cloudflare Radar", "NASA EONET", "NWS", "Meteoalarm", "NOAA NHC", "PTWC", "NTWC",
-           "Smithsonian GVP", "Copernicus EMS", "Vigicrues", "Bison Futé"}
+           "Smithsonian GVP", "Copernicus EMS", "Vigicrues", "Bison Futé", "GeoNet", "BMKG"}
 OFFICIAL = {"WHO", "CDC", "ECDC", "UCDP", "CISA", "MEAE", "FCDO", "Auswärtiges Amt"}
 # famille → (catégories, distance max km, heures avant l'article, heures après)
 CONFIRMABLE = {

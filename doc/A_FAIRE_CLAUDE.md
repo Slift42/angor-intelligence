@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 09/12/2026 | axe C | Réseaux géophysiques d'Asie-Pacifique : GeoNet (Nouvelle-Zélande : niveaux d'alerte volcanique ≥ 2, séismes MMI ≥ 5, CC BY 3.0 NZ) et BMKG (Indonésie : séismes ressentis, intensité par localité, tsunami) ; capteurs officiels (fusion USGS/EMSC, rattachement de la presse) ; tests (v0.54) | « Séance autonome 2026-12-09 : GeoNet et BMKG, séismes et volcans d'Asie-Pacifique » |
 | 07/12/2026 | axe A/C | Sources cyber hors d'Europe : ACSC (Australie, alertes) et HKCERT (Hong Kong, bulletins d'exploitation active) ; chaîne `CYBER_CAMPAGNE` (famille cyber, échelle du pays, vérification multilingue, alertes CERT exclues de la confirmation) ; famille « Cyber » sur « Risques à venir » (v0.49) | n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » |
 | 04/12/2026 | axe A/C | Source mondiale NGA ASAM (sûreté maritime : piraterie, abordages, détournements, attaques de navires) ; preuves pour la vérification des chaînes criminalité et violence ; pays des eaux et noms de mers ; cotation A | « Séance autonome 2026-12-04 : NGA ASAM, sûreté maritime mondiale » |
 | 04/12/2026 | axe C | Source Océanie : avis aux voyageurs de l'Australie (Smartraveller, DFAT, CC BY), 6e gouvernement de la note pays, lecture tolérante de l'export ; tests | « Séance autonome 2026-12-04 : Smartraveller, avis aux voyageurs de l'Australie » |
@@ -84,8 +85,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   (travel.gc.ca, Licence du gouvernement ouvert) : flux ou JSON non trouvé le 04/12.
 - ReliefWeb sans appname : flux RSS par recherche (page « help ») ; adresse exacte de `disasters/rss.xml` non vérifiée
   depuis le cloud : à essayer sur le PC (`python -c "import requests;print(requests.get('https://reliefweb.int/disasters/rss.xml').text[:500])"`).
-- Océanie : SPC/PPHSN (alertes santé du Pacifique), Fiji Meteorological Service (CAP ?), GeoNet (Nouvelle-Zélande, API
-  publique séismes et volcans).
+- Océanie : SPC/PPHSN (alertes santé du Pacifique), Fiji Meteorological Service (CAP ?) ; GeoNet fait le 09/12.
+- Aléas naturels, suite (séance du 09/12) : PHIVOLCS (Philippines, séismes et volcans : flux public à trouver),
+  JMA (Japon, flux XML « 地震火山 » sous licence d'utilisation publique), CENAPRED (Mexique, semáforo du Popocatépetl) ;
+  chaîne « cendres volcaniques → aéroports » (axe A) : variables = niveaux d'alerte GeoNet, code couleur aviation,
+  GVP hebdomadaire, VAAC ; verification = fiches `volcano` constatées et mots « ash », « cendres », « abu vulkanik ».
 - Compteur des sources ajoutées par les séances autonomes, par région : Océanie/avis officiels : **+1, Smartraveller
   (04/12, PR n° 17)**.
 
@@ -94,6 +98,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - n° 12, 13, 14, 16, 17, 20, 25, 26, 27 et suivants : sources, localisation, doublons, traductions, dette technique.
 
 ## Actions en attente de Stef
+
+- PR « Séance autonome 2026-12-09 : GeoNet et BMKG » : après fusion, sur le PC, `python collecte.py --only geonet` puis
+  `python collecte.py --only bmkg` (attendu : 0 à quelques volcans néo-zélandais au niveau 2 ou plus, 0 à 15 séismes
+  indonésiens des 3 derniers jours ; 0 séisme néo-zélandais est fréquent, l'intensité 5 étant rare) ; ajouter les deux
+  crédits dans `config/legal.json` (texte exact dans la PR).
 
 - PR n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » : après fusion, sur le PC,
   `python collecte.py --only acsc_alerts` puis `python collecte.py --only hkcert_bulletins` (attendu : quelques lignes
@@ -136,6 +145,6 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 | Monde | 3 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12) |
 | Afrique | 0 | |
 | Amérique latine | 0 | |
-| Asie | 1 | HKCERT, Hong Kong (07/12) |
+| Asie | 2 | HKCERT, Hong Kong (07/12), BMKG, Indonésie (09/12) |
 | Moyen-Orient | 0 | |
-| Océanie | 2 | Smartraveller (04/12), ACSC, Australie (07/12) |
+| Océanie | 3 | Smartraveller (04/12), ACSC, Australie (07/12), GeoNet, Nouvelle-Zélande (09/12) |

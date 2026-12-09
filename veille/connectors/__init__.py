@@ -9,14 +9,16 @@ Chaque connecteur est un module qui expose :
 Pour ajouter une source : créer un module ici, l'ajouter à REGISTRY,
 puis déclarer la source dans config/sources.json (avec "enabled": true).
 """
-from . import (acled, au_advisories, bison_fute, ca_advisories, cisa_kev, cloudflare_radar, de_advisories, easa_czib,
-               emsc, eonet, faa_restrictions, fr_advisories, gdacs, gdelt_events, gnews, ioda, jsonapi, marad_msci,
+from . import (acled, au_advisories, bison_fute, bmkg, ca_advisories, cisa_kev, cloudflare_radar, de_advisories, easa_czib,
+               emsc, eonet, faa_restrictions, fr_advisories, gdacs, gdelt_events, geonet, gnews, ioda, jsonapi, marad_msci,
                meteoalarm, nga_asam, nws, official_rss, outlet_feeds, outlets, paho_alerts, recaap_alerts, reliefweb,
                rss, telegram, uk_advisories, us_advisories, usgs, vigicrues, who_don)
 
 REGISTRY = {
     "usgs": usgs,
     "emsc": emsc,      # 2e réseau sismologique mondial (recoupement USGS, v0.25)
+    "geonet": geonet,  # Nouvelle-Zélande : niveaux d'alerte volcanique et séismes ressentis (GeoNet, v0.54)
+    "bmkg": bmkg,      # Indonésie : séismes ressentis et intensité par localité (BMKG, v0.54)
     "gdacs": gdacs,
     "eonet": eonet,
     "gdelt_events": gdelt_events,
