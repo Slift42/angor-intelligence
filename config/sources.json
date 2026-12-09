@@ -203,6 +203,18 @@
       "time_budget_s": 45
     },
     {
+      "id": "inmet",
+      "type": "inmet",
+      "enabled": true,
+      "name": "INMET – avis météo orange et rouge (Brésil)",
+      "license": "Données publiques et gratuites de l'INMET (Instituto Nacional de Meteorologia, Brésil), citées avec attribution ; titre, résumé et lien seulement",
+      "url": "https://apiprevmet3.inmet.gov.br/avisos/rss",
+      "cap": true,
+      "cap_max": 20,
+      "max_age_h": 72,
+      "time_budget_s": 40
+    },
+    {
       "id": "vigicrues",
       "type": "vigicrues",
       "enabled": true,
