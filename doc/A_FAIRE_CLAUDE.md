@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 10/12/2026 | axe A/B/C | Source santé mondiale CIDRAP (4 flux : fièvres hémorragiques, choléra, dengue, mpox ; cotation B, robots.txt) ; option `drop` du connecteur `rss` contre les faux incidents (recherche, vaccins, fins d'épidémie) ; vérification de `EPIDEMIE_DEPLACEMENTS` en 20 langues avec `mots_exclus` (v0.55) | « Séance autonome 2026-12-10 : CIDRAP et vérification santé en 20 langues » |
 | 07/12/2026 | axe A/C | Sources cyber hors d'Europe : ACSC (Australie, alertes) et HKCERT (Hong Kong, bulletins d'exploitation active) ; chaîne `CYBER_CAMPAGNE` (famille cyber, échelle du pays, vérification multilingue, alertes CERT exclues de la confirmation) ; famille « Cyber » sur « Risques à venir » (v0.49) | n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » |
 | 04/12/2026 | axe A/C | Source mondiale NGA ASAM (sûreté maritime : piraterie, abordages, détournements, attaques de navires) ; preuves pour la vérification des chaînes criminalité et violence ; pays des eaux et noms de mers ; cotation A | « Séance autonome 2026-12-04 : NGA ASAM, sûreté maritime mondiale » |
 | 04/12/2026 | axe C | Source Océanie : avis aux voyageurs de l'Australie (Smartraveller, DFAT, CC BY), 6e gouvernement de la note pays, lecture tolérante de l'export ; tests | « Séance autonome 2026-12-04 : Smartraveller, avis aux voyageurs de l'Australie » |
@@ -62,7 +63,13 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - n° 9 – Pays sans flux RSS direct : compléter `config/press_outlets.json` d’après la liste d’État des sources (après publication).
 
 **P1 – sources (axe C, hors d'Europe d'abord)**, d'après `doc/FORESIGHT_APPRENTISSAGE.md` :
-- Santé : PAHO et Africa CDC faits en v0.40 (PR n° 22) ; ProMED (abonnement payant depuis 2023 : exclu sauf licence).
+- Santé : PAHO et Africa CDC faits en v0.40 (PR n° 22) ; ProMED (abonnement payant depuis 2023 : exclu sauf licence) ;
+  CIDRAP fait le 10/12 (v0.55). Pistes vérifiées le 10/12 sans suite : NCDC Nigeria (pas de flux RSS trouvé, pages
+  HTML et canal Telegram public `t.me/s/ncdcgov` : candidat pour le connecteur `telegram`) ; FEWS NET (page
+  `fews.net/feeds` non lisible depuis le cloud, conditions : attribution, pas d'aval implicite) ; FAO GIEWS / FPMA (ni
+  RSS ni API documentée trouvés, outil FPMA seulement) ; UNHCR (pas de flux RSS public actuel trouvé). Piste suivante
+  pour prix alimentaires, réfugiés et déplacés : API HDX HAPI (données WFP, UNHCR, OIM DTM ; identifiant d'application
+  gratuit, à lire dans une variable d'environnement).
 - Maritime : ReCAAP fait en v0.40, MARAD MSCI en v0.39 ; reste UKMTO (« Recent Incidents » : page HTML avec carte, ni
   RSS ni API trouvés le 03/12, conditions d'utilisation non publiées → demander l'accord ou passer par le JMIC),
   MDAT-GoG, IMB.
@@ -94,6 +101,13 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - n° 12, 13, 14, 16, 17, 20, 25, 26, 27 et suivants : sources, localisation, doublons, traductions, dette technique.
 
 ## Actions en attente de Stef
+
+- PR « Séance autonome 2026-12-10 : CIDRAP » : après fusion, sur le PC, `python collecte.py --only cidrap_vhf` (puis
+  `cidrap_cholera`, `cidrap_dengue`, `cidrap_mpox`) ; attendu : quelques titres santé gardés par flux, 0 si aucun
+  foyer récent ; si « RobotsDisallowed » apparaît, le site interdit la lecture : désactiver les 4 entrées. Ajouter le
+  crédit dans `config/legal.json` (texte exact dans la PR). Les PR n° 31 à 35 touchent les mêmes fichiers
+  (`CHANGELOG.md`, `config/sources.json`, `veille/__init__.py`) : en cas de conflit, garder toutes les entrées et le
+  numéro de version le plus haut.
 
 - PR n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » : après fusion, sur le PC,
   `python collecte.py --only acsc_alerts` puis `python collecte.py --only hkcert_bulletins` (attendu : quelques lignes
@@ -133,7 +147,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 | Région | Sources | Détail |
 |---|---|---|
-| Monde | 3 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12) |
+| Monde | 4 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12), CIDRAP santé (10/12, 4 flux) |
 | Afrique | 0 | |
 | Amérique latine | 0 | |
 | Asie | 1 | HKCERT, Hong Kong (07/12) |
