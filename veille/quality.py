@@ -40,6 +40,9 @@ REFERENCE_EXTRA = {
 }
 # bulletins maritimes officiels (signalements de navires recoupés par l'agence) : fiabilité A, mais pas des capteurs
 OFFICIAL |= {"NGA ASAM"}
+# v0.56 : avis de cyclones du Joint Typhoon Warning Center (Pacifique Nord-Ouest, océan Indien, hémisphère Sud)
+OFFICIAL |= {"JTWC"}
+SENSORS |= {"JTWC"}
 _REF = None
 _LETTER = None
 _ADJ = {}   # source → décalage de lettre appris des décisions de l'analyste (+1 = moins fiable)

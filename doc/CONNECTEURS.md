@@ -255,6 +255,26 @@ alimente la prévision, l'incident ASAM la confirme ou l'infirme.
 Limites connues : bulletins publiés avec quelques jours de retard ; l'API a répondu 503 aux machines de GitHub en
 novembre 2026 selon un autre projet public : la source est alors mise en pause par `collecte.py` (3 échecs) et
 reprend seule.
+## Cyclones d'Asie, de l'océan Indien et de l'hémisphère Sud : JTWC (v0.56, séance autonome du 10/12)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| Joint Typhoon Warning Center (Pearl Harbor, US Navy et US Air Force) | `jtwc` (`https://www.metoc.navy.mil/jtwc/rss/jtwc.rss`, sans clé, puis le texte de chaque avis `wpNNAAweb.txt`, `ioNNAAweb.txt`, `shNNAAweb.txt`) | cyclones des bassins W (Pacifique Nord-Ouest), A et B (mer d'Arabie, golfe du Bengale), S et P (océan Indien Sud, Pacifique Sud) ; une fiche par cyclone (`jtwc-<année>-<numéro>`, mise à jour à chaque avis, toutes les 6 h) ; position du centre, vent maximal soutenu sur une minute et déplacement lus dans l'avis ; gravité 2 (< 64 kt), 3 (≥ 64 kt : typhon, cyclone), 4 (≥ 96 kt, équivalent d'un ouragan majeur, ou « super typhon » sans vent lisible) ; 2 jours au plus ; zones « Invest » (numéros 90 à 99) et alertes de formation écartées ; bassins E et C laissés à la NOAA (`nhc_epac`, `nhc_cpac`) | domaine public (œuvre du gouvernement fédéral américain, 17 U.S.C. § 105) ; le JTWC précise que ses produits ne remplacent pas les avis officiels des services météo nationaux et qu'aucune caution n'est sous-entendue ; source citée « JTWC » |
+
+Pays : celui du point (côte comprise, environ 25 km), sinon aucun ; le lieu affiché est alors le bassin (« Northwest
+Pacific », « South Indian Ocean »). Fiabilité « A » et capteur officiel (`quality.OFFICIAL`, `quality.SENSORS`,
+`corroborate.SENSORS`) : une fiche JTWC confirme un article de presse sur le même cyclone à moins de 900 km, comme la
+NOAA. Recoupement : GDACS publie les mêmes cyclones à partir des mêmes avis ; les deux fiches sont rapprochées par
+`dedupe.py` (famille `storm`, 400 km, 72 h). Vérification du Foresight : les fiches (catégorie `cyclone`, incidents
+constatés) confirment ou infirment `TEMPETE_MONDE` (100 km) aux Philippines, à Taïwan, au Japon, au Vietnam, au
+Bangladesh, en Birmanie, à Madagascar, au Mozambique, à La Réunion, en Nouvelle-Calédonie et à Fidji ; GDACS reste
+exclu de cette vérification (il alimente la prévision), pas le JTWC.
+Limites : une seule position par cyclone (la plus récente), si bien qu'un typhon passé près d'une ville puis éloigné
+peut ne plus être à moins de 100 km d'elle au moment de la vérification (même limite que la NOAA ; piste : garder la
+trace des positions) ; le texte des avis est lu à chaque collecte (1 requête par cyclone actif, 12 au plus). Adresse du
+flux relevée le 10/12 dans des inventaires publics de sources (réponse 200 le 04/10/2026), non lue depuis le cloud de
+développement ; format des avis (« WARNING POSITION », « MAX SUSTAINED WINDS ») conforme aux messages WTPN publiés.
+
 ## Avis aux voyageurs de l'Australie : Smartraveller (v0.41)
 
 | Source | Connecteur | Ce qui est retenu | Licence |

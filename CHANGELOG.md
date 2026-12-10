@@ -4,6 +4,24 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.56 – Cyclones d'Asie, de l'océan Indien et du Pacifique Sud : avis du JTWC (séance autonome du 10/12/2026)
+
+**Utilisateur.**
+- **Nouvelle source mondiale : les avis de cyclones du Joint Typhoon Warning Center** (JTWC, domaine public) pour les
+  bassins que la NOAA ne couvre pas : typhons du Pacifique Nord-Ouest (Philippines, Taïwan, Chine, Japon, Vietnam,
+  Micronésie), cyclones du golfe du Bengale et de la mer d'Arabie (Inde, Bangladesh, Birmanie, Oman, Pakistan) et de
+  l'hémisphère Sud (Madagascar, Mozambique, Maurice, La Réunion, Australie, Fidji, Vanuatu, Nouvelle-Calédonie).
+  Une fiche par cyclone, à la position de son centre, mise à jour toutes les 6 heures, avec le vent maximal et le
+  déplacement ; gravité « élevée » dès le stade de typhon (64 kt), « critique » à partir de 96 kt. Cotation A.
+  Jusqu'ici, ces cyclones n'apparaissaient que par les alertes GDACS.
+- **Risques à venir, zone Monde** : ces fiches confirment ou infirment la chaîne « Tempête » en Asie, dans l'océan Indien
+  et dans le Pacifique Sud ; un article de presse sur un typhon est désormais recoupé par une source officielle.
+
+**Développeur.** `veille/connectors/jtwc.py` (flux RSS puis texte de chaque avis, `robots=True`), source `jtwc` dans
+`config/sources.json`, « JTWC » dans `quality.OFFICIAL`, `quality.SENSORS`, `corroborate.SENSORS` et dans la liste des
+sources en anglais de `docs/app.js` (traduction automatique des titres) ; traductions `tools/risk_workbook_en.json` ;
+tests `tests/test_jtwc.py`.
+
 ## v0.49 – Cyber hors d'Europe : CERT australien et hongkongais, chaîne de risque cyber (séance autonome du 07/12/2026)
 
 **Utilisateur.**

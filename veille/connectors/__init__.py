@@ -10,7 +10,7 @@ Pour ajouter une source : créer un module ici, l'ajouter à REGISTRY,
 puis déclarer la source dans config/sources.json (avec "enabled": true).
 """
 from . import (acled, au_advisories, bison_fute, ca_advisories, cisa_kev, cloudflare_radar, de_advisories, easa_czib,
-               emsc, eonet, faa_restrictions, fr_advisories, gdacs, gdelt_events, gnews, ioda, jsonapi, marad_msci,
+               emsc, eonet, faa_restrictions, fr_advisories, gdacs, gdelt_events, gnews, ioda, jsonapi, jtwc, marad_msci,
                meteoalarm, nga_asam, nws, official_rss, outlet_feeds, outlets, paho_alerts, recaap_alerts, reliefweb,
                rss, telegram, uk_advisories, us_advisories, usgs, vigicrues, who_don)
 
@@ -49,6 +49,7 @@ REGISTRY = {
     "jsonapi": jsonapi,  # générique : API JSON authentifiée (sources payantes)
     "acled": acled,      # exemple de source sous licence (désactivée par défaut)
     "nga_asam": nga_asam,  # sûreté maritime mondiale : piraterie, abordages, attaques de navires (NGA)
+    "jtwc": jtwc,          # cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud (JTWC, v0.56)
 }
 
 
