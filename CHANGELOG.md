@@ -4,9 +4,9 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
-## v0.58 – Séismes et volcans d'Asie-Pacifique : GeoNet (Nouvelle-Zélande) et BMKG (Indonésie) (séance autonome du 09/12/2026)
+## v0.59 – Séismes et volcans d'Asie-Pacifique : GeoNet (Nouvelle-Zélande) et BMKG (Indonésie) (séance autonome du 09/12/2026)
 
-D'abord numérotée v0.54 ; renumérotée v0.58 à la fusion de `main` (v0.57) le 11/12.
+D'abord numérotée v0.54 ; renumérotée v0.59 le 11/12 après la fusion de `main` (PR n° 31, 37 et 38 : v0.57, v0.58).
 
 **Utilisateur.**
 - **Carte : niveaux d'alerte volcanique officiels de la Nouvelle-Zélande** (GeoNet) : un volcan au niveau 2 ou plus
@@ -22,6 +22,24 @@ D'abord numérotée v0.54 ; renumérotée v0.58 à la fusion de `main` (v0.57) l
 (`geonet`, `bmkg`, cotation A), `veille/quality.py` et `veille/corroborate.py` (capteurs officiels),
 `tools/risk_workbook_en.json` (licences) ; tests `tests/test_geophysique_asie_pacifique.py` ; `doc/CONNECTEURS.md`.
 Crédits à ajouter dans `config/legal.json` (texte dans la pull request).
+
+## v0.58 – Cyclones d'Asie, de l'océan Indien et du Pacifique Sud : avis du JTWC (séance autonome du 10/12/2026)
+
+**Utilisateur.**
+- **Nouvelle source mondiale : les avis de cyclones du Joint Typhoon Warning Center** (JTWC, domaine public) pour les
+  bassins que la NOAA ne couvre pas : typhons du Pacifique Nord-Ouest (Philippines, Taïwan, Chine, Japon, Vietnam,
+  Micronésie), cyclones du golfe du Bengale et de la mer d'Arabie (Inde, Bangladesh, Birmanie, Oman, Pakistan) et de
+  l'hémisphère Sud (Madagascar, Mozambique, Maurice, La Réunion, Australie, Fidji, Vanuatu, Nouvelle-Calédonie).
+  Une fiche par cyclone, à la position de son centre, mise à jour toutes les 6 heures, avec le vent maximal et le
+  déplacement ; gravité « élevée » dès le stade de typhon (64 kt), « critique » à partir de 96 kt. Cotation A.
+  Jusqu'ici, ces cyclones n'apparaissaient que par les alertes GDACS.
+- **Risques à venir, zone Monde** : ces fiches confirment ou infirment la chaîne « Tempête » en Asie, dans l'océan Indien
+  et dans le Pacifique Sud ; un article de presse sur un typhon est désormais recoupé par une source officielle.
+
+**Développeur.** `veille/connectors/jtwc.py` (flux RSS puis texte de chaque avis, `robots=True`), source `jtwc` dans
+`config/sources.json`, « JTWC » dans `quality.OFFICIAL`, `quality.SENSORS`, `corroborate.SENSORS` et dans la liste des
+sources en anglais de `docs/app.js` (traduction automatique des titres) ; traductions `tools/risk_workbook_en.json` ;
+tests `tests/test_jtwc.py`.
 
 ## v0.57 – Prix alimentaires et carburants dans le monde : marchés du PAM (séance autonome du 11/12/2026)
 

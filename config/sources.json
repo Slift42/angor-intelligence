@@ -81,7 +81,7 @@
       "quakes": true,
       "min_mmi": 5,
       "hours": 48,
-      "_comment": "v0.58 (séance autonome du 09/12/2026) – API publique sans clé (api.geonet.org.nz) : niveau d'alerte volcanique officiel des 12 volcans néo-zélandais (≥ 2, date = premier passage à ce niveau) et séismes d'intensité ressentie MMI ≥ 5, fusionnés avec l'USGS et l'EMSC."
+      "_comment": "v0.59 (séance autonome du 09/12/2026) – API publique sans clé (api.geonet.org.nz) : niveau d'alerte volcanique officiel des 12 volcans néo-zélandais (≥ 2, date = premier passage à ce niveau) et séismes d'intensité ressentie MMI ≥ 5, fusionnés avec l'USGS et l'EMSC."
     },
     {
       "id": "bmkg",
@@ -92,7 +92,7 @@
       "reliability": "A",
       "min_magnitude": 3.0,
       "hours": 72,
-      "_comment": "v0.58 (séance autonome du 09/12/2026) – gempadirasakan.json : 15 derniers séismes ressentis en Indonésie, intensité MMI par localité, potentiel de tsunami ; séismes modérés absents de l'USGS et de l'EMSC (< M 4), fusionnés avec eux sinon."
+      "_comment": "v0.59 (séance autonome du 09/12/2026) – gempadirasakan.json : 15 derniers séismes ressentis en Indonésie, intensité MMI par localité, potentiel de tsunami ; séismes modérés absents de l'USGS et de l'EMSC (< M 4), fusionnés avec eux sinon."
     },
     {
       "id": "gdacs",
@@ -2111,6 +2111,18 @@
       "max_age_days": 3,
       "group": "(?:hurricane|typhoon|tropical storm|tropical depression|subtropical storm|post-tropical cyclone|potential tropical cyclone|remnants of)\\s+([a-z]+)",
       "_comment": "v0.11"
+    },
+    {
+      "id": "jtwc",
+      "type": "jtwc",
+      "enabled": true,
+      "name": "JTWC – cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud",
+      "license": "Domaine public (gouvernement fédéral des États-Unis, US Navy / US Air Force) ; produits non officiels pour les pays concernés, aucune caution sous-entendue",
+      "url": "https://www.metoc.navy.mil/jtwc/rss/jtwc.rss",
+      "basins": ["W", "A", "B", "S", "P"],
+      "max_age_days": 2,
+      "max_storms": 12,
+      "_comment": "v0.58 (séance autonome du 10/12/2026) : un cyclone = une fiche, position et vent lus dans le texte de l'avis (wpNNAAweb.txt, shNNAAweb.txt, ioNNAAweb.txt). Bassins E et C laissés à la NOAA. Cotation A, capteur officiel. Adresse relevée le 10/12 dans des inventaires publics de sources (réponse 200 le 04/10/2026), non lue depuis le cloud. Sert la vérification de TEMPETE_MONDE (catégorie cyclone)."
     },
     {
       "id": "nhc_cpac",

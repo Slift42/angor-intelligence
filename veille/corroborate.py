@@ -41,6 +41,7 @@ from .model import parse_iso
 SENSORS = {"USGS", "EMSC", "GDACS", "IODA", "Cloudflare Radar", "NASA EONET", "NWS", "Meteoalarm", "NOAA NHC", "PTWC", "NTWC",
            "Smithsonian GVP", "Copernicus EMS", "Vigicrues", "Bison Futé", "GeoNet", "BMKG"}
 OFFICIAL = {"WHO", "CDC", "ECDC", "UCDP", "CISA", "MEAE", "FCDO", "Auswärtiges Amt"}
+SENSORS |= {"JTWC"}   # v0.58 : position des cyclones hors bassins NOAA (confirme la presse comme NOAA NHC)
 # famille → (catégories, distance max km, heures avant l'article, heures après)
 CONFIRMABLE = {
     "earthquake": ({"earthquake"}, 300, 72, 6),
