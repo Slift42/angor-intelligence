@@ -23,5 +23,10 @@
   "cascade": [
     {"fr": "Délais d'intervention des dépanneurs allongés (capacité)", "en": "Longer tow-truck response times (capacity)"}
   ],
-  "verification": {"mots": ["verglas", "neige", "carambolage", "chaussée glissante", "routes glissantes", "black ice", "snow", "pile-up", "icy road"], "rayon_km": 60, "marge_h": 24}
+  "verification": {
+    "mots": ["verglas", "verglacé*", "neige", "chutes de neige", "épisode neigeux", "routes enneigées", "chaussée enneigée", "chaussée glissante", "chaussées glissantes", "routes glissantes", "carambolage", "accident en série", "poids lourds bloqués", "naufragés de la route", "black ice", "snow", "snowfall", "icy road", "icy roads", "pile-up", "Glatteis", "Schneeglätte", "Massenkarambolage", "Schneefall", "nieve", "nevada", "placas de hielo", "ghiaccio", "neve", "gelicidio", "tamponamento a catena", "gladheid", "ijzel", "sneeuw", "elurte"],
+    "mots_exclus": ["blanche-neige", "blanche neige", "canon à neige", "canons à neige", "neige artificielle", "classe de neige", "classes de neige", "boule à neige", "snow white", "snowden", "Schneewittchen", "blancanieves", "biancaneve", "sneeuwwitje", "sierra nevada", "état du nevada", "estado de nevada", "nevada state"],
+    "rayon_km": 60,
+    "marge_h": 24
+  }
 }

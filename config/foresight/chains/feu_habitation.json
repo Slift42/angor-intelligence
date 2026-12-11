@@ -26,5 +26,11 @@
   "cascade": [
     {"fr": "Routes coupées et évacuations (relogement, rapatriement de vacanciers)", "en": "Closed roads and evacuations (rehousing, repatriation of holidaymakers)"}
   ],
-  "verification": {"categories": ["wildfire"], "mots": ["incendie de forêt", "feu de forêt", "feux de forêt", "incendie de végétation", "wildfire"], "rayon_km": 60, "marge_h": 48}
+  "verification": {
+    "categories": ["wildfire"],
+    "mots": ["incendie de forêt", "incendies de forêt", "feu de forêt", "feux de forêt", "incendie de végétation", "incendies de végétation", "feu de végétation", "feux de végétation", "feu de broussailles", "feux de broussailles", "feu de garrigue", "feux de garrigue", "incendie de garrigue", "feu de maquis", "hectares brûlés", "hectares parcourus par le feu", "wildfire", "forest fire", "Waldbrand", "Waldbrände", "incendio forestal", "incendios forestales", "incendi forestal", "incendio boschivo", "incendi boschivi", "bosbrand", "baso sute"],
+    "mots_exclus": ["exercice", "simulation", "simulacro", "Übung"],
+    "rayon_km": 60,
+    "marge_h": 48
+  }
 }

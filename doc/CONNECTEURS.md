@@ -275,6 +275,20 @@ preuve de vérification (un avis n'est pas un incident), mais une hausse de nive
 `INSTABILITE_POLITIQUE` et `ESCALADE_VIOLENCE` dans le Pacifique (Nouvelle-Calédonie, Papouasie-Nouvelle-Guinée,
 Salomon, Vanuatu), zone que les avis européens et nord-américains suivent peu.
 
+## Cyclones du Pacifique central : NOAA CPHC (v0.50, séance autonome du 07/12)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| NOAA Central Pacific Hurricane Center (Honolulu), bassin 140° O – 180° | `official_rss` (`nhc_cpac`, `https://www.nhc.noaa.gov/index-cp.xml`, sans clé) | « Public Advisory » et « Summary for » seulement (pas les « Outlook ») ; un cyclone = une fiche (option `group`, comme `nhc_epac`) ; position lue dans le texte (« LOCATION...16.4N 161.0W ») ; gravité 2, 3 (ouragan), 4 (ouragan majeur) ; 3 jours au plus | domaine public (NOAA, œuvre du gouvernement fédéral américain), source citée |
+
+Nom court affiché « NOAA NHC » : le CPHC appartient au même réseau du National Weather Service ; ce nom garde la
+cotation A (`quality.OFFICIAL`), le statut de capteur officiel (`quality.SENSORS`, `corroborate.SENSORS`) et la
+traduction de la carte. Complète NHC Atlantique et Pacifique Est : Hawaï, Kiribati (îles de la Ligne), atolls du
+Pacifique central, que GDACS couvre aussi mais avec un décalage. Vérification du Foresight : les fiches (catégorie
+`cyclone`, incidents constatés, pas des vigilances) confirment ou infirment `TEMPETE_MONDE` (100 km) ; GDACS reste exclu
+de cette vérification (il alimente la prévision), pas la NOAA. Adresse relevée le 07/12 dans l'index des flux de la
+NOAA (`aboutrss.shtml`), non lue depuis le cloud de développement.
+
 ## Sources hors connecteurs
 
 Certaines données ne sont pas des événements et ont leur propre module, appelé par `collecte.py` :

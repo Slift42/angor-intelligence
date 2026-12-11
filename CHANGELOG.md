@@ -6,7 +6,7 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 
 ## v0.57 – Prix alimentaires et carburants dans le monde : marchés du PAM (séance autonome du 11/12/2026)
 
-Numéro choisi après les PR de séance encore ouvertes (v0.50 à v0.56) ; à renuméroter si l'ordre de fusion change.
+Numéro choisi après les PR de séance encore ouvertes (v0.51 à v0.56 ; v0.50 est fusionnée) ; à renuméroter si l'ordre de fusion change.
 
 **Utilisateur.**
 - **Tendances de risques, fiche d'un pays → Indicateurs structurels** : deux lignes nouvelles, **Prix céréales, 12 / 3
@@ -26,6 +26,22 @@ variable `HDX_HAPI_APP_IDENTIFIER`), `config/foresight/sources.json` (`wfp_food_
 (lignes, signaux et source, français et anglais) ; tests `tests/test_prix_pam.py`, `tests/test_indicators.py` (un
 message de journal de plus hors ligne).
 
+## v0.50 – Vérification des chaînes France et cyclones du Pacifique central (séance autonome du 07/12/2026)
+
+**Utilisateur.**
+- **Risques à venir, zone France** : la ligne « Fiabilité sur 60 jours » des 6 chaînes France (aéroports, canicule,
+  crue, feux, tempête, verglas) devient plus juste. Une prévision n'est plus confirmée par un titre sans rapport
+  (« delays » d'un procès, l'avion Rafale, une épidémie de gale, « arrivé en trombe », « Blanche-Neige », « standard
+  inondé de messages »). Elle peut l'être par la presse des pays voisins quand l'incident touche Strasbourg, Bâle-Mulhouse,
+  Nice, Biarritz ou Lille (allemand, espagnol, basque, italien, néerlandais). Les seuils appris évolueront en conséquence.
+- **Carte** : les cyclones du **Pacifique central** (Hawaï, Kiribati, atolls ; bulletins du Central Pacific Hurricane
+  Center de la NOAA) arrivent sur la carte comme ceux de l'Atlantique et du Pacifique Est, un cyclone = une fiche,
+  cotée A, sous le nom « NOAA NHC ».
+
+**Développeur.** Blocs `verification` de `config/foresight/chains/{aeroport_voyage,canicule_sante,crue_habitation,
+feu_habitation,tempete_habitation,verglas_auto}.json` (23 à 37 mots, `mots_exclus`) ; source `nhc_cpac`
+(`official_rss`) dans `config/sources.json` ; `tests/test_verification_france.py` ; `doc/CONNECTEURS.md`,
+`doc/FORESIGHT_APPRENTISSAGE.md`, `doc/TESTS.md`.
 ## v0.49 – Cyber hors d'Europe : CERT australien et hongkongais, chaîne de risque cyber (séance autonome du 07/12/2026)
 
 **Utilisateur.**
