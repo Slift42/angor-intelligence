@@ -7,7 +7,9 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
-| 10/12/2026 | axe A/B/C | Source santé mondiale CIDRAP (4 flux : fièvres hémorragiques, choléra, dengue, mpox ; cotation B, robots.txt) ; option `drop` du connecteur `rss` contre les faux incidents (recherche, vaccins, fins d'épidémie) ; vérification de `EPIDEMIE_DEPLACEMENTS` en 20 langues avec `mots_exclus` (v0.55) | « Séance autonome 2026-12-10 : CIDRAP et vérification santé en 20 langues » |
+| 10/12/2026 | axe A/B/C | Source santé mondiale CIDRAP (4 flux : fièvres hémorragiques, choléra, dengue, mpox ; cotation B, robots.txt) ; option `drop` du connecteur `rss` contre les faux incidents (recherche, vaccins, fins d'épidémie) ; vérification de `EPIDEMIE_DEPLACEMENTS` en 20 langues avec `mots_exclus` (v0.58) | n° 36 « Séance autonome 2026-12-10 : CIDRAP et vérification santé en 20 langues » |
+| 11/12/2026 | axe A/C | Source mondiale PAM (prix de détail des céréales et des carburants par marché, via HDX HAPI, CC BY-IGO) dans les indicateurs structurels par pays ; signaux « Flambée des prix alimentaires » et « des carburants » (v0.57) ; précurseur de la future chaîne « Économie → troubles » | n° 38 « Séance autonome 2026-12-11 : prix alimentaires et carburants du PAM » |
+| 07/12/2026 | axe B/C | Vérification des 6 chaînes France (23 à 37 mots, langues frontalières, `mots_exclus` : « delays » seul retiré, Rafale, gale, Blanche-Neige…) ; source NOAA CPHC (cyclones du Pacifique central, domaine public) ; tests | « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » (n° 31) |
 | 07/12/2026 | axe A/C | Sources cyber hors d'Europe : ACSC (Australie, alertes) et HKCERT (Hong Kong, bulletins d'exploitation active) ; chaîne `CYBER_CAMPAGNE` (famille cyber, échelle du pays, vérification multilingue, alertes CERT exclues de la confirmation) ; famille « Cyber » sur « Risques à venir » (v0.49) | n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » |
 | 04/12/2026 | axe A/C | Source mondiale NGA ASAM (sûreté maritime : piraterie, abordages, détournements, attaques de navires) ; preuves pour la vérification des chaînes criminalité et violence ; pays des eaux et noms de mers ; cotation A | « Séance autonome 2026-12-04 : NGA ASAM, sûreté maritime mondiale » |
 | 04/12/2026 | axe C | Source Océanie : avis aux voyageurs de l'Australie (Smartraveller, DFAT, CC BY), 6e gouvernement de la note pays, lecture tolérante de l'export ; tests | « Séance autonome 2026-12-04 : Smartraveller, avis aux voyageurs de l'Australie » |
@@ -43,8 +45,9 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
    envoyée (des lieux et des événements, jamais des personnes), mention « aide à la décision » sous chaque réponse.
 
 **P1 – séance du 03/12 (12 h)** : après la vérification multilingue, à faire ensuite :
-- même travail pour les chaînes France (`config/foresight/chains/*.json`, mots français surtout : vérifier
-  « delays », trop générique, dans `aeroport_voyage`) et pour les chaînes sécurité sans mots (catégories seules) ;
+- ✅ chaînes France faites le 07/12 (v0.50) ; chaînes sécurité sans mots : laissées à la catégorie seule (décision
+  motivée dans `doc/FORESIGHT_APPRENTISSAGE.md`), à revoir si la production montre des incidents manqués faute de
+  catégorie ;
 - mesurer en production, après 2 semaines, la part des confirmations obtenues par un mot non anglais ou non français
   (preuves du registre) ; si elle reste nulle pour une langue, c'est que la presse de cette langue manque (axe C) ;
 - sources encore à trouver : MARAD/MSCI (avis maritimes américains : abonnement GovDelivery, pas de flux RSS public
@@ -64,17 +67,21 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 **P1 – sources (axe C, hors d'Europe d'abord)**, d'après `doc/FORESIGHT_APPRENTISSAGE.md` :
 - Santé : PAHO et Africa CDC faits en v0.40 (PR n° 22) ; ProMED (abonnement payant depuis 2023 : exclu sauf licence) ;
-  CIDRAP fait le 10/12 (v0.55). Pistes vérifiées le 10/12 sans suite : NCDC Nigeria (pas de flux RSS trouvé, pages
+  CIDRAP fait le 10/12 (v0.58). Pistes vérifiées le 10/12 sans suite : NCDC Nigeria (pas de flux RSS trouvé, pages
   HTML et canal Telegram public `t.me/s/ncdcgov` : candidat pour le connecteur `telegram`) ; FEWS NET (page
   `fews.net/feeds` non lisible depuis le cloud, conditions : attribution, pas d'aval implicite) ; FAO GIEWS / FPMA (ni
-  RSS ni API documentée trouvés, outil FPMA seulement) ; UNHCR (pas de flux RSS public actuel trouvé). Piste suivante
-  pour prix alimentaires, réfugiés et déplacés : API HDX HAPI (données WFP, UNHCR, OIM DTM ; identifiant d'application
-  gratuit, à lire dans une variable d'environnement).
+  RSS ni API documentée trouvés, outil FPMA seulement) ; UNHCR (pas de flux RSS public actuel trouvé). Prix alimentaires :
+  faits depuis par HDX HAPI (v0.57, PR n° 38).
 - Maritime : ReCAAP fait en v0.40, MARAD MSCI en v0.39 ; reste UKMTO (« Recent Incidents » : page HTML avec carte, ni
   RSS ni API trouvés le 03/12, conditions d'utilisation non publiées → demander l'accord ou passer par le JMIC),
   MDAT-GoG, IMB.
 - Aviation : EASA CZIB fait en v0.39 ; reste NOTAM FAA (clé gratuite).
-- Prix alimentaires et carburant : FAO FPMA, WFP VAM ; migrations : UNHCR, OIM DTM.
+- Prix alimentaires et carburant : WFP VAM fait le 11/12 (v0.57, via HDX HAPI) ; reste la **chaîne « Économie →
+  troubles »** (axe A) : signal `food_prices`/`fuel_prices` du pays + troubles (`unrest`) des 30 derniers jours →
+  pré-alerte d'émeutes ; vérification par la presse (catégorie `unrest`, mots « émeute de la faim », « vie chère »,
+  « fuel protest » en 15 langues). À écrire une fois la PR n° 33 fusionnée (elle modifie `veille/chains_securite.py`).
+  Migrations : UNHCR et OIM DTM sont déjà lus par HDX HAPI dans l'alerte précoce (déplacés) ; reste les réfugiés par
+  pays d'asile (`affected-people/refugees-persons-of-concern`) pour la famille « migrations, frontières ».
 - Cyber, suite (séance du 07/12) : la chaîne `CYBER_CAMPAGNE` ne voit que les CERT qui nomment leur pays ; donner un
   pays aux lignes CISA KEV (US) et CERT-FR (FR) demanderait de vérifier l'effet sur le filtre pays du Fil (pas fait) ;
   ajouter des CERT d'Afrique et d'Amérique latine (CERT.br, CSIRT Chili, ngCERT…) si des flux publics existent ;
@@ -91,6 +98,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   (travel.gc.ca, Licence du gouvernement ouvert) : flux ou JSON non trouvé le 04/12.
 - ReliefWeb sans appname : flux RSS par recherche (page « help ») ; adresse exacte de `disasters/rss.xml` non vérifiée
   depuis le cloud : à essayer sur le PC (`python -c "import requests;print(requests.get('https://reliefweb.int/disasters/rss.xml').text[:500])"`).
+- Cyclones hors bassins NOAA : JTWC (Pacifique Ouest, océan Indien ; flux RSS non confirmé par recherche le 07/12),
+  CMRS La Réunion (Météo-France, océan Indien Sud-Ouest), BoM (Australie). NOAA CPHC (Pacifique central) fait le 07/12.
+- Presse Amérique latine : déjà couverte par le catalogue `config/press_outlets.json` et la découverte des flux
+  (`outlet_feeds`) ; ne pas ajouter de flux `rss` en double (constat du 07/12 : Reforma, El Universo, Le Nouvelliste,
+  g1 y sont déjà).
 - Océanie : SPC/PPHSN (alertes santé du Pacifique), Fiji Meteorological Service (CAP ?), GeoNet (Nouvelle-Zélande, API
   publique séismes et volcans).
 - Compteur des sources ajoutées par les séances autonomes, par région : Océanie/avis officiels : **+1, Smartraveller
@@ -102,13 +114,20 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 ## Actions en attente de Stef
 
-- PR « Séance autonome 2026-12-10 : CIDRAP » : après fusion, sur le PC, `python collecte.py --only cidrap_vhf` (puis
+- PR n° 36 « Séance autonome 2026-12-10 : CIDRAP » : après fusion, sur le PC, `python collecte.py --only cidrap_vhf` (puis
   `cidrap_cholera`, `cidrap_dengue`, `cidrap_mpox`) ; attendu : quelques titres santé gardés par flux, 0 si aucun
   foyer récent ; si « RobotsDisallowed » apparaît, le site interdit la lecture : désactiver les 4 entrées. Ajouter le
-  crédit dans `config/legal.json` (texte exact dans la PR). Les PR n° 31 à 35 touchent les mêmes fichiers
-  (`CHANGELOG.md`, `config/sources.json`, `veille/__init__.py`) : en cas de conflit, garder toutes les entrées et le
-  numéro de version le plus haut.
+  crédit dans `config/legal.json` (texte exact dans la PR). Version 0.58 (fusion de main v0.57 faite le 11/12).
 
+- PR n° 38 « Séance autonome 2026-12-11 : prix alimentaires et carburants du PAM » : après fusion, sur le PC,
+  `python collecte.py` (collecte complète, pas `--no-profiles`) ; attendu dans le journal : « Indicateurs : prix du PAM
+  mis à jour (≈ 80 à 90 pays alimentation, ≈ 30 à 60 pays carburant) » ; puis Anticipation → Tendances → un pays
+  d'Afrique (Soudan, Nigeria, Mali) → Indicateurs structurels. Ajouter le crédit dans `config/legal.json` (texte
+  exact dans la PR).
+- PR n° 31 « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » : après
+  fusion, `python collecte.py --only nhc_cpac` (zéro fiche est normal hors saison : la saison du Pacifique central va
+  du 1er juin au 30 novembre) ; « État des sources » doit montrer la source sans erreur. Aucun crédit nouveau (NOAA
+  déjà citée).
 - PR n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » : après fusion, sur le PC,
   `python collecte.py --only acsc_alerts` puis `python collecte.py --only hkcert_bulletins` (attendu : quelques lignes
   « cyber » dans le Fil, pays AU et HK ; 0 ligne HKCERT est normal si aucune faille exploitée n'est signalée) ; ajouter
@@ -147,9 +166,9 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 | Région | Sources | Détail |
 |---|---|---|
-| Monde | 4 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12), CIDRAP santé (10/12, 4 flux) |
+| Monde | 5 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12), CIDRAP santé (10/12, 4 flux), PAM prix des marchés via HDX HAPI (11/12 ; ≈ 90 pays, surtout Afrique, Moyen-Orient, Asie, Amérique latine) |
 | Afrique | 0 | |
 | Amérique latine | 0 | |
 | Asie | 1 | HKCERT, Hong Kong (07/12) |
 | Moyen-Orient | 0 | |
-| Océanie | 2 | Smartraveller (04/12), ACSC, Australie (07/12) |
+| Océanie | 3 | Smartraveller (04/12), ACSC, Australie (07/12), NOAA CPHC, cyclones du Pacifique central (07/12) |

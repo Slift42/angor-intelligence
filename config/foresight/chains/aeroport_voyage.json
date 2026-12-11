@@ -21,5 +21,10 @@
   "cascade": [
     {"fr": "Hébergement et réacheminement des voyageurs bloqués", "en": "Accommodation and rebooking for stranded travellers"}
   ],
-  "verification": {"mots": ["aéroport", "aeroport", "vols annulés", "vols retardés", "vol annulé", "vol dérouté", "airport", "flights cancelled", "flight cancelled", "delays"], "rayon_km": 40, "marge_h": 12}
+  "verification": {
+    "mots": ["aéroport", "aérogare", "vols annulés", "vol annulé", "vols retardés", "vols déroutés", "vol dérouté", "vols supprimés", "annulations de vols", "retards de vols", "trafic aérien perturbé", "trafic aérien interrompu", "contrôleurs aériens", "contrôle aérien", "piste fermée", "pistes fermées", "airport", "flights cancelled", "flights canceled", "flight cancellations", "flight delays", "flights delayed", "flights diverted", "air traffic control", "Flughafen", "Flüge gestrichen", "Flugausfälle", "aeropuerto", "vuelos cancelados", "aeroporto", "voli cancellati", "luchthaven", "vluchten geannuleerd", "aireportu*", "EuroAirport"],
+    "mots_exclus": ["privatisation", "notre-dame-des-landes", "meilleur aéroport", "classement des aéroports", "best airport", "airport expansion", "duty free", "salon du bourget"],
+    "rayon_km": 40,
+    "marge_h": 12
+  }
 }
