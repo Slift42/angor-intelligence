@@ -42,8 +42,10 @@
       chains_link: 'Risques à venir en France sur 7 jours (chaînes de risque : tempête, verglas, feu, crue, canicule, aéroports) →',
       ind_src_wdi: 'Banque mondiale (indicateurs du développement, données observées, le FMI étant momentanément indisponible ; indicateurs de gouvernance), BCE (taux souverains).',
       ind: { growth: 'Croissance du PIB', inflation: 'Inflation', debt: 'Dette publique (% du PIB)', unemployment: 'Chômage', stability: 'Stabilité politique (0–100)',
-        effectiveness: 'Efficacité des pouvoirs publics (0–100)', rule_of_law: 'État de droit (0–100)', corruption: 'Maîtrise de la corruption (0–100)', yield: 'Taux souverain à 10 ans', spread: 'Écart avec l’Allemagne' },
-      flags: { recession: 'Récession', high_inflation: 'Inflation forte', heavy_debt: 'Dette lourde', high_unemployment: 'Chômage élevé', unstable: 'Forte instabilité politique', spread: 'Tension sur les taux' },
+        effectiveness: 'Efficacité des pouvoirs publics (0–100)', rule_of_law: 'État de droit (0–100)', corruption: 'Maîtrise de la corruption (0–100)', yield: 'Taux souverain à 10 ans', spread: 'Écart avec l’Allemagne',
+        food: 'Prix céréales, 12 / 3 mois', fuel: 'Prix carburants, 12 / 3 mois' },
+      ind_src_wfp: 'Prix des céréales et des carburants : PAM (Programme alimentaire mondial), via HDX HAPI (OCHA), variation sur 12 et 3 mois, médiane des marchés suivis, en monnaie locale.',
+      flags: { recession: 'Récession', high_inflation: 'Inflation forte', heavy_debt: 'Dette lourde', high_unemployment: 'Chômage élevé', unstable: 'Forte instabilité politique', spread: 'Tension sur les taux', food_prices: 'Flambée des prix alimentaires', fuel_prices: 'Flambée des prix des carburants' },
       region_flags: 'Signaux structurels dans la région', bp: 'pb',
     },
     en: {
@@ -76,8 +78,10 @@
       chains_link: 'Upcoming risks in France over 7 days (risk chains: storm, ice, fire, flood, heatwave, airports) →',
       ind_src_wdi: 'World Bank (development indicators, observed data, the IMF being temporarily unavailable; governance indicators), ECB (sovereign yields).',
       ind: { growth: 'GDP growth', inflation: 'Inflation', debt: 'Public debt (% of GDP)', unemployment: 'Unemployment', stability: 'Political stability (0–100)',
-        effectiveness: 'Government effectiveness (0–100)', rule_of_law: 'Rule of law (0–100)', corruption: 'Control of corruption (0–100)', yield: '10-year sovereign yield', spread: 'Spread over Germany' },
-      flags: { recession: 'Recession', high_inflation: 'High inflation', heavy_debt: 'Heavy debt', high_unemployment: 'High unemployment', unstable: 'Severe political instability', spread: 'Yield stress' },
+        effectiveness: 'Government effectiveness (0–100)', rule_of_law: 'Rule of law (0–100)', corruption: 'Control of corruption (0–100)', yield: '10-year sovereign yield', spread: 'Spread over Germany',
+        food: 'Cereal prices, 12 / 3 mo.', fuel: 'Fuel prices, 12 / 3 mo.' },
+      ind_src_wfp: 'Cereal and fuel prices: WFP (World Food Programme), via HDX HAPI (OCHA), change over 12 and 3 months, median of monitored markets, in local currency.',
+      flags: { recession: 'Recession', high_inflation: 'High inflation', heavy_debt: 'Heavy debt', high_unemployment: 'High unemployment', unstable: 'Severe political instability', spread: 'Yield stress', food_prices: 'Food price surge', fuel_prices: 'Fuel price surge' },
       region_flags: 'Structural signals in the region', bp: 'bp',
     },
   };
@@ -167,9 +171,13 @@
     }
     if (ind.yield) rows.push([I.yield, `${fmtNum(ind.yield[0], ' %')} <span class="muted">(${B.esc(ind.yield[1])})</span>`]);
     if (ind.spread != null) rows.push([I.spread, `${fmtNum(ind.spread)} ${tx('bp')}`]);
+    const pct = v => v == null ? '—' : `${v > 0 ? '+' : ''}${fmtNum(v, ' %')}`;
+    for (const k of ['food', 'fuel']) {
+      const w = (ind.wfp || {})[k]; if (w) rows.push([I[k], `${pct(w.yoy)} / ${pct(w.m3)} <span class="muted">(${B.esc(w.month || '')})</span>`]);
+    }
     if (!rows.length) return '';
     return `<div class="d-sec"><h3>${tx('ind_title')}</h3>${(ind.flags || []).length ? `<div class="fs-chips">${ind.flags.map(f => `<span class="chip warn">${B.esc(tx('flags')[f] || f)}</span>`).join('')}</div>` : ''}
-      <ul class="mini-list fs-ind">${rows.map(([l, v]) => `<li><span class="t">${B.esc(l)}</span><span class="w">${v}</span></li>`).join('')}</ul><p class="hint">${tx(ind.imf_src === 'wdi' ? 'ind_src_wdi' : 'ind_src')}</p></div>`;
+      <ul class="mini-list fs-ind">${rows.map(([l, v]) => `<li><span class="t">${B.esc(l)}</span><span class="w">${v}</span></li>`).join('')}</ul><p class="hint">${tx(ind.imf_src === 'wdi' ? 'ind_src_wdi' : 'ind_src')}${ind.wfp ? ' ' + tx('ind_src_wfp') : ''}</p></div>`;
   }
   function regionFlags(s) {
     const d = D(), list = s.countries.map(c => d.scopes[c]).filter(c => c && c.ind && (c.ind.flags || []).length);

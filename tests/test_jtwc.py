@@ -1,4 +1,4 @@
-"""JTWC : cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud (v0.56).
+"""JTWC : cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud (v0.58).
 
 Réponses simulées (le cloud de développement n'accède pas à metoc.navy.mil) : flux RSS dont chaque élément liste en
 HTML les cyclones actifs d'un groupe de bassins, et texte d'avis « WTPN31 PGTW » au format des avis du JTWC."""

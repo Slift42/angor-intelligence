@@ -1,4 +1,4 @@
-"""JTWC – cyclones tropicaux du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud (v0.56).
+"""JTWC – cyclones tropicaux du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud (v0.58).
 
 https://www.metoc.navy.mil/jtwc/jtwc.html
 Le Joint Typhoon Warning Center (Pearl Harbor, US Navy et US Air Force) émet des avis toutes les 6 heures pour chaque

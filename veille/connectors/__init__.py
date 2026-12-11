@@ -49,7 +49,7 @@ REGISTRY = {
     "jsonapi": jsonapi,  # générique : API JSON authentifiée (sources payantes)
     "acled": acled,      # exemple de source sous licence (désactivée par défaut)
     "nga_asam": nga_asam,  # sûreté maritime mondiale : piraterie, abordages, attaques de navires (NGA)
-    "jtwc": jtwc,          # cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud (JTWC, v0.56)
+    "jtwc": jtwc,          # cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud (JTWC, v0.58)
 }
 
 

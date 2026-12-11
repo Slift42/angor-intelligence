@@ -911,6 +911,14 @@
           "src": [
             "fao_ffpi"
           ]
+        },
+        {
+          "fr": "Prix des céréales et des carburants sur les marchés, pays par pays (PAM, 12 et 3 mois)",
+          "en": "Cereal and fuel prices in markets, country by country (WFP, 12 and 3 months)",
+          "src": [
+            "wfp_food_prices"
+          ],
+          "auto": "ind"
         }
       ]
     },
@@ -1619,6 +1627,14 @@
           "src": [
             "fao_ffpi"
           ]
+        },
+        {
+          "fr": "Prix des céréales et des carburants sur les marchés, pays par pays (PAM, 12 et 3 mois)",
+          "en": "Cereal and fuel prices in markets, country by country (WFP, 12 and 3 months)",
+          "src": [
+            "wfp_food_prices"
+          ],
+          "auto": "ind"
         }
       ]
     },
