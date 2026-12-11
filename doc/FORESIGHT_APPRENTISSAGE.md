@@ -45,7 +45,7 @@ la fenêtre, la veille capte « carambolage sur l'A7 », « routes verglacées �
 | 1 | Santé | Épidémie + rassemblement (pèlerinage, fête) ou saison des pluies → santé, voyage | OMS DON, ECDC, CDC (déjà) ; ProMED, HealthMap, Africa CDC, PAHO |
 | 1 | Transport aérien | Espace aérien de conflit, fermetures | EASA CZIB, FAA NOTAM/KICZ, Safe Airspace ; NOTAM (API FAA, clé gratuite) |
 | 1 | Maritime | Piraterie, détournements | IMB PRC, MDAT-GoG, UKMTO, ReCAAP (Asie) |
-| 2 | Économie → troubles | Hausse brutale des prix (carburant, pain) + troubles récents → émeutes | FAO FPMA / WFP VAM (prix alimentaires), Banque mondiale, FMI (déjà) |
+| 2 | Économie → troubles | Hausse brutale des prix (carburant, pain) + troubles récents → émeutes | FAO FPMA / WFP VAM (prix alimentaires ; WFP VAM intégré le 11/12 via HDX HAPI, céréales et carburants, signaux `food_prices` et `fuel_prices`), Banque mondiale, FMI (déjà) |
 | 2 | Infrastructures | Pannes électriques, internet coupé | Cloudflare Radar, IODA (Georgia Tech), NetBlocks (presse), ENTSO-E |
 | 2 | Cyber | Campagne active + secteur exposé | CISA KEV (déjà), CERT nationaux (flux RSS), abuse.ch |
 | 3 | Criminalité | Enlèvements, vols violents par ville | presse locale (25 pays déjà), InSight Crime, ACLED si licence |
@@ -85,6 +85,16 @@ Vérification multilingue (3 décembre) : les blocs `verification` des chaînes 
 japonais, coréen, vietnamien, thaï, tagalog…). Syntaxe : `racine*` (langues à déclinaisons), mot cherché tel quel dans
 les écritures sans espaces, `mots_exclus` pour écarter les faux sens (« air strike » n'est pas une grève, « protesters
 storm » n'est pas une tempête). Test : `tests/test_verification_multilingue.py` (vrais et faux positifs par chaîne).
+
+Chaînes France (7 décembre, v0.50) : même travail pour les 6 chaînes France (aéroports, canicule, crue, feux,
+tempête, verglas) : 23 à 37 mots, en français d'abord puis dans les langues de la presse frontalière (allemand pour
+Strasbourg et Bâle-Mulhouse, espagnol et basque pour Biarritz et Perpignan, italien pour Nice, néerlandais pour Lille),
+« delays » seul retiré (il confirmait des retards de procès ou de chantier), `mots_exclus` pour « Rafale » (l'avion),
+« gale » (la maladie), « en trombe », « Blanche-Neige », « canons à neige », « inondé de messages », « landslide
+victory ». Les chaînes sécurité sans mots (`ESCALADE_VIOLENCE`, `FLAMBEE_CRIMINALITE`, `TERRORISME_RASSEMBLEMENT`,
+`INSTABILITE_POLITIQUE`, `TROUBLES_ELECTORAUX`, `EPIDEMIE_DEPLACEMENTS`) restent vérifiées par la seule catégorie : le tri
+de la presse (`veille/press.py`, multilingue) les classe déjà, et des mots aussi larges que « attaque » ou « vol »
+ajouteraient surtout de fausses confirmations. Test : `tests/test_verification_france.py`.
 
 ### Axe D – Mondial avant tout
 

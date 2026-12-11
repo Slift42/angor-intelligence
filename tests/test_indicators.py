@@ -49,6 +49,8 @@ def test_assemblage_et_signaux():
 def test_mise_a_jour_hors_ligne(tmp_path, monkeypatch):
     """Sans réseau : la collecte continue, la mémoire précédente est conservée."""
     monkeypatch.setattr(indicators, "CACHE", tmp_path / "indicators.json")
+    monkeypatch.setattr(indicators, "EW_CONFIG", tmp_path / "absent.json")
+    monkeypatch.delenv(indicators.HAPI_ENV, raising=False)
     (tmp_path / "indicators.json").write_text(json.dumps({"imf": {"debt": {"FR": {YEAR: 117.0}}}, "fetched": {}}), encoding="utf-8")
 
     def boom(*a, **k):
@@ -57,7 +59,8 @@ def test_mise_a_jour_hors_ligne(tmp_path, monkeypatch):
     monkeypatch.setattr(indicators.http, "get", boom)
     logs = []
     out = indicators.update(FakeCountries(), logs.append)
-    assert out["FR"]["flags"] == ["heavy_debt"] and len(logs) == 3
+    # FMI (et son repli), Banque mondiale, BCE, puis le PAM sauté faute d'app_identifier (v0.57)
+    assert out["FR"]["flags"] == ["heavy_debt"] and len(logs) == 4 and "PAM sautés" in logs[-1]
 
 
 def test_repli_banque_mondiale_si_le_fmi_refuse(tmp_path, monkeypatch):

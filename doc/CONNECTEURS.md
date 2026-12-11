@@ -275,6 +275,20 @@ preuve de vérification (un avis n'est pas un incident), mais une hausse de nive
 `INSTABILITE_POLITIQUE` et `ESCALADE_VIOLENCE` dans le Pacifique (Nouvelle-Calédonie, Papouasie-Nouvelle-Guinée,
 Salomon, Vanuatu), zone que les avis européens et nord-américains suivent peu.
 
+## Cyclones du Pacifique central : NOAA CPHC (v0.50, séance autonome du 07/12)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| NOAA Central Pacific Hurricane Center (Honolulu), bassin 140° O – 180° | `official_rss` (`nhc_cpac`, `https://www.nhc.noaa.gov/index-cp.xml`, sans clé) | « Public Advisory » et « Summary for » seulement (pas les « Outlook ») ; un cyclone = une fiche (option `group`, comme `nhc_epac`) ; position lue dans le texte (« LOCATION...16.4N 161.0W ») ; gravité 2, 3 (ouragan), 4 (ouragan majeur) ; 3 jours au plus | domaine public (NOAA, œuvre du gouvernement fédéral américain), source citée |
+
+Nom court affiché « NOAA NHC » : le CPHC appartient au même réseau du National Weather Service ; ce nom garde la
+cotation A (`quality.OFFICIAL`), le statut de capteur officiel (`quality.SENSORS`, `corroborate.SENSORS`) et la
+traduction de la carte. Complète NHC Atlantique et Pacifique Est : Hawaï, Kiribati (îles de la Ligne), atolls du
+Pacifique central, que GDACS couvre aussi mais avec un décalage. Vérification du Foresight : les fiches (catégorie
+`cyclone`, incidents constatés, pas des vigilances) confirment ou infirment `TEMPETE_MONDE` (100 km) ; GDACS reste exclu
+de cette vérification (il alimente la prévision), pas la NOAA. Adresse relevée le 07/12 dans l'index des flux de la
+NOAA (`aboutrss.shtml`), non lue depuis le cloud de développement.
+
 ## Brésil : avis météo officiels de l'INMET (v0.53, séance autonome du 9 décembre 2026)
 
 | Source | Connecteur | Ce qui est retenu | Licence |
@@ -304,3 +318,32 @@ Certaines données ne sont pas des événements et ont leur propre module, appel
 `chains_monde.py` (v0.34 : 930 points hors de France, prévisions Open-Meteo par rotation, climat local NASA POWER),
 `cap_monde.py` (vigilances officielles CAP de plus de 100 services nationaux, registre OMM SWIC, alertes publiques),
 `aviation.py` (TAF mondiaux NOAA Aviation Weather Center et état des aéroports FAA, domaine public). Même règles : réseau via `http`, échec isolé, budget de temps, licence documentée en en-tête.
+
+### Prix des marchés du PAM, via HDX HAPI (v0.57, séance autonome du 11/12)
+
+Module `indicators.py` (indicateurs structurels par pays), pas un connecteur d'événements.
+- **Source** : suivi des marchés du Programme alimentaire mondial (WFP VAM), diffusé par l'OCHA sur HDX et servi par
+  l'API HDX HAPI (`/api/v2/food-security-nutrition-poverty/food-prices-market-monitor`). Environ 90 pays, surtout
+  Afrique, Moyen-Orient, Asie du Sud et du Sud-Est, Amérique latine et Caraïbes ; prix mensuels par marché.
+- **Licence** : Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO), jeu « Global WFP Food
+  Prices » (https://data.humdata.org/dataset/global-wfp-food-prices). Crédit : « WFP – World Food Programme, via HDX
+  HAPI (OCHA) ». API gratuite, sans compte ; elle demande un `app_identifier` (nom d'application et e-mail encodés, pas un
+  secret) : celui de l'alerte précoce (`config/early_warning.json`, `hapi_app_identifier`) est réutilisé, la variable
+  d'environnement `HDX_HAPI_APP_IDENTIFIER` le remplace si elle est définie.
+- **Lecture** : une fois par semaine, prix de détail (`price_type=Retail`) des 16 derniers mois, deux paniers :
+  céréales et tubercules (`cereals and tubers`) et carburants (catégorie `non-food`, produits dont le nom contient
+  fuel, diesel, petrol, gasoline ou kerosene). Au plus 40 pages de 10 000 lignes et 180 s ; au-delà, la lecture est
+  tronquée et le journal le dit. Seule la synthèse par pays est gardée (`data/indicators.json`, clé `wfp`).
+- **Calcul** : une série = un marché, un produit, une unité, une monnaie ; dernier mois connu (au plus 4 mois avant la
+  collecte) comparé au même mois un an plus tôt et trois mois plus tôt, en monnaie locale ; le pays reçoit la médiane
+  des séries (au moins 3 pour les céréales, 2 pour les carburants), ce qui écarte les marchés isolés et les erreurs de
+  saisie.
+- **Signaux** : `food_prices` (« Flambée des prix alimentaires ») et `fuel_prices` (« Flambée des prix des
+  carburants ») quand la médiane monte d'au moins 30 % sur 12 mois ou 20 % sur 3 mois. Dans les pays à très forte
+  inflation (Soudan, Venezuela, Liban…), le signal double souvent « Inflation forte » : c'est attendu, les prix sont
+  en monnaie locale.
+- **Cotation** : A (organisation intergouvernementale, relevés de terrain), information 2 (médiane de nombreux marchés).
+- **Famille de risque** : économie → troubles sociaux et politiques (vie chère, émeutes de la faim), insécurité
+  alimentaire. **Vérification des chaînes** : aucune. C'est un précurseur (axe A du plan, « hausse brutale des prix +
+  troubles récents → émeutes ») ; s'en servir pour confirmer une prévision de troubles serait circulaire. La future
+  chaîne « Économie → troubles » utilisera ces signaux en entrée et la presse (catégorie `unrest`) pour se vérifier.
