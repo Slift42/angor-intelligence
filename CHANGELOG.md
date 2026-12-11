@@ -6,7 +6,7 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 
 ## v0.51 – Santé, monde : veille épidémique et avis aux voyageurs du CDC de Taïwan (séance autonome du 08/12/2026)
 
-Numérotée après la v0.50 de la PR n° 31 (non fusionnée à l'ouverture de cette PR).
+Numérotée après la v0.50 (PR n° 31, fusionnée le 11/12).
 
 **Utilisateur.**
 - **Carte, catégorie Santé : nouvelle source mondiale, le CDC de Taïwan.** Ses messages de veille internationale
@@ -25,6 +25,23 @@ Numérotée après la v0.50 de la PR n° 31 (non fusionnée à l'ouverture de ce
 (`tw_cdc_epidemic`, `tw_cdc_travel`), `veille/dedupe.py` (`DISEASES`, `diseases`, `_same_disease`),
 `veille/quality.py` (`OFFICIAL`), `tools/risk_workbook_en.json` ; tests `tests/test_tw_cdc.py` ;
 `doc/CONNECTEURS.md`, `doc/TESTS.md`, `doc/FORESIGHT_APPRENTISSAGE.md`, `doc/A_FAIRE_CLAUDE.md`.
+
+## v0.50 – Vérification des chaînes France et cyclones du Pacifique central (séance autonome du 07/12/2026)
+
+**Utilisateur.**
+- **Risques à venir, zone France** : la ligne « Fiabilité sur 60 jours » des 6 chaînes France (aéroports, canicule,
+  crue, feux, tempête, verglas) devient plus juste. Une prévision n'est plus confirmée par un titre sans rapport
+  (« delays » d'un procès, l'avion Rafale, une épidémie de gale, « arrivé en trombe », « Blanche-Neige », « standard
+  inondé de messages »). Elle peut l'être par la presse des pays voisins quand l'incident touche Strasbourg, Bâle-Mulhouse,
+  Nice, Biarritz ou Lille (allemand, espagnol, basque, italien, néerlandais). Les seuils appris évolueront en conséquence.
+- **Carte** : les cyclones du **Pacifique central** (Hawaï, Kiribati, atolls ; bulletins du Central Pacific Hurricane
+  Center de la NOAA) arrivent sur la carte comme ceux de l'Atlantique et du Pacifique Est, un cyclone = une fiche,
+  cotée A, sous le nom « NOAA NHC ».
+
+**Développeur.** Blocs `verification` de `config/foresight/chains/{aeroport_voyage,canicule_sante,crue_habitation,
+feu_habitation,tempete_habitation,verglas_auto}.json` (23 à 37 mots, `mots_exclus`) ; source `nhc_cpac`
+(`official_rss`) dans `config/sources.json` ; `tests/test_verification_france.py` ; `doc/CONNECTEURS.md`,
+`doc/FORESIGHT_APPRENTISSAGE.md`, `doc/TESTS.md`.
 
 ## v0.49 – Cyber hors d'Europe : CERT australien et hongkongais, chaîne de risque cyber (séance autonome du 07/12/2026)
 

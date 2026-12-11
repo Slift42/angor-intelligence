@@ -86,6 +86,16 @@ japonais, coréen, vietnamien, thaï, tagalog…). Syntaxe : `racine*` (langues 
 les écritures sans espaces, `mots_exclus` pour écarter les faux sens (« air strike » n'est pas une grève, « protesters
 storm » n'est pas une tempête). Test : `tests/test_verification_multilingue.py` (vrais et faux positifs par chaîne).
 
+Chaînes France (7 décembre, v0.50) : même travail pour les 6 chaînes France (aéroports, canicule, crue, feux,
+tempête, verglas) : 23 à 37 mots, en français d'abord puis dans les langues de la presse frontalière (allemand pour
+Strasbourg et Bâle-Mulhouse, espagnol et basque pour Biarritz et Perpignan, italien pour Nice, néerlandais pour Lille),
+« delays » seul retiré (il confirmait des retards de procès ou de chantier), `mots_exclus` pour « Rafale » (l'avion),
+« gale » (la maladie), « en trombe », « Blanche-Neige », « canons à neige », « inondé de messages », « landslide
+victory ». Les chaînes sécurité sans mots (`ESCALADE_VIOLENCE`, `FLAMBEE_CRIMINALITE`, `TERRORISME_RASSEMBLEMENT`,
+`INSTABILITE_POLITIQUE`, `TROUBLES_ELECTORAUX`, `EPIDEMIE_DEPLACEMENTS`) restent vérifiées par la seule catégorie : le tri
+de la presse (`veille/press.py`, multilingue) les classe déjà, et des mots aussi larges que « attaque » ou « vol »
+ajouteraient surtout de fausses confirmations. Test : `tests/test_verification_france.py`.
+
 ### Axe D – Mondial avant tout
 
 La France reste le banc d'essai (vigilances fines, calibrage ONISR), mais toute brique nouvelle doit d'abord marcher
