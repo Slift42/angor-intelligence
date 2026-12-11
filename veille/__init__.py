@@ -16,7 +16,7 @@ Organisation :
 - llm.py         : socle IA commun (budget, cache, tâches activables)
 - reports.py     : agrégateur de rapports (think tanks, OI, ONG) → onglet Rapports
 - early_warning.py : alerte précoce mondiale par subdivision (niveau le plus fin des tendances) → docs/data/early_warning*
-- indicators.py  : indicateurs structurels par pays (FMI, Banque mondiale, BCE) → fiches pays des tendances
+- indicators.py  : indicateurs structurels par pays (FMI, Banque mondiale, BCE, prix des marchés du PAM) → fiches pays des tendances
 - foresight.py   : tendances de risques par région et par pays → onglet Tendances · alerte précoce
 - fcdo.py        : texte détaillé des conseils FCDO par rubrique (rapport pays)
 - country_detail.py : villes, aéroports, secours, santé par pays → docs/data/country/<ISO>.js
@@ -28,4 +28,4 @@ Organisation :
                    contrôle par IA, PDF, Word, envoi par e-mail
 """
 
-__version__ = "0.51"
+__version__ = "0.57"

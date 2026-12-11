@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 11/12/2026 | axe A/C | Source mondiale PAM (prix de détail des céréales et des carburants par marché, via HDX HAPI, CC BY-IGO) dans les indicateurs structurels par pays ; signaux « Flambée des prix alimentaires » et « des carburants » (v0.57) ; précurseur de la future chaîne « Économie → troubles » | n° 38 « Séance autonome 2026-12-11 : prix alimentaires et carburants du PAM » |
 | 08/12/2026 | axe A/B/C | Source santé mondiale : CDC de Taïwan (veille épidémique internationale → incidents par pays ; avis aux voyageurs → Fil), données ouvertes, licence OGDL v1.0 ; fiches santé fusionnées seulement pour une même maladie (`dedupe.diseases`) ; OPS et Africa CDC cotés A (v0.51) | n° 32 « Séance autonome 2026-12-08 : CDC de Taïwan (santé, monde) et recoupement des épidémies par maladie » |
 | 07/12/2026 | axe B/C | Vérification des 6 chaînes France (23 à 37 mots, langues frontalières, `mots_exclus` : « delays » seul retiré, Rafale, gale, Blanche-Neige…) ; source NOAA CPHC (cyclones du Pacifique central, domaine public) ; tests | « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » (n° 31) |
 | 07/12/2026 | axe A/C | Sources cyber hors d'Europe : ACSC (Australie, alertes) et HKCERT (Hong Kong, bulletins d'exploitation active) ; chaîne `CYBER_CAMPAGNE` (famille cyber, échelle du pays, vérification multilingue, alertes CERT exclues de la confirmation) ; famille « Cyber » sur « Risques à venir » (v0.49) | n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » |
@@ -75,7 +76,12 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   RSS ni API trouvés le 03/12, conditions d'utilisation non publiées → demander l'accord ou passer par le JMIC),
   MDAT-GoG, IMB.
 - Aviation : EASA CZIB fait en v0.39 ; reste NOTAM FAA (clé gratuite).
-- Prix alimentaires et carburant : FAO FPMA, WFP VAM ; migrations : UNHCR, OIM DTM.
+- Prix alimentaires et carburant : WFP VAM fait le 11/12 (v0.57, via HDX HAPI) ; reste la **chaîne « Économie →
+  troubles »** (axe A) : signal `food_prices`/`fuel_prices` du pays + troubles (`unrest`) des 30 derniers jours →
+  pré-alerte d'émeutes ; vérification par la presse (catégorie `unrest`, mots « émeute de la faim », « vie chère »,
+  « fuel protest » en 15 langues). À écrire une fois la PR n° 33 fusionnée (elle modifie `veille/chains_securite.py`).
+  Migrations : UNHCR et OIM DTM sont déjà lus par HDX HAPI dans l'alerte précoce (déplacés) ; reste les réfugiés par
+  pays d'asile (`affected-people/refugees-persons-of-concern`) pour la famille « migrations, frontières ».
 - Cyber, suite (séance du 07/12) : la chaîne `CYBER_CAMPAGNE` ne voit que les CERT qui nomment leur pays ; donner un
   pays aux lignes CISA KEV (US) et CERT-FR (FR) demanderait de vérifier l'effet sur le filtre pays du Fil (pas fait) ;
   ajouter des CERT d'Afrique et d'Amérique latine (CERT.br, CSIRT Chili, ngCERT…) si des flux publics existent ;
@@ -108,6 +114,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 ## Actions en attente de Stef
 
+- PR n° 38 « Séance autonome 2026-12-11 : prix alimentaires et carburants du PAM » : après fusion, sur le PC,
+  `python collecte.py` (collecte complète, pas `--no-profiles`) ; attendu dans le journal : « Indicateurs : prix du PAM
+  mis à jour (≈ 80 à 90 pays alimentation, ≈ 30 à 60 pays carburant) » ; puis Anticipation → Tendances → un pays
+  d'Afrique (Soudan, Nigeria, Mali) → Indicateurs structurels. Ajouter le crédit dans `config/legal.json` (texte
+  exact dans la PR).
 - PR n° 32 « Séance autonome 2026-12-08 : CDC de Taïwan » (la n° 31 est fusionnée) : après fusion, sur le PC, `python collecte.py --only tw_cdc_epidemic`
   (attendu : quelques dizaines d'incidents « santé » par pays) puis `python collecte.py --only tw_cdc_travel` (attendu :
   quelques lignes dans le Fil, 0 est possible si aucun avis n'a changé depuis 14 jours) ; ajouter le crédit dans
@@ -155,7 +166,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 | Région | Sources | Détail |
 |---|---|---|
-| Monde | 3 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12) |
+| Monde | 4 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12), PAM prix des marchés via HDX HAPI (11/12 ; ≈ 90 pays, surtout Afrique, Moyen-Orient, Asie, Amérique latine) |
 | Afrique | 0 | |
 | Amérique latine | 0 | |
 | Asie | 3 | HKCERT, Hong Kong (07/12) ; CDC de Taïwan, veille épidémique mondiale et avis aux voyageurs (08/12) |

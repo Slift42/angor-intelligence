@@ -327,3 +327,32 @@ Certaines données ne sont pas des événements et ont leur propre module, appel
 `chains_monde.py` (v0.34 : 930 points hors de France, prévisions Open-Meteo par rotation, climat local NASA POWER),
 `cap_monde.py` (vigilances officielles CAP de plus de 100 services nationaux, registre OMM SWIC, alertes publiques),
 `aviation.py` (TAF mondiaux NOAA Aviation Weather Center et état des aéroports FAA, domaine public). Même règles : réseau via `http`, échec isolé, budget de temps, licence documentée en en-tête.
+
+### Prix des marchés du PAM, via HDX HAPI (v0.57, séance autonome du 11/12)
+
+Module `indicators.py` (indicateurs structurels par pays), pas un connecteur d'événements.
+- **Source** : suivi des marchés du Programme alimentaire mondial (WFP VAM), diffusé par l'OCHA sur HDX et servi par
+  l'API HDX HAPI (`/api/v2/food-security-nutrition-poverty/food-prices-market-monitor`). Environ 90 pays, surtout
+  Afrique, Moyen-Orient, Asie du Sud et du Sud-Est, Amérique latine et Caraïbes ; prix mensuels par marché.
+- **Licence** : Creative Commons Attribution for Intergovernmental Organisations (CC BY-IGO), jeu « Global WFP Food
+  Prices » (https://data.humdata.org/dataset/global-wfp-food-prices). Crédit : « WFP – World Food Programme, via HDX
+  HAPI (OCHA) ». API gratuite, sans compte ; elle demande un `app_identifier` (nom d'application et e-mail encodés, pas un
+  secret) : celui de l'alerte précoce (`config/early_warning.json`, `hapi_app_identifier`) est réutilisé, la variable
+  d'environnement `HDX_HAPI_APP_IDENTIFIER` le remplace si elle est définie.
+- **Lecture** : une fois par semaine, prix de détail (`price_type=Retail`) des 16 derniers mois, deux paniers :
+  céréales et tubercules (`cereals and tubers`) et carburants (catégorie `non-food`, produits dont le nom contient
+  fuel, diesel, petrol, gasoline ou kerosene). Au plus 40 pages de 10 000 lignes et 180 s ; au-delà, la lecture est
+  tronquée et le journal le dit. Seule la synthèse par pays est gardée (`data/indicators.json`, clé `wfp`).
+- **Calcul** : une série = un marché, un produit, une unité, une monnaie ; dernier mois connu (au plus 4 mois avant la
+  collecte) comparé au même mois un an plus tôt et trois mois plus tôt, en monnaie locale ; le pays reçoit la médiane
+  des séries (au moins 3 pour les céréales, 2 pour les carburants), ce qui écarte les marchés isolés et les erreurs de
+  saisie.
+- **Signaux** : `food_prices` (« Flambée des prix alimentaires ») et `fuel_prices` (« Flambée des prix des
+  carburants ») quand la médiane monte d'au moins 30 % sur 12 mois ou 20 % sur 3 mois. Dans les pays à très forte
+  inflation (Soudan, Venezuela, Liban…), le signal double souvent « Inflation forte » : c'est attendu, les prix sont
+  en monnaie locale.
+- **Cotation** : A (organisation intergouvernementale, relevés de terrain), information 2 (médiane de nombreux marchés).
+- **Famille de risque** : économie → troubles sociaux et politiques (vie chère, émeutes de la faim), insécurité
+  alimentaire. **Vérification des chaînes** : aucune. C'est un précurseur (axe A du plan, « hausse brutale des prix +
+  troubles récents → émeutes ») ; s'en servir pour confirmer une prévision de troubles serait circulaire. La future
+  chaîne « Économie → troubles » utilisera ces signaux en entrée et la presse (catégorie `unrest`) pour se vérifier.
