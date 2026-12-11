@@ -23,5 +23,10 @@
     {"code": "FEU_HAB", "fr": "Sécheresse : feux de végétation", "en": "Drought: wildfires"},
     {"fr": "Pannes de climatisation, surchauffe des moteurs, tension sur le réseau électrique", "en": "Air-conditioning failures, overheating engines, strain on the power grid"}
   ],
-  "verification": {"categories": ["extreme_temp"], "mots": ["canicule", "vague de chaleur", "fortes chaleurs", "coup de chaleur", "heatwave"], "rayon_km": 100, "marge_h": 48}
+  "verification": {
+    "categories": ["extreme_temp"],
+    "mots": ["canicule", "caniculaire", "vague de chaleur", "vagues de chaleur", "fortes chaleurs", "coup de chaleur", "coups de chaleur", "record de chaleur", "records de chaleur", "chaleur écrasante", "heatwave", "heat wave", "heatstroke", "Hitzewelle", "Hitzetote", "ola de calor", "golpe de calor", "onada de calor", "ondata di calore", "caldo record", "colpo di calore", "hittegolf", "bero bolada"],
+    "rayon_km": 100,
+    "marge_h": 48
+  }
 }

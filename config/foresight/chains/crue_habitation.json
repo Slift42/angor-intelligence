@@ -24,5 +24,11 @@
   "cascade": [
     {"fr": "Relogement des sinistrés, coupures d'électricité, pollution des réseaux d'eau", "en": "Rehousing, power cuts, polluted water supply"}
   ],
-  "verification": {"categories": ["flood", "landslide"], "mots": ["inondation", "crue", "inondé", "coulée de boue", "flood"], "rayon_km": 60, "marge_h": 48}
+  "verification": {
+    "categories": ["flood", "landslide"],
+    "mots": ["inondation", "inondations", "crue", "crues", "inondé", "inondée", "inondés", "inondées", "coulée de boue", "coulées de boue", "submersion", "montée des eaux", "rivière en crue", "sorti de son lit", "sortie de son lit", "glissement de terrain", "glissements de terrain", "éboulement", "pluie-inondation", "flood", "floods", "flooding", "flash flood", "landslide", "Hochwasser", "Überschwemmung", "Überschwemmungen", "Erdrutsch", "inundación", "inundaciones", "riada", "alluvione", "esondazione", "frana", "overstroming", "wateroverlast", "uholde"],
+    "mots_exclus": ["inondé de messages", "inondé de demandes", "inondé de produits", "inondés de messages", "flood of", "flooded with", "viande crue", "lumière crue", "vérité crue", "submersion migratoire", "landslide victory", "landslide win", "in a landslide", "electoral landslide"],
+    "rayon_km": 60,
+    "marge_h": 48
+  }
 }
