@@ -319,6 +319,35 @@ Certaines données ne sont pas des événements et ont leur propre module, appel
 `cap_monde.py` (vigilances officielles CAP de plus de 100 services nationaux, registre OMM SWIC, alertes publiques),
 `aviation.py` (TAF mondiaux NOAA Aviation Weather Center et état des aéroports FAA, domaine public). Même règles : réseau via `http`, échec isolé, budget de temps, licence documentée en en-tête.
 
+### Réfugiés et demandeurs d'asile du HCR, via HDX HAPI (v0.59, séance autonome du 11/12, 12 h)
+
+Module `indicators.py` (indicateurs structurels par pays), pas un connecteur d'événements.
+- **Source** : base de statistiques sur les populations réfugiées du HCR (« UNHCR Refugee Population Statistics
+  Database », jeu HDX « Data on forcibly displaced populations and stateless persons (Global) »), servie par l'API HDX
+  HAPI (`/api/v2/affected-people/refugees-persons-of-concern`). Tous les pays du monde, par couple pays d'origine →
+  pays d'accueil ; chiffres de fin d'année (publiés vers juin de l'année suivante) et, quand le HCR les publie, de
+  mi-année.
+- **Licence** : Creative Commons Attribution 4.0 (conditions : https://www.unhcr.org/terms-use-datasets). Crédit
+  exigé : « UNHCR Refugee Population Statistics Database », avec un lien vers la page des conditions ; interdiction de
+  laisser croire que le HCR approuve l'usage ; nom et emblème du HCR exclus de la licence (le site ne les affiche pas).
+  Même `app_identifier` HAPI que le PAM et l'alerte précoce (gratuit, pas un secret).
+- **Lecture** : une fois par mois (les chiffres sont annuels ou semestriels), groupes `REF` (réfugiés), `ROC`
+  (situation assimilée), `ASY` (demandeurs d'asile) et `OIP` (autres personnes ayant besoin d'une protection
+  internationale), depuis le 1er janvier d'il y a trois ans ; au plus 40 pages de 10 000 lignes par groupe et 180 s au
+  total. Les déplacés internes (`IDP`, déjà lus par subdivision dans l'alerte précoce) et les apatrides sont exclus.
+  Seule la synthèse par pays est gardée (`data/indicators.json`, clé `unhcr`).
+- **Calcul** : pour chaque case (origine, accueil, groupe, période), la ligne totale (sexe et âge « all ») ; à défaut
+  la somme par sexe, à défaut la somme par tranche d'âge, jamais les deux (pas de double compte). Par pays : effectif
+  de la période la plus récente (au plus 30 mois avant la collecte) comparé à la même date un an plus tôt, côté
+  accueil (`hosted`) et côté origine (`origin`). Origine inconnue ou apatride : comptée à l'accueil seulement.
+- **Signaux** : `refugee_influx` (« Afflux de réfugiés ») et `refugee_outflow` (« Départs de réfugiés en hausse »)
+  dès 50 000 personnes et +25 % en un an. Famille « migrations, frontières » (axe A, rang 3) et précurseur des
+  tendances humanitaires et politiques ; donnée annuelle, elle ne vérifie pas une prévision à 7 jours, mais elle
+  confirme ou infirme a posteriori les tendances « déplacements de population » (`config/foresight/method.json`,
+  indicateur désormais `auto: ind`).
+- **Cotation** : A (agence des Nations unies, enregistrements et estimations des gouvernements et du HCR),
+  information 2 (chiffres consolidés, révisés d'une année sur l'autre).
+
 ### Prix des marchés du PAM, via HDX HAPI (v0.57, séance autonome du 11/12)
 
 Module `indicators.py` (indicateurs structurels par pays), pas un connecteur d'événements.

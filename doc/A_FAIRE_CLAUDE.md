@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 11/12/2026 (12 h) | axe A/C | Source mondiale HCR (réfugiés et demandeurs d'asile par pays d'accueil et d'origine, via HDX HAPI, CC BY 4.0) dans les indicateurs structurels ; signaux « Afflux de réfugiés » et « Départs de réfugiés en hausse » ; famille « migrations, frontières » (v0.59) | « Séance autonome 2026-12-11 : réfugiés et demandeurs d'asile du HCR » |
 | 10/12/2026 (12 h) | axe A/C | Source mondiale JTWC (cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud : une fiche par cyclone, position et vent lus dans l'avis) ; cotation A, capteur ; preuves pour `TEMPETE_MONDE` en Asie, océan Indien et Pacifique Sud (v0.58) | n° 37 « Séance autonome 2026-12-10 : JTWC, cyclones d'Asie, de l'océan Indien et du Pacifique Sud » |
 | 11/12/2026 | axe A/C | Source mondiale PAM (prix de détail des céréales et des carburants par marché, via HDX HAPI, CC BY-IGO) dans les indicateurs structurels par pays ; signaux « Flambée des prix alimentaires » et « des carburants » (v0.57) ; précurseur de la future chaîne « Économie → troubles » | n° 38 « Séance autonome 2026-12-11 : prix alimentaires et carburants du PAM » |
 | 07/12/2026 | axe B/C | Vérification des 6 chaînes France (23 à 37 mots, langues frontalières, `mots_exclus` : « delays » seul retiré, Rafale, gale, Blanche-Neige…) ; source NOAA CPHC (cyclones du Pacifique central, domaine public) ; tests | « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » (n° 31) |
@@ -75,8 +76,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   troubles »** (axe A) : signal `food_prices`/`fuel_prices` du pays + troubles (`unrest`) des 30 derniers jours →
   pré-alerte d'émeutes ; vérification par la presse (catégorie `unrest`, mots « émeute de la faim », « vie chère »,
   « fuel protest » en 15 langues). À écrire une fois la PR n° 33 fusionnée (elle modifie `veille/chains_securite.py`).
-  Migrations : UNHCR et OIM DTM sont déjà lus par HDX HAPI dans l'alerte précoce (déplacés) ; reste les réfugiés par
-  pays d'asile (`affected-people/refugees-persons-of-concern`) pour la famille « migrations, frontières ».
+  Migrations : réfugiés par pays d'accueil et d'origine faits le 11/12 (v0.59, HCR via HDX HAPI) ; restent les
+  fermetures de frontières (Frontex : pas d'API ouverte vérifiée ; piste : avis aux voyageurs déjà collectés, mots
+  « border closed » / « frontière fermée ») et une chaîne « migrations, frontières » si la presse suffit à la vérifier.
+- Compteur des sources ajoutées par les séances autonomes, par région : Monde/migrations (tous pays, d'abord Afrique,
+  Moyen-Orient, Amérique latine, Asie du Sud) : **+1, HCR (11/12, v0.59)** ; Monde/prix : +1 PAM (11/12, v0.57).
 - Cyber, suite (séance du 07/12) : la chaîne `CYBER_CAMPAGNE` ne voit que les CERT qui nomment leur pays ; donner un
   pays aux lignes CISA KEV (US) et CERT-FR (FR) demanderait de vérifier l'effet sur le filtre pays du Fil (pas fait) ;
   ajouter des CERT d'Afrique et d'Amérique latine (CERT.br, CSIRT Chili, ngCERT…) si des flux publics existent ;
@@ -120,6 +124,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   (`CHANGELOG.md`, `config/sources.json`, `veille/__init__.py`, `veille/quality.py`, `veille/corroborate.py`,
   `tools/risk_workbook_en.json`, `doc/*.md`) : garder toutes les entrées et le numéro de version le plus haut.
 
+- PR « Séance autonome 2026-12-11 : réfugiés et demandeurs d'asile du HCR » : après fusion, sur le PC, `python
+  collecte.py` (collecte complète) ; attendu dans le journal : « Indicateurs : réfugiés du HCR mis à jour (≈ 170 à 190
+  pays d'accueil, ≈ 150 à 180 pays d'origine) » ; puis Anticipation → Tendances → Tchad (ou Soudan, Colombie) →
+  Indicateurs structurels. Si « HCR tronqué » apparaît, le dire à Claude (plafond à relever). Ajouter le crédit dans
+  `config/legal.json` (texte exact dans la PR).
 - PR n° 38 « Séance autonome 2026-12-11 : prix alimentaires et carburants du PAM » : après fusion, sur le PC,
   `python collecte.py` (collecte complète, pas `--no-profiles`) ; attendu dans le journal : « Indicateurs : prix du PAM
   mis à jour (≈ 80 à 90 pays alimentation, ≈ 30 à 60 pays carburant) » ; puis Anticipation → Tendances → un pays
