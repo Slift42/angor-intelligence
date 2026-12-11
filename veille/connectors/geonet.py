@@ -1,4 +1,4 @@
-"""GeoNet (Nouvelle-Zélande) – niveaux d'alerte volcanique et séismes ressentis. v0.54 (séance autonome du 09/12/2026)
+"""GeoNet (Nouvelle-Zélande) – niveaux d'alerte volcanique et séismes ressentis. v0.58 (séance autonome du 09/12/2026)
 
 Service public de surveillance géologique de la Nouvelle-Zélande (Earth Sciences New Zealand, ex-GNS Science, avec
 NEMA, LINZ, MBIE et la Natural Hazards Commission). API publique et gratuite, sans clé : https://api.geonet.org.nz

@@ -1,4 +1,4 @@
-"""Séance autonome du 9 décembre 2026 (v0.54) : réseaux géophysiques nationaux d'Asie-Pacifique.
+"""Séance autonome du 9 décembre 2026 (v0.58) : réseaux géophysiques nationaux d'Asie-Pacifique.
 
 - GeoNet (Nouvelle-Zélande) : niveaux d'alerte volcanique officiels et séismes d'intensité ressentie MMI ≥ 5 ;
 - BMKG (Indonésie) : séismes ressentis, intensité MMI par localité, potentiel de tsunami.

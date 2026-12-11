@@ -32,7 +32,7 @@ OFFICIAL = {"USGS", "EMSC", "CDC", "GDACS", "NASA EONET", "WHO", "IODA", "Cloudf
             "Bison Futé"}
 SENSORS = {"USGS", "EMSC", "GDACS", "IODA", "Cloudflare Radar", "NASA EONET", "NWS", "Meteoalarm", "CISA", "NOAA NHC", "PTWC",
            "NTWC", "Vigicrues", "Bison Futé"}  # mesure ou bulletin officiel direct
-# v0.54 : réseaux géophysiques nationaux hors d'Europe (Nouvelle-Zélande, Indonésie), mesure directe comme l'USGS
+# v0.58 : réseaux géophysiques nationaux hors d'Europe (Nouvelle-Zélande, Indonésie), mesure directe comme l'USGS
 OFFICIAL |= {"GeoNet", "BMKG"}
 SENSORS |= {"GeoNet", "BMKG"}
 REFERENCE_EXTRA = {

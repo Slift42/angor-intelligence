@@ -17,8 +17,8 @@ from . import (acled, au_advisories, bison_fute, bmkg, ca_advisories, cisa_kev, 
 REGISTRY = {
     "usgs": usgs,
     "emsc": emsc,      # 2e réseau sismologique mondial (recoupement USGS, v0.25)
-    "geonet": geonet,  # Nouvelle-Zélande : niveaux d'alerte volcanique et séismes ressentis (GeoNet, v0.54)
-    "bmkg": bmkg,      # Indonésie : séismes ressentis et intensité par localité (BMKG, v0.54)
+    "geonet": geonet,  # Nouvelle-Zélande : niveaux d'alerte volcanique et séismes ressentis (GeoNet, v0.58)
+    "bmkg": bmkg,      # Indonésie : séismes ressentis et intensité par localité (BMKG, v0.58)
     "gdacs": gdacs,
     "eonet": eonet,
     "gdelt_events": gdelt_events,

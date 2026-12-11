@@ -650,6 +650,16 @@
     "note_fr": "Intégré : rendement souverain et écart avec l'Allemagne.",
     "note_en": "Integrated: sovereign yield and spread over Germany."
   },
+  "wfp_food_prices": {
+    "t": "PAM – prix des marchés (céréales, carburants), via HDX HAPI",
+    "pub": "Programme alimentaire mondial (VAM) ; diffusion OCHA (HDX)",
+    "url": "https://data.humdata.org/dataset/global-wfp-food-prices",
+    "d": "mensuel",
+    "kind": "data",
+    "rel": "A",
+    "note_fr": "Intégré (v0.57) : évolution médiane des prix sur 12 et 3 mois par pays, signal « flambée des prix ». Licence CC BY-IGO.",
+    "note_en": "Integrated (v0.57): median 12- and 3-month price change by country, \"price surge\" signal. CC BY-IGO licence."
+  },
   "ipcc_ar6": {
     "t": "Sixième rapport d'évaluation du GIEC – rapport de synthèse",
     "pub": "GIEC (IPCC)",
