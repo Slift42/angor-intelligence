@@ -1,4 +1,4 @@
-"""Séance autonome du 8 décembre 2026 (v0.52) : chaîne PANNE_ELECTRIQUE (famille infrastructures, échelle du pays),
+"""Séance autonome du 8 décembre 2026 (v0.58) : chaîne PANNE_ELECTRIQUE (famille infrastructures, échelle du pays),
 variables de pannes de courant (Cloudflare Radar et presse, 20 langues), vérification « catégorie ET mot »
 (`mots_requis`) et mots de délestage hors d'Europe dans le tri de la presse."""
 import json

@@ -11,7 +11,7 @@ météo mais de ce qu'Angor collecte déjà :
 - niveau Angor du pays (1 à 5) et Pulse (indice de stabilité, baisse sur 7 jours).
 - avis officiels sur le transport (v0.39, veille/transport.py) : bulletin de zone de conflit de l'EASA en vigueur pour
   l'espace aérien du pays (`czib_actif`), avis de sûreté maritime de la MARAD visant ses eaux (`avis_maritime`).
-- pannes d'électricité (v0.52) : jours du mois où une panne de courant a été constatée dans le pays (coupure d'internet
+- pannes d'électricité (v0.58) : jours du mois où une panne de courant a été constatée dans le pays (coupure d'internet
   de cause « électricité » mesurée par Cloudflare Radar, ou incident « infrastructure » de la presse dont le titre parle
   de courant, de délestage ou de black-out, en 20 langues), et grande panne nationale récente.
 Ces faits sont projetés sur les 7 jours à venir (persistance), sauf l'agenda, daté. Points : capitales et villes du
@@ -154,7 +154,7 @@ def _outages_by_country(events, now_s):
     return {iso: len(d) for iso, d in days.items()}
 
 
-# Pannes d'électricité (v0.52, chaîne PANNE_ELECTRIQUE). Mots cherchés dans le titre et le résumé (normalisés, sans
+# Pannes d'électricité (v0.58, chaîne PANNE_ELECTRIQUE). Mots cherchés dans le titre et le résumé (normalisés, sans
 # accents) des incidents « infrastructure » : un déraillement ou un effondrement n'est pas une panne de courant. Ils
 # reprennent les mots du bloc `verification` de la chaîne (tests/test_pannes_electricite.py le contrôle).
 POWER_WORDS = ["power outage", "power cut", "power failure", "power blackout", "blackout", "load shedding", "load-shedding",

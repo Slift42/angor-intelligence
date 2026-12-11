@@ -65,7 +65,7 @@ CATEGORY_WORDS = {
                        "derail", "déraill", "descarril", "plane crash", "crash d'avion", "accidente aéreo",
                        "port closed", "airport closed", "aéroport fermé", "dam ", "barrage", "pipeline", "gazoduc",
                        "internet shutdown", "coupure d'internet", "collapse", "effondrement", "derrumbe",
-                       # v0.52 : pannes de courant hors d'Europe (délestages d'Afrique, d'Asie du Sud, d'Amérique latine)
+                       # v0.58 : pannes de courant hors d'Europe (délestages d'Afrique, d'Asie du Sud, d'Amérique latine)
                        "power cut", "power failure", "load shedding", "load-shedding", "loadshedding", "brownout",
                        "grid collapse", "délestage électrique", "délestages électriques", "coupure d'électricité",
                        "coupures d'électricité", "corte de luz", "cortes de luz", "racionamiento eléctrico",
