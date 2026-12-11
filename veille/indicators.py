@@ -8,7 +8,13 @@ Sources publiques, sans clé, interrogées une fois par semaine (au plus) et gar
 - Banque mondiale, Worldwide Governance Indicators (source 3 de l'API) : stabilité politique et absence de violence,
   efficacité des pouvoirs publics, État de droit, maîtrise de la corruption (scores de 0 à 100) ;
 - BCE, taux d'intérêt à long terme de convergence (jeu IRS, 10 ans, pays de l'UE) : rendement souverain et écart avec
-  l'Allemagne.
+  l'Allemagne ;
+- PAM (Programme alimentaire mondial, suivi des marchés VAM), via l'API HDX HAPI de l'OCHA (v0.57) : prix de détail des
+  céréales et tubercules et des carburants sur environ 90 pays (surtout Afrique, Moyen-Orient, Asie, Amérique latine) ;
+  évolution médiane sur 12 mois et sur 3 mois, marché par marché. Licence CC BY-IGO (crédit : « WFP – World Food
+  Programme, via HDX HAPI »). L'API demande un « app_identifier » (nom d'application et e-mail encodés, gratuit, pas un
+  secret) : celui de l'alerte précoce (config/early_warning.json, `hapi_app_identifier`), ou la variable d'environnement
+  HDX_HAPI_APP_IDENTIFIER si elle est définie ; sans aucun des deux, ce volet est sauté proprement.
 Chaque pays reçoit des « signaux structurels » quand un seuil est franchi (récession, inflation forte, dette lourde,
 chômage élevé, forte instabilité, écart de taux tendu). Ils éclairent les tendances économiques, financières et
 politiques ; ils ne remplacent pas l'analyse.
@@ -16,6 +22,10 @@ politiques ; ils ne remplacent pas l'analyse.
 import csv
 import io
 import json
+import os
+import re
+import statistics
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -32,15 +42,32 @@ WGI = {"stability": "GOV_WGI_PV.SC", "effectiveness": "GOV_WGI_GE.SC", "rule_of_
 WDI = {"growth": "NY.GDP.MKTP.KD.ZG", "inflation": "FP.CPI.TOTL.ZG", "debt": "GC.DOD.TOTL.GD.ZS",
        "unemployment": "SL.UEM.TOTL.ZS"}
 ECB_URL = "https://data-api.ecb.europa.eu/service/data/IRS/M..L.L40.CI.0000.EUR.N.Z"
-REFRESH_DAYS = {"imf": 7, "wgi": 30, "ecb": 3}
+# PAM via HDX HAPI (v0.57) : prix mensuels par marché ; seules les synthèses par pays sont gardées dans le cache
+HAPI_URL = "https://hapi.humdata.org/api/v2/food-security-nutrition-poverty/food-prices-market-monitor"
+HAPI_ENV = "HDX_HAPI_APP_IDENTIFIER"
+EW_CONFIG = ROOT / "config" / "early_warning.json"   # porte déjà l'app_identifier HAPI de l'alerte précoce (v0.27)
+HAPI_PAGE, HAPI_MAX_PAGES, HAPI_BUDGET_S = 10000, 40, 180
+# volet → (catégorie de produits HAPI, filtre sur le nom du produit, nombre minimal de séries par pays)
+WFP_BASKETS = {"food": ("cereals and tubers", None, 3), "fuel": ("non-food", r"fuel|diesel|petrol|gasoline|kerosene", 2)}
+FOOD_YOY, FOOD_M3 = 30.0, 20.0   # seuils (en %) de la flambée : sur 12 mois ou sur 3 mois
+REFRESH_DAYS = {"imf": 7, "wgi": 30, "ecb": 3, "wfp": 7}
 # seuils des signaux structurels : (clé, test, libellé de l'indicateur)
 FLAGS = {"recession": lambda r: _imf(r, "growth") is not None and _imf(r, "growth") < 0,
          "high_inflation": lambda r: _imf(r, "inflation") is not None and _imf(r, "inflation") >= 10,
          "heavy_debt": lambda r: _imf(r, "debt") is not None and _imf(r, "debt") >= 100,
          "high_unemployment": lambda r: _imf(r, "unemployment") is not None and _imf(r, "unemployment") >= 15,
          "unstable": lambda r: (r.get("wgi") or {}).get("stability") is not None and r["wgi"]["stability"][0] < 20,
-         "spread": lambda r: r.get("spread") is not None and r["spread"] >= 150}
-SOURCES = {"imf": "imf_datamapper", "wgi": "wgi", "ecb": "ecb_irs"}  # identifiants de config/foresight/sources.json
+         "spread": lambda r: r.get("spread") is not None and r["spread"] >= 150,
+         "food_prices": lambda r: _surge((r.get("wfp") or {}).get("food")),
+         "fuel_prices": lambda r: _surge((r.get("wfp") or {}).get("fuel"))}
+SOURCES = {"imf": "imf_datamapper", "wgi": "wgi", "ecb": "ecb_irs", "wfp": "wfp_food_prices"}  # config/foresight/sources.json
+
+
+def _surge(rec):
+    """Flambée des prix : médiane des marchés en hausse d'au moins FOOD_YOY % sur 12 mois ou FOOD_M3 % sur 3 mois."""
+    if not rec:
+        return False
+    return (rec.get("yoy") is not None and rec["yoy"] >= FOOD_YOY) or (rec.get("m3") is not None and rec["m3"] >= FOOD_M3)
 
 
 def _imf(rec, key):
@@ -110,6 +137,101 @@ def parse_ecb(text):
     return out
 
 
+def _month_index(period):
+    """« 2026-10-01 » (ou « 2026-10-01T00:00:00 ») → nombre de mois depuis l'an 0, None si illisible."""
+    try:
+        y, m = str(period)[:7].split("-")
+        return int(y) * 12 + int(m) - 1
+    except (ValueError, TypeError):
+        return None
+
+
+def parse_wfp(rows, iso3_to_iso2, now, name_filter=None, min_series=3):
+    """Lignes HAPI (prix mensuels par marché et produit) → {iso2: {"yoy", "m3", "n", "month"}}.
+
+    Une série = un marché, un produit, une unité, une monnaie, un type de prix. On compare le dernier mois connu (au plus
+    4 mois avant `now`) au même mois un an plus tôt (yoy) et trois mois plus tôt (m3), dans la monnaie locale. Le pays
+    reçoit la médiane des séries (au moins `min_series`), ce qui écarte les marchés isolés et les erreurs de saisie."""
+    rx = re.compile(name_filter, re.I) if name_filter else None
+    series = {}
+    for r in rows or []:
+        if not isinstance(r, dict) or (rx and not rx.search(str(r.get("commodity_name") or ""))):
+            continue
+        try:
+            price = float(r.get("price"))
+        except (TypeError, ValueError):
+            continue
+        mi = _month_index(r.get("reference_period_start"))
+        if price <= 0 or mi is None or not r.get("location_code"):
+            continue
+        key = (r["location_code"], r.get("market_code") or r.get("market_name"), r.get("commodity_code") or r.get("commodity_name"),
+               r.get("unit"), r.get("currency_code"), r.get("price_type"))
+        series.setdefault(key, {})[mi] = price
+    now_mi = now.year * 12 + now.month - 1
+    per = {}
+    for key, months in series.items():
+        last = max(months)
+        if now_mi - last > 4:
+            continue
+        rec = per.setdefault(key[0], {"yoy": [], "m3": [], "last": last})
+        rec["last"] = max(rec["last"], last)
+        for name, lag in (("yoy", 12), ("m3", 3)):
+            if last - lag in months:
+                rec[name].append((months[last] / months[last - lag] - 1) * 100)
+    out = {}
+    for iso3, rec in per.items():
+        iso2 = iso3_to_iso2.get(iso3)
+        n = max(len(rec["yoy"]), len(rec["m3"]))
+        if not iso2 or n < min_series:
+            continue
+        y, m = divmod(rec["last"], 12)
+        out[iso2] = {"yoy": round(statistics.median(rec["yoy"]), 1) if len(rec["yoy"]) >= min_series else None,
+                     "m3": round(statistics.median(rec["m3"]), 1) if len(rec["m3"]) >= min_series else None,
+                     "n": n, "month": f"{y:04d}-{m + 1:02d}"}
+    return out
+
+
+def _wfp(app_id, iso3_to_iso2, now, log):
+    """Prix du PAM par HDX HAPI, page par page (au plus HAPI_MAX_PAGES pages de HAPI_PAGE lignes et HAPI_BUDGET_S s)."""
+    y, m = divmod(now.year * 12 + now.month - 1 - 16, 12)
+    start = f"{y:04d}-{m + 1:02d}-01"
+    t0, out = time.monotonic(), {}
+    for basket, (category, name_filter, min_series) in WFP_BASKETS.items():
+        rows, truncated = [], False
+        for page in range(HAPI_MAX_PAGES):
+            if time.monotonic() - t0 > HAPI_BUDGET_S:
+                truncated = True
+                break
+            data = http.get_json(HAPI_URL, params={"app_identifier": app_id, "commodity_category": category, "price_type": "Retail",
+                                                   "start_date": start, "output_format": "json", "limit": HAPI_PAGE,
+                                                   "offset": page * HAPI_PAGE}, timeout=90, retries=1)
+            batch = (data or {}).get("data") if isinstance(data, dict) else None
+            if not isinstance(batch, list):
+                raise ValueError("réponse HAPI sans « data »")
+            rows.extend(batch)
+            if len(batch) < HAPI_PAGE:
+                break
+        else:
+            truncated = True
+        out[basket] = parse_wfp(rows, iso3_to_iso2, now, name_filter, min_series)
+        if truncated:
+            log(f"  Indicateurs : PAM ({basket}) tronqué à {len(rows)} lignes (plafond de pages ou de temps)")
+    if not out.get("food"):
+        raise ValueError("aucun prix alimentaire exploitable")
+    return out
+
+
+def hapi_app_id():
+    """app_identifier HDX HAPI : variable d'environnement, sinon celui de l'alerte précoce, sinon chaîne vide."""
+    env = os.environ.get(HAPI_ENV, "").strip()
+    if env:
+        return env
+    try:
+        return str(json.loads(EW_CONFIG.read_text(encoding="utf-8")).get("hapi_app_identifier") or "").strip()
+    except (OSError, ValueError):
+        return ""
+
+
 def _due(cache, key, now):
     last = (cache.get("fetched") or {}).get(key)
     return not last or (now - datetime.fromisoformat(last)).days >= REFRESH_DAYS[key]
@@ -169,6 +291,19 @@ def update(countries, log, now=None):
                 log(f"  Indicateurs : taux souverains BCE mis à jour ({len(ecb)} pays)")
         except Exception as exc:
             log(f"  Indicateurs : BCE indisponible ({type(exc).__name__})")
+    if _due(cache, "wfp", now):
+        app_id = hapi_app_id()
+        if not app_id:
+            log(f"  Indicateurs : prix du PAM sautés (ni {HAPI_ENV} ni hapi_app_identifier dans config/early_warning.json)")
+        else:
+            try:
+                wfp = _wfp(app_id, iso3_to_iso2, now, log)
+                cache["wfp"] = wfp
+                fetched["wfp"] = now.isoformat()
+                log(f"  Indicateurs : prix du PAM mis à jour ({len(wfp.get('food') or {})} pays alimentation, "
+                    f"{len(wfp.get('fuel') or {})} pays carburant)")
+            except Exception as exc:
+                log(f"  Indicateurs : prix du PAM indisponibles ({type(exc).__name__})")
     CACHE.parent.mkdir(parents=True, exist_ok=True)
     CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return assemble(cache)
@@ -191,6 +326,9 @@ def assemble(cache):
         rec["yield"] = [v, period]
         if de is not None and iso != "DE":
             rec["spread"] = round((v - de) * 100)
+    for basket, by_iso in (cache.get("wfp") or {}).items():
+        for iso, val in by_iso.items():
+            out.setdefault(iso, {}).setdefault("wfp", {})[basket] = val
     for iso, rec in out.items():
         rec["flags"] = [k for k, test in FLAGS.items() if test(rec)]
     return out
