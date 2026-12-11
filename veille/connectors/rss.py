@@ -8,7 +8,7 @@ Options (config/sources.json) :
                "economy"           → titres économiques, pour les rapports pays ;
                "none"              → tout va dans le Fil (ex. alertes CERT-FR) ;
   "country"  : pays par défaut du flux (presse locale), ex. "ML"
-  "drop"     : expression régulière (v0.58) ; un titre qui la contient est écarté avant tout tri (ex. CIDRAP :
+  "drop"     : expression régulière (v0.59) ; un titre qui la contient est écarté avant tout tri (ex. CIDRAP :
                articles de recherche, de vaccin ou de politique, qui ne sont pas des incidents)
   "lang"     : langue du flux (information)
 Titre, lien et chapeau (300 caractères maximum, publié par le média dans son flux) – jamais le texte

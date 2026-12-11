@@ -2042,7 +2042,7 @@
       "drop": "\\b(stud(y|ies)|trials?|research(ers)?|podcast|webinar|review|survey|model(l)?ing|commentary|funding|grants?|vaccines?|vaccinat\\w*|antivirals?|diagnostic\\w*|policy|policies|guidance|lawsuit|declared over|ends?\\b|anniversary|cidrap)\\b",
       "max_items": 25,
       "reliability": "B",
-      "_comment": "v0.58 (séance autonome du 10/12/2026) – CIDRAP (Center for Infectious Disease Research and Policy, université du Minnesota), flux thématique « fièvres hémorragiques virales (Ebola, Marburg, Lassa, Crimée-Congo, Rift Valley) » : actualité épidémique mondiale, surtout hors d'Europe, rédigée par des journalistes spécialisés à partir des ministères de la santé, de l'OMS et d'Africa CDC. Les titres passent par le tri de la presse (press.py, catégorie santé) ; « drop » écarte les articles de recherche, de vaccin ou de politique, qui ne sont pas des incidents. Sert à confirmer ou infirmer la chaîne EPIDEMIE_DEPLACEMENTS (bloc verification)."
+      "_comment": "v0.59 (séance autonome du 10/12/2026) – CIDRAP (Center for Infectious Disease Research and Policy, université du Minnesota), flux thématique « fièvres hémorragiques virales (Ebola, Marburg, Lassa, Crimée-Congo, Rift Valley) » : actualité épidémique mondiale, surtout hors d'Europe, rédigée par des journalistes spécialisés à partir des ministères de la santé, de l'OMS et d'Africa CDC. Les titres passent par le tri de la presse (press.py, catégorie santé) ; « drop » écarte les articles de recherche, de vaccin ou de politique, qui ne sont pas des incidents. Sert à confirmer ou infirmer la chaîne EPIDEMIE_DEPLACEMENTS (bloc verification)."
     },
     {
       "id": "cidrap_cholera",
@@ -2056,7 +2056,7 @@
       "drop": "\\b(stud(y|ies)|trials?|research(ers)?|podcast|webinar|review|survey|model(l)?ing|commentary|funding|grants?|vaccines?|vaccinat\\w*|antivirals?|diagnostic\\w*|policy|policies|guidance|lawsuit|declared over|ends?\\b|anniversary|cidrap)\\b",
       "max_items": 25,
       "reliability": "B",
-      "_comment": "v0.58 (séance autonome du 10/12/2026) – CIDRAP (Center for Infectious Disease Research and Policy, université du Minnesota), flux thématique « choléra » : actualité épidémique mondiale, surtout hors d'Europe, rédigée par des journalistes spécialisés à partir des ministères de la santé, de l'OMS et d'Africa CDC. Les titres passent par le tri de la presse (press.py, catégorie santé) ; « drop » écarte les articles de recherche, de vaccin ou de politique, qui ne sont pas des incidents. Sert à confirmer ou infirmer la chaîne EPIDEMIE_DEPLACEMENTS (bloc verification)."
+      "_comment": "v0.59 (séance autonome du 10/12/2026) – CIDRAP (Center for Infectious Disease Research and Policy, université du Minnesota), flux thématique « choléra » : actualité épidémique mondiale, surtout hors d'Europe, rédigée par des journalistes spécialisés à partir des ministères de la santé, de l'OMS et d'Africa CDC. Les titres passent par le tri de la presse (press.py, catégorie santé) ; « drop » écarte les articles de recherche, de vaccin ou de politique, qui ne sont pas des incidents. Sert à confirmer ou infirmer la chaîne EPIDEMIE_DEPLACEMENTS (bloc verification)."
     },
     {
       "id": "cidrap_dengue",
@@ -2070,7 +2070,7 @@
       "drop": "\\b(stud(y|ies)|trials?|research(ers)?|podcast|webinar|review|survey|model(l)?ing|commentary|funding|grants?|vaccines?|vaccinat\\w*|antivirals?|diagnostic\\w*|policy|policies|guidance|lawsuit|declared over|ends?\\b|anniversary|cidrap)\\b",
       "max_items": 25,
       "reliability": "B",
-      "_comment": "v0.58 (séance autonome du 10/12/2026) – CIDRAP (Center for Infectious Disease Research and Policy, université du Minnesota), flux thématique « dengue (Amérique latine, Asie du Sud et du Sud-Est, Afrique) » : actualité épidémique mondiale, surtout hors d'Europe, rédigée par des journalistes spécialisés à partir des ministères de la santé, de l'OMS et d'Africa CDC. Les titres passent par le tri de la presse (press.py, catégorie santé) ; « drop » écarte les articles de recherche, de vaccin ou de politique, qui ne sont pas des incidents. Sert à confirmer ou infirmer la chaîne EPIDEMIE_DEPLACEMENTS (bloc verification)."
+      "_comment": "v0.59 (séance autonome du 10/12/2026) – CIDRAP (Center for Infectious Disease Research and Policy, université du Minnesota), flux thématique « dengue (Amérique latine, Asie du Sud et du Sud-Est, Afrique) » : actualité épidémique mondiale, surtout hors d'Europe, rédigée par des journalistes spécialisés à partir des ministères de la santé, de l'OMS et d'Africa CDC. Les titres passent par le tri de la presse (press.py, catégorie santé) ; « drop » écarte les articles de recherche, de vaccin ou de politique, qui ne sont pas des incidents. Sert à confirmer ou infirmer la chaîne EPIDEMIE_DEPLACEMENTS (bloc verification)."
     },
     {
       "id": "cidrap_mpox",
@@ -2084,7 +2084,7 @@
       "drop": "\\b(stud(y|ies)|trials?|research(ers)?|podcast|webinar|review|survey|model(l)?ing|commentary|funding|grants?|vaccines?|vaccinat\\w*|antivirals?|diagnostic\\w*|policy|policies|guidance|lawsuit|declared over|ends?\\b|anniversary|cidrap)\\b",
       "max_items": 25,
       "reliability": "B",
-      "_comment": "v0.58 (séance autonome du 10/12/2026) – CIDRAP (Center for Infectious Disease Research and Policy, université du Minnesota), flux thématique « mpox » : actualité épidémique mondiale, surtout hors d'Europe, rédigée par des journalistes spécialisés à partir des ministères de la santé, de l'OMS et d'Africa CDC. Les titres passent par le tri de la presse (press.py, catégorie santé) ; « drop » écarte les articles de recherche, de vaccin ou de politique, qui ne sont pas des incidents. Sert à confirmer ou infirmer la chaîne EPIDEMIE_DEPLACEMENTS (bloc verification)."
+      "_comment": "v0.59 (séance autonome du 10/12/2026) – CIDRAP (Center for Infectious Disease Research and Policy, université du Minnesota), flux thématique « mpox » : actualité épidémique mondiale, surtout hors d'Europe, rédigée par des journalistes spécialisés à partir des ministères de la santé, de l'OMS et d'Africa CDC. Les titres passent par le tri de la presse (press.py, catégorie santé) ; « drop » écarte les articles de recherche, de vaccin ou de politique, qui ne sont pas des incidents. Sert à confirmer ou infirmer la chaîne EPIDEMIE_DEPLACEMENTS (bloc verification)."
     },
     {
       "id": "cdc_thn",
@@ -2142,6 +2142,18 @@
       "max_age_days": 3,
       "group": "(?:hurricane|typhoon|tropical storm|tropical depression|subtropical storm|post-tropical cyclone|potential tropical cyclone|remnants of)\\s+([a-z]+)",
       "_comment": "v0.11"
+    },
+    {
+      "id": "jtwc",
+      "type": "jtwc",
+      "enabled": true,
+      "name": "JTWC – cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud",
+      "license": "Domaine public (gouvernement fédéral des États-Unis, US Navy / US Air Force) ; produits non officiels pour les pays concernés, aucune caution sous-entendue",
+      "url": "https://www.metoc.navy.mil/jtwc/rss/jtwc.rss",
+      "basins": ["W", "A", "B", "S", "P"],
+      "max_age_days": 2,
+      "max_storms": 12,
+      "_comment": "v0.58 (séance autonome du 10/12/2026) : un cyclone = une fiche, position et vent lus dans le texte de l'avis (wpNNAAweb.txt, shNNAAweb.txt, ioNNAAweb.txt). Bassins E et C laissés à la NOAA. Cotation A, capteur officiel. Adresse relevée le 10/12 dans des inventaires publics de sources (réponse 200 le 04/10/2026), non lue depuis le cloud. Sert la vérification de TEMPETE_MONDE (catégorie cyclone)."
     },
     {
       "id": "nhc_cpac",
