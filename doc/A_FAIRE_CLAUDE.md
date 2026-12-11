@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 10/12/2026 (12 h) | axe A/C | Source mondiale JTWC (cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud : une fiche par cyclone, position et vent lus dans l'avis) ; cotation A, capteur ; preuves pour `TEMPETE_MONDE` en Asie, océan Indien et Pacifique Sud (v0.58) | n° 37 « Séance autonome 2026-12-10 : JTWC, cyclones d'Asie, de l'océan Indien et du Pacifique Sud » |
 | 11/12/2026 | axe A/C | Source mondiale PAM (prix de détail des céréales et des carburants par marché, via HDX HAPI, CC BY-IGO) dans les indicateurs structurels par pays ; signaux « Flambée des prix alimentaires » et « des carburants » (v0.57) ; précurseur de la future chaîne « Économie → troubles » | n° 38 « Séance autonome 2026-12-11 : prix alimentaires et carburants du PAM » |
 | 09/12/2026 | axe C | Source Amérique latine : avis météo officiels orange et rouge de l'INMET (Brésil, CAP, polygone de zone), cotés A, exclus de la vérification et du rattachement de la presse (v0.53). PR n° 31 à 33 encore ouvertes : non reprises | n° 34 « Séance autonome 2026-12-09 : INMET, avis météo officiels du Brésil » |
 | 07/12/2026 | axe B/C | Vérification des 6 chaînes France (23 à 37 mots, langues frontalières, `mots_exclus` : « delays » seul retiré, Rafale, gale, Blanche-Neige…) ; source NOAA CPHC (cyclones du Pacifique central, domaine public) ; tests | « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » (n° 31) |
@@ -97,8 +98,12 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   le SENAMHI péruvien et la DMC chilienne s'ils publient un flux CAP public ; mieux, un connecteur générique « CAP vers
   la carte » qui réutilise le registre de `cap_monde.py` (orange et rouge seulement, hors Europe et États-Unis déjà
   couverts), pour respecter l'axe D (pas de source mono-pays sans équivalent mondial).
-- Cyclones hors bassins NOAA : JTWC (Pacifique Ouest, océan Indien ; flux RSS non confirmé par recherche le 07/12),
-  CMRS La Réunion (Météo-France, océan Indien Sud-Ouest), BoM (Australie). NOAA CPHC (Pacifique central) fait le 07/12.
+- Cyclones (séance du 10/12, JTWC fait en v0.58) : garder la trace des positions d'un cyclone (une preuve par point
+  de passage) pour que la vérification de `TEMPETE_MONDE` voie un typhon passé près d'une ville puis éloigné ;
+  services nationaux à évaluer ensuite : PAGASA (Philippines), Météo-France La Réunion (CMRS), IMD (Inde), BoM.
+  Piste écartée le 10/12 : flux CAP « Sachet » de la NDMA (Inde) : textes libres de faible gravité, conditions
+  d'utilisation non trouvées, flux signalé muet depuis le 03/12 par un agrégateur.
+- Cyclones hors bassins NOAA : JTWC fait le 10/12 (PR n° 37, v0.58) ; restent CMRS La Réunion (Météo-France, océan Indien Sud-Ouest), BoM (Australie). NOAA CPHC (Pacifique central) fait le 07/12.
 - Presse Amérique latine : déjà couverte par le catalogue `config/press_outlets.json` et la découverte des flux
   (`outlet_feeds`) ; ne pas ajouter de flux `rss` en double (constat du 07/12 : Reforma, El Universo, Le Nouvelliste,
   g1 y sont déjà).
@@ -112,6 +117,13 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - n° 12, 13, 14, 16, 17, 20, 25, 26, 27 et suivants : sources, localisation, doublons, traductions, dette technique.
 
 ## Actions en attente de Stef
+
+- PR n° 37 « Séance autonome 2026-12-10 : JTWC » : après fusion, sur le PC, `python collecte.py --only jtwc` ; attendu : une
+  ligne par cyclone actif hors Atlantique et Pacifique Est (0 ligne hors saison ou sans cyclone actif, ce qui est
+  normal) ; si « RobotsDisallowed » ou une erreur 403 apparaît, désactiver la source (`"enabled": false`) et le dire à
+  Claude. Ajouter le crédit dans `config/legal.json` (texte exact dans la PR). Conflits avec main résolus le 11/12 (v0.58 après la v0.57) ; autres PR encore ouvertes :
+  (`CHANGELOG.md`, `config/sources.json`, `veille/__init__.py`, `veille/quality.py`, `veille/corroborate.py`,
+  `tools/risk_workbook_en.json`, `doc/*.md`) : garder toutes les entrées et le numéro de version le plus haut.
 
 - PR n° 38 « Séance autonome 2026-12-11 : prix alimentaires et carburants du PAM » : après fusion, sur le PC,
   `python collecte.py` (collecte complète, pas `--no-profiles`) ; attendu dans le journal : « Indicateurs : prix du PAM
@@ -164,7 +176,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 | Région | Sources | Détail |
 |---|---|---|
-| Monde | 4 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12), PAM prix des marchés via HDX HAPI (11/12 ; ≈ 90 pays, surtout Afrique, Moyen-Orient, Asie, Amérique latine) |
+| Monde | 5 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12), JTWC cyclones Asie, océan Indien, hémisphère Sud (10/12), PAM prix des marchés via HDX HAPI (11/12 ; ≈ 90 pays, surtout Afrique, Moyen-Orient, Asie, Amérique latine) |
 | Afrique | 0 | |
 | Amérique latine | 1 | INMET, Brésil (09/12) |
 | Asie | 1 | HKCERT, Hong Kong (07/12) |
