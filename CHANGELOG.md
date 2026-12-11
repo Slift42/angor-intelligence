@@ -4,6 +4,28 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.57 – Prix alimentaires et carburants dans le monde : marchés du PAM (séance autonome du 11/12/2026)
+
+Numéro choisi après les PR de séance encore ouvertes (v0.50 à v0.56) ; à renuméroter si l'ordre de fusion change.
+
+**Utilisateur.**
+- **Tendances de risques, fiche d'un pays → Indicateurs structurels** : deux lignes nouvelles, **Prix céréales, 12 / 3
+  mois** et **Prix carburants, 12 / 3 mois** : évolution médiane des prix de détail sur les marchés suivis par le
+  Programme alimentaire mondial (PAM), sur 12 mois et sur 3 mois, avec le mois des derniers relevés. Environ 90 pays,
+  surtout en Afrique, au Moyen-Orient, en Asie et en Amérique latine, là où les indicateurs du FMI sont les moins
+  parlants pour le quotidien.
+- Deux **signaux structurels** nouveaux : « Flambée des prix alimentaires » et « Flambée des prix des carburants »
+  (médiane en hausse d'au moins 30 % sur 12 mois ou 20 % sur 3 mois). Ils apparaissent aussi dans la liste « Signaux
+  structurels dans la région ». Source citée sous le tableau ; la méthode publique les range dans « Vie chère et
+  pouvoir d'achat » et « Insécurité alimentaire ».
+
+**Développeur.** `veille/indicators.py` (`parse_wfp`, `_wfp`, `hapi_app_id`, volets `food` et `fuel`, rafraîchissement
+hebdomadaire, signaux `food_prices` et `fuel_prices`, `app_identifier` repris de `config/early_warning.json` ou de la
+variable `HDX_HAPI_APP_IDENTIFIER`), `config/foresight/sources.json` (`wfp_food_prices`, cotation A),
+`config/foresight/method.json` (indicateur automatique dans `cost_of_living` et `food_insecurity`), `docs/foresight.js`
+(lignes, signaux et source, français et anglais) ; tests `tests/test_prix_pam.py`, `tests/test_indicators.py` (un
+message de journal de plus hors ligne).
+
 ## v0.49 – Cyber hors d'Europe : CERT australien et hongkongais, chaîne de risque cyber (séance autonome du 07/12/2026)
 
 **Utilisateur.**
