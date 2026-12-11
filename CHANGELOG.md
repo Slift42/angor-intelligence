@@ -4,9 +4,9 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
-## v0.58 – Pannes d'électricité : chaîne de risque mondiale et délestages reconnus dans la presse (séance autonome du 08/12/2026)
+## v0.59 – Pannes d'électricité : chaîne de risque mondiale et délestages reconnus dans la presse (séance autonome du 08/12/2026)
 
-Numérotée après la v0.57 (PR n° 38, fusionnée) ; les PR n° 32 à 37, ouvertes, portent les numéros 0.51 à 0.56.
+Numérotée après la v0.58 (PR n° 37, JTWC, fusionnée le 11/12).
 
 **Utilisateur.**
 - **Risques à venir, zone Monde : nouvelle famille « Infrastructures (électricité) »** (filtre Famille) et nouvelle
@@ -27,6 +27,25 @@ Numérotée après la v0.57 (PR n° 38, fusionnée) ; les PR n° 32 à 37, ouver
 (réglage `"mots_requis": true` : catégorie ET mot) ; `veille/press.py` (mots `infrastructure`) ; `docs/risques.js`
 (famille), `tools/i18n_en.json` et `docs/data/i18n_en.js` ; tests `tests/test_pannes_electricite.py` (42 tests),
 `tests/test_foresight_verif.py` (10 chaînes sécurité).
+
+## v0.58 – Cyclones d'Asie, de l'océan Indien et du Pacifique Sud : avis du JTWC (séance autonome du 10/12/2026)
+
+**Utilisateur.**
+- **Nouvelle source mondiale : les avis de cyclones du Joint Typhoon Warning Center** (JTWC, domaine public) pour les
+  bassins que la NOAA ne couvre pas : typhons du Pacifique Nord-Ouest (Philippines, Taïwan, Chine, Japon, Vietnam,
+  Micronésie), cyclones du golfe du Bengale et de la mer d'Arabie (Inde, Bangladesh, Birmanie, Oman, Pakistan) et de
+  l'hémisphère Sud (Madagascar, Mozambique, Maurice, La Réunion, Australie, Fidji, Vanuatu, Nouvelle-Calédonie).
+  Une fiche par cyclone, à la position de son centre, mise à jour toutes les 6 heures, avec le vent maximal et le
+  déplacement ; gravité « élevée » dès le stade de typhon (64 kt), « critique » à partir de 96 kt. Cotation A.
+  Jusqu'ici, ces cyclones n'apparaissaient que par les alertes GDACS.
+- **Risques à venir, zone Monde** : ces fiches confirment ou infirment la chaîne « Tempête » en Asie, dans l'océan Indien
+  et dans le Pacifique Sud ; un article de presse sur un typhon est désormais recoupé par une source officielle.
+
+**Développeur.** `veille/connectors/jtwc.py` (flux RSS puis texte de chaque avis, `robots=True`), source `jtwc` dans
+`config/sources.json`, « JTWC » dans `quality.OFFICIAL`, `quality.SENSORS`, `corroborate.SENSORS` et dans la liste des
+sources en anglais de `docs/app.js` (traduction automatique des titres) ; traductions `tools/risk_workbook_en.json` ;
+tests `tests/test_jtwc.py`.
+
 ## v0.57 – Prix alimentaires et carburants dans le monde : marchés du PAM (séance autonome du 11/12/2026)
 
 Numéro choisi après les PR de séance encore ouvertes (v0.51 à v0.56 ; v0.50 est fusionnée) ; à renuméroter si l'ordre de fusion change.

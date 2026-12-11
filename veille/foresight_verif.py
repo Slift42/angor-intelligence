@@ -21,7 +21,7 @@ d'anticipation de l'International Crisis Group : on ne croit une prévision que 
    vérifiées : précision < 30 % → seuils relevés de 0,05 (moins de fausses alertes) ; précision > 70 % mais détection
    < 50 % avec au moins 3 incidents manqués → seuils abaissés de 0,05. Bornes : pré-alerte entre 0,35 et 0,75. Chaque
    ajustement est daté et motivé ; une chaîne à précision ≥ 60 % est marquée « validée par les faits ».
-   v0.58 : `"mots_requis": true` dans le bloc `verification` : un incident doit être d'une des `categories` ET contenir
+   v0.59 : `"mots_requis": true` dans le bloc `verification` : un incident doit être d'une des `categories` ET contenir
    un des `mots` (catégorie trop large : « infrastructure » couvre pannes de courant, déraillements, effondrements).
 
 v0.36 :
@@ -183,7 +183,7 @@ def _matches(inc, spec):
     cats, words = set(spec.get("categories") or []), [_norm(w) for w in spec.get("mots") or []]
     exclude = [_norm(w) for w in spec.get("mots_exclus") or []]
     if spec.get("mots_requis"):
-        # v0.58 : catégorie trop large (« infrastructure » = pannes, déraillements, effondrements…) → il faut aussi un mot
+        # v0.59 : catégorie trop large (« infrastructure » = pannes, déraillements, effondrements…) → il faut aussi un mot
         return inc["cat"] in cats and word_match(inc["txt"], words, exclude)
     return (inc["cat"] in cats) or word_match(inc["txt"], words, exclude)
 
