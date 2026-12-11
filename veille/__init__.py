@@ -28,4 +28,4 @@ Organisation :
                    contrôle par IA, PDF, Word, envoi par e-mail
 """
 
-__version__ = "0.57"
+__version__ = "0.58"

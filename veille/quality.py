@@ -42,6 +42,9 @@ REFERENCE_EXTRA = {
 OFFICIAL |= {"NGA ASAM"}
 # agences de santé publique (v0.51) : messages de veille épidémique d'une autorité sanitaire, comme l'OMS et l'ECDC
 OFFICIAL |= {"Taiwan CDC", "PAHO", "Africa CDC"}
+# v0.58 : avis de cyclones du Joint Typhoon Warning Center (Pacifique Nord-Ouest, océan Indien, hémisphère Sud)
+OFFICIAL |= {"JTWC"}
+SENSORS |= {"JTWC"}
 _REF = None
 _LETTER = None
 _ADJ = {}   # source → décalage de lettre appris des décisions de l'analyste (+1 = moins fiable)
