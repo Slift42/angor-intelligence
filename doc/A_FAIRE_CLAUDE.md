@@ -10,6 +10,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 | 11/12/2026 (12 h) | axe A/C | Source mondiale HCR (réfugiés et demandeurs d'asile par pays d'accueil et d'origine, via HDX HAPI, CC BY 4.0) dans les indicateurs structurels ; signaux « Afflux de réfugiés » et « Départs de réfugiés en hausse » ; famille « migrations, frontières » (v0.59) | « Séance autonome 2026-12-11 : réfugiés et demandeurs d'asile du HCR » |
 | 10/12/2026 (12 h) | axe A/C | Source mondiale JTWC (cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud : une fiche par cyclone, position et vent lus dans l'avis) ; cotation A, capteur ; preuves pour `TEMPETE_MONDE` en Asie, océan Indien et Pacifique Sud (v0.58) | n° 37 « Séance autonome 2026-12-10 : JTWC, cyclones d'Asie, de l'océan Indien et du Pacifique Sud » |
 | 11/12/2026 | axe A/C | Source mondiale PAM (prix de détail des céréales et des carburants par marché, via HDX HAPI, CC BY-IGO) dans les indicateurs structurels par pays ; signaux « Flambée des prix alimentaires » et « des carburants » (v0.57) ; précurseur de la future chaîne « Économie → troubles » | n° 38 « Séance autonome 2026-12-11 : prix alimentaires et carburants du PAM » |
+| 09/12/2026 | axe C | Source Amérique latine : avis météo officiels orange et rouge de l'INMET (Brésil, CAP, polygone de zone), cotés A, exclus de la vérification et du rattachement de la presse (v0.53). PR n° 31 à 33 encore ouvertes : non reprises | n° 34 « Séance autonome 2026-12-09 : INMET, avis météo officiels du Brésil » |
 | 08/12/2026 | axe A/B/C | Source santé mondiale : CDC de Taïwan (veille épidémique internationale → incidents par pays ; avis aux voyageurs → Fil), données ouvertes, licence OGDL v1.0 ; fiches santé fusionnées seulement pour une même maladie (`dedupe.diseases`) ; OPS et Africa CDC cotés A (v0.51) | n° 32 « Séance autonome 2026-12-08 : CDC de Taïwan (santé, monde) et recoupement des épidémies par maladie » |
 | 07/12/2026 | axe B/C | Vérification des 6 chaînes France (23 à 37 mots, langues frontalières, `mots_exclus` : « delays » seul retiré, Rafale, gale, Blanche-Neige…) ; source NOAA CPHC (cyclones du Pacifique central, domaine public) ; tests | « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » (n° 31) |
 | 07/12/2026 | axe A/C | Sources cyber hors d'Europe : ACSC (Australie, alertes) et HKCERT (Hong Kong, bulletins d'exploitation active) ; chaîne `CYBER_CAMPAGNE` (famille cyber, échelle du pays, vérification multilingue, alertes CERT exclues de la confirmation) ; famille « Cyber » sur « Risques à venir » (v0.49) | n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » |
@@ -103,6 +104,10 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   (travel.gc.ca, Licence du gouvernement ouvert) : flux ou JSON non trouvé le 04/12.
 - ReliefWeb sans appname : flux RSS par recherche (page « help ») ; adresse exacte de `disasters/rss.xml` non vérifiée
   depuis le cloud : à essayer sur le PC (`python -c "import requests;print(requests.get('https://reliefweb.int/disasters/rss.xml').text[:500])"`).
+- Amérique latine, météo (suite de l'INMET, 09/12) : même traitement pour le SMN argentin, le SMN mexicain (CONAGUA),
+  le SENAMHI péruvien et la DMC chilienne s'ils publient un flux CAP public ; mieux, un connecteur générique « CAP vers
+  la carte » qui réutilise le registre de `cap_monde.py` (orange et rouge seulement, hors Europe et États-Unis déjà
+  couverts), pour respecter l'axe D (pas de source mono-pays sans équivalent mondial).
 - Cyclones (séance du 10/12, JTWC fait en v0.58) : garder la trace des positions d'un cyclone (une preuve par point
   de passage) pour que la vérification de `TEMPETE_MONDE` voie un typhon passé près d'une ville puis éloigné ;
   services nationaux à évaluer ensuite : PAGASA (Philippines), Météo-France La Réunion (CMRS), IMD (Inde), BoM.
@@ -149,6 +154,10 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   fusion, `python collecte.py --only nhc_cpac` (zéro fiche est normal hors saison : la saison du Pacifique central va
   du 1er juin au 30 novembre) ; « État des sources » doit montrer la source sans erreur. Aucun crédit nouveau (NOAA
   déjà citée).
+- PR n° 34 « Séance autonome 2026-12-09 : INMET » : après fusion, sur le PC, `python collecte.py --only inmet` (attendu : une
+  ligne « INMET : N avis orange/rouge en cours au Brésil (M placé(s) par le polygone CAP) » ; N = 0 est normal un jour
+  calme, M = 0 signifie que les avis CAP ne donnent pas de polygone : le signaler à Claude) ; ajouter le crédit dans
+  `config/legal.json` (texte exact dans la PR).
 - PR n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » : après fusion, sur le PC,
   `python collecte.py --only acsc_alerts` puis `python collecte.py --only hkcert_bulletins` (attendu : quelques lignes
   « cyber » dans le Fil, pays AU et HK ; 0 ligne HKCERT est normal si aucune faille exploitée n'est signalée) ; ajouter
@@ -189,7 +198,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 |---|---|---|
 | Monde | 5 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12), JTWC cyclones Asie, océan Indien, hémisphère Sud (10/12), PAM prix des marchés via HDX HAPI (11/12 ; ≈ 90 pays, surtout Afrique, Moyen-Orient, Asie, Amérique latine) |
 | Afrique | 0 | |
-| Amérique latine | 0 | |
+| Amérique latine | 1 | INMET, Brésil (09/12) |
 | Asie | 3 | HKCERT, Hong Kong (07/12) ; CDC de Taïwan, veille épidémique mondiale et avis aux voyageurs (08/12) |
 | Moyen-Orient | 0 | |
 | Océanie | 3 | Smartraveller (04/12), ACSC, Australie (07/12), NOAA CPHC, cyclones du Pacifique central (07/12) |

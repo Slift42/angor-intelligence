@@ -64,6 +64,25 @@ variable `HDX_HAPI_APP_IDENTIFIER`), `config/foresight/sources.json` (`wfp_food_
 (lignes, signaux et source, français et anglais) ; tests `tests/test_prix_pam.py`, `tests/test_indicators.py` (un
 message de journal de plus hors ligne).
 
+## v0.53 – Brésil : avis météo officiels orange et rouge de l'INMET (séance autonome du 09/12/2026)
+
+**Utilisateur.**
+- **Carte, Brésil : vigilances météo officielles** de l'INMET (Instituto Nacional de Meteorologia), service
+  météorologique national, comme Meteoalarm pour l'Europe et NWS pour les États-Unis : avis **orange** (« Perigo ») et
+  **rouge** (« Grande Perigo ») de pluies intenses, cumul de pluie, orages violents, vent violent, vague de chaleur,
+  chute des températures ; houle, vents côtiers, gelées et air très sec seulement au rouge. Les avis jaunes (« Perigo
+  Potencial ») restent hors carte. Une fiche par avis, en français (« Vigilance rouge orages violents – Brésil (Rio
+  Grande do Sul) »), placée au centre de la zone d'alerte, avec la fin de validité en heure de Brasília ; cotée A.
+- Premier service météo officiel d'Amérique latine sur la carte. Comme les autres vigilances, un avis INMET **annonce**
+  un phénomène : il ne sert jamais de preuve pour confirmer une prévision de « Risques à venir », et un article de presse
+  n'y est jamais fusionné (les dégâts constatés restent une fiche à part).
+
+**Développeur.** `veille/connectors/inmet.py` (flux RSS `apiprevmet3.inmet.gov.br/avisos/rss`, avis CAP lu pour le
+polygone, au plus 20 par collecte, repli sur l'État reconnu dans les noms de zones puis sur le centre du pays),
+`config/sources.json` (`inmet`), `dedupe.WARNINGS`, `SAME_SOURCE_OK`, `PRIORITY`, `quality.OFFICIAL` et `SENSORS`,
+`foresight_verif.WARNINGS`, `docs/coordination-anticipation.js` (`WARNING_SOURCES`), `tools/risk_workbook_en.json` ;
+tests `tests/test_inmet.py`.
+
 ## v0.51 – Santé, monde : veille épidémique et avis aux voyageurs du CDC de Taïwan (séance autonome du 08/12/2026)
 
 Numérotée après la v0.50 (PR n° 31). Fusionnée après les v0.57 et v0.58 : `__version__` reste celle de `main`.

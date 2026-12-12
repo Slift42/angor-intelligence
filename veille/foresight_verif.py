@@ -6,7 +6,7 @@ d'anticipation de l'International Crisis Group : on ne croit une prévision que 
    devient une prévision {chaîne, point, fenêtre, niveau, score}. Les collectes successives prolongent la même
    prévision tant que les fenêtres se touchent (pas de doublons toutes les 30 minutes).
 2. **Vérification**, une fois la fenêtre close (+ `marge_h`) : un incident **constaté** (pas une vigilance ni une
-   prévision : Meteoalarm, Vigicrues, NWS, vigilances CAP sont exclus) de la bonne famille, à moins de `rayon_km` du
+   prévision : Meteoalarm, Vigicrues, NWS, INMET, vigilances CAP sont exclus) de la bonne famille, à moins de `rayon_km` du
    point, entre le début de la fenêtre moins 6 h et sa fin plus `marge_h`, confirme la prévision (« confirmée ») ; sinon
    elle est « non confirmée ». La famille est donnée par le bloc `verification` de la chaîne : `categories` (catégories
    Angor) et/ou `mots` (dans le titre). v0.36 (3 décembre) : mots multilingues ; « stem* » = racine (russe, turc : « шторм* »,
@@ -49,7 +49,7 @@ from . import cap_monde
 VERDICTS = Path(__file__).resolve().parents[1] / "config" / "foresight" / "verdicts.json"
 DEFAULT_THR = {"surveiller": 0.25, "prealerte": 0.5, "alerte": 0.8}
 # vigilances, prévisions et avis (EASA : bulletins de zone de conflit) : ils annoncent, ils ne constatent pas
-WARNINGS = re.compile(r"meteoalarm|vigicrues|\bnws\b|national weather service|vigilance|cap\b|swic|\beasa\b", re.I)
+WARNINGS = re.compile(r"meteoalarm|vigicrues|\bnws\b|national weather service|vigilance|cap\b|swic|\beasa\b|\binmet\b", re.I)
 KEEP_DAYS = 60
 MIN_N = 8
 STEP = 0.05
