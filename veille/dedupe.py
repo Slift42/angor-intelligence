@@ -44,6 +44,42 @@ def _words(e):
     return {w for w in re.findall(r"[a-z]{4,}", t) if w not in STOP}
 
 
+# v0.51 : maladies reconnues dans le titre et le résumé (anglais, français, espagnol, portugais, chinois du CDC de
+# Taïwan). Deux fiches « santé » de sources différentes dans le même pays ne sont fusionnées que si elles parlent de
+# la même maladie : 300 km × 3 (précision pays) et 10 jours collaient « choléra au Soudan » (OMS) et « dengue au
+# Soudan » (presse) en une seule fiche, ce qui effaçait une épidémie et faussait le recoupement.
+DISEASES = {
+    "cholera": r"chol[eé]ra|c[oó]lera|霍亂", "dengue": r"dengue|登革", "mpox": r"mpox|monkeypox|variole du singe|M痘|猴痘",
+    "ebola": r"[eé]bola|伊波拉", "marburg": r"marburg|馬堡", "measles": r"measles|rougeole|sarampi[oó]n|sarampo|麻疹",
+    "yellow_fever": r"yellow fever|fi[eè]vre jaune|fiebre amarilla|febre amarela|黃熱",
+    "avian_flu": r"avian|bird flu|h5n1|h5n\d|h7n9|grippe aviaire|gripe aviar|禽流感",
+    "chikungunya": r"chikungunya|屈公", "zika": r"zika|茲卡", "oropouche": r"oropouche|奧羅普切",
+    "malaria": r"malaria|paludisme|瘧疾", "polio": r"polio|小兒麻痺", "lassa": r"lassa|拉薩",
+    "plague": r"\bplague\b|\bpeste\b|鼠疫", "anthrax": r"anthrax|[aá]ntrax|炭疽", "mers": r"(?-i:\bMERS\b)|middle east respiratory|中東呼吸",
+    "nipah": r"nipah|立百", "diphtheria": r"diphth[eé]ri|difteria|白喉", "meningitis": r"m[eé]ning|腦膜炎",
+    "hantavirus": r"hanta|漢他", "rabies": r"rabies|\brabia\b|狂犬", "typhoid": r"typho[iï]d|tifoidea|傷寒",
+    "pertussis": r"pertussis|whooping cough|coqueluche|tos ferina|百日咳", "covid": r"covid|sars-cov|新冠",
+    "cchf": r"crimean|congo (haemorrhagic|hemorrhagic) fever|克里米亞", "rift_valley": r"rift valley|裂谷熱",
+    "influenza": r"influenza|\bflu\b|grippe|gripe|流感",
+}
+_DISEASE_RX = {k: re.compile(v, re.I) for k, v in DISEASES.items()}
+
+
+def diseases(e):
+    """Maladies nommées par une fiche (ensemble vide si aucune n'est reconnue)."""
+    t = unicodedata.normalize("NFKC", f"{e.get('title') or ''} {e.get('summary') or ''}")
+    found = {k for k, rx in _DISEASE_RX.items() if rx.search(t)}
+    if "avian_flu" in found:
+        found.discard("influenza")   # « avian influenza » n'est pas la grippe saisonnière
+    return found
+
+
+def _same_disease(a, b):
+    """Faux seulement si les deux fiches nomment chacune une maladie, et aucune en commun."""
+    da, db = diseases(a), diseases(b)
+    return not (da and db) or bool(da & db)
+
+
 def _same_event(a, b, fam):
     """Deux fiches d'une même source : même épisode si les titres se ressemblent, ou même lieu pour des
     manifestations, ou même type d'alerte météo."""
@@ -317,6 +353,8 @@ def dedupe(events):
                 if same and not _same_event(a, b, fam_name):
                     continue
                 if not same and not _cross_source_ok(a, b, fam_name):
+                    continue
+                if fam_name == "health" and not _same_disease(a, b):
                     continue
                 group.append(b)
                 srcs.add(b["source"])

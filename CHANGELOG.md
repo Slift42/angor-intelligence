@@ -4,9 +4,9 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
-## v0.59 – Pannes d'électricité : chaîne de risque mondiale et délestages reconnus dans la presse (séance autonome du 08/12/2026)
+## v0.60 – Pannes d'électricité : chaîne de risque mondiale et délestages reconnus dans la presse (séance autonome du 08/12/2026)
 
-Numérotée après la v0.58 (PR n° 37, JTWC, fusionnée le 11/12).
+Numérotée après la v0.59 (PR n° 39, HCR, fusionnée le 12/12).
 
 **Utilisateur.**
 - **Risques à venir, zone Monde : nouvelle famille « Infrastructures (électricité) »** (filtre Famille) et nouvelle
@@ -27,6 +27,26 @@ Numérotée après la v0.58 (PR n° 37, JTWC, fusionnée le 11/12).
 (réglage `"mots_requis": true` : catégorie ET mot) ; `veille/press.py` (mots `infrastructure`) ; `docs/risques.js`
 (famille), `tools/i18n_en.json` et `docs/data/i18n_en.js` ; tests `tests/test_pannes_electricite.py` (42 tests),
 `tests/test_foresight_verif.py` (10 chaînes sécurité).
+
+## v0.59 – Réfugiés et demandeurs d'asile par pays : statistiques du HCR (séance autonome du 11/12/2026, 12 h)
+
+Numéro choisi après les PR de séance encore ouvertes (v0.51 à v0.56) et les versions fusionnées v0.57 et v0.58 ; à
+renuméroter si l'ordre de fusion change.
+
+**Utilisateur.**
+- **Tendances de risques, fiche d'un pays → Indicateurs structurels** : deux lignes nouvelles, **Réfugiés accueillis**
+  et **Réfugiés partis du pays** (réfugiés, demandeurs d'asile et autres personnes ayant besoin d'une protection
+  internationale), avec l'évolution sur un an et l'année (ou le semestre) de référence. Source : HCR, via HDX HAPI
+  (OCHA), licence CC BY 4.0. Tous les pays du monde.
+- Deux **signaux structurels** nouveaux, aussi listés dans « Signaux structurels dans la région » : **Afflux de
+  réfugiés** (pays d'accueil) et **Départs de réfugiés en hausse** (pays d'origine), dès 50 000 personnes et +25 % en
+  un an (par exemple le Tchad et les pays voisins du Soudan).
+
+**Développeur.** `veille/indicators.py` (`parse_unhcr`, `_unhcr`, clé `unhcr` du cache, relue tous les 30 jours, signaux
+`refugee_influx` et `refugee_outflow`) ; `docs/foresight.js` (lignes, signaux et mention de source, français et anglais) ;
+`config/foresight/sources.json` (fiche `unhcr` complétée, licence) et `config/foresight/method.json` (indicateur
+« Réfugiés et demandeurs d'asile » passé en `auto: ind`) ; tests `tests/test_refugies_hcr.py`, ajustement de
+`tests/test_indicators.py` et `tests/test_prix_pam.py` (le volet HCR s'ajoute au journal hors ligne).
 
 ## v0.58 – Cyclones d'Asie, de l'océan Indien et du Pacifique Sud : avis du JTWC (séance autonome du 10/12/2026)
 
@@ -68,6 +88,28 @@ variable `HDX_HAPI_APP_IDENTIFIER`), `config/foresight/sources.json` (`wfp_food_
 (lignes, signaux et source, français et anglais) ; tests `tests/test_prix_pam.py`, `tests/test_indicators.py` (un
 message de journal de plus hors ligne).
 
+## v0.51 – Santé, monde : veille épidémique et avis aux voyageurs du CDC de Taïwan (séance autonome du 08/12/2026)
+
+Numérotée après la v0.50 (PR n° 31). Fusionnée après les v0.57 et v0.58 : `__version__` reste celle de `main`.
+
+**Utilisateur.**
+- **Carte, catégorie Santé : nouvelle source mondiale, le CDC de Taïwan.** Ses messages de veille internationale
+  (environ 2 à 3 par jour, par exemple dengue au Brésil, choléra en Afrique de l'Ouest, grippe aviaire au Cambodge…) apparaissent
+  au centre de chaque pays cité, en anglais (« Cholera – Ethiopia (Taiwan CDC epidemic information) »), cotés A.
+- **Fil : avis sanitaires aux voyageurs** émis ou levés depuis 14 jours (niveau 1 « Watch », 2 « Alert »,
+  3 « Warning – éviter les voyages non essentiels »), par pays et par maladie. Ils remplacent en partie les avis du CDC
+  américain, désactivés le 02/12.
+- **Moins d'épidémies fusionnées à tort** : deux fiches santé d'un même pays ne sont plus regroupées si elles parlent
+  de maladies différentes (« choléra au Soudan » et « dengue au Soudan » restent deux fiches).
+- Les alertes de l'OPS / PAHO et d'Africa CDC sont désormais cotées A (autorités sanitaires), comme celles de l'OMS.
+- **Risques à venir, chaîne « Épidémie → santé, voyageurs »** : davantage de pays couverts, en particulier en Asie ;
+  ces incidents peuvent aussi confirmer ou infirmer la chaîne après coup.
+
+**Développeur.** `veille/connectors/tw_cdc.py` (modes `epidemic` et `travel`), `config/sources.json`
+(`tw_cdc_epidemic`, `tw_cdc_travel`), `veille/dedupe.py` (`DISEASES`, `diseases`, `_same_disease`),
+`veille/quality.py` (`OFFICIAL`), `tools/risk_workbook_en.json` ; tests `tests/test_tw_cdc.py` ;
+`doc/CONNECTEURS.md`, `doc/TESTS.md`, `doc/FORESIGHT_APPRENTISSAGE.md`, `doc/A_FAIRE_CLAUDE.md`.
+
 ## v0.50 – Vérification des chaînes France et cyclones du Pacifique central (séance autonome du 07/12/2026)
 
 **Utilisateur.**
@@ -84,6 +126,7 @@ message de journal de plus hors ligne).
 feu_habitation,tempete_habitation,verglas_auto}.json` (23 à 37 mots, `mots_exclus`) ; source `nhc_cpac`
 (`official_rss`) dans `config/sources.json` ; `tests/test_verification_france.py` ; `doc/CONNECTEURS.md`,
 `doc/FORESIGHT_APPRENTISSAGE.md`, `doc/TESTS.md`.
+
 ## v0.49 – Cyber hors d'Europe : CERT australien et hongkongais, chaîne de risque cyber (séance autonome du 07/12/2026)
 
 **Utilisateur.**

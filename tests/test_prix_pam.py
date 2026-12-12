@@ -78,7 +78,7 @@ def test_mise_a_jour_pagination_et_identifiant(tmp_path, monkeypatch):
     calls = []
 
     def fake_json(url, params=None, **k):
-        if "hapi.humdata.org" not in url:
+        if "hapi.humdata.org" not in url or url == indicators.UNHCR_URL:   # HCR : tests/test_refugies_hcr.py
             raise OSError("hors ligne")
         calls.append(params)
         rows = food if params["commodity_category"] == "cereals and tubers" else []
@@ -108,7 +108,7 @@ def test_variable_d_environnement_prioritaire_et_reponse_invalide(tmp_path, monk
     seen = []
 
     def fake_json(url, params=None, **k):
-        if "hapi.humdata.org" not in url:
+        if "hapi.humdata.org" not in url or url == indicators.UNHCR_URL:
             raise OSError("hors ligne")
         seen.append(params["app_identifier"])
         return {"detail": "erreur"}

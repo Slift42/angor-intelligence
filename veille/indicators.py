@@ -14,7 +14,12 @@ Sources publiques, sans clé, interrogées une fois par semaine (au plus) et gar
   évolution médiane sur 12 mois et sur 3 mois, marché par marché. Licence CC BY-IGO (crédit : « WFP – World Food
   Programme, via HDX HAPI »). L'API demande un « app_identifier » (nom d'application et e-mail encodés, gratuit, pas un
   secret) : celui de l'alerte précoce (config/early_warning.json, `hapi_app_identifier`), ou la variable d'environnement
-  HDX_HAPI_APP_IDENTIFIER si elle est définie ; sans aucun des deux, ce volet est sauté proprement.
+  HDX_HAPI_APP_IDENTIFIER si elle est définie ; sans aucun des deux, ce volet est sauté proprement ;
+- HCR (Haut-Commissariat des Nations unies pour les réfugiés), base de statistiques sur les populations réfugiées, via
+  HDX HAPI (v0.59) : réfugiés, personnes en situation assimilée, demandeurs d'asile et autres personnes ayant besoin
+  d'une protection internationale, par pays d'accueil et par pays d'origine, chiffres annuels (fin d'année) et,
+  quand le HCR les publie, semestriels. Licence CC BY 4.0 (crédit : « UNHCR Refugee Population Statistics Database,
+  via HDX HAPI », avec un lien vers https://www.unhcr.org/terms-use-datasets) ; même app_identifier que le PAM.
 Chaque pays reçoit des « signaux structurels » quand un seuil est franchi (récession, inflation forte, dette lourde,
 chômage élevé, forte instabilité, écart de taux tendu). Ils éclairent les tendances économiques, financières et
 politiques ; ils ne remplacent pas l'analyse.
@@ -50,7 +55,13 @@ HAPI_PAGE, HAPI_MAX_PAGES, HAPI_BUDGET_S = 10000, 40, 180
 # volet → (catégorie de produits HAPI, filtre sur le nom du produit, nombre minimal de séries par pays)
 WFP_BASKETS = {"food": ("cereals and tubers", None, 3), "fuel": ("non-food", r"fuel|diesel|petrol|gasoline|kerosene", 2)}
 FOOD_YOY, FOOD_M3 = 30.0, 20.0   # seuils (en %) de la flambée : sur 12 mois ou sur 3 mois
-REFRESH_DAYS = {"imf": 7, "wgi": 30, "ecb": 3, "wfp": 7}
+# HCR via HDX HAPI (v0.59) : populations relevant de la protection internationale (pas les déplacés internes, déjà lus
+# par subdivision dans l'alerte précoce, ni les apatrides)
+UNHCR_URL = "https://hapi.humdata.org/api/v2/affected-people/refugees-persons-of-concern"
+UNHCR_GROUPS = ("REF", "ROC", "ASY", "OIP")
+UNHCR_MIN, UNHCR_RISE = 50000, 25.0   # signal : au moins 50 000 personnes et +25 % en un an
+UNHCR_BUDGET_S = 180
+REFRESH_DAYS = {"imf": 7, "wgi": 30, "ecb": 3, "wfp": 7, "unhcr": 30}
 # seuils des signaux structurels : (clé, test, libellé de l'indicateur)
 FLAGS = {"recession": lambda r: _imf(r, "growth") is not None and _imf(r, "growth") < 0,
          "high_inflation": lambda r: _imf(r, "inflation") is not None and _imf(r, "inflation") >= 10,
@@ -59,8 +70,11 @@ FLAGS = {"recession": lambda r: _imf(r, "growth") is not None and _imf(r, "growt
          "unstable": lambda r: (r.get("wgi") or {}).get("stability") is not None and r["wgi"]["stability"][0] < 20,
          "spread": lambda r: r.get("spread") is not None and r["spread"] >= 150,
          "food_prices": lambda r: _surge((r.get("wfp") or {}).get("food")),
-         "fuel_prices": lambda r: _surge((r.get("wfp") or {}).get("fuel"))}
-SOURCES = {"imf": "imf_datamapper", "wgi": "wgi", "ecb": "ecb_irs", "wfp": "wfp_food_prices"}  # config/foresight/sources.json
+         "fuel_prices": lambda r: _surge((r.get("wfp") or {}).get("fuel")),
+         "refugee_influx": lambda r: _rise((r.get("unhcr") or {}).get("hosted")),
+         "refugee_outflow": lambda r: _rise((r.get("unhcr") or {}).get("origin"))}
+# identifiants dans config/foresight/sources.json
+SOURCES = {"imf": "imf_datamapper", "wgi": "wgi", "ecb": "ecb_irs", "wfp": "wfp_food_prices", "unhcr": "unhcr"}
 
 
 def _surge(rec):
@@ -68,6 +82,11 @@ def _surge(rec):
     if not rec:
         return False
     return (rec.get("yoy") is not None and rec["yoy"] >= FOOD_YOY) or (rec.get("m3") is not None and rec["m3"] >= FOOD_M3)
+
+
+def _rise(rec):
+    """Hausse forte : au moins UNHCR_MIN personnes et +UNHCR_RISE % par rapport à la même date un an plus tôt."""
+    return bool(rec) and (rec.get("n") or 0) >= UNHCR_MIN and rec.get("chg") is not None and rec["chg"] >= UNHCR_RISE
 
 
 def _imf(rec, key):
@@ -221,6 +240,98 @@ def _wfp(app_id, iso3_to_iso2, now, log):
     return out
 
 
+def _cell_value(cell):
+    """Effectif d'une case (origine, accueil, groupe, période) : la ligne totale (sexe et âge « all ») si elle existe,
+    sinon la somme par sexe (âge « all »), sinon la somme par tranche d'âge (sexe « all ») ; jamais les deux à la fois,
+    pour ne pas compter deux fois."""
+    if cell["total"] is not None:
+        return cell["total"]
+    if cell["gender"]:
+        return sum(cell["gender"].values())
+    if cell["age"]:
+        return sum(cell["age"].values())
+    return None
+
+
+def parse_unhcr(rows, iso3_to_iso2, now):
+    """Lignes HAPI du HCR → {"hosted": {iso2: rec}, "origin": {iso2: rec}}, rec = {"n", "prev", "chg", "period"}.
+
+    `hosted` : personnes accueillies par le pays ; `origin` : personnes originaires du pays, accueillies ailleurs. On
+    garde la période la plus récente du pays (fin de période au plus 30 mois avant `now`) et on la compare à la même
+    date un an plus tôt. Les codes d'origine inconnus (apatrides, « UNK ») comptent dans l'accueil, pas dans l'origine."""
+    cells = {}
+    for r in rows or []:
+        if not isinstance(r, dict) or r.get("population_group") not in UNHCR_GROUPS:
+            continue
+        try:
+            pop = float(r.get("population"))
+        except (TypeError, ValueError):
+            continue
+        end = str(r.get("reference_period_end") or "")[:10]
+        if pop < 0 or len(end) != 10 or _month_index(end) is None:
+            continue
+        key = (r.get("origin_location_code") or "", r.get("asylum_location_code") or "", r["population_group"], end)
+        cell = cells.setdefault(key, {"total": None, "gender": {}, "age": {}})
+        gender, age = str(r.get("gender") or "all").lower(), str(r.get("age_range") or "all").lower()
+        if gender == "all" and age == "all":
+            cell["total"] = pop
+        elif age == "all":
+            cell["gender"][gender] = pop
+        elif gender == "all":
+            cell["age"][age] = pop
+    sums = {"hosted": {}, "origin": {}}
+    for (origin, asylum, _, end), cell in cells.items():
+        v = _cell_value(cell)
+        if v is None:
+            continue
+        for side, iso3 in (("hosted", asylum), ("origin", origin)):
+            if iso3 and iso3 != (origin if side == "hosted" else asylum):
+                by = sums[side].setdefault(iso3, {})
+                by[end] = by.get(end, 0) + v
+    now_mi = now.year * 12 + now.month - 1
+    out = {"hosted": {}, "origin": {}}
+    for side, by_iso in sums.items():
+        for iso3, by_end in by_iso.items():
+            iso2 = iso3_to_iso2.get(iso3)
+            last = max(by_end)
+            if not iso2 or now_mi - _month_index(last) > 30:
+                continue
+            prev = by_end.get(f"{int(last[:4]) - 1:04d}{last[4:]}")
+            n = round(by_end[last])
+            out[side][iso2] = {"n": n, "prev": round(prev) if prev is not None else None,
+                               "chg": round((n / prev - 1) * 100, 1) if prev else None,
+                               "period": last[:4] if last[5:] == "12-31" else last[:7]}
+    return out
+
+
+def _unhcr(app_id, iso3_to_iso2, now, log):
+    """Populations du HCR par HDX HAPI, groupe par groupe, page par page (budget UNHCR_BUDGET_S s au total)."""
+    start = f"{now.year - 3:04d}-01-01"
+    t0, rows, truncated = time.monotonic(), [], False
+    for group in UNHCR_GROUPS:
+        for page in range(HAPI_MAX_PAGES):
+            if time.monotonic() - t0 > UNHCR_BUDGET_S:
+                truncated = True
+                break
+            data = http.get_json(UNHCR_URL, params={"app_identifier": app_id, "population_group": group, "start_date": start,
+                                                    "output_format": "json", "limit": HAPI_PAGE, "offset": page * HAPI_PAGE},
+                                 timeout=90, retries=1)
+            batch = (data or {}).get("data") if isinstance(data, dict) else None
+            if not isinstance(batch, list):
+                raise ValueError("réponse HAPI sans « data »")
+            rows.extend(batch)
+            if len(batch) < HAPI_PAGE:
+                break
+        else:
+            truncated = True
+    if truncated:
+        log(f"  Indicateurs : HCR tronqué à {len(rows)} lignes (plafond de pages ou de temps)")
+    out = parse_unhcr(rows, iso3_to_iso2, now)
+    if not out["hosted"]:
+        raise ValueError("aucune population réfugiée exploitable")
+    return out
+
+
 def hapi_app_id():
     """app_identifier HDX HAPI : variable d'environnement, sinon celui de l'alerte précoce, sinon chaîne vide."""
     env = os.environ.get(HAPI_ENV, "").strip()
@@ -245,7 +356,7 @@ def load_cache():
 
 
 def update(countries, log, now=None):
-    """Met à jour ce qui est dû (FMI, Banque mondiale, BCE) et renvoie {iso2: indicateurs + signaux}."""
+    """Met à jour ce qui est dû (FMI, Banque mondiale, BCE, PAM, HCR) et renvoie {iso2: indicateurs + signaux}."""
     now = now or datetime.now(timezone.utc)
     cache = load_cache()
     fetched = cache.setdefault("fetched", {})
@@ -304,6 +415,19 @@ def update(countries, log, now=None):
                     f"{len(wfp.get('fuel') or {})} pays carburant)")
             except Exception as exc:
                 log(f"  Indicateurs : prix du PAM indisponibles ({type(exc).__name__})")
+    if _due(cache, "unhcr", now):
+        app_id = hapi_app_id()
+        if not app_id:
+            log(f"  Indicateurs : réfugiés du HCR sautés (ni {HAPI_ENV} ni hapi_app_identifier dans config/early_warning.json)")
+        else:
+            try:
+                unhcr = _unhcr(app_id, iso3_to_iso2, now, log)
+                cache["unhcr"] = unhcr
+                fetched["unhcr"] = now.isoformat()
+                log(f"  Indicateurs : réfugiés du HCR mis à jour ({len(unhcr['hosted'])} pays d'accueil, "
+                    f"{len(unhcr['origin'])} pays d'origine)")
+            except Exception as exc:
+                log(f"  Indicateurs : réfugiés du HCR indisponibles ({type(exc).__name__})")
     CACHE.parent.mkdir(parents=True, exist_ok=True)
     CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return assemble(cache)
@@ -329,6 +453,9 @@ def assemble(cache):
     for basket, by_iso in (cache.get("wfp") or {}).items():
         for iso, val in by_iso.items():
             out.setdefault(iso, {}).setdefault("wfp", {})[basket] = val
+    for side, by_iso in (cache.get("unhcr") or {}).items():
+        for iso, val in by_iso.items():
+            out.setdefault(iso, {}).setdefault("unhcr", {})[side] = val
     for iso, rec in out.items():
         rec["flags"] = [k for k, test in FLAGS.items() if test(rec)]
     return out
