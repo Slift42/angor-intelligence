@@ -4,6 +4,24 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.60 – Séismes et volcans d'Asie-Pacifique : GeoNet (Nouvelle-Zélande) et BMKG (Indonésie) (séance autonome du 09/12/2026)
+
+D'abord numérotée v0.54 ; renumérotée v0.60 le 12/12 après les fusions dans `main` (v0.57 à v0.59 : PAM, JTWC, HCR).
+
+**Utilisateur.**
+- **Carte : niveaux d'alerte volcanique officiels de la Nouvelle-Zélande** (GeoNet) : un volcan au niveau 2 ou plus
+  (agitation modérée à forte, éruption) apparaît avec son niveau, l'activité, les dangers et le code couleur aviation.
+  La fiche est datée du jour où le volcan est passé à ce niveau.
+- **Carte : séismes ressentis en Nouvelle-Zélande (intensité 5 ou plus) et en Indonésie (BMKG)**, avec l'intensité
+  ressentie par localité (« III - IV Garut, II Tasikmalaya ») et, pour l'Indonésie, le potentiel de tsunami annoncé
+  par BMKG. Un séisme déjà signalé par l'USGS ou l'EMSC n'apparaît qu'une fois, avec une source officielle de plus.
+- Les séismes modérés (magnitude 3 à 4) ressentis en Indonésie, que l'USGS et l'EMSC ne publient pas, ne sont plus
+  marqués « non confirmé par les capteurs » quand la presse en parle : l'article est rattaché à la fiche BMKG.
+
+**Développeur.** `veille/connectors/geonet.py`, `veille/connectors/bmkg.py` (registre), `config/sources.json`
+(`geonet`, `bmkg`, cotation A), `veille/quality.py` et `veille/corroborate.py` (capteurs officiels),
+`tools/risk_workbook_en.json` (licences) ; tests `tests/test_geophysique_asie_pacifique.py` ; `doc/CONNECTEURS.md`.
+Crédits à ajouter dans `config/legal.json` (texte dans la pull request).
 ## v0.59 – Réfugiés et demandeurs d'asile par pays : statistiques du HCR (séance autonome du 11/12/2026, 12 h)
 
 Numéro choisi après les PR de séance encore ouvertes (v0.51 à v0.56) et les versions fusionnées v0.57 et v0.58 ; à

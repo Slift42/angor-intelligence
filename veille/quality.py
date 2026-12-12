@@ -32,6 +32,9 @@ OFFICIAL = {"USGS", "EMSC", "CDC", "GDACS", "NASA EONET", "WHO", "IODA", "Cloudf
             "Bison Futé"}
 SENSORS = {"USGS", "EMSC", "GDACS", "IODA", "Cloudflare Radar", "NASA EONET", "NWS", "Meteoalarm", "CISA", "NOAA NHC", "PTWC",
            "NTWC", "Vigicrues", "Bison Futé"}  # mesure ou bulletin officiel direct
+# v0.60 : réseaux géophysiques nationaux hors d'Europe (Nouvelle-Zélande, Indonésie), mesure directe comme l'USGS
+OFFICIAL |= {"GeoNet", "BMKG"}
+SENSORS |= {"GeoNet", "BMKG"}
 REFERENCE_EXTRA = {
     "Reuters", "AFP", "Associated Press", "AP", "BBC", "BBC World", "The Guardian", "New York Times", "Le Monde",
     "Deutsche Welle", "DW", "France 24", "RFI", "Al Jazeera", "Euronews", "Franceinfo", "Le Figaro", "Financial Times",

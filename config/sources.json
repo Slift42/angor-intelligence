@@ -70,6 +70,31 @@
       "_comment": "v0.25 – deuxième réseau sismologique mondial : recoupe l'USGS (fusion des fiches, écart de magnitude signalé)."
     },
     {
+      "id": "geonet",
+      "type": "geonet",
+      "enabled": true,
+      "name": "GeoNet (Nouvelle-Zélande) – alertes volcaniques et séismes ressentis",
+      "license": "CC BY 3.0 NZ – citer « GeoNet programme and its sponsors EQC/NHC, Earth Sciences New Zealand, LINZ, NEMA and MBIE »",
+      "reliability": "A",
+      "volcanoes": true,
+      "min_level": 2,
+      "quakes": true,
+      "min_mmi": 5,
+      "hours": 48,
+      "_comment": "v0.60 (séance autonome du 09/12/2026) – API publique sans clé (api.geonet.org.nz) : niveau d'alerte volcanique officiel des 12 volcans néo-zélandais (≥ 2, date = premier passage à ce niveau) et séismes d'intensité ressentie MMI ≥ 5, fusionnés avec l'USGS et l'EMSC."
+    },
+    {
+      "id": "bmkg",
+      "type": "bmkg",
+      "enabled": true,
+      "name": "BMKG (Indonésie) – séismes ressentis",
+      "license": "Données ouvertes BMKG : citer « BMKG » comme source et afficher ce crédit (data.bmkg.go.id)",
+      "reliability": "A",
+      "min_magnitude": 3.0,
+      "hours": 72,
+      "_comment": "v0.60 (séance autonome du 09/12/2026) – gempadirasakan.json : 15 derniers séismes ressentis en Indonésie, intensité MMI par localité, potentiel de tsunami ; séismes modérés absents de l'USGS et de l'EMSC (< M 4), fusionnés avec eux sinon."
+    },
+    {
       "id": "gdacs",
       "type": "gdacs",
       "enabled": true,
