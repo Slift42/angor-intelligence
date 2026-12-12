@@ -1,0 +1,197 @@
+{
+  "_comment": "Chaîne infrastructures (doc/FORESIGHT_APPRENTISSAGE.md, axe A, séance autonome du 08/12/2026). À l'échelle du pays, évaluée à la capitale : pannes de courant à répétition (délestages, réseau fragile : Afrique du Sud, Pakistan, Nigeria, Cuba, Équateur, Liban…) ou grande panne nationale récente. Sources des variables : coupures d'internet de cause « électricité » (Cloudflare Radar) et incidents « infrastructure » de la presse qui parlent de courant (veille/chains_securite.py, POWER_WORDS, 20 langues). Vérification : un incident « infrastructure » du pays qui parle de panne de courant (mots_requis : un déraillement ou un effondrement ne confirme pas).",
+  "code": "PANNE_ELECTRIQUE",
+  "famille": "infrastructures",
+  "nom": {
+    "fr": "Pannes d'électricité → entreprises, transports, santé",
+    "en": "Power outages → businesses, transport, health"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale"
+    ]
+  },
+  "condition": {
+    "op": "OU",
+    "items": [
+      {
+        "op": "ET",
+        "label": {
+          "fr": "Pannes de courant à répétition dans le pays",
+          "en": "Repeated power outages in the country"
+        },
+        "items": [
+          {
+            "var": "panne_elec_7j",
+            "de": 0,
+            "a": 3,
+            "label": {
+              "fr": "Jours avec une panne de courant sur 7 jours (0 → 3)",
+              "en": "Days with a power outage over 7 days (0 → 3)"
+            }
+          },
+          {
+            "var": "panne_elec_30j",
+            "de": 1,
+            "a": 4,
+            "label": {
+              "fr": "Jours avec une panne de courant sur 30 jours (1 → 4)",
+              "en": "Days with a power outage over 30 days (1 → 4)"
+            }
+          }
+        ]
+      },
+      {
+        "op": "ET",
+        "plafond": 0.65,
+        "label": {
+          "fr": "Grande panne nationale récente (au plus pré-alerte : rétablissement par étapes, répliques)",
+          "en": "Recent nationwide blackout (pre-alert at most: staged restoration, repeat failures)"
+        },
+        "items": [
+          {
+            "var": "panne_elec_nationale_7j",
+            "de": 0,
+            "a": 1,
+            "label": {
+              "fr": "Panne nationale de courant sur 7 jours",
+              "en": "Nationwide power outage over 7 days"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Coupures de courant tournantes ou générales : activité des entreprises et des sites ralentie, groupes électrogènes et carburant sollicités, feux de circulation, métros, aéroports et hôpitaux perturbés, télécommunications dégradées.",
+    "en": "Rolling or general power cuts: business and site activity slowed, generators and fuel in demand, traffic lights, metros, airports and hospitals disrupted, degraded telecommunications."
+  },
+  "impacts": [
+    {
+      "secteur": "sûreté",
+      "plateau": "SUR",
+      "delai_h": 6,
+      "duree_h": 72,
+      "hausse": 8
+    },
+    {
+      "secteur": "voyage",
+      "plateau": "TRAV",
+      "delai_h": 12,
+      "duree_h": 48,
+      "hausse": 5
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Un pays suffit.",
+    "en": "One country is enough."
+  },
+  "verification": {
+    "categories": [
+      "infrastructure"
+    ],
+    "mots_requis": true,
+    "echelle": "pays",
+    "marge_h": 168,
+    "mots": [
+      "power outage",
+      "power cut",
+      "power failure",
+      "power blackout",
+      "blackout",
+      "load shedding",
+      "load-shedding",
+      "loadshedding",
+      "brownout",
+      "grid collapse",
+      "grid failure",
+      "without electricity",
+      "without power",
+      "coupure de courant",
+      "coupures de courant",
+      "panne d'électricité",
+      "panne d’électricité",
+      "panne de courant",
+      "délestage",
+      "sans électricité",
+      "apagón",
+      "corte de luz",
+      "cortes de luz",
+      "corte de energía",
+      "cortes de energía",
+      "racionamiento eléctrico",
+      "racionamiento de energía",
+      "sin luz",
+      "apagão",
+      "falta de energia",
+      "queda de energia",
+      "stromausfall",
+      "black-out",
+      "elektrik kesintisi",
+      "отключение электроэнергии",
+      "отключения электроэнергии",
+      "отключение света",
+      "блэкаут",
+      "انقطاع الكهرباء",
+      "انقطاع التيار",
+      "قطعی برق",
+      "خاموشی",
+      "لوڈشیڈنگ",
+      "لوڈ شیڈنگ",
+      "بجلی کا بریک ڈاؤن",
+      "बिजली गुल",
+      "बिजली कटौती",
+      "लोडशेडिंग",
+      "বিদ্যুৎ বিভ্রাট",
+      "লোডশেডিং",
+      "停电",
+      "停電",
+      "大停電",
+      "정전",
+      "mất điện",
+      "pemadaman listrik",
+      "listrik padam",
+      "gangguan bekalan elektrik",
+      "walang kuryente",
+      "kukatika kwa umeme",
+      "mgao wa umeme",
+      "ไฟดับ"
+    ],
+    "mots_exclus": [
+      "itinéraire de délestage",
+      "itinéraires de délestage",
+      "route de délestage",
+      "media blackout",
+      "news blackout",
+      "information blackout",
+      "communications blackout",
+      "blackout period",
+      "blackout friday",
+      "blackout tuesday",
+      "blackout dates",
+      "electoral blackout",
+      "silencio electoral",
+      "apagón informativo",
+      "apagón de internet",
+      "internet blackout",
+      "blackout di internet",
+      "blackout total de internet"
+    ]
+  },
+  "cascade": [
+    {
+      "fr": "Pénurie de carburant pour les groupes électrogènes",
+      "en": "Fuel shortage for generators"
+    },
+    {
+      "fr": "Coupures d'internet et de téléphone",
+      "en": "Internet and phone outages"
+    },
+    {
+      "fr": "Colère sociale, manifestations contre les délestages",
+      "en": "Public anger, protests against load shedding"
+    }
+  ]
+}

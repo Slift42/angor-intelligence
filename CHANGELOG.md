@@ -4,6 +4,30 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.60 – Pannes d'électricité : chaîne de risque mondiale et délestages reconnus dans la presse (séance autonome du 08/12/2026)
+
+Numérotée après la v0.59 (PR n° 39, HCR, fusionnée le 12/12).
+
+**Utilisateur.**
+- **Risques à venir, zone Monde : nouvelle famille « Infrastructures (électricité) »** (filtre Famille) et nouvelle
+  chaîne **« Pannes d'électricité → entreprises, transports, santé »**, à l'échelle du pays (point à la capitale) :
+  à surveiller dès 2 jours de panne de courant dans le mois, pré-alerte puis alerte quand les pannes se répètent
+  (délestages : Afrique du Sud, Nigeria, Pakistan, Cuba, Équateur, Liban…) ; une panne isolée ne déclenche rien.
+  Une grande panne nationale récente donne au plus une pré-alerte (rétablissement par étapes, rechutes).
+  Comme les autres chaînes, elle est vérifiée après coup : une nouvelle panne de courant constatée dans le pays la
+  confirme ; un déraillement, un effondrement ou un « black-out médiatique » ne le peuvent pas.
+- **Fil et carte** : les articles sur les délestages et coupures de courant hors d'Europe sont mieux reconnus et
+  classés « Infrastructure » (« load shedding », « brownout », « power cut », « grid collapse », « cortes de luz »,
+  « falta de energia », « délestage électrique », ourdou, bengali, indonésien, arabe « انقطاع التيار »).
+  « Itinéraire de délestage » (circulation) n'est pas une panne.
+
+**Développeur.** `config/foresight/chains/securite/panne_electrique.json` ; `veille/chains_securite.py`
+(`POWER_WORDS`, `POWER_EXCLUDE`, `NATIONWIDE_WORDS`, `_power_by_country`, variables `panne_elec_7j`,
+`panne_elec_30j`, `panne_elec_nationale_7j`) ; `veille/chains.py` (`SECURITY`) ; `veille/foresight_verif.py`
+(réglage `"mots_requis": true` : catégorie ET mot) ; `veille/press.py` (mots `infrastructure`) ; `docs/risques.js`
+(famille), `tools/i18n_en.json` et `docs/data/i18n_en.js` ; tests `tests/test_pannes_electricite.py` (42 tests),
+`tests/test_foresight_verif.py` (10 chaînes sécurité).
+
 ## v0.59 – Réfugiés et demandeurs d'asile par pays : statistiques du HCR (séance autonome du 11/12/2026, 12 h)
 
 Numéro choisi après les PR de séance encore ouvertes (v0.51 à v0.56) et les versions fusionnées v0.57 et v0.58 ; à
