@@ -4,6 +4,26 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.62 – Épidémies dans le monde : presse spécialisée CIDRAP et vérification santé en 20 langues (séance autonome du 10/12/2026)
+
+**Utilisateur.**
+- **Carte et Fil : nouvelles fiches santé** tirées de 4 flux du CIDRAP (centre de recherche sur les maladies
+  infectieuses de l'université du Minnesota) : fièvres hémorragiques (Ebola, Marburg, Lassa…), choléra, dengue et
+  mpox, partout dans le monde (surtout Afrique, Asie, Amérique latine). Les articles de recherche, de vaccin, de
+  politique de santé et les annonces de fin d'épidémie sont écartés : seuls les foyers et les hausses de cas restent.
+  Cotation B (presse spécialisée de référence).
+- **Risques à venir, chaîne « Épidémie → santé, voyageurs »** : la vérification après coup reconnaît désormais une
+  épidémie signalée par la presse locale en 20 langues (swahili, haoussa, amharique, arabe, persan, ourdou, hindi,
+  bengali, chinois, japonais, coréen, vietnamien, thaï, indonésien, turc, russe, espagnol, portugais, français,
+  anglais), même quand le tri ne l'a pas classée « santé » ; « outbreak of violence », la grippe aviaire des volailles
+  ou une épidémie « déclarée terminée » ne la confirment pas.
+
+**Développeur.** `config/sources.json` (`cidrap_vhf`, `cidrap_cholera`, `cidrap_dengue`, `cidrap_mpox`, connecteur
+`rss`), option `drop` du connecteur `rss` (`veille/connectors/rss.py`), bloc `verification` de
+`config/foresight/chains/securite/epidemie_deplacements.json` (`mots`, `mots_exclus`), traductions
+(`tools/risk_workbook_en.json`) ; tests `tests/test_cidrap_sante.py`. Numéro de version : 0.62, après la v0.61 de
+main (GeoNet et BMKG).
+
 ## v0.61 – Séismes et volcans d'Asie-Pacifique : GeoNet (Nouvelle-Zélande) et BMKG (Indonésie) (séance autonome du 09/12/2026)
 
 D'abord numérotée v0.54 ; renumérotée v0.61 le 12/12 après les fusions dans `main` (v0.57 à v0.60 : PAM, JTWC, HCR, pannes d'électricité).
@@ -22,6 +42,7 @@ D'abord numérotée v0.54 ; renumérotée v0.61 le 12/12 après les fusions dans
 (`geonet`, `bmkg`, cotation A), `veille/quality.py` et `veille/corroborate.py` (capteurs officiels),
 `tools/risk_workbook_en.json` (licences) ; tests `tests/test_geophysique_asie_pacifique.py` ; `doc/CONNECTEURS.md`.
 Crédits à ajouter dans `config/legal.json` (texte dans la pull request).
+
 ## v0.60 – Pannes d'électricité : chaîne de risque mondiale et délestages reconnus dans la presse (séance autonome du 08/12/2026)
 
 Numérotée après la v0.59 (PR n° 39, HCR, fusionnée le 12/12).
