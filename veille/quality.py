@@ -32,7 +32,7 @@ OFFICIAL = {"USGS", "EMSC", "CDC", "GDACS", "NASA EONET", "WHO", "IODA", "Cloudf
             "Bison Futé"}
 SENSORS = {"USGS", "EMSC", "GDACS", "IODA", "Cloudflare Radar", "NASA EONET", "NWS", "Meteoalarm", "CISA", "NOAA NHC", "PTWC",
            "NTWC", "Vigicrues", "Bison Futé"}  # mesure ou bulletin officiel direct
-# v0.59 : réseaux géophysiques nationaux hors d'Europe (Nouvelle-Zélande, Indonésie), mesure directe comme l'USGS
+# v0.60 : réseaux géophysiques nationaux hors d'Europe (Nouvelle-Zélande, Indonésie), mesure directe comme l'USGS
 OFFICIAL |= {"GeoNet", "BMKG"}
 SENSORS |= {"GeoNet", "BMKG"}
 REFERENCE_EXTRA = {
@@ -43,6 +43,8 @@ REFERENCE_EXTRA = {
 }
 # bulletins maritimes officiels (signalements de navires recoupés par l'agence) : fiabilité A, mais pas des capteurs
 OFFICIAL |= {"NGA ASAM"}
+# agences de santé publique (v0.51) : messages de veille épidémique d'une autorité sanitaire, comme l'OMS et l'ECDC
+OFFICIAL |= {"Taiwan CDC", "PAHO", "Africa CDC"}
 # v0.58 : avis de cyclones du Joint Typhoon Warning Center (Pacifique Nord-Ouest, océan Indien, hémisphère Sud)
 OFFICIAL |= {"JTWC"}
 SENSORS |= {"JTWC"}

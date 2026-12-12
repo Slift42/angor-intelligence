@@ -81,7 +81,7 @@
       "quakes": true,
       "min_mmi": 5,
       "hours": 48,
-      "_comment": "v0.59 (séance autonome du 09/12/2026) – API publique sans clé (api.geonet.org.nz) : niveau d'alerte volcanique officiel des 12 volcans néo-zélandais (≥ 2, date = premier passage à ce niveau) et séismes d'intensité ressentie MMI ≥ 5, fusionnés avec l'USGS et l'EMSC."
+      "_comment": "v0.60 (séance autonome du 09/12/2026) – API publique sans clé (api.geonet.org.nz) : niveau d'alerte volcanique officiel des 12 volcans néo-zélandais (≥ 2, date = premier passage à ce niveau) et séismes d'intensité ressentie MMI ≥ 5, fusionnés avec l'USGS et l'EMSC."
     },
     {
       "id": "bmkg",
@@ -92,7 +92,7 @@
       "reliability": "A",
       "min_magnitude": 3.0,
       "hours": 72,
-      "_comment": "v0.59 (séance autonome du 09/12/2026) – gempadirasakan.json : 15 derniers séismes ressentis en Indonésie, intensité MMI par localité, potentiel de tsunami ; séismes modérés absents de l'USGS et de l'EMSC (< M 4), fusionnés avec eux sinon."
+      "_comment": "v0.60 (séance autonome du 09/12/2026) – gempadirasakan.json : 15 derniers séismes ressentis en Indonésie, intensité MMI par localité, potentiel de tsunami ; séismes modérés absents de l'USGS et de l'EMSC (< M 4), fusionnés avec eux sinon."
     },
     {
       "id": "gdacs",
@@ -2032,6 +2032,28 @@
       "name": "OPS / PAHO – alertes épidémiologiques (Amériques)",
       "license": "Contenu public de l'OPS (PAHO/WHO), cité avec attribution ; titre et lien seulement",
       "max_age_days": 30
+    },
+    {
+      "id": "tw_cdc_epidemic",
+      "type": "tw_cdc",
+      "enabled": true,
+      "mode": "epidemic",
+      "name": "CDC de Taïwan – veille épidémique internationale (monde)",
+      "license": "Open Government Data License v1.0 (Taïwan, compatible CC BY 4.0, usage commercial permis) ; attribution « Taiwan Centers for Disease Control »",
+      "url": "https://od.cdc.gov.tw/cdc/TCDCIntlEpidAll.csv",
+      "max_age_days": 14,
+      "_comment": "v0.51 – jeu data.gov.tw n° 10568, mis à jour chaque jour ; un incident « santé » par pays cité, cotation A (autorité sanitaire)."
+    },
+    {
+      "id": "tw_cdc_travel",
+      "type": "tw_cdc",
+      "enabled": true,
+      "mode": "travel",
+      "name": "CDC de Taïwan – avis sanitaires aux voyageurs (monde)",
+      "license": "Open Government Data License v1.0 (Taïwan, compatible CC BY 4.0, usage commercial permis) ; attribution « Taiwan Centers for Disease Control »",
+      "url": "https://od.cdc.gov.tw/cdc/TCDCTravelAlert.csv",
+      "max_age_days": 14,
+      "_comment": "v0.51 – jeu data.gov.tw n° 10567 ; avis émis ou levés depuis 14 jours, dans le Fil seulement (un avis n'est pas un incident)."
     },
     {
       "id": "africa_cdc",

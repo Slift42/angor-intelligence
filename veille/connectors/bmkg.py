@@ -1,4 +1,4 @@
-"""BMKG (Indonésie) – séismes ressentis, avec l'intensité par localité. v0.59 (séance autonome du 09/12/2026)
+"""BMKG (Indonésie) – séismes ressentis, avec l'intensité par localité. v0.60 (séance autonome du 09/12/2026)
 
 Badan Meteorologi, Klimatologi, dan Geofisika : service officiel de météorologie et de géophysique de l'Indonésie,
 pays le plus exposé d'Asie aux séismes et aux tsunamis. Données ouvertes et gratuites, sans clé :
