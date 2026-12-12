@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 08/12/2026 | axe A/B | Chaîne `PANNE_ELECTRIQUE` (famille « infrastructures », échelle du pays) : pannes de courant à répétition ou panne nationale ; variables Cloudflare Radar (cause électricité) + presse (20 langues) ; vérification « catégorie ET mot » (`mots_requis`) ; délestages hors d'Europe reconnus par le tri de la presse (v0.59) | n° 33 « Séance autonome 2026-12-08 : chaîne de risque « pannes d'électricité » » |
 | 11/12/2026 (12 h) | axe A/C | Source mondiale HCR (réfugiés et demandeurs d'asile par pays d'accueil et d'origine, via HDX HAPI, CC BY 4.0) dans les indicateurs structurels ; signaux « Afflux de réfugiés » et « Départs de réfugiés en hausse » ; famille « migrations, frontières » (v0.59) | « Séance autonome 2026-12-11 : réfugiés et demandeurs d'asile du HCR » |
 | 10/12/2026 (12 h) | axe A/C | Source mondiale JTWC (cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud : une fiche par cyclone, position et vent lus dans l'avis) ; cotation A, capteur ; preuves pour `TEMPETE_MONDE` en Asie, océan Indien et Pacifique Sud (v0.58) | n° 37 « Séance autonome 2026-12-10 : JTWC, cyclones d'Asie, de l'océan Indien et du Pacifique Sud » |
 | 11/12/2026 | axe A/C | Source mondiale PAM (prix de détail des céréales et des carburants par marché, via HDX HAPI, CC BY-IGO) dans les indicateurs structurels par pays ; signaux « Flambée des prix alimentaires » et « des carburants » (v0.57) ; précurseur de la future chaîne « Économie → troubles » | n° 38 « Séance autonome 2026-12-11 : prix alimentaires et carburants du PAM » |
@@ -91,8 +92,12 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   pays aux lignes CISA KEV (US) et CERT-FR (FR) demanderait de vérifier l'effet sur le filtre pays du Fil (pas fait) ;
   ajouter des CERT d'Afrique et d'Amérique latine (CERT.br, CSIRT Chili, ngCERT…) si des flux publics existent ;
   après 2 semaines, lire la fiabilité de la chaîne (la catégorie `cyber` de la presse est-elle assez fournie ?).
-- Chaîne « infrastructures » (panne électrique, câble) : les fiches Cloudflare Radar portent la cause ; reste à écrire
-  la chaîne et son bloc `verification`.
+- Chaîne « infrastructures » : `PANNE_ELECTRIQUE` faite le 08/12 (v0.60). Suite : (1) après 2 semaines de production,
+  lire sa fiabilité et ses incidents manqués (les pannes de la presse sont-elles bien classées « infrastructure » ?
+  sinon ajouter des mots au tri) ; (2) une source officielle de délestage (Eskom, NEPRA, ENEE…) si un flux public
+  existe — non cherché le 08/12 ; (3) câbles sous-marins coupés (étiquette `cable-cut` de Cloudflare Radar) : chaîne
+  ou variable à part ; (4) lier canicule (chaînes mondiales) et pannes : les chaînes sécurité n'ont pas encore les
+  variables météo.
 - Maritime, suite (séance du 04/12) : chaîne « menace maritime » (axe A : incidents NGA ASAM des 30 derniers jours par
   zone + avis MARAD/ReCAAP/UKMTO + agenda) avec son bloc `verification` (catégories `crime`, `attack`, tag `maritime`) ;
   points de veille = grands ports et détroits (Bab-el-Mandeb, Ormuz, Malacca, golfe de Guinée).
@@ -123,6 +128,10 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 ## Actions en attente de Stef
 
+- PR n° 33 « Séance autonome 2026-12-08 : chaîne de risque « pannes d'électricité » » : à jour avec `main` (v0.59) le 12/12, indépendante
+  des PR n° 34 à 36 (conflits simples : `CHANGELOG.md`, `doc/A_FAIRE_CLAUDE.md`, `veille/__init__.py` → garder le
+  numéro le plus haut) ; après publication, « Risques à venir » → zone Monde → Famille « Infrastructures (électricité) ».
+  La chaîne ne s'allume que si des pannes sont constatées ; sans jeton Cloudflare Radar, elle ne lit que la presse.
 - PR n° 37 « Séance autonome 2026-12-10 : JTWC » : après fusion, sur le PC, `python collecte.py --only jtwc` ; attendu : une
   ligne par cyclone actif hors Atlantique et Pacifique Est (0 ligne hors saison ou sans cyclone actif, ce qui est
   normal) ; si « RobotsDisallowed » ou une erreur 403 apparaît, désactiver la source (`"enabled": false`) et le dire à
