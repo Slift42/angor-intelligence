@@ -7,11 +7,12 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
-| 10/12/2026 | axe A/B/C | Source santé mondiale CIDRAP (4 flux : fièvres hémorragiques, choléra, dengue, mpox ; cotation B, robots.txt) ; option `drop` du connecteur `rss` contre les faux incidents (recherche, vaccins, fins d'épidémie) ; vérification de `EPIDEMIE_DEPLACEMENTS` en 20 langues avec `mots_exclus` (v0.61) | n° 36 « Séance autonome 2026-12-10 : CIDRAP et vérification santé en 20 langues » |
+| 10/12/2026 | axe A/B/C | Source santé mondiale CIDRAP (4 flux : fièvres hémorragiques, choléra, dengue, mpox ; cotation B, robots.txt) ; option `drop` du connecteur `rss` contre les faux incidents (recherche, vaccins, fins d'épidémie) ; vérification de `EPIDEMIE_DEPLACEMENTS` en 20 langues avec `mots_exclus` (v0.62) | n° 36 « Séance autonome 2026-12-10 : CIDRAP et vérification santé en 20 langues » |
 | 08/12/2026 | axe A/B | Chaîne `PANNE_ELECTRIQUE` (famille « infrastructures », échelle du pays) : pannes de courant à répétition ou panne nationale ; variables Cloudflare Radar (cause électricité) + presse (20 langues) ; vérification « catégorie ET mot » (`mots_requis`) ; délestages hors d'Europe reconnus par le tri de la presse (v0.59) | n° 33 « Séance autonome 2026-12-08 : chaîne de risque « pannes d'électricité » » |
 | 11/12/2026 (12 h) | axe A/C | Source mondiale HCR (réfugiés et demandeurs d'asile par pays d'accueil et d'origine, via HDX HAPI, CC BY 4.0) dans les indicateurs structurels ; signaux « Afflux de réfugiés » et « Départs de réfugiés en hausse » ; famille « migrations, frontières » (v0.59) | « Séance autonome 2026-12-11 : réfugiés et demandeurs d'asile du HCR » |
 | 10/12/2026 (12 h) | axe A/C | Source mondiale JTWC (cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud : une fiche par cyclone, position et vent lus dans l'avis) ; cotation A, capteur ; preuves pour `TEMPETE_MONDE` en Asie, océan Indien et Pacifique Sud (v0.58) | n° 37 « Séance autonome 2026-12-10 : JTWC, cyclones d'Asie, de l'océan Indien et du Pacifique Sud » |
 | 11/12/2026 | axe A/C | Source mondiale PAM (prix de détail des céréales et des carburants par marché, via HDX HAPI, CC BY-IGO) dans les indicateurs structurels par pays ; signaux « Flambée des prix alimentaires » et « des carburants » (v0.57) ; précurseur de la future chaîne « Économie → troubles » | n° 38 « Séance autonome 2026-12-11 : prix alimentaires et carburants du PAM » |
+| 09/12/2026 | axe C | Réseaux géophysiques d'Asie-Pacifique : GeoNet (Nouvelle-Zélande : niveaux d'alerte volcanique ≥ 2, séismes MMI ≥ 5, CC BY 3.0 NZ) et BMKG (Indonésie : séismes ressentis, intensité par localité, tsunami) ; capteurs officiels (fusion USGS/EMSC, rattachement de la presse) ; tests (v0.61) | n° 35 « Séance autonome 2026-12-09 : GeoNet et BMKG, séismes et volcans d'Asie-Pacifique » |
 | 09/12/2026 | axe C | Source Amérique latine : avis météo officiels orange et rouge de l'INMET (Brésil, CAP, polygone de zone), cotés A, exclus de la vérification et du rattachement de la presse (v0.53). PR n° 31 à 33 encore ouvertes : non reprises | n° 34 « Séance autonome 2026-12-09 : INMET, avis météo officiels du Brésil » |
 | 08/12/2026 | axe A/B/C | Source santé mondiale : CDC de Taïwan (veille épidémique internationale → incidents par pays ; avis aux voyageurs → Fil), données ouvertes, licence OGDL v1.0 ; fiches santé fusionnées seulement pour une même maladie (`dedupe.diseases`) ; OPS et Africa CDC cotés A (v0.51) | n° 32 « Séance autonome 2026-12-08 : CDC de Taïwan (santé, monde) et recoupement des épidémies par maladie » |
 | 07/12/2026 | axe B/C | Vérification des 6 chaînes France (23 à 37 mots, langues frontalières, `mots_exclus` : « delays » seul retiré, Rafale, gale, Blanche-Neige…) ; source NOAA CPHC (cyclones du Pacifique central, domaine public) ; tests | « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » (n° 31) |
@@ -77,7 +78,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   de presse et de bulletins, pas une notification officielle du pays) ; étendre le lexique `dedupe.DISEASES` si des
   fiches de même maladie restent séparées (noms locaux, arabe, russe) ; SPC/PPHSN (Pacifique) et NCDC Nigeria (rapports
   PDF seulement le 08/12) restent à trouver.
-  CIDRAP fait le 10/12 (v0.61). Pistes vérifiées le 10/12 sans suite : FEWS NET (page `fews.net/feeds` non
+  CIDRAP fait le 10/12 (v0.62). Pistes vérifiées le 10/12 sans suite : FEWS NET (page `fews.net/feeds` non
   lisible depuis le cloud, conditions : attribution, pas d'aval implicite) ; FAO GIEWS / FPMA (ni RSS ni API
   documentée trouvés) ; NCDC Nigeria : canal Telegram public `t.me/s/ncdcgov`, candidat pour le connecteur `telegram`.
 - Maritime : ReCAAP fait en v0.40, MARAD MSCI en v0.39 ; reste UKMTO (« Recent Incidents » : page HTML avec carte, ni
@@ -126,8 +127,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - Presse Amérique latine : déjà couverte par le catalogue `config/press_outlets.json` et la découverte des flux
   (`outlet_feeds`) ; ne pas ajouter de flux `rss` en double (constat du 07/12 : Reforma, El Universo, Le Nouvelliste,
   g1 y sont déjà).
-- Océanie : SPC/PPHSN (alertes santé du Pacifique), Fiji Meteorological Service (CAP ?), GeoNet (Nouvelle-Zélande, API
-  publique séismes et volcans).
+- Océanie : SPC/PPHSN (alertes santé du Pacifique), Fiji Meteorological Service (CAP ?) ; GeoNet fait le 09/12.
+- Aléas naturels, suite (séance du 09/12) : PHIVOLCS (Philippines, séismes et volcans : flux public à trouver),
+  JMA (Japon, flux XML « 地震火山 » sous licence d'utilisation publique), CENAPRED (Mexique, semáforo du Popocatépetl) ;
+  chaîne « cendres volcaniques → aéroports » (axe A) : variables = niveaux d'alerte GeoNet, code couleur aviation,
+  GVP hebdomadaire, VAAC ; verification = fiches `volcano` constatées et mots « ash », « cendres », « abu vulkanik ».
 - Compteur des sources ajoutées par les séances autonomes, par région : Océanie/avis officiels : **+1, Smartraveller
   (04/12, PR n° 17)**.
 
@@ -140,7 +144,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - PR n° 36 « Séance autonome 2026-12-10 : CIDRAP » : après fusion, sur le PC, `python collecte.py --only cidrap_vhf` (puis
   `cidrap_cholera`, `cidrap_dengue`, `cidrap_mpox`) ; attendu : quelques titres santé gardés par flux, 0 si aucun
   foyer récent ; si « RobotsDisallowed » apparaît, le site interdit la lecture : désactiver les 4 entrées. Ajouter le
-  crédit dans `config/legal.json` (texte exact dans la PR). Version 0.61 (fusion de main v0.60 faite le 12/12).
+  crédit dans `config/legal.json` (texte exact dans la PR). Version 0.62 (fusion de main v0.61 faite le 12/12).
+- PR n° 35 « Séance autonome 2026-12-09 : GeoNet et BMKG » : après fusion, sur le PC, `python collecte.py --only geonet` puis
+  `python collecte.py --only bmkg` (attendu : 0 à quelques volcans néo-zélandais au niveau 2 ou plus, 0 à 15 séismes
+  indonésiens des 3 derniers jours ; 0 séisme néo-zélandais est fréquent, l'intensité 5 étant rare) ; ajouter les deux
+  crédits dans `config/legal.json` (texte exact dans la PR).
 - PR n° 33 « Séance autonome 2026-12-08 : chaîne de risque « pannes d'électricité » » : à jour avec `main` (v0.59) le 12/12, indépendante
   des PR n° 34 à 36 (conflits simples : `CHANGELOG.md`, `doc/A_FAIRE_CLAUDE.md`, `veille/__init__.py` → garder le
   numéro le plus haut) ; après publication, « Risques à venir » → zone Monde → Famille « Infrastructures (électricité) ».
@@ -216,6 +224,6 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 | Monde | 6 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12), CIDRAP santé (10/12, 4 flux), JTWC cyclones Asie, océan Indien, hémisphère Sud (10/12), PAM prix des marchés via HDX HAPI (11/12 ; ≈ 90 pays, surtout Afrique, Moyen-Orient, Asie, Amérique latine) |
 | Afrique | 0 | |
 | Amérique latine | 1 | INMET, Brésil (09/12) |
-| Asie | 3 | HKCERT, Hong Kong (07/12) ; CDC de Taïwan, veille épidémique mondiale et avis aux voyageurs (08/12) |
+| Asie | 4 | HKCERT, Hong Kong (07/12) ; CDC de Taïwan, veille épidémique mondiale et avis aux voyageurs (08/12) ; BMKG, Indonésie (09/12) |
 | Moyen-Orient | 0 | |
-| Océanie | 3 | Smartraveller (04/12), ACSC, Australie (07/12), NOAA CPHC, cyclones du Pacifique central (07/12) |
+| Océanie | 4 | Smartraveller (04/12), ACSC, Australie (07/12), NOAA CPHC, cyclones du Pacifique central (07/12), GeoNet, Nouvelle-Zélande (09/12) |
