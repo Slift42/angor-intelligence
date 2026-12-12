@@ -32,7 +32,7 @@ OFFICIAL = {"USGS", "EMSC", "CDC", "GDACS", "NASA EONET", "WHO", "IODA", "Cloudf
             "Bison Futé"}
 SENSORS = {"USGS", "EMSC", "GDACS", "IODA", "Cloudflare Radar", "NASA EONET", "NWS", "Meteoalarm", "CISA", "NOAA NHC", "PTWC",
            "NTWC", "Vigicrues", "Bison Futé"}  # mesure ou bulletin officiel direct
-# v0.60 : réseaux géophysiques nationaux hors d'Europe (Nouvelle-Zélande, Indonésie), mesure directe comme l'USGS
+# v0.61 : réseaux géophysiques nationaux hors d'Europe (Nouvelle-Zélande, Indonésie), mesure directe comme l'USGS
 OFFICIAL |= {"GeoNet", "BMKG"}
 SENSORS |= {"GeoNet", "BMKG"}
 REFERENCE_EXTRA = {
@@ -41,6 +41,9 @@ REFERENCE_EXTRA = {
     "The Economist", "Les Echos", "Ouest-France", "Le Parisien", "20 Minutes", "Jeune Afrique", "El País",
     "UN News", "International Crisis Group", "Radio Okapi", "Kyiv Independent", "The Hindu", "Dawn", "Japan Times",
 }
+# v0.53 : avis météo officiels du Brésil (service national, comme Meteoalarm et NWS)
+OFFICIAL |= {"INMET"}
+SENSORS |= {"INMET"}
 # bulletins maritimes officiels (signalements de navires recoupés par l'agence) : fiabilité A, mais pas des capteurs
 OFFICIAL |= {"NGA ASAM"}
 # agences de santé publique (v0.51) : messages de veille épidémique d'une autorité sanitaire, comme l'OMS et l'ECDC
