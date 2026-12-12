@@ -4,6 +4,26 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.59 – Réfugiés et demandeurs d'asile par pays : statistiques du HCR (séance autonome du 11/12/2026, 12 h)
+
+Numéro choisi après les PR de séance encore ouvertes (v0.51 à v0.56) et les versions fusionnées v0.57 et v0.58 ; à
+renuméroter si l'ordre de fusion change.
+
+**Utilisateur.**
+- **Tendances de risques, fiche d'un pays → Indicateurs structurels** : deux lignes nouvelles, **Réfugiés accueillis**
+  et **Réfugiés partis du pays** (réfugiés, demandeurs d'asile et autres personnes ayant besoin d'une protection
+  internationale), avec l'évolution sur un an et l'année (ou le semestre) de référence. Source : HCR, via HDX HAPI
+  (OCHA), licence CC BY 4.0. Tous les pays du monde.
+- Deux **signaux structurels** nouveaux, aussi listés dans « Signaux structurels dans la région » : **Afflux de
+  réfugiés** (pays d'accueil) et **Départs de réfugiés en hausse** (pays d'origine), dès 50 000 personnes et +25 % en
+  un an (par exemple le Tchad et les pays voisins du Soudan).
+
+**Développeur.** `veille/indicators.py` (`parse_unhcr`, `_unhcr`, clé `unhcr` du cache, relue tous les 30 jours, signaux
+`refugee_influx` et `refugee_outflow`) ; `docs/foresight.js` (lignes, signaux et mention de source, français et anglais) ;
+`config/foresight/sources.json` (fiche `unhcr` complétée, licence) et `config/foresight/method.json` (indicateur
+« Réfugiés et demandeurs d'asile » passé en `auto: ind`) ; tests `tests/test_refugies_hcr.py`, ajustement de
+`tests/test_indicators.py` et `tests/test_prix_pam.py` (le volet HCR s'ajoute au journal hors ligne).
+
 ## v0.58 – Cyclones d'Asie, de l'océan Indien et du Pacifique Sud : avis du JTWC (séance autonome du 10/12/2026)
 
 **Utilisateur.**

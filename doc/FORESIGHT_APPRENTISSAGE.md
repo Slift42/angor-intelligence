@@ -49,7 +49,7 @@ la fenêtre, la veille capte « carambolage sur l'A7 », « routes verglacées �
 | 2 | Infrastructures | Pannes électriques, internet coupé | Cloudflare Radar, IODA (Georgia Tech), NetBlocks (presse), ENTSO-E |
 | 2 | Cyber | Campagne active + secteur exposé | CISA KEV (déjà), CERT nationaux (flux RSS), abuse.ch |
 | 3 | Criminalité | Enlèvements, vols violents par ville | presse locale (25 pays déjà), InSight Crime, ACLED si licence |
-| 3 | Migrations, frontières | Fermetures, afflux | UNHCR, OIM DTM, Frontex |
+| 3 | Migrations, frontières | Fermetures, afflux | UNHCR (intégré le 11/12 via HDX HAPI : réfugiés et demandeurs d'asile par pays d'accueil et d'origine, signaux `refugee_influx` et `refugee_outflow`, annuel), OIM DTM (déplacés internes, déjà dans l'alerte précoce), Frontex |
 
 ### Axe B – Apprendre mieux
 
