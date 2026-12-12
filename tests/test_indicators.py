@@ -59,8 +59,8 @@ def test_mise_a_jour_hors_ligne(tmp_path, monkeypatch):
     monkeypatch.setattr(indicators.http, "get", boom)
     logs = []
     out = indicators.update(FakeCountries(), logs.append)
-    # FMI (et son repli), Banque mondiale, BCE, puis le PAM sauté faute d'app_identifier (v0.57)
-    assert out["FR"]["flags"] == ["heavy_debt"] and len(logs) == 4 and "PAM sautés" in logs[-1]
+    # FMI (et son repli), Banque mondiale, BCE, puis le PAM (v0.57) et le HCR (v0.59) sautés faute d'app_identifier
+    assert out["FR"]["flags"] == ["heavy_debt"] and len(logs) == 5 and "PAM sautés" in logs[-2] and "HCR sautés" in logs[-1]
 
 
 def test_repli_banque_mondiale_si_le_fmi_refuse(tmp_path, monkeypatch):

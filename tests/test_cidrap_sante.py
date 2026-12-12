@@ -1,4 +1,4 @@
-"""Séance autonome du 10 décembre 2026 (v0.59) : flux thématiques du CIDRAP (épidémies dans le monde : fièvres
+"""Séance autonome du 10 décembre 2026 (v0.60) : flux thématiques du CIDRAP (épidémies dans le monde : fièvres
 hémorragiques, choléra, dengue, mpox), option « drop » du connecteur rss et vérification multilingue de la chaîne
 EPIDEMIE_DEPLACEMENTS. Aucun accès réseau : réponses simulées."""
 import json
