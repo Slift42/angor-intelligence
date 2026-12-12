@@ -10,6 +10,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 | 11/12/2026 (12 h) | axe A/C | Source mondiale HCR (réfugiés et demandeurs d'asile par pays d'accueil et d'origine, via HDX HAPI, CC BY 4.0) dans les indicateurs structurels ; signaux « Afflux de réfugiés » et « Départs de réfugiés en hausse » ; famille « migrations, frontières » (v0.59) | « Séance autonome 2026-12-11 : réfugiés et demandeurs d'asile du HCR » |
 | 10/12/2026 (12 h) | axe A/C | Source mondiale JTWC (cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud : une fiche par cyclone, position et vent lus dans l'avis) ; cotation A, capteur ; preuves pour `TEMPETE_MONDE` en Asie, océan Indien et Pacifique Sud (v0.58) | n° 37 « Séance autonome 2026-12-10 : JTWC, cyclones d'Asie, de l'océan Indien et du Pacifique Sud » |
 | 11/12/2026 | axe A/C | Source mondiale PAM (prix de détail des céréales et des carburants par marché, via HDX HAPI, CC BY-IGO) dans les indicateurs structurels par pays ; signaux « Flambée des prix alimentaires » et « des carburants » (v0.57) ; précurseur de la future chaîne « Économie → troubles » | n° 38 « Séance autonome 2026-12-11 : prix alimentaires et carburants du PAM » |
+| 08/12/2026 | axe A/B/C | Source santé mondiale : CDC de Taïwan (veille épidémique internationale → incidents par pays ; avis aux voyageurs → Fil), données ouvertes, licence OGDL v1.0 ; fiches santé fusionnées seulement pour une même maladie (`dedupe.diseases`) ; OPS et Africa CDC cotés A (v0.51) | n° 32 « Séance autonome 2026-12-08 : CDC de Taïwan (santé, monde) et recoupement des épidémies par maladie » |
 | 07/12/2026 | axe B/C | Vérification des 6 chaînes France (23 à 37 mots, langues frontalières, `mots_exclus` : « delays » seul retiré, Rafale, gale, Blanche-Neige…) ; source NOAA CPHC (cyclones du Pacifique central, domaine public) ; tests | « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » (n° 31) |
 | 07/12/2026 | axe A/C | Sources cyber hors d'Europe : ACSC (Australie, alertes) et HKCERT (Hong Kong, bulletins d'exploitation active) ; chaîne `CYBER_CAMPAGNE` (famille cyber, échelle du pays, vérification multilingue, alertes CERT exclues de la confirmation) ; famille « Cyber » sur « Risques à venir » (v0.49) | n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » |
 | 04/12/2026 | axe A/C | Source mondiale NGA ASAM (sûreté maritime : piraterie, abordages, détournements, attaques de navires) ; preuves pour la vérification des chaînes criminalité et violence ; pays des eaux et noms de mers ; cotation A | « Séance autonome 2026-12-04 : NGA ASAM, sûreté maritime mondiale » |
@@ -68,6 +69,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 **P1 – sources (axe C, hors d'Europe d'abord)**, d'après `doc/FORESIGHT_APPRENTISSAGE.md` :
 - Santé : PAHO et Africa CDC faits en v0.40 (PR n° 22) ; ProMED (abonnement payant depuis 2023 : exclu sauf licence).
+  CDC de Taïwan (veille internationale et avis aux voyageurs) fait le 08/12 (v0.51). Suite santé : mesurer après
+  2 semaines la part des pays où seule la source taïwanaise signale une épidémie (risque de biais : c'est une veille
+  de presse et de bulletins, pas une notification officielle du pays) ; étendre le lexique `dedupe.DISEASES` si des
+  fiches de même maladie restent séparées (noms locaux, arabe, russe) ; SPC/PPHSN (Pacifique) et NCDC Nigeria (rapports
+  PDF seulement le 08/12) restent à trouver.
 - Maritime : ReCAAP fait en v0.40, MARAD MSCI en v0.39 ; reste UKMTO (« Recent Incidents » : page HTML avec carte, ni
   RSS ni API trouvés le 03/12, conditions d'utilisation non publiées → demander l'accord ou passer par le JMIC),
   MDAT-GoG, IMB.
@@ -134,6 +140,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   mis à jour (≈ 80 à 90 pays alimentation, ≈ 30 à 60 pays carburant) » ; puis Anticipation → Tendances → un pays
   d'Afrique (Soudan, Nigeria, Mali) → Indicateurs structurels. Ajouter le crédit dans `config/legal.json` (texte
   exact dans la PR).
+- PR n° 32 « Séance autonome 2026-12-08 : CDC de Taïwan » (la n° 31 est fusionnée) : après fusion, sur le PC, `python collecte.py --only tw_cdc_epidemic`
+  (attendu : quelques dizaines d'incidents « santé » par pays) puis `python collecte.py --only tw_cdc_travel` (attendu :
+  quelques lignes dans le Fil, 0 est possible si aucun avis n'a changé depuis 14 jours) ; ajouter le crédit dans
+  `config/legal.json` (texte exact dans la PR).
+
 - PR n° 31 « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » : après
   fusion, `python collecte.py --only nhc_cpac` (zéro fiche est normal hors saison : la saison du Pacifique central va
   du 1er juin au 30 novembre) ; « État des sources » doit montrer la source sans erreur. Aucun crédit nouveau (NOAA
@@ -179,6 +190,6 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 | Monde | 5 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12), JTWC cyclones Asie, océan Indien, hémisphère Sud (10/12), PAM prix des marchés via HDX HAPI (11/12 ; ≈ 90 pays, surtout Afrique, Moyen-Orient, Asie, Amérique latine) |
 | Afrique | 0 | |
 | Amérique latine | 0 | |
-| Asie | 1 | HKCERT, Hong Kong (07/12) |
+| Asie | 3 | HKCERT, Hong Kong (07/12) ; CDC de Taïwan, veille épidémique mondiale et avis aux voyageurs (08/12) |
 | Moyen-Orient | 0 | |
 | Océanie | 3 | Smartraveller (04/12), ACSC, Australie (07/12), NOAA CPHC, cyclones du Pacifique central (07/12) |

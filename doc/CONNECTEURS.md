@@ -209,6 +209,35 @@ Ces incidents alimentent la chaîne santé `EPIDEMIE_DEPLACEMENTS` (`epidemie_pa
 l'OMS, de l'ECDC et de la presse. `country_anywhere` (nouvelle option d'`official_rss`) retient le nom complet le plus
 long cité dans le titre (« Democratic Republic of the Congo » avant « Congo »).
 
+## Santé, monde : CDC de Taïwan (v0.51, séance autonome du 08/12)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| CDC de Taïwan – « International Epidemic Information » (jeu data.gov.tw n° 10568) | `tw_cdc`, `mode: "epidemic"` (`https://od.cdc.gov.tw/cdc/TCDCIntlEpidAll.csv`, CSV mis à jour chaque jour, sans clé) | messages de veille internationale de moins de 14 jours ; un incident `health` au centre de chaque pays cité (codes ISO à 2 ou 3 lettres, sinon nom anglais), titre recomposé en anglais (« Cholera – Ethiopia (Taiwan CDC epidemic information) »), titre chinois d'origine dans le résumé ; gravité 3 pour les fièvres hémorragiques, la peste, le MERS, la grippe aviaire, le choléra, la polio et l'anthrax, 1 pour la grippe saisonnière, la COVID-19 et les gastro-entérites, 2 sinon ; message sans pays → Fil | Open Government Data License v1.0 (Taïwan), compatible CC BY 4.0, usage commercial permis ; attribution « Taiwan Centers for Disease Control » |
+| CDC de Taïwan – « International Travel Health Advisory Level Table » (jeu n° 10567) | `tw_cdc`, `mode: "travel"` (`https://od.cdc.gov.tw/cdc/TCDCTravelAlert.csv`) | dernier avis par maladie, pays et zone, émis ou levé depuis moins de 14 jours : niveau 1 Watch, 2 Alert, 3 Warning (« éviter les voyages non essentiels »), « 解除 » (levée) ; **Fil seulement**, pays du jeu, gravité 1 à 3 | idem |
+
+Pourquoi cette source : c'est la seule veille épidémique **mondiale** d'une autorité sanitaire publiée en données
+ouvertes structurées (pays codés ISO, dates, maladie), environ 2 à 3 messages par jour depuis 2024 (2 450 lignes de janvier 2024 à août 2026), y compris pour
+l'Asie (Chine, Asie du Sud-Est, Japon, Corée), que l'OMS ne couvre que par ses DON (quelques-uns par mois), l'OPS et
+Africa CDC laissant l'Asie de côté. Le jeu « avis aux voyageurs » remplace en partie les avis du CDC américain
+(désactivés le 02/12/2026, robots.txt). Fichiers publiés pour la réutilisation : `robots=True` n'est pas demandé.
+Lecture tolérante : BOM, ordre des colonnes `ISO3166` / `ISO3166_2` variable selon le fichier (l'un porte le code à
+2 lettres, l'autre à 3), subdivisions (`CD-KS`) ramenées au pays, caractères « radicaux Kangxi » normalisés (NFKC),
+lignes de l'ancien nom de la COVID-19 (`嚴重特殊傳染性肺炎`) ignorées. Heure de Taipei (UTC+8) convertie en UTC.
+
+Familles servies : **santé**. Les incidents alimentent `epidemie_pays_7j` / `epidemie_anomalie` de la chaîne
+`EPIDEMIE_DEPLACEMENTS` et peuvent la confirmer (bloc `verification` : catégorie `health`, échelle du pays), comme
+l'OMS, l'OPS et Africa CDC ; les avis aux voyageurs, restés dans le Fil, ne le peuvent pas. Cotation : « Taiwan CDC »,
+« PAHO » et « Africa CDC » rejoignent `quality.OFFICIAL` (lettre A, autorités sanitaires, comme l'OMS et l'ECDC ;
+l'OPS et Africa CDC ne figuraient pas dans cette liste).
+
+**Recoupement des fiches santé** (`dedupe.diseases`, v0.51) : deux fiches `health` de sources différentes ne sont
+plus fusionnées que si elles nomment la même maladie (lexique de 30 maladies en anglais, français, espagnol,
+portugais et chinois). Avant, 300 km × 3 (précision pays) et 10 jours suffisaient : « choléra au Soudan » (OMS) et
+« dengue au Soudan » (presse) devenaient une seule fiche, ce qui effaçait une épidémie et faisait passer deux sources
+pour une confirmation. Une fiche sans maladie reconnue garde l'ancien comportement.
+**À vérifier sur le PC** : `python collecte.py --only tw_cdc_epidemic` puis `--only tw_cdc_travel`.
+
 ## Cyber : CERT nationaux et européen (v0.42)
 
 Flux RSS / Atom lus par le connecteur générique `rss` en mode `"filter": "none"` (tout va dans le Fil, catégorie

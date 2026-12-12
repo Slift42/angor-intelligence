@@ -40,6 +40,8 @@ REFERENCE_EXTRA = {
 }
 # bulletins maritimes officiels (signalements de navires recoupés par l'agence) : fiabilité A, mais pas des capteurs
 OFFICIAL |= {"NGA ASAM"}
+# agences de santé publique (v0.51) : messages de veille épidémique d'une autorité sanitaire, comme l'OMS et l'ECDC
+OFFICIAL |= {"Taiwan CDC", "PAHO", "Africa CDC"}
 # v0.58 : avis de cyclones du Joint Typhoon Warning Center (Pacifique Nord-Ouest, océan Indien, hémisphère Sud)
 OFFICIAL |= {"JTWC"}
 SENSORS |= {"JTWC"}
