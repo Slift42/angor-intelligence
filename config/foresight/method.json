@@ -1654,11 +1654,12 @@
           "auto": "ew"
         },
         {
-          "fr": "Réfugiés et demandeurs d'asile",
-          "en": "Refugees and asylum seekers",
+          "fr": "Réfugiés et demandeurs d'asile, par pays d'accueil et d'origine (HCR, variation sur un an)",
+          "en": "Refugees and asylum seekers, by host and origin country (UNHCR, 1-year change)",
           "src": [
             "unhcr"
-          ]
+          ],
+          "auto": "ind"
         },
         {
           "fr": "Rapports et analyses de crise humanitaire",

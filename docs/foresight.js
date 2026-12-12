@@ -43,9 +43,11 @@
       ind_src_wdi: 'Banque mondiale (indicateurs du développement, données observées, le FMI étant momentanément indisponible ; indicateurs de gouvernance), BCE (taux souverains).',
       ind: { growth: 'Croissance du PIB', inflation: 'Inflation', debt: 'Dette publique (% du PIB)', unemployment: 'Chômage', stability: 'Stabilité politique (0–100)',
         effectiveness: 'Efficacité des pouvoirs publics (0–100)', rule_of_law: 'État de droit (0–100)', corruption: 'Maîtrise de la corruption (0–100)', yield: 'Taux souverain à 10 ans', spread: 'Écart avec l’Allemagne',
-        food: 'Prix céréales, 12 / 3 mois', fuel: 'Prix carburants, 12 / 3 mois' },
+        food: 'Prix céréales, 12 / 3 mois', fuel: 'Prix carburants, 12 / 3 mois',
+        hosted: 'Réfugiés accueillis (évol. 1 an)', origin: 'Réfugiés partis du pays (évol. 1 an)' },
       ind_src_wfp: 'Prix des céréales et des carburants : PAM (Programme alimentaire mondial), via HDX HAPI (OCHA), variation sur 12 et 3 mois, médiane des marchés suivis, en monnaie locale.',
-      flags: { recession: 'Récession', high_inflation: 'Inflation forte', heavy_debt: 'Dette lourde', high_unemployment: 'Chômage élevé', unstable: 'Forte instabilité politique', spread: 'Tension sur les taux', food_prices: 'Flambée des prix alimentaires', fuel_prices: 'Flambée des prix des carburants' },
+      flags: { recession: 'Récession', high_inflation: 'Inflation forte', heavy_debt: 'Dette lourde', high_unemployment: 'Chômage élevé', unstable: 'Forte instabilité politique', spread: 'Tension sur les taux', food_prices: 'Flambée des prix alimentaires', fuel_prices: 'Flambée des prix des carburants', refugee_influx: 'Afflux de réfugiés', refugee_outflow: 'Départs de réfugiés en hausse' },
+      ind_src_unhcr: 'Réfugiés et demandeurs d’asile : HCR (UNHCR Refugee Population Statistics Database), via HDX HAPI (OCHA), chiffres de fin d’année ou de mi-année, variation sur un an.',
       region_flags: 'Signaux structurels dans la région', bp: 'pb',
     },
     en: {
@@ -79,9 +81,11 @@
       ind_src_wdi: 'World Bank (development indicators, observed data, the IMF being temporarily unavailable; governance indicators), ECB (sovereign yields).',
       ind: { growth: 'GDP growth', inflation: 'Inflation', debt: 'Public debt (% of GDP)', unemployment: 'Unemployment', stability: 'Political stability (0–100)',
         effectiveness: 'Government effectiveness (0–100)', rule_of_law: 'Rule of law (0–100)', corruption: 'Control of corruption (0–100)', yield: '10-year sovereign yield', spread: 'Spread over Germany',
-        food: 'Cereal prices, 12 / 3 mo.', fuel: 'Fuel prices, 12 / 3 mo.' },
+        food: 'Cereal prices, 12 / 3 mo.', fuel: 'Fuel prices, 12 / 3 mo.',
+        hosted: 'Refugees hosted (1-yr change)', origin: 'Refugees from the country (1-yr change)' },
       ind_src_wfp: 'Cereal and fuel prices: WFP (World Food Programme), via HDX HAPI (OCHA), change over 12 and 3 months, median of monitored markets, in local currency.',
-      flags: { recession: 'Recession', high_inflation: 'High inflation', heavy_debt: 'Heavy debt', high_unemployment: 'High unemployment', unstable: 'Severe political instability', spread: 'Yield stress', food_prices: 'Food price surge', fuel_prices: 'Fuel price surge' },
+      flags: { recession: 'Recession', high_inflation: 'High inflation', heavy_debt: 'Heavy debt', high_unemployment: 'High unemployment', unstable: 'Severe political instability', spread: 'Yield stress', food_prices: 'Food price surge', fuel_prices: 'Fuel price surge', refugee_influx: 'Refugee influx', refugee_outflow: 'Rising refugee outflow' },
+      ind_src_unhcr: 'Refugees and asylum seekers: UNHCR Refugee Population Statistics Database, via HDX HAPI (OCHA), end-year or mid-year figures, 1-year change.',
       region_flags: 'Structural signals in the region', bp: 'bp',
     },
   };
@@ -175,9 +179,12 @@
     for (const k of ['food', 'fuel']) {
       const w = (ind.wfp || {})[k]; if (w) rows.push([I[k], `${pct(w.yoy)} / ${pct(w.m3)} <span class="muted">(${B.esc(w.month || '')})</span>`]);
     }
+    for (const k of ['hosted', 'origin']) {
+      const u = (ind.unhcr || {})[k]; if (u) rows.push([I[k], `${fmtNum(u.n)}${u.chg != null ? ` (${pct(u.chg)})` : ''} <span class="muted">(${B.esc(u.period || '')})</span>`]);
+    }
     if (!rows.length) return '';
     return `<div class="d-sec"><h3>${tx('ind_title')}</h3>${(ind.flags || []).length ? `<div class="fs-chips">${ind.flags.map(f => `<span class="chip warn">${B.esc(tx('flags')[f] || f)}</span>`).join('')}</div>` : ''}
-      <ul class="mini-list fs-ind">${rows.map(([l, v]) => `<li><span class="t">${B.esc(l)}</span><span class="w">${v}</span></li>`).join('')}</ul><p class="hint">${tx(ind.imf_src === 'wdi' ? 'ind_src_wdi' : 'ind_src')}${ind.wfp ? ' ' + tx('ind_src_wfp') : ''}</p></div>`;
+      <ul class="mini-list fs-ind">${rows.map(([l, v]) => `<li><span class="t">${B.esc(l)}</span><span class="w">${v}</span></li>`).join('')}</ul><p class="hint">${tx(ind.imf_src === 'wdi' ? 'ind_src_wdi' : 'ind_src')}${ind.wfp ? ' ' + tx('ind_src_wfp') : ''}${ind.unhcr ? ' ' + tx('ind_src_unhcr') : ''}</p></div>`;
   }
   function regionFlags(s) {
     const d = D(), list = s.countries.map(c => d.scopes[c]).filter(c => c && c.ind && (c.ind.flags || []).length);

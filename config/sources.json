@@ -2021,6 +2021,28 @@
       "max_age_days": 30
     },
     {
+      "id": "tw_cdc_epidemic",
+      "type": "tw_cdc",
+      "enabled": true,
+      "mode": "epidemic",
+      "name": "CDC de Taïwan – veille épidémique internationale (monde)",
+      "license": "Open Government Data License v1.0 (Taïwan, compatible CC BY 4.0, usage commercial permis) ; attribution « Taiwan Centers for Disease Control »",
+      "url": "https://od.cdc.gov.tw/cdc/TCDCIntlEpidAll.csv",
+      "max_age_days": 14,
+      "_comment": "v0.51 – jeu data.gov.tw n° 10568, mis à jour chaque jour ; un incident « santé » par pays cité, cotation A (autorité sanitaire)."
+    },
+    {
+      "id": "tw_cdc_travel",
+      "type": "tw_cdc",
+      "enabled": true,
+      "mode": "travel",
+      "name": "CDC de Taïwan – avis sanitaires aux voyageurs (monde)",
+      "license": "Open Government Data License v1.0 (Taïwan, compatible CC BY 4.0, usage commercial permis) ; attribution « Taiwan Centers for Disease Control »",
+      "url": "https://od.cdc.gov.tw/cdc/TCDCTravelAlert.csv",
+      "max_age_days": 14,
+      "_comment": "v0.51 – jeu data.gov.tw n° 10567 ; avis émis ou levés depuis 14 jours, dans le Fil seulement (un avis n'est pas un incident)."
+    },
+    {
       "id": "africa_cdc",
       "type": "official_rss",
       "enabled": true,

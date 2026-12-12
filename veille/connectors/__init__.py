@@ -12,7 +12,7 @@ puis déclarer la source dans config/sources.json (avec "enabled": true).
 from . import (acled, au_advisories, bison_fute, ca_advisories, cisa_kev, cloudflare_radar, de_advisories, easa_czib,
                emsc, eonet, faa_restrictions, fr_advisories, gdacs, gdelt_events, gnews, inmet, ioda, jsonapi, jtwc, marad_msci,
                meteoalarm, nga_asam, nws, official_rss, outlet_feeds, outlets, paho_alerts, recaap_alerts, reliefweb,
-               rss, telegram, uk_advisories, us_advisories, usgs, vigicrues, who_don)
+               rss, telegram, tw_cdc, uk_advisories, us_advisories, usgs, vigicrues, who_don)
 
 REGISTRY = {
     "usgs": usgs,
@@ -28,6 +28,7 @@ REGISTRY = {
     "marad_msci": marad_msci,  # routes maritimes menacées : avis MSCI de la MARAD (v0.39)
     "recaap_alerts": recaap_alerts,  # piraterie en Asie : alertes du ReCAAP ISC (v0.40)
     "paho_alerts": paho_alerts,      # santé, Amériques : alertes épidémiologiques de l'OPS / PAHO (v0.40)
+    "tw_cdc": tw_cdc,                # santé, monde : veille internationale et avis aux voyageurs du CDC de Taïwan (v0.51)
     "nws": nws,                # alertes météo officielles États-Unis (Severe/Extreme)
     "meteoalarm": meteoalarm,  # vigilances orange/rouge des services météo européens
     "inmet": inmet,            # Brésil : avis météo orange/rouge de l'INMET (séance autonome du 09/12/2026)

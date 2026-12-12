@@ -1287,12 +1287,14 @@
     "rel": "A"
   },
   "unhcr": {
-    "t": "Refugee Data Finder",
-    "pub": "HCR",
+    "t": "Refugee Data Finder (base de statistiques sur les populations réfugiées), via HDX HAPI",
+    "pub": "HCR ; diffusion OCHA (HDX)",
     "url": "https://www.unhcr.org/refugee-statistics/",
-    "d": "continu",
+    "d": "annuel et semestriel",
     "kind": "data",
-    "rel": "A"
+    "rel": "A",
+    "note_fr": "Intégré (v0.59) : réfugiés et demandeurs d'asile par pays d'accueil et d'origine, variation sur un an, signaux « afflux de réfugiés » et « départs de réfugiés en hausse ». Licence CC BY 4.0.",
+    "note_en": "Integrated (v0.59): refugees and asylum seekers by host and origin country, 1-year change, \"refugee influx\" and \"rising refugee outflow\" signals. CC BY 4.0 licence."
   },
   "ipc": {
     "t": "Cadre intégré de classification de la sécurité alimentaire (IPC)",
