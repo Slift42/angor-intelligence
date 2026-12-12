@@ -8,6 +8,8 @@ Options (config/sources.json) :
                "economy"           → titres économiques, pour les rapports pays ;
                "none"              → tout va dans le Fil (ex. alertes CERT-FR) ;
   "country"  : pays par défaut du flux (presse locale), ex. "ML"
+  "drop"     : expression régulière (v0.60) ; un titre qui la contient est écarté avant tout tri (ex. CIDRAP :
+               articles de recherche, de vaccin ou de politique, qui ne sont pas des incidents)
   "lang"     : langue du flux (information)
 Titre, lien et chapeau (300 caractères maximum, publié par le média dans son flux) – jamais le texte
 des articles (droit d'auteur).
@@ -100,10 +102,11 @@ def fetch(cfg, ctx):
     name = cfg.get("name", cfg["id"])
     mode = cfg.get("filter", "security")
     keywords = [k.lower() for k in cfg.get("keywords", [])]
+    drop = re.compile(cfg["drop"], re.I) if cfg.get("drop") else None
     n = 0
     for it in list(_items(root))[: int(cfg.get("max_items", 60))]:
         title = re.sub(r"\s+", " ", TAG_RE.sub("", it["title"])).strip()
-        if not title or (keywords and not any(k in title.lower() for k in keywords)):
+        if not title or (keywords and not any(k in title.lower() for k in keywords)) or (drop and drop.search(title)):
             continue
         date = it["date"] or ctx.now
         snippet = html.unescape(re.sub(r"\s+", " ", TAG_RE.sub(" ", html.unescape(it.get("desc") or "")))).strip()

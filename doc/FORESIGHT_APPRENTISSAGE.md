@@ -85,6 +85,9 @@ Vérification multilingue (3 décembre) : les blocs `verification` des chaînes 
 japonais, coréen, vietnamien, thaï, tagalog…). Syntaxe : `racine*` (langues à déclinaisons), mot cherché tel quel dans
 les écritures sans espaces, `mots_exclus` pour écarter les faux sens (« air strike » n'est pas une grève, « protesters
 storm » n'est pas une tempête). Test : `tests/test_verification_multilingue.py` (vrais et faux positifs par chaîne).
+Santé (10 décembre, v0.60) : la chaîne `EPIDEMIE_DEPLACEMENTS` reçoit à son tour 78 mots en 20 langues (dont swahili,
+haoussa, amharique, persan, ourdou) et des `mots_exclus` (« outbreak of violence », grippe aviaire des volailles,
+« declared over ») ; nouvelle source de confirmation : 4 flux du CIDRAP (fièvres hémorragiques, choléra, dengue, mpox).
 
 Chaînes France (7 décembre, v0.50) : même travail pour les 6 chaînes France (aéroports, canicule, crue, feux,
 tempête, verglas) : 23 à 37 mots, en français d'abord puis dans les langues de la presse frontalière (allemand pour

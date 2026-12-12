@@ -238,6 +238,29 @@ portugais et chinois). Avant, 300 km × 3 (précision pays) et 10 jours suffisai
 pour une confirmation. Une fiche sans maladie reconnue garde l'ancien comportement.
 **À vérifier sur le PC** : `python collecte.py --only tw_cdc_epidemic` puis `--only tw_cdc_travel`.
 
+## Santé, presse spécialisée : CIDRAP (v0.60)
+
+Le CIDRAP (Center for Infectious Disease Research and Policy, université du Minnesota) publie une actualité épidémique
+mondiale rédigée par des journalistes spécialisés à partir des ministères de la santé, de l'OMS et d'Africa CDC
+(page des flux : https://www.cidrap.umn.edu/rss-feeds, 106 flux thématiques publics et gratuits, vérifiés le 10/12/2026).
+Quatre flux sont repris par le connecteur générique `rss` (`"filter": "security"` : tri de la presse, catégorie santé,
+lieu reconnu dans le titre), robots.txt respecté :
+
+| Identifiant | Flux | Familles | Licence |
+|---|---|---|---|
+| `cidrap_vhf` | `cidrap.umn.edu/news/102/rss` (fièvres hémorragiques : Ebola, Marburg, Lassa, Crimée-Congo) | santé | © Regents of the University of Minnesota : titre, lien et chapeau cités avec attribution (usage loyal), cotation B |
+| `cidrap_cholera` | `/news/58/rss` (choléra) | santé | idem |
+| `cidrap_dengue` | `/news/61/rss` (dengue) | santé | idem |
+| `cidrap_mpox` | `/news/230556/rss` (mpox) | santé | idem |
+
+Nouvelle option du connecteur `rss` : `"drop"` (expression régulière) écarte un titre avant tout tri ; pour le CIDRAP,
+les articles de recherche, d'essai, de vaccin, de politique, les podcasts et les fins d'épidémie (« declared over »),
+qui ne sont pas des incidents. Ces incidents alimentent la chaîne `EPIDEMIE_DEPLACEMENTS` et servent à la confirmer ou à
+l'infirmer (bloc `verification` : catégorie `health` ou mots en 20 langues). Cotation B comme la presse de référence :
+le CIDRAP relaie des autorités sanitaires mais reste un média. Les autres flux (grippe aviaire : surtout des
+épizooties ; rougeole : surtout les États-Unis) ne sont pas repris. **À vérifier sur le PC** :
+`python collecte.py --only cidrap_vhf` (de même pour les trois autres).
+
 ## Cyber : CERT nationaux et européen (v0.42)
 
 Flux RSS / Atom lus par le connecteur générique `rss` en mode `"filter": "none"` (tout va dans le Fil, catégorie
