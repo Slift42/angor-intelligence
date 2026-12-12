@@ -35,7 +35,7 @@ HAZARD_SAME_KM, HAZARD_SAME_HOURS = 30, 48   # deux articles sur la crue d'une m
 # plus le chiffre est petit, plus la source fait référence pour la fiche fusionnée
 # Sources dont deux fiches peuvent décrire le même événement : presse (plusieurs médias, plusieurs jours),
 # GDELT, et alertes météo découpées par zone (un même épisode d'inondation couvre des dizaines de comtés).
-SAME_SOURCE_OK = {"Press", "GDELT", "NWS", "Meteoalarm"}
+SAME_SOURCE_OK = {"Press", "GDELT", "NWS", "Meteoalarm", "INMET"}
 STOP = set("the and for with from after amid over into near dans pour avec apres contre des les une sur par".split())
 
 
@@ -83,7 +83,7 @@ def _same_disease(a, b):
 def _same_event(a, b, fam):
     """Deux fiches d'une même source : même épisode si les titres se ressemblent, ou même lieu pour des
     manifestations, ou même type d'alerte météo."""
-    if a["source"] in ("NWS", "Meteoalarm"):
+    if a["source"] in ("NWS", "Meteoalarm", "INMET"):
         return (a["title"].split(" – ")[0] == b["title"].split(" – ")[0]) and a.get("category") == b.get("category")
     if fam in HAZARD_FAMILIES and a["source"] == "Press" and \
             haversine_km(a["lat"], a["lon"], b["lat"], b["lon"]) <= HAZARD_SAME_KM and \
@@ -98,7 +98,7 @@ def _same_event(a, b, fam):
     return fam == "unrest" and a.get("place") and (a.get("place") or "").lower() == (b.get("place") or "").lower()
 
 
-PRIORITY = {"USGS": 0, "WHO": 0, "NWS": 1, "Meteoalarm": 1, "Vigicrues": 1, "Bison Futé": 1, "GDACS": 1, "NASA EONET": 2,
+PRIORITY = {"USGS": 0, "WHO": 0, "NWS": 1, "Meteoalarm": 1, "INMET": 1, "Vigicrues": 1, "Bison Futé": 1, "GDACS": 1, "NASA EONET": 2,
             "GDELT": 3, "Press": 4}
 
 
@@ -285,7 +285,7 @@ def story_merge(events):
     return [replace.get(e["id"], e) for e in events if e["id"] not in gone]
 
 
-WARNINGS = {"NWS", "Meteoalarm", "Vigicrues"}   # alertes météo par zone : des avis de vigilance, pas des récits d'événement
+WARNINGS = {"NWS", "Meteoalarm", "Vigicrues", "INMET"}   # alertes météo par zone : des avis de vigilance, pas des récits d'événement
 
 
 def _cross_source_ok(a, b, fam, strict=False):
