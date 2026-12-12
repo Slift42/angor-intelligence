@@ -38,6 +38,9 @@ REFERENCE_EXTRA = {
     "The Economist", "Les Echos", "Ouest-France", "Le Parisien", "20 Minutes", "Jeune Afrique", "El País",
     "UN News", "International Crisis Group", "Radio Okapi", "Kyiv Independent", "The Hindu", "Dawn", "Japan Times",
 }
+# v0.53 : avis météo officiels du Brésil (service national, comme Meteoalarm et NWS)
+OFFICIAL |= {"INMET"}
+SENSORS |= {"INMET"}
 # bulletins maritimes officiels (signalements de navires recoupés par l'agence) : fiabilité A, mais pas des capteurs
 OFFICIAL |= {"NGA ASAM"}
 # agences de santé publique (v0.51) : messages de veille épidémique d'une autorité sanitaire, comme l'OMS et l'ECDC

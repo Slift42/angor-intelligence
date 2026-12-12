@@ -7,10 +7,12 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
-| 10/12/2026 | axe A/B/C | Source santé mondiale CIDRAP (4 flux : fièvres hémorragiques, choléra, dengue, mpox ; cotation B, robots.txt) ; option `drop` du connecteur `rss` contre les faux incidents (recherche, vaccins, fins d'épidémie) ; vérification de `EPIDEMIE_DEPLACEMENTS` en 20 langues avec `mots_exclus` (v0.60) | n° 36 « Séance autonome 2026-12-10 : CIDRAP et vérification santé en 20 langues » |
+| 10/12/2026 | axe A/B/C | Source santé mondiale CIDRAP (4 flux : fièvres hémorragiques, choléra, dengue, mpox ; cotation B, robots.txt) ; option `drop` du connecteur `rss` contre les faux incidents (recherche, vaccins, fins d'épidémie) ; vérification de `EPIDEMIE_DEPLACEMENTS` en 20 langues avec `mots_exclus` (v0.61) | n° 36 « Séance autonome 2026-12-10 : CIDRAP et vérification santé en 20 langues » |
+| 08/12/2026 | axe A/B | Chaîne `PANNE_ELECTRIQUE` (famille « infrastructures », échelle du pays) : pannes de courant à répétition ou panne nationale ; variables Cloudflare Radar (cause électricité) + presse (20 langues) ; vérification « catégorie ET mot » (`mots_requis`) ; délestages hors d'Europe reconnus par le tri de la presse (v0.59) | n° 33 « Séance autonome 2026-12-08 : chaîne de risque « pannes d'électricité » » |
 | 11/12/2026 (12 h) | axe A/C | Source mondiale HCR (réfugiés et demandeurs d'asile par pays d'accueil et d'origine, via HDX HAPI, CC BY 4.0) dans les indicateurs structurels ; signaux « Afflux de réfugiés » et « Départs de réfugiés en hausse » ; famille « migrations, frontières » (v0.59) | « Séance autonome 2026-12-11 : réfugiés et demandeurs d'asile du HCR » |
 | 10/12/2026 (12 h) | axe A/C | Source mondiale JTWC (cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud : une fiche par cyclone, position et vent lus dans l'avis) ; cotation A, capteur ; preuves pour `TEMPETE_MONDE` en Asie, océan Indien et Pacifique Sud (v0.58) | n° 37 « Séance autonome 2026-12-10 : JTWC, cyclones d'Asie, de l'océan Indien et du Pacifique Sud » |
 | 11/12/2026 | axe A/C | Source mondiale PAM (prix de détail des céréales et des carburants par marché, via HDX HAPI, CC BY-IGO) dans les indicateurs structurels par pays ; signaux « Flambée des prix alimentaires » et « des carburants » (v0.57) ; précurseur de la future chaîne « Économie → troubles » | n° 38 « Séance autonome 2026-12-11 : prix alimentaires et carburants du PAM » |
+| 09/12/2026 | axe C | Source Amérique latine : avis météo officiels orange et rouge de l'INMET (Brésil, CAP, polygone de zone), cotés A, exclus de la vérification et du rattachement de la presse (v0.53). PR n° 31 à 33 encore ouvertes : non reprises | n° 34 « Séance autonome 2026-12-09 : INMET, avis météo officiels du Brésil » |
 | 08/12/2026 | axe A/B/C | Source santé mondiale : CDC de Taïwan (veille épidémique internationale → incidents par pays ; avis aux voyageurs → Fil), données ouvertes, licence OGDL v1.0 ; fiches santé fusionnées seulement pour une même maladie (`dedupe.diseases`) ; OPS et Africa CDC cotés A (v0.51) | n° 32 « Séance autonome 2026-12-08 : CDC de Taïwan (santé, monde) et recoupement des épidémies par maladie » |
 | 07/12/2026 | axe B/C | Vérification des 6 chaînes France (23 à 37 mots, langues frontalières, `mots_exclus` : « delays » seul retiré, Rafale, gale, Blanche-Neige…) ; source NOAA CPHC (cyclones du Pacifique central, domaine public) ; tests | « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » (n° 31) |
 | 07/12/2026 | axe A/C | Sources cyber hors d'Europe : ACSC (Australie, alertes) et HKCERT (Hong Kong, bulletins d'exploitation active) ; chaîne `CYBER_CAMPAGNE` (famille cyber, échelle du pays, vérification multilingue, alertes CERT exclues de la confirmation) ; famille « Cyber » sur « Risques à venir » (v0.49) | n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » |
@@ -75,7 +77,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   de presse et de bulletins, pas une notification officielle du pays) ; étendre le lexique `dedupe.DISEASES` si des
   fiches de même maladie restent séparées (noms locaux, arabe, russe) ; SPC/PPHSN (Pacifique) et NCDC Nigeria (rapports
   PDF seulement le 08/12) restent à trouver.
-  CIDRAP fait le 10/12 (v0.60). Pistes vérifiées le 10/12 sans suite : FEWS NET (page `fews.net/feeds` non
+  CIDRAP fait le 10/12 (v0.61). Pistes vérifiées le 10/12 sans suite : FEWS NET (page `fews.net/feeds` non
   lisible depuis le cloud, conditions : attribution, pas d'aval implicite) ; FAO GIEWS / FPMA (ni RSS ni API
   documentée trouvés) ; NCDC Nigeria : canal Telegram public `t.me/s/ncdcgov`, candidat pour le connecteur `telegram`.
 - Maritime : ReCAAP fait en v0.40, MARAD MSCI en v0.39 ; reste UKMTO (« Recent Incidents » : page HTML avec carte, ni
@@ -95,8 +97,12 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   pays aux lignes CISA KEV (US) et CERT-FR (FR) demanderait de vérifier l'effet sur le filtre pays du Fil (pas fait) ;
   ajouter des CERT d'Afrique et d'Amérique latine (CERT.br, CSIRT Chili, ngCERT…) si des flux publics existent ;
   après 2 semaines, lire la fiabilité de la chaîne (la catégorie `cyber` de la presse est-elle assez fournie ?).
-- Chaîne « infrastructures » (panne électrique, câble) : les fiches Cloudflare Radar portent la cause ; reste à écrire
-  la chaîne et son bloc `verification`.
+- Chaîne « infrastructures » : `PANNE_ELECTRIQUE` faite le 08/12 (v0.60). Suite : (1) après 2 semaines de production,
+  lire sa fiabilité et ses incidents manqués (les pannes de la presse sont-elles bien classées « infrastructure » ?
+  sinon ajouter des mots au tri) ; (2) une source officielle de délestage (Eskom, NEPRA, ENEE…) si un flux public
+  existe — non cherché le 08/12 ; (3) câbles sous-marins coupés (étiquette `cable-cut` de Cloudflare Radar) : chaîne
+  ou variable à part ; (4) lier canicule (chaînes mondiales) et pannes : les chaînes sécurité n'ont pas encore les
+  variables météo.
 - Maritime, suite (séance du 04/12) : chaîne « menace maritime » (axe A : incidents NGA ASAM des 30 derniers jours par
   zone + avis MARAD/ReCAAP/UKMTO + agenda) avec son bloc `verification` (catégories `crime`, `attack`, tag `maritime`) ;
   points de veille = grands ports et détroits (Bab-el-Mandeb, Ormuz, Malacca, golfe de Guinée).
@@ -107,6 +113,10 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   (travel.gc.ca, Licence du gouvernement ouvert) : flux ou JSON non trouvé le 04/12.
 - ReliefWeb sans appname : flux RSS par recherche (page « help ») ; adresse exacte de `disasters/rss.xml` non vérifiée
   depuis le cloud : à essayer sur le PC (`python -c "import requests;print(requests.get('https://reliefweb.int/disasters/rss.xml').text[:500])"`).
+- Amérique latine, météo (suite de l'INMET, 09/12) : même traitement pour le SMN argentin, le SMN mexicain (CONAGUA),
+  le SENAMHI péruvien et la DMC chilienne s'ils publient un flux CAP public ; mieux, un connecteur générique « CAP vers
+  la carte » qui réutilise le registre de `cap_monde.py` (orange et rouge seulement, hors Europe et États-Unis déjà
+  couverts), pour respecter l'axe D (pas de source mono-pays sans équivalent mondial).
 - Cyclones (séance du 10/12, JTWC fait en v0.58) : garder la trace des positions d'un cyclone (une preuve par point
   de passage) pour que la vérification de `TEMPETE_MONDE` voie un typhon passé près d'une ville puis éloigné ;
   services nationaux à évaluer ensuite : PAGASA (Philippines), Météo-France La Réunion (CMRS), IMD (Inde), BoM.
@@ -130,7 +140,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - PR n° 36 « Séance autonome 2026-12-10 : CIDRAP » : après fusion, sur le PC, `python collecte.py --only cidrap_vhf` (puis
   `cidrap_cholera`, `cidrap_dengue`, `cidrap_mpox`) ; attendu : quelques titres santé gardés par flux, 0 si aucun
   foyer récent ; si « RobotsDisallowed » apparaît, le site interdit la lecture : désactiver les 4 entrées. Ajouter le
-  crédit dans `config/legal.json` (texte exact dans la PR). Version 0.60 (fusion de main v0.59 faite le 12/12).
+  crédit dans `config/legal.json` (texte exact dans la PR). Version 0.61 (fusion de main v0.60 faite le 12/12).
+- PR n° 33 « Séance autonome 2026-12-08 : chaîne de risque « pannes d'électricité » » : à jour avec `main` (v0.59) le 12/12, indépendante
+  des PR n° 34 à 36 (conflits simples : `CHANGELOG.md`, `doc/A_FAIRE_CLAUDE.md`, `veille/__init__.py` → garder le
+  numéro le plus haut) ; après publication, « Risques à venir » → zone Monde → Famille « Infrastructures (électricité) ».
+  La chaîne ne s'allume que si des pannes sont constatées ; sans jeton Cloudflare Radar, elle ne lit que la presse.
 - PR n° 37 « Séance autonome 2026-12-10 : JTWC » : après fusion, sur le PC, `python collecte.py --only jtwc` ; attendu : une
   ligne par cyclone actif hors Atlantique et Pacifique Est (0 ligne hors saison ou sans cyclone actif, ce qui est
   normal) ; si « RobotsDisallowed » ou une erreur 403 apparaît, désactiver la source (`"enabled": false`) et le dire à
@@ -157,6 +171,10 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   fusion, `python collecte.py --only nhc_cpac` (zéro fiche est normal hors saison : la saison du Pacifique central va
   du 1er juin au 30 novembre) ; « État des sources » doit montrer la source sans erreur. Aucun crédit nouveau (NOAA
   déjà citée).
+- PR n° 34 « Séance autonome 2026-12-09 : INMET » : après fusion, sur le PC, `python collecte.py --only inmet` (attendu : une
+  ligne « INMET : N avis orange/rouge en cours au Brésil (M placé(s) par le polygone CAP) » ; N = 0 est normal un jour
+  calme, M = 0 signifie que les avis CAP ne donnent pas de polygone : le signaler à Claude) ; ajouter le crédit dans
+  `config/legal.json` (texte exact dans la PR).
 - PR n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » : après fusion, sur le PC,
   `python collecte.py --only acsc_alerts` puis `python collecte.py --only hkcert_bulletins` (attendu : quelques lignes
   « cyber » dans le Fil, pays AU et HK ; 0 ligne HKCERT est normal si aucune faille exploitée n'est signalée) ; ajouter
@@ -197,7 +215,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 |---|---|---|
 | Monde | 6 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12), CIDRAP santé (10/12, 4 flux), JTWC cyclones Asie, océan Indien, hémisphère Sud (10/12), PAM prix des marchés via HDX HAPI (11/12 ; ≈ 90 pays, surtout Afrique, Moyen-Orient, Asie, Amérique latine) |
 | Afrique | 0 | |
-| Amérique latine | 0 | |
+| Amérique latine | 1 | INMET, Brésil (09/12) |
 | Asie | 3 | HKCERT, Hong Kong (07/12) ; CDC de Taïwan, veille épidémique mondiale et avis aux voyageurs (08/12) |
 | Moyen-Orient | 0 | |
 | Océanie | 3 | Smartraveller (04/12), ACSC, Australie (07/12), NOAA CPHC, cyclones du Pacifique central (07/12) |

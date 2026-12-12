@@ -4,7 +4,7 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
-## v0.60 – Épidémies dans le monde : presse spécialisée CIDRAP et vérification santé en 20 langues (séance autonome du 10/12/2026)
+## v0.61 – Épidémies dans le monde : presse spécialisée CIDRAP et vérification santé en 20 langues (séance autonome du 10/12/2026)
 
 **Utilisateur.**
 - **Carte et Fil : nouvelles fiches santé** tirées de 4 flux du CIDRAP (centre de recherche sur les maladies
@@ -21,8 +21,33 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 **Développeur.** `config/sources.json` (`cidrap_vhf`, `cidrap_cholera`, `cidrap_dengue`, `cidrap_mpox`, connecteur
 `rss`), option `drop` du connecteur `rss` (`veille/connectors/rss.py`), bloc `verification` de
 `config/foresight/chains/securite/epidemie_deplacements.json` (`mots`, `mots_exclus`), traductions
-(`tools/risk_workbook_en.json`) ; tests `tests/test_cidrap_sante.py`. Numéro de version : 0.60, après la v0.59 de
-main (HCR).
+(`tools/risk_workbook_en.json`) ; tests `tests/test_cidrap_sante.py`. Numéro de version : 0.61, après la v0.60 de
+main (pannes d'électricité).
+
+## v0.60 – Pannes d'électricité : chaîne de risque mondiale et délestages reconnus dans la presse (séance autonome du 08/12/2026)
+
+Numérotée après la v0.59 (PR n° 39, HCR, fusionnée le 12/12).
+
+**Utilisateur.**
+- **Risques à venir, zone Monde : nouvelle famille « Infrastructures (électricité) »** (filtre Famille) et nouvelle
+  chaîne **« Pannes d'électricité → entreprises, transports, santé »**, à l'échelle du pays (point à la capitale) :
+  à surveiller dès 2 jours de panne de courant dans le mois, pré-alerte puis alerte quand les pannes se répètent
+  (délestages : Afrique du Sud, Nigeria, Pakistan, Cuba, Équateur, Liban…) ; une panne isolée ne déclenche rien.
+  Une grande panne nationale récente donne au plus une pré-alerte (rétablissement par étapes, rechutes).
+  Comme les autres chaînes, elle est vérifiée après coup : une nouvelle panne de courant constatée dans le pays la
+  confirme ; un déraillement, un effondrement ou un « black-out médiatique » ne le peuvent pas.
+- **Fil et carte** : les articles sur les délestages et coupures de courant hors d'Europe sont mieux reconnus et
+  classés « Infrastructure » (« load shedding », « brownout », « power cut », « grid collapse », « cortes de luz »,
+  « falta de energia », « délestage électrique », ourdou, bengali, indonésien, arabe « انقطاع التيار »).
+  « Itinéraire de délestage » (circulation) n'est pas une panne.
+
+**Développeur.** `config/foresight/chains/securite/panne_electrique.json` ; `veille/chains_securite.py`
+(`POWER_WORDS`, `POWER_EXCLUDE`, `NATIONWIDE_WORDS`, `_power_by_country`, variables `panne_elec_7j`,
+`panne_elec_30j`, `panne_elec_nationale_7j`) ; `veille/chains.py` (`SECURITY`) ; `veille/foresight_verif.py`
+(réglage `"mots_requis": true` : catégorie ET mot) ; `veille/press.py` (mots `infrastructure`) ; `docs/risques.js`
+(famille), `tools/i18n_en.json` et `docs/data/i18n_en.js` ; tests `tests/test_pannes_electricite.py` (42 tests),
+`tests/test_foresight_verif.py` (10 chaînes sécurité).
+
 ## v0.59 – Réfugiés et demandeurs d'asile par pays : statistiques du HCR (séance autonome du 11/12/2026, 12 h)
 
 Numéro choisi après les PR de séance encore ouvertes (v0.51 à v0.56) et les versions fusionnées v0.57 et v0.58 ; à
@@ -82,6 +107,25 @@ variable `HDX_HAPI_APP_IDENTIFIER`), `config/foresight/sources.json` (`wfp_food_
 `config/foresight/method.json` (indicateur automatique dans `cost_of_living` et `food_insecurity`), `docs/foresight.js`
 (lignes, signaux et source, français et anglais) ; tests `tests/test_prix_pam.py`, `tests/test_indicators.py` (un
 message de journal de plus hors ligne).
+
+## v0.53 – Brésil : avis météo officiels orange et rouge de l'INMET (séance autonome du 09/12/2026)
+
+**Utilisateur.**
+- **Carte, Brésil : vigilances météo officielles** de l'INMET (Instituto Nacional de Meteorologia), service
+  météorologique national, comme Meteoalarm pour l'Europe et NWS pour les États-Unis : avis **orange** (« Perigo ») et
+  **rouge** (« Grande Perigo ») de pluies intenses, cumul de pluie, orages violents, vent violent, vague de chaleur,
+  chute des températures ; houle, vents côtiers, gelées et air très sec seulement au rouge. Les avis jaunes (« Perigo
+  Potencial ») restent hors carte. Une fiche par avis, en français (« Vigilance rouge orages violents – Brésil (Rio
+  Grande do Sul) »), placée au centre de la zone d'alerte, avec la fin de validité en heure de Brasília ; cotée A.
+- Premier service météo officiel d'Amérique latine sur la carte. Comme les autres vigilances, un avis INMET **annonce**
+  un phénomène : il ne sert jamais de preuve pour confirmer une prévision de « Risques à venir », et un article de presse
+  n'y est jamais fusionné (les dégâts constatés restent une fiche à part).
+
+**Développeur.** `veille/connectors/inmet.py` (flux RSS `apiprevmet3.inmet.gov.br/avisos/rss`, avis CAP lu pour le
+polygone, au plus 20 par collecte, repli sur l'État reconnu dans les noms de zones puis sur le centre du pays),
+`config/sources.json` (`inmet`), `dedupe.WARNINGS`, `SAME_SOURCE_OK`, `PRIORITY`, `quality.OFFICIAL` et `SENSORS`,
+`foresight_verif.WARNINGS`, `docs/coordination-anticipation.js` (`WARNING_SOURCES`), `tools/risk_workbook_en.json` ;
+tests `tests/test_inmet.py`.
 
 ## v0.51 – Santé, monde : veille épidémique et avis aux voyageurs du CDC de Taïwan (séance autonome du 08/12/2026)
 

@@ -238,7 +238,7 @@ portugais et chinois). Avant, 300 km × 3 (précision pays) et 10 jours suffisai
 pour une confirmation. Une fiche sans maladie reconnue garde l'ancien comportement.
 **À vérifier sur le PC** : `python collecte.py --only tw_cdc_epidemic` puis `--only tw_cdc_travel`.
 
-## Santé, presse spécialisée : CIDRAP (v0.60)
+## Santé, presse spécialisée : CIDRAP (v0.61)
 
 Le CIDRAP (Center for Infectious Disease Research and Policy, université du Minnesota) publie une actualité épidémique
 mondiale rédigée par des journalistes spécialisés à partir des ministères de la santé, de l'OMS et d'Africa CDC
@@ -360,6 +360,26 @@ Pacifique central, que GDACS couvre aussi mais avec un décalage. Vérification 
 `cyclone`, incidents constatés, pas des vigilances) confirment ou infirment `TEMPETE_MONDE` (100 km) ; GDACS reste exclu
 de cette vérification (il alimente la prévision), pas la NOAA. Adresse relevée le 07/12 dans l'index des flux de la
 NOAA (`aboutrss.shtml`), non lue depuis le cloud de développement.
+
+## Brésil : avis météo officiels de l'INMET (v0.53, séance autonome du 9 décembre 2026)
+
+| Source | Connecteur | Ce qui est retenu | Licence |
+|---|---|---|---|
+| INMET – Instituto Nacional de Meteorologia (Brésil), autorité d'alerte enregistrée auprès de l'OMM | `inmet` (flux RSS public `https://apiprevmet3.inmet.gov.br/avisos/rss`, sans clé ; avis CAP complet au lien de chaque élément) | avis « Perigo » (orange, gravité 3) et « Grande Perigo » (rouge, gravité 4) en cours, hors annulations ; houle, vents côtiers, gelées et air sec au rouge seulement ; une fiche par avis | « Os dados coletados pelo Inmet são públicos e podem ser acessados gratuitamente » ([portail INMET](https://portal.inmet.gov.br/noticias/saiba-como-acessar-os-dados-meteorol%C3%B3gicos-dispon%C3%ADveis-no-site-do-inmet)) ; aucune licence écrite : attribution, titre, résumé et lien seulement |
+
+Position : centre du polygone de l'avis CAP (au plus `cap_max` = 20 avis lus par collecte, 15 s chacun, dans un budget
+de 40 s) ; à défaut, centre de l'État reconnu dans les noms de zones (mésorégions de l'IBGE : « Centro Goiano »,
+« Sul/Sudoeste de Minas », « Noroeste Rio-grandense », gentilés compris) ; à défaut, centre du Brésil (précision
+« pays »). Heures du flux : heure de Brasília (UTC−3). Flux de données publié pour la réutilisation : `robots=True`
+n'est pas demandé (comme Meteoalarm, NWS, Vigicrues). Fiabilité A (`quality.OFFICIAL`, `SENSORS`).
+
+Famille et vérification : météo (pluie et crue, tempête, chaleur, froid). C'est un **avis**, pas un constat : exclu des
+preuves de vérification (`foresight_verif.WARNINGS`) et du rattachement de la presse (`dedupe.WARNINGS`). Il sert de
+contexte aux chaînes mondiales « pluie et crue » et « tempête » au Brésil ; les dégâts constatés, eux, viennent de la
+presse brésilienne du catalogue (17 médias, dont g1, Folha, GZH). Les chaînes reçoivent déjà les vigilances CAP du
+monde entier par `cap_monde.py` (registre OMM) : `inmet` ajoute les fiches sur la carte, ce que `cap_monde` ne fait pas.
+Format non lu depuis le cloud de développement (accès refusé) : lecture tolérante (tableau HTML ou texte « Libellé :
+valeur », dates « jj/mm/aaaa hh:mm » ou ISO, CAP 1.1 ou 1.2). Vérification en production : voir la PR.
 
 ## Sources hors connecteurs
 
