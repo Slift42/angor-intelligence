@@ -12,7 +12,7 @@
  *   ALLOWED_ORIGINS    https://angor.fr,https://www.angor.fr
  *   DAILY_LIMIT        150   questions par jour, tous visiteurs confondus (≈ 1 $/jour maximum)
  *   USER_LIMIT         20    questions par jour et par visiteur
- *   MODEL              claude-haiku-4-5
+ *   MODEL              claude-haiku-5-5
  * Liaison KV facultative mais recommandée (Settings → Bindings → KV namespace) : nom QUOTA.
  */
 const SYSTEM = `Tu es « My travel buddy », l'assistant de sûreté voyage d'Angor Intelligence (conseil aux entreprises
@@ -89,7 +89,7 @@ export default {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: env.MODEL || 'claude-haiku-4-5', max_tokens: TASKS[task].max_tokens, system: TASKS[task].system, messages: msgs }),
+      body: JSON.stringify({ model: env.MODEL || 'claude-haiku-5-5', max_tokens: TASKS[task].max_tokens, system: TASKS[task].system, messages: msgs }),
     });
     if (!r.ok) return json({ error: 'upstream_' + r.status }, 502, cors);
     const data = await r.json();
