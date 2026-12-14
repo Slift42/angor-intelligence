@@ -42,8 +42,8 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 2. **Sources, recoupement et méthode** : pondération apprise de chaque source d'après son taux de confirmation réel
    (qualité mesurée existante + bilan ci-dessus), recalage des seuils des chaînes et des faisceaux sur les résultats
    (fausses alertes, alertes manquées), document de méthode « comment Angor évalue un risque et son impact » (pour Stef et
-   pour la vente). Correctif à inclure : l'OMS publie des alertes dont le titre nomme le pays en anglais complet
-   (« Democratic Republic of the Congo, Kenya and Nigeria ») et le lecteur ne les reconnaît pas (alertes Ebola ignorées).
+   pour la vente). ✅ v0.70 : alertes de l'OMS à plusieurs pays (« Democratic Republic of the Congo, Kenya
+   and Nigeria ») désormais lues, un événement par pays.
 
 
 **P1 – chantiers UX et analyse (benchmark du 05/12/2026, doc « Angor – benchmark UX, analyse et performance »)**.

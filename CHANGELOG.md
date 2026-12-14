@@ -17,12 +17,15 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
   les KPI soient importés), ou au plus tard 7 jours après si les KPI manquent. L'impact est « confirmé » quand la hausse
   mesurée atteint la moitié de la hausse annoncée et au moins 10 % ; « hausse faible » dès 5 %.
 - Conseils aux voyageurs américains : « Saba and Sint Eustatius » n'apparaît plus comme pays non reconnu.
+- **Bulletins de l'OMS** : un bulletin qui cite plusieurs pays (« Ebola disease - Democratic Republic of the Congo,
+  Kenya and Nigeria ») était ignoré en entier ; il donne maintenant un événement par pays (tolère aussi « the »,
+  l'apostrophe typographique, « (update) »). Seuls les bulletins « Multi-country » restent sans pays.
 
 **Développeur.** `veille/coordination_bilan.py` (appelé par `veille/coordination.py` pour chaque organisation en
 anticipation automatique) écrit `evidence.outcome` dans `ops_signals` (`verdict`, `facts`, `desks`, `lead_h`), au plus
 10 signaux par collecte ; KPI lus en 4 tranches courtes (limite de 1 000 lignes de Supabase). Les signaux gardent
 désormais `evidence.until` et `evidence.window_h`. Aucune table nouvelle : pas de SQL à relancer.
-`Base.patch` ; onglet `bilan` dans `docs/coordination.js` ; tests `tests/test_coordination_bilan.py`.
+`veille/connectors/who_don.py` : `countries_in` (tests `tests/test_oms_pays.py`). `Base.patch` ; onglet `bilan` dans `docs/coordination.js` ; tests `tests/test_coordination_bilan.py`.
 
 ## v0.69 – Prix du PAM : téléchargement plus robuste
 
