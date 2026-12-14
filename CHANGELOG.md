@@ -4,6 +4,17 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.69 – Prix du PAM : téléchargement plus robuste
+
+**Utilisateur.** Depuis le 11/12, les prix des marchés du PAM (alimentation, carburant) ne se mettaient plus à jour :
+le serveur d'HDX répondait « 500 Internal Server Error » à nos requêtes de 10 000 lignes. Les indicateurs « flambée
+des prix » restaient figés sur les dernières valeurs connues. Ils se remettent à jour.
+
+**Développeur.** `veille/indicators.py` : pages de 2 000 lignes (`HAPI_PAGE`) ; sur une erreur 5xx, même position
+avec une page deux fois plus petite, jusqu'à `HAPI_MIN_PAGE` (250) ; budget 240 s. Après un échec, la source n'est
+plus réinterrogée avant `RETRY_HOURS` (6 h) — clé `failed` du cache — et le journal précise que les valeurs
+précédentes sont conservées. Test : `tests/test_prix_pam.py`.
+
 ## v0.68 – Bilan des anticipations, étape 1 : une vérification automatique digne de confiance
 
 **Utilisateur.** Le robot confronte déjà chaque prévision de risque aux incidents réellement constatés (page « Risques à
