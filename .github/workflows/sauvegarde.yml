@@ -1,0 +1,62 @@
+# Robot « Sauvegarde » : copie hebdomadaire, chiffrée, de la mémoire du robot de collecte (v0.47).
+# La mémoire (data/ et docs/data/profiles.js : historique, tendances, doublons, apprentissage du Foresight) ne vit que
+# dans le cache GitHub Actions « robot-* », que GitHub efface au bout de 7 jours sans usage ou pour faire de la place.
+# Ce robot la relit (sans jamais l'écrire ni la modifier), la met dans une archive 7-Zip chiffrée (AES-256, noms de
+# fichiers compris) et la dépose comme « artifact » de l'exécution, gardé 90 jours : environ 13 copies en permanence.
+# Le dépôt est public : n'importe quel compte GitHub peut télécharger un artifact. D'où le chiffrement obligatoire :
+# sans le secret SAUVEGARDE_MOT_DE_PASSE, le robot s'arrête en erreur et ne dépose rien.
+#
+# Installation (une seule fois, voir doc/EXPLOITATION.md, « Sauvegarde de la mémoire du robot ») :
+#   1. GitHub → Settings → Secrets and variables → Actions → New repository secret :
+#      nom SAUVEGARDE_MOT_DE_PASSE, valeur = une longue phrase de passe, notée dans votre gestionnaire de mots de passe ;
+#   2. copy tools\github-actions-sauvegarde.yml .github\workflows\sauvegarde.yml , puis publier.bat ;
+#   3. onglet Actions → Sauvegarde → Run workflow, pour une première copie tout de suite.
+# Récupérer une copie : onglet Actions → Sauvegarde → une exécution → « Artifacts » → memoire-robot-… ; dézipper, puis
+# ouvrir memoire-robot.7z avec 7-Zip (gratuit) et la phrase de passe : on obtient data/ et docs/data/profiles.js.
+name: Sauvegarde
+
+on:
+  schedule:
+    - cron: "17 4 * * 0"   # dimanche 04:17 UTC (5 h 17 à Paris l'hiver)
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  sauvegarde:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Vérifier la phrase de passe
+        env:
+          MOT_DE_PASSE: ${{ secrets.SAUVEGARDE_MOT_DE_PASSE }}
+        run: |
+          if [ -z "$MOT_DE_PASSE" ]; then
+            echo "::error::Secret SAUVEGARDE_MOT_DE_PASSE absent : rien n'est déposé (le dépôt est public)."
+            exit 1
+          fi
+      - name: Relire la mémoire du robot (lecture seule)
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            data
+            docs/data/profiles.js
+          key: robot-sauvegarde-${{ github.run_id }}
+          restore-keys: robot-
+          fail-on-cache-miss: true
+      - name: Archive chiffrée
+        env:
+          MOT_DE_PASSE: ${{ secrets.SAUVEGARDE_MOT_DE_PASSE }}
+        run: |
+          command -v 7z >/dev/null || sudo apt-get install -y p7zip-full
+          du -sh data
+          mkdir -p sauvegarde
+          7z a -t7z -mx=7 -mhe=on -p"$MOT_DE_PASSE" sauvegarde/memoire-robot.7z data docs/data/profiles.js > /dev/null
+          ls -l sauvegarde
+      - uses: actions/upload-artifact@v4
+        with:
+          name: memoire-robot-${{ github.run_number }}
+          path: sauvegarde/memoire-robot.7z
+          retention-days: 90
+          if-no-files-found: error
