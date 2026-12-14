@@ -4,6 +4,28 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.64 – Piraterie et attaques de navires : nouvelle chaîne de risque mondiale, 29 ports et détroits (séance autonome du 14/12/2026, 12 h)
+
+**Utilisateur.**
+- **Risques à venir, zone Monde : nouvelle famille « Maritime (piraterie, navires) »** (filtre Famille) et nouvelle
+  chaîne **« Piraterie, attaques de navires → escales, routes maritimes »**, évaluée à 29 grands ports et détroits
+  (Bab-el-Mandeb, Hodeïda, Aden, Djibouti, côte somalienne, Mombasa, Suez, Ormuz, Fujaïrah, Lagos, delta du Niger,
+  Cotonou, Abidjan, Douala, São Tomé, Singapour, Malacca, Belawan, mer de Sulu, Chittagong, Vũng Tàu, Callao,
+  Guayaquil, Santos, Port-au-Prince, baie de Campeche, Odessa, Novorossiisk). Elle s'allume quand des navires ont déjà
+  été visés à moins de 300 km dans les 30 derniers jours (abordages, vols à bord, enlèvements d'équipages, attaques de
+  drones ou de missiles : bulletins de la NGA et presse) **et** qu'un avis officiel de sûreté maritime vise les eaux
+  du pays (MARAD, ReCAAP) ou que les incidents s'accélèrent. Un incident isolé, ou un flux régulier sans avis ni
+  accélération, ne la déclenche pas. Elle est vérifiée après coup : un nouvel incident contre un navire à moins de
+  300 km (en 20 langues, de l'arabe au somali) la confirme ; une attaque à terre, un camion-citerne qui explose ou des
+  « pirates informatiques » ne la confirment pas.
+
+**Développeur.** `config/foresight/chains/securite/menace_maritime.json` (famille `maritime`, points `port`) ;
+`config/foresight/chains/securite/points_maritimes.json` (29 points ; les fichiers `points_*` ne sont plus lus comme
+des chaînes) ; `veille/chains_securite.py` (`MARITIME_WORDS`, `MARITIME_EXCLUDE`, `_maritime_grid`, variables
+`maritime_30j`, `maritime_7j`, `maritime_anomalie`) ; `veille/chains.py` (`SECURITY`) ; `docs/risques.js` (famille),
+`tools/i18n_en.json`, `docs/data/i18n_en.js` ; tests `tests/test_menace_maritime.py`, `tests/test_foresight_verif.py`
+(12 chaînes sécurité).
+
 ## v0.63 – Vie chère → manifestations, émeutes : nouvelle chaîne de risque mondiale ; bulletins épidémiques du NCDC (Nigeria) (séance autonome du 14/12/2026)
 
 **Utilisateur.**

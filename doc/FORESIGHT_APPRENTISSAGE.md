@@ -44,7 +44,7 @@ la fenêtre, la veille capte « carambolage sur l'A7 », « routes verglacées �
 |---|---|---|---|
 | 1 | Santé | Épidémie + rassemblement (pèlerinage, fête) ou saison des pluies → santé, voyage | OMS DON, ECDC, CDC (déjà) ; ProMED, HealthMap, Africa CDC, PAHO |
 | 1 | Transport aérien | Espace aérien de conflit, fermetures | EASA CZIB, FAA NOTAM/KICZ, Safe Airspace ; NOTAM (API FAA, clé gratuite) |
-| 1 | Maritime | Piraterie, détournements | IMB PRC, MDAT-GoG, UKMTO, ReCAAP (Asie) |
+| 1 | Maritime | Piraterie, détournements (**chaîne `MENACE_MARITIME` faite le 14/12/2026**, 29 ports et détroits, vérification en 20 langues) | NGA ASAM (déjà), MARAD MSCI et ReCAAP (déjà, avis) ; IMB PRC, MDAT-GoG, UKMTO (à trouver) |
 | 2 | Économie → troubles | Hausse brutale des prix (carburant, pain) + troubles récents → émeutes (**chaîne `VIE_CHERE_TROUBLES` faite le 14/12/2026**) | FAO FPMA / WFP VAM (prix alimentaires ; WFP VAM intégré le 11/12 via HDX HAPI, céréales et carburants, signaux `food_prices` et `fuel_prices`), Banque mondiale, FMI (déjà) |
 | 2 | Infrastructures | Pannes électriques, internet coupé (**chaîne `PANNE_ELECTRIQUE` faite le 08/12/2026**) | Cloudflare Radar, IODA (Georgia Tech), NetBlocks (presse), ENTSO-E |
 | 2 | Cyber | Campagne active + secteur exposé | CISA KEV (déjà), CERT nationaux (flux RSS), abuse.ch |

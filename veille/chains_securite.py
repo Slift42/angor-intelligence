@@ -17,6 +17,9 @@ météo mais de ce qu'Angor collecte déjà :
 - vie chère (v0.63, chaîne VIE_CHERE_TROUBLES) : hausse des prix de détail des céréales et des carburants sur 12 mois
   et sur 3 mois (médiane des marchés du PAM, veille/indicators.py, via HDX HAPI) et troubles civils dans tout le pays
   (toutes précisions, 7 jours et anomalie), parce que la colère contre les prix se répand d'une ville à l'autre.
+- menace maritime (v0.64, chaîne MENACE_MARITIME) : incidents de piraterie, d'abordage, de détournement ou d'attaque
+  de navires à moins de 300 km (NGA ASAM, étiquette `maritime`, et presse dont le titre parle de navires, en 20
+  langues), sur 30 et 7 jours, évalués aux grands ports et détroits (points_maritimes.json, type `port`).
 Ces faits sont projetés sur les 7 jours à venir (persistance), sauf l'agenda, daté. Points : capitales et villes du
 monde (points_monde.json) et préfectures françaises. Chaînes : config/foresight/chains/securite/*.json.
 
@@ -44,17 +47,22 @@ VARIABLES = ["troubles_7j", "troubles_anomalie", "violences_7j", "violences_anom
              "pulse", "pulse_baisse_7j", "epidemie_pays_7j", "epidemie_pays_30j", "epidemie_anomalie", "coupure_internet_7j",
              "czib_actif", "avis_maritime", "cyber_pays_7j", "cyber_pays_30j", "cyber_anomalie", "alerte_cert_7j",
              "panne_elec_7j", "panne_elec_30j", "panne_elec_nationale_7j", "prix_alim_12m", "prix_alim_3m",
-             "prix_carbu_12m", "prix_carbu_3m", "troubles_pays_7j", "troubles_pays_anomalie"]
+             "prix_carbu_12m", "prix_carbu_3m", "troubles_pays_7j", "troubles_pays_anomalie", "maritime_30j",
+             "maritime_7j", "maritime_anomalie"]
 DEFAULTS = {"enabled": True, "node_timeout_s": 90, "max_points_out": 60}
 
 
 def load(directory=DIR):
-    chs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(directory).glob("*.json"))]
+    chs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(Path(directory).glob("*.json"))
+           if not p.name.startswith("points_")]
     _, world = chains_monde.load()
     _, fr = chains.load()
     pts = [{**p, "dep": p["pays"]} for p in world if p.get("type") in ("capitale", "ville")]
     pts += [{**p, "pays": "FR", "dep": "FR", "type": "ville" if p["type"] != "prefecture" or p["dep"] != "75" else "capitale"}
             for p in fr if p.get("type") == "prefecture"]
+    ports = Path(directory) / "points_maritimes.json"   # v0.64 : ports et détroits (chaîne MENACE_MARITIME seulement)
+    if ports.exists():
+        pts += json.loads(ports.read_text(encoding="utf-8"))["points"]
     return chs, pts
 
 
@@ -244,6 +252,42 @@ def _prices(indicators):
     return out
 
 
+# Menace maritime (v0.64) : mots d'un incident visant un navire (normalisés, sans accents ; racines `*`). Les écritures
+# sans espaces sont cherchées telles quelles : on évite les mots qui y sont ambigus (« जहाज » et « جہاز » désignent aussi
+# un avion, « เรือ » entre dans « prison », « کشتی » veut aussi dire « lutte »). Repris par le bloc `verification` de
+# MENACE_MARITIME (tests/test_menace_maritime.py le contrôle).
+MARITIME_WORDS = ["maritime", "vessel", "ship", "tanker", "cargo ship", "container ship", "bulk carrier", "merchant ship",
+                  "fishing boat", "fishing vessel", "dhow", "skiff", "piracy", "pirate", "sea robbery", "armed robbery at sea",
+                  "boarded", "hijacked ship", "crew kidnapped", "kidnapped crew", "seafarer", "at anchor", "seaport",
+                  "strait of", "red sea", "gulf of aden", "gulf of guinea", "navire", "navires", "bateau", "chalutier",
+                  "piraterie", "pirates", "marins", "équipage", "détroit de", "détroit d'ormuz", "golfe de guinée", "mer rouge",
+                  "buque", "barco", "embarcación", "piratería", "piratas", "tripulación", "tripulantes", "navio", "embarcação",
+                  "pirataria", "tripulação", "schiff*", "frachter", "piraten", "gemi", "gemiye", "gemide", "gemisi", "gemiler*",
+                  "deniz haydut*", "судн*", "танкер*", "пират*", "сухогруз*", "سفينة", "سفن", "ناقلة نفط", "قرصنة", "قراصنة",
+                  "البحر الأحمر", "نفتکش", "دزدان دریایی", "بحری جہاز", "بحری قزاق", "समुद्री डाकू", "समुद्री लुटेरे",
+                  "मालवाहक जहाज", "জলদস্যু", "পণ্যবাহী জাহাজ", "海盗", "货船", "油轮", "船只", "海賊", "船舶", "タンカー", "해적",
+                  "선박", "유조선", "kapal", "perompak*", "bajak laut", "barko", "cướp biển", "tàu chở dầu", "tàu cá", "โจรสลัด",
+                  "เรือประมง", "เรือบรรทุกน้ำมัน", "meli", "maharamia", "burcad badeed", "jirgin ruwa", "መርከብ"]
+MARITIME_EXCLUDE = ["blood vessel", "blood vessels", "tanker truck", "fuel tanker", "tanker explosion", "petrol tanker",
+                    "camion-citerne", "software piracy", "digital piracy", "pirate party", "pirate radio", "pirated",
+                    "pirates informatiques", "pirate informatique", "boarded a flight", "boarded the plane", "boarded a bus",
+                    "marins-pompiers", "kapal terbang"]
+MARITIME_CATS = {"crime", "attack", "terrorism", "armed_conflict"}
+MARITIME_KM = 300
+
+
+def _maritime_grid(events):
+    """Incidents visant des navires (piraterie, abordages, attaques) rangés par case de 1° : fiches de la NGA (étiquette
+    `maritime`) et de la presse dont le texte parle de navires. Comme `_grid`, sans les incidents placés au centre d'un
+    pays."""
+    norm = foresight_verif._norm
+    words, excl = [norm(w) for w in MARITIME_WORDS], [norm(w) for w in MARITIME_EXCLUDE]
+    keep = [e for e in events or [] if e.get("category") in MARITIME_CATS and (
+        "maritime" in (e.get("tags") or []) or foresight_verif.word_match(norm(f"{e.get('title') or ''} {e.get('summary') or ''}"),
+                                                                         words, excl))]
+    return _grid(keep, MARITIME_CATS)
+
+
 def series(points, events, agenda, countries, pulse, now, transport=None, news=None, indicators=None):
     """{id: {time, vars}} sur une grille horaire de J-1 à J+7."""
     now_s = int(now.timestamp()) // H * H
@@ -253,6 +297,7 @@ def series(points, events, agenda, countries, pulse, now, transport=None, news=N
     power = _power_by_country(events, now_s)
     unrest = _health_by_country(events, now_s, "unrest")
     prices = _prices(indicators)
+    mgrid = _maritime_grid(events)
     times = [now_s - 24 * H + k * H for k in range(24 * 8)]
     grids = {name: _grid(events, cats) for name, (cats, _) in FAMILIES.items()}
     tgrid = _grid(events, TERROR[0])
@@ -268,6 +313,9 @@ def series(points, events, agenda, countries, pulse, now, transport=None, news=N
             prior = _near(grids[name], p, km, now_s - 30 * 86400, now_s - 7 * 86400)
             v[f"{name}_7j"], v[f"{name}_anomalie"] = rec, _anomaly(rec, prior)
         v["terrorisme_30j"] = _near(tgrid, p, TERROR[1], now_s - 30 * 86400, now_s + H)
+        m7 = _near(mgrid, p, MARITIME_KM, now_s - 7 * 86400, now_s + H)
+        m23 = _near(mgrid, p, MARITIME_KM, now_s - 30 * 86400, now_s - 7 * 86400)
+        v["maritime_30j"], v["maritime_7j"], v["maritime_anomalie"] = m7 + m23, m7, _anomaly(m7, m23)
         h7, h23 = health.get(iso, (0, 0))
         v["epidemie_pays_7j"], v["epidemie_pays_30j"], v["epidemie_anomalie"] = h7, h7 + h23, _anomaly(h7, h23)
         c7, c23 = cyber.get(iso, (0, 0))
