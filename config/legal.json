@@ -373,6 +373,12 @@
    "licence": "Reproduction autorisée avec mention de la source",
    "mention": "Source : European Union Aviation Safety Agency (EASA), easa.europa.eu",
    "url": "https://www.easa.europa.eu/en/copyright-disclaimer"
+  },
+  {
+   "nom": "Cloudflare Radar",
+   "licence": "CC BY-NC 4.0 (usage non commercial)",
+   "mention": "Coupures d’internet : Cloudflare Radar (radar.cloudflare.com)",
+   "url": "https://radar.cloudflare.com/about"
   }
  ]
 }

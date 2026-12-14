@@ -9,6 +9,11 @@ def steps(path):
     return yaml.safe_load(Path(path).read_text(encoding="utf-8"))["jobs"]["collecte"]["steps"]
 
 
+def test_jeton_cloudflare_radar_transmis():
+    env = next(s for s in steps("tools/workflows/collecte.yml") if "CLOUDFLARE_API_TOKEN" in (s.get("env") or {}))["env"]
+    assert env["CLOUDFLARE_API_TOKEN"] == "${{ secrets.CLOUDFLARE_API_TOKEN }}"
+
+
 def test_second_essai_du_deploiement():
     st = steps("tools/workflows/collecte.yml")
     first = next(s for s in st if s.get("id") == "deploy_try")
@@ -23,4 +28,6 @@ def test_identique_au_robot_en_place_avant_le_deploiement():
     live = [s for s in steps(".github/workflows/collecte.yml") if "deploy-pages" not in str(s.get("uses"))]
     model = [s for s in steps("tools/workflows/collecte.yml")
              if "deploy-pages" not in str(s.get("uses")) and "sleep" not in str(s.get("run", ""))]
+    for s in model:   # seul ajout permis hors déploiement : le jeton Cloudflare Radar (facultatif)
+        (s.get("env") or {}).pop("CLOUDFLARE_API_TOKEN", None)
     assert live == model, "recopier le robot en place dans le modèle avant de le modifier"
