@@ -51,7 +51,11 @@ ECB_URL = "https://data-api.ecb.europa.eu/service/data/IRS/M..L.L40.CI.0000.EUR.
 HAPI_URL = "https://hapi.humdata.org/api/v2/food-security-nutrition-poverty/food-prices-market-monitor"
 HAPI_ENV = "HDX_HAPI_APP_IDENTIFIER"
 EW_CONFIG = ROOT / "config" / "early_warning.json"   # porte déjà l'app_identifier HAPI de l'alerte précoce (v0.27)
-HAPI_PAGE, HAPI_MAX_PAGES, HAPI_BUDGET_S = 10000, 40, 180
+HAPI_PAGE, HAPI_MAX_PAGES, HAPI_BUDGET_S = 2000, 150, 240
+# v0.69 : le 14/12, la première page de 10 000 lignes répondait « 500 Internal Server Error » (requête mondiale trop
+# lourde pour le serveur d'HDX) ; pages de 2 000 lignes et, sur une erreur 5xx, nouvel essai avec une page deux fois
+# plus petite (jusqu'à HAPI_MIN_PAGE)
+HAPI_MIN_PAGE = 250
 # volet → (catégorie de produits HAPI, filtre sur le nom du produit, nombre minimal de séries par pays)
 WFP_BASKETS = {"food": ("cereals and tubers", None, 3), "fuel": ("non-food", r"fuel|diesel|petrol|gasoline|kerosene", 2)}
 FOOD_YOY, FOOD_M3 = 30.0, 20.0   # seuils (en %) de la flambée : sur 12 mois ou sur 3 mois
@@ -216,19 +220,27 @@ def _wfp(app_id, iso3_to_iso2, now, log):
     start = f"{y:04d}-{m + 1:02d}-01"
     t0, out = time.monotonic(), {}
     for basket, (category, name_filter, min_series) in WFP_BASKETS.items():
-        rows, truncated = [], False
-        for page in range(HAPI_MAX_PAGES):
+        rows, truncated, size, offset = [], False, HAPI_PAGE, 0
+        for _ in range(HAPI_MAX_PAGES):
             if time.monotonic() - t0 > HAPI_BUDGET_S:
                 truncated = True
                 break
-            data = http.get_json(HAPI_URL, params={"app_identifier": app_id, "commodity_category": category, "price_type": "Retail",
-                                                   "start_date": start, "output_format": "json", "limit": HAPI_PAGE,
-                                                   "offset": page * HAPI_PAGE}, timeout=90, retries=1)
+            try:
+                data = http.get_json(HAPI_URL, params={"app_identifier": app_id, "commodity_category": category,
+                                                       "price_type": "Retail", "start_date": start, "output_format": "json",
+                                                       "limit": size, "offset": offset}, timeout=90, retries=1)
+            except Exception as exc:
+                code = getattr(getattr(exc, "response", None), "status_code", None)
+                if code and code >= 500 and size > HAPI_MIN_PAGE:
+                    size //= 2   # serveur surchargé : même position, page plus petite
+                    continue
+                raise
             batch = (data or {}).get("data") if isinstance(data, dict) else None
             if not isinstance(batch, list):
                 raise ValueError("réponse HAPI sans « data »")
             rows.extend(batch)
-            if len(batch) < HAPI_PAGE:
+            offset += len(batch)
+            if len(batch) < size:
                 break
         else:
             truncated = True
@@ -343,7 +355,13 @@ def hapi_app_id():
         return ""
 
 
+RETRY_HOURS = 6   # après un échec, on ne réinterroge pas la source à chaque passage (toutes les 30 min)
+
+
 def _due(cache, key, now):
+    failed = (cache.get("failed") or {}).get(key)
+    if failed and (now - datetime.fromisoformat(failed)).total_seconds() < RETRY_HOURS * 3600:
+        return False
     last = (cache.get("fetched") or {}).get(key)
     return not last or (now - datetime.fromisoformat(last)).days >= REFRESH_DAYS[key]
 
@@ -411,10 +429,14 @@ def update(countries, log, now=None):
                 wfp = _wfp(app_id, iso3_to_iso2, now, log)
                 cache["wfp"] = wfp
                 fetched["wfp"] = now.isoformat()
+                (cache.get("failed") or {}).pop("wfp", None)
                 log(f"  Indicateurs : prix du PAM mis à jour ({len(wfp.get('food') or {})} pays alimentation, "
                     f"{len(wfp.get('fuel') or {})} pays carburant)")
             except Exception as exc:
-                log(f"  Indicateurs : prix du PAM indisponibles ({type(exc).__name__} : {str(exc)[:160]})")
+                cache.setdefault("failed", {})["wfp"] = now.isoformat()
+                kept = "valeurs précédentes conservées" if cache.get("wfp") else "aucune valeur en mémoire"
+                log(f"  Indicateurs : prix du PAM indisponibles ({type(exc).__name__} : {str(exc)[:160]}) ; {kept}, "
+                    f"nouvel essai dans {RETRY_HOURS} h")
     if _due(cache, "unhcr", now):
         app_id = hapi_app_id()
         if not app_id:

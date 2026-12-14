@@ -36,6 +36,17 @@ v0.36 :
 - **Bilan** publié sur la page (dernières prévisions confirmées avec leur preuve, non confirmées, incidents manqués) et
   **synthèse hebdomadaire** (Telegram ou e-mail, le lundi) : « ce que nous avions vu venir, ce que nous avons manqué ».
 
+v0.68 (14 décembre, bilan des anticipations, chantier 1) : vérification assainie.
+- **Flux routiers** (Bison Futé, DIR : « A0086 : route fermée… ») : un événement de ce type ne confirme une prévision
+  et ne compte comme incident manqué que si son titre contient un des `mots` de la chaîne ; sa seule catégorie
+  (« infrastructure ») ne suffit plus. 218 fermetures de route en 8 jours confirmaient à tort les grèves et gonflaient
+  les « manques » des chaînes grève et transport.
+- **Incidents manqués** : seulement les incidents de gravité « élevée » ou plus (`MISS_MIN_SEV`, réglable par chaîne avec
+  `manques_gravite` dans le bloc `verification`) : un fait divers modéré n'est pas une crise que la chaîne aurait dû voir.
+  Sans ce filtre, les « manques » (5 000 sur 60 jours) écrasaient la détection et faisaient baisser les seuils à tort.
+- **Reprise** : à la première collecte de cette version, les manques enregistrés sont effacés (recalculés sur 10 jours)
+  et les prévisions automatiques des 25 derniers jours sont revérifiées avec les nouvelles règles (`ledger["version"]`).
+
 Limites assumées : la couverture de la presse varie selon les pays ; les ajustements restent donc prudents, bornés et
 lisibles (page « Risques à venir », journal).
 """
@@ -57,6 +68,11 @@ MIN_N = 8
 STEP = 0.05
 BOUNDS = {"surveiller": (0.2, 0.45), "prealerte": (0.35, 0.75), "alerte": (0.65, 0.95)}
 MISS_LOOKBACK_D = 10
+MISS_MIN_SEV = 3          # v0.68 : un incident « manqué » est au moins de gravité élevée
+# v0.68 : flux de trafic routier (fermetures, véhicules en panne) : jamais preuve par leur seule catégorie
+ROUTINE = re.compile(r"bison\s*fut|\bdir\s+(?:nord|est|ouest|sud|centre|med|atl|massif)|traffic england|511\b", re.I)
+LEDGER_VERSION = 68
+REVERIFY_DAYS = 25
 COVER_DAYS = 30
 COVER_TOTAL = 30          # au-delà de 30 incidents en 30 jours, un pays est « couvert » même sans incident de la famille
 
@@ -171,7 +187,7 @@ def observed(events):
                     "pays_seul": e.get("precision") == "country",
                     "pays": str(e.get("country") or "").upper(),
                     "txt": _norm(f"{e.get('title') or ''} {e.get('summary') or ''}"), "title": (e.get("title") or "")[:140],
-                    "source": e.get("source")})
+                    "source": e.get("source"), "sev": int(e.get("severity") or 0), "routine": bool(ROUTINE.search(names))})
     return out
 
 
@@ -185,6 +201,8 @@ def _matches(inc, spec):
     if spec.get("mots_requis"):
         # v0.60 : catégorie trop large (« infrastructure » = pannes, déraillements, effondrements…) → il faut aussi un mot
         return inc["cat"] in cats and word_match(inc["txt"], words, exclude)
+    if inc.get("routine"):   # v0.68 : flux routier → seulement par les mots
+        return bool(words) and word_match(inc["txt"], words, exclude)
     return (inc["cat"] in cats) or word_match(inc["txt"], words, exclude)
 
 
@@ -257,8 +275,11 @@ def misses(ledger, chains_by_code, points_by_chain, incidents, now):
         sp = _spec(ch)
         pts = points_by_chain.get(code) or []
         cover = [p for p in preds if p["chain"] == code]
+        min_sev = int(sp.get("manques_gravite") or MISS_MIN_SEV)
         for i in incidents:
             if not (nows - MISS_LOOKBACK_D * 86400 <= i["t"] <= nows - 86400) or (code, i["id"]) in known or not _matches(i, sp):
+                continue
+            if i.get("sev", MISS_MIN_SEV) < min_sev:
                 continue
             if sp.get("echelle") == "pays":
                 near = [q for q in pts if (q.get("pays") or "FR") == i["pays"]]
@@ -446,6 +467,22 @@ def weekly(state, b, changes_7d, now, log, deliver=None):
     return bool(ok)
 
 
+def migrate(ledger, now):
+    """v0.68 : règles de vérification assainies → manques effacés et prévisions automatiques récentes revérifiées.
+    Renvoie une phrase pour le journal, ou "" si le registre est déjà à jour."""
+    if int(ledger.get("version") or 0) >= LEDGER_VERSION:
+        return ""
+    since, n = now.timestamp() - REVERIFY_DAYS * 86400, 0
+    for p in ledger.get("predictions") or []:
+        if p.get("issue") is not None and not p.get("humain") and p["fin"] >= since:
+            for k in ("issue", "preuves", "verifie", "base"):
+                p.pop(k, None)
+            n += 1
+    gone = len(ledger.get("manques") or [])
+    ledger["manques"], ledger["version"] = [], LEDGER_VERSION
+    return f"registre mis à jour (v0.68) : {n} prévision(s) revérifiée(s), {gone} manque(s) recalculé(s)"
+
+
 def run(results, chains_list, points_by_chain, events, now, log, data_dir, deliver=None):
     """Étape complète (jamais d'exception) : registre, vérification, manques, fiabilité, ajustement."""
     try:
@@ -453,6 +490,7 @@ def run(results, chains_list, points_by_chain, events, now, log, data_dir, deliv
         lp, gp = data_dir / "foresight_ledger.json", data_dir / "foresight_learning.json"
         ledger, learning = _load(lp, {}), _load(gp, {})
         by_code = {c["code"]: c for c in chains_list}
+        migrated = migrate(ledger, now)
         added = record(ledger, results, now)
         inc = observed(events)
         n_ver = verify(ledger, by_code, inc, now)
@@ -479,7 +517,7 @@ def run(results, chains_list, points_by_chain, events, now, log, data_dir, deliv
         ok = sum(s["pre_ok"] for s in stats.values())
         pre = sum(s["pre"] for s in stats.values())
         log(f"  Apprentissage : {added} prévision(s) nouvelle(s), {n_ver} vérifiée(s), {n_miss} incident(s) manqué(s), "
-            f"{n_hum} verdict(s) d'analyste ; "
+            f"{n_hum} verdict(s) d'analyste ; " + (f"{migrated} ; " if migrated else "") +
             f"sur 60 jours {ok}/{pre} pré-alertes confirmées par les faits"
             + (" ; ajustements : " + " ; ".join(changes) if changes else ""))
         return stats, changes, b

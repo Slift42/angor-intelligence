@@ -15,10 +15,10 @@ ENGINE = ROOT / "docs" / "foresight-chains.js"
 NOW = datetime(2026, 12, 2, 12, 0, tzinfo=timezone.utc)
 
 
-def ev(cat, lat, lon, days_ago=1, source="Presse", title="Incident", precision="city", eid=None, country="ML"):
+def ev(cat, lat, lon, days_ago=1, source="Presse", title="Incident", precision="city", eid=None, country="ML", severity=3):
     d = (NOW - timedelta(days=days_ago)).isoformat()
     return {"id": eid or f"{cat}-{lat}-{lon}-{days_ago}", "category": cat, "lat": lat, "lon": lon, "date": d, "country": country,
-            "source": source, "sources": [{"name": source}], "title": title, "precision": precision}
+            "source": source, "sources": [{"name": source}], "title": title, "precision": precision, "severity": severity}
 
 
 # ------------------------------------------------------------------ chaînes sécurité
@@ -283,3 +283,35 @@ def test_coupures_comptees_par_jour_et_par_cause():
     cf_old = {**ev("infrastructure", 15.0, 30.0, 9, source="Cloudflare Radar", precision="country", country="SD"),
               "tags": ["internet", "military"]}                                           # plus de 7 jours
     assert chains_securite._outages_by_country([io, cf_same, cf_power, cf_old], nows) == {"IR": 1}
+
+
+# ------------------------------------------------------------------ v0.68 : vérification assainie
+def test_flux_routier_ne_prouve_que_par_les_mots():
+    spec = {"categories": ["unrest", "infrastructure"], "mots": ["grève", "strike"], "rayon_km": 150, "marge_h": 24}
+    route, = fv.observed([ev("infrastructure", 48.8, 2.3, source="Bison Futé", title="A0086 : route fermée (DIR Île-de-France)")])
+    greve, = fv.observed([ev("infrastructure", 48.8, 2.3, source="Bison Futé", title="A1 : grève des péagistes, barrières levées")])
+    presse, = fv.observed([ev("infrastructure", 48.8, 2.3, title="Panne géante sur le réseau électrique")])
+    assert route["routine"] and not fv._matches(route, spec)
+    assert fv._matches(greve, spec) and fv._matches(presse, spec)
+
+
+def test_manque_seulement_si_incident_grave():
+    chain = {"ESCALADE_VIOLENCE": {"code": "ESCALADE_VIOLENCE", "verification": {"categories": ["attack"], "rayon_km": 100, "marge_h": 24}}}
+    pts = {"ESCALADE_VIOLENCE": [{"id": "w-ml-bamako", "nom": "Bamako", "lat": 12.65, "lon": -8.0, "pays": "ML"}]}
+    inc = fv.observed([ev("attack", 12.7, -8.0, days_ago=3, eid="modere", severity=2), ev("attack", 12.7, -8.0, days_ago=3, eid="grave", severity=3)])
+    led = {"predictions": [], "manques": []}
+    assert fv.misses(led, chain, pts, inc, NOW) == 1 and led["manques"][0]["incident"] == "grave"
+    chain["ESCALADE_VIOLENCE"]["verification"]["manques_gravite"] = 2   # réglable par chaîne
+    assert fv.misses({"predictions": [], "manques": []}, chain, pts, inc, NOW) == 2
+
+
+def test_reprise_du_registre_une_seule_fois():
+    t = NOW.timestamp()
+    led = {"predictions": [{"id": "a", "fin": t - 3 * 86400, "issue": "confirmee", "preuves": [1]},
+                           {"id": "b", "fin": t - 3 * 86400, "issue": "non_confirmee", "humain": True},
+                           {"id": "c", "fin": t - 40 * 86400, "issue": "confirmee"}], "manques": [{"t": t}] * 5}
+    msg = fv.migrate(led, NOW)
+    assert "1 prévision(s) revérifiée(s), 5 manque(s)" in msg and led["version"] == fv.LEDGER_VERSION
+    assert "issue" not in led["predictions"][0] and led["predictions"][1]["issue"] == "non_confirmee"
+    assert led["predictions"][2]["issue"] == "confirmee" and led["manques"] == []
+    assert fv.migrate(led, NOW) == ""

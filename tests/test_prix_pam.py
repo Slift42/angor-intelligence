@@ -125,3 +125,63 @@ def test_source_declaree_et_libelles():
     assert src[indicators.SOURCES["wfp"]]["rel"] == "A"
     js = (indicators.ROOT / "docs" / "foresight.js").read_text(encoding="utf-8")
     assert js.count("food_prices:") == 2 and js.count("fuel_prices:") == 2 and js.count("ind_src_wfp:") == 2
+
+
+class _Resp:
+    def __init__(self, code):
+        self.status_code = code
+
+
+def _http_error(code):
+    import requests
+    return requests.HTTPError(f"{code} Server Error", response=_Resp(code))
+
+
+def test_erreur_500_page_reduite_puis_valeurs_conservees(tmp_path, monkeypatch):
+    """v0.69 : HDX répondait 500 sur les grosses pages ; on réessaie la même position avec une page deux fois plus petite."""
+    monkeypatch.setattr(indicators, "CACHE", tmp_path / "indicators.json")
+    monkeypatch.setenv(indicators.HAPI_ENV, "ZW52")
+    monkeypatch.setattr(indicators, "HAPI_PAGE", 8)
+    monkeypatch.setattr(indicators, "HAPI_MIN_PAGE", 2)
+    food = _serie("SDN", 1, 51, 100, 190) + _serie("SDN", 2, 51, 100, 160) + _serie("SDN", 3, 52, 50, 70)   # 9 lignes
+    calls = []
+
+    def fake_json(url, params=None, **k):
+        if "hapi.humdata.org" not in url or url == indicators.UNHCR_URL:
+            raise OSError("hors ligne")
+        calls.append((params["offset"], params["limit"]))
+        if params["limit"] > 4:
+            raise _http_error(500)
+        rows = food if params["commodity_category"] == "cereals and tubers" else []
+        return {"data": rows[params["offset"]:params["offset"] + params["limit"]]}
+
+    def boom(*a, **k):
+        raise OSError("hors ligne")
+    monkeypatch.setattr(indicators.http, "get_json", fake_json)
+    monkeypatch.setattr(indicators.http, "get", boom)
+    logs = []
+    out = indicators.update(FakeCountries(), logs.append, NOW)
+    assert calls[:4] == [(0, 8), (0, 4), (4, 4), (8, 4)]
+    assert out["SD"]["wfp"]["food"]["n"] == 3
+
+    # panne franche : valeurs précédentes gardées, pas de nouvel essai avant 6 h
+    def down(url, params=None, **k):
+        if "hapi.humdata.org" in url and url != indicators.UNHCR_URL:
+            calls.append("x")
+            raise _http_error(500)
+        raise OSError("hors ligne")
+    monkeypatch.setattr(indicators.http, "get_json", down)
+    cache = json.loads((tmp_path / "indicators.json").read_text(encoding="utf-8"))
+    cache["fetched"]["wfp"] = "2026-12-01T00:00:00+00:00"
+    (tmp_path / "indicators.json").write_text(json.dumps(cache), encoding="utf-8")
+    logs.clear()
+    calls.clear()
+    out = indicators.update(FakeCountries(), logs.append, NOW)
+    assert out["SD"]["wfp"]["food"]["n"] == 3
+    assert any("valeurs précédentes conservées" in m for m in logs)
+    calls.clear()
+    from datetime import timedelta
+    indicators.update(FakeCountries(), logs.append, NOW + timedelta(hours=2))
+    assert calls == []
+    indicators.update(FakeCountries(), logs.append, NOW + timedelta(hours=7))
+    assert calls
