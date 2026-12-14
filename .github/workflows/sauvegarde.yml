@@ -52,7 +52,10 @@ jobs:
           command -v 7z >/dev/null || sudo apt-get install -y p7zip-full
           du -sh data
           mkdir -p sauvegarde
-          7z a -t7z -mx=7 -mhe=on -p"$MOT_DE_PASSE" sauvegarde/memoire-robot.7z data docs/data/profiles.js > /dev/null
+          # v0.66 : profiles.js n'est pas toujours dans le cache ; 7-Zip s'arrête en erreur sur un fichier absent
+          FICHIERS="data"
+          if [ -f docs/data/profiles.js ]; then FICHIERS="$FICHIERS docs/data/profiles.js"; fi
+          7z a -t7z -mx=7 -mhe=on -p"$MOT_DE_PASSE" sauvegarde/memoire-robot.7z $FICHIERS > /dev/null
           ls -l sauvegarde
       - uses: actions/upload-artifact@v4
         with:
