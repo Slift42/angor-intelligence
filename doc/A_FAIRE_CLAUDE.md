@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 14/12/2026 (12 h) | axe A/B | Chaîne `MENACE_MARITIME` (famille « maritime ») sur 29 ports et détroits du monde (`points_maritimes.json`, type `port`) : incidents visant des navires à moins de 300 km (NGA ASAM + presse, 20 langues) ET avis MARAD/ReCAAP ou accélération ; vérification « catégorie ET mot de navire » avec exclusions (camion-citerne, pirates informatiques, Detroit) (v0.64). Recherche de sources sans suite : canaux Telegram des ministères de la santé d'Ouganda et d'Éthiopie (aucun canal officiel confirmé), flux de l'OMS EMRO (page « news » figée depuis 2024, adresses des flux RSS non publiées) | « Séance autonome 2026-12-14 : chaîne de risque « piraterie, attaques de navires » » |
 | 14/12/2026 | axe A/C | Chaîne `VIE_CHERE_TROUBLES` (famille « économie », échelle du pays) : flambée des prix du PAM (céréales, carburants, 12 et 3 mois) ET troubles dans le pays → manifestations, émeutes ; vérification « troubles ET mot de vie chère » en 20 langues ; source Afrique : canal Telegram officiel du NCDC (Nigeria, bulletins épidémiques, cotation A) avec options `keep`/`drop` du connecteur `telegram` (v0.63) | « Séance autonome 2026-12-14 : chaîne « vie chère → émeutes » et bulletins du NCDC » |
 | 10/12/2026 | axe A/B/C | Source santé mondiale CIDRAP (4 flux : fièvres hémorragiques, choléra, dengue, mpox ; cotation B, robots.txt) ; option `drop` du connecteur `rss` contre les faux incidents (recherche, vaccins, fins d'épidémie) ; vérification de `EPIDEMIE_DEPLACEMENTS` en 20 langues avec `mots_exclus` (v0.62) | n° 36 « Séance autonome 2026-12-10 : CIDRAP et vérification santé en 20 langues » |
 | 08/12/2026 | axe A/B | Chaîne `PANNE_ELECTRIQUE` (famille « infrastructures », échelle du pays) : pannes de courant à répétition ou panne nationale ; variables Cloudflare Radar (cause électricité) + presse (20 langues) ; vérification « catégorie ET mot » (`mots_requis`) ; délestages hors d'Europe reconnus par le tri de la presse (v0.59) | n° 33 « Séance autonome 2026-12-08 : chaîne de risque « pannes d'électricité » » |
@@ -108,9 +109,16 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   existe — non cherché le 08/12 ; (3) câbles sous-marins coupés (étiquette `cable-cut` de Cloudflare Radar) : chaîne
   ou variable à part ; (4) lier canicule (chaînes mondiales) et pannes : les chaînes sécurité n'ont pas encore les
   variables météo.
-- Maritime, suite (séance du 04/12) : chaîne « menace maritime » (axe A : incidents NGA ASAM des 30 derniers jours par
-  zone + avis MARAD/ReCAAP/UKMTO + agenda) avec son bloc `verification` (catégories `crime`, `attack`, tag `maritime`) ;
-  points de veille = grands ports et détroits (Bab-el-Mandeb, Ormuz, Malacca, golfe de Guinée).
+- Maritime, suite : ✅ chaîne `MENACE_MARITIME` faite le 14/12 (v0.64, 29 ports et détroits). Suite : (1) après
+  2 semaines, lire sa fiabilité par port ; si Singapour/Batam reste allumé en permanence (nombreux petits vols à bord
+  signalés par ReCAAP), relever le seuil de `maritime_30j` pour ce type de zone ou pondérer par la gravité ; (2) les
+  alertes ReCAAP et MARAD n'entrent que comme avis (`avis_maritime`), pas comme incidents : donner une position aux
+  incidents ReCAAP (coordonnées dans le texte) les ferait compter dans `maritime_7j` ; (3) ajouter des ports si la
+  vérification manque des incidents ailleurs (« pistes d'amélioration » du bilan) ; (4) sources encore à trouver :
+  MDAT-GoG, IMB PRC, UKMTO (pas de flux public trouvé le 03/12).
+- Santé, pistes vérifiées le 14/12 (12 h) sans suite : canal Telegram `ethphi` (EPHI, Éthiopie) repéré par un annuaire
+  mais non lié depuis le site officiel `ephi.gov.et` (seuls X et Facebook y figurent) : ne pas l'ajouter sans preuve
+  qu'il est officiel ; OMS EMRO : page des flux RSS sans adresses, actualités épidémiques non mises à jour depuis 2024.
 - Compteur des sources ajoutées par les séances autonomes, par région : Monde/maritime (toutes mers, d'abord Afrique de
   l'Ouest, mer Rouge, océan Indien, Asie du Sud-Est) : **+1, NGA ASAM (04/12, PR n° 16)** ; Monde/internet : +1
   Cloudflare Radar (03/12) ; Monde/aviation : +1 EASA CZIB (03/12).
@@ -145,6 +153,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 ## Actions en attente de Stef
 
+- PR « Séance autonome 2026-12-14 : chaîne de risque « piraterie, attaques de navires » » (v0.64) : aucune source ni
+  clé nouvelle, aucun crédit à ajouter (NGA, MARAD et ReCAAP sont déjà cités). Après fusion, collecte et `publier.bat` : « Risques à venir » → zone Monde →
+  Famille « Maritime (piraterie, navires) ». Dans le journal de collecte, la ligne « Chaînes sécurité : … » cite
+  `MENACE_MARITIME` quand elle s'allume (attendu les premières semaines : mer Rouge ou golfe de Guinée si la NGA répond ;
+  calme partout si l'API de la NGA reste en erreur 503, la presse seule étant plus rare).
 - PR « Séance autonome 2026-12-14 : chaîne « vie chère → émeutes » et bulletins du NCDC » : après fusion, sur le PC,
   `python collecte.py --only telegram` ; attendu : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine dans le Fil
   (filtre Nigeria), uniquement des bulletins de situation (pas de « symptoms of… ») ; si un message de prévention

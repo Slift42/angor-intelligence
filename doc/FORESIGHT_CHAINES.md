@@ -177,6 +177,16 @@ Les 7 chaînes monde : `TEMPETE_MONDE`, `PLUIE_CRUE_MONDE`, `CHALEUR_MONDE`, `FR
 surveiller »). Un seul point suffit à lever le niveau (points éloignés les uns des autres). Seuils de départ, à revoir
 après deux semaines de journal (`Chaînes monde : … par « critère » = valeur`).
 
+**Points maritimes (v0.64).** `config/foresight/chains/securite/points_maritimes.json` : 29 grands ports, détroits et
+mouillages (mer Rouge et golfe d'Aden, bassin somalien, Ormuz, Suez, golfe de Guinée, Malacca et Singapour, mers de Sulu
+et de Chine méridionale, golfe du Bengale, Pacifique Sud-Est, Brésil, Caraïbes, golfe du Mexique, mer Noire), de type
+`port`, saisis à la main (coordonnées publiques). Seule la chaîne `MENACE_MARITIME` les utilise (`"types": ["port"]`) ;
+les fichiers `points_*.json` du dossier `securite/` ne sont pas lus comme des chaînes. Variables : `maritime_30j`,
+`maritime_7j`, `maritime_anomalie` (incidents visant des navires à moins de 300 km : fiches NGA ASAM étiquetées
+`maritime`, et incidents crime, attaque, terrorisme ou conflit armé de la presse dont le texte contient un des mots
+`MARITIME_WORDS` de `veille/chains_securite.py`, en 20 langues), plus `avis_maritime` (MARAD, ReCAAP). Pour ajouter un
+port : une ligne dans le fichier (identifiant `m-<pays>-<nom>`, `pays` = État côtier dont les eaux sont visées).
+
 ## 6. Les 6 chaînes France
 
 | Code | Condition (résumé) | Impacts | Points min. |

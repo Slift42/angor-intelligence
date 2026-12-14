@@ -1,0 +1,241 @@
+{
+  "_comment": "Chaîne menace maritime (doc/FORESIGHT_APPRENTISSAGE.md, axe A ; séance autonome du 14/12/2026, v0.64). Évaluée aux grands ports et détroits (points_maritimes.json, type port) : incidents visant des navires (piraterie, abordages, détournements, attaques de drones ou de missiles) déjà constatés à moins de 300 km sur 30 jours (NGA ASAM, étiquette maritime, et presse dont le titre parle de navires en 20 langues : veille/chains_securite.py MARITIME_WORDS) ET soit un avis officiel de sûreté maritime en vigueur pour les eaux du pays (MARAD, ReCAAP), soit une accélération des incidents sur 7 jours. Un incident isolé sans avis ni accélération ne déclenche rien. Vérification : un nouvel incident (crime, attaque, terrorisme, conflit armé) à moins de 300 km dont le texte parle de navires (mots_requis), dans la fenêtre plus 3 jours (les bulletins de la NGA paraissent avec quelques jours de retard).",
+  "code": "MENACE_MARITIME",
+  "famille": "maritime",
+  "nom": {
+    "fr": "Piraterie, attaques de navires → escales, routes maritimes",
+    "en": "Piracy, attacks on ships → port calls, sea lanes"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "port"
+    ]
+  },
+  "condition": {
+    "op": "ET",
+    "items": [
+      {
+        "var": "maritime_30j",
+        "de": 0,
+        "a": 5,
+        "label": {
+          "fr": "Incidents visant des navires à moins de 300 km sur 30 jours (0 → 5)",
+          "en": "Incidents against ships within 300 km over 30 days (0 → 5)"
+        }
+      },
+      {
+        "op": "OU",
+        "label": {
+          "fr": "Avis officiel ou menace qui s'accélère",
+          "en": "Official advisory or accelerating threat"
+        },
+        "items": [
+          {
+            "var": "avis_maritime",
+            "de": 0,
+            "a": 1,
+            "label": {
+              "fr": "Avis de sûreté maritime en vigueur pour les eaux du pays (MARAD, ReCAAP)",
+              "en": "Maritime security advisory in force for the country's waters (MARAD, ReCAAP)"
+            }
+          },
+          {
+            "var": "maritime_anomalie",
+            "de": 1.5,
+            "a": 3,
+            "label": {
+              "fr": "Incidents maritimes en hausse (× 1,5 → × 3 le rythme des 23 jours précédents)",
+              "en": "Maritime incidents rising (× 1.5 → × 3 the pace of the previous 23 days)"
+            }
+          },
+          {
+            "var": "maritime_7j",
+            "de": 1,
+            "a": 4,
+            "label": {
+              "fr": "Incidents visant des navires à moins de 300 km sur 7 jours (1 → 4)",
+              "en": "Incidents against ships within 300 km over 7 days (1 → 4)"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Nouveaux abordages, vols à bord, enlèvements d'équipages ou attaques de navires près du port ou du détroit : escales retardées, déroutements (cap de Bonne-Espérance), surprimes d'assurance « risque de guerre », équipages et voyageurs exposés.",
+    "en": "New boardings, thefts on board, crew kidnappings or attacks on ships near the port or strait: delayed port calls, rerouting (Cape of Good Hope), war-risk insurance surcharges, crews and travellers exposed."
+  },
+  "impacts": [
+    {
+      "secteur": "sûreté",
+      "plateau": "SUR",
+      "delai_h": 0,
+      "duree_h": 168,
+      "hausse": 15
+    },
+    {
+      "secteur": "voyage",
+      "plateau": "TRAV",
+      "delai_h": 0,
+      "duree_h": 168,
+      "hausse": 10
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Un port ou un détroit suffit.",
+    "en": "One port or strait is enough."
+  },
+  "verification": {
+    "categories": [
+      "armed_conflict",
+      "attack",
+      "crime",
+      "terrorism"
+    ],
+    "mots_requis": true,
+    "rayon_km": 300,
+    "marge_h": 72,
+    "mots": [
+      "maritime",
+      "vessel",
+      "ship",
+      "tanker",
+      "cargo ship",
+      "container ship",
+      "bulk carrier",
+      "merchant ship",
+      "fishing boat",
+      "fishing vessel",
+      "dhow",
+      "skiff",
+      "piracy",
+      "pirate",
+      "sea robbery",
+      "armed robbery at sea",
+      "boarded",
+      "hijacked ship",
+      "crew kidnapped",
+      "kidnapped crew",
+      "seafarer",
+      "at anchor",
+      "seaport",
+      "strait of",
+      "red sea",
+      "gulf of aden",
+      "gulf of guinea",
+      "navire",
+      "navires",
+      "bateau",
+      "chalutier",
+      "piraterie",
+      "pirates",
+      "marins",
+      "équipage",
+      "détroit de",
+      "détroit d'ormuz",
+      "golfe de guinée",
+      "mer rouge",
+      "buque",
+      "barco",
+      "embarcación",
+      "piratería",
+      "piratas",
+      "tripulación",
+      "tripulantes",
+      "navio",
+      "embarcação",
+      "pirataria",
+      "tripulação",
+      "schiff*",
+      "frachter",
+      "piraten",
+      "gemi",
+      "gemiye",
+      "gemide",
+      "gemisi",
+      "gemiler*",
+      "deniz haydut*",
+      "судн*",
+      "танкер*",
+      "пират*",
+      "сухогруз*",
+      "سفينة",
+      "سفن",
+      "ناقلة نفط",
+      "قرصنة",
+      "قراصنة",
+      "البحر الأحمر",
+      "نفتکش",
+      "دزدان دریایی",
+      "بحری جہاز",
+      "بحری قزاق",
+      "समुद्री डाकू",
+      "समुद्री लुटेरे",
+      "मालवाहक जहाज",
+      "জলদস্যু",
+      "পণ্যবাহী জাহাজ",
+      "海盗",
+      "货船",
+      "油轮",
+      "船只",
+      "海賊",
+      "船舶",
+      "タンカー",
+      "해적",
+      "선박",
+      "유조선",
+      "kapal",
+      "perompak*",
+      "bajak laut",
+      "barko",
+      "cướp biển",
+      "tàu chở dầu",
+      "tàu cá",
+      "โจรสลัด",
+      "เรือประมง",
+      "เรือบรรทุกน้ำมัน",
+      "meli",
+      "maharamia",
+      "burcad badeed",
+      "jirgin ruwa",
+      "መርከብ"
+    ],
+    "mots_exclus": [
+      "blood vessel",
+      "blood vessels",
+      "tanker truck",
+      "fuel tanker",
+      "tanker explosion",
+      "petrol tanker",
+      "camion-citerne",
+      "software piracy",
+      "digital piracy",
+      "pirate party",
+      "pirate radio",
+      "pirated",
+      "pirates informatiques",
+      "pirate informatique",
+      "boarded a flight",
+      "boarded the plane",
+      "boarded a bus",
+      "marins-pompiers",
+      "kapal terbang"
+    ]
+  },
+  "cascade": [
+    {
+      "fr": "Déroutement des porte-conteneurs et des pétroliers, hausse du fret et des délais",
+      "en": "Container ships and tankers rerouted, higher freight rates and delays"
+    },
+    {
+      "fr": "Escorte navale, zone à haut risque déclarée par les assureurs (Joint War Committee)",
+      "en": "Naval escort, high-risk area listed by insurers (Joint War Committee)"
+    },
+    {
+      "fr": "Enlèvements d'équipages et demandes de rançon",
+      "en": "Crew kidnappings and ransom demands"
+    }
+  ]
+}

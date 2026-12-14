@@ -1,0 +1,296 @@
+{
+  "_comment": "Points de veille maritimes de la chaîne MENACE_MARITIME (séance autonome du 14/12/2026, plan doc/FORESIGHT_APPRENTISSAGE.md, axe A) : grands ports, détroits et mouillages où les signalements de piraterie, d'abordages et d'attaques de navires se concentrent (zones des bulletins NGA ASAM, ReCAAP, MARAD et du JWC). Coordonnées publiques (port ou centre du détroit, arrondies au centième de degré). type = port ; pays = État côtier dont les eaux sont visées (pour un détroit : l'État dont la côte est la plus proche). Ne contient aucune donnée personnelle.",
+  "source": "Coordonnées publiques des ports et détroits (saisie manuelle)",
+  "points": [
+    {
+      "id": "m-ye-bab-el-mandeb",
+      "nom": "Détroit de Bab-el-Mandeb",
+      "type": "port",
+      "pays": "YE",
+      "dep": "YE",
+      "lat": 12.6,
+      "lon": 43.33,
+      "zone": "Mer Rouge / golfe d'Aden"
+    },
+    {
+      "id": "m-ye-hodeidah",
+      "nom": "Port de Hodeïda",
+      "type": "port",
+      "pays": "YE",
+      "dep": "YE",
+      "lat": 14.8,
+      "lon": 42.95,
+      "zone": "Mer Rouge"
+    },
+    {
+      "id": "m-ye-aden",
+      "nom": "Port d'Aden",
+      "type": "port",
+      "pays": "YE",
+      "dep": "YE",
+      "lat": 12.79,
+      "lon": 45.03,
+      "zone": "Golfe d'Aden"
+    },
+    {
+      "id": "m-dj-djibouti",
+      "nom": "Port de Djibouti",
+      "type": "port",
+      "pays": "DJ",
+      "dep": "DJ",
+      "lat": 11.6,
+      "lon": 43.13,
+      "zone": "Golfe d'Aden"
+    },
+    {
+      "id": "m-so-bosaso",
+      "nom": "Bosaso (golfe d'Aden)",
+      "type": "port",
+      "pays": "SO",
+      "dep": "SO",
+      "lat": 11.28,
+      "lon": 49.18,
+      "zone": "Golfe d'Aden / bassin somalien"
+    },
+    {
+      "id": "m-so-hobyo",
+      "nom": "Côte somalienne (Hobyo)",
+      "type": "port",
+      "pays": "SO",
+      "dep": "SO",
+      "lat": 5.35,
+      "lon": 48.53,
+      "zone": "Bassin somalien / océan Indien"
+    },
+    {
+      "id": "m-ke-mombasa",
+      "nom": "Port de Mombasa",
+      "type": "port",
+      "pays": "KE",
+      "dep": "KE",
+      "lat": -4.06,
+      "lon": 39.67,
+      "zone": "Océan Indien"
+    },
+    {
+      "id": "m-eg-port-said",
+      "nom": "Canal de Suez (Port-Saïd)",
+      "type": "port",
+      "pays": "EG",
+      "dep": "EG",
+      "lat": 31.26,
+      "lon": 32.3,
+      "zone": "Canal de Suez"
+    },
+    {
+      "id": "m-ir-bandar-abbas",
+      "nom": "Détroit d'Ormuz (Bandar Abbas)",
+      "type": "port",
+      "pays": "IR",
+      "dep": "IR",
+      "lat": 27.18,
+      "lon": 56.27,
+      "zone": "Détroit d'Ormuz"
+    },
+    {
+      "id": "m-ae-fujairah",
+      "nom": "Fujaïrah (golfe d'Oman)",
+      "type": "port",
+      "pays": "AE",
+      "dep": "AE",
+      "lat": 25.12,
+      "lon": 56.34,
+      "zone": "Golfe d'Oman"
+    },
+    {
+      "id": "m-ng-lagos-apapa",
+      "nom": "Port de Lagos (Apapa)",
+      "type": "port",
+      "pays": "NG",
+      "dep": "NG",
+      "lat": 6.44,
+      "lon": 3.36,
+      "zone": "Golfe de Guinée"
+    },
+    {
+      "id": "m-ng-bonny",
+      "nom": "Bonny (delta du Niger)",
+      "type": "port",
+      "pays": "NG",
+      "dep": "NG",
+      "lat": 4.45,
+      "lon": 7.17,
+      "zone": "Golfe de Guinée"
+    },
+    {
+      "id": "m-bj-cotonou",
+      "nom": "Port de Cotonou",
+      "type": "port",
+      "pays": "BJ",
+      "dep": "BJ",
+      "lat": 6.35,
+      "lon": 2.43,
+      "zone": "Golfe de Guinée"
+    },
+    {
+      "id": "m-ci-abidjan",
+      "nom": "Port d'Abidjan",
+      "type": "port",
+      "pays": "CI",
+      "dep": "CI",
+      "lat": 5.28,
+      "lon": -4.01,
+      "zone": "Golfe de Guinée"
+    },
+    {
+      "id": "m-cm-douala",
+      "nom": "Port de Douala",
+      "type": "port",
+      "pays": "CM",
+      "dep": "CM",
+      "lat": 4.05,
+      "lon": 9.7,
+      "zone": "Golfe de Guinée"
+    },
+    {
+      "id": "m-st-sao-tome",
+      "nom": "São Tomé (golfe de Guinée)",
+      "type": "port",
+      "pays": "ST",
+      "dep": "ST",
+      "lat": 0.34,
+      "lon": 6.73,
+      "zone": "Golfe de Guinée"
+    },
+    {
+      "id": "m-id-batam",
+      "nom": "Détroit de Singapour (Batam)",
+      "type": "port",
+      "pays": "ID",
+      "dep": "ID",
+      "lat": 1.13,
+      "lon": 104.05,
+      "zone": "Détroit de Singapour"
+    },
+    {
+      "id": "m-my-port-klang",
+      "nom": "Détroit de Malacca (Port Klang)",
+      "type": "port",
+      "pays": "MY",
+      "dep": "MY",
+      "lat": 3.0,
+      "lon": 101.39,
+      "zone": "Détroit de Malacca"
+    },
+    {
+      "id": "m-id-belawan",
+      "nom": "Port de Belawan",
+      "type": "port",
+      "pays": "ID",
+      "dep": "ID",
+      "lat": 3.78,
+      "lon": 98.69,
+      "zone": "Détroit de Malacca"
+    },
+    {
+      "id": "m-ph-jolo",
+      "nom": "Mer de Sulu (Jolo)",
+      "type": "port",
+      "pays": "PH",
+      "dep": "PH",
+      "lat": 6.05,
+      "lon": 121.0,
+      "zone": "Mers de Sulu et de Célèbes"
+    },
+    {
+      "id": "m-bd-chittagong",
+      "nom": "Port de Chittagong",
+      "type": "port",
+      "pays": "BD",
+      "dep": "BD",
+      "lat": 22.31,
+      "lon": 91.8,
+      "zone": "Golfe du Bengale"
+    },
+    {
+      "id": "m-vn-vung-tau",
+      "nom": "Vũng Tàu",
+      "type": "port",
+      "pays": "VN",
+      "dep": "VN",
+      "lat": 10.35,
+      "lon": 107.07,
+      "zone": "Mer de Chine méridionale"
+    },
+    {
+      "id": "m-pe-callao",
+      "nom": "Port du Callao",
+      "type": "port",
+      "pays": "PE",
+      "dep": "PE",
+      "lat": -12.05,
+      "lon": -77.15,
+      "zone": "Pacifique Sud-Est"
+    },
+    {
+      "id": "m-ec-guayaquil",
+      "nom": "Port de Guayaquil",
+      "type": "port",
+      "pays": "EC",
+      "dep": "EC",
+      "lat": -2.27,
+      "lon": -79.91,
+      "zone": "Pacifique Sud-Est"
+    },
+    {
+      "id": "m-br-santos",
+      "nom": "Port de Santos",
+      "type": "port",
+      "pays": "BR",
+      "dep": "BR",
+      "lat": -23.96,
+      "lon": -46.3,
+      "zone": "Atlantique Sud-Ouest"
+    },
+    {
+      "id": "m-ht-port-au-prince",
+      "nom": "Port de Port-au-Prince",
+      "type": "port",
+      "pays": "HT",
+      "dep": "HT",
+      "lat": 18.55,
+      "lon": -72.35,
+      "zone": "Caraïbes"
+    },
+    {
+      "id": "m-mx-ciudad-del-carmen",
+      "nom": "Baie de Campeche (Ciudad del Carmen)",
+      "type": "port",
+      "pays": "MX",
+      "dep": "MX",
+      "lat": 18.65,
+      "lon": -91.83,
+      "zone": "Golfe du Mexique"
+    },
+    {
+      "id": "m-ua-odesa",
+      "nom": "Port d'Odessa",
+      "type": "port",
+      "pays": "UA",
+      "dep": "UA",
+      "lat": 46.48,
+      "lon": 30.73,
+      "zone": "Mer Noire"
+    },
+    {
+      "id": "m-ru-novorossiysk",
+      "nom": "Port de Novorossiisk",
+      "type": "port",
+      "pays": "RU",
+      "dep": "RU",
+      "lat": 44.72,
+      "lon": 37.77,
+      "zone": "Mer Noire"
+    }
+  ]
+}
