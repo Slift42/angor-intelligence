@@ -54,6 +54,7 @@ def compute(events, advisories, now, cfg=None):
         weight = cw.get(ev.get("confidence", "high"), 1.0)
         if "auto-detected" in ev.get("tags", []):
             weight *= cfg["auto_detected_weight"]
+        weight *= ev.get("source_weight", 1.0)   # v0.71 : historique de la source (veille/quality.py, learn_auto)
         value = pts.get(ev["severity"], 1) * weight
         if group in ("security", "political"):
             sec[iso] = sec.get(iso, 0) + value

@@ -24,8 +24,10 @@
 Cotation automatique, indicative : l'analyste la corrige via verified.json (champ "admiralty").
 """
 import re
+from datetime import timedelta
 
 from . import config
+from .model import parse_iso
 
 OFFICIAL = {"USGS", "EMSC", "CDC", "GDACS", "NASA EONET", "WHO", "IODA", "Cloudflare Radar", "UCDP", "NWS", "Meteoalarm", "CISA",
             "MEAE", "FCDO", "NOAA NHC", "Smithsonian GVP", "Copernicus EMS", "PTWC", "NTWC", "ECDC", "Auswärtiges Amt", "Vigicrues",
@@ -54,6 +56,10 @@ SENSORS |= {"JTWC"}
 _REF = None
 _LETTER = None
 _ADJ = {}   # source → décalage de lettre appris des décisions de l'analyste (+1 = moins fiable)
+_AUTO_ADJ = {}   # v0.71 : décalage appris automatiquement (recoupements, démentis) quand l'analyste ne s'est pas prononcé
+_WEIGHT = {}     # v0.71 : source → poids dans la note de risque des pays (0,5 à 1,15)
+# v0.71 – pondération apprise : fiches de 3 à 60 jours (le recoupement a eu le temps de se faire), 15 fiches au moins
+AUTO_DAYS, AUTO_MIN_N = (3, 60), 15
 LETTERS = "ABCDEF"  # domaine ou nom du média → lettre de fiabilité (catalogue : 5e champ, sinon « B »)
 
 
@@ -92,7 +98,7 @@ def _src_key(src):
 
 
 def _shift(letter, key):
-    d = _ADJ.get(key, 0)
+    d = _ADJ[key] if key in _ADJ else _AUTO_ADJ.get(key, 0)
     if not d:
         return letter
     i = min(len(LETTERS) - 1, max(1, LETTERS.index(letter) + d))  # jamais « A » par apprentissage
@@ -107,7 +113,7 @@ def _letter(src):
     for k in (src.get("site"), _dom(src.get("url")), (src.get("name") or "").lower()):
         if k and k in _LETTER:
             return _shift(_LETTER[k], key)
-    if key in _ADJ:  # source hors catalogue mais jugée par l'analyste : lettre par défaut de la presse (C)
+    if key in _ADJ or key in _AUTO_ADJ:  # hors catalogue mais jugée (analyste ou historique) : lettre de la presse (C)
         return _shift("C", key)
     return None
 
@@ -147,6 +153,96 @@ def learn(store, events, verified):
         table.append({"source": st["name"], "key": key, "decisions": n, "false_rate": round(fr, 2), "adjust": adj})
     table.sort(key=lambda r: (-r["decisions"], r["source"]))
     return table[:100]
+
+
+def _status(ev):
+    """Sort d'une fiche : « contredite » (démenti, capteurs muets, infirmée), « recoupée » (≥ 2 sources indépendantes
+    ou validée par l'analyste) ou « seule »."""
+    v = (ev.get("verified") or {}).get("status")
+    if v == "false" or ev.get("disputed") or ev.get("unconfirmed"):
+        return "contra"
+    if v in ("verified", "corrected") or (ev.get("corroboration") or {}).get("independent", 0) >= 2:
+        return "corr"
+    return "alone"
+
+
+def weight_for(n, corr, contra):
+    """Poids d'une source d'après son historique. Une source souvent contredite pèse moins ; une source souvent
+    recoupée et jamais contredite pèse un peu plus. Être seule à rapporter un fait (presse locale) n'est pas une faute."""
+    if n < AUTO_MIN_N:
+        return 1.0
+    cr, rr = contra / n, corr / n
+    if cr >= 0.3:
+        return 0.5
+    if cr >= 0.15:
+        return 0.75
+    if n >= 20 and rr >= 0.5 and cr < 0.05:
+        return 1.15
+    return 1.0
+
+
+def learn_auto(events, now, verified=None):
+    """Pondération apprise (v0.71), sans décision de l'analyste : pour chaque source de presse, part de ses fiches
+    recoupées par d'autres sources indépendantes et part de ses fiches contredites (démenti, séisme ou cyclone sans
+    mesure officielle, infirmée par l'analyste), sur les fiches de 3 à 60 jours. Fixe le poids de chaque source dans la
+    note de risque des pays (source_weight) et, à poids 0,5, abaisse sa lettre de fiabilité (sauf avis de l'analyste)."""
+    verified = verified or {}
+    lo, hi = now - timedelta(days=AUTO_DAYS[1]), now - timedelta(days=AUTO_DAYS[0])
+    official = {n.lower() for n in OFFICIAL}
+    stats = {}
+    for ev in events:
+        try:
+            d = parse_iso(ev["date"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if not d or not lo <= d <= hi or ev.get("source") in OFFICIAL or ev.get("source") == "GDELT":
+            continue
+        v = verified.get(ev.get("id"))
+        st = _status({**ev, "verified": v} if v else ev)
+        seen = set()
+        for src in ev.get("sources") or []:
+            key = _src_key(src)
+            if not key or key in official or key in seen:
+                continue
+            seen.add(key)
+            row = stats.setdefault(key, {"name": src.get("name") or key, "n": 0, "corr": 0, "contra": 0})
+            row["n"] += 1
+            if st != "alone":
+                row[st] += 1
+    _WEIGHT.clear()
+    _AUTO_ADJ.clear()
+    table = {}
+    for key, r in stats.items():
+        w = weight_for(r["n"], r["corr"], r["contra"])
+        if w != 1.0:
+            _WEIGHT[key] = w
+        if w <= 0.5:
+            _AUTO_ADJ[key] = 1
+        elif w > 1.0:
+            _AUTO_ADJ[key] = -1
+        table[key] = {"source": r["name"], "key": key, "n": r["n"], "corr_rate": round(r["corr"] / r["n"], 2),
+                      "contra_rate": round(r["contra"] / r["n"], 2), "weight": w}
+    return table
+
+
+def source_weight(ev):
+    """Poids d'une fiche dans la note de risque : celui de sa meilleure source (1 pour les sources officielles et les
+    fiches validées par l'analyste)."""
+    if ev.get("source") in OFFICIAL or (ev.get("verified") or {}).get("status") in ("verified", "corrected"):
+        return 1.0
+    ws = [_WEIGHT.get(_src_key(s), 1.0) for s in ev.get("sources") or []]
+    return max(ws) if ws else 1.0
+
+
+def merge_tables(analyst, auto):
+    """Tableau publié dans « État des sources » : décisions de l'analyste et historique automatique, source par source."""
+    rows = {r["key"]: dict(r) for r in analyst}
+    for key, a in auto.items():
+        rows.setdefault(key, {"source": a["source"], "key": key, "decisions": 0, "false_rate": 0, "adjust": 0})
+        rows[key].update({k: a[k] for k in ("n", "corr_rate", "contra_rate", "weight")})
+    out = list(rows.values())
+    out.sort(key=lambda r: (not (r.get("adjust") or r.get("weight", 1) != 1), -r.get("decisions", 0), -r.get("n", 0), r["source"]))
+    return out[:100]
 
 
 def _is_reference(name):
@@ -234,5 +330,8 @@ def filter_and_rate(events, verified=None):
             ev["confidence"] = "high"
             ev["tags"] = [t for t in ev.get("tags") or [] if t not in ("unverified", "auto-detected")] + ["verified"]
         ev["admiralty"] = (v or {}).get("admiralty") or rate(ev)
+        w = source_weight(ev)
+        if w != 1.0:
+            ev["source_weight"] = w
         kept.append(ev)
     return kept

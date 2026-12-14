@@ -52,7 +52,7 @@
       why_crisis: n => `Crise en cours · ${n} incidents liés`, why_toll: 'Bilan humain signalé', why_multi: n => `Recoupé par ${n} sources`,
       why_risk: l => `Pays à risque ${l}`, why_official: 'Alerte officielle', why_verified: 'Vérifié par un analyste',
       sr_countries: 'Pays', sr_cities: 'Villes', sr_events: 'Incidents', sr_reports: 'Rapports', sr_sites: 'Mes sites',
-      an_quick_ok: 'Valider', an_quick_false: 'Fausse alerte', sq_title: 'Qualité mesurée des sources', sq_hint: 'Décisions de l’analyste · part de fausses alertes. ↓ : lettre de fiabilité abaissée automatiquement, ↑ : relevée.', an_menu: 'Mode analyste', an_save: n => `Enregistrer (${n})`,
+      an_quick_ok: 'Valider', an_quick_false: 'Fausse alerte', sq_title: 'Qualité mesurée des sources', sq_hint: 'Fiches des 60 derniers jours · part recoupée par d’autres sources / part contredite (démenti, capteurs muets), et décisions de l’analyste. Poids : place de la source dans la note de risque des pays. ↓ : lettre de fiabilité abaissée, ↑ : relevée.', sq_row: (n, c, x) => `${n} fiches · ${c} % recoupées · ${x} % contredites`, sq_dec: (n, f) => `${n} décision(s) · ${f} % fausses`, sq_w: 'poids', an_menu: 'Mode analyste', an_save: n => `Enregistrer (${n})`,
       an_saved: 'Décisions enregistrées dans config/verified.json : double-cliquez sur publier.bat pour les appliquer.',
       rf_title: 'Actualiser : dernières données, ou lancer une collecte immédiate', rf_checking: 'Recherche des dernières données…',
       rf_new: 'Nouvelles données disponibles : rechargement…', rf_started: 'Collecte lancée : nouvelles données dans 5 minutes environ. La carte se mettra à jour toute seule.',
@@ -254,7 +254,7 @@
       why_crisis: n => `Ongoing crisis · ${n} linked incidents`, why_toll: 'Casualties reported', why_multi: n => `Corroborated by ${n} sources`,
       why_risk: l => `${l} risk country`, why_official: 'Official alert', why_verified: 'Verified by an analyst',
       sr_countries: 'Countries', sr_cities: 'Cities', sr_events: 'Incidents', sr_reports: 'Reports', sr_sites: 'My sites',
-      an_quick_ok: 'Confirm', an_quick_false: 'False alarm', sq_title: 'Measured source quality', sq_hint: 'Analyst decisions · share of false alarms. ↓: reliability letter lowered automatically, ↑: raised.', an_menu: 'Analyst mode', an_save: n => `Save (${n})`,
+      an_quick_ok: 'Confirm', an_quick_false: 'False alarm', sq_title: 'Measured source quality', sq_hint: 'Items from the last 60 days · share corroborated by other sources / share contradicted (denial, silent sensors), and analyst decisions. Weight: the source’s share in country risk scores. ↓: reliability letter lowered, ↑: raised.', sq_row: (n, c, x) => `${n} items · ${c} % corroborated · ${x} % contradicted`, sq_dec: (n, f) => `${n} decision(s) · ${f} % false`, sq_w: 'weight', an_menu: 'Analyst mode', an_save: n => `Save (${n})`,
       an_saved: 'Decisions saved to config/verified.json: double-click publier.bat to apply them.',
       rf_title: 'Refresh: latest data, or start an immediate collection', rf_checking: 'Looking for the latest data…',
       rf_new: 'New data available: reloading…', rf_started: 'Collection started: new data in about 5 minutes. The map will update by itself.',
@@ -2043,7 +2043,10 @@
       ${D.coverage ? `<p class="hint" style="margin-top:8px">${t('cov_breakdown', D.coverage)}</p>` : ''}
       <button class="btn small" id="toggle-analyst">${icon('clipboard-check', 13)}${esc(t('an_menu'))}${state.analyst ? ' ✓' : ''}</button></div>
       ${(D.source_quality || []).length ? `<div class="d-sec"><h3>${esc(t('sq_title'))}</h3><div class="hint">${esc(t('sq_hint'))}</div><ul class="mini-list">${D.source_quality.slice(0, 15).map(r =>
-        `<li><span class="t">${esc(r.source)}</span><span class="w">${r.decisions} · ${Math.round(r.false_rate * 100)} %${r.adjust ? (r.adjust > 0 ? ' ↓' : ' ↑') : ''}</span></li>`).join('')}</ul></div>` : ''}
+        { const adj = r.adjust || (r.weight != null && r.weight <= 0.5 ? 1 : r.weight > 1 ? -1 : 0);
+          const parts = [r.n ? t('sq_row', r.n, Math.round(r.corr_rate * 100), Math.round(r.contra_rate * 100)) : '', r.decisions ? t('sq_dec', r.decisions, Math.round(r.false_rate * 100)) : '',
+            r.weight != null && r.weight !== 1 ? `${t('sq_w')} ${String(r.weight).replace('.', state.lang === 'en' ? '.' : ',')}` : ''].filter(Boolean);
+          return `<li><span class="t">${esc(r.source)}</span><span class="w">${esc(parts.join(' · '))}${adj ? (adj > 0 ? ' ↓' : ' ↑') : ''}</span></li>`; }).join('')}</ul></div>` : ''}
       ${triageSection()}
       ${outletsSection()}
       <div class="d-sec"><ul class="mini-list" style="gap:10px">${rows}</ul></div>

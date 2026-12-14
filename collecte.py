@@ -293,6 +293,8 @@ def main():
     all_events = corroborate.run(all_events, context_items, log)
     # validations de l'analyste (config/verified.json) + cotation de l'Amirauté sur chaque incident
     source_quality = quality.learn(store, all_events, verified)  # sources souvent infirmées : lettre abaissée
+    # v0.71 : pondération apprise sans l'analyste (recoupements, démentis), poids dans la note de risque des pays
+    source_quality = quality.merge_tables(source_quality, quality.learn_auto(all_events, now, verified))
     all_events = quality.filter_and_rate(all_events, verified)
     all_events.sort(key=lambda e: e["date"], reverse=True)
     # 30 derniers jours dans data.js (chargement rapide) ; au-delà, archives mensuelles chargées à la demande
