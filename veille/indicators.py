@@ -31,6 +31,7 @@ import os
 import re
 import statistics
 import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -51,11 +52,21 @@ ECB_URL = "https://data-api.ecb.europa.eu/service/data/IRS/M..L.L40.CI.0000.EUR.
 HAPI_URL = "https://hapi.humdata.org/api/v2/food-security-nutrition-poverty/food-prices-market-monitor"
 HAPI_ENV = "HDX_HAPI_APP_IDENTIFIER"
 EW_CONFIG = ROOT / "config" / "early_warning.json"   # porte déjà l'app_identifier HAPI de l'alerte précoce (v0.27)
-HAPI_PAGE, HAPI_MAX_PAGES, HAPI_BUDGET_S = 2000, 150, 240
+HAPI_PAGE, HAPI_MAX_PAGES = 2000, 150
 # v0.69 : le 14/12, la première page de 10 000 lignes répondait « 500 Internal Server Error » (requête mondiale trop
 # lourde pour le serveur d'HDX) ; pages de 2 000 lignes et, sur une erreur 5xx, nouvel essai avec une page deux fois
 # plus petite (jusqu'à HAPI_MIN_PAGE)
 HAPI_MIN_PAGE = 250
+# v0.72 : même à 250 lignes, la requête MONDIALE échouait (500) : le serveur d'HDX ne tient pas le filtre sur tous les
+# pays à la fois. On interroge donc pays par pays (location_code), 4 à la fois, toutes catégories de produits d'un coup
+# (tri par catégorie ensuite). Pays suivis par le PAM (VAM) ; ceux absents de notre carte sont sautés.
+WFP_COUNTRIES = ("AFG", "AGO", "ARM", "BDI", "BEN", "BFA", "BGD", "BOL", "BTN", "CAF", "CIV", "CMR", "COD", "COG", "COL",
+                 "DJI", "DOM", "DZA", "ECU", "EGY", "ETH", "GHA", "GIN", "GMB", "GNB", "GTM", "HND", "HTI", "IDN", "IND",
+                 "IRN", "IRQ", "JOR", "KEN", "KGZ", "KHM", "LAO", "LBN", "LBR", "LBY", "LKA", "LSO", "MDA", "MDG", "MLI",
+                 "MMR", "MOZ", "MRT", "MWI", "NAM", "NER", "NGA", "NIC", "NPL", "PAK", "PER", "PHL", "PSE", "RWA", "SDN",
+                 "SEN", "SLE", "SLV", "SOM", "SSD", "SWZ", "SYR", "TCD", "TGO", "TJK", "TLS", "TUR", "TZA", "UGA", "UKR",
+                 "VEN", "YEM", "ZAF", "ZMB", "ZWE")
+HAPI_WORKERS, WFP_COUNTRY_PAGES, WFP_BUDGET_S = 4, 10, 300
 # volet → (catégorie de produits HAPI, filtre sur le nom du produit, nombre minimal de séries par pays)
 WFP_BASKETS = {"food": ("cereals and tubers", None, 3), "fuel": ("non-food", r"fuel|diesel|petrol|gasoline|kerosene", 2)}
 FOOD_YOY, FOOD_M3 = 30.0, 20.0   # seuils (en %) de la flambée : sur 12 mois ou sur 3 mois
@@ -214,39 +225,64 @@ def parse_wfp(rows, iso3_to_iso2, now, name_filter=None, min_series=3):
     return out
 
 
+def _hapi_pages(params, deadline, max_pages):
+    """Toutes les pages d'une requête HAPI ; sur une erreur 5xx, même position avec une page deux fois plus petite."""
+    rows, size, offset = [], HAPI_PAGE, 0
+    for _ in range(max_pages * 4):
+        if time.monotonic() > deadline:
+            raise TimeoutError("budget de temps épuisé")
+        try:
+            data = http.get_json(HAPI_URL, params={**params, "limit": size, "offset": offset}, timeout=60, retries=1)
+        except Exception as exc:
+            code = getattr(getattr(exc, "response", None), "status_code", None)
+            if code and code >= 500 and size > HAPI_MIN_PAGE:
+                size //= 2
+                continue
+            raise
+        batch = (data or {}).get("data") if isinstance(data, dict) else None
+        if not isinstance(batch, list):
+            raise ValueError("réponse HAPI sans « data »")
+        rows.extend(batch)
+        offset += len(batch)
+        if len(batch) < size or offset >= HAPI_PAGE * max_pages:
+            break
+    return rows
+
+
 def _wfp(app_id, iso3_to_iso2, now, log):
-    """Prix du PAM par HDX HAPI, page par page (au plus HAPI_MAX_PAGES pages de HAPI_PAGE lignes et HAPI_BUDGET_S s)."""
+    """Prix du PAM par HDX HAPI, pays par pays (v0.72), HAPI_WORKERS requêtes à la fois, budget WFP_BUDGET_S s."""
     y, m = divmod(now.year * 12 + now.month - 1 - 16, 12)
     start = f"{y:04d}-{m + 1:02d}-01"
-    t0, out = time.monotonic(), {}
+    deadline = time.monotonic() + WFP_BUDGET_S
+    todo = [c for c in WFP_COUNTRIES if c in iso3_to_iso2]
+    rows, failed, last_exc = [], [], None
+    base = {"app_identifier": app_id, "price_type": "Retail", "start_date": start, "output_format": "json"}
+    ex = ThreadPoolExecutor(HAPI_WORKERS)
+    try:
+        futs = {ex.submit(_hapi_pages, {**base, "location_code": c}, deadline, WFP_COUNTRY_PAGES): c for c in todo}
+        pending = set(futs)
+        while pending:
+            done, pending = wait(pending, timeout=max(0.0, deadline - time.monotonic() + 5), return_when=FIRST_COMPLETED)
+            if not done:
+                break
+            for f in done:
+                try:
+                    rows.extend(f.result())
+                except Exception as exc:
+                    failed.append(futs[f])
+                    last_exc = exc
+        failed += [futs[f] for f in pending]
+    finally:
+        ex.shutdown(wait=False, cancel_futures=True)
+    if failed:
+        log(f"  Indicateurs : PAM, {len(failed)} pays sur {len(todo)} sans réponse ({', '.join(sorted(failed)[:8])}"
+            f"{'…' if len(failed) > 8 else ''}) ; dernière erreur : {type(last_exc).__name__ if last_exc else 'délai'}")
+    if len(failed) == len(todo) and last_exc:
+        raise last_exc
+    out = {}
     for basket, (category, name_filter, min_series) in WFP_BASKETS.items():
-        rows, truncated, size, offset = [], False, HAPI_PAGE, 0
-        for _ in range(HAPI_MAX_PAGES):
-            if time.monotonic() - t0 > HAPI_BUDGET_S:
-                truncated = True
-                break
-            try:
-                data = http.get_json(HAPI_URL, params={"app_identifier": app_id, "commodity_category": category,
-                                                       "price_type": "Retail", "start_date": start, "output_format": "json",
-                                                       "limit": size, "offset": offset}, timeout=90, retries=1)
-            except Exception as exc:
-                code = getattr(getattr(exc, "response", None), "status_code", None)
-                if code and code >= 500 and size > HAPI_MIN_PAGE:
-                    size //= 2   # serveur surchargé : même position, page plus petite
-                    continue
-                raise
-            batch = (data or {}).get("data") if isinstance(data, dict) else None
-            if not isinstance(batch, list):
-                raise ValueError("réponse HAPI sans « data »")
-            rows.extend(batch)
-            offset += len(batch)
-            if len(batch) < size:
-                break
-        else:
-            truncated = True
-        out[basket] = parse_wfp(rows, iso3_to_iso2, now, name_filter, min_series)
-        if truncated:
-            log(f"  Indicateurs : PAM ({basket}) tronqué à {len(rows)} lignes (plafond de pages ou de temps)")
+        sub = [r for r in rows if isinstance(r, dict) and str(r.get("commodity_category") or "").lower() == category]
+        out[basket] = parse_wfp(sub, iso3_to_iso2, now, name_filter, min_series)
     if not out.get("food"):
         raise ValueError("aucun prix alimentaire exploitable")
     return out

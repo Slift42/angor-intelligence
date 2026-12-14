@@ -4,6 +4,16 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.72 – Prix du PAM : requêtes pays par pays
+
+**Utilisateur.** Les prix des marchés du PAM ne s'étaient jamais chargés : même par pages de 250 lignes, la requête
+mondiale fait tomber le serveur d'HDX (« 500 Internal Server Error »). Le robot interroge désormais les 80 pays suivis
+par le PAM un par un (4 à la fois, 5 minutes au plus, une fois par semaine) ; un pays qui ne répond pas n'empêche plus
+les autres et le journal le nomme. Outil d'essai immédiat : `python -X utf8 tools/test_pam.py`.
+
+**Développeur.** `veille/indicators.py` : `WFP_COUNTRIES`, `_hapi_pages` (repli sur page plus petite en cas de 5xx),
+`_wfp` par pays avec `location_code`, toutes catégories d'un coup puis tri par `commodity_category`.
+
 ## v0.71 – Pondération apprise des sources : recoupements et démentis
 
 **Utilisateur.**

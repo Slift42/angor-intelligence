@@ -68,21 +68,27 @@ class FakeCountries:
     items = [{"iso2": v, "iso3": k} for k, v in ISO3.items()]
 
 
-def test_mise_a_jour_pagination_et_identifiant(tmp_path, monkeypatch):
+def _fuel(iso3, market, base, last):
+    return [dict(r, commodity_category="non-food") for r in _serie(iso3, market, 70, base, last, name="Fuel (diesel)")]
+
+
+def test_mise_a_jour_pays_par_pays_pagination_et_identifiant(tmp_path, monkeypatch):
+    """v0.72 : une requête par pays (location_code), toutes catégories, triées ensuite ; pagination par pays."""
     monkeypatch.setattr(indicators, "CACHE", tmp_path / "indicators.json")
     (tmp_path / "ew.json").write_text(json.dumps({"hapi_app_identifier": "YXBwOm1haWw="}), encoding="utf-8")
     monkeypatch.setattr(indicators, "EW_CONFIG", tmp_path / "ew.json")
     monkeypatch.delenv(indicators.HAPI_ENV, raising=False)
     monkeypatch.setattr(indicators, "HAPI_PAGE", 6)
-    food = _serie("SDN", 1, 51, 100, 190) + _serie("SDN", 2, 51, 100, 160) + _serie("SDN", 3, 52, 50, 70)   # 9 lignes : 2 pages
+    rows = (_serie("SDN", 1, 51, 100, 190) + _serie("SDN", 2, 51, 100, 160) + _serie("SDN", 3, 52, 50, 70)   # 9 lignes : 2 pages
+            + _fuel("HTI", 1, 100, 150) + _fuel("HTI", 2, 100, 140))
     calls = []
 
     def fake_json(url, params=None, **k):
         if "hapi.humdata.org" not in url or url == indicators.UNHCR_URL:   # HCR : tests/test_refugies_hcr.py
             raise OSError("hors ligne")
         calls.append(params)
-        rows = food if params["commodity_category"] == "cereals and tubers" else []
-        return {"data": rows[params["offset"]:params["offset"] + params["limit"]]}
+        mine = [r for r in rows if r["location_code"] == params["location_code"]]
+        return {"data": mine[params["offset"]:params["offset"] + params["limit"]]}
 
     def boom(*a, **k):
         raise OSError("hors ligne")
@@ -90,10 +96,12 @@ def test_mise_a_jour_pagination_et_identifiant(tmp_path, monkeypatch):
     monkeypatch.setattr(indicators.http, "get", boom)
     logs = []
     out = indicators.update(FakeCountries(), logs.append, NOW)
-    assert [c["offset"] for c in calls] == [0, 6, 0]
-    assert all(c["app_identifier"] == "YXBwOm1haWw=" and c["price_type"] == "Retail" and c["start_date"] == "2025-08-01" for c in calls)
+    assert sorted((c["location_code"], c["offset"]) for c in calls) == [("HTI", 0), ("HTI", 6), ("MLI", 0), ("NGA", 0), ("SDN", 0), ("SDN", 6)]
+    assert all(c["app_identifier"] == "YXBwOm1haWw=" and c["price_type"] == "Retail" and c["start_date"] == "2025-08-01"
+               and "commodity_category" not in c for c in calls)
     assert out["SD"]["flags"] == ["food_prices"] and out["SD"]["wfp"]["food"]["yoy"] == 60.0
-    assert any("prix du PAM mis à jour (1 pays alimentation, 0 pays carburant)" in m for m in logs)
+    assert out["HT"]["wfp"]["fuel"]["yoy"] == 45.0 and "food" not in out["HT"]["wfp"]
+    assert any("prix du PAM mis à jour (1 pays alimentation, 1 pays carburant)" in m for m in logs)
     saved = json.loads((tmp_path / "indicators.json").read_text(encoding="utf-8"))
     assert "fetched" in saved and "wfp" in saved["fetched"] and saved["wfp"]["food"]["SD"]["n"] == 3
     # la semaine suivante n'est pas due : aucun nouvel appel
@@ -116,7 +124,7 @@ def test_variable_d_environnement_prioritaire_et_reponse_invalide(tmp_path, monk
     monkeypatch.setattr(indicators.http, "get", fake_json)
     logs = []
     indicators.update(FakeCountries(), logs.append, NOW)
-    assert seen == ["ZW52"] and any("prix du PAM indisponibles (ValueError :" in m for m in logs)
+    assert set(seen) == {"ZW52"} and len(seen) == 4 and any("prix du PAM indisponibles (ValueError :" in m for m in logs)
     assert "wfp" not in json.loads((tmp_path / "indicators.json").read_text(encoding="utf-8")).get("fetched", {})
 
 
@@ -137,8 +145,8 @@ def _http_error(code):
     return requests.HTTPError(f"{code} Server Error", response=_Resp(code))
 
 
-def test_erreur_500_page_reduite_puis_valeurs_conservees(tmp_path, monkeypatch):
-    """v0.69 : HDX répondait 500 sur les grosses pages ; on réessaie la même position avec une page deux fois plus petite."""
+def test_erreur_500_page_reduite_pays_en_echec_et_valeurs_conservees(tmp_path, monkeypatch):
+    """Une erreur 500 réduit la page ; un pays qui ne répond pas n'empêche pas les autres ; panne totale : valeurs gardées."""
     monkeypatch.setattr(indicators, "CACHE", tmp_path / "indicators.json")
     monkeypatch.setenv(indicators.HAPI_ENV, "ZW52")
     monkeypatch.setattr(indicators, "HAPI_PAGE", 8)
@@ -149,11 +157,13 @@ def test_erreur_500_page_reduite_puis_valeurs_conservees(tmp_path, monkeypatch):
     def fake_json(url, params=None, **k):
         if "hapi.humdata.org" not in url or url == indicators.UNHCR_URL:
             raise OSError("hors ligne")
-        calls.append((params["offset"], params["limit"]))
+        calls.append((params["location_code"], params["offset"], params["limit"]))
+        if params["location_code"] == "NGA":
+            raise _http_error(503)
         if params["limit"] > 4:
             raise _http_error(500)
-        rows = food if params["commodity_category"] == "cereals and tubers" else []
-        return {"data": rows[params["offset"]:params["offset"] + params["limit"]]}
+        mine = [r for r in food if r["location_code"] == params["location_code"]]
+        return {"data": mine[params["offset"]:params["offset"] + params["limit"]]}
 
     def boom(*a, **k):
         raise OSError("hors ligne")
@@ -161,8 +171,9 @@ def test_erreur_500_page_reduite_puis_valeurs_conservees(tmp_path, monkeypatch):
     monkeypatch.setattr(indicators.http, "get", boom)
     logs = []
     out = indicators.update(FakeCountries(), logs.append, NOW)
-    assert calls[:4] == [(0, 8), (0, 4), (4, 4), (8, 4)]
+    assert [c for c in calls if c[0] == "SDN"] == [("SDN", 0, 8), ("SDN", 0, 4), ("SDN", 4, 4), ("SDN", 8, 4)]
     assert out["SD"]["wfp"]["food"]["n"] == 3
+    assert any("PAM, 1 pays sur 4 sans réponse (NGA)" in m for m in logs)
 
     # panne franche : valeurs précédentes gardées, pas de nouvel essai avant 6 h
     def down(url, params=None, **k):
