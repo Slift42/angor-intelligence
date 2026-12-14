@@ -4,6 +4,22 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.68 – Bilan des anticipations, étape 1 : une vérification automatique digne de confiance
+
+**Utilisateur.** Le robot confronte déjà chaque prévision de risque aux incidents réellement constatés (page « Risques à
+venir », bilan et synthèse du lundi). Sur 60 jours au 14/12 : 120 pré-alertes confirmées sur 941, et 5 000 « incidents
+manqués ». L'examen montre deux biais, corrigés :
+- 218 fermetures de route de Bison Futé (catégorie « infrastructure ») confirmaient à tort les pré-alertes de grève et
+  comptaient comme incidents manqués des chaînes grève et transport : un événement de trafic routier ne compte plus que
+  si son titre parle bien du risque (grève, blocage…) ;
+- un incident « manqué » doit désormais être de gravité élevée ou critique : un fait divers modéré n'est pas une crise
+  que la chaîne aurait dû voir. Sans ce filtre, la détection paraissait nulle et les seuils baissaient à tort.
+Les chiffres du bilan vont donc changer à la prochaine collecte (prévisions des 25 derniers jours revérifiées, manques
+recalculés) : ils seront plus bas pour certaines chaînes, mais justes.
+
+**Développeur.** `veille/foresight_verif.py` : `ROUTINE`, `MISS_MIN_SEV` (réglable par chaîne : `manques_gravite`),
+`migrate` (version du registre) ; tests dans `tests/test_foresight_verif.py`.
+
 ## v0.66 – Pré-alertes par e-mail aux plateaux, avec retour en un clic
 
 **Utilisateur.**
