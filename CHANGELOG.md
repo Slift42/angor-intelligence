@@ -4,6 +4,21 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.65 – Correctifs du 14/12 : déploiement, sources bloquées, crédits
+
+**Utilisateur.**
+- Le site se met à jour à chaque collecte, même quand GitHub tarde à rendre visible l'archive du site : second essai
+  automatique du déploiement (modèle `tools/workflows/collecte.yml`, à recopier par Stef). 29 collectes sur 7 jours
+  avaient échoué pour cette seule raison.
+- Six sources qui ne répondaient jamais aux machines de GitHub sont désactivées, avec leur motif : Smartraveller,
+  NGA ASAM, ACSC (Australie), CDC de Taïwan (2 flux), JTWC (robots.txt). Les autres sources de ces familles
+  continuent (FCDO, Département d'État, ReCAAP, autres CERT, GDACS, NHC…).
+- Mentions légales : 10 crédits de sources ajoutés (GeoNet, BMKG, INMET, HKCERT, CIDRAP, PAM, HCR, NCSC, Centre canadien
+  pour la cybersécurité, EASA).
+
+**Développeur.** Le journal donne le message d'erreur complet des indicateurs PAM et HCR ; `tests/test_workflow_deploiement.py`
+vérifie que le modèle du robot reste identique au robot en place hors déploiement.
+
 ## v0.64 – Piraterie et attaques de navires : nouvelle chaîne de risque mondiale, 29 ports et détroits (séance autonome du 14/12/2026, 12 h)
 
 **Utilisateur.**

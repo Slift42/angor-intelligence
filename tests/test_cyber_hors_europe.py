@@ -56,7 +56,7 @@ def test_cert_hors_europe_declares():
     src = sources()
     for k, iso in (("acsc_alerts", "AU"), ("hkcert_bulletins", "HK")):
         s = src[k]
-        assert s["enabled"] and s["type"] == "rss" and s["filter"] == "none" and s["category"] == "cyber"
+        assert (s["enabled"] or s.get("_disabled")) and s["type"] == "rss" and s["filter"] == "none" and s["category"] == "cyber"
         assert s["country"] == iso and s["license"] and s["reliability"] == "A" and s["url"].startswith("https://")
 
 

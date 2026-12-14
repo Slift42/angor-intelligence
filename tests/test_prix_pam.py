@@ -116,7 +116,7 @@ def test_variable_d_environnement_prioritaire_et_reponse_invalide(tmp_path, monk
     monkeypatch.setattr(indicators.http, "get", fake_json)
     logs = []
     indicators.update(FakeCountries(), logs.append, NOW)
-    assert seen == ["ZW52"] and any("prix du PAM indisponibles (ValueError)" in m for m in logs)
+    assert seen == ["ZW52"] and any("prix du PAM indisponibles (ValueError :" in m for m in logs)
     assert "wfp" not in json.loads((tmp_path / "indicators.json").read_text(encoding="utf-8")).get("fetched", {})
 
 

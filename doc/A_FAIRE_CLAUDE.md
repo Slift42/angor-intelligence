@@ -153,92 +153,45 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 ## Actions en attente de Stef
 
-- PR « Séance autonome 2026-12-14 : chaîne de risque « piraterie, attaques de navires » » (v0.64) : aucune source ni
-  clé nouvelle, aucun crédit à ajouter (NGA, MARAD et ReCAAP sont déjà cités). Après fusion, collecte et `publier.bat` : « Risques à venir » → zone Monde →
-  Famille « Maritime (piraterie, navires) ». Dans le journal de collecte, la ligne « Chaînes sécurité : … » cite
-  `MENACE_MARITIME` quand elle s'allume (attendu les premières semaines : mer Rouge ou golfe de Guinée si la NGA répond ;
-  calme partout si l'API de la NGA reste en erreur 503, la presse seule étant plus rare).
-- PR « Séance autonome 2026-12-14 : chaîne « vie chère → émeutes » et bulletins du NCDC » : après fusion, sur le PC,
-  `python collecte.py --only telegram` ; attendu : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine dans le Fil
-  (filtre Nigeria), uniquement des bulletins de situation (pas de « symptoms of… ») ; si un message de prévention
-  passe, le dire à Claude (ajout au filtre `drop`). Après la collecte suivante et `publier.bat` : « Risques à venir »
-  → zone Monde → Famille « Économie (vie chère) » (la chaîne lit le cache des prix du PAM `data/indicators.json`). Aucun
-  crédit nouveau dans `config/legal.json` si celui du PAM (PR n° 38) est déjà ajouté.
-- PR n° 36 « Séance autonome 2026-12-10 : CIDRAP » : après fusion, sur le PC, `python collecte.py --only cidrap_vhf` (puis
-  `cidrap_cholera`, `cidrap_dengue`, `cidrap_mpox`) ; attendu : quelques titres santé gardés par flux, 0 si aucun
-  foyer récent ; si « RobotsDisallowed » apparaît, le site interdit la lecture : désactiver les 4 entrées. Ajouter le
-  crédit dans `config/legal.json` (texte exact dans la PR). Version 0.62 (fusion de main v0.61 faite le 12/12).
-- PR n° 35 « Séance autonome 2026-12-09 : GeoNet et BMKG » : après fusion, sur le PC, `python collecte.py --only geonet` puis
-  `python collecte.py --only bmkg` (attendu : 0 à quelques volcans néo-zélandais au niveau 2 ou plus, 0 à 15 séismes
-  indonésiens des 3 derniers jours ; 0 séisme néo-zélandais est fréquent, l'intensité 5 étant rare) ; ajouter les deux
-  crédits dans `config/legal.json` (texte exact dans la PR).
-- PR n° 33 « Séance autonome 2026-12-08 : chaîne de risque « pannes d'électricité » » : à jour avec `main` (v0.59) le 12/12, indépendante
-  des PR n° 34 à 36 (conflits simples : `CHANGELOG.md`, `doc/A_FAIRE_CLAUDE.md`, `veille/__init__.py` → garder le
-  numéro le plus haut) ; après publication, « Risques à venir » → zone Monde → Famille « Infrastructures (électricité) ».
-  La chaîne ne s'allume que si des pannes sont constatées ; sans jeton Cloudflare Radar, elle ne lit que la presse.
-- PR n° 37 « Séance autonome 2026-12-10 : JTWC » : après fusion, sur le PC, `python collecte.py --only jtwc` ; attendu : une
-  ligne par cyclone actif hors Atlantique et Pacifique Est (0 ligne hors saison ou sans cyclone actif, ce qui est
-  normal) ; si « RobotsDisallowed » ou une erreur 403 apparaît, désactiver la source (`"enabled": false`) et le dire à
-  Claude. Ajouter le crédit dans `config/legal.json` (texte exact dans la PR). Conflits avec main résolus le 11/12 (v0.58 après la v0.57) ; autres PR encore ouvertes :
-  (`CHANGELOG.md`, `config/sources.json`, `veille/__init__.py`, `veille/quality.py`, `veille/corroborate.py`,
-  `tools/risk_workbook_en.json`, `doc/*.md`) : garder toutes les entrées et le numéro de version le plus haut.
+Liste remise à plat le 14/12/2026 (PR « Correctifs du 14/12 », v0.65). Les crédits des PR n° 30 à 41 sont ajoutés
+dans `config/legal.json` par cette PR ; les sources bloquées depuis GitHub sont désactivées (motif dans `_disabled`).
 
-- PR « Séance autonome 2026-12-11 : réfugiés et demandeurs d'asile du HCR » : après fusion, sur le PC, `python
-  collecte.py` (collecte complète) ; attendu dans le journal : « Indicateurs : réfugiés du HCR mis à jour (≈ 170 à 190
-  pays d'accueil, ≈ 150 à 180 pays d'origine) » ; puis Anticipation → Tendances → Tchad (ou Soudan, Colombie) →
-  Indicateurs structurels. Si « HCR tronqué » apparaît, le dire à Claude (plafond à relever). Ajouter le crédit dans
-  `config/legal.json` (texte exact dans la PR).
-- PR n° 38 « Séance autonome 2026-12-11 : prix alimentaires et carburants du PAM » : après fusion, sur le PC,
-  `python collecte.py` (collecte complète, pas `--no-profiles`) ; attendu dans le journal : « Indicateurs : prix du PAM
-  mis à jour (≈ 80 à 90 pays alimentation, ≈ 30 à 60 pays carburant) » ; puis Anticipation → Tendances → un pays
-  d'Afrique (Soudan, Nigeria, Mali) → Indicateurs structurels. Ajouter le crédit dans `config/legal.json` (texte
-  exact dans la PR).
-- PR n° 32 « Séance autonome 2026-12-08 : CDC de Taïwan » (la n° 31 est fusionnée) : après fusion, sur le PC, `python collecte.py --only tw_cdc_epidemic`
-  (attendu : quelques dizaines d'incidents « santé » par pays) puis `python collecte.py --only tw_cdc_travel` (attendu :
-  quelques lignes dans le Fil, 0 est possible si aucun avis n'a changé depuis 14 jours) ; ajouter le crédit dans
-  `config/legal.json` (texte exact dans la PR).
+**Urgent (le site et les notifications)**
+1. Fusionner la PR des correctifs, puis `copy tools\workflows\collecte.yml .github\workflows\collecte.yml` et
+   `publier.bat` : second essai du déploiement GitHub Pages (29 exécutions sur 7 jours ont échoué sur « No artifacts
+   named github-pages were found », un retard de GitHub ; le site n'était pas en panne, seulement mis à jour 30 min plus
+   tard). Plus de notifications d'échec pour cette cause.
+2. OVH : le domaine angor.fr pointe (correctement) vers GitHub Pages, qui fournit son propre certificat HTTPS. Le
+   courriel d'OVH concerne l'hébergement web OVH `angorfg` (inutilisé) qui croit encore servir angor.fr. Espace client
+   OVH → Web Cloud → Hébergements → angorfg → onglet Multisite : supprimer les entrées angor.fr et www.angor.fr en
+   répondant **non** à « modifier la zone DNS » (sinon le site tomberait). Si l'hébergement ne sert à rien d'autre, ne
+   pas le renouveler. Ne jamais toucher aux enregistrements A/AAAA (185.199.108-111.153) ni au CNAME www → slift42.github.io.
 
-- PR n° 31 « Séance autonome 2026-12-07 : vérification des chaînes France et cyclones du Pacifique central » : après
-  fusion, `python collecte.py --only nhc_cpac` (zéro fiche est normal hors saison : la saison du Pacifique central va
-  du 1er juin au 30 novembre) ; « État des sources » doit montrer la source sans erreur. Aucun crédit nouveau (NOAA
-  déjà citée).
-- PR n° 34 « Séance autonome 2026-12-09 : INMET » : après fusion, sur le PC, `python collecte.py --only inmet` (attendu : une
-  ligne « INMET : N avis orange/rouge en cours au Brésil (M placé(s) par le polygone CAP) » ; N = 0 est normal un jour
-  calme, M = 0 signifie que les avis CAP ne donnent pas de polygone : le signaler à Claude) ; ajouter le crédit dans
-  `config/legal.json` (texte exact dans la PR).
-- PR n° 30 « Séance autonome 2026-12-07 : CERT d'Asie-Pacifique et chaîne de risque cyber » : après fusion, sur le PC,
-  `python collecte.py --only acsc_alerts` puis `python collecte.py --only hkcert_bulletins` (attendu : quelques lignes
-  « cyber » dans le Fil, pays AU et HK ; 0 ligne HKCERT est normal si aucune faille exploitée n'est signalée) ; ajouter
-  les deux crédits dans `config/legal.json` (texte exact dans la PR) ; après publication, filtre Famille → Cyber sur
-  « Risques à venir », zone Monde.
+**Sécurité et sauvegarde**
+3. Robot « Sauvegarde » (PR n° 28) pas encore installé : secret `SAUVEGARDE_MOT_DE_PASSE`, puis
+   `copy tools\github-actions-sauvegarde.yml .github\workflows\sauvegarde.yml` et `publier.bat`.
+4. Cloudflare Radar : jeton gratuit (permission Account · Radar · Read) dans `.env` et dans les secrets GitHub
+   (`CLOUDFLARE_API_TOKEN`), puis recopier la ligne `CLOUDFLARE_API_TOKEN` de `tools/github-actions-collecte.yml` dans
+   `.github/workflows/collecte.yml` (ou dans `tools/workflows/collecte.yml` avant l'étape 1).
+5. Travel buddy avec IA : relais Cloudflare `angor-buddy` (partie E du guide), clé Anthropic en secret du Worker,
+   plafond de dépenses, puis `ai_url` dans `config/settings.json`.
 
-- **Travel buddy avec IA** (chantier 5 ci-dessus) : créer le relais Cloudflare `angor-buddy` (partie E du guide de mise
-  en ligne), y mettre la clé Anthropic comme secret du Worker (jamais dans le dépôt, le site ni le chat), activer le
-  plafond de dépenses sur la console Anthropic, puis renseigner `ai_url` dans `config/settings.json`.
-- Essai sur le PC du 05/12 : Smartraveller a dépassé 45 s (export lent, le délai passe à 120 s avec 2 relances : à
-  relancer avec `python collecte.py --only au_advisories`) ; NGA ASAM a répondu 503 (site `msi.nga.mil` injoignable le
-  même jour depuis le cloud aussi, robots.txt compris) : relancer dans quelques jours, et si l'erreur dure plus d'une
-  semaine, Claude désactive la source. « Chaînes de risque : sautées (FileNotFoundError) » sur le PC = Node.js absent ;
-  sans conséquence, la collecte en ligne (GitHub) a Node.js.
+**Vérifications sur le PC (une collecte complète suffit : `python collecte.py`)**
+6. Lire le journal et signaler à Claude : « Indicateurs : prix du PAM … » (en erreur sur GitHub depuis le 11/12, le
+   journal donne maintenant le code HTTP) et « réfugiés du HCR … » ; GeoNet, BMKG, INMET, CIDRAP, HKCERT, NCDC dans
+   « État des sources ».
+7. `python collecte.py --only easa_czib` : depuis le 12/12, le site de l'EASA renvoie une page de contrôle aux machines
+   de GitHub. Si la commande marche sur le PC, c'est un blocage des serveurs de GitHub (les bulletins restent annoncés
+   par le flux RSS et la FAA couvre les mêmes zones) ; sinon, le dire à Claude.
 
-- PR « Séance autonome 2026-12-04 : NGA ASAM » : après fusion et publication, `python collecte.py --only nga_asam` sur
-  le PC (l'API peut refuser les machines de GitHub), puis « État des sources » ; crédit à ajouter dans
-  `config/legal.json` (texte exact dans la PR).
-- PR « Séance autonome 2026-12-04 : Smartraveller » : après fusion, `python collecte.py --only au_advisories` sur le PC,
-  puis « État des sources » (attendu : ≈ 175 pays) ; ajouter le crédit dans `config/legal.json` (texte exact dans la PR).
-- **Cloudflare Radar** (PR du 03/12) : créer le jeton gratuit (compte Cloudflare → https://dash.cloudflare.com/profile/api-tokens
-  → Create Token → Create Custom Token → permission Account · Radar · Read), l'ajouter dans `.env` et dans les secrets
-  GitHub (`CLOUDFLARE_API_TOKEN`), recopier la ligne `CLOUDFLARE_API_TOKEN` de `tools/github-actions-collecte.yml`
-  dans `.github/workflows/collecte.yml`, ajouter le crédit dans `config/legal.json` (entrée dans la PR).
+**Sources désactivées le 14/12 (à retester de temps en temps depuis le PC, commande dans `_disabled`)** :
+Smartraveller (au_advisories), NGA ASAM, ACSC (Australie), CDC de Taïwan (2 flux), JTWC (robots.txt l'interdit
+désormais : ne pas réactiver).
 
-- Fusionner d'abord la PR n° 6 (correctif urgent), puis relire et fusionner la PR « chaînes de risque, étape 2 » (aucune
-  modification de base de données) ; après `publier.bat`, back-office → Faisceaux → « Charger les faisceaux types » pour
-  ajouter les 6 faisceaux composés à l'organisation pilote, puis regarder l'onglet Anticipation.
-- Après publication, lire dans le journal de collecte la ligne « Chaînes de risque : … » (une fois par collecte).
-- Si la note `claude/foresight_chaines.md` du projet diffère de `doc/FORESIGHT_CHAINES.md` (version courte rédigée sans
-  accès au projet), recopier la note complète ou demander à Claude de la fusionner.
-- Toujours en attente (suivi) : n° 70 (relancer `schema.sql` puis `coordination.sql` avant le prochain `publier.bat`),
-  n° 23 (`tools/check_foresight_sources.py` sur le PC), n° 74 (historique KPI et épisodes).
+**Leçon pour les séances autonomes** : 6 sources ajoutées depuis le 04/12 n'ont jamais répondu aux machines de GitHub
+(sites gouvernementaux protégés contre les robots). Avant d'ajouter une source gouvernementale d'Australie, de Taïwan
+ou des États-Unis (.mil), prévoir dans la PR le test sur le PC **avant** fusion, et privilégier les flux déjà lus avec
+succès par d'autres outils ouverts.
 
 ## Sources ajoutées par les séances autonomes, par région
 
