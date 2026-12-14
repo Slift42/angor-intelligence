@@ -4,6 +4,30 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.63 – Vie chère → manifestations, émeutes : nouvelle chaîne de risque mondiale ; bulletins épidémiques du NCDC (Nigeria) (séance autonome du 14/12/2026)
+
+**Utilisateur.**
+- **Risques à venir, zone Monde : nouvelle famille « Économie (vie chère) »** (filtre Famille) et nouvelle chaîne
+  **« Vie chère → manifestations, émeutes »**, à l'échelle du pays (point à la capitale) : elle s'allume quand les prix
+  des céréales ou des carburants flambent (relevés du Programme alimentaire mondial sur les marchés, sur 12 mois ou
+  sur 3 mois, par exemple après la fin d'une subvention) **et** que la colère sociale est déjà visible dans le pays
+  (troubles civils en hausse ou nombreux, grève annoncée). Ni les prix seuls ni les troubles seuls ne la déclenchent.
+  Comme les autres chaînes, elle est vérifiée après coup : une manifestation ou une émeute du pays qui parle de prix,
+  de vie chère, de carburant, de taxes ou de subventions (en 20 langues, de l'arabe au swahili) la confirme ; un heurt
+  électoral ne la confirme pas. Source des prix citée sous la carte (PAM, via HDX HAPI, CC BY-IGO).
+- **Carte et Fil : bulletins épidémiques officiels du Nigeria** (NCDC, Nigeria Centre for Disease Control : fièvre de
+  Lassa, choléra, mpox, diphtérie…), lus sur son canal Telegram public, cotés A (autorité sanitaire). Les messages de
+  prévention (« symptômes du choléra », « Ebola : les faits »), le formulaire de santé des voyageurs et les
+  recrutements sont écartés : ils ne deviennent pas de faux incidents.
+
+**Développeur.** `config/foresight/chains/securite/vie_chere_troubles.json` (famille `economie`) ;
+`veille/chains_securite.py` (`COST_WORDS`, `COST_EXCLUDE`, `_prices`, variables `prix_alim_12m`, `prix_alim_3m`,
+`prix_carbu_12m`, `prix_carbu_3m`, `troubles_pays_7j`, `troubles_pays_anomalie` ; `series(..., indicators=)`) ;
+`veille/chains.py` (`SECURITY`) ; `collecte.py` (contexte `indicators` des chaînes) ; `veille/chains_monde.py`
+(attribution `prix`) ; `docs/risques.js` (famille, crédit), `tools/i18n_en.json`, `docs/data/i18n_en.js` ;
+`veille/connectors/telegram.py` (options `keep` et `drop` par canal) ; `config/sources.json` (canal `ncdcgov`) ;
+tests `tests/test_vie_chere.py`, `tests/test_ncdc_telegram.py`, `tests/test_foresight_verif.py` (11 chaînes sécurité).
+
 ## v0.62 – Épidémies dans le monde : presse spécialisée CIDRAP et vérification santé en 20 langues (séance autonome du 10/12/2026)
 
 **Utilisateur.**

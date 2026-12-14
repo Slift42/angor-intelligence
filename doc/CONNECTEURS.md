@@ -261,6 +261,30 @@ le CIDRAP relaie des autorités sanitaires mais reste un média. Les autres flux
 épizooties ; rougeole : surtout les États-Unis) ne sont pas repris. **À vérifier sur le PC** :
 `python collecte.py --only cidrap_vhf` (de même pour les trois autres).
 
+## Santé, Afrique : canal Telegram officiel du NCDC (Nigeria) (v0.63, séance autonome du 14/12)
+
+Le Nigeria Centre for Disease Control (agence fédérale de santé publique) publie sur son canal Telegram public
+`t.me/ncdcgov` (≈ 54 000 abonnés, vérifié le 14/12/2026 : bulletins des semaines épidémiologiques 2026) ses points de
+situation hebdomadaires (fièvre de Lassa, choléra, mpox, diphtérie, méningite) avec le lien du rapport PDF. Son site ne
+publie ni flux RSS ni API ; le canal est la seule source lisible par machine.
+
+| Élément | Valeur |
+|---|---|
+| Connecteur | `telegram` (aperçu public `t.me/s/ncdcgov`, sans compte ni clé, robots.txt respecté) |
+| Pays, langue | NG, anglais |
+| Conditions | page publique de Telegram ; contenu © NCDC : on garde le début du message (180 caractères) et le lien, jamais le message entier ni les pièces jointes |
+| Cotation | A (autorité sanitaire nationale, comme OMS et OPS) : le canal n'est pas traité comme « réseaux sociaux » |
+| Familles | santé (épidémies) |
+| Vérification des chaînes | preuves de `EPIDEMIE_DEPLACEMENTS` au Nigeria (catégorie `health`, échelle du pays) ; signal `epidemie_pays_7j` |
+
+Nouvelles options **par canal** du connecteur `telegram` : `keep` (expression régulière : seul un message qui la
+contient est gardé) et `drop` (un message qui la contient est écarté avant tout tri). Le NCDC mêle bulletins et
+prévention (« Symptoms of cholera include… », « Ebola: know the facts », formulaire de santé des voyageurs,
+antibiotiques) : sans filtre, la prévention serait classée « santé » et deviendrait un faux incident au Nigeria.
+`keep` exige un bulletin (« recorded / confirmed / suspected … cases / deaths », « situation update », « sitrep »,
+« outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
+Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
+
 ## Cyber : CERT nationaux et européen (v0.42)
 
 Flux RSS / Atom lus par le connecteur générique `rss` en mode `"filter": "none"` (tout va dans le Fil, catégorie
@@ -471,3 +495,5 @@ Module `indicators.py` (indicateurs structurels par pays), pas un connecteur d'�
   alimentaire. **Vérification des chaînes** : aucune. C'est un précurseur (axe A du plan, « hausse brutale des prix +
   troubles récents → émeutes ») ; s'en servir pour confirmer une prévision de troubles serait circulaire. La future
   chaîne « Économie → troubles » utilisera ces signaux en entrée et la presse (catégorie `unrest`) pour se vérifier.
+  **Fait le 14/12/2026 (v0.63)** : chaîne `VIE_CHERE_TROUBLES` (variables `prix_alim_12m`, `prix_alim_3m`,
+  `prix_carbu_12m`, `prix_carbu_3m` = médianes `yoy` et `m3` ; voir `doc/FORESIGHT_APPRENTISSAGE.md`).

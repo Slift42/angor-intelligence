@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 14/12/2026 | axe A/C | Chaîne `VIE_CHERE_TROUBLES` (famille « économie », échelle du pays) : flambée des prix du PAM (céréales, carburants, 12 et 3 mois) ET troubles dans le pays → manifestations, émeutes ; vérification « troubles ET mot de vie chère » en 20 langues ; source Afrique : canal Telegram officiel du NCDC (Nigeria, bulletins épidémiques, cotation A) avec options `keep`/`drop` du connecteur `telegram` (v0.63) | « Séance autonome 2026-12-14 : chaîne « vie chère → émeutes » et bulletins du NCDC » |
 | 10/12/2026 | axe A/B/C | Source santé mondiale CIDRAP (4 flux : fièvres hémorragiques, choléra, dengue, mpox ; cotation B, robots.txt) ; option `drop` du connecteur `rss` contre les faux incidents (recherche, vaccins, fins d'épidémie) ; vérification de `EPIDEMIE_DEPLACEMENTS` en 20 langues avec `mots_exclus` (v0.62) | n° 36 « Séance autonome 2026-12-10 : CIDRAP et vérification santé en 20 langues » |
 | 08/12/2026 | axe A/B | Chaîne `PANNE_ELECTRIQUE` (famille « infrastructures », échelle du pays) : pannes de courant à répétition ou panne nationale ; variables Cloudflare Radar (cause électricité) + presse (20 langues) ; vérification « catégorie ET mot » (`mots_requis`) ; délestages hors d'Europe reconnus par le tri de la presse (v0.59) | n° 33 « Séance autonome 2026-12-08 : chaîne de risque « pannes d'électricité » » |
 | 11/12/2026 (12 h) | axe A/C | Source mondiale HCR (réfugiés et demandeurs d'asile par pays d'accueil et d'origine, via HDX HAPI, CC BY 4.0) dans les indicateurs structurels ; signaux « Afflux de réfugiés » et « Départs de réfugiés en hausse » ; famille « migrations, frontières » (v0.59) | « Séance autonome 2026-12-11 : réfugiés et demandeurs d'asile du HCR » |
@@ -80,15 +81,18 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   PDF seulement le 08/12) restent à trouver.
   CIDRAP fait le 10/12 (v0.62). Pistes vérifiées le 10/12 sans suite : FEWS NET (page `fews.net/feeds` non
   lisible depuis le cloud, conditions : attribution, pas d'aval implicite) ; FAO GIEWS / FPMA (ni RSS ni API
-  documentée trouvés) ; NCDC Nigeria : canal Telegram public `t.me/s/ncdcgov`, candidat pour le connecteur `telegram`.
+  documentée trouvés) ; NCDC Nigeria : canal Telegram public `t.me/s/ncdcgov` ✅ ajouté le 14/12 (v0.63, bulletins seulement, `keep`/`drop`).
+  Même recette possible pour d'autres autorités sanitaires africaines qui n'ont qu'un canal public (à chercher :
+  ministères de la santé du Ghana, de l'Ouganda, de la RDC, de l'Éthiopie).
 - Maritime : ReCAAP fait en v0.40, MARAD MSCI en v0.39 ; reste UKMTO (« Recent Incidents » : page HTML avec carte, ni
   RSS ni API trouvés le 03/12, conditions d'utilisation non publiées → demander l'accord ou passer par le JMIC),
   MDAT-GoG, IMB.
 - Aviation : EASA CZIB fait en v0.39 ; reste NOTAM FAA (clé gratuite).
-- Prix alimentaires et carburant : WFP VAM fait le 11/12 (v0.57, via HDX HAPI) ; reste la **chaîne « Économie →
-  troubles »** (axe A) : signal `food_prices`/`fuel_prices` du pays + troubles (`unrest`) des 30 derniers jours →
-  pré-alerte d'émeutes ; vérification par la presse (catégorie `unrest`, mots « émeute de la faim », « vie chère »,
-  « fuel protest » en 15 langues). À écrire une fois la PR n° 33 fusionnée (elle modifie `veille/chains_securite.py`).
+- Prix alimentaires et carburant : WFP VAM fait le 11/12 (v0.57, via HDX HAPI) ; **chaîne « Économie → troubles »**
+  ✅ faite le 14/12 (v0.63, `VIE_CHERE_TROUBLES`). Suite : après 2 semaines, lire sa fiabilité par pays ; si les pays
+  à très forte inflation (Soudan, Venezuela, Liban, Argentine) restent allumés en permanence, comparer les prix à
+  l'inflation du FMI (hausse réelle) plutôt qu'en monnaie locale ; si « non vérifiable » domine dans une langue,
+  compléter `COST_WORDS` (`veille/chains_securite.py`).
   Migrations : réfugiés par pays d'accueil et d'origine faits le 11/12 (v0.59, HCR via HDX HAPI) ; restent les
   fermetures de frontières (Frontex : pas d'API ouverte vérifiée ; piste : avis aux voyageurs déjà collectés, mots
   « border closed » / « frontière fermée ») et une chaîne « migrations, frontières » si la presse suffit à la vérifier.
@@ -141,6 +145,12 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 ## Actions en attente de Stef
 
+- PR « Séance autonome 2026-12-14 : chaîne « vie chère → émeutes » et bulletins du NCDC » : après fusion, sur le PC,
+  `python collecte.py --only telegram` ; attendu : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine dans le Fil
+  (filtre Nigeria), uniquement des bulletins de situation (pas de « symptoms of… ») ; si un message de prévention
+  passe, le dire à Claude (ajout au filtre `drop`). Après la collecte suivante et `publier.bat` : « Risques à venir »
+  → zone Monde → Famille « Économie (vie chère) » (la chaîne lit le cache des prix du PAM `data/indicators.json`). Aucun
+  crédit nouveau dans `config/legal.json` si celui du PAM (PR n° 38) est déjà ajouté.
 - PR n° 36 « Séance autonome 2026-12-10 : CIDRAP » : après fusion, sur le PC, `python collecte.py --only cidrap_vhf` (puis
   `cidrap_cholera`, `cidrap_dengue`, `cidrap_mpox`) ; attendu : quelques titres santé gardés par flux, 0 si aucun
   foyer récent ; si « RobotsDisallowed » apparaît, le site interdit la lecture : désactiver les 4 entrées. Ajouter le
@@ -222,7 +232,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 | Région | Sources | Détail |
 |---|---|---|
 | Monde | 6 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12), CIDRAP santé (10/12, 4 flux), JTWC cyclones Asie, océan Indien, hémisphère Sud (10/12), PAM prix des marchés via HDX HAPI (11/12 ; ≈ 90 pays, surtout Afrique, Moyen-Orient, Asie, Amérique latine) |
-| Afrique | 0 | |
+| Afrique | 1 | NCDC, Nigeria, bulletins épidémiques (canal Telegram officiel, 14/12) |
 | Amérique latine | 1 | INMET, Brésil (09/12) |
 | Asie | 4 | HKCERT, Hong Kong (07/12) ; CDC de Taïwan, veille épidémique mondiale et avis aux voyageurs (08/12) ; BMKG, Indonésie (09/12) |
 | Moyen-Orient | 0 | |

@@ -45,7 +45,9 @@ CYCLONE_KM = 400
 FIRE_KM = 30
 ATTRIBUTION = {"climat": "NASA POWER (NASA Langley Research Center)", "vigilances_monde": "Services météorologiques nationaux "
                "(flux CAP, registre OMM SWIC)", "aviation": "NOAA Aviation Weather Center (TAF), FAA NAS Status",
-               "points_monde": "GeoNames (CC BY 4.0), airportsdata (MIT)"}
+               "points_monde": "GeoNames (CC BY 4.0), airportsdata (MIT)",
+               # v0.63 : chaîne VIE_CHERE_TROUBLES (prix de détail par marché, synthèse par pays)
+               "prix": "Programme alimentaire mondial (PAM), via HDX HAPI d'OCHA (CC BY-IGO)"}
 
 
 def load(directory=DIR):

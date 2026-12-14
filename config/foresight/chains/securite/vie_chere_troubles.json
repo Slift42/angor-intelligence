@@ -1,0 +1,252 @@
+{
+  "_comment": "Chaîne économie → troubles (doc/FORESIGHT_APPRENTISSAGE.md, axe A, priorité 2 ; séance autonome du 14/12/2026). À l'échelle du pays, évaluée à la capitale : flambée des prix de détail des céréales ou des carburants (médiane des marchés du PAM, via HDX HAPI, sur 12 mois ou sur 3 mois : hausse brutale après la fin d'une subvention) ET colère sociale déjà visible dans le pays (troubles civils en hausse ou nombreux, toutes précisions, ou grève annoncée). Exemples visés : émeutes de la vie chère (Kenya 2024, Nigeria 2023-2024, Kazakhstan 2022, Équateur 2019, Sri Lanka 2022). Les prix seuls ne déclenchent rien. Vérification : un incident « troubles » du pays qui parle de prix, de vie chère, de carburant, de taxes ou de subventions (mots_requis, 20 langues, veille/chains_securite.py COST_WORDS).",
+  "code": "VIE_CHERE_TROUBLES",
+  "famille": "economie",
+  "nom": {
+    "fr": "Vie chère → manifestations, émeutes",
+    "en": "Cost of living → protests, riots"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale"
+    ]
+  },
+  "condition": {
+    "op": "ET",
+    "items": [
+      {
+        "op": "OU",
+        "label": {
+          "fr": "Flambée des prix (PAM, médiane des marchés)",
+          "en": "Price surge (WFP, median of markets)"
+        },
+        "items": [
+          {
+            "var": "prix_alim_12m",
+            "de": 25,
+            "a": 60,
+            "label": {
+              "fr": "Prix des céréales sur 12 mois (+25 % → +60 %)",
+              "en": "Cereal prices over 12 months (+25% → +60%)"
+            }
+          },
+          {
+            "var": "prix_alim_3m",
+            "de": 15,
+            "a": 40,
+            "label": {
+              "fr": "Prix des céréales sur 3 mois (+15 % → +40 %)",
+              "en": "Cereal prices over 3 months (+15% → +40%)"
+            }
+          },
+          {
+            "var": "prix_carbu_12m",
+            "de": 25,
+            "a": 80,
+            "label": {
+              "fr": "Prix des carburants sur 12 mois (+25 % → +80 %)",
+              "en": "Fuel prices over 12 months (+25% → +80%)"
+            }
+          },
+          {
+            "var": "prix_carbu_3m",
+            "de": 15,
+            "a": 50,
+            "label": {
+              "fr": "Prix des carburants sur 3 mois (+15 % → +50 %)",
+              "en": "Fuel prices over 3 months (+15% → +50%)"
+            }
+          }
+        ]
+      },
+      {
+        "op": "OU",
+        "label": {
+          "fr": "Colère sociale visible dans le pays",
+          "en": "Visible social anger in the country"
+        },
+        "items": [
+          {
+            "var": "troubles_pays_anomalie",
+            "de": 1.5,
+            "a": 3,
+            "label": {
+              "fr": "Troubles civils dans le pays en hausse (× 1,5 → × 3 le rythme habituel)",
+              "en": "Civil unrest in the country rising (× 1.5 → × 3 the usual pace)"
+            }
+          },
+          {
+            "var": "troubles_pays_7j",
+            "de": 3,
+            "a": 12,
+            "label": {
+              "fr": "Troubles civils dans le pays sur 7 jours (3 → 12)",
+              "en": "Civil unrest in the country over 7 days (3 → 12)"
+            }
+          },
+          {
+            "var": "greve_annoncee",
+            "de": 0,
+            "a": 1,
+            "plafond": 0.6,
+            "label": {
+              "fr": "Grève annoncée dans le pays (agenda ; seule, au plus pré-alerte)",
+              "en": "Strike announced in the country (calendar; alone, pre-alert at most)"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Manifestations contre la vie chère, routes bloquées, pillages de commerces et de dépôts, heurts avec la police, couvre-feux ; pénuries de carburant et de pain ; déplacements et sites exposés dans les grandes villes.",
+    "en": "Cost-of-living protests, road blockades, looting of shops and depots, clashes with police, curfews; fuel and bread shortages; travel and sites exposed in major cities."
+  },
+  "impacts": [
+    {
+      "secteur": "sûreté",
+      "plateau": "SUR",
+      "delai_h": 0,
+      "duree_h": 120,
+      "hausse": 20
+    },
+    {
+      "secteur": "voyage",
+      "plateau": "TRAV",
+      "delai_h": 12,
+      "duree_h": 96,
+      "hausse": 10
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Un pays suffit.",
+    "en": "One country is enough."
+  },
+  "verification": {
+    "categories": [
+      "unrest"
+    ],
+    "mots_requis": true,
+    "echelle": "pays",
+    "marge_h": 168,
+    "mots": [
+      "cost of living",
+      "cost-of-living",
+      "price hike",
+      "price rise",
+      "price increase",
+      "rising prices",
+      "high prices",
+      "food prices",
+      "food price",
+      "fuel price",
+      "fuel prices",
+      "petrol price",
+      "fuel subsidy",
+      "fuel subsidies",
+      "subsidy removal",
+      "subsidy cut",
+      "bread price",
+      "bread prices",
+      "food riot",
+      "bread riot",
+      "fuel protest",
+      "hunger protest",
+      "tax hike",
+      "finance bill",
+      "inflation",
+      "vie chère",
+      "cherté de la vie",
+      "hausse des prix",
+      "flambée des prix",
+      "prix du carburant",
+      "prix des carburants",
+      "prix du pain",
+      "émeute de la faim",
+      "émeutes de la faim",
+      "subventions",
+      "carestía",
+      "costo de vida",
+      "alza de precios",
+      "aumento de precios",
+      "gasolinazo",
+      "precio de la gasolina",
+      "precio del combustible",
+      "subsidio",
+      "subsidios",
+      "custo de vida",
+      "carestia",
+      "alta dos preços",
+      "aumento dos preços",
+      "preço dos combustíveis",
+      "preço da gasolina",
+      "teuerung",
+      "preiserhöhung*",
+      "hayat pahalılığı",
+      "zam protestosu",
+      "akaryakıt zammı",
+      "подорожани*",
+      "рост цен",
+      "цены на бензин",
+      "цен на топливо",
+      "غلاء",
+      "ارتفاع الأسعار",
+      "ارتفاع اسعار",
+      "أسعار الوقود",
+      "أسعار الخبز",
+      "رفع الدعم",
+      "گرانی",
+      "افزایش قیمت",
+      "قیمت بنزین",
+      "مہنگائی",
+      "महंगाई",
+      "महँगाई",
+      "मूल्य वृद्धि",
+      "দ্রব্যমূল্য",
+      "মূল্যবৃদ্ধি",
+      "物价",
+      "涨价",
+      "物価高",
+      "値上げ",
+      "물가",
+      "kenaikan harga",
+      "harga bbm",
+      "kenaikan bbm",
+      "kos sara hidup",
+      "mataas na presyo",
+      "taas-presyo",
+      "giá xăng",
+      "giá cả",
+      "ค่าครองชีพ",
+      "gharama ya maisha",
+      "bei ya mafuta",
+      "kupanda kwa bei",
+      "tsadar rayuwa",
+      "ኑሮ ውድነት",
+      "የዋጋ ንረት"
+    ],
+    "mots_exclus": [
+      "stock price",
+      "share price",
+      "price of freedom",
+      "inflation reduction act",
+      "ticket prices"
+    ]
+  },
+  "cascade": [
+    {
+      "fr": "Pénuries de carburant, files d'attente aux stations",
+      "en": "Fuel shortages, queues at filling stations"
+    },
+    {
+      "fr": "Grève générale, crise politique, remaniement ou démission du gouvernement",
+      "en": "General strike, political crisis, cabinet reshuffle or resignation"
+    },
+    {
+      "fr": "Coupures d'internet ordonnées pendant les manifestations",
+      "en": "Internet shutdowns ordered during protests"
+    }
+  ]
+}

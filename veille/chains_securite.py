@@ -14,6 +14,9 @@ météo mais de ce qu'Angor collecte déjà :
 - pannes d'électricité (v0.60) : jours du mois où une panne de courant a été constatée dans le pays (coupure d'internet
   de cause « électricité » mesurée par Cloudflare Radar, ou incident « infrastructure » de la presse dont le titre parle
   de courant, de délestage ou de black-out, en 20 langues), et grande panne nationale récente.
+- vie chère (v0.63, chaîne VIE_CHERE_TROUBLES) : hausse des prix de détail des céréales et des carburants sur 12 mois
+  et sur 3 mois (médiane des marchés du PAM, veille/indicators.py, via HDX HAPI) et troubles civils dans tout le pays
+  (toutes précisions, 7 jours et anomalie), parce que la colère contre les prix se répand d'une ville à l'autre.
 Ces faits sont projetés sur les 7 jours à venir (persistance), sauf l'agenda, daté. Points : capitales et villes du
 monde (points_monde.json) et préfectures françaises. Chaînes : config/foresight/chains/securite/*.json.
 
@@ -40,7 +43,8 @@ VARIABLES = ["troubles_7j", "troubles_anomalie", "violences_7j", "violences_anom
              "politique_7j", "terrorisme_30j", "election_proche", "greve_annoncee", "rassemblement", "niveau_pays",
              "pulse", "pulse_baisse_7j", "epidemie_pays_7j", "epidemie_pays_30j", "epidemie_anomalie", "coupure_internet_7j",
              "czib_actif", "avis_maritime", "cyber_pays_7j", "cyber_pays_30j", "cyber_anomalie", "alerte_cert_7j",
-             "panne_elec_7j", "panne_elec_30j", "panne_elec_nationale_7j"]
+             "panne_elec_7j", "panne_elec_30j", "panne_elec_nationale_7j", "prix_alim_12m", "prix_alim_3m",
+             "prix_carbu_12m", "prix_carbu_3m", "troubles_pays_7j", "troubles_pays_anomalie"]
 DEFAULTS = {"enabled": True, "node_timeout_s": 90, "max_points_out": 60}
 
 
@@ -208,13 +212,47 @@ def _power_by_country(events, now_s):
     return out
 
 
-def series(points, events, agenda, countries, pulse, now, transport=None, news=None):
+# Vie chère (v0.63) : mots d'une manifestation ou d'une émeute contre les prix, les taxes ou la fin des subventions
+# (normalisés, sans accents ; racines `*`). Utilisés par la vérification de VIE_CHERE_TROUBLES (catégorie `unrest` ET
+# un de ces mots, `mots_requis`) : tests/test_vie_chere.py contrôle que la chaîne reprend exactement ces listes.
+COST_WORDS = ["cost of living", "cost-of-living", "price hike", "price rise", "price increase", "rising prices",
+              "high prices", "food prices", "food price", "fuel price", "fuel prices", "petrol price", "fuel subsidy",
+              "fuel subsidies", "subsidy removal", "subsidy cut", "bread price", "bread prices", "food riot", "bread riot",
+              "fuel protest", "hunger protest", "tax hike", "finance bill", "inflation", "vie chère", "cherté de la vie",
+              "hausse des prix", "flambée des prix", "prix du carburant", "prix des carburants", "prix du pain",
+              "émeute de la faim", "émeutes de la faim", "subventions", "carestía", "costo de vida", "alza de precios",
+              "aumento de precios", "gasolinazo", "precio de la gasolina", "precio del combustible", "subsidio",
+              "subsidios", "custo de vida", "carestia", "alta dos preços", "aumento dos preços", "preço dos combustíveis",
+              "preço da gasolina", "teuerung", "preiserhöhung*", "hayat pahalılığı", "zam protestosu", "akaryakıt zammı",
+              "подорожани*", "рост цен", "цены на бензин", "цен на топливо", "غلاء", "ارتفاع الأسعار",
+              "ارتفاع اسعار", "أسعار الوقود", "أسعار الخبز", "رفع الدعم", "گرانی", "افزایش قیمت", "قیمت بنزین",
+              "مہنگائی", "महंगाई", "महँगाई", "मूल्य वृद्धि", "দ্রব্যমূল্য", "মূল্যবৃদ্ধি", "物价", "涨价", "物価高",
+              "値上げ", "물가", "kenaikan harga", "harga bbm", "kenaikan bbm", "kos sara hidup", "mataas na presyo",
+              "taas-presyo", "giá xăng", "giá cả", "ค่าครองชีพ", "gharama ya maisha", "bei ya mafuta", "kupanda kwa bei",
+              "tsadar rayuwa", "ኑሮ ውድነት", "የዋጋ ንረት"]
+COST_EXCLUDE = ["stock price", "share price", "price of freedom", "inflation reduction act", "ticket prices"]
+
+
+def _prices(indicators):
+    """Hausse médiane des prix du PAM par pays (veille/indicators.assemble) : {pays: {variable: % ou None}}."""
+    out = {}
+    for iso, rec in (indicators or {}).items():
+        wfp = (rec or {}).get("wfp") or {}
+        food, fuel = wfp.get("food") or {}, wfp.get("fuel") or {}
+        out[str(iso).upper()] = {"prix_alim_12m": food.get("yoy"), "prix_alim_3m": food.get("m3"),
+                                 "prix_carbu_12m": fuel.get("yoy"), "prix_carbu_3m": fuel.get("m3")}
+    return out
+
+
+def series(points, events, agenda, countries, pulse, now, transport=None, news=None, indicators=None):
     """{id: {time, vars}} sur une grille horaire de J-1 à J+7."""
     now_s = int(now.timestamp()) // H * H
     health = _health_by_country(events, now_s)
     cyber, cert = _health_by_country(events, now_s, "cyber"), _cert_by_country(news, now_s)
     outages = _outages_by_country(events, now_s)
     power = _power_by_country(events, now_s)
+    unrest = _health_by_country(events, now_s, "unrest")
+    prices = _prices(indicators)
     times = [now_s - 24 * H + k * H for k in range(24 * 8)]
     grids = {name: _grid(events, cats) for name, (cats, _) in FAMILIES.items()}
     tgrid = _grid(events, TERROR[0])
@@ -237,6 +275,9 @@ def series(points, events, agenda, countries, pulse, now, transport=None, news=N
         v["alerte_cert_7j"] = cert.get(iso, 0)
         v["coupure_internet_7j"] = outages.get(iso, 0)
         v["panne_elec_7j"], v["panne_elec_30j"], v["panne_elec_nationale_7j"] = power.get(iso, (0, 0, 0))
+        u7, u23 = unrest.get(iso, (0, 0))
+        v["troubles_pays_7j"], v["troubles_pays_anomalie"] = u7, _anomaly(u7, u23)
+        v.update(prices.get(iso) or dict.fromkeys(("prix_alim_12m", "prix_alim_3m", "prix_carbu_12m", "prix_carbu_3m")))
         tr = (transport or {}).get(iso) or {}
         v["czib_actif"], v["avis_maritime"] = tr.get("czib_actif", 0), tr.get("avis_maritime", 0)
         cr, pu = (countries or {}).get(iso) or {}, (pulse or {}).get(iso) or {}
@@ -269,7 +310,7 @@ def run(events, agenda_events, settings, log, now=None, context=None, learned=No
             chs = learned(chs)
         ctx = context or {}
         ser = series(pts, events, agenda_events, ctx.get("countries"), ctx.get("pulse"), now, ctx.get("transport"),
-                     ctx.get("news"))
+                     ctx.get("news"), ctx.get("indicators"))
         res = chains.evaluate(chs, pts, ser, now, timeout=int(cfg["node_timeout_s"]), max_points_out=int(cfg["max_points_out"]))
         fam = {c["code"]: c.get("famille") or "securite" for c in chs}
         for r in res:

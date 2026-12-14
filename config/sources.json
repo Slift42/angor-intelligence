@@ -1014,6 +1014,16 @@
           "note": "Agrégateur conflits"
         },
         {
+          "name": "ncdcgov",
+          "country": "NG",
+          "lang": "en",
+          "label": "NCDC Nigeria",
+          "reliability": "A",
+          "keep": "\\b(recorded|reported|confirmed|suspected|notified)\\b[^.]{0,120}\\b(cases?|deaths?)\\b|\\bsituation (report|update)\\b|\\bsitrep\\b|\\boutbreak\\b|\\bepi(demiological)? week\\b",
+          "drop": "know the facts|no confirmed|health declaration|antibiotic|antimicrobial|frequently asked|\\bFAQ\\b|symptoms of|how to protect|prevention tips|did you know|wash your hands|confirmation email|webinar|vacanc|recruit",
+          "note": "Canal officiel du Nigeria Centre for Disease Control (agence fédérale de santé publique), vérifié le 14/12/2026 (≈ 54 000 abonnés, bulletins hebdomadaires Lassa, choléra, mpox, diphtérie). Seuls les bulletins de situation sont gardés (keep) ; la prévention, le formulaire de santé des voyageurs et les recrutements sont écartés (drop). Séance autonome du 14/12/2026."
+        },
+        {
           "name": "AfricaIntel",
           "lang": "en",
           "label": "Africa Intel",

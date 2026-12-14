@@ -24,7 +24,7 @@ def ev(cat, lat, lon, days_ago=1, source="Presse", title="Incident", precision="
 # ------------------------------------------------------------------ chaînes sécurité
 def test_configuration_securite():
     cs, pts = chains_securite.load()
-    assert len(cs) == 10 and chains.validate(cs) == []
+    assert len(cs) == 11 and chains.validate(cs) == []   # v0.63 : + VIE_CHERE_TROUBLES
     assert chains.needed_vars(cs) <= set(chains.VARIABLES) and set(chains_securite.VARIABLES) == set(chains.SECURITY)
     assert all(c.get("verification", {}).get("categories") for c in cs)
     assert any(p["pays"] == "FR" for p in pts) and len({p["pays"] for p in pts}) > 200   # France comprise, monde entier
@@ -65,11 +65,12 @@ def test_etape_securite_de_bout_en_bout():
     logs = []
     res, n = chains_securite.run(events, agenda, {}, logs.append, now=NOW, context={"countries": {}, "pulse": {}})
     by = {r["code"]: r for r in res}
-    assert n > 800 and len(by) == 10 and all(r["zone"] == "MONDE" for r in res)
-    assert {r["famille"] for r in res} == {"securite", "sante", "cyber", "infrastructures"} and by["EPIDEMIE_DEPLACEMENTS"]["famille"] == "sante"
+    assert n > 800 and len(by) == 11 and all(r["zone"] == "MONDE" for r in res)
+    assert {r["famille"] for r in res} == {"securite", "sante", "cyber", "infrastructures", "economie"} and by["EPIDEMIE_DEPLACEMENTS"]["famille"] == "sante"
     assert by["ESCALADE_VIOLENCE"]["level"] == "alerte" and "Bamako" in {p["nom"] for p in by["ESCALADE_VIOLENCE"]["points"]}
     assert by["TROUBLES_ELECTORAUX"]["level"] in ("prealerte", "alerte") and by["TROUBLES_ELECTORAUX"]["points"][0]["nom"] == "Nairobi"
     assert by["FLAMBEE_CRIMINALITE"]["level"] == "calme"
+    assert by["VIE_CHERE_TROUBLES"]["level"] == "calme"   # sans prix du PAM, les troubles seuls ne suffisent pas
     assert any("Chaînes sécurité" in m for m in logs)
     assert chains_securite.run([], [], {"chains_securite": {"enabled": False}}, logs.append, now=NOW) == ([], 0)
 
@@ -164,7 +165,8 @@ def test_etape_complete_ne_bloque_jamais(tmp_path):
     assert "foresight_verif.run(" in src and "chains_securite.run(" in src
     src = (ROOT / "collecte.py").read_text(encoding="utf-8")
     assert 'context={"countries": country_risk, "pulse": pulse_idx, "transport": transport.flags(store["state"]),' in src
-    assert '"news": payload["news"]})' in src   # v0.49 : alertes des CERT nationaux pour la chaîne cyber
+    assert '"news": payload["news"],' in src   # v0.49 : alertes des CERT nationaux pour la chaîne cyber
+    assert '"indicators": ind})' in src        # v0.63 : prix du PAM pour la chaîne vie chère
 
 
 # ------------------------------------------------------------------ v0.36 : couverture, compétence, bilan, synthèse
