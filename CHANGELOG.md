@@ -4,6 +4,29 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.70 – Bilan des anticipations, étape 2 : annoncé → arrivé → impact mesuré, onglet « Bilan »
+
+**Utilisateur.**
+- **Angor Coordination, nouvel onglet « Bilan »** : pour chaque pré-alerte des 60 derniers jours, ce qui était
+  annoncé (période, hausse attendue par plateau), ce qui est arrivé (événement constaté par nos sources, avec les titres
+  en preuve ; les vigilances ne comptent pas), l'impact mesuré sur chaque plateau (pic d'appels reçus comparé aux mêmes
+  heures des trois semaines précédentes ; creux de capacité pour une baisse de nos moyens), l'avance (heures entre le
+  signal et le pic) et le retour des plateaux (boutons de l'e-mail). En tête : part des événements constatés, part des
+  impacts confirmés, avance médiane, taux de réponse des plateaux ; puis les mêmes chiffres par faisceau et par plateau.
+- Le robot fait ce bilan **seul**, sans attendre qu'un plateau appelle : 6 h après la fin de la période (le temps que
+  les KPI soient importés), ou au plus tard 7 jours après si les KPI manquent. L'impact est « confirmé » quand la hausse
+  mesurée atteint la moitié de la hausse annoncée et au moins 10 % ; « hausse faible » dès 5 %.
+- Conseils aux voyageurs américains : « Saba and Sint Eustatius » n'apparaît plus comme pays non reconnu.
+- **Bulletins de l'OMS** : un bulletin qui cite plusieurs pays (« Ebola disease - Democratic Republic of the Congo,
+  Kenya and Nigeria ») était ignoré en entier ; il donne maintenant un événement par pays (tolère aussi « the »,
+  l'apostrophe typographique, « (update) »). Seuls les bulletins « Multi-country » restent sans pays.
+
+**Développeur.** `veille/coordination_bilan.py` (appelé par `veille/coordination.py` pour chaque organisation en
+anticipation automatique) écrit `evidence.outcome` dans `ops_signals` (`verdict`, `facts`, `desks`, `lead_h`), au plus
+10 signaux par collecte ; KPI lus en 4 tranches courtes (limite de 1 000 lignes de Supabase). Les signaux gardent
+désormais `evidence.until` et `evidence.window_h`. Aucune table nouvelle : pas de SQL à relancer.
+`veille/connectors/who_don.py` : `countries_in` (tests `tests/test_oms_pays.py`). `Base.patch` ; onglet `bilan` dans `docs/coordination.js` ; tests `tests/test_coordination_bilan.py`.
+
 ## v0.69 – Prix du PAM : téléchargement plus robuste
 
 **Utilisateur.** Depuis le 11/12, les prix des marchés du PAM (alimentation, carburant) ne se mettaient plus à jour :

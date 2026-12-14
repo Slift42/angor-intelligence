@@ -33,16 +33,17 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 3. ✅ **Fait en v0.66** – Liste de diffusion e-mail à la place du groupe Telegram (générale + une par plateau), avec retour
    en un clic par plateau (« utile, on a agi » / « déjà su » / « pas pertinent » + impact constaté), table
    `ops_signal_feedback`. Reste côté Stef : relancer `coordination.sql`, configurer l'envoi (Brevo), remplir les listes.
-1. **Bilan des anticipations (risk & impact analysis)** : pour chaque signal d'anticipation, rapprocher automatiquement
-   ce qui s'est réellement produit dans la fenêtre prévue (incidents constatés de la même famille, au même lieu ou dans
-   le même pays : moteur `veille/foresight_verif.py`) et le retour des plateaux (`ops_signal_feedback`). Sortie : fiche
-   « anticipé → arrivé ou non → impact retenu » par signal, taux de réussite et délai d'avance par faisceau et par
-   plateau, part des pré-alertes jugées utiles ; onglet « Bilan » dans Coordination et export pour les plateaux.
+1. ✅ **Fait en v0.68 et v0.70** – Bilan des anticipations. v0.68 : vérification automatique assainie (flux routiers,
+   manques de gravité élevée). v0.70 : chaque signal d'anticipation reçoit, après sa période, son bilan écrit par le
+   robot (`veille/coordination_bilan.py`) : événement constaté ou non (registre des chaînes, ou incidents constatés),
+   impact mesuré sur les KPI de chaque plateau (pic comparé aux 3 semaines précédentes), avance ; onglet « Bilan » de
+   Coordination avec les retours des plateaux, taux par faisceau et par plateau. Reste : export CSV pour les plateaux ;
+   nourrir l'apprentissage des hausses (`ops_learned_impacts`) avec les hausses mesurées, pas seulement les dossiers.
 2. **Sources, recoupement et méthode** : pondération apprise de chaque source d'après son taux de confirmation réel
    (qualité mesurée existante + bilan ci-dessus), recalage des seuils des chaînes et des faisceaux sur les résultats
    (fausses alertes, alertes manquées), document de méthode « comment Angor évalue un risque et son impact » (pour Stef et
-   pour la vente). Correctif à inclure : l'OMS publie des alertes dont le titre nomme le pays en anglais complet
-   (« Democratic Republic of the Congo, Kenya and Nigeria ») et le lecteur ne les reconnaît pas (alertes Ebola ignorées).
+   pour la vente). ✅ v0.70 : alertes de l'OMS à plusieurs pays (« Democratic Republic of the Congo, Kenya
+   and Nigeria ») désormais lues, un événement par pays.
 
 
 **P1 – chantiers UX et analyse (benchmark du 05/12/2026, doc « Angor – benchmark UX, analyse et performance »)**.

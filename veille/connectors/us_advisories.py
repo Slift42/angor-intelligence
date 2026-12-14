@@ -8,7 +8,7 @@ KIND = "advisories"
 URL = "https://cadataapi.state.gov/api/TravelAdvisories"
 # Territoires sans polygone propre dans Natural Earth : leur avis ne doit pas écraser celui du pays
 IGNORE = {"guadeloupe", "martinique", "french guiana", "french west indies", "bonaire", "saba",
-          "sint eustatius", "reunion", "mayotte", "saint martin", "saint barthelemy"}
+          "sint eustatius", "saba and sint eustatius", "reunion", "mayotte", "saint martin", "saint barthelemy"}
 # Motifs cités dans la phrase d'ouverture (« … due to crime, terrorism, kidnapping and wrongful detention »)
 REASONS = [("terrorism", r"terroris"), ("crime", r"\bcrime"), ("unrest", r"civil unrest|demonstrations|protests"),
            ("kidnapping", r"kidnap|hostage"), ("detention", r"wrongful detention|arbitrary detention|detained"),

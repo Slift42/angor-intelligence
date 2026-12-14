@@ -16,6 +16,8 @@ back-office (onglet Organisation → « Anticipation automatique », réglage se
    Chaque e-mail porte un lien de retour à usage simple (page retour.html, sans connexion) : « utile, on a agi »,
    « déjà su », « pas pertinent » et l'impact constaté, enregistrés par plateau dans ops_signal_feedback (seule
    l'empreinte du jeton est stockée). Telegram reste possible (settings.telegram_chat_id, bot TELEGRAM_BOT_TOKEN).
+5. v0.70 : écrit le bilan des signaux d'anticipation dont la période est passée (veille/coordination_bilan.py) :
+   événement constaté ou non, impact mesuré sur les KPI de chaque plateau, avance ; lu par l'onglet « Bilan ».
 
 Clé : SUPABASE_SERVICE_KEY (Secret GitHub, déjà utilisé par le coffre), jamais écrite dans un fichier ni un journal.
 Sans clé, sans node, sans tables de coordination ou sans organisation volontaire : ne fait rien. Ne fait jamais échouer
@@ -36,6 +38,7 @@ from urllib.parse import quote
 
 import requests
 
+from . import coordination_bilan
 from .accounts import headers
 from .config import redact, secret
 
@@ -71,6 +74,11 @@ class Base:
                         data=json.dumps(body), timeout=30)
         r.raise_for_status()
         return r.json()
+
+    def patch(self, path, body):
+        r = self.s.patch(f"{self.url}/rest/v1/{path}", headers={**self.h, "Prefer": "return=minimal"},
+                         data=json.dumps(body), timeout=30)
+        r.raise_for_status()
 
 
 def evaluate(inp, node=None, timeout=60):
@@ -130,7 +138,7 @@ def signal_body(org_id, r):
     return {"org_id": org_id, "source": f"Anticipation · {r['code']}", "nature": "prevision", "status": "watch",
             "expected_at": r["from"], "family": r.get("family"), "dimension": "capacite" if capa else "demande",
             "desk_id": top["desk_id"] if top else None, "title": title[:300],
-            "evidence": {"pattern": r["code"], "score": r["score"], "threshold": r["threshold"], "level": r["level"], "auto": True,
+            "evidence": {"pattern": r["code"], "until": r.get("until"), "window_h": r.get("window_h"), "score": r["score"], "threshold": r["threshold"], "level": r["level"], "auto": True,
                          "effect": r["effect"], "indicators": r["hits"], "chain": r.get("chain"),
                          "impacts": [{k: i.get(k) for k in ("desk", "uplift", "learned", "from_chain", "peak", "capacity", "gap")}
                                      for i in r["impacts"]]}}
@@ -290,15 +298,21 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
         log(f"  Coordination : base injoignable ou pas encore installée ({type(exc).__name__})")
         return None
     if not orgs:
-        return {"orgs": 0, "alerts": 0, "created": 0, "notified": 0, "emails": 0}
+        return {"orgs": 0, "alerts": 0, "created": 0, "notified": 0, "emails": 0, "bilans": 0}
     if not ENGINE.exists() or not (node or shutil.which("node")):
         log("  Coordination : node absent, anticipation automatique sautée")
         return None
     data, cal = _data(payload), _calendar(agenda_events)
-    out = {"orgs": len(orgs), "alerts": 0, "created": 0, "notified": 0, "emails": 0}
+    out = {"orgs": len(orgs), "alerts": 0, "created": 0, "notified": 0, "emails": 0, "bilans": 0}
     chains = _chains(chains_path or CHAINS)
+    incidents = None
     for org in orgs:
         o, st = quote(org["id"]), org.get("settings") or {}
+        try:   # v0.70 : bilan des signaux d'anticipation échus (annoncé → arrivé → impact mesuré)
+            incidents = incidents if incidents is not None else coordination_bilan.fv.observed(payload.get("events"))
+            out["bilans"] += coordination_bilan.run_org(db, org, payload.get("events"), now, log, incidents=incidents)
+        except Exception as exc:
+            log(f"  Coordination « {org['name']} » : bilan impossible ({type(exc).__name__})")
         try:
             patterns = db.get(f"ops_patterns?select=*&org_id=eq.{o}&active=is.true")
             if not patterns:
@@ -340,5 +354,6 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
             if _telegram(st.get("telegram_chat_id"), message(org, r), log, session):
                 out["notified"] += 1
     log(f"  Coordination : {out['orgs']} organisation(s) en anticipation automatique · {out['alerts']} pré-alerte(s) · "
-        f"{out['created']} signal(aux) créé(s) · {out['emails']} e-mail(s) · {out['notified']} message(s) Telegram")
+        f"{out['created']} signal(aux) créé(s) · {out['emails']} e-mail(s) · {out['notified']} message(s) Telegram · "
+        f"{out['bilans']} bilan(s) d'anticipation")
     return out
