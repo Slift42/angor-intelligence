@@ -350,6 +350,14 @@
     if (S.view !== 'ew') setView('ew'); else render();
   }
 
+  /** v0.67 : dans le Foresight, un clic sur n'importe quel pays de la carte ouvre le Foresight de ce pays (même hors de
+      la région affichée) ; en vue « subdivisions », on garde la vue et on change de pays. */
+  function onMapClick(ev) {
+    const d = D(); if (!d || !B.countryAt) return;
+    const iso = B.countryAt(ev.latlng.lat, ev.latlng.lng);
+    if (iso && d.scopes[iso] && iso !== S.scope) setScope(iso);
+  }
+
   /* ------------------------------------------------------------------ cycle de vie */
   function ensure() {
     const need = [];
@@ -365,16 +373,19 @@
       if (!B.map.getPane('fsPane')) { B.map.createPane('fsPane'); B.map.getPane('fsPane').style.zIndex = 385; }
     },
     open(view) {
+      if (!api.active && B.map) B.map.on('click', onMapClick);
       api.active = true; if (view) S.view = view; if (B.enter) B.enter(); render();
       ensure().then(() => { if (!api.active) return; render(); if (D() && S.view === 'trends') { drawLayer(); fit(); } });
     },
     close() {
+      if (B.map) B.map.off('click', onMapClick);
       api.active = false; S.selected = null; if (B.leave) B.leave();
       if (layer) { B.map.removeLayer(layer); layer = null; }
       if (window.AngorEW) window.AngorEW.unmount();
     },
     refresh() { if (api.active) { render(); if (S.view === 'trends') drawLayer(); else if (window.AngorEW) window.AngorEW.refresh(); } },
     reopen(id) { if (D()) select(id); },
+    selectCountry(iso) { const d = D(); if (d && d.scopes[iso]) setScope(iso); },
     /** Ouvre la fiche d'une tendance (depuis une fiche de subdivision) */
     openTrend(id) { ensure().then(() => { if (D()) select(id); }); },
   };

@@ -4,6 +4,26 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.67 – Navigation plus directe : panneau repliable, clic pays dans le Foresight, Travel buddy en bulle, « Mes analyses » et points d'intérêt
+
+**Utilisateur.**
+- **Barre de gauche** : un second clic sur l'espace ouvert (Veille, Pays, Mes analyses, Anticipation, Trafic,
+  Prestataires) replie le panneau et rend toute la largeur à la carte ; un clic le rouvre. Sur téléphone, toucher à
+  nouveau l'espace ouvert ramène à la carte.
+- **Foresight** : un clic sur n'importe quel pays de la carte ouvre le Foresight de ce pays, même hors de la région
+  affichée (en vue « subdivisions », la vue est gardée).
+- **Travel buddy** : il quitte l'onglet « Mes sites » et devient une bulle de discussion en bas à droite de la carte,
+  disponible depuis tous les espaces (fenêtre plein écran sur téléphone, touche Échap pour fermer).
+- **« Mes sites » devient « Mes analyses »** (« My Analytics ») avec les **points d'intérêt** : un marqueur avec un rayon,
+  les types de risques suivis (cases à cocher par groupe ; rien coché = tout) et une gravité minimale. Seules les alertes
+  correspondantes sont signalées autour d'un point d'intérêt ; un site continue de suivre tous les risques. Même règle
+  dans les alertes du robot (Telegram, e-mail).
+
+**Développeur.** `docs/app.js` (`setCollapsed`, `countryAtPoint` passé au Foresight par le pont `countryAt`,
+`toggleBuddy`, `siteFollows`, `poiForm`), `docs/foresight.js` (`onMapClick`, `selectCountry`), `docs/index.html`,
+`docs/app.css` ; `collecte.site_alerts` et `notify._nearest_site` (filtre des points d'intérêt) ; tests
+`tests/test_ux_navigation.py`.
+
 ## v0.66 – Pré-alertes par e-mail aux plateaux, avec retour en un clic
 
 **Utilisateur.**

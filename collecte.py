@@ -49,6 +49,8 @@ def site_alerts(events, sites, min_severity):
         for ev in events:
             if ev["severity"] < site.get("min_severity", min_severity) or ev.get("confidence") == "low":
                 continue
+            if site.get("kind") == "poi" and site.get("categories") and ev.get("category") not in site["categories"]:
+                continue   # v0.67 : un point d'intérêt ne suit que les types de risques cochés
             d = distance_to(site, ev["lat"], ev["lon"])
             if d <= site.get("radius_km", 50):
                 hits.append({"site": site["name"], "kind": site.get("kind", "site"), "event": ev["id"],
