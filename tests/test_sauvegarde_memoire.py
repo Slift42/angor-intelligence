@@ -36,3 +36,8 @@ def test_lecture_seule_du_cache_et_chiffrement_obligatoire():
 def test_documente_dans_exploitation():
     doc = Path("doc/EXPLOITATION.md").read_text(encoding="utf-8")
     assert "github-actions-sauvegarde.yml" in doc and "SAUVEGARDE_MOT_DE_PASSE" in doc
+
+
+def test_fichier_facultatif_absent_ne_bloque_pas():
+    archive = next(s for s in charger()["jobs"]["sauvegarde"]["steps"] if "7z a" in s.get("run", ""))["run"]
+    assert "if [ -f docs/data/profiles.js ]" in archive and "$FICHIERS" in archive
