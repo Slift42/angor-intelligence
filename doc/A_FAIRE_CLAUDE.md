@@ -29,6 +29,22 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 ## Restant, par priorité
 
+**P0 – chantiers de Stef (14/12/2026), dans cet ordre**
+3. ✅ **Fait en v0.66** – Liste de diffusion e-mail à la place du groupe Telegram (générale + une par plateau), avec retour
+   en un clic par plateau (« utile, on a agi » / « déjà su » / « pas pertinent » + impact constaté), table
+   `ops_signal_feedback`. Reste côté Stef : relancer `coordination.sql`, configurer l'envoi (Brevo), remplir les listes.
+1. **Bilan des anticipations (risk & impact analysis)** : pour chaque signal d'anticipation, rapprocher automatiquement
+   ce qui s'est réellement produit dans la fenêtre prévue (incidents constatés de la même famille, au même lieu ou dans
+   le même pays : moteur `veille/foresight_verif.py`) et le retour des plateaux (`ops_signal_feedback`). Sortie : fiche
+   « anticipé → arrivé ou non → impact retenu » par signal, taux de réussite et délai d'avance par faisceau et par
+   plateau, part des pré-alertes jugées utiles ; onglet « Bilan » dans Coordination et export pour les plateaux.
+2. **Sources, recoupement et méthode** : pondération apprise de chaque source d'après son taux de confirmation réel
+   (qualité mesurée existante + bilan ci-dessus), recalage des seuils des chaînes et des faisceaux sur les résultats
+   (fausses alertes, alertes manquées), document de méthode « comment Angor évalue un risque et son impact » (pour Stef et
+   pour la vente). Correctif à inclure : l'OMS publie des alertes dont le titre nomme le pays en anglais complet
+   (« Democratic Republic of the Congo, Kenya and Nigeria ») et le lecteur ne les reconnaît pas (alertes Ebola ignorées).
+
+
 **P1 – chantiers UX et analyse (benchmark du 05/12/2026, doc « Angor – benchmark UX, analyse et performance »)**.
 Principe : chaque chantier doit alléger la lecture de l'outil (trier, regrouper, accélérer), pas ajouter des écrans.
 Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui forment ensemble le « briefing du matin ».
@@ -152,6 +168,17 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - n° 12, 13, 14, 16, 17, 20, 25, 26, 27 et suivants : sources, localisation, doublons, traductions, dette technique.
 
 ## Actions en attente de Stef
+
+**Pré-alertes par e-mail (v0.66), dans l'ordre**
+1. Supabase → SQL Editor → coller tout `supabase/coordination.sql` → Run (relançable, rien n'est perdu).
+2. Envoi des e-mails par Brevo (le domaine angor.fr y est déjà authentifié) : Brevo → SMTP & API → onglet SMTP →
+   « Générer une clé SMTP ». Secrets GitHub : `SMTP_HOST` = `smtp-relay.brevo.com`, `SMTP_PORT` = `587`, `SMTP_USER` =
+   l'identifiant affiché par Brevo, `SMTP_PASSWORD` = la clé SMTP, `SMTP_FROM` = `alertes@angor.fr` (expéditeur à
+   déclarer dans Brevo → Expéditeurs si besoin).
+3. `git pull`, `copy tools\workflows\collecte.yml .github\workflows\collecte.yml`, `.\publier.bat`.
+4. Back-office Coordination → Organisation : cocher « Anticipation automatique », remplir la liste générale et celles des
+   plateaux, Enregistrer.
+
 
 Liste remise à plat le 14/12/2026 (PR « Correctifs du 14/12 », v0.65). Les crédits des PR n° 30 à 41 sont ajoutés
 dans `config/legal.json` par cette PR ; les sources bloquées depuis GitHub sont désactivées (motif dans `_disabled`).

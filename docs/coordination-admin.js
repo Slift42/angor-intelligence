@@ -14,6 +14,8 @@
   const STEPS = ['Détecter et qualifier', 'Répondre', 'Communiquer', 'Suivre', 'Clore et améliorer'];
   const TABS = { org: 'Organisation', members: 'Membres', desks: 'Plateaux', levers: 'Leviers', raci: 'RACI', patterns: 'Faisceaux', kpi: 'KPI' };
   const KPI_COLS = ['plateau', 'debut', 'recus', 'traites', 'capacite', 'taux_reponse', 'attente_moy_s', 'taux_abandon', 'file'];
+  const MAIL = /^[^@\s<>"',;]+@[^@\s<>"',;]+\.[A-Za-z]{2,}$/;
+  const emails = txt => [...new Set(String(txt || '').split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(x => MAIL.test(x)))].slice(0, 50);
   const S = { me: null, orgs: [], org: null, tab: 'org', members: [], desks: [], levers: [], raci: [], kpi: [], patterns: [], learned: [], raciState: 'C', kpiRows: null };
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const q = (v) => encodeURIComponent(v);
@@ -95,9 +97,12 @@
       <div class="grid2"><label class="f">Pays suivis dans la veille Angor (codes ISO séparés par des espaces)<input class="i" id="o-countries" maxlength="200" value="${esc((st.watch_countries || ['FR']).join(' '))}" placeholder="FR BE CH"></label>
       <label class="f">Gravité minimale des événements proposés<select class="i" id="o-sev">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === (st.watch_min_severity || 2) ? 'selected' : ''}>${n} · ${(window.AngorTr || (x => x))(['faible', 'modérée', 'élevée', 'critique'][n - 1])} ${(window.AngorTr || (x => x))('et plus')}</option>`).join('')}</select></label></div>
       <div class="card" style="background:var(--bg);margin:8px 0"><label class="desks" style="font-weight:600"><input type="checkbox" id="o-auto" ${st.auto_anticipation ? 'checked' : ''}> Anticipation automatique</label>
-        <p class="hint" style="margin:4px 0">Toutes les 30 minutes, le robot d'Angor évalue les faisceaux (onglet Faisceaux). En cas de pré-alerte, il crée un signal d'anticipation (état B, une seule fois par faisceau et par horizon) et prévient le groupe Telegram ci-dessous. Rien n'est créé tant que la case n'est pas cochée.</p>
-        <label class="f" style="margin:0">Identifiant du groupe Telegram (facultatif)<input class="i" id="o-tg" maxlength="40" pattern="-?[0-9]{5,20}" value="${esc(st.telegram_chat_id || '')}" placeholder="-1001234567890"></label>
-        <p class="hint" style="margin:4px 0 0">Ajoutez le bot d'Angor au groupe, puis collez ici l'identifiant du groupe (nombre commençant souvent par -100). Le message ne contient que le scénario, les indices, l'impact par plateau et le lien vers l'onglet Anticipation.</p></div>
+        <p class="hint" style="margin:4px 0">Toutes les 30 minutes, le robot d'Angor évalue les faisceaux (onglet Faisceaux). En cas de pré-alerte, il crée un signal d'anticipation (état B, une seule fois par faisceau et par horizon) et l'envoie par e-mail aux listes ci-dessous. Rien n'est créé tant que la case n'est pas cochée.</p>
+        <label class="f" style="margin:0">Liste de diffusion générale (une adresse par ligne)<textarea class="i" id="o-mails" rows="3" placeholder="cellule.crise@exemple.fr">${esc((st.alert_emails || []).join('\n'))}</textarea></label>
+        <p class="hint" style="margin:4px 0">Reçoit toutes les pré-alertes. Chaque plateau peut avoir sa propre liste : elle ne reçoit que les pré-alertes qui le touchent.</p>
+        ${S.desks.length ? S.desks.map(d => `<label class="f" style="margin:6px 0 0">${esc(d.code)} · ${esc(d.name)}<textarea class="i" data-desk-mails="${esc(d.id)}" rows="2" placeholder="plateau@exemple.fr">${esc(((st.desk_emails || {})[d.id] || []).join('\n'))}</textarea></label>`).join('') : '<p class="hint">Créez d\'abord vos plateaux (onglet Plateaux) pour leur donner une liste.</p>'}
+        <p class="hint" style="margin:6px 0 0">Chaque e-mail porte trois boutons de retour (« Utile, on a agi », « Déjà su », « Pas pertinent ») et l'impact constaté, sans connexion. Les retours sont enregistrés par plateau, jamais par personne, et alimentent le bilan des anticipations. Adresses professionnelles uniquement ; elles ne servent qu'à ces envois.</p>
+        <p class="hint" id="o-mails-msg" style="margin:4px 0 0"></p></div>
       <label class="f">Rappel affiché en tête du fil de discussion<input class="i" id="o-notice" maxlength="300" value="${esc(st.chat_notice || 'Pas de données personnelles de bénéficiaires dans le fil : seulement des faits opérationnels.')}"></label>
       <div class="row"><button class="btn primary">Enregistrer</button></div></form></div>
       <div class="card"><h2>Paramétrage type</h2><p>Charge les plateaux (Habitation, Dépannage automobile, Travel management), les 6 leviers et la RACI des états C, D et E de la maquette validée. Rien n'est remplacé : seules les rubriques encore vides sont remplies.</p>
@@ -107,7 +112,10 @@
       const fam = $('#o-fam').value.split('\n').map(s => s.trim()).filter(Boolean);
       const countries = $('#o-countries').value.toUpperCase().split(/[\s,;]+/).filter(c => /^[A-Z]{2}$/.test(c));
       const settings = Object.assign({}, st, { families: fam, chat_notice: $('#o-notice').value.trim(), watch_countries: countries.length ? countries : ['FR'], watch_min_severity: +$('#o-sev').value,
-        auto_anticipation: $('#o-auto').checked, telegram_chat_id: $('#o-tg').value.trim() || null });
+        auto_anticipation: $('#o-auto').checked, alert_emails: emails($('#o-mails').value),
+        desk_emails: Object.fromEntries([...document.querySelectorAll('[data-desk-mails]')].map(t => [t.dataset.deskMails, emails(t.value)]).filter(([, l]) => l.length)) });
+      const bad = [...document.querySelectorAll('#o-mails, [data-desk-mails]')].reduce((n, t) => n + t.value.split(/[\s,;]+/).filter(x => x && !MAIL.test(x)).length, 0);
+      $('#o-mails-msg').textContent = bad ? `${bad} adresse(s) non valable(s) ignorée(s).` : '';
       act(ev.submitter, () => A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { name: $('#o-name').value.trim(), case_prefix: $('#o-prefix').value.trim().toUpperCase(), settings } }), 'Enregistré.');
     };
     $('#seed').onclick = ev => { let r; act(ev.target, async () => { r = await A.rpc('ops_seed_org', { p_org: S.org.id }); }).then(() => r && msg(r, 'ok')); };

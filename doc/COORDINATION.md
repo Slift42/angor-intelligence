@@ -98,6 +98,20 @@ pour chaque pré-alerte sans signal d'anticipation du même code ou de la même 
 sans effet sans clé de service, sans node ou sans organisation volontaire ; une erreur ne bloque jamais la collecte.
 Tests : `tests/test_coordination_robot.py` (vrai moteur, base et Telegram simulés).
 
+**Listes de diffusion e-mail et retours des plateaux (v0.66).** À la place du groupe Telegram (toujours possible), chaque
+signal créé part par e-mail, en copie cachée, à la liste générale (`settings.alert_emails`) et aux listes des plateaux
+touchés par le faisceau (`settings.desk_emails`, `{id du plateau: [adresses]}`), réglées dans le back-office (onglet
+Organisation). Envoi par le serveur du robot : Secrets `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` et
+l'expéditeur `SMTP_FROM` (adresse validée chez le fournisseur d'envoi). Chaque e-mail porte trois boutons de retour vers
+`retour.html?t=<jeton>&v=acted|known|irrelevant` : la page n'enregistre rien à l'ouverture (les antivirus de messagerie
+ouvrent les liens), la personne confirme son choix et l'impact constaté (aucun, faible, moyen, fort), avec un commentaire
+facultatif. Le jeton (aléatoire, valable 30 jours) n'est jamais stocké : seulement son empreinte SHA-256, dans
+`ops_signal_feedback` (une ligne par signal et par liste : le retour vaut pour le plateau, jamais pour une personne ;
+aucune adresse e-mail en base hors des réglages). Fonctions publiques `ops_feedback_view` et `ops_feedback_answer`
+(clé publique, jeton exigé). Ces retours alimentent le bilan des anticipations (chantier « ce qui a été anticipé, ce qui
+est arrivé, avec quel impact »). Journal : « … signal(aux) créé(s) · N e-mail(s) · M message(s) Telegram ». Tests :
+`tests/test_coordination_emails.py`.
+
 **Calibrage sur l'historique** : back-office → Faisceaux → « Calibrer sur votre historique ». 1) importer l'historique
 des KPI (onglet KPI, plusieurs mois) ; 2) coller les épisodes passés `debut;fin;famille;plateaux;titre`. Chaque épisode
 devient un dossier `HIST-AAAAMMJJ-xxxx` clos (`ops_import_episode`, back-office seulement ; dates passées, 30 jours au plus,
@@ -134,7 +148,7 @@ administrateur Angor ou par la suppression du compte).
 ## Tables
 `ops_orgs`, `ops_members`, `ops_desks` (plateaux et seuils), `ops_lever_catalog`, `ops_raci`, `ops_signals`, `ops_cases`,
 `ops_case_events` (journal, ajout seul), `ops_case_levers`, `ops_messages` (fil, temps réel), `ops_kpi_points` (par plateau
-et par demi-heure, jamais par agent).
+et par demi-heure, jamais par agent), `ops_signal_feedback` (retours des plateaux sur les pré-alertes, v0.66).
 
 ## Règles
 - Dossiers, journal et leviers ne s'écrivent que par les fonctions `ops_open_case`, `ops_set_state` (motif obligatoire),

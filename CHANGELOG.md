@@ -4,6 +4,25 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.66 – Pré-alertes par e-mail aux plateaux, avec retour en un clic
+
+**Utilisateur.**
+- Angor Coordination, back-office → Organisation → « Anticipation automatique » : le groupe Telegram est remplacé par
+  des **listes de diffusion e-mail**, une générale (toutes les pré-alertes) et une par plateau (seulement les pré-alertes
+  qui le touchent). Les destinataires sont en copie cachée.
+- Chaque e-mail porte trois boutons : « Utile, on a agi », « Déjà su », « Pas pertinent ». Ils ouvrent la page
+  `retour.html`, sans connexion, où la personne confirme et indique l'impact constaté (aucun, faible, moyen, fort), avec
+  un commentaire facultatif. Le retour est enregistré par plateau, jamais par personne, et peut être corrigé 30 jours.
+  Ces retours sont la matière du futur bilan des anticipations (ce qui a été anticipé, ce qui est arrivé, avec quel
+  impact).
+- Les alertes de sites par e-mail utilisent aussi l'expéditeur `SMTP_FROM` quand il est renseigné.
+
+**Développeur.** `supabase/coordination.sql` : table `ops_signal_feedback` (empreinte du jeton seulement, sécurité par
+ligne) et fonctions `ops_feedback_view`, `ops_feedback_answer` (à relancer dans Supabase) ; `veille/coordination.py`
+(`mailing_lists`, `email_content`, `send_email`, `notify_lists`) ; `docs/retour.html`, `docs/retour.js` ;
+`docs/coordination-admin.js` ; `tools/workflows/collecte.yml` transmet `SMTP_FROM` ; tests
+`tests/test_coordination_emails.py`.
+
 ## v0.65 – Correctifs du 14/12 : déploiement, sources bloquées, crédits
 
 **Utilisateur.**

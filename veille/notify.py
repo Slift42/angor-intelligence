@@ -167,7 +167,7 @@ def _email(subject, body, log):
         return False
     try:
         msg = EmailMessage()
-        msg["Subject"], msg["From"], msg["To"] = subject, secret("SMTP_USER") or to, to
+        msg["Subject"], msg["From"], msg["To"] = subject, secret("SMTP_FROM") or secret("SMTP_USER") or to, to
         msg.set_content(body + "\n\nOutil d'aide à la décision – informations non exhaustives, à vérifier.")
         with smtplib.SMTP(host, int(secret("SMTP_PORT") or 587), timeout=30) as s:
             s.starttls()
