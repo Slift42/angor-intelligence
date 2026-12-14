@@ -60,6 +60,8 @@ def _nearest_site(ev, sites):
     best = None
     for s in sites:
         d = distance_to(s, ev["lat"], ev["lon"])
+        if s.get("kind") == "poi" and s.get("categories") and ev.get("category") not in s["categories"]:
+            continue   # v0.67 : point d'intérêt limité à certains types de risques
         if d <= s.get("radius_km", 50) and (best is None or d < best[1]):
             best = (("trajet " if s.get("kind") == "corridor" else "") + s["name"], round(d, 1))
     return best

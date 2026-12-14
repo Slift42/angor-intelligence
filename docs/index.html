@@ -122,11 +122,18 @@
       <p class="hint" data-i18n="sites_hint"></p>
       <div class="site-actions">
         <button class="btn primary" id="btn-add-site"></button>
+        <button class="btn primary" id="btn-add-poi"></button>
         <button class="btn" id="btn-export-sites"></button>
       </div>
       <form class="site-form" id="site-form" hidden>
         <label><span data-i18n="site_name"></span><input class="field" id="site-name" required></label>
         <label><span data-i18n="site_radius"></span><input class="field" id="site-radius" type="number" min="1" max="500" value="25"></label>
+        <div class="poi-fields" id="poi-fields" hidden>
+          <div class="poi-head"><span data-i18n="poi_types"></span><button class="btn small ghost" type="button" id="poi-all"></button></div>
+          <div class="poi-cats" id="poi-cats"></div>
+          <p class="hint" data-i18n="poi_types_hint"></p>
+          <label><span data-i18n="poi_minsev"></span><select class="field" id="poi-minsev"></select></label>
+        </div>
         <p class="hint" id="site-coords"></p>
         <div class="site-actions"><button class="btn primary" type="submit" data-i18n="save"></button><button class="btn" type="button" id="site-cancel" data-i18n="cancel"></button></div>
       </form>
@@ -178,8 +185,13 @@
     </section>
 
 
-    <section class="tab-body buddy" data-body="buddy" hidden>
-      <div class="buddy-head"><h3 data-i18n="buddy_title"></h3><span class="buddy-tools"><button class="btn small primary" id="gng-open" type="button"></button><button class="btn small" id="buddy-clear" type="button" data-i18n="buddy_clear"></button></span></div>
+  </aside>
+
+  <main class="map-wrap">
+    <div id="map" aria-label="Carte"></div>
+    <button class="buddy-fab" id="buddy-fab" type="button" aria-controls="buddy-pop" aria-expanded="false"></button>
+    <section class="buddy-pop buddy" id="buddy-pop" role="dialog" aria-labelledby="buddy-title" hidden>
+      <div class="buddy-head"><h3 id="buddy-title" data-i18n="buddy_title"></h3><span class="buddy-tools"><button class="btn small primary" id="gng-open" type="button"></button><button class="btn small" id="buddy-clear" type="button" data-i18n="buddy_clear"></button><button class="icon-btn" id="buddy-close" type="button" aria-label="Fermer"></button></span></div>
       <div class="gng-panel" id="gng-panel" hidden></div>
       <div class="buddy-log" id="buddy-log" aria-live="polite"></div>
       <div class="buddy-suggest" id="buddy-suggest"></div>
@@ -189,10 +201,6 @@
       </form>
       <p class="hint" id="buddy-mode"></p>
     </section>
-  </aside>
-
-  <main class="map-wrap">
-    <div id="map" aria-label="Carte"></div>
     <div class="map-card layers" id="layers">
       <div class="card-title" data-i18n="layers"></div>
       <label class="switch"><input type="checkbox" id="lyr-events" checked><span data-i18n="lyr_events"></span></label>
