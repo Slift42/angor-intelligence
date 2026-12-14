@@ -4,6 +4,24 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.71 – Pondération apprise des sources : recoupements et démentis
+
+**Utilisateur.**
+- Chaque source de presse a désormais un **historique mesuré automatiquement**, sans attendre les décisions de
+  l'analyste : sur ses fiches de 3 à 60 jours, la part recoupée par d'autres sources indépendantes et la part
+  contredite (démenti publié, séisme ou cyclone sans mesure officielle, fausse alerte signalée).
+- À partir de 15 fiches, cet historique fixe son **poids dans la note de risque des pays** : contredite 30 % du temps ou
+  plus → poids 0,5 et lettre de fiabilité abaissée d'un cran ; 15 % ou plus → 0,75 ; recoupée au moins une fois sur deux
+  et presque jamais contredite (20 fiches ou plus) → 1,15 et lettre relevée d'un cran (jamais jusqu'à « A »). Être seule à
+  rapporter un fait (presse locale) n'est pas pénalisé. Une fiche pèse le poids de sa meilleure source ; les sources
+  officielles et les fiches validées par l'analyste gardent un poids de 1. L'avis de l'analyste prime sur la lettre.
+- « État des sources » → « Qualité mesurée des sources » montre, source par source : fiches, % recoupées, % contredites,
+  décisions de l'analyste et poids.
+
+**Développeur.** `veille/quality.py` : `learn_auto`, `weight_for`, `source_weight`, `merge_tables` ; champ
+`source_weight` sur les fiches (absent quand il vaut 1) ; `veille/risk.py` le multiplie dans la note. Tests :
+`tests/test_poids_sources.py`.
+
 ## v0.70 – Bilan des anticipations, étape 2 : annoncé → arrivé → impact mesuré, onglet « Bilan »
 
 **Utilisateur.**
