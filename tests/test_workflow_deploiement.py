@@ -28,6 +28,6 @@ def test_identique_au_robot_en_place_avant_le_deploiement():
     live = [s for s in steps(".github/workflows/collecte.yml") if "deploy-pages" not in str(s.get("uses"))]
     model = [s for s in steps("tools/workflows/collecte.yml")
              if "deploy-pages" not in str(s.get("uses")) and "sleep" not in str(s.get("run", ""))]
-    for s in model:   # seul ajout permis hors déploiement : le jeton Cloudflare Radar (facultatif)
+    for s in live + model:   # le jeton Cloudflare Radar (facultatif) peut être déjà recopié ou non
         (s.get("env") or {}).pop("CLOUDFLARE_API_TOKEN", None)
     assert live == model, "recopier le robot en place dans le modèle avant de le modifier"
