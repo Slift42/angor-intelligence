@@ -11,7 +11,11 @@ Options (config/sources.json) :
   - country : pays par défaut du canal (vide pour un canal international : le lieu vient du texte) ;
   - reliability : lettre de l'Amirauté du canal (A-F). Canal officiel d'un média de référence : B (il n'est alors
     plus traité comme « réseaux sociaux ») ; relais non officiel d'un média : C ; agrégateur ou compte OSINT : laisser
-    vide (E par défaut) ou D.
+    vide (E par défaut) ou D. Canal officiel d'une autorité publique (agence de santé, protection civile) : A ;
+  - keep / drop (v0.63) : expressions régulières par canal. Avec `keep`, seul un message qui la contient est gardé ;
+    un message qui contient `drop` est écarté avant tout tri. Pour les canaux d'autorités qui mêlent bulletins de
+    situation et messages de prévention (« Symptoms of cholera include… ») : sans ce filtre, la prévention deviendrait
+    un faux incident « santé ».
 ⚠ Choisir des canaux de médias ou d'ONG identifiés. Un canal de belligérant = propagande : à ne suivre
    qu'en connaissance de cause (et à signaler comme tel dans "label").
 """
@@ -68,9 +72,11 @@ def fetch(cfg, ctx):
         ok += 1
         rel = (ch.get("reliability") or "").upper()
         social = rel not in ("A", "B", "C")
+        keep = re.compile(ch["keep"], re.I) if ch.get("keep") else None
+        drop = re.compile(ch["drop"], re.I) if ch.get("drop") else None
         for post, body, when in messages(page)[-per:]:
             text = _clean(body)
-            if len(text) < 25:
+            if len(text) < 25 or (keep and not keep.search(text)) or (drop and drop.search(text)):
                 continue
             try:
                 date = datetime.fromisoformat(when.replace("Z", "+00:00"))
