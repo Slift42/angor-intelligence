@@ -44,7 +44,8 @@
     {
       "id": "au_advisories",
       "type": "au_advisories",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "v0.65 – désactivée le 14/12/2026 : délai dépassé à chaque essai depuis GitHub (120 s) comme depuis le PC de Stef ; le site de Smartraveller ne répond pas aux robots. Autres avis aux voyageurs (FCDO, State Dept, Canada…) inchangés. À réessayer : python collecte.py --only au_advisories",
       "name": "Smartraveller (AU)",
       "timeout": 120,
       "license": "CC BY (DFAT Smartraveller, sauf logos et armoiries)",
@@ -108,7 +109,8 @@
     {
       "id": "nga_asam",
       "type": "nga_asam",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "v0.65 – désactivée le 14/12/2026 : msi.nga.mil répond 503 (service indisponible) depuis le 05/12, depuis GitHub comme depuis le PC de Stef. ReCAAP (Asie) et les avis maritimes restants couvrent la piraterie. À réessayer : python collecte.py --only nga_asam",
       "name": "NGA ASAM – sûreté maritime mondiale (piraterie, attaques de navires)",
       "license": "Domaine public (gouvernement fédéral des États-Unis, NGA Maritime Safety Information)",
       "days": 30
@@ -1512,7 +1514,8 @@
     {
       "id": "acsc_alerts",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "v0.65 – désactivée le 14/12/2026 : cyber.gov.au ne répond jamais aux robots (délai dépassé à chaque essai depuis GitHub). Les autres CERT nationaux restent actifs. À réessayer : python collecte.py --only acsc_alerts",
       "name": "ASD's ACSC (Australie) – alertes",
       "license": "© Commonwealth of Australia (ASD) : titre, lien et chapeau cités avec attribution (usage loyal, aucune reproduction du texte)",
       "lang": "en",
@@ -2058,7 +2061,8 @@
     {
       "id": "tw_cdc_epidemic",
       "type": "tw_cdc",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "v0.65 – désactivée le 14/12/2026 : od.cdc.gov.tw refuse les connexions depuis GitHub (délai de connexion dépassé à chaque essai). À réessayer depuis le PC : python collecte.py --only tw_cdc_epidemic",
       "mode": "epidemic",
       "name": "CDC de Taïwan – veille épidémique internationale (monde)",
       "license": "Open Government Data License v1.0 (Taïwan, compatible CC BY 4.0, usage commercial permis) ; attribution « Taiwan Centers for Disease Control »",
@@ -2069,7 +2073,8 @@
     {
       "id": "tw_cdc_travel",
       "type": "tw_cdc",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "v0.65 – désactivée le 14/12/2026 : od.cdc.gov.tw refuse les connexions depuis GitHub (délai de connexion dépassé à chaque essai). À réessayer depuis le PC : python collecte.py --only tw_cdc_travel",
       "mode": "travel",
       "name": "CDC de Taïwan – avis sanitaires aux voyageurs (monde)",
       "license": "Open Government Data License v1.0 (Taïwan, compatible CC BY 4.0, usage commercial permis) ; attribution « Taiwan Centers for Disease Control »",
@@ -2215,7 +2220,8 @@
     {
       "id": "jtwc",
       "type": "jtwc",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "v0.65 – désactivée le 14/12/2026 : le robots.txt de www.metoc.navy.mil interdit désormais la lecture automatique ; Angor respecte robots.txt. Cyclones : GDACS, NHC et les services météo nationaux restent actifs.",
       "name": "JTWC – cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud",
       "license": "Domaine public (gouvernement fédéral des États-Unis, US Navy / US Air Force) ; produits non officiels pour les pays concernés, aucune caution sous-entendue",
       "url": "https://www.metoc.navy.mil/jtwc/rss/jtwc.rss",

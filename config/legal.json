@@ -313,6 +313,66 @@
    "licence": "SIL Open Font License 1.1",
    "mention": "Polices auto-hébergées",
    "url": "https://openfontlicense.org"
+  },
+  {
+   "nom": "GeoNet (Nouvelle-Zélande)",
+   "licence": "CC BY 3.0 NZ",
+   "mention": "Données : GeoNet programme and its sponsors EQC/NHC, Earth Sciences New Zealand, LINZ, NEMA and MBIE",
+   "url": "https://www.geonet.org.nz/policy"
+  },
+  {
+   "nom": "BMKG (Indonésie)",
+   "licence": "Données ouvertes BMKG",
+   "mention": "Sumber data : BMKG (Badan Meteorologi, Klimatologi, dan Geofisika)",
+   "url": "https://data.bmkg.go.id/gempabumi"
+  },
+  {
+   "nom": "INMET – Instituto Nacional de Meteorologia (Brésil)",
+   "licence": "Données publiques et gratuites (portail INMET)",
+   "mention": "Avisos meteorológicos : INMET – Instituto Nacional de Meteorologia, Brasil",
+   "url": "https://portal.inmet.gov.br"
+  },
+  {
+   "nom": "HKCERT",
+   "licence": "DATA.GOV.HK – conditions d'utilisation (réutilisation libre)",
+   "mention": "Bulletins de sécurité : Hong Kong Computer Emergency Response Team Coordination Centre (HKCERT), via DATA.GOV.HK",
+   "url": "https://www.hkcert.org/"
+  },
+  {
+   "nom": "CIDRAP – Center for Infectious Disease Research and Policy, University of Minnesota",
+   "licence": "© Regents of the University of Minnesota",
+   "mention": "Titres, liens et chapeaux des flux RSS publics, cités avec attribution",
+   "url": "https://www.cidrap.umn.edu/"
+  },
+  {
+   "nom": "Programme alimentaire mondial (PAM / WFP) – prix des marchés, via HDX HAPI (OCHA)",
+   "licence": "CC BY-IGO",
+   "mention": "WFP – World Food Programme, via HDX HAPI (OCHA)",
+   "url": "https://data.humdata.org/dataset/global-wfp-food-prices"
+  },
+  {
+   "nom": "HCR (UNHCR) – Refugee Population Statistics Database, via HDX HAPI (OCHA)",
+   "licence": "CC BY 4.0",
+   "mention": "UNHCR Refugee Population Statistics Database, via HDX HAPI (OCHA)",
+   "url": "https://www.unhcr.org/terms-use-datasets"
+  },
+  {
+   "nom": "NCSC (Royaume-Uni)",
+   "licence": "Open Government Licence v3.0",
+   "mention": "Contains public sector information licensed under the Open Government Licence v3.0 (National Cyber Security Centre)",
+   "url": "https://www.ncsc.gov.uk/"
+  },
+  {
+   "nom": "Centre canadien pour la cybersécurité",
+   "licence": "Licence du gouvernement ouvert – Canada",
+   "mention": "Contient des informations visées par la Licence du gouvernement ouvert – Canada (Centre canadien pour la cybersécurité)",
+   "url": "https://www.cyber.gc.ca/"
+  },
+  {
+   "nom": "EASA – bulletins d'information sur les zones de conflit (CZIB)",
+   "licence": "Reproduction autorisée avec mention de la source",
+   "mention": "Source : European Union Aviation Safety Agency (EASA), easa.europa.eu",
+   "url": "https://www.easa.europa.eu/en/copyright-disclaimer"
   }
  ]
 }

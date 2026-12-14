@@ -104,7 +104,7 @@ def test_reponse_invalide_ou_vide(tmp_path, monkeypatch):
     _offline(monkeypatch, tmp_path, lambda url, params=None, **k: {"detail": "erreur"})
     logs = []
     indicators.update(FakeCountries(), logs.append, NOW)
-    assert any("réfugiés du HCR indisponibles (ValueError)" in m for m in logs)
+    assert any("réfugiés du HCR indisponibles (ValueError :" in m for m in logs)
     assert "unhcr" not in json.loads((tmp_path / "indicators.json").read_text(encoding="utf-8"))["fetched"]
     _offline(monkeypatch, tmp_path, lambda url, params=None, **k: {"data": []})
     indicators.update(FakeCountries(), logs.append, NOW)

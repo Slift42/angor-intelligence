@@ -62,7 +62,7 @@ def test_sources_declarees():
     assert REGISTRY["tw_cdc"] is tw_cdc
     for k, mode in (("tw_cdc_epidemic", "epidemic"), ("tw_cdc_travel", "travel")):
         s = src[k]
-        assert s["type"] == "tw_cdc" and s["enabled"] and s["mode"] == mode
+        assert s["type"] == "tw_cdc" and (s["enabled"] or s.get("_disabled")) and s["mode"] == mode
         assert "Open Government Data License" in s["license"] and s["url"].startswith("https://od.cdc.gov.tw/cdc/")
 
 

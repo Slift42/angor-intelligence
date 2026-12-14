@@ -414,7 +414,7 @@ def update(countries, log, now=None):
                 log(f"  Indicateurs : prix du PAM mis à jour ({len(wfp.get('food') or {})} pays alimentation, "
                     f"{len(wfp.get('fuel') or {})} pays carburant)")
             except Exception as exc:
-                log(f"  Indicateurs : prix du PAM indisponibles ({type(exc).__name__})")
+                log(f"  Indicateurs : prix du PAM indisponibles ({type(exc).__name__} : {str(exc)[:160]})")
     if _due(cache, "unhcr", now):
         app_id = hapi_app_id()
         if not app_id:
@@ -427,7 +427,7 @@ def update(countries, log, now=None):
                 log(f"  Indicateurs : réfugiés du HCR mis à jour ({len(unhcr['hosted'])} pays d'accueil, "
                     f"{len(unhcr['origin'])} pays d'origine)")
             except Exception as exc:
-                log(f"  Indicateurs : réfugiés du HCR indisponibles ({type(exc).__name__})")
+                log(f"  Indicateurs : réfugiés du HCR indisponibles ({type(exc).__name__} : {str(exc)[:160]})")
     CACHE.parent.mkdir(parents=True, exist_ok=True)
     CACHE.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return assemble(cache)
