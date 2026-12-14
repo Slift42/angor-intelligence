@@ -1,0 +1,110 @@
+"""Pré-alertes par e-mail et retours des plateaux (v0.66) : listes de diffusion (générale et par plateau), lien de retour
+à usage simple dont seule l'empreinte est stockée, envoi en copie cachée, alerte envoyée même sans table de retours."""
+import hashlib
+import re
+import pytest
+
+from veille import coordination
+from test_coordination_robot import NODE, NOW, PAYLOAD, FakeBase
+
+R = {"name": "Tempête → habitation", "code": "TEMPETE", "effect": "demande", "from": "2026-12-02T05:00:00Z",
+     "score": 5, "threshold": 4, "hits": [{"label": "Vigilance orange vent violent"}],
+     "impacts": [{"desk_id": "d1", "desk": "HAB", "desk_name": "Habitation", "uplift": 40, "peak": 84, "capacity": 60, "gap": 24},
+                 {"desk_id": "d2", "desk": "AUTO", "desk_name": "Dépannage", "uplift": 0}]}
+DESKS = [{"id": "d1", "name": "Habitation"}, {"id": "d2", "name": "Dépannage"}]
+
+
+def test_nettoyage_des_adresses():
+    assert coordination.clean_emails("a@x.fr\nB@X.FR, pas-une-adresse ; c@y.com a@x.fr") == ["a@x.fr", "b@x.fr", "c@y.com"]
+    assert coordination.clean_emails(["<a@x.fr>", "a@x"]) == []
+
+
+def test_listes_generale_puis_plateaux_touches_seulement():
+    st = {"alert_emails": ["chef@centre.fr"], "desk_emails": {"d1": ["hab@centre.fr", "chef@centre.fr"], "d2": ["auto@centre.fr"]}}
+    lists = coordination.mailing_lists(st, R, DESKS)
+    assert lists == [(None, "liste générale", ["chef@centre.fr"]), ("d1", "Habitation", ["hab@centre.fr"])]
+    assert coordination.mailing_lists({}, R, DESKS) == []
+
+
+class FakeSMTP:
+    sent = []
+
+    def __init__(self, host, port, timeout=None):
+        self.host = host
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def starttls(self):
+        pass
+
+    def login(self, user, pwd):
+        pass
+
+    def send_message(self, msg):
+        FakeSMTP.sent.append(msg)
+
+
+class Base(FakeBase):
+    def __init__(self, feedback_table=True, **kw):
+        super().__init__(**kw)
+        self.feedback_table = feedback_table
+        self.orgs[0]["settings"].update(telegram_chat_id=None, alert_emails=["chef@centre.fr"],
+                                        desk_emails={"d1": ["hab@centre.fr"]})
+
+    def post(self, path, body):
+        if path == "ops_signal_feedback" and not self.feedback_table:
+            raise RuntimeError("relation does not exist")
+        if path == "ops_signals":
+            super().post(path, body)
+            return [dict(body, id="sig-1")]
+        return super().post(path, body)
+
+
+@pytest.fixture
+def smtp(monkeypatch):
+    FakeSMTP.sent = []
+    monkeypatch.setattr(coordination.smtplib, "SMTP", FakeSMTP)
+    for k, v in {"SMTP_HOST": "smtp.exemple.fr", "SMTP_USER": "robot", "SMTP_PASSWORD": "x", "SMTP_FROM": "alertes@angor.fr"}.items():
+        monkeypatch.setenv(k, v)
+    return FakeSMTP
+
+
+@pytest.mark.skipif(not NODE, reason="node absent")
+def test_pre_alerte_envoyee_aux_listes_avec_lien_de_retour(smtp):
+    db = Base()
+    out = coordination.run(PAYLOAD, [], {}, lambda *_: None, now=NOW, base=db)
+    assert out["created"] == 1 and out["emails"] == 2
+    fb = [b for p, b in db.posted if p == "ops_signal_feedback"]
+    assert [b["desk_id"] for b in fb] == [None, "d1"] and all(b["signal_id"] == "sig-1" for b in fb)
+    msg = smtp.sent[0]
+    assert msg["To"] == "alertes@angor.fr" and msg["Bcc"] == "chef@centre.fr"       # destinataires en copie cachée
+    text = msg.get_body(("plain",)).get_content()
+    token = re.search(r"retour\.html\?t=([\w-]+)&v=acted", text).group(1)
+    assert hashlib.sha256(token.encode()).hexdigest() == fb[0]["token_hash"] and token not in str(fb)
+    assert "Pas pertinent" in msg.get_body(("html",)).get_content()
+    assert smtp.sent[1]["Bcc"] == "hab@centre.fr"
+
+
+@pytest.mark.skipif(not NODE, reason="node absent")
+def test_sans_table_de_retours_l_alerte_part_quand_meme(smtp):
+    logs = []
+    out = coordination.run(PAYLOAD, [], {}, logs.append, now=NOW, base=Base(feedback_table=False))
+    assert out["emails"] == 2 and "retour.html" not in smtp.sent[0].get_body(("plain",)).get_content()
+    assert any("lien de retour non créé" in m for m in logs)
+
+
+def test_sans_serveur_d_envoi_rien_ne_part(monkeypatch):
+    for k in ("SMTP_HOST", "SMTP_FROM", "RADAR_FROM", "SMTP_USER"):
+        monkeypatch.delenv(k, raising=False)
+    assert coordination.send_email(["a@x.fr"], "s", "t", "<p>t</p>", lambda *_: None) is False
+
+
+def test_lien_valable_trente_jours_dans_le_schema():
+    sql = (coordination.ROOT / "supabase" / "coordination.sql").read_text(encoding="utf-8")
+    assert "interval '30 days'" in sql and "sha256(convert_to(p_token" in sql
+    assert "grant execute on function public.ops_feedback_view(text), public.ops_feedback_answer" in sql
+    assert re.search(r"revoke all on public\.ops_signal_feedback from anon", sql)

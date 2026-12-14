@@ -11,17 +11,26 @@ back-office (onglet Organisation → « Anticipation automatique », réglage se
 3. pour chaque faisceau en pré-alerte sans signal d'anticipation récent (même code, ou même famille : une tempête = un
    seul signal, le faisceau composé passant en premier), dans l'horizon du faisceau, crée le signal (nature « prévision »,
    état B, indices, « pourquoi » critère par critère et impacts joints, marqué « automatique ») ;
-4. prévient l'équipe sur Telegram si l'organisation a renseigné l'identifiant de son groupe (settings.telegram_chat_id),
-   avec le bot du robot (Secret TELEGRAM_BOT_TOKEN).
+4. prévient l'équipe par e-mail (v0.66) : liste générale (settings.alert_emails) et listes des plateaux touchés
+   (settings.desk_emails, {id du plateau: [adresses]}), en copie cachée, par le serveur d'envoi du robot (Secrets SMTP_*).
+   Chaque e-mail porte un lien de retour à usage simple (page retour.html, sans connexion) : « utile, on a agi »,
+   « déjà su », « pas pertinent » et l'impact constaté, enregistrés par plateau dans ops_signal_feedback (seule
+   l'empreinte du jeton est stockée). Telegram reste possible (settings.telegram_chat_id, bot TELEGRAM_BOT_TOKEN).
 
 Clé : SUPABASE_SERVICE_KEY (Secret GitHub, déjà utilisé par le coffre), jamais écrite dans un fichier ni un journal.
 Sans clé, sans node, sans tables de coordination ou sans organisation volontaire : ne fait rien. Ne fait jamais échouer
 la collecte. Aucune donnée personnelle : faits publics, chiffres agrégés par plateau.
 """
+import hashlib
 import json
+import re
+import secrets as pysecrets
 import shutil
+import smtplib
 import subprocess
 from datetime import datetime, timedelta, timezone
+from email.message import EmailMessage
+from html import escape
 from pathlib import Path
 from urllib.parse import quote
 
@@ -149,6 +158,111 @@ def message(org, r):
     return "\n".join(lines)
 
 
+EMAIL_RE = re.compile(r"^[^@\s<>\"',;]+@[^@\s<>\"',;]+\.[A-Za-z]{2,}$")
+MAX_PER_LIST = 50
+VERDICTS = (("acted", "Utile, on a agi"), ("known", "Déjà su"), ("irrelevant", "Pas pertinent"))
+
+
+def clean_emails(values):
+    """Adresses valides, sans doublon, dans l'ordre (au plus MAX_PER_LIST) ; accepte une liste ou un texte multiligne."""
+    if isinstance(values, str):
+        values = re.split(r"[\s,;]+", values)
+    out = []
+    for v in values or []:
+        v = str(v).strip().lower()
+        if EMAIL_RE.match(v) and v not in out:
+            out.append(v)
+    return out[:MAX_PER_LIST]
+
+
+def mailing_lists(st, r, desks):
+    """[(id du plateau ou None, nom de la liste, adresses)] : la liste générale, puis celle de chaque plateau touché."""
+    names = {d["id"]: d.get("name") or d.get("code") or "plateau" for d in desks or []}
+    out, general = [], clean_emails(st.get("alert_emails"))
+    if general:
+        out.append((None, "liste générale", general))
+    per_desk = st.get("desk_emails") or {}
+    touched = []
+    for i in r.get("impacts") or []:
+        if i.get("desk_id") and i["desk_id"] not in touched and (i.get("peak") is not None or (i.get("uplift") or 0) > 0):
+            touched.append(i["desk_id"])
+    for d in touched:
+        emails = [e for e in clean_emails(per_desk.get(d)) if e not in general]   # déjà prévenu par la liste générale
+        if emails:
+            out.append((d, names.get(d, "plateau"), emails))
+    return out
+
+
+def new_token():
+    """Jeton du lien de retour (dans l'e-mail) et son empreinte (seule stockée en base)."""
+    token = pysecrets.token_urlsafe(24)
+    return token, hashlib.sha256(token.encode("utf-8")).hexdigest()
+
+
+def email_content(org, r, list_name, token):
+    """(objet, texte, html) d'une pré-alerte ; liens de retour si un jeton est fourni."""
+    text = message(org, r)
+    subject = f"[Angor] Pré-alerte · {r['name']}"[:180]
+    links = [(v, label, f"{SITE}/retour.html?t={token}&v={v}") for v, label in VERDICTS] if token else []
+    if links:
+        text += ("\n\nVotre retour (" + list_name + ", 10 secondes, sans connexion) :\n"
+                 + "\n".join(f"• {label} : {url}" for _, label, url in links))
+    text += "\n\nOutil d'aide à la décision – informations non exhaustives, à vérifier."
+    body = "<br>".join(escape(line) for line in message(org, r).split("\n"))
+    buttons = "".join(f'<a href="{escape(url)}" style="display:inline-block;margin:4px 6px 4px 0;padding:9px 14px;'
+                      f'border-radius:6px;background:{"#1f6f43" if v == "acted" else "#455a75" if v == "known" else "#8a3b3b"};'
+                      f'color:#fff;text-decoration:none;font-weight:600">{escape(label)}</a>' for v, label, url in links)
+    html_doc = (f'<div style="font:15px/1.5 Arial,sans-serif;color:#1d2433;max-width:640px">{body}'
+                + (f'<p style="margin:18px 0 6px"><b>Votre retour</b> ({escape(list_name)}, 10 secondes, sans connexion) :</p>'
+                   f'<p>{buttons}</p><p style="color:#5b6478;font-size:13px">Le lien ouvre une page où vous confirmez '
+                   f"et indiquez l'impact constaté. Il reste valable 30 jours.</p>" if links else "")
+                + '<p style="color:#5b6478;font-size:12px">Outil d\'aide à la décision – informations non exhaustives, '
+                  "à vérifier.</p></div>")
+    return subject, text, html_doc
+
+
+def send_email(recipients, subject, text, html_doc, log, smtp=None):
+    """Envoi en copie cachée par le serveur du robot (Secrets SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD,
+    expéditeur SMTP_FROM, à défaut RADAR_FROM ou SMTP_USER). Renvoie True si le serveur a accepté le message."""
+    host = secret("SMTP_HOST")
+    sender = secret("SMTP_FROM") or secret("RADAR_FROM") or secret("SMTP_USER")
+    if not (host and sender and recipients):
+        return False
+    try:
+        msg = EmailMessage()
+        msg["Subject"], msg["From"], msg["To"] = subject, sender, sender
+        msg["Bcc"] = ", ".join(recipients)
+        msg.set_content(text)
+        msg.add_alternative(html_doc, subtype="html")
+        with (smtp or smtplib.SMTP)(host, int(secret("SMTP_PORT") or 587), timeout=30) as s:
+            s.starttls()
+            if secret("SMTP_USER"):
+                s.login(secret("SMTP_USER"), secret("SMTP_PASSWORD") or "")
+            s.send_message(msg)
+        return True
+    except Exception as exc:
+        log(f"  Coordination : e-mail impossible ({type(exc).__name__}: {redact(str(exc))[:160]})")
+        return False
+
+
+def notify_lists(db, org, st, r, signal_id, desks, log, smtp=None):
+    """Envoie la pré-alerte à chaque liste ; crée d'abord la ligne de retour (sans elle, l'e-mail part sans lien)."""
+    sent = 0
+    for desk_id, name, emails in mailing_lists(st, r, desks):
+        token = None
+        if signal_id:
+            tok, digest = new_token()
+            try:
+                db.post("ops_signal_feedback", {"org_id": org["id"], "signal_id": signal_id, "desk_id": desk_id,
+                                                "token_hash": digest})
+                token = tok
+            except Exception as exc:   # table absente (coordination.sql pas relancé) : l'alerte part quand même
+                log(f"  Coordination : lien de retour non créé ({type(exc).__name__})")
+        if send_email(emails, *email_content(org, r, name, token), log, smtp=smtp):
+            sent += 1
+    return sent
+
+
 def _telegram(chat, text, log, session=None):
     token = secret("TELEGRAM_BOT_TOKEN")
     if not (token and chat):
@@ -176,11 +290,12 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
         log(f"  Coordination : base injoignable ou pas encore installée ({type(exc).__name__})")
         return None
     if not orgs:
-        return {"orgs": 0, "alerts": 0, "created": 0, "notified": 0}
+        return {"orgs": 0, "alerts": 0, "created": 0, "notified": 0, "emails": 0}
     if not ENGINE.exists() or not (node or shutil.which("node")):
         log("  Coordination : node absent, anticipation automatique sautée")
         return None
-    data, cal, out = _data(payload), _calendar(agenda_events), {"orgs": len(orgs), "alerts": 0, "created": 0, "notified": 0}
+    data, cal = _data(payload), _calendar(agenda_events)
+    out = {"orgs": len(orgs), "alerts": 0, "created": 0, "notified": 0, "emails": 0}
     chains = _chains(chains_path or CHAINS)
     for org in orgs:
         o, st = quote(org["id"]), org.get("settings") or {}
@@ -214,14 +329,16 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
                 continue
             try:
                 body = signal_body(org["id"], r)
-                db.post("ops_signals", body)
+                rows = db.post("ops_signals", body)
+                signal_id = (rows[0] if isinstance(rows, list) and rows else rows if isinstance(rows, dict) else {}).get("id")
                 out["created"] += 1
                 signals.append({**body, "created_at": _iso(now)})   # même famille plus loin dans la boucle : déjà prise
             except Exception as exc:
                 log(f"  Coordination « {org['name']} » : signal non créé ({type(exc).__name__})")
                 continue
+            out["emails"] += notify_lists(db, org, st, r, signal_id, desks, log)
             if _telegram(st.get("telegram_chat_id"), message(org, r), log, session):
                 out["notified"] += 1
     log(f"  Coordination : {out['orgs']} organisation(s) en anticipation automatique · {out['alerts']} pré-alerte(s) · "
-        f"{out['created']} signal(aux) créé(s) · {out['notified']} message(s) Telegram")
+        f"{out['created']} signal(aux) créé(s) · {out['emails']} e-mail(s) · {out['notified']} message(s) Telegram")
     return out

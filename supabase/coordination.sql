@@ -518,3 +518,58 @@ begin
 end $$;
 revoke execute on function public.ops_import_episode(uuid, text, text, text[], timestamptz, timestamptz) from public, anon;
 grant execute on function public.ops_import_episode(uuid, text, text, text[], timestamptz, timestamptz) to authenticated;
+
+-- ------------------------------------------------------------------ v0.66 : retours des plateaux sur les pré-alertes
+-- Les pré-alertes de l'anticipation automatique partent par e-mail (listes de diffusion de l'organisation : une liste
+-- générale et une par plateau, réglages settings.alert_emails et settings.desk_emails). Chaque e-mail porte un lien de
+-- retour à usage simple, sans connexion : « utile, on a agi », « déjà su », « pas pertinent », et l'impact constaté.
+-- Le jeton du lien n'est jamais stocké : seulement son empreinte SHA-256. Une ligne par signal et par liste (le retour
+-- vaut pour le plateau, pas pour une personne : aucune adresse e-mail n'est enregistrée ici). Ces retours alimentent le
+-- bilan des anticipations (ce qui a été anticipé, ce qui est arrivé, avec quel impact).
+create table if not exists public.ops_signal_feedback (
+  id uuid primary key default gen_random_uuid(),
+  org_id uuid not null references public.ops_orgs(id) on delete cascade,
+  signal_id uuid not null references public.ops_signals(id) on delete cascade,
+  desk_id uuid references public.ops_desks(id) on delete set null,   -- vide = liste générale
+  token_hash text not null unique,
+  verdict text check (verdict in ('acted', 'known', 'irrelevant')),
+  impact text check (impact in ('none', 'low', 'medium', 'high')),
+  comment text check (char_length(comment) <= 500),
+  sent_at timestamptz not null default now(),
+  answered_at timestamptz,
+  expires_at timestamptz not null default now() + interval '30 days'
+);
+create index if not exists ops_signal_feedback_signal on public.ops_signal_feedback (signal_id);
+alter table public.ops_signal_feedback enable row level security;
+revoke all on public.ops_signal_feedback from anon;
+grant select on public.ops_signal_feedback to authenticated;   -- écriture : robot (clé de service) et fonctions ci-dessous
+drop policy if exists ops_feedback_read on public.ops_signal_feedback;
+create policy ops_feedback_read on public.ops_signal_feedback for select to authenticated using (private.ops_rank(org_id) >= 1);
+
+-- Lecture du signal par le lien de retour (page retour.html, sans compte) : seulement ce que l'e-mail montrait déjà.
+create or replace function public.ops_feedback_view(p_token text) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare f public.ops_signal_feedback%rowtype; s public.ops_signals%rowtype;
+begin
+  if coalesce(length(p_token), 0) < 20 then return null; end if;
+  select * into f from public.ops_signal_feedback where token_hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex');
+  if not found or f.expires_at < now() then return null; end if;
+  select * into s from public.ops_signals where id = f.signal_id;
+  return jsonb_build_object('org', (select name from public.ops_orgs where id = f.org_id),
+    'desk', (select name from public.ops_desks where id = f.desk_id), 'title', s.title, 'expected_at', s.expected_at,
+    'family', s.family, 'verdict', f.verdict, 'impact', f.impact, 'comment', f.comment, 'answered_at', f.answered_at);
+end $$;
+
+-- Enregistrement (ou correction, jusqu'à l'expiration du lien) du retour d'un plateau.
+create or replace function public.ops_feedback_answer(p_token text, p_verdict text, p_impact text, p_comment text default null)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if coalesce(length(p_token), 0) < 20 or p_verdict not in ('acted', 'known', 'irrelevant')
+     or (p_impact is not null and p_impact not in ('none', 'low', 'medium', 'high')) then return false; end if;
+  update public.ops_signal_feedback set verdict = p_verdict, impact = p_impact,
+         comment = nullif(left(trim(coalesce(p_comment, '')), 500), ''), answered_at = now()
+   where token_hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex') and expires_at >= now();
+  return found;
+end $$;
+revoke execute on function public.ops_feedback_view(text), public.ops_feedback_answer(text, text, text, text) from public;
+grant execute on function public.ops_feedback_view(text), public.ops_feedback_answer(text, text, text, text) to anon, authenticated;

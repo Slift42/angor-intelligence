@@ -8,9 +8,10 @@ TABLES = re.findall(r"create table if not exists public\.(\w+)", SQL)
 
 
 def test_toutes_les_tables_ont_la_securite_par_ligne():
-    assert len(TABLES) == 12
+    assert len(TABLES) == 13
     loop = re.search(r"foreach t in array array\[([^\]]+)\] loop\s+execute format\('alter table public\.%I enable row level", SQL)
-    assert loop and set(re.findall(r"'(\w+)'", loop.group(1))) == set(TABLES)
+    assert loop and set(re.findall(r"'(\w+)'", loop.group(1))) == set(TABLES) - {"ops_signal_feedback"}
+    assert "alter table public.ops_signal_feedback enable row level security" in SQL   # v0.66, à part
 
 
 def test_journal_et_dossiers_sans_ecriture_directe():
@@ -163,7 +164,7 @@ def test_calibrage_sur_historique():
     assert re.search(r"revoke execute on function public\.ops_import_episode\(", SQL)
     assert "'service_role'" in SQL.split("function public.ops_learned_impacts")[1].split("end $$;")[0]
     js = (Path(__file__).resolve().parents[1] / "docs" / "coordination-admin.js").read_text(encoding="utf-8")
-    assert "'ops_import_episode'" in js and "auto_anticipation" in js and "telegram_chat_id" in js
+    assert "'ops_import_episode'" in js and "auto_anticipation" in js and "alert_emails" in js and "desk_emails" in js
 
 
 def test_faisceau_compose_chaine_de_risque():
