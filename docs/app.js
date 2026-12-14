@@ -19,7 +19,7 @@
       pc_title: 'Contexte du lieu', pc_none: 'Aucun autre incident connu à moins de 25 km dans les 30 jours précédents.',
       pc_count: n => `${n} autre${n > 1 ? 's' : ''} incident${n > 1 ? 's' : ''} à moins de 25 km dans les 30 jours précédents`,
       pc_load: 'Afficher les incidents précédents',
-      tab_alerts: 'Alertes', tab_ongoing: 'En cours', tab_countries: 'Pays', tab_news: 'Fil', tab_sites: 'Mes sites', tab_buddy: 'Travel buddy',
+      tab_alerts: 'Alertes', tab_ongoing: 'En cours', tab_countries: 'Pays', tab_news: 'Fil', tab_sites: 'Sites et points d’intérêt', tab_buddy: 'Travel buddy',
       buddy_title: 'My travel buddy', buddy_ph: 'Votre question (pays, ville, trajet…)', buddy_send: 'Envoyer', buddy_clear: 'Effacer',
       buddy_hello: 'Bonjour ! Posez-moi une question sur une destination : sécurité, trajet, santé, tenue, usages, urgences… Je réponds à partir des avis officiels (MEAE, FCDO, US), des incidents récents et des fiches pays.',
       buddy_examples: ['Quels vaccins faire avant d\'aller au Nigeria ?', 'Comment sécuriser mon trajet entre Lagos et Abuja ?', 'Quelle tenue porter en étant une femme en Indonésie ?', 'Numéros d\'urgence au Kenya ?'],
@@ -38,7 +38,7 @@
       am_roles: { admin: 'Administrateur', ops_admin: 'Administrateur des opérations', coordinator: 'Coordinateur', supervisor: 'Superviseur', agent: 'Agent', viewer: 'Lecteur' },
       am_platform: 'Administration de la plateforme', m_ops: 'Coordination',
       tab_agenda: 'Agenda', help: 'Aide', tab_reports: 'Rapports', tab_ew: 'Alerte précoce', tab_trends: 'Tendances · alerte précoce',
-      sp_veille: 'Veille', sp_pays: 'Pays', sp_sites: 'Mes sites', sp_anticipation: 'Anticipation', sp_prestataires: 'Prestataires', tab_providers: 'Annuaire des prestataires',
+      sp_veille: 'Veille', sp_pays: 'Pays', sp_sites: 'Mes analyses', sp_anticipation: 'Anticipation', sp_prestataires: 'Prestataires', tab_providers: 'Annuaire des prestataires',
       pb_q: 'Nom, service, ville, note…', pb_country: 'Tous les pays', pb_cat: 'Toutes les catégories', pb_scope: { all: 'Tous', local: 'Locaux', regional: 'Régionaux', global: 'Mondiaux' },
       pb_scope1: { local: 'Local', regional: 'Régional', global: 'Mondial' }, pb_verified: 'Vérifiés par Angor seulement (niveaux A et B)',
       pb_n: n => `${n} prestataire${n > 1 ? 's' : ''}`, pb_empty: 'Aucun prestataire ne correspond à ces critères.', pb_world: 'Monde entier',
@@ -150,7 +150,11 @@
       countries_hint: 'Niveau de risque pays de 1 (Minimal) à 5 (Extrême), calculé à partir des avis officiels et de l’activité récente. Cliquez sur un pays pour son rapport.',
       country_ph: 'Filtrer les pays…', news_hint: 'Titres de presse (≈ 120 pays, près de 1 500 médias, 56 langues) relevant de la sûreté. Titre et lien uniquement.',
       news_ph: 'Filtrer le fil (pays, mot-clé)…', no_news: 'Aucun article pour le moment.', news_ctx: 'Contexte', news_ctx_tip: 'Article de contexte (arrestation, déclaration, analyse…) : dans le Fil, pas sur la carte',
-      sites_hint: 'Vos sites et leur rayon de vigilance. Les alertes dans ce rayon sont signalées partout dans l’outil.',
+      sites_hint: 'Vos sites et points d’intérêt, avec leur rayon de vigilance. Un site suit tous les risques ; un point d’intérêt seulement les types de risques cochés, à partir d’une gravité choisie. Les alertes concernées sont signalées partout dans l’outil.',
+      add_poi: 'Ajouter un point d’intérêt', pick_poi: 'Cliquez sur la carte pour placer le point d’intérêt', poi_saved: 'Point d’intérêt enregistré',
+      poi_types: 'Types de risques suivis', poi_types_hint: 'Rien de coché : tous les types. Cliquez sur un groupe pour tout cocher ou décocher.',
+      poi_minsev: 'Gravité minimale', poi_all: 'Tout cocher', poi_none: 'Tout décocher', poi_badge: 'Point d’intérêt', poi_all_types: 'tous les risques',
+      poi_name: 'Nom du point d’intérêt',
       add_site: 'Ajouter un site', export_sites: 'Exporter (sites.json)', site_name: 'Nom du site', site_radius: 'Rayon de vigilance (km)',
       save: 'Enregistrer', cancel: 'Annuler', pick_site: 'Cliquez sur la carte pour placer le site', site_saved: 'Site enregistré dans ce navigateur',
       site_config: 'Défini dans config/sites.json', site_local: 'Ajouté dans ce navigateur', delete: 'Supprimer',
@@ -217,7 +221,7 @@
       pc_title: 'Place context', pc_none: 'No other known incident within 25 km in the previous 30 days.',
       pc_count: n => `${n} other incident${n > 1 ? 's' : ''} within 25 km in the previous 30 days`,
       pc_load: 'Show previous incidents',
-      tab_alerts: 'Alerts', tab_ongoing: 'Ongoing', tab_countries: 'Countries', tab_news: 'Feed', tab_sites: 'My sites', tab_buddy: 'Travel buddy',
+      tab_alerts: 'Alerts', tab_ongoing: 'Ongoing', tab_countries: 'Countries', tab_news: 'Feed', tab_sites: 'Sites & points of interest', tab_buddy: 'Travel buddy',
       buddy_title: 'My travel buddy', buddy_ph: 'Your question (country, city, route…)', buddy_send: 'Send', buddy_clear: 'Clear',
       buddy_hello: 'Hi! Ask me about a destination: security, routes, health, dress code, customs, emergency numbers… I answer from official advice (MEAE, FCDO, US), recent incidents and country sheets.',
       buddy_examples: ['Which vaccines before travelling to Nigeria?', 'How to secure a road trip from Lagos to Abuja?', 'What should a woman wear in Indonesia?', 'Emergency numbers in Kenya?'],
@@ -236,7 +240,7 @@
       am_roles: { admin: 'Administrator', ops_admin: 'Operations administrator', coordinator: 'Coordinator', supervisor: 'Supervisor', agent: 'Agent', viewer: 'Viewer' },
       am_platform: 'Platform administration', m_ops: 'Coordination',
       tab_agenda: 'Agenda', help: 'Help', tab_reports: 'Reports', tab_ew: 'Early warning', tab_trends: 'Trends · early warning',
-      sp_veille: 'Monitoring', sp_pays: 'Countries', sp_sites: 'My sites', sp_anticipation: 'Foresight', sp_prestataires: 'Providers', tab_providers: 'Provider directory',
+      sp_veille: 'Monitoring', sp_pays: 'Countries', sp_sites: 'My Analytics', sp_anticipation: 'Foresight', sp_prestataires: 'Providers', tab_providers: 'Provider directory',
       pb_q: 'Name, service, city, note…', pb_country: 'All countries', pb_cat: 'All categories', pb_scope: { all: 'All', local: 'Local', regional: 'Regional', global: 'Global' },
       pb_scope1: { local: 'Local', regional: 'Regional', global: 'Global' }, pb_verified: 'Verified by Angor only (tiers A and B)',
       pb_n: n => `${n} provider${n > 1 ? 's' : ''}`, pb_empty: 'No provider matches these criteria.', pb_world: 'Worldwide',
@@ -348,7 +352,11 @@
       countries_hint: 'Country risk level from 1 (Minimal) to 5 (Extreme), computed from official advisories and recent activity. Click a country for its report.',
       country_ph: 'Filter countries…', news_hint: 'Security-related headlines (≈ 120 countries, about 1,500 outlets, 56 languages). Title and link only.',
       news_ph: 'Filter the feed (country, keyword)…', no_news: 'No article yet.', news_ctx: 'Context', news_ctx_tip: 'Context article (arrest, statement, analysis…): in the feed, not on the map',
-      sites_hint: 'Your sites and their watch radius. Alerts inside the radius are flagged throughout the tool.',
+      sites_hint: 'Your sites and points of interest, with their watch radius. A site follows every risk; a point of interest only the ticked risk types, from a chosen severity. Matching alerts are flagged throughout the tool.',
+      add_poi: 'Add a point of interest', pick_poi: 'Click on the map to place the point of interest', poi_saved: 'Point of interest saved',
+      poi_types: 'Risk types followed', poi_types_hint: 'Nothing ticked: every type. Click a group to tick or untick it all.',
+      poi_minsev: 'Minimum severity', poi_all: 'Tick all', poi_none: 'Untick all', poi_badge: 'Point of interest', poi_all_types: 'all risks',
+      poi_name: 'Point of interest name',
       add_site: 'Add a site', export_sites: 'Export (sites.json)', site_name: 'Site name', site_radius: 'Watch radius (km)',
       save: 'Save', cancel: 'Cancel', pick_site: 'Click on the map to place the site', site_saved: 'Site saved in this browser',
       site_config: 'Defined in config/sites.json', site_local: 'Added in this browser', delete: 'Delete',
@@ -487,7 +495,8 @@
     if (['risk', 'pulse', 'meae', 'fcdo', 'us', 'de', 'none'].includes(P.get('layer'))) state.countryLayer = P.get('layer');
     if (BASEMAPS.includes(P.get('base'))) state.basemap = P.get('base');
     if (['fr', 'en'].includes(P.get('lang'))) state.lang = P.get('lang');
-    if (['alerts', 'ongoing', 'countries', 'news', 'sites', 'buddy', 'agenda', 'reports', 'trends', 'ew', 'air', 'sea', 'providers'].includes(P.get('tab'))) state.tab = P.get('tab');
+    if (['alerts', 'ongoing', 'countries', 'news', 'sites', 'agenda', 'reports', 'trends', 'ew', 'air', 'sea', 'providers'].includes(P.get('tab'))) state.tab = P.get('tab');
+    if (P.get('tab') === 'buddy') state.buddyOpen = true;   // v0.67 : le Travel buddy est une bulle de discussion sur la carte
     if (state.tab === 'ew') { state.tab = 'trends'; state.fsView = 'ew'; }   // v0.27 : l'alerte précoce est le niveau « subdivisions » des tendances
     if (P.get('focus')) state.crisisFocus = P.get('focus');
     if (P.get('analyste') === '0') state.analyst = false;
@@ -630,12 +639,19 @@
     return best;
   }
   const routeLength = pts => Math.round(pts.slice(1).reduce((n, p, i) => n + haversine(pts[i][0], pts[i][1], p[0], p[1]), 0));
+  /** v0.67 : un point d'intérêt ne suit que les types de risques cochés, à partir de sa gravité minimale ;
+      un site (ou un trajet) suit tout. Même règle côté robot (collecte.site_alerts). */
+  function siteFollows(s, e) {
+    if (s.kind !== 'poi') return true;
+    if ((e.severity || 0) < (s.min_severity || 1)) return false;
+    return !(s.categories && s.categories.length) || s.categories.includes(e.category);
+  }
   function computeProximity() {
     const sites = allSites().concat(allCorridors());
     EVENTS.forEach(e => {
       e._t = Math.min(Date.parse(e.date), Date.now());
       e._near = e.lat == null ? [] : sites.map(s => ({ site: s, d: s.points ? routeKm(e.lat, e.lon, s.points) : haversine(s.lat, s.lon, e.lat, e.lon) }))
-        .filter(x => x.d <= (x.site.radius_km || 50)).sort((a, b) => a.d - b.d);
+        .filter(x => x.d <= (x.site.radius_km || 50) && siteFollows(x.site, e)).sort((a, b) => a.d - b.d);
     });
   }
 
@@ -1419,7 +1435,7 @@
   }
 
   /* Quatre espaces (barre de gauche), chacun avec ses sous-onglets */
-  const SPACES = { veille: ['alerts', 'ongoing', 'news'], pays: ['countries', 'agenda', 'reports'], sites: ['sites', 'buddy'], anticipation: ['trends', 'analytics'], trafic: ['air', 'sea'], prestataires: ['providers'] };
+  const SPACES = { veille: ['alerts', 'ongoing', 'news'], pays: ['countries', 'agenda', 'reports'], sites: ['sites'], anticipation: ['trends', 'analytics'], trafic: ['air', 'sea'], prestataires: ['providers'] };
   const SPACE_ICON = { veille: 'siren', pays: 'globe', sites: 'building-2', anticipation: 'radar', trafic: 'plane', prestataires: 'handshake' };
   const TAB_ICON = { alerts: 'siren', ongoing: 'radio-tower', countries: 'globe', news: 'newspaper', sites: 'building-2', buddy: 'message-circle', agenda: 'calendar', reports: 'book-open-text', trends: 'trending-up', ew: 'radar', analytics: 'chart-column', air: 'plane', sea: 'ship', providers: 'handshake' };
   const spaceOf = tab => Object.keys(SPACES).find(k => SPACES[k].includes(tab)) || 'veille';
@@ -1428,9 +1444,16 @@
     return tab === 'sites' ? EVENTS.filter(e => inWindow(e) && e._near.length && e.severity >= 2 && !hiddenByReliable(e)).length
       : tab === 'ongoing' ? EVENTS.filter(e => isOngoing(e) && !hiddenByReliable(e)).length : 0;
   }
+  function setCollapsed(on) {
+    const app = $('#app'); if (app.classList.contains('panel-collapsed') === on) return;
+    app.classList.toggle('panel-collapsed', on);
+    $$('.tabs button[data-space]').forEach(b => b.setAttribute('aria-expanded', String(!on)));
+    setTimeout(() => map.invalidateSize(), 220);
+  }
   function gotoSpace(sp) { state.tab = lastTab[sp] && SPACES[sp].includes(lastTab[sp]) ? lastTab[sp] : SPACES[sp][0]; renderTabs(); }
   function renderTabs() {
     if (!Object.values(SPACES).flat().includes(state.tab)) state.tab = 'alerts';
+    if (renderTabs.ready) setCollapsed(false); renderTabs.ready = true;   // ouverture d'un onglet par le code : panneau visible
     const sp = spaceOf(state.tab);
     lastTab[sp] = state.tab; store.set('vs-lasttab', lastTab);
     $$('.tabs button[data-space]').forEach(b => {
@@ -1441,7 +1464,6 @@
     $('#subtabs').innerHTML = SPACES[sp].map(k => { const n = tabBadge(k);
       return `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${icon(TAB_ICON[k], 15)}${esc(k === 'analytics' ? t('analytics') : t('tab_' + k))}${n ? `<span class="badge">${n}</span>` : ''}</button>`; }).join('');
     $$('.tab-body').forEach(s => { s.hidden = s.dataset.body !== state.tab; });
-    if (state.tab === 'buddy') { renderBuddy(); ensureBuddyData(); }
     if (state.tab === 'agenda') renderAgenda();
     if (state.tab === 'reports') renderReports();
     if (state.tab === 'providers') renderProvidersTab();
@@ -1718,9 +1740,10 @@
     allCorridors().forEach(c => corridorShapes(c).forEach(l => l.addTo(sitesLayer)));
     if (state.drawing && state.drawing.length) L.polyline(state.drawing, { color: cssVar('--accent'), weight: 3 }).addTo(sitesLayer);
     allSites().forEach(s => {
-      L.circle([s.lat, s.lon], { radius: (s.radius_km || 50) * 1000, color: cssVar('--accent'), weight: 1.2, dashArray: '4 4', fillOpacity: 0.05, interactive: false }).addTo(sitesLayer);
-      L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', iconSize: [22, 22], html: `<div class="site-mk">${icon('building-2')}</div>` }), zIndexOffset: 1000 })
-        .bindTooltip(`<strong>${esc(s.name)}</strong><br>${t('radius')} ${s.radius_km || 50} ${t('km')}`, { className: 'vs-tip', direction: 'top', offset: [0, -12] })
+      const poi = s.kind === 'poi';
+      L.circle([s.lat, s.lon], { radius: (s.radius_km || 50) * 1000, color: poi ? cssVar('--sev2') : cssVar('--accent'), weight: 1.2, dashArray: poi ? '2 5' : '4 4', fillOpacity: 0.05, interactive: false }).addTo(sitesLayer);
+      L.marker([s.lat, s.lon], { icon: L.divIcon({ className: '', iconSize: [22, 22], html: `<div class="site-mk${poi ? ' poi' : ''}">${icon(poi ? 'crosshair' : 'building-2')}</div>` }), zIndexOffset: 1000 })
+        .bindTooltip(`<strong>${esc(s.name)}</strong><br>${poi ? esc(t('poi_badge')) + ' · ' : ''}${t('radius')} ${s.radius_km || 50} ${t('km')}${poi ? '<br>' + esc(poiTypes(s)) : ''}`, { className: 'vs-tip', direction: 'top', offset: [0, -12] })
         .addTo(sitesLayer);
     });
   }
@@ -1759,16 +1782,31 @@
     ).join('') : `<li class="empty">${t('no_news')}</li>`;
   }
 
+  const poiTypes = s => (s.categories && s.categories.length) ? s.categories.map(catLabel).join(', ') : t('poi_all_types');
+  /** Formulaire d'un point d'intérêt : types de risques par groupe (rien coché = tous) et gravité minimale. */
+  function poiForm(on) {
+    $('#poi-fields').hidden = !on;
+    const lab = $('#site-name').previousElementSibling; if (lab) lab.textContent = t(on ? 'poi_name' : 'site_name');
+    if (!on) return;
+    const groups = {};
+    Object.entries(TAX.categories).forEach(([k, c]) => { (groups[c.group] = groups[c.group] || []).push(k); });
+    $('#poi-cats').innerHTML = Object.entries(groups).map(([g, ks]) => `<div class="poi-group"><button type="button" class="poi-g" data-poi-group="${esc(g)}">${esc(((TAX.groups || {})[g] || {})[state.lang] || g)}</button>`
+      + ks.map(k => `<label class="poi-cat"><input type="checkbox" value="${esc(k)}">${icon(cat(k).icon, 13)}${esc(catLabel(k))}</label>`).join('') + '</div>').join('');
+    $('#poi-minsev').innerHTML = [1, 2, 3, 4].map(n => `<option value="${n}"${n === 2 ? ' selected' : ''}>${esc(sevLabel(n))}${n < 4 ? ' +' : ''}</option>`).join('');
+    $('#poi-all').textContent = t('poi_all');
+  }
   function renderSites() {
     $('#btn-add-site').innerHTML = icon('plus') + esc(t('add_site'));
     $('#btn-export-sites').innerHTML = icon('download') + esc(t('export_sites'));
     const win = EVENTS.filter(inWindow);
+    $('#btn-add-poi').innerHTML = icon('crosshair') + esc(t('add_poi'));
     $('#site-list').innerHTML = allSites().map(s => {
       const hits = win.filter(e => e._near.some(n => n.site.key === s.key));
-      const max = hits.length ? Math.max(...hits.map(e => e.severity)) : 0;
-      return `<li class="site-row" data-lat="${s.lat}" data-lon="${s.lon}">
-        <div class="h"><span class="n">${esc(s.name)}</span>${s.origin === 'local' ? `<button class="del" data-del="${s.key}" title="${t('delete')}">${icon('trash-2')}</button>` : ''}</div>
-        <div class="s">${t('radius')} ${s.radius_km || 50} ${t('km')} · ${s.origin === 'config' ? t('site_config') : t('site_local')}</div>
+      const max = hits.length ? Math.max(...hits.map(e => e.severity)) : 0, poi = s.kind === 'poi';
+      return `<li class="site-row${poi ? ' poi-row' : ''}" data-lat="${s.lat}" data-lon="${s.lon}">
+        <div class="h"><span class="n">${poi ? icon('crosshair', 14) + ' ' : ''}${esc(s.name)}</span>${s.origin === 'local' ? `<button class="del" data-del="${s.key}" title="${t('delete')}">${icon('trash-2')}</button>` : ''}</div>
+        <div class="s">${poi ? esc(t('poi_badge')) + ' · ' : ''}${t('radius')} ${s.radius_km || 50} ${t('km')} · ${s.origin === 'config' ? t('site_config') : t('site_local')}</div>
+        ${poi ? `<div class="s">${esc(poiTypes(s))}${(s.min_severity || 1) > 1 ? ' · ≥ ' + esc(sevLabel(s.min_severity)) : ''}</div>` : ''}
         <div class="hits" style="color:${max ? sevColor(max) : 'var(--muted)'}">${t('hits', hits.length)}</div></li>`;
     }).join('');
     $('#btn-add-corridor').innerHTML = icon('plus') + esc(t('add_corridor'));
@@ -2313,7 +2351,13 @@
     $('#range-pick-from').addEventListener('change', ev => { const [y, m, d] = ev.target.value.split('-'); $('#range-from').value = `${d}/${m}/${y}`; });
     $('#range-pick-to').addEventListener('change', ev => { const [y, m, d] = ev.target.value.split('-'); $('#range-to').value = `${d}/${m}/${y}`; });
     markPeriod();
-    $('.tabs').addEventListener('click', ev => { const b = ev.target.closest('button[data-space]'); if (b) gotoSpace(b.dataset.space); });
+    // v0.67 : un second clic sur l'espace actif replie le panneau (la carte prend la place) ; un clic le rouvre
+    $('.tabs').addEventListener('click', ev => {
+      const b = ev.target.closest('button[data-space]'); if (!b) return;
+      const app = $('#app'), same = b.dataset.space === spaceOf(state.tab);
+      if (same && !app.classList.contains('panel-collapsed')) setCollapsed(true);
+      else { setCollapsed(false); if (!same) gotoSpace(b.dataset.space); }
+    });
     $('#subtabs').addEventListener('click', ev => { const b = ev.target.closest('button[data-tab]'); if (b) { state.tab = b.dataset.tab; renderTabs(); } });
     $('#sev-summary').addEventListener('click', ev => {
       const b = ev.target.closest('[data-sev]'); if (!b) return;
@@ -2452,20 +2496,34 @@
     document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { closeDrawer(); closeAnalytics(); $('#search-results').hidden = true; stopPicking(); } });
 
     // sites
-    $('#btn-add-site').addEventListener('click', () => { state.picking = true; $('#app').classList.add('picking'); closePanelMobile(); toast(t('pick_site'), 0); });
+    $('#btn-add-site').addEventListener('click', () => { state.picking = true; state.pickKind = 'site'; $('#app').classList.add('picking'); closePanelMobile(); toast(t('pick_site'), 0); });
+    $('#btn-add-poi').addEventListener('click', () => { state.picking = true; state.pickKind = 'poi'; $('#app').classList.add('picking'); closePanelMobile(); toast(t('pick_poi'), 0); });
+    $('#poi-cats').addEventListener('click', ev => {
+      const g = ev.target.closest('[data-poi-group]'); if (!g) return;
+      const boxes = [...g.parentElement.querySelectorAll('input')], all = boxes.every(b => b.checked);
+      boxes.forEach(b => { b.checked = !all; });
+    });
+    $('#poi-all').addEventListener('click', () => {
+      const boxes = [...$$('#poi-cats input')], all = boxes.every(b => b.checked);
+      boxes.forEach(b => { b.checked = !all; }); $('#poi-all').textContent = all ? t('poi_all') : t('poi_none');
+    });
     map.on('click', ev => {
       if (!state.picking) return;
       state.pick = ev.latlng; stopPicking();
-      $('#site-form').hidden = false; $('#site-name').value = ''; $('#site-name').focus();
+      $('#site-form').hidden = false; $('#site-name').value = ''; poiForm(state.pickKind === 'poi'); $('#site-name').focus();
       $('#site-coords').textContent = `${ev.latlng.lat.toFixed(4)}, ${ev.latlng.lng.toFixed(4)}`;
       state.tab = 'sites'; renderTabs(); $('#app').classList.add('panel-open');
     });
     $('#site-form').addEventListener('submit', ev => {
       ev.preventDefault();
       if (!state.pick) return;
-      state.localSites.push({ name: $('#site-name').value.trim() || 'Site', lat: +state.pick.lat.toFixed(4), lon: +L.Util.wrapNum(state.pick.lng, [-180, 180], true).toFixed(4), radius_km: +$('#site-radius').value || 25, min_severity: 1 });
-      store.set('vs-sites', state.localSites); state.pick = null; $('#site-form').hidden = true;
-      computeProximity(); renderAll(); toast(t('site_saved'));
+      const poi = state.pickKind === 'poi';
+      const item = { name: $('#site-name').value.trim() || (poi ? t('poi_badge') : 'Site'), lat: +state.pick.lat.toFixed(4), lon: +L.Util.wrapNum(state.pick.lng, [-180, 180], true).toFixed(4),
+        radius_km: +$('#site-radius').value || 25, min_severity: poi ? +$('#poi-minsev').value || 1 : 1 };
+      if (poi) { item.kind = 'poi'; item.categories = [...$$('#poi-cats input:checked')].map(b => b.value); }
+      state.localSites.push(item);
+      store.set('vs-sites', state.localSites); state.pick = null; state.pickKind = null; $('#site-form').hidden = true;
+      computeProximity(); renderAll(); toast(t(poi ? 'poi_saved' : 'site_saved'));
     });
     $('#site-cancel').addEventListener('click', () => { $('#site-form').hidden = true; state.pick = null; });
     $('#site-list').addEventListener('click', ev => {
@@ -2502,6 +2560,7 @@
       if (m === 'more') { menu.hidden = !menu.hidden; renderMobileNav(); return; }
       menu.hidden = true;
       if (m === 'map') { $('#app').classList.remove('panel-open'); closeAnalytics(); }
+      else if (m === spaceOf(state.tab) && $('#app').classList.contains('panel-open')) $('#app').classList.remove('panel-open');   // v0.67
       else { gotoSpace(m); $('#app').classList.add('panel-open'); closeDrawer(); }
       renderMobileNav();
     });
@@ -2664,6 +2723,16 @@
     if (sid && ['safe', 'help'].includes(ans)) { try { await A.respond(sid, ans); toast(t('sc_done')); } catch (e) { toast(t('sc_err')); } }
     pollChecks();
     setInterval(pollChecks, 120000);
+  }
+  /** Pays (ISO2) sous un point de la carte, ou null (v0.67 : clic sur un pays dans le Foresight). */
+  const bboxCache = new Map();
+  function countryAtPoint(lat, lng) {
+    lng = L.Util.wrapNum(lng, [-180, 180], true);
+    const f = COUNTRIES.features.find(ft => {
+      let b = bboxCache.get(ft); if (!b) { b = L.geoJSON(ft).getBounds(); bboxCache.set(ft, b); }
+      return b.contains([lat, lng]) && pointIn(ft.geometry, lng, lat);
+    });
+    return f ? f.properties.iso2 : null;
   }
   function pointIn(g, x, y) {
     const inRing = r => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { if (((r[i][1] > y) !== (r[j][1] > y)) && (x < (r[j][0] - r[i][0]) * (y - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0])) c = !c; } return c; };
@@ -3187,6 +3256,20 @@
       const ai = ev.target.closest('[data-gng-ai]'); if (ai) { ai.disabled = true; gngAi(JSON.parse(ai.dataset.gngAi)); }
     });
     $('#buddy-clear').addEventListener('click', () => { buddy.log = []; renderBuddy(); });
+    // v0.67 : bulle de discussion en bas à droite de la carte, ouverte depuis n'importe quel espace
+    $('#buddy-fab').innerHTML = icon('message-circle', 22) + `<span>${esc(t('tab_buddy'))}</span>`;
+    $('#buddy-fab').title = t('tab_buddy');
+    $('#buddy-close').innerHTML = icon('x', 18); $('#buddy-close').setAttribute('aria-label', t('close'));
+    $('#buddy-fab').addEventListener('click', () => toggleBuddy());
+    $('#buddy-close').addEventListener('click', () => toggleBuddy(false));
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('#buddy-pop').hidden) toggleBuddy(false); });
+    if (state.buddyOpen) toggleBuddy(true);
+  }
+  function toggleBuddy(on) {
+    const pop = $('#buddy-pop'), open = on == null ? pop.hidden : on;
+    pop.hidden = !open; $('#buddy-fab').setAttribute('aria-expanded', String(open)); $('#buddy-fab').classList.toggle('on', open);
+    $('#app').classList.toggle('buddy-open', open);
+    if (open) { renderBuddy(); ensureBuddyData(); setTimeout(() => $('#buddy-input').focus(), 50); }
   }
 
   /* ------------------------------------------------------------------ mode visiteur (v0.21)
@@ -3259,7 +3342,7 @@
   bindAutoTr();
   $('#btn-refresh').innerHTML = icon('refresh-cw', 17); $('#btn-refresh').title = t('rf_title');
   $('#btn-refresh').addEventListener('click', forceRefresh);
-  const mapBridge = { map, esc, icon, flagImg, countryName, openDrawer, loadScript,
+  const mapBridge = { map, esc, icon, flagImg, countryName, openDrawer, loadScript, countryAt: countryAtPoint,
     lang: () => state.lang, theme: () => state.theme, closeDrawer, closePanelMobile,
     enter: () => { map.removeLayer(riskLayer); $('#legend').hidden = true; },
     leave: () => { if (!map.hasLayer(riskLayer)) riskLayer.addTo(map); $('#legend').hidden = false; },
