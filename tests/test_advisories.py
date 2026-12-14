@@ -76,3 +76,19 @@ def test_canada_avertissements_regionaux(monkeypatch, countries):
     monkeypatch.setattr(ca_advisories.http, "get_json", lambda *a, **k: sample)
     out = ca_advisories.fetch({}, Context(countries, {}, print, datetime(2026, 12, 1, tzinfo=timezone.utc)))
     assert out["IN"]["parts"] is True and out["IN"]["base"] == 2
+
+
+def test_us_territoires_neerlandais_ignores_sans_message():
+    """v0.70 : le Département d'État publie « Saba and Sint Eustatius » d'un seul tenant ; ni pays ni « non rapproché »."""
+    from types import SimpleNamespace
+
+    from veille.connectors import us_advisories
+    logs = []
+    ctx = SimpleNamespace(countries=SimpleNamespace(by_country_name=lambda n: None, by_fips={}, by_iso2={}), log=logs.append)
+    data = [{"Title": "Saba and Sint Eustatius - Level 1: Exercise Normal Precautions", "Summary": "", "Category": ["BQ"]}]
+    orig = us_advisories.http.get_json
+    us_advisories.http.get_json = lambda *a, **k: data
+    try:
+        assert us_advisories.fetch({}, ctx) == {} and logs == []
+    finally:
+        us_advisories.http.get_json = orig

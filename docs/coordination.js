@@ -16,7 +16,7 @@
   const STATUS = { new: 'nouveau', watch: 'surveillé', qualified: 'dossier', ignored: 'écarté' };
   const DIMS = { demande: 'Demande (afflux d\'appels)', capacite: 'Capacité (moyens réduits)', combinee: 'Combinée' };
   const SOURCES = ['Indicateur interne', 'Superviseur de plateau', 'Prestataire', 'Client ou partenaire', 'Autorités', 'Autre'];
-  const TABS = { signals: 'Signaux', antic: 'Anticipation', angor: 'Veille Angor', manual: 'Saisie manuelle', cases: 'Dossiers ouverts' };
+  const TABS = { signals: 'Signaux', antic: 'Anticipation', bilan: 'Bilan', angor: 'Veille Angor', manual: 'Saisie manuelle', cases: 'Dossiers ouverts' };
   const S = { me: null, rank: 0, orgs: [], roles: {}, org: null, desks: [], signals: [], cases: [], tab: 'signals', filter: 'open', sel: null, timer: null };
 
   function msg(text, kind) { const el = $('#m'); if (el) el.innerHTML = text ? `<div class="msg ${kind || 'err'}">${esc(text)}</div>` : ''; }
@@ -72,8 +72,8 @@
       <div class="tabs" role="tablist">${Object.entries(TABS).map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${l}${k === 'signals' && n ? `<span class="badge">${n}</span>` : ''}${k === 'cases' && S.cases.length ? `<span class="badge">${S.cases.length}</span>` : ''}</button>`).join('')}</div>
       <div id="m"></div><div id="body"></div>`;
     main.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; history.replaceState(null, '', '#' + S.tab); render(); } };
-    if ($('#org')) $('#org').onchange = async ev => { S.org = S.orgs.find(o => o.id === ev.target.value); store('angor-ops-org', S.org.id); S.sel = null; AN.loaded = null; await loadOrg(); render(); };
-    ({ signals: renderSignals, antic: renderAntic, angor: renderAngor, manual: renderManual, cases: renderCases })[S.tab]();
+    if ($('#org')) $('#org').onchange = async ev => { S.org = S.orgs.find(o => o.id === ev.target.value); store('angor-ops-org', S.org.id); S.sel = null; AN.loaded = null; BL.loaded = null; await loadOrg(); render(); };
+    ({ signals: renderSignals, antic: renderAntic, bilan: renderBilan, angor: renderAngor, manual: renderManual, cases: renderCases })[S.tab]();
   }
 
   /* ------------------------------------------------ anticipation (lot 6) : faisceaux d'indicateurs faibles */
@@ -131,7 +131,7 @@
       const b = ev.target.closest('[data-anticipate]'); if (!b) return;
       const r = res.find(x => x.pattern.code === b.dataset.anticipate); if (!r) return;
       const top = r.impacts.filter(i => i.peak != null).sort((a, c) => (c.gap || -1e9) - (a.gap || -1e9))[0] || r.impacts[0];
-      const evidence = { pattern: r.pattern.code, score: r.score, threshold: r.threshold, level: r.level,
+      const evidence = { pattern: r.pattern.code, until: new Date(r.until).toISOString(), window_h: r.pattern.window_h || 48, score: r.score, threshold: r.threshold, level: r.level,
         indicators: r.hits.map(h => ({ label: h.label, weight: h.weight, items: h.items.map(x => Object.assign({ kind: x.kind, source: x.source, label: String(x.label).slice(0, 200), at: new Date(x.at).toISOString() }, x.why ? { why: x.why } : {})) })),
         chain: r.chain ? { code: r.chain.chain, level: r.chain.chain_level, why: r.chain.why, exposition: r.chain.exposition } : null,
         effect: r.pattern.effect || 'demande', impacts: r.impacts.map(i => ({ desk: i.desk.code, uplift: i.uplift, learned: i.learned, from_chain: i.from_chain, peak: i.peak, capacity: i.capacity, gap: i.gap })) };
@@ -140,6 +140,74 @@
         title: (r.pattern.effect === 'capacite' ? `Baisse de capacité attendue : ${r.pattern.name}${top ? ` · ${top.desk.code} −${Math.round(top.uplift)} %` : ''}` : `Pic attendu : ${r.pattern.name}${top ? ` · ${top.desk.code} +${Math.round(top.uplift)} %` : ''}`).slice(0, 300) } }),
         'Signal d\'anticipation créé (état B, surveillance) : à qualifier dans l\'onglet Signaux, éventuellement en dossier préventif.');
     };
+  }
+
+  /* ------------------------------------------------ bilan des anticipations (v0.70) : annoncé → arrivé → impact mesuré → retour */
+  const VERDICT = { confirme: ['Impact confirmé', 'ok'], faible: ['Hausse faible', 'weak'], non: ['Pas d\'impact mesuré', 'no'], sans_kpi: ['KPI absents', 'na'] };
+  const FACTS = { confirme: 'Événement constaté', non: 'Aucun événement constaté', inverifiable: 'Invérifiable (zone peu couverte)', inconnu: 'Non vérifiable automatiquement' };
+  const FB = { acted: 'utile, on a agi', known: 'déjà su', irrelevant: 'pas pertinent' };
+  const FBI = { none: 'aucun', low: 'faible', medium: 'moyen', high: 'fort' };
+  const BL = { loaded: null, sigs: [], fb: [], names: {} };
+  const median = xs => { const v = xs.filter(x => x != null && Number.isFinite(+x)).map(Number).sort((a, b) => a - b); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+  const pctOf = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
+  const sgn = n => n == null ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '') + fmtN(Math.abs(n));
+  const leadTxt = h => h == null ? '—' : h >= 0 ? `${fmtN(Math.round(h))} h avant` : `${fmtN(Math.round(-h))} h après`;
+  async function loadBilan() {
+    const o = q(S.org.id), since = q(new Date(Date.now() - 60 * 86400000).toISOString());
+    const [sigs, pats] = await Promise.all([
+      A.rest(`ops_signals?select=id,source,title,created_at,expected_at,evidence,status&org_id=eq.${o}&nature=eq.prevision&source=like.Anticipation*&created_at=gte.${since}&order=created_at.desc&limit=500`),
+      A.rest(`ops_patterns?select=code,name&org_id=eq.${o}`)]);
+    let fb = [];
+    try { fb = await A.rest(`ops_signal_feedback?select=signal_id,desk_id,verdict,impact,answered_at&org_id=eq.${o}&sent_at=gte.${since}&limit=2000`); } catch (e) { /* table pas encore créée */ }
+    BL.sigs = sigs.filter(s => s.evidence && s.evidence.pattern); BL.fb = fb; BL.names = Object.fromEntries(pats.map(p => [p.code, p.name])); BL.loaded = S.org.id;
+  }
+  async function renderBilan() {
+    if (BL.loaded !== S.org.id) { $('#body').innerHTML = '<div class="card"><p class="hint">Chargement du bilan…</p></div>'; try { await loadBilan(); } catch (e) { msg(e.message); return; } }
+    const code = id => (S.desks.find(d => d.id === id) || {}).code || 'liste générale';
+    const fbOf = id => BL.fb.filter(f => f.signal_id === id);
+    const done = BL.sigs.filter(s => s.evidence.outcome), wait = BL.sigs.filter(s => !s.evidence.outcome);
+    const measured = done.filter(s => s.evidence.outcome.verdict !== 'sans_kpi');
+    const facts = done.filter(s => ['confirme', 'non'].includes((s.evidence.outcome.facts || {}).status));
+    const answered = BL.fb.filter(f => f.verdict);
+    const stat = (n, l) => `<div class="stat"><div class="n">${n}</div><div class="meta">${l}</div></div>`;
+    const tally = list => {
+      const o = list.map(s => s.evidence.outcome), m = o.filter(x => x.verdict !== 'sans_kpi'), f = o.filter(x => ['confirme', 'non'].includes((x.facts || {}).status));
+      const fbs = list.flatMap(s => fbOf(s.id)).filter(x => x.verdict);
+      return `<td>${list.length}</td><td>${pctOf(f.filter(x => x.facts.status === 'confirme').length, f.length)} <span class="meta">(${f.length})</span></td>
+        <td>${pctOf(m.filter(x => x.verdict === 'confirme').length, m.length)} <span class="meta">(${m.length})</span></td><td>${leadTxt(median(o.map(x => x.lead_h)))}</td>
+        <td>${fbs.length ? Object.keys(FB).map(k => `${fbs.filter(x => x.verdict === k).length} ${FB[k]}`).join(' · ') : '<span class="meta">aucun</span>'}</td>`;
+    };
+    const byPat = {}; done.forEach(s => (byPat[s.evidence.pattern] = byPat[s.evidence.pattern] || []).push(s));
+    const byDesk = {};
+    done.forEach(s => Object.entries(s.evidence.outcome.desks || {}).forEach(([k, d]) => { (byDesk[k] = byDesk[k] || []).push({ s, d }); }));
+    const deskRow = ([k, xs]) => {
+      const m = xs.filter(x => x.d), fbs = BL.fb.filter(f => f.verdict && code(f.desk_id) === k);
+      return `<tr><td>${esc(k)}</td><td>${xs.length}</td><td>${pctOf(m.filter(x => x.d.verdict === 'confirme').length, m.length)} <span class="meta">(${m.length} mesurés)</span></td>
+        <td>${sgn(median(m.map(x => x.d.predicted)))} %</td><td>${sgn(median(m.map(x => x.d.observed)))} %</td><td>${leadTxt(median(m.filter(x => x.d.verdict !== 'non').map(x => x.d.lead_h)))}</td>
+        <td>${fbs.length ? Object.keys(FB).map(f => `${fbs.filter(x => x.verdict === f).length} ${FB[f]}`).join(' · ') : '<span class="meta">aucun</span>'}</td></tr>`;
+    };
+    const item = s => {
+      const ev = s.evidence, o = ev.outcome, capa = (o && o.effect || ev.effect) === 'capacite', name = BL.names[ev.pattern] || ev.pattern;
+      const ann = (ev.impacts || []).map(i => `${esc(i.desk)} ${capa ? '−' : '+'}${fmtN(Math.round(i.uplift))} %`).join(', ');
+      const fbs = fbOf(s.id);
+      const fbHtml = fbs.length ? fbs.map(f => f.verdict ? `${esc(code(f.desk_id))} : <strong>${FB[f.verdict]}</strong>${f.impact ? ` (impact ${FBI[f.impact]})` : ''}` : `${esc(code(f.desk_id))} : sans réponse`).join('<br>') : '<span class="meta">aucun e-mail envoyé</span>';
+      if (!o) return `<tr><td class="meta">${hm(s.created_at)}</td><td><strong>${esc(name)}</strong><div class="meta">${ann}</div></td><td colspan="2" class="meta">En attente : période annoncée ${s.expected_at ? 'à partir du ' + hm(s.expected_at) : ''}${ev.until ? ' jusqu\'au ' + hm(ev.until) : ''} ; bilan 6 h après la fin, quand les KPI sont importés.</td><td>${fbHtml}</td><td><span class="vd na">en attente</span></td></tr>`;
+      const f = o.facts || {}, [vl, vc] = VERDICT[o.verdict] || [o.verdict, 'na'];
+      const proofs = (f.proofs || []).map(p => `<div class="meta">« ${esc(String(p.title || '').slice(0, 120))} » · ${esc(p.source || '')}</div>`).join('');
+      const imp = Object.entries(o.desks || {}).map(([k, d]) => d ? `${esc(k)} : <strong>${sgn(d.observed)} %</strong> <span class="meta">(annoncé ${capa ? '−' : '+'}${fmtN(d.predicted)} %, ${d.metric === 'incoming' ? 'pic' : 'creux'} ${fmtN(d.value)} pour ${fmtN(d.ref)} habituellement, ${leadTxt(d.lead_h)})</span>` : `${esc(k)} : <span class="meta">KPI absents</span>`).join('<br>');
+      return `<tr><td class="meta">${hm(s.created_at)}</td><td><strong>${esc(name)}</strong><div class="meta">du ${hm(o.from)} au ${hm(o.until)} · annoncé ${ann}</div></td>
+        <td>${esc(FACTS[f.status] || f.status || '—')}${f.places && f.places.length ? ` <span class="meta">(${f.places.map(esc).join(', ')})</span>` : ''}${proofs}</td><td>${imp || '<span class="meta">aucun plateau</span>'}</td><td>${fbHtml}</td><td><span class="vd ${vc}">${esc(vl)}</span></td></tr>`;
+    };
+    $('#body').innerHTML = `<div class="card"><h2>Bilan des anticipations, 60 jours</h2>
+        <p class="hint">Pour chaque pré-alerte envoyée, le robot vérifie après coup, sans attendre un appel : l'événement annoncé a-t-il eu lieu (incidents constatés par nos sources, pas les vigilances) et quel impact a-t-il eu sur chaque plateau (pic d'appels reçus comparé aux mêmes heures des trois semaines précédentes ; creux de capacité pour une baisse de nos moyens) ? L'impact est « confirmé » quand la hausse mesurée atteint la moitié de la hausse annoncée et au moins 10 %. L'avance compte les heures entre le signal et le pic. Les retours des plateaux (boutons de l'e-mail) complètent la mesure.</p>
+        <div class="stats">${stat(BL.sigs.length, 'pré-alertes')}${stat(pctOf(facts.filter(s => s.evidence.outcome.facts.status === 'confirme').length, facts.length), 'événement constaté')}${stat(pctOf(measured.filter(s => s.evidence.outcome.verdict === 'confirme').length, measured.length), 'impact confirmé (KPI)')}${stat(leadTxt(median(done.map(s => s.evidence.outcome.lead_h))), 'avance médiane')}</div>
+        <p class="meta" style="margin:8px 0 0">${done.length} bilan(s) écrit(s) · ${wait.length} en attente · retours des plateaux : ${answered.length} réponse(s) sur ${BL.fb.length} e-mail(s) (${pctOf(answered.filter(f => f.verdict === 'acted').length, answered.length)} « utile, on a agi »)</p>
+        ${!settings().auto_anticipation ? '<div class="msg info">Le bilan est écrit par le robot de collecte : activez l\'anticipation automatique (back-office, onglet Organisation).</div>' : ''}</div>
+      ${done.length ? `<div class="card"><h2>Par faisceau</h2><div class="scroll"><table class="t"><thead><tr><th>Faisceau</th><th>Bilans</th><th>Événement constaté</th><th>Impact confirmé</th><th>Avance médiane</th><th>Retours</th></tr></thead><tbody>
+        ${Object.entries(byPat).sort((a, b) => b[1].length - a[1].length).map(([k, xs]) => `<tr><td>${esc(BL.names[k] || k)}</td>${tally(xs)}</tr>`).join('')}</tbody></table></div></div>
+      <div class="card"><h2>Par plateau</h2><div class="scroll"><table class="t"><thead><tr><th>Plateau</th><th>Annonces</th><th>Impact confirmé</th><th>Hausse annoncée (médiane)</th><th>Hausse mesurée (médiane)</th><th>Avance médiane</th><th>Retours</th></tr></thead><tbody>
+        ${Object.entries(byDesk).sort((a, b) => b[1].length - a[1].length).map(deskRow).join('')}</tbody></table></div></div>` : ''}
+      <div class="card"><h2>Annoncé → arrivé → impact</h2>${BL.sigs.length ? `<div class="scroll"><table class="t"><thead><tr><th>Signal</th><th>Annoncé</th><th>Arrivé</th><th>Impact mesuré</th><th>Retour des plateaux</th><th>Bilan</th></tr></thead><tbody>${BL.sigs.slice(0, 60).map(item).join('')}</tbody></table></div>` : '<p class="empty">Aucune pré-alerte sur 60 jours.</p>'}</div>`;
   }
 
   /* ------------------------------------------------ registre des signaux */
