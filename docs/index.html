@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
-<link rel="stylesheet" href="app.css?v=ac37653a">
+<link rel="stylesheet" href="app.css?v=f682cf06">
 </head>
 <body>
 <div class="app" id="app">
@@ -65,7 +65,6 @@
       <button role="tab" data-space="pays"></button>
       <button role="tab" data-space="sites"></button>
       <button role="tab" data-space="anticipation"></button>
-      <button role="tab" data-space="trafic"></button>
       <button role="tab" data-space="prestataires"></button>
     </nav>
     <div class="subtabs" id="subtabs" role="tablist"></div>
@@ -107,7 +106,7 @@
       <p class="hint" data-i18n="countries_hint"></p>
       <input class="field" id="country-filter" type="search" data-i18n-placeholder="country_ph">
       <div class="country-tools">
-        <select id="country-sort" aria-label="Tri"><option value="risk" data-i18n="sort_risk"></option><option value="pulse" data-i18n="sort_pulse"></option><option value="move" data-i18n="sort_move"></option></select>
+        <select id="country-sort" aria-label="Tri"><option value="risk" data-i18n="sort_risk"></option><option value="trend" data-i18n="sort_trend"></option></select>
         <button class="chip" id="country-watch" type="button" aria-pressed="false"></button>
         <button class="btn small ghost" id="watch-copy" type="button" hidden></button>
       </div>
@@ -176,8 +175,6 @@
     </section>
 
     <section class="tab-body" data-body="providers" hidden><div id="pb"></div></section>
-    <section class="tab-body traffic" data-body="air" hidden></section>
-    <section class="tab-body traffic" data-body="sea" hidden></section>
     <section class="tab-body" data-body="analytics" hidden>
       <div id="analytics-intro"></div>
     </section>
@@ -209,7 +206,6 @@
       <label class="basemap-row"><span data-i18n="lyr_country"></span>
         <select id="country-layer">
           <option value="risk" data-i18n="cl_risk"></option>
-          <option value="pulse" data-i18n="cl_pulse"></option>
           <option value="meae" data-i18n="cl_meae"></option>
           <option value="fcdo" data-i18n="cl_fcdo"></option>
           <option value="us" data-i18n="cl_us"></option>
@@ -237,7 +233,6 @@
       <div id="drawer-body"></div>
     </aside>
     <section class="analytics" id="analytics" hidden></section>
-    <section class="traffic-view" id="traffic-view" hidden></section>
     <div class="toast" id="toast" hidden></div>
     <div class="draw-bar" id="draw-bar" hidden></div>
     <div class="empty-state" id="empty" hidden></div>
@@ -257,9 +252,9 @@
 <script src="account.js?v=62aee198"></script>
 <script src="vault.js?v=9dbc9d6b" data-need="data.js" data-guest="guest.js"></script>
 <script src="providers-lib.js?v=78206833"></script>
-<script src="gonogo.js?v=ae66a6e1"></script>
+<script src="gonogo.js?v=d5dd0f02"></script>
 <script src="ew.js?v=6112affe"></script>
 <script src="foresight.js?v=c32ace6b"></script>
-  <script src="app.js?v=c8feebc3"></script>
+  <script src="app.js?v=b0d366a1"></script>
 </body>
 </html>

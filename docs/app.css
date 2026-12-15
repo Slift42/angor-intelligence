@@ -1095,3 +1095,10 @@ body.guest .top-right { margin-left: auto; }
 .sit-toggle span:first-of-type { flex: 1; min-width: 0; }
 .sit-toggle .chev { color: var(--muted); }
 .alert.sit-child { margin-left: 14px; }
+
+/* Note et tendance du risque pays (v0.77) : remplace l'indice Pulse affiché à part */
+.trend-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2); white-space: nowrap; }
+.trend-chip.up { color: var(--sev4); border-color: color-mix(in srgb, var(--sev4) 35%, transparent); background: color-mix(in srgb, var(--sev4) 8%, transparent); }
+.trend-chip.down { color: #2F7D4F; border-color: color-mix(in srgb, #2F7D4F 35%, transparent); background: color-mix(in srgb, #2F7D4F 8%, transparent); }
+:root[data-theme="dark"] .trend-chip.down { color: #5FCB8E; }

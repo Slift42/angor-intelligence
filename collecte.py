@@ -18,7 +18,7 @@ import time
 from datetime import datetime, timedelta, timezone
 
 from veille import (__version__, accounts, agenda, ai, analytics, chains, config, coordination, corroborate, country_detail, crises, early_warning, enrich, foresight, indicators, legal, notify, providers, robots,
-                    practical, press, profiles, reports, traffic, transport,
+                    practical, press, profiles, reports, transport,
                     publish, pulse, quality, risk, risk_history, triage, vault)
 from veille.connectors import REGISTRY, Context
 from veille.dedupe import dedupe
@@ -357,12 +357,6 @@ def main():
     except Exception as exc:
         log(f"✘ tendances de risques : {type(exc).__name__}: {exc}")
 
-    # trafic aérien (instantané adsb.lol : militaires, détresse, zones d'intérêt)
-    try:
-        traffic.update(settings, log, now)
-    except Exception as exc:
-        log(f"✘ trafic aérien : {type(exc).__name__}: {exc}")
-
     # fiches pays détaillées (villes, aéroports, secours, santé, conseils FCDO) pour le rapport pays
     if not args.no_profiles:
         try:
@@ -421,7 +415,6 @@ def main():
         "product_name": product, "ai_url": settings.get("ai_url") or settings.get("buddy_url", ""),
         "accounts": {k: acc.get(k, "") for k in ("supabase_url", "supabase_anon_key", "vapid_public_key")},
         # flux de trafic : seul le nom du fournisseur est publié, jamais une clé
-        "traffic": {k: {"provider": ((settings.get("traffic") or {}).get(k) or {}).get("provider", "")} for k in ("air", "sea")},
         # coffre : les pages lisent les données réservées dans Supabase Storage (comptes validés uniquement)
         **({"vault": {"bucket": vault.BUCKET}} if vault.enabled(settings) else {})})
     legal.write(log)  # mentions légales, CGU, CGV… : config/legal.json → docs/data/legal.js

@@ -224,7 +224,7 @@
       ${f.purpose || f.lodging ? `<div class="kv2">${f.purpose ? `<div><span>${L('Objet', 'Purpose')}</span>${esc(f.purpose)}</div>` : ''}${f.lodging ? `<div><span>${L('Hébergement', 'Accommodation')}</span>${esc(f.lodging)}</div>` : ''}</div>` : ''}
       <div class="facts">
         <div class="fact"><div class="fv"><span class="lvl" style="background:${RISK_COLORS[r ? r.level : 0]}">${r ? r.level : '–'}</span></div><div class="fk">${L('Risque pays', 'Country risk')} · ${esc(riskName(r && r.level))}</div></div>
-        <div class="fact"><div class="fv">${p ? `<span class="lvl round" style="background:${pulseColor(p.value)}">${p.value}</span>${p.d7 != null ? ` <span class="small">${p.d7 > 0 ? '+' : ''}${p.d7} / 7 ${L('j', 'd')}</span>` : ''}` : '—'}</div><div class="fk">Pulse (${L('stabilité', 'stability')} 0–100)</div></div>
+        <div class="fact"><div class="fv">${p && p.d7 != null ? (p.d7 <= -3 ? `<span style="color:#9E1B32">↗ ${L('en hausse', 'rising')}</span>` : p.d7 >= 3 ? `<span style="color:#2E9E5B">↘ ${L('en baisse', 'easing')}</span>` : `→ ${L('stable', 'stable')}`) : '—'}</div><div class="fk">${L('Tendance du risque (7 j)', 'Risk trend (7 d)')}</div></div>
         <div class="fact"><div class="fv">${inCountry.length}</div><div class="fk">${L('Incidents 30 j (pays)', 'Incidents 30 d (country)')}</div></div>
         <div class="fact"><div class="fv">${pt ? near.length : '—'}</div><div class="fk">${pt ? L(`À moins de ${radius} km de ${pt.name}`, `Within ${radius} km of ${pt.name}`) : L('Ville non reconnue', 'City not recognised')}</div></div>
         <div class="fact"><div class="fv">${inCountry.filter(e => e.severity >= 3).length}</div><div class="fk">${L('Graves / critiques 30 j', 'High / critical 30 d')}</div></div>
@@ -246,7 +246,7 @@
           ${gng.res.conditions.length ? `<ul class="check">${gng.res.conditions.map(c => `<li><span class="box"></span>${esc(c)}</li>`).join('')}</ul>` : `<p class="small">${L('Aucune condition supplémentaire.', 'No additional condition.')}</p>`}</div></div>
         <table class="list small"><tbody>${G.QUESTIONS.map(q => { const o = q.opts.find(x => x[0] === gng.res.answers[q.id]) || q.opts[0]; return `<tr><td>${esc(lang === 'fr' ? q.fr : q.en)}</td><td><strong>${esc(lang === 'fr' ? o[1] : o[2])}</strong></td></tr>`; }).join('')}</tbody></table>` : ''}
       ${window._briefAi ? `<h2>${icon('file-text', 18)} ${L('Synthèse', 'Summary')}</h2><div class="ai-synth"><p>${esc(window._briefAi).replace(/\n+/g, '</p><p>')}</p><p class="hint">${L('Rédigée par IA à partir des données du brief – à relire.', 'AI-written from the brief data – to be reviewed.')}</p></div>` : ''}
-      ${p && (p.drivers || []).length ? `<p class="small"><strong>Pulse – ${L('causes', 'drivers')} :</strong> ${esc(p.drivers.map(d => d.type === 'category' ? L('hausse ', 'rise ') + catName(d.category).toLowerCase() : `${d.source} ${d.from} → ${d.to}`).join(' · '))}</p>` : ''}
+      ${p && (p.drivers || []).length ? `<p class="small"><strong>${L('Tendance – causes', 'Trend – drivers')} :</strong> ${esc(p.drivers.map(d => d.type === 'category' ? L('hausse ', 'rise ') + catName(d.category).toLowerCase() : `${d.source} ${d.from} → ${d.to}`).join(' · '))}</p>` : ''}
     </section>
 
     <section class="page">

@@ -131,7 +131,10 @@
       pulse_drivers: 'Causes principales', pulse_none: 'Pas de variation notable.', pulse_na: 'Tendance disponible après 7 jours d’historique.',
       drv_cat: (c, d) => `Hausse : ${c} (+${d} pts pondérés en 7 j)`, drv_adv: (s, a, b, d) => `Avis ${s} : niveau ${a} → ${b} (${d})`,
       pulse_scale: ['Très instable', 'Instable', 'Fragile', 'Plutôt stable', 'Stable'],
-      sort_risk: 'Risque', sort_pulse: 'Pulse (plus instables)', sort_move: 'Pulse (plus forte baisse)',
+      sort_risk: 'Note (plus élevée)', sort_trend: 'Tendance (plus forte hausse)', trend_up: 'en hausse', trend_down: 'en baisse', trend_flat: 'stable',
+      trend_title: 'Note et tendance du risque', trend_line: (d7, d30) => `Variation du risque : ${d7} points sur 7 jours · ${d30} sur 30 jours`,
+      trend_hint: 'Note de 1 à 5 : avis officiels et activité des 7 derniers jours. Tendance : la dynamique des 7 derniers jours (avis qui changent, activité sécuritaire comparée aux 3 semaines précédentes, aléas). « En hausse » = le risque augmente.',
+      trend_drivers: 'Ce qui fait bouger la tendance', trend_na: 'Tendance disponible après 7 jours d’historique.',
       adm: 'Cotation', adm_title: 'Cotation (grille de l’Amirauté)', adm_rel: { A: 'Source totalement fiable', B: 'Source habituellement fiable', C: 'Source assez fiable', D: 'Source pas toujours fiable', E: 'Source peu fiable', F: 'Fiabilité inconnue' },
       adm_cred: { 1: 'information confirmée', 2: 'probablement vraie', 3: 'possiblement vraie', 4: 'douteuse', 5: 'improbable', 6: 'invérifiable' },
       adm_note: 'Lettre = fiabilité de la source, chiffre = crédibilité de l’information (grille OTAN, A1 à F6). Cotation automatique, corrigée par l’analyste.',
@@ -344,7 +347,10 @@
       pulse_drivers: 'Main drivers', pulse_none: 'No significant change.', pulse_na: 'Trend available after 7 days of history.',
       drv_cat: (c, d) => `Rise: ${c} (+${d} weighted pts in 7 d)`, drv_adv: (s, a, b, d) => `${s} advisory: level ${a} → ${b} (${d})`,
       pulse_scale: ['Very unstable', 'Unstable', 'Fragile', 'Fairly stable', 'Stable'],
-      sort_risk: 'Risk', sort_pulse: 'Pulse (least stable)', sort_move: 'Pulse (biggest drop)',
+      sort_risk: 'Score (highest)', sort_trend: 'Trend (sharpest rise)', trend_up: 'rising', trend_down: 'easing', trend_flat: 'stable',
+      trend_title: 'Risk score and trend', trend_line: (d7, d30) => `Risk change: ${d7} points over 7 days · ${d30} over 30 days`,
+      trend_hint: 'Score from 1 to 5: official advisories and activity over the last 7 days. Trend: the momentum over 7 days (changing advisories, security activity versus the previous 3 weeks, hazards). “Rising” = risk is increasing.',
+      trend_drivers: 'What moves the trend', trend_na: 'Trend available after 7 days of history.',
       adm: 'Rating', adm_title: 'Rating (Admiralty grading)', adm_rel: { A: 'Completely reliable source', B: 'Usually reliable source', C: 'Fairly reliable source', D: 'Not usually reliable source', E: 'Unreliable source', F: 'Reliability unknown' },
       adm_cred: { 1: 'confirmed', 2: 'probably true', 3: 'possibly true', 4: 'doubtful', 5: 'improbable', 6: 'cannot be judged' },
       adm_note: 'Letter = source reliability, digit = information credibility (NATO grading, A1 to F6). Automatic rating, corrected by the analyst.',
@@ -480,7 +486,7 @@
     selected: null, drawer: null, localSites: store.get('vs-sites', []), picking: false, pick: null,
     countryFilter: '', newsFilter: '', analytics: false,
     legendOpen: store.get('vs-legend', true),
-    countryLayer: (v => ['risk', 'pulse', 'meae', 'fcdo', 'us', 'de', 'none'].includes(v) ? v : 'risk')(store.get('vs-clayer', 'risk')),
+    countryLayer: (v => ['risk', 'meae', 'fcdo', 'us', 'de', 'none'].includes(v) ? v : 'risk')(store.get('vs-clayer', 'risk')),
     onlyVerified: false, onlyWatch: false, countrySort: 'risk', watch: new Set(store.get('vs-watch', [])),
     localCorridors: store.get('vs-corridors', []), drawing: null, crisisFocus: null, chronoAll: false,
     rep: { q: '', geo: '', type: '', theme: '', period: '90', shown: 60 },
@@ -515,10 +521,10 @@
     if (P.get('verified') === '1') state.onlyVerified = true;
     if (P.get('watch') === '1') state.onlyWatch = true;
     if (P.has('watchlist')) P.get('watchlist').split(',').filter(x => /^[A-Z]{2}$/.test(x)).forEach(x => state.watch.add(x));
-    if (['risk', 'pulse', 'meae', 'fcdo', 'us', 'de', 'none'].includes(P.get('layer'))) state.countryLayer = P.get('layer');
+    if (['risk', 'meae', 'fcdo', 'us', 'de', 'none'].includes(P.get('layer'))) state.countryLayer = P.get('layer');
     if (BASEMAPS.includes(P.get('base'))) state.basemap = P.get('base');
     if (['fr', 'en'].includes(P.get('lang'))) state.lang = P.get('lang');
-    if (['brief', 'alerts', 'ongoing', 'countries', 'news', 'sites', 'agenda', 'reports', 'trends', 'ew', 'air', 'sea', 'providers'].includes(P.get('tab'))) state.tab = P.get('tab');
+    if (['brief', 'alerts', 'ongoing', 'countries', 'news', 'sites', 'agenda', 'reports', 'trends', 'ew', 'providers'].includes(P.get('tab'))) state.tab = P.get('tab');
     if (P.get('tab') === 'buddy') state.buddyOpen = true;   // v0.67 : le Travel buddy est une bulle de discussion sur la carte
     if (state.tab === 'ew') { state.tab = 'trends'; state.fsView = 'ew'; }   // v0.27 : l'alerte précoce est le niveau « subdivisions » des tendances
     if (P.get('focus')) state.crisisFocus = P.get('focus');
@@ -1606,8 +1612,8 @@
     });
   }
 
-  const SPACES = { veille: ['brief', 'alerts', 'ongoing', 'news'], pays: ['countries', 'agenda', 'reports'], sites: ['sites'], anticipation: ['trends', 'analytics'], trafic: ['air', 'sea'], prestataires: ['providers'] };
-  const SPACE_ICON = { veille: 'siren', pays: 'globe', sites: 'building-2', anticipation: 'radar', trafic: 'plane', prestataires: 'handshake' };
+  const SPACES = { veille: ['brief', 'alerts', 'ongoing', 'news'], pays: ['countries', 'agenda', 'reports'], sites: ['sites'], anticipation: ['trends', 'analytics'], prestataires: ['providers'] };
+  const SPACE_ICON = { veille: 'siren', pays: 'globe', sites: 'building-2', anticipation: 'radar', prestataires: 'handshake' };
   const TAB_ICON = { brief: 'sun', alerts: 'siren', ongoing: 'radio-tower', countries: 'globe', news: 'newspaper', sites: 'building-2', buddy: 'message-circle', agenda: 'calendar', reports: 'book-open-text', trends: 'trending-up', ew: 'radar', analytics: 'chart-column', air: 'plane', sea: 'ship', providers: 'handshake' };
   const spaceOf = tab => Object.keys(SPACES).find(k => SPACES[k].includes(tab)) || 'veille';
   const lastTab = store.get('vs-lasttab', {});
@@ -1641,157 +1647,12 @@
     if (state.tab === 'reports') renderReports();
     if (state.tab === 'providers') renderProvidersTab();
     if (state.tab === 'analytics') renderAnalyticsIntro();
-    if (state.tab === 'air' || state.tab === 'sea') { renderTraffic(); trafficLayers(true); } else { closeTrafficView(); trafficLayers(false); }
     if (window.AngorFS) { if (state.tab === 'trends' && !window.AngorFS.active) { window.AngorFS.open(state.fsView); state.fsView = null; } else if (state.tab !== 'trends' && window.AngorFS.active) window.AngorFS.close(); }
     renderMobileNav();
   }
-  /* ------------------------------------------------------------------ trafic aérien et maritime (préparation)
-     Flightradar24 et MarineTraffic n'autorisent ni l'intégration ni la réutilisation de leurs données sans abonnement :
-     on ouvre leurs cartes calées sur la vue courante, on propose un aperçu intégré via des services ouverts (ADS-B
-     communautaire) et l'onglet est prêt à recevoir un flux sous licence (config/settings.json → traffic). */
-  const TRAFFIC = {
-    air: [
-      { id: 'fr24', name: 'Flightradar24', url: v => `https://www.flightradar24.com/${v.lat.toFixed(2)},${v.lon.toFixed(2)}/${Math.round(v.z)}`, note: 'tr_fr24' },
-      { id: 'adsbx', name: 'ADS-B Exchange', url: v => `https://globe.adsbexchange.com/?lat=${v.lat.toFixed(3)}&lon=${v.lon.toFixed(3)}&zoom=${v.z.toFixed(1)}`, note: 'tr_adsbx', embed: true },
-      { id: 'adsblol', name: 'adsb.lol', url: v => `https://globe.adsb.lol/?lat=${v.lat.toFixed(3)}&lon=${v.lon.toFixed(3)}&zoom=${v.z.toFixed(1)}`, note: 'tr_adsblol', embed: true },
-      { id: 'airplaneslive', name: 'airplanes.live', url: v => `https://globe.airplanes.live/?lat=${v.lat.toFixed(3)}&lon=${v.lon.toFixed(3)}&zoom=${v.z.toFixed(1)}`, note: 'tr_apl', embed: true },
-    ],
-    sea: [
-      { id: 'mt', name: 'MarineTraffic', url: v => `https://www.marinetraffic.com/en/ais/home/centerx:${v.lon.toFixed(1)}/centery:${v.lat.toFixed(1)}/zoom:${Math.round(v.z)}`, note: 'tr_mt',
-        embed: true, embedUrl: v => `https://www.marinetraffic.com/en/ais/embed/zoom:${Math.round(v.z)}/centery:${v.lat.toFixed(2)}/centerx:${v.lon.toFixed(2)}/maptype:4/shownames:false/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:/remember:false` },
-      { id: 'vf', name: 'VesselFinder', url: v => `https://www.vesselfinder.com/?lat=${v.lat.toFixed(3)}&lon=${v.lon.toFixed(3)}&zoom=${Math.round(v.z)}`, note: 'tr_vf' },
-      { id: 'mst', name: 'MyShipTracking', url: v => `https://www.myshiptracking.com/?lat=${v.lat.toFixed(3)}&lng=${v.lon.toFixed(3)}&zoom=${Math.round(v.z)}`, note: 'tr_mst' },
-    ],
-  };
-  // zones d'intérêt sûreté (espace aérien et routes maritimes sensibles)
-  const TRAFFIC_ZONES = {
-    air: [['tz_ukraine', 49, 32, 6], ['tz_levant', 33.5, 36, 6], ['tz_gulf', 27, 52, 6], ['tz_sahel', 15, 2, 5], ['tz_redsea_air', 16, 42, 5], ['tz_taiwan', 24, 121, 6], ['tz_baltic', 57, 20, 5]],
-    sea: [['tz_bab', 13, 43.3, 7], ['tz_hormuz', 26.4, 56.4, 7], ['tz_suez', 30.2, 32.5, 8], ['tz_blacksea', 44, 34, 6], ['tz_guinea', 3, 3, 5], ['tz_malacca', 2.5, 101.5, 6], ['tz_channel', 50.5, 0.5, 7], ['tz_taiwan', 24, 120, 6]],
-  };
-  const trafficView = () => { const c = map.getCenter().wrap(); return { lat: c.lat, lon: c.lng, z: map.getZoom() }; };
-  function renderTraffic() {
-    const kind = state.tab === 'sea' ? 'sea' : 'air';
-    if ($('#traffic-view').dataset.kind && $('#traffic-view').dataset.kind !== kind) closeTrafficView();
-    const el = document.querySelector(`.tab-body[data-body="${kind}"]`); if (!el) return;
-    const v = trafficView();
-    const cfg = ((window.VS_CONFIG || {}).traffic || {})[kind] || {};
-    el.innerHTML = `<div class="tr-intro"><p class="hint">${esc(t(kind === 'air' ? 'tr_air_intro' : 'tr_sea_intro'))}</p>
-      <div class="tr-view">${icon('crosshair', 14)}<span>${esc(t('tr_view'))} : ${v.lat.toFixed(2)}, ${v.lon.toFixed(2)} · zoom ${Math.round(v.z)}</span></div></div>
-      ${kind === 'air' ? trAirSection() : trSeaSection()}
-      <div class="d-sec"><h3>${icon('external-link', 14)} ${esc(t('tr_open'))}</h3><ul class="tr-list">${TRAFFIC[kind].map(p => `<li>
-        <div><strong>${esc(p.name)}</strong><span class="hint">${esc(t(p.note))}</span></div>
-        <div class="tr-act">${p.embed ? `<button class="btn small" data-tr-embed="${p.id}">${icon('eye', 13)}${esc(t('tr_preview'))}</button>` : ''}<a class="btn small primary" href="${esc(p.url(v))}" target="_blank" rel="noopener">${icon('external-link', 13)}${esc(t('tr_go'))}</a></div></li>`).join('')}</ul></div>
-      <div class="d-sec"><h3>${icon('map-pin', 14)} ${esc(t('tr_zones'))}</h3><div class="tr-zones">${TRAFFIC_ZONES[kind].map(([k, la, lo, z]) => `<button class="chip-btn" data-tr-zone="${la},${lo},${z}">${esc(t(k))}${kind === 'air' ? zoneCount(k) : ''}</button>`).join('')}</div></div>
-      <div class="d-sec"><h3>${icon('layers', 14)} ${esc(t('tr_feed'))}</h3><div class="hint">${esc(cfg.provider ? t('tr_feed_on', cfg.provider) : t(kind === 'air' ? 'tr_feed_air' : 'tr_feed_sea'))}</div></div>`;
-  }
-  /* Calques trafic sur la carte : avions (instantané adsb.lol publié par le robot toutes les 30 min, l'API n'étant pas
-     appelable depuis le navigateur) et navires en Baltique (Digitraffic, Finlande : AIS ouvert, en direct, CC BY 4.0). */
-  const trafficLayer = L.layerGroup(), shipLayer = L.layerGroup();
-  const TRS = { air: store.get('vs-tr-air', { mil: true, emerg: true, zones: true }), sea: store.get('vs-tr-sea', true), ships: null, vessels: null, shipT: null, shipAt: 0, shipErr: false };
-  const ZONE_KEY = { tz_ukraine: 'ukraine', tz_levant: 'levant', tz_gulf: 'gulf', tz_sahel: 'sahel', tz_redsea_air: 'redsea', tz_taiwan: 'taiwan', tz_baltic: 'baltic' };
-  function zoneCount(k) {
-    const z = ((window.VS_TRAFFIC || {}).zones || {})[ZONE_KEY[k]];
-    return z ? ` <b class="zc">${z.n}${z.mil ? ` · ${z.mil} mil.` : ''}</b>` : '';
-  }
-  function ensureTraffic(done) {
-    if (window.VS_TRAFFIC || ensureTraffic.failed) return done && done();
-    loadScript(`data/traffic.js?v=${encodeURIComponent(String((D && D.generated) || '').slice(0, 16))}`).then(() => { if (!window.VS_TRAFFIC) ensureTraffic.failed = true; done && done(); });
-  }
-  const PLANE = '<path d="M12 2c.8 0 1.3.8 1.3 1.8v5.4l7.2 4.3v2l-7.2-2.2v4.4l2.2 1.7v1.6L12 20.1 8.5 21v-1.6l2.2-1.7v-4.4l-7.2 2.2v-2l7.2-4.3V3.8C10.7 2.8 11.2 2 12 2z" fill="currentColor" stroke="none"/>';
-  function planeIcon(a, kind) {
-    const col = kind === 'emerg' ? '#FF3355' : a[10] ? '#FF8C1A' : state.theme === 'dark' ? '#9FC2FF' : '#2F5E9E';
-    return L.divIcon({ className: '', iconSize: [20, 20], html: `<div class="ac${kind === 'emerg' ? ' em' : ''}" style="color:${col};transform:rotate(${a[8] || 0}deg)"><svg viewBox="0 0 24 24" width="20" height="20">${PLANE}</svg></div>` });
-  }
-  function acTip(a, kind) {
-    const alt = a[6] == null ? '—' : a[6] === 0 ? t('tr_ground') : `${Math.round(a[6]).toLocaleString(state.lang)} ft`;
-    return `<strong>${esc(a[1] || a[2] || a[0])}</strong>${a[3] ? ` · ${esc(a[3])}` : ''}${a[2] && a[1] ? ` · ${esc(a[2])}` : ''}<br>${esc(alt)}${a[7] != null ? ` · ${a[7]} kt` : ''}${a[9] ? ` · squawk ${esc(a[9])}` : ''}${a[10] ? `<br><b style="color:#E0722C">${esc(t('tr_mil'))}</b>` : ''}${kind === 'emerg' ? `<br><b style="color:#D7263D">${esc(t('tr_sq_' + a[11]) || a[11])}</b>` : ''}`;
-  }
-  function drawAircraft() {
-    trafficLayer.clearLayers();
-    const T = window.VS_TRAFFIC; if (!T) return;
-    const seen = new Set();
-    const add = (a, kind) => { if (seen.has(a[0])) return; seen.add(a[0]); L.marker([a[4], a[5]], { icon: planeIcon(a, kind), zIndexOffset: kind === 'emerg' ? 1000 : a[10] ? 500 : 0 }).bindTooltip(acTip(a, kind), { direction: 'top' }).addTo(trafficLayer); };
-    if (TRS.air.emerg) (T.emergency || []).forEach(a => add(a, 'emerg'));
-    if (TRS.air.mil) (T.mil || []).forEach(a => add(a, 'mil'));
-    if (TRS.air.zones) Object.values(T.zones || {}).forEach(z => (z.ac || []).forEach(a => add(a, a[10] ? 'mil' : 'civ')));
-  }
-  function trAirSection() {
-    const T = window.VS_TRAFFIC;
-    if (!T && !ensureTraffic.failed) ensureTraffic(() => { if (state.tab === 'air') { renderTraffic(); drawAircraft(); } });
-    const age = T ? Math.round((Date.now() - Date.parse(T.generated)) / 60000) : null;
-    const box = (k, n) => `<label class="switch"><input type="checkbox" data-tr-air="${k}"${TRS.air[k] ? ' checked' : ''}><span>${esc(t('tr_l_' + k))}${n != null ? ` <b class="zc">${n}</b>` : ''}</span></label>`;
-    return `<div class="d-sec"><h3>${icon('plane', 14)} ${esc(t('tr_onmap'))}</h3>
-      ${T ? `<div class="tr-toggles">${box('emerg', (T.emergency || []).length)}${box('mil', (T.mil || []).length)}${box('zones', Object.values(T.zones || {}).reduce((n, z) => n + z.n, 0))}</div>
-        <div class="hint">${esc(t('tr_snap', age))} · ${esc(T.license || 'adsb.lol')}</div>` : `<div class="hint">${esc(ensureTraffic.failed ? t('tr_snap_missing') : t('ag_loading'))}</div>`}</div>`;
-  }
-  function trSeaSection() {
-    const n = TRS.ships ? TRS.ships.length : null;
-    return `<div class="d-sec"><h3>${icon('ship', 14)} ${esc(t('tr_onmap'))}</h3>
-      <div class="tr-toggles"><label class="switch"><input type="checkbox" data-tr-sea="1"${TRS.sea ? ' checked' : ''}><span>${esc(t('tr_l_baltic'))}${n != null ? ` <b class="zc">${n}</b>` : ''}</span></label></div>
-      <div class="hint">${esc(TRS.shipErr ? t('tr_ship_err') : t('tr_ship_hint'))}</div>
-      <div class="tr-legend"><span><i style="background:#2FB36B"></i>${esc(t('tr_st_cargo'))}</span><span><i style="background:#E5484D"></i>${esc(t('tr_st_tanker'))}</span><span><i style="background:#3F86C6"></i>${esc(t('tr_st_pass'))}</span><span><i style="background:#B08D57"></i>${esc(t('tr_st_fish'))}</span><span><i style="background:#8A96A3"></i>${esc(t('tr_st_other'))}</span></div></div>`;
-  }
-  const shipColor = ty => ty >= 70 && ty < 80 ? '#2FB36B' : ty >= 80 && ty < 90 ? '#E5484D' : ty >= 60 && ty < 70 ? '#3F86C6' : ty === 30 ? '#B08D57' : '#8A96A3';
-  async function loadShips() {
-    const H = { headers: { 'Digitraffic-User': 'AngorIntelligence/1.0' } };
-    try {
-      const [loc, ves] = await Promise.all([fetch('https://meri.digitraffic.fi/api/ais/v1/locations', H).then(r => r.json()),
-        TRS.vessels ? Promise.resolve(null) : fetch('https://meri.digitraffic.fi/api/ais/v1/vessels', H).then(r => r.json()).catch(() => null)]);
-      if (ves) TRS.vessels = Object.fromEntries(ves.map(v => [v.mmsi, v]));
-      const limit = Date.now() - 30 * 60e3;
-      TRS.ships = (loc.features || []).filter(f => f.properties.timestampExternal > limit);
-      TRS.shipErr = false; TRS.shipAt = Date.now();
-    } catch (e) { TRS.shipErr = true; }
-    drawShips();
-    if (state.tab === 'sea') renderTraffic();
-  }
-  function drawShips() {
-    shipLayer.clearLayers();
-    if (!TRS.sea || !TRS.ships) return;
-    TRS.ships.forEach(f => {
-      const p = f.properties, v = (TRS.vessels || {})[p.mmsi] || {};
-      const [lon, lat] = f.geometry.coordinates;
-      L.circleMarker([lat, lon], { radius: 3.6, weight: 1, color: state.theme === 'dark' ? '#0B1828' : '#fff', fillColor: shipColor(v.shipType), fillOpacity: 0.95 })
-        .bindTooltip(`<strong>${esc(v.name || p.mmsi)}</strong>${v.destination ? ` → ${esc(v.destination)}` : ''}<br>${p.sog != null ? `${p.sog} kn` : ''}${v.imo ? ` · IMO ${v.imo}` : ''} · MMSI ${p.mmsi}`, { direction: 'top' }).addTo(shipLayer);
-    });
-  }
-  function trafficLayers(on) {
-    if (on) {
-      if (!map.hasLayer(trafficLayer)) trafficLayer.addTo(map);
-      if (!map.hasLayer(shipLayer)) shipLayer.addTo(map);
-      ensureTraffic(drawAircraft);
-      if (TRS.sea && !TRS.shipT) { loadShips(); TRS.shipT = setInterval(() => { if (TRS.sea) loadShips(); }, 60e3); }
-    } else {
-      [trafficLayer, shipLayer].forEach(l => { if (map.hasLayer(l)) map.removeLayer(l); });
-      if (TRS.shipT) { clearInterval(TRS.shipT); TRS.shipT = null; }
-    }
-  }
-  document.addEventListener('change', ev => {
-    const a = ev.target.closest('[data-tr-air]');
-    if (a) { TRS.air[a.dataset.trAir] = a.checked; store.set('vs-tr-air', TRS.air); drawAircraft(); return; }
-    const sh = ev.target.closest('[data-tr-sea]');
-    if (sh) { TRS.sea = sh.checked; store.set('vs-tr-sea', TRS.sea); if (TRS.sea) trafficLayers(true); else { shipLayer.clearLayers(); if (TRS.shipT) { clearInterval(TRS.shipT); TRS.shipT = null; } } }
-  });
-
-  function openTrafficView(id) {
-    const kind = state.tab === 'sea' ? 'sea' : 'air';
-    const p = TRAFFIC[kind].find(x => x.id === id); if (!p) return;
-    const v = trafficView(), url = (p.embedUrl || p.url)(v);
-    const box = $('#traffic-view');
-    box.innerHTML = `<div class="tv-head"><strong>${icon(kind === 'air' ? 'plane' : 'ship', 15)} ${esc(p.name)}</strong><span class="hint">${esc(t('tr_embed_note'))}</span>
-      <a class="btn small" href="${esc(p.url(v))}" target="_blank" rel="noopener">${icon('external-link', 13)}${esc(t('tr_go'))}</a><button class="icon-btn" id="tv-close" aria-label="${esc(t('close'))}">${icon('x')}</button></div>
-      <iframe src="${esc(url)}" title="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer" allow="fullscreen"></iframe>`;
-    box.hidden = false; box.dataset.kind = kind;
-    $('#tv-close').onclick = closeTrafficView;
-    closePanelMobile();
-  }
-  function closeTrafficView() { const b = $('#traffic-view'); if (b && !b.hidden) { b.hidden = true; b.innerHTML = ''; b.dataset.kind = ''; } }
-  document.addEventListener('click', ev => {
-    const e = ev.target.closest('[data-tr-embed]'); if (e) { openTrafficView(e.dataset.trEmbed); return; }
-    const z = ev.target.closest('[data-tr-zone]');
-    if (z) { const [la, lo, zz] = z.dataset.trZone.split(',').map(Number); closeTrafficView(); map.flyTo([la, lo], zz, { duration: 0.8 }); }
-  });
-  map.on('moveend', () => { if (state.tab === 'air' || state.tab === 'sea') renderTraffic(); });
+  /* v0.77 : l'onglet « Trafic » (aérien et maritime) est retiré : fenêtres vers des services tiers sans licence de
+     données, peu utiles aux plateaux et aux PME. Les avis officiels aériens et maritimes (EASA, MARAD, ReCAAP) restent
+     dans la fiche pays et le Travel buddy. */
 
   function renderAnalyticsIntro() {
     $('#analytics-intro').innerHTML = `<div class="analytics-intro"><p class="hint">${esc(t('an_intro'))}</p>
@@ -1937,8 +1798,7 @@
     const rows = Object.entries(RISK)
       .map(([iso, r]) => ({ iso, r, name: countryName(iso) || iso }))
       .filter(x => (!q || x.name.toLowerCase().includes(q)) && (!state.countryWatch || state.watch.has(x.iso)))
-      .sort(state.countrySort === 'pulse' ? (a, b) => pv(a.iso) - pv(b.iso) || b.r.level - a.r.level
-        : state.countrySort === 'move' ? (a, b) => pd(a.iso) - pd(b.iso) || pv(a.iso) - pv(b.iso)
+      .sort(state.countrySort === 'trend' ? (a, b) => pd(a.iso) - pd(b.iso) || b.r.level - a.r.level || pv(a.iso) - pv(b.iso)
         : (a, b) => b.r.level - a.r.level || b.r.score - a.r.score || a.name.localeCompare(b.name));
     $('#country-watch').setAttribute('aria-pressed', String(!!state.countryWatch));
     $('#country-watch').innerHTML = icon('star', 13) + `${esc(t('watch_filter'))} <span class="c">${state.watch.size}</span>`;
@@ -1952,7 +1812,7 @@
       const n = (c.security || 0) + (c.hazards || 0);
       return `<li class="country-row" data-iso="${x.iso}"><span class="lvl" style="background:${riskColor(x.r.level)}">${x.r.level}</span>
         <div><div class="n">${flagImg(x.iso)}${esc(x.name)}${state.watch.has(x.iso) ? `<span class="star-mini">${icon('star', 11)}</span>` : ''}${cov[x.iso] && cov[x.iso].level === 'low' ? ` <span class="cov-low" title="${esc(t('cov_low_tip'))}">${esc(t('cov_low'))}</span>` : ''}</div><div class="s">${esc(riskLabel(x.r.level))}${adv ? ` · ${adv}` : ''}</div></div>
-        <div class="s">${pulseChip(x.iso)}${n ? `<div>${esc(t('n_alerts', n))}</div>` : ''}</div></li>`;
+        <div class="s">${riskTrendChip(x.iso)}${n ? `<div>${esc(t('n_alerts', n))}</div>` : ''}</div></li>`;
     }).join('') : `<li class="empty">${state.countryWatch && !state.watch.size ? t('watch_empty') : t('no_data')}</li>`;
   }
 
@@ -2165,7 +2025,7 @@
         ${r && r.basis === 'analyst' ? `<div class="notice" style="border-style:solid">${t('analyst')}</div>` : ''}
         ${r && r.data_quality === 'events-only' ? `<div class="notice">${t('events_only')}</div>` : ''}
       </div>
-      ${pulseSection(iso)}
+      ${trendSection(iso)}
       ${(cs => cs.length ? `<div class="d-sec"><h3>${icon('activity', 14)} ${t('chrono_title')}</h3><ul class="mini-list">${cs.map(c => `<li data-crisis="${c.id}"><span class="dot" style="background:${sevColor(c.max_severity)}"></span><span class="t">${esc(crisisTitle(c))}</span><span class="w">${trendChip(c)}</span></li>`).join('')}</ul></div>` : '')(CRISES.filter(c => c.country === iso).slice(0, 5))}
       ${providersSection(iso)}
       ${upcomingSection(iso)}
@@ -2763,7 +2623,7 @@
       ev.stopPropagation();
       const b = ev.target.closest('[data-mm]'); if (!b) return;
       const k = b.dataset.mm; menu.hidden = true;
-      if (['countries', 'news', 'agenda', 'sites', 'reports', 'trends', 'air', 'providers'].includes(k)) { state.tab = k; renderTabs(); $('#app').classList.add('panel-open'); closeDrawer(); }
+      if (['countries', 'news', 'agenda', 'sites', 'reports', 'trends', 'providers'].includes(k)) { state.tab = k; renderTabs(); $('#app').classList.add('panel-open'); closeDrawer(); }
       else if (k === 'analytics') { $('#app').classList.remove('panel-open'); $('#btn-analytics').click(); }
       else if (k === 'refresh') forceRefresh();
       else if (k === 'reliable') { state.reliable = !state.reliable; refresh(); toast(state.reliable ? t('rel_on', 0) : t('rel_off')); }
@@ -2787,7 +2647,7 @@
         return `<button data-m="${k}" class="${cur === k ? 'on' : ''}" aria-label="${esc(t(lb))}">${icon(ic, 22)}<span>${esc(t(lb))}</span>${n ? `<b class="nb">${n}</b>` : ''}</button>`; }).join('')
       + `<button data-m="more" class="${cur === 'more' ? 'on' : ''}" aria-label="${esc(t('m_more'))}">${icon('list', 22)}<span>${esc(t('m_more'))}</span></button>`;
     const acc = window.AngorAccount && window.AngorAccount.enabled;
-    menu.innerHTML = [['providers', 'handshake', t('sp_prestataires')], ['air', 'plane', t('sp_trafic')], ['refresh', 'refresh-cw', t('rf_title').split(' :')[0].split(':')[0]], ['reliable', state.reliable ? 'shield-check' : 'shield', state.reliable ? t('rel_off').split(' (')[0] : t('rel_on', 0)],
+    menu.innerHTML = [['providers', 'handshake', t('sp_prestataires')], ['refresh', 'refresh-cw', t('rf_title').split(' :')[0].split(':')[0]], ['reliable', state.reliable ? 'shield-check' : 'shield', state.reliable ? t('rel_off').split(' (')[0] : t('rel_on', 0)],
       ['analyst', 'clipboard-check', t('an_menu')], ['share', 'share-2', t('share')], ...(acc ? [['account', 'users', t('m_account')]] : []),
       ...(ACC.ops ? [['ops', 'radar', t('m_ops')]] : []), ...(ACC.profile && ACC.profile.role === 'admin' ? [['admin', 'shield', t('m_admin')]] : []), ['help', 'circle-help', t('help')], ['legal', 'scale', t('m_legal')],
       ['lang', 'globe', state.lang === 'fr' ? 'English' : 'Français'], ['theme', state.theme === 'dark' ? 'sun-medium' : 'moon', state.theme === 'dark' ? 'Clair' : 'Sombre'],
@@ -2963,36 +2823,42 @@
   }
 
   /* ------------------------------------------------------------------ Pulse, cotation, vérification, suivis, partage */
-  function pulseChip(iso) {
-    const p = PULSE[iso]; if (!p) return '';
-    const d = p.d7;
-    const tr = d == null ? '' : d <= -3 ? `<span class="tr down">▼${-d}</span>` : d >= 3 ? `<span class="tr up">▲${d}</span>` : '';
-    return `<span class="pulse-chip" title="${esc(t('pulse_title'))}"><i style="background:${pulseColor(p.value)}"></i>${p.value}${tr}</span>`;
+  /* v0.77 – une seule note pays (niveau 1 à 5) et sa tendance. La tendance vient de l'indice de stabilité calculé par le
+     robot (data.pulse : 0 = très instable, 100 = stable) : une baisse de 3 points ou plus en 7 jours = risque « en hausse ». */
+  function trendOf(iso) {
+    const p = PULSE[iso]; if (!p || p.d7 == null) return null;
+    return { kind: p.d7 <= -3 ? 'up' : p.d7 >= 3 ? 'down' : 'flat', d7: p.d7, d30: p.d30, p };
+  }
+  const TREND_ICON = { up: '↗', down: '↘', flat: '→' };
+  function riskTrendChip(iso) {
+    const tr = trendOf(iso); if (!tr) return '';
+    return `<span class="trend-chip ${tr.kind}" title="${esc(t('trend_title'))}">${TREND_ICON[tr.kind]} ${esc(t('trend_' + tr.kind))}</span>`;
   }
   function spark(vals, w = 220, h = 44) {
     if (!vals || vals.length < 2) return '';
     const mn = Math.max(0, Math.min(...vals) - 5), mx = Math.min(100, Math.max(...vals) + 5), span = Math.max(1, mx - mn);
     const pts = vals.map((v, i) => `${(i / (vals.length - 1) * (w - 4) + 2).toFixed(1)},${(h - 2 - (v - mn) / span * (h - 4)).toFixed(1)}`).join(' ');
     const last = vals[vals.length - 1];
-    return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${pulseColor(last)}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+    return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="${pulseColor(100 - last)}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
   }
   function driverText(d) {
     if (d.type === 'category') return t('drv_cat', catLabel(d.category).toLowerCase(), d.delta);
     if (d.type === 'advisory') return t('drv_adv', d.source, d.from, d.to, fmtDay(d.date));
     return '';
   }
-  function pulseSection(iso) {
-    const p = PULSE[iso]; if (!p) return '';
+  function trendSection(iso) {
+    const p = PULSE[iso], tr = trendOf(iso), r = RISK[iso]; if (!p && !r) return '';
     const fmt = v => v == null ? '—' : (v > 0 ? '+' : '') + v;
-    return `<div class="d-sec"><h3>${icon('activity', 14)} ${t('pulse_title')}</h3>
-      <div class="pulse-big"><span class="pv" style="background:${pulseColor(p.value)}">${p.value}</span>
-        <div><div class="name">${esc(pulseLabel(p.value))}</div><div class="desc">7 ${state.lang === 'fr' ? 'j' : 'd'} : <strong>${fmt(p.d7)}</strong> · 30 ${state.lang === 'fr' ? 'j' : 'd'} : <strong>${fmt(p.d30)}</strong></div></div></div>
-      ${spark(p.spark)}
-      ${p.d7 == null ? `<div class="hint">${t('pulse_na')}</div>` : ''}
-      <div class="small"><strong>${t('pulse_drivers')}</strong></div>
-      ${(p.drivers || []).length ? `<ul class="plain">${p.drivers.map(d => `<li>${esc(driverText(d))}</li>`).join('')}</ul>` : `<div class="hint">${t('pulse_none')}</div>`}
-      <div class="hint">${t('pulse_hint')}</div></div>`;
+    return `<div class="d-sec"><h3>${icon('activity', 14)} ${t('trend_title')}</h3>
+      <div class="pulse-big">${r ? `<span class="pv" style="background:${riskColor(r.level)}">${r.level}</span>` : ''}
+        <div><div class="name">${esc(r ? riskLabel(r.level) : '—')}${tr ? ` · <span class="trend-chip ${tr.kind}">${TREND_ICON[tr.kind]} ${esc(t('trend_' + tr.kind))}</span>` : ''}</div>
+        ${p && p.d7 != null ? `<div class="desc">${esc(t('trend_line', fmt(p.d7 == null ? null : -p.d7), fmt(p.d30 == null ? null : -p.d30)))}</div>` : ''}</div></div>
+      ${p && p.spark ? spark(p.spark.map(v => 100 - v)) : ''}
+      ${!tr ? `<div class="hint">${t('trend_na')}</div>` : ''}
+      ${p && (p.drivers || []).length ? `<div class="small"><strong>${t('trend_drivers')}</strong></div><ul class="plain">${p.drivers.map(d => `<li>${esc(driverText(d))}</li>`).join('')}</ul>` : ''}
+      <div class="hint">${t('trend_hint')}</div></div>`;
   }
+
   function admText(code) {
     if (!code) return '';
     return `${t('adm_rel')[code[0]] || ''}, ${t('adm_cred')[code[1]] || ''}`;
@@ -3389,7 +3255,7 @@
     if (p.emergency) L.push(`URGENCES: ${(p.emergency || []).join(', ')} ; indicatif ${(p.calling_code || []).join(', ')} ; prises ${(p.plugs || []).join(', ')} ; tension ${(p.voltage || []).join('/')} V ; opérateurs ${(p.operators || []).join(', ')}`);
     c.hospitals.forEach(h => L.push(`HÔPITAL: ${h.name} (${h.city || '?'})${h.beds ? ', ' + h.beds + ' lits' : ''}${h.web ? ', ' + h.web : ''}`));
     c.provs.forEach(pv => L.push(`PRESTATAIRE: ${pv.name} — ${(pv.services || []).join(',')} — ${pv.web || ''}`));
-    const pu = PULSE[c.iso]; if (pu) L.push(`PULSE (stabilité 0-100): ${pu.value}${pu.d7 != null ? ', variation 7 j ' + pu.d7 : ''}`);
+    const tr = trendOf(c.iso); if (tr) L.push(`TENDANCE DU RISQUE (7 j): ${{ up: 'en hausse', down: 'en baisse', flat: 'stable' }[tr.kind]} (stabilité ${tr.p.value}/100, variation ${tr.d7} en 7 j)`);
     CRISES.filter(x => x.country === c.iso && x.status === 'active').slice(0, 3).forEach(x => L.push(`CRISE EN COURS: ${x.title} — ${x.n} incidents depuis ${x.start.slice(0, 10)}, tendance ${x.trend} — ${x.summary_fr}`));
     const today = new Date().toISOString().slice(0, 10), end = new Date(Date.now() + 120 * 864e5).toISOString().slice(0, 10);
     agendaItems(today, end, new Set([c.iso])).filter(e => e.iso === c.iso || (e.type === 'religious' && MUSLIM.has(c.iso))).slice(0, 10)
