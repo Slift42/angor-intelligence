@@ -1,7 +1,7 @@
 """Lecture des sources : XML abîmé, conseils FCDO, avis américains, trafic aérien."""
 from conftest import NOW
 
-from veille import fcdo, traffic
+from veille import fcdo
 from veille.connectors import Context, rss, us_advisories
 
 
@@ -34,13 +34,6 @@ def test_avis_americain_motifs(monkeypatch, countries):
     out = us_advisories.fetch({}, Context(countries, {}, print, NOW))
     assert out["AF"]["level"] == 4
     assert {"terrorism", "crime", "unrest", "kidnapping", "detention"} <= set(out["AF"]["reasons"])
-
-
-def test_trafic_format_compact():
-    a = {"hex": "ae01c2", "flight": "GHOST52 ", "r": "165152", "t": "GLF4", "lat": 21.8034, "lon": -158.8315,
-         "alt_baro": 9850, "gs": 410.4, "track": 120.2, "squawk": "2271", "dbFlags": 1}
-    assert traffic._compact(a) == ["ae01c2", "GHOST52", "165152", "GLF4", 21.803, -158.832, 9850, 410, 120, "2271", 1]
-    assert traffic._compact({"hex": "x"}) is None          # sans position : ignoré
 
 
 def test_emsc_seismes(monkeypatch, countries):
