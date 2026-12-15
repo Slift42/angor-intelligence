@@ -7,7 +7,8 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
-| 15/12/2026 (12 h) | P0 n° 2 | Synthèse programmée : « Mon briefing » par e-mail, chaque matin ou chaque lundi, réglage par compte, désactivé par défaut (v0.79). Ligne 4 (veille des sources) : en PR n° 57, non reprise. Aucune source ajoutée | « Séance autonome 2026-12-15 : synthèse programmée par e-mail » |
+| 15/12/2026 (12 h) | P0 n° 2 | Synthèse programmée : « Mon briefing » par e-mail, chaque matin ou chaque lundi, réglage par compte, désactivé par défaut (v0.79). Ligne 4 (veille des sources) : PR n° 57, fusionnée (v0.78). Aucune source ajoutée | « Séance autonome 2026-12-15 : synthèse programmée par e-mail » |
+| 15/12/2026 | P0 n° 4 | **Veille des sources** (plan qualité du 15/12, ligne 4) : sources jamais réussies, en échec, vides ou muettes depuis 3 jours (ou 3 fois leur rythme habituel), indicateurs jamais chargés (PAM) → rubrique « À réparer ou désactiver » d'« État des sources » et message du lundi à Stef ; alertes saisonnières exclues du « muette » (`QUIET_OK`) (v0.78). Lignes 2 et 3 (synthèse par e-mail, webhooks) laissées : elles touchent « Mon compte » et Supabase, refondus par la PR n° 56 encore ouverte | « Séance autonome 2026-12-15 : veille des sources (P0 n° 4) » |
 | 14/12/2026 (12 h) | axe A/B | Chaîne `MENACE_MARITIME` (famille « maritime ») sur 29 ports et détroits du monde (`points_maritimes.json`, type `port`) : incidents visant des navires à moins de 300 km (NGA ASAM + presse, 20 langues) ET avis MARAD/ReCAAP ou accélération ; vérification « catégorie ET mot de navire » avec exclusions (camion-citerne, pirates informatiques, Detroit) (v0.64). Recherche de sources sans suite : canaux Telegram des ministères de la santé d'Ouganda et d'Éthiopie (aucun canal officiel confirmé), flux de l'OMS EMRO (page « news » figée depuis 2024, adresses des flux RSS non publiées) | « Séance autonome 2026-12-14 : chaîne de risque « piraterie, attaques de navires » » |
 | 14/12/2026 | axe A/C | Chaîne `VIE_CHERE_TROUBLES` (famille « économie », échelle du pays) : flambée des prix du PAM (céréales, carburants, 12 et 3 mois) ET troubles dans le pays → manifestations, émeutes ; vérification « troubles ET mot de vie chère » en 20 langues ; source Afrique : canal Telegram officiel du NCDC (Nigeria, bulletins épidémiques, cotation A) avec options `keep`/`drop` du connecteur `telegram` (v0.63) | « Séance autonome 2026-12-14 : chaîne « vie chère → émeutes » et bulletins du NCDC » |
 | 10/12/2026 | axe A/B/C | Source santé mondiale CIDRAP (4 flux : fièvres hémorragiques, choléra, dengue, mpox ; cotation B, robots.txt) ; option `drop` du connecteur `rss` contre les faux incidents (recherche, vaccins, fins d'épidémie) ; vérification de `EPIDEMIE_DEPLACEMENTS` en 20 langues avec `mots_exclus` (v0.62) | n° 36 « Séance autonome 2026-12-10 : CIDRAP et vérification santé en 20 langues » |
@@ -30,6 +31,12 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 ## Restant, par priorité
 
+**Veille des sources (v0.78) – à faire au début de chaque séance autonome** : lire la rubrique « À réparer ou
+désactiver » d'« État des sources » (ou le message du lundi transmis par Stef). Pour chaque source signalée : la réparer
+(adresse, format, robots.txt) avec un test sur une réponse simulée, ou la désactiver (`"enabled": false`) avec un motif
+daté dans `"_disabled"`. Une alerte saisonnière signalée à tort comme muette va dans `QUIET_OK`
+(`veille/source_watch.py`).
+
 **P0 – plan qualité et produit du 15/12/2026 (doc « Angor – analyse globale : clients, concurrence, donnée et
 priorités »)**. Priorité absolue des séances autonomes ET interactives, dans cet ordre. Chaque ligne = une PR. Les lignes
 marquées 🤖 peuvent être faites par une séance autonome seule ; 👤 demande une décision ou une action de Stef.
@@ -42,7 +49,7 @@ Sprint 1 (16 → 31 décembre)
    semaine, par compte (préférence dans « Mon compte ») ; mêmes rubriques, liens vers la carte. Rien de nominatif.
 3. 🤖 **Teams, Slack, webhook** : URL de webhook entrant par compte ou par organisation (Supabase, jamais dans le dépôt) ;
    alertes graves près des sites et synthèse ; message court + lien.
-4. 🤖 **Veille des sources** : une source qui n'a jamais réussi, ou muette depuis 3 jours alors qu'elle produisait, est
+4. ✅ v0.78 – 🤖 **Veille des sources** : une source qui n'a jamais réussi, ou muette depuis 3 jours alors qu'elle produisait, est
    signalée dans « État des sources » et dans la synthèse hebdomadaire de Stef ; la séance autonome suivante la répare
    ou la désactive avec motif (cas d'école : prix du PAM jamais chargés).
 5. 🤖 **Points chauds** (convergence, idée World Monitor) : pays où au moins 3 familles de signaux s'allument en 48 h

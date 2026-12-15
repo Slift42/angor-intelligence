@@ -19,6 +19,23 @@ chaque lundi matin, entre 6 h et 8 h, heure de Paris.
 `state.brief_sent` (empreinte du compte, date). Secrets `SMTP_*` et `SUPABASE_SERVICE_KEY`, robot en ligne seulement.
 Tests : `tests/test_brief_mail.py`. (v0.78 : veille des sources, PR n° 57.)
 
+## v0.78 – Veille des sources : les sources muettes ou cassées signalées d'elles-mêmes (non publiée)
+
+**Utilisateur.**
+- **« État des sources »** s'ouvre sur une rubrique **« À réparer ou désactiver »** : les sources qui n'ont jamais réussi,
+  celles en échec depuis 3 jours, celles qui répondent sans jamais rien produire, et celles devenues **muettes** (elles
+  produisaient, et plus rien depuis 3 jours, ou depuis 3 fois leur rythme habituel pour une source qui ne produit que
+  certains jours). Les indicateurs structurels jamais chargés (cas d'école : prix du PAM) y figurent aussi. Dans la
+  liste complète, ces sources ont un point orange et leur état (« muette depuis 5 j »…).
+- **Chaque lundi** (à partir de 7 h UTC), Stef reçoit sur les canaux des alertes la liste des sources à examiner ; rien
+  n'est envoyé si tout va bien. La séance autonome suivante répare ou désactive chaque source signalée, avec un motif.
+
+**Développeur.** Nouveau `veille/source_watch.py` (`track`, `assess`, `silent_after`, `indicators_health`, `apply`,
+`weekly`, liste `QUIET_OK` des alertes saisonnières) ; `collecte.py` : suivi après chaque tentative, `sources_watch` et
+`status[].watch` publiés dans data.js (sans l'historique des jours productifs, gardé dans `data/store.json`) ;
+`docs/app.js` : rubrique `#sources-watch` d'`openHealth`, libellés `sw_*` (fr, en). Plan qualité P0, ligne 4.
+Tests : `tests/test_source_watch.py`.
+
 ## v0.77 – Une note pays et sa tendance ; onglet Trafic retiré
 
 **Utilisateur.**

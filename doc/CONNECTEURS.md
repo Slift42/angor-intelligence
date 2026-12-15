@@ -96,6 +96,24 @@ en mot entier : vérifier qu'ils n'ont pas un autre sens dans une autre langue (
 erroné, site fermé ou média sans actualité de sûreté. La liste est publiée dans « État des sources » (`outlets_health`)
 pour correction dans `tools/outlets_src.py`.
 
+## Veille des sources (v0.78)
+
+`veille/source_watch.py` suit chaque source activée de `config/sources.json` (jours où elle a produit au moins un
+élément, sur 60 jours) et la signale, en tête de « État des sources » et dans un message du lundi à Stef (canaux des
+alertes), quand elle :
+- **n'a jamais réussi** depuis le début du suivi (plus de 24 h) ;
+- est **en échec** depuis 3 jours ou plus (dernier succès trop ancien, pause comprise) ;
+- **répond sans jamais rien produire** depuis 3 jours (flux vide, lecture cassée) ;
+- est **muette** : elle produisait, et plus rien depuis 3 jours, ou depuis 3 fois son intervalle habituel entre deux
+  jours productifs si elle ne produit que certains jours ;
+- attend des **identifiants** (clé gratuite à créer).
+Les indicateurs structurels (FMI, Banque mondiale, BCE, PAM, HCR) sont signalés s'ils n'ont jamais été chargés ou pas
+mis à jour depuis 3 fois leur période. Les alertes qui peuvent rester vides des semaines (cyclones hors saison,
+tsunamis, vigilances rouges) sont dans `QUIET_OK` (dans le module, pas dans `config/sources.json` : y ajouter une clé
+changerait la signature de la source et reconstruirait son historique) ; elles ne sont signalées qu'en échec.
+**Conduite à tenir** (séance autonome suivante) : réparer la source (adresse, format, robots.txt) avec un test sur une
+réponse simulée, ou la désactiver (`"enabled": false`) avec un motif daté dans `"_disabled"`.
+
 ## Filtres des flux officiels et de GDELT (v0.28)
 
 Un flux officiel publie aussi ce qui n'est pas un incident. Filtres en place :
