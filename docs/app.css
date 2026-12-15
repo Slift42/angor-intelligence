@@ -1083,3 +1083,15 @@ body.guest .top-right { margin-left: auto; }
 .brief-changes .s.down { color: var(--muted); }
 .brief-foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .alert .why.near { color: var(--ink-2); font-weight: 500; }
+
+/* Situations (v0.75) : fiches d'un même événement regroupées sous la plus pertinente */
+.list-head .switch.small { font-size: 12.5px; padding: 0; gap: 5px; color: var(--ink-2); }
+.list-head { flex-wrap: wrap; gap: 6px; }
+.alert-list .sit-bar { list-style: none; margin: -4px 0 6px 14px; }
+.sit-toggle { display: flex; align-items: center; gap: 6px; width: 100%; border: 1px dashed var(--line-2); background: var(--surface-2);
+  border-radius: 0 0 8px 8px; padding: 5px 10px; font: inherit; font-size: 12px; color: var(--ink-2); cursor: pointer; text-align: left; }
+.sit-toggle:hover { border-color: var(--accent); color: var(--ink); }
+.sit-toggle svg { width: 13px; height: 13px; flex-shrink: 0; }
+.sit-toggle span:first-of-type { flex: 1; min-width: 0; }
+.sit-toggle .chev { color: var(--muted); }
+.alert.sit-child { margin-left: 14px; }

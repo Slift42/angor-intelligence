@@ -4,6 +4,23 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.75 – Pertinence et situations dans la liste des alertes
+
+**Utilisateur.**
+- **Situations** : les fiches d'un même événement en cours (même pays, même famille d'incidents, proches dans l'espace,
+  à moins de 48 h l'une de l'autre et sur 72 h au plus) forment une seule ligne. La fiche la plus pertinente la
+  représente ; « + N autres fiches de la même situation · lieux · sur X h » les déplie. Le compteur dit « 364 alertes
+  · 84 situations ». Case « Situations » au-dessus de la liste pour revenir à la liste complète (choix gardé sur
+  l'appareil). Les doublons stricts restent fusionnés par le robot ; les crises de plusieurs jours restent dans
+  « En cours ».
+- **Tri « Pertinence (mes sites) »** : d'abord ce qui touche vos sites, trajets et points d'intérêt, par tranche de
+  distance (10, 25, 50 km, puis dans le rayon), puis la gravité, puis la date. C'est le tri par défaut dès qu'un site
+  est enregistré ; le tri choisi est gardé sur l'appareil.
+
+**Développeur.** `docs/app.js` : `SORTS`, `nearBand`, `situations` (union de proche en proche par pays et famille, familles
+et distances de `veille/crises.py` plafonnées à 150 km), `alertItem`, `sitLine`. Tests : `tests/test_situations.py`
+(le code de tri et de regroupement est exécuté par node).
+
 ## v0.74 – Mon briefing : ce qui a changé depuis votre dernière visite
 
 **Utilisateur.** Nouvel onglet **« Mon briefing »**, en tête de l'espace Veille ; la carte s'ouvre dessus quand on

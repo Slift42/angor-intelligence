@@ -153,7 +153,8 @@
       all_countries: 'Tous les pays', risk_cat: 'Catégorie de risque', min_sev: 'Gravité', incl_auto: 'Inclure les détections auto',
       k_multi: 'Recoupées (multi-sources)', k_auto: 'Part de détections auto', c_places: 'Lieux les plus touchés',
       filters: 'Filtres', only_sites: 'Uniquement près de mes sites', hide_auto: 'Masquer les détections automatiques non vérifiées',
-      sort_date: 'Plus récentes', sort_sev: 'Plus graves', all: 'Tout', none: 'Aucun', export_pdf: 'PDF',
+      sort_date: 'Plus récentes', sort_sev: 'Plus graves', sort_rel: 'Pertinence (mes sites)', group_sit: 'Situations',
+      n_alerts_sit: (n, g) => `${n} alerte${n > 1 ? 's' : ''} · ${g} situation${g > 1 ? 's' : ''}`, sit_line: (n, p, h) => `+ ${n} autre${n > 1 ? 's' : ''} fiche${n > 1 ? 's' : ''} de la même situation · ${p} · sur ${h} h`, all: 'Tout', none: 'Aucun', export_pdf: 'PDF',
       n_alerts: n => `${n} alerte${n > 1 ? 's' : ''}`, show_more: n => `Afficher ${n} de plus`,
       no_alerts: 'Aucune alerte ne correspond à ces filtres sur la période.',
       countries_hint: 'Niveau de risque pays de 1 (Minimal) à 5 (Extrême), calculé à partir des avis officiels et de l’activité récente. Cliquez sur un pays pour son rapport.',
@@ -364,7 +365,8 @@
       all_countries: 'All countries', risk_cat: 'Risk category', min_sev: 'Severity', incl_auto: 'Include auto-detections',
       k_multi: 'Corroborated (multi-source)', k_auto: 'Share of auto-detections', c_places: 'Most affected places',
       filters: 'Filters', only_sites: 'Only near my sites', hide_auto: 'Hide unverified auto-detections',
-      sort_date: 'Most recent', sort_sev: 'Most severe', all: 'All', none: 'None', export_pdf: 'PDF',
+      sort_date: 'Most recent', sort_sev: 'Most severe', sort_rel: 'Relevance (my sites)', group_sit: 'Situations',
+      n_alerts_sit: (n, g) => `${n} alert${n > 1 ? 's' : ''} · ${g} situation${g > 1 ? 's' : ''}`, sit_line: (n, p, h) => `+ ${n} more item${n > 1 ? 's' : ''} in the same situation · ${p} · over ${h} h`, all: 'All', none: 'None', export_pdf: 'PDF',
       n_alerts: n => `${n} alert${n > 1 ? 's' : ''}`, show_more: n => `Show ${n} more`,
       no_alerts: 'No alert matches these filters for the period.',
       countries_hint: 'Country risk level from 1 (Minimal) to 5 (Extreme), computed from official advisories and recent activity. Click a country for its report.',
@@ -468,7 +470,8 @@
     lang: store.get('vs-lang', (D && D.settings && D.settings.default_lang) || 'fr'),
     theme: store.get('vs-theme', window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'),
     basemap: (b => BASEMAPS.includes(b) ? b : b === 'vector' ? 'clean' : 'detail')(store.get('vs-basemap', 'detail')),
-    hours: store.get('vs-hours', 72), range: null, tab: 'alerts', aCountry: '', aGroups: [], aSev: 1, aSource: '', aAuto: true, sort: 'date', limit: 60,
+    hours: store.get('vs-hours', 72), range: null, tab: 'alerts', aCountry: '', aGroups: [], aSev: 1, aSource: '', aAuto: true, sort: store.get('vs-sort', null) || 'date', limit: 60,
+    groupSits: store.get('vs-group-sit', true), openSits: new Set(),
     sev: store.get('vs-sev', { 1: true, 2: true, 3: true, 4: true }),
     cats: new Set(store.get('vs-cats', Object.keys(TAX.categories))),
     onlySites: false, onlyOngoing: false, hideAuto: store.get('vs-hideauto', false), reliable: store.get('vs-reliable', true),
@@ -989,9 +992,51 @@
     && !(e._false && !state.analyst) && !(state.onlyVerified && !e.verified) && !(state.onlyWatch && !state.watch.has(e.country));
   const visible = () => state.crisisFocus ? EVENTS.filter(e => (CRISES.find(c => c.id === state.crisisFocus) || { events: [] }).events.includes(e.id))
     : EVENTS.filter(e => baseFilter(e) && state.sev[e.severity]);
-  const sorted = list => list.slice().sort(state.sort === 'severity'
-    ? (a, b) => b.severity - a.severity || b._t - a._t
-    : (a, b) => b._t - a._t || b.severity - a.severity);
+  /* Pertinence (v0.75) : d'abord ce qui touche vos sites, trajets et points d'intérêt, par tranche de distance
+     (10, 25, 50 km, puis dans le rayon), puis la gravité, puis la date. Sans site, revient à « plus graves ». */
+  const nearBand = e => { const n = e._near && e._near[0]; return !n ? 9 : n.d <= 10 ? 0 : n.d <= 25 ? 1 : n.d <= 50 ? 2 : 3; };
+  const SORTS = {
+    date: (a, b) => b._t - a._t || b.severity - a.severity,
+    severity: (a, b) => b.severity - a.severity || b._t - a._t,
+    relevance: (a, b) => nearBand(a) - nearBand(b) || b.severity - a.severity || b._t - a._t,
+  };
+  const sorted = list => list.slice().sort(SORTS[state.sort] || SORTS.date);
+  // avec des sites, trajets ou points d'intérêt, la liste s'ouvre triée par pertinence (sauf choix déjà fait)
+  if (!store.get('vs-sort', null) && ((D && ((D.sites || []).length || (D.corridors || []).length)) || state.localSites.length || (state.localCorridors || []).length)) state.sort = 'relevance';
+  /* Situations (v0.75) : les fiches d'un même événement en cours (même pays, même famille, proches dans l'espace et à
+     moins de 48 h les unes des autres, de proche en proche) forment UNE ligne ; la plus pertinente la représente et
+     les autres se déplient. Les doublons stricts sont déjà fusionnés par le robot (veille/dedupe.py) ; les crises de
+     plusieurs jours restent dans « En cours ». Familles et distances : celles des chronologies (veille/crises.py),
+     plafonnées à 150 km. */
+  const SIT_FAMILIES = { violence: [['armed_conflict', 'attack', 'terrorism'], 60], unrest: [['unrest', 'political'], 40], crime: [['crime'], 25],
+    weather: [['storm', 'cyclone', 'flood', 'landslide', 'extreme_temp'], 150], earthquake: [['earthquake'], 150], wildfire: [['wildfire'], 60],
+    volcano: [['volcano'], 80], health: [['health'], 150], cyber: [['cyber', 'infrastructure'], 150] };
+  const SIT_OF = {}; Object.entries(SIT_FAMILIES).forEach(([f, [cats, km]]) => cats.forEach(c => { SIT_OF[c] = [f, km]; }));
+  const SIT_GAP_MS = 48 * 3600e3, SIT_SPAN_MS = 72 * 3600e3;   // au-delà de 72 h, c'est une crise (onglet « En cours »)
+  function situations(list) {
+    const parent = new Map(list.map(e => [e.id, e.id]));
+    const find = x => { while (parent.get(x) !== x) { parent.set(x, parent.get(parent.get(x))); x = parent.get(x); } return x; };
+    const first = new Map(list.map(e => [e.id, e._t]));   // début de chaque situation (racine)
+    const buckets = {};
+    list.forEach(e => { const f = SIT_OF[e.category]; if (f && e.lat != null && e.country) (buckets[e.country + '|' + f[0]] = buckets[e.country + '|' + f[0]] || []).push(e); });
+    Object.values(buckets).forEach(items => {
+      if (items.length < 2) return;
+      const km = SIT_OF[items[0].category][1];
+      items.sort((a, b) => a._t - b._t);
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length && items[j]._t - items[i]._t <= SIT_GAP_MS; j++) {
+          const ri = find(items[i].id), rj = find(items[j].id);
+          if (ri === rj || haversine(items[i].lat, items[i].lon, items[j].lat, items[j].lon) > km) continue;
+          const start = Math.min(first.get(ri), first.get(rj)), end = Math.max(items[j]._t, items[i]._t);
+          if (end - start > SIT_SPAN_MS) continue;
+          parent.set(rj, ri); first.set(ri, start);
+        }
+      }
+    });
+    const groups = new Map();
+    sorted(list).forEach(e => { const r = find(e.id); if (!groups.has(r)) groups.set(r, []); groups.get(r).push(e); });
+    return [...groups.values()].map(items => ({ id: 'sit-' + items[0].id, lead: items[0], items }));
+  }
 
   /* ------------------------------------------------------------------ rendu */
   function renderAll() {
@@ -1810,25 +1855,35 @@
     el.innerHTML = icon(state.reliable ? 'shield-check' : 'shield', 14) + `<span>${esc(state.reliable ? t('rel_on', hidden) : t('rel_off'))}</span>`;
     el.title = t('rel_title'); el.setAttribute('aria-pressed', String(state.reliable));
   }
-  function renderAlerts(list) {
-    renderReliableChip(list);
-    const all = sorted(list);
-    $('#alerts-count').textContent = t('n_alerts', all.length);
-    const fc = state.crisisFocus && CRISES.find(c => c.id === state.crisisFocus);
-    $('#focus-bar').hidden = !fc;
-    if (fc) $('#focus-bar').innerHTML = `${icon('activity', 14)}<span>${esc(t('chrono_focus', crisisTitle(fc)))}</span><button class="btn small" id="focus-exit">${esc(t('chrono_exit'))}</button>`;
-    if (!all.length) { $('#alert-list').innerHTML = `<li class="empty">${t('no_alerts')}</li>`; return; }
-    const shown = all.slice(0, state.limit);
-    $('#alert-list').innerHTML = shown.map(e => {
-      const place = e.place || countryName(e.country) || t('at_sea');
-      const why = whyLine(e);
-      return `<li class="alert${state.selected === e.id ? ' active' : ''}${e._false ? ' is-false' : ''}" data-id="${esc(e.id)}" title="${esc(sourceLabel(e))}">
+  function alertItem(e, child) {
+    const place = e.place || countryName(e.country) || t('at_sea');
+    const why = whyLine(e);
+    return `<li class="alert${child ? ' sit-child' : ''}${state.selected === e.id ? ' active' : ''}${e._false ? ' is-false' : ''}" data-id="${esc(e.id)}" title="${esc(sourceLabel(e))}">
         <span class="stripe" style="background:${sevColor(e.severity)}"></span>
         <span class="ico" style="background:${sevColor(e.severity)}">${icon(cat(e.category).icon)}</span>
         <div><div class="t">${ttl(e)}</div>
           ${why ? `<div class="why ${why.cls}">${icon(why.icon, 13)}<span>${esc(why.text)}</span></div>` : ''}
           <div class="m"><span>${esc(catLabel(e.category))}</span><span>${esc(place)}</span><span>${esc(ago(e.date))}</span><span class="rel">${e.verified && e.verified.status !== 'false' ? verBadge(e) : admBadge(e)}</span></div></div></li>`;
-    }).join('') + (all.length > shown.length ? `<li><button class="more" id="more">${t('show_more', Math.min(60, all.length - shown.length))}</button></li>` : '');
+  }
+  function sitLine(g) {
+    const places = [...new Set(g.items.map(e => e.place || countryName(e.country)).filter(Boolean))];
+    const span = Math.max(1, Math.round((Math.max(...g.items.map(e => e._t)) - Math.min(...g.items.map(e => e._t))) / 3600e3));
+    const open = state.openSits.has(g.id);
+    return `<li class="sit-bar"><button type="button" class="sit-toggle" data-sit="${esc(g.id)}" aria-expanded="${open}">${icon('layers', 13)}<span>${esc(t('sit_line', g.items.length - 1, places.slice(0, 3).join(', ') + (places.length > 3 ? '…' : ''), span))}</span><span class="chev">${open ? '▴' : '▾'}</span></button></li>`;
+  }
+  function renderAlerts(list) {
+    renderReliableChip(list);
+    const all = sorted(list);
+    const groups = state.groupSits && !state.crisisFocus ? situations(list) : all.map(e => ({ id: 'sit-' + e.id, lead: e, items: [e] }));
+    const multi = groups.filter(g => g.items.length > 1).length;
+    $('#alerts-count').textContent = multi ? t('n_alerts_sit', all.length, groups.length) : t('n_alerts', all.length);
+    const fc = state.crisisFocus && CRISES.find(c => c.id === state.crisisFocus);
+    $('#focus-bar').hidden = !fc;
+    if (fc) $('#focus-bar').innerHTML = `${icon('activity', 14)}<span>${esc(t('chrono_focus', crisisTitle(fc)))}</span><button class="btn small" id="focus-exit">${esc(t('chrono_exit'))}</button>`;
+    if (!all.length) { $('#alert-list').innerHTML = `<li class="empty">${t('no_alerts')}</li>`; return; }
+    const shown = groups.slice(0, state.limit);
+    $('#alert-list').innerHTML = shown.map(g => alertItem(g.lead) + (g.items.length > 1 ? sitLine(g) + (state.openSits.has(g.id) ? g.items.slice(1).map(e => alertItem(e, true)).join('') : '') : '')).join('')
+      + (groups.length > shown.length ? `<li><button class="more" id="more">${t('show_more', Math.min(60, groups.length - shown.length))}</button></li>` : '');
   }
 
   function renderMap(list) {
@@ -2530,10 +2585,15 @@
     $('#ag-scope').addEventListener('change', ev => { state.agScope = ev.target.value; if (state.agScope === 'watch' && !state.watch.size) toast(t('watch_empty')); renderAgenda(); });
     $('#ag-types').addEventListener('click', ev => { const b = ev.target.closest('[data-agt]'); if (!b) return; const k = b.dataset.agt; state.agTypes.has(k) ? state.agTypes.delete(k) : state.agTypes.add(k); renderAgenda(); });
     $('#agenda-list').addEventListener('click', ev => { const c = ev.target.closest('[data-country]'); if (c) { openCountry(c.dataset.country); closePanelMobile(); } });
-    $('#sort').addEventListener('change', ev => { state.sort = ev.target.value; renderAlerts(visible()); });
+    $('#sort').value = state.sort;
+    $('#sort').addEventListener('change', ev => { state.sort = ev.target.value; store.set('vs-sort', state.sort); renderAlerts(visible()); });
+    $('#group-sit').checked = state.groupSits;
+    $('#group-sit').addEventListener('change', ev => { state.groupSits = ev.target.checked; store.set('vs-group-sit', state.groupSits); renderAlerts(visible()); });
     $('#btn-export').addEventListener('click', exportList);
     $('#alert-list').addEventListener('click', ev => {
       if (ev.target.id === 'more') { state.limit += 60; renderAlerts(visible()); return; }
+      const sb = ev.target.closest('[data-sit]');
+      if (sb) { const id = sb.dataset.sit; if (state.openSits.has(id)) state.openSits.delete(id); else state.openSits.add(id); renderAlerts(visible()); return; }
       const li = ev.target.closest('.alert'); if (li) { openEvent(li.dataset.id); closePanelMobile(); }
     });
     $('#country-list').addEventListener('click', ev => { const li = ev.target.closest('[data-iso]'); if (li) { openCountry(li.dataset.iso); closePanelMobile(); } });
