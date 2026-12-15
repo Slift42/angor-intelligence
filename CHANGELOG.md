@@ -4,6 +4,24 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.80 – Points chauds : quand plusieurs natures de signaux convergent
+
+**Utilisateur.** Un pays devient un **point chaud** quand au moins 3 familles de signaux indépendantes s'y allument en
+48 heures : incidents de sécurité, aléas naturels, santé, infrastructures, cyber, avis officiel aux voyageurs relevé,
+chaîne de risque en pré-alerte. Un seul flux qui s'emballe (beaucoup d'articles sur une même manifestation) ne suffit
+pas. On les voit :
+- en tête de **« Mon briefing »** (vos pays suivis et ceux de vos sites d'abord) ; le résumé et le compteur de l'onglet
+  en tiennent compte ;
+- dans la **liste des pays** (pastille « point chaud ») ;
+- dans la **fiche pays** : les familles allumées, chacune avec sa fiche la plus grave (cliquable), l'avis relevé ou la
+  chaîne en cause.
+
+Idée reprise de World Monitor (« convergence ») : l'idée seulement, aucun code (licence AGPL). Plan qualité P0, ligne 5.
+
+**Développeur.** `veille/hotspots.py` (`compute`) appelé par `collecte.py` → `hotspots` dans data.js ; chaînes lues dans
+`data/chains*.json` du passage précédent ; avis relevés lus dans `state.pulse_adv_changes`. `docs/app.js` : `HOT`,
+`hotSection`, `hotChip`, rubrique du briefing. Tests : `tests/test_hotspots.py`.
+
 ## v0.78 – Veille des sources : les sources muettes ou cassées signalées d'elles-mêmes (non publiée)
 
 **Utilisateur.**

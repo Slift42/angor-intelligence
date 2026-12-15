@@ -19,8 +19,12 @@
       pc_title: 'Contexte du lieu', pc_none: 'Aucun autre incident connu à moins de 25 km dans les 30 jours précédents.',
       pc_count: n => `${n} autre${n > 1 ? 's' : ''} incident${n > 1 ? 's' : ''} à moins de 25 km dans les 30 jours précédents`,
       pc_load: 'Afficher les incidents précédents',
+      hot_title: 'Points chauds', hot_chip: 'point chaud', hot_n: n => `${n} familles de signaux convergent en 48 h`,
+      hot_hint: 'Pays où au moins 3 natures de signaux indépendantes s’allument en 48 h : incidents de sécurité, aléas, santé, infrastructures, cyber, avis officiel relevé, chaîne de risque en pré-alerte.',
+      hot_none: 'Aucun point chaud en ce moment.', hot_fam: { securite: 'Sécurité', avis: 'Avis officiel relevé', chaine: 'Chaîne de risque', aleas: 'Aléas naturels', sante: 'Santé', infrastructures: 'Infrastructures', cyber: 'Cyber' },
+      hot_adv: (s, a, b) => `${s} : niveau ${a} → ${b}`, hot_chain: (c, p) => `${c}${p ? ' (' + p + ')' : ''}`,
       tab_brief: 'Mon briefing', br_since_visit: d => `Depuis votre dernière visite (${d})`, br_since_24h: 'Ces dernières 24 heures', br_since_7d: 'Ces 7 derniers jours',
-      br_total: (a, b, c) => `${a} nouveauté(s) près de vos sites · ${b} pays qui bougent · ${c} événement(s) grave(s) dans vos pays`, br_nothing: 'Rien de nouveau : tout est calme sur vos sites et vos pays.',
+      br_total: (a, b, c) => `${a} nouveauté(s) près de vos sites · ${b} pays qui bougent · ${c} événement(s) grave(s) dans vos pays`, br_nothing: 'Rien de nouveau : tout est calme sur vos sites et vos pays.', br_hot_only: n => `Rien de nouveau près de vos sites, mais ${n} de vos pays ${n > 1 ? 'sont des points chauds' : 'est un point chaud'}.`,
       br_mode_visit: 'Dernière visite', br_mode_24: '24 h', br_mode_7: '7 jours', br_first: 'Première visite sur cet appareil : voici les dernières 24 heures. La prochaine fois, vous ne verrez que ce qui a changé.',
       br_sites: 'Près de vos sites, trajets et points d’intérêt', br_sites_none: 'Rien de nouveau près de vos sites.', br_no_sites: 'Aucun site, trajet ni point d’intérêt enregistré : ajoutez-en dans « Mes analyses ».',
       br_near: (d, n) => `à ${d} km de ${n}`, br_countries: 'Niveaux de risque et avis officiels', br_countries_none: 'Aucun niveau de risque ni avis officiel n’a bougé.',
@@ -235,8 +239,12 @@
       pc_title: 'Place context', pc_none: 'No other known incident within 25 km in the previous 30 days.',
       pc_count: n => `${n} other incident${n > 1 ? 's' : ''} within 25 km in the previous 30 days`,
       pc_load: 'Show previous incidents',
+      hot_title: 'Hotspots', hot_chip: 'hotspot', hot_n: n => `${n} kinds of signals converging in 48 h`,
+      hot_hint: 'Countries where at least 3 independent kinds of signals light up within 48 h: security incidents, hazards, health, infrastructure, cyber, a raised official advisory, a risk chain on pre-alert.',
+      hot_none: 'No hotspot right now.', hot_fam: { securite: 'Security', avis: 'Official advisory raised', chaine: 'Risk chain', aleas: 'Natural hazards', sante: 'Health', infrastructures: 'Infrastructure', cyber: 'Cyber' },
+      hot_adv: (s, a, b) => `${s}: level ${a} → ${b}`, hot_chain: (c, p) => `${c}${p ? ' (' + p + ')' : ''}`,
       tab_brief: 'My briefing', br_since_visit: d => `Since your last visit (${d})`, br_since_24h: 'In the last 24 hours', br_since_7d: 'In the last 7 days',
-      br_total: (a, b, c) => `${a} new near your sites · ${b} countries moving · ${c} serious event(s) in your countries`, br_nothing: 'Nothing new: all quiet at your sites and in your countries.',
+      br_total: (a, b, c) => `${a} new near your sites · ${b} countries moving · ${c} serious event(s) in your countries`, br_nothing: 'Nothing new: all quiet at your sites and in your countries.', br_hot_only: n => `Nothing new near your sites, but ${n} of your countries ${n > 1 ? 'are hotspots' : 'is a hotspot'}.`,
       br_mode_visit: 'Last visit', br_mode_24: '24 h', br_mode_7: '7 days', br_first: 'First visit on this device: here are the last 24 hours. Next time you will only see what has changed.',
       br_sites: 'Near your sites, routes and points of interest', br_sites_none: 'Nothing new near your sites.', br_no_sites: 'No site, route or point of interest saved: add some in “My Analytics”.',
       br_near: (d, n) => `${d} km from ${n}`, br_countries: 'Risk levels and official advisories', br_countries_none: 'No risk level or official advisory has moved.',
@@ -495,6 +503,9 @@
     analyst: /[?&]analyste?=1/.test(location.search) || store.get('vs-analyst', false)
   };
   const PULSE = (D && D.pulse) || {};
+  // v0.80 : points chauds (veille/hotspots.py) : au moins 3 familles de signaux dans un pays en 48 h
+  const HOT = (D && Array.isArray(D.hotspots)) ? D.hotspots : [];
+  const HOT_OF = Object.fromEntries(HOT.map(h => [h.iso, h]));
   const CRISES = (D && D.crises) || [];
   const CRISIS_OF = {};
   CRISES.forEach(c => c.events.forEach(id => { if (!CRISIS_OF[id] || CRISIS_OF[id].status !== 'active') CRISIS_OF[id] = c; }));
@@ -1575,7 +1586,11 @@
     }
     return { since, visit, follow, near, serious, changes };
   }
-  function briefCount() { if (!BRIEF.ref) return 0; const b = briefData(); return b.near.length + b.changes.length + b.serious.length; }
+  function briefCount() {
+    if (!BRIEF.ref) return 0;
+    const b = briefData();
+    return b.near.length + b.changes.length + b.serious.length + HOT.filter(h => b.follow.has(h.iso)).length;
+  }
   function briefItem(e) {
     const place = e.place || countryName(e.country) || t('at_sea'), n = e._near && e._near[0];
     return `<li class="alert${e._false ? ' is-false' : ''}" data-id="${esc(e.id)}"><span class="stripe" style="background:${sevColor(e.severity)}"></span>
@@ -1589,10 +1604,14 @@
     const when = BRIEF.ref ? new Date(BRIEF.ref.at).toLocaleString(state.lang === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
     const head = BRIEF.mode === 'visit' && BRIEF.ref ? t('br_since_visit', when) : BRIEF.mode === '7d' ? t('br_since_7d') : t('br_since_24h');
     const total = b.near.length + b.changes.length + b.serious.length;
+    HOT.forEach(h => { h.follow = b.follow.has(h.iso) ? 1 : 0; });   // pays suivis et pays des sites d'abord
+    const hotFollow = HOT.filter(h => h.follow).length;
     const sec = (title, body) => `<div class="brief-sec"><h3>${esc(title)}</h3>${body}</div>`;
-    el.innerHTML = `<div class="brief-head"><div><div class="brief-title">${esc(head)}</div><div class="hint">${esc(total ? t('br_total', b.near.length, b.changes.length, b.serious.length) : t('br_nothing'))}</div></div>
+    el.innerHTML = `<div class="brief-head"><div><div class="brief-title">${esc(head)}</div><div class="hint">${esc(total ? t('br_total', b.near.length, b.changes.length, b.serious.length) : hotFollow ? t('br_hot_only', hotFollow) : t('br_nothing'))}</div></div>
         <div class="seg small" id="brief-mode">${[['visit', 'br_mode_visit'], ['24h', 'br_mode_24'], ['7d', 'br_mode_7']].map(([k, l]) => `<button data-mode="${k}" aria-pressed="${BRIEF.mode === k}"${k === 'visit' && !BRIEF.ref ? ' disabled' : ''}>${esc(t(l))}</button>`).join('')}</div></div>
       ${!BRIEF.ref ? `<p class="hint">${esc(t('br_first'))}</p>` : ''}
+      ${HOT.length ? sec(t('hot_title'), `<ul class="brief-changes">${HOT.slice().sort((a, b) => b.follow - a.follow || b.score - a.score).slice(0, 6)
+        .map(h => `<li data-iso="${esc(h.iso)}"><span class="lvl hot">${icon('flame', 14)}</span><div><div class="n">${flagImg(h.iso)}${esc(countryName(h.iso) || h.iso)}</div><div class="s">${esc(h.families.map(f => (t('hot_fam') || {})[f.kind] || f.kind).join(' · '))}</div></div></li>`).join('')}</ul>`) : ''}
       ${sec(t('br_sites'), !hasSites ? `<p class="empty">${esc(t('br_no_sites'))}</p>` : b.near.length ? `<ol class="alert-list">${b.near.map(briefItem).join('')}</ol>` : `<p class="empty">${esc(t('br_sites_none'))}</p>`)}
       ${sec(t('br_countries'), !b.visit ? `<p class="empty">${esc(t('br_visit_only'))}</p>` : b.changes.length ? `<ul class="brief-changes">${b.changes.map(c => `<li data-iso="${esc(c.iso)}"><span class="lvl" style="background:${riskColor(c.level)}">${c.level}</span><div><div class="n">${flagImg(c.iso)}${esc(countryName(c.iso) || c.iso)}</div>${c.items.map(x => `<div class="s ${x.kind}">${x.kind === 'up' ? '▲' : '▼'} ${esc(x.text)}</div>`).join('')}</div></li>`).join('')}</ul>` : `<p class="empty">${esc(t('br_countries_none'))}</p>`)}
       ${sec(t('br_serious'), !b.follow.size ? `<p class="empty">${esc(t('br_watch_hint'))}</p>` : b.serious.length ? `<ol class="alert-list">${b.serious.map(briefItem).join('')}</ol>` : `<p class="empty">${esc(t('br_serious_none'))}</p>`)}
@@ -1812,7 +1831,7 @@
       const n = (c.security || 0) + (c.hazards || 0);
       return `<li class="country-row" data-iso="${x.iso}"><span class="lvl" style="background:${riskColor(x.r.level)}">${x.r.level}</span>
         <div><div class="n">${flagImg(x.iso)}${esc(x.name)}${state.watch.has(x.iso) ? `<span class="star-mini">${icon('star', 11)}</span>` : ''}${cov[x.iso] && cov[x.iso].level === 'low' ? ` <span class="cov-low" title="${esc(t('cov_low_tip'))}">${esc(t('cov_low'))}</span>` : ''}</div><div class="s">${esc(riskLabel(x.r.level))}${adv ? ` · ${adv}` : ''}</div></div>
-        <div class="s">${riskTrendChip(x.iso)}${n ? `<div>${esc(t('n_alerts', n))}</div>` : ''}</div></li>`;
+        <div class="s">${hotChip(x.iso)}${riskTrendChip(x.iso)}${n ? `<div>${esc(t('n_alerts', n))}</div>` : ''}</div></li>`;
     }).join('') : `<li class="empty">${state.countryWatch && !state.watch.size ? t('watch_empty') : t('no_data')}</li>`;
   }
 
@@ -2025,6 +2044,7 @@
         ${r && r.basis === 'analyst' ? `<div class="notice" style="border-style:solid">${t('analyst')}</div>` : ''}
         ${r && r.data_quality === 'events-only' ? `<div class="notice">${t('events_only')}</div>` : ''}
       </div>
+      ${hotSection(iso)}
       ${trendSection(iso)}
       ${(cs => cs.length ? `<div class="d-sec"><h3>${icon('activity', 14)} ${t('chrono_title')}</h3><ul class="mini-list">${cs.map(c => `<li data-crisis="${c.id}"><span class="dot" style="background:${sevColor(c.max_severity)}"></span><span class="t">${esc(crisisTitle(c))}</span><span class="w">${trendChip(c)}</span></li>`).join('')}</ul></div>` : '')(CRISES.filter(c => c.country === iso).slice(0, 5))}
       ${providersSection(iso)}
@@ -2483,6 +2503,8 @@
       }
       const wtd = ev.target.closest('[data-wtd]');
       if (wtd) { const e = EVENTS.find(x => x.id === wtd.dataset.wtd); if (e) { toggleBuddy(true); buddy.focus = e; sendBuddy(t('wtd_q', e.title, e.place || countryName(e.country) || '')); } return; }
+      const hev = ev.target.closest('[data-hot-ev]');
+      if (hev) { ev.preventDefault(); openEvent(hev.dataset.hotEv); return; }
       const pcl = ev.target.closest('[data-ctxload]');
       if (pcl) { ensureOlder(() => openEvent(pcl.dataset.ctxload, false)); return; }
       const c = ev.target.closest('[data-country]'); const e = ev.target.closest('[data-event]'); const z = ev.target.closest('[data-zoom]');
@@ -2851,6 +2873,18 @@
     if (d.type === 'advisory') return t('drv_adv', d.source, d.from, d.to, fmtDay(d.date));
     return '';
   }
+  function hotFamLine(f) {
+    const label = (t('hot_fam') || {})[f.kind] || f.kind, top = f.top || {};
+    const detail = f.kind === 'avis' ? t('hot_adv', String(top.source || '').split(' ')[0], top.from, top.to)
+      : f.kind === 'chaine' ? t('hot_chain', top.code || '', top.place || '') : (top.title || '');
+    const link = top.id && EVENTS.some(e => e.id === top.id);
+    return `<li><strong>${esc(label)}</strong>${f.n > 1 ? ` <span class="muted">×${f.n}</span>` : ''} — ${link ? `<a href="#" data-hot-ev="${esc(top.id)}">${esc(detail)}</a>` : esc(detail)}</li>`;
+  }
+  function hotSection(iso) {
+    const h = HOT_OF[iso]; if (!h) return '';
+    return `<div class="d-sec hot-sec"><h3>${icon('flame', 14)} ${esc(t('hot_title'))} · ${esc(t('hot_n', h.n))}</h3><ul class="plain">${h.families.map(hotFamLine).join('')}</ul><div class="hint">${esc(t('hot_hint'))}</div></div>`;
+  }
+  const hotChip = iso => HOT_OF[iso] ? `<span class="hot-chip" title="${esc(t('hot_n', HOT_OF[iso].n))}">${icon('flame', 11)}${esc(t('hot_chip'))}</span>` : '';
   function trendSection(iso) {
     const p = PULSE[iso], tr = trendOf(iso), r = RISK[iso]; if (!p && !r) return '';
     const fmt = v => v == null ? '—' : (v > 0 ? '+' : '') + v;
