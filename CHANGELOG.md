@@ -4,6 +4,19 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.73 – Les hausses attendues apprennent des bilans
+
+**Utilisateur.** La hausse d'appels annoncée par une pré-alerte n'était apprise que sur les dossiers clos. Elle apprend
+désormais aussi des **bilans automatiques** (onglet Bilan) : après chaque pré-alerte dont l'événement a bien eu lieu, la
+hausse réellement mesurée sur chaque plateau rejoint les dossiers de la même famille. Dès 3 cas (dossiers et bilans
+confondus), la médiane remplace la hausse paramétrée. Une fausse alerte n'apprend rien sur la hausse (elle compte dans le
+taux de réussite), un scénario « baisse de nos moyens » non plus. Back-office → Faisceaux : « Ce que vos dossiers et vos
+bilans ont appris » montre, par famille et par plateau, le nombre de dossiers, le nombre de bilans et la hausse médiane.
+
+**Développeur.** `docs/coordination-anticipation.js` : `mergeLearned`, `measuredSamples` (mesures plafonnées entre
+−50 % et +500 %), appelés par la page, le back-office et `tools/anticipation_eval.js` (le robot lui passe `measured`, les
+signaux d'anticipation de 90 jours). Aucune table ni fonction SQL nouvelle. Tests : `tests/test_hausses_mesurees.py`.
+
 ## v0.72 – Prix du PAM : requêtes pays par pays
 
 **Utilisateur.** Les prix des marchés du PAM ne s'étaient jamais chargés : même par pages de 250 lignes, la requête

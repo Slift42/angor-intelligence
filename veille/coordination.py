@@ -328,8 +328,14 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
                 learned = db.post("rpc/ops_learned_impacts", {"p_org": org["id"]})
             except Exception:
                 learned = []
+            since90 = quote(_iso(now - timedelta(days=90)))
+            try:   # v0.73 : hausses mesurées par le bilan des anticipations (même calcul que la page : mergeLearned)
+                measured = db.get(f"ops_signals?select=family,evidence&org_id=eq.{o}&nature=eq.prevision"
+                                  f"&source=like.Anticipation*&created_at=gte.{since90}&limit=500")
+            except Exception:
+                measured = []
             results = evaluate({"now": _iso(now), "data": data, "calendar": cal, "watch": st.get("watch_countries") or ["FR"],
-                                "signals": signals, "desks": desks, "kpi": kpi, "patterns": patterns, "learned": learned,
+                                "signals": signals, "desks": desks, "kpi": kpi, "patterns": patterns, "learned": learned, "measured": measured,
                                 "levers": levers, "chains": chains}, node=node)
         except Exception as exc:
             log(f"  Coordination « {org['name']} » : évaluation impossible ({type(exc).__name__}: {redact(str(exc))[:160]})")

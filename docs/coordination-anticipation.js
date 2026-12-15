@@ -167,6 +167,44 @@
     return out;
   }
 
+  /* ------------------------------------------------ hausses mesurées par le bilan des anticipations (v0.73)
+     Les hausses apprises venaient seulement des dossiers clos (fonction ops_learned_impacts). Le bilan automatique
+     (veille/coordination_bilan.py) mesure aussi la hausse réelle après chaque pré-alerte : on l'ajoute, par famille et
+     par plateau, quand l'événement a bien eu lieu (faits confirmés) ou, faute de preuve, quand une hausse a été mesurée.
+     Une pré-alerte dont l'événement n'a pas eu lieu n'apprend rien sur la hausse (c'est une fausse alerte, comptée
+     ailleurs). Même calcul pour la page, le back-office et le robot. */
+  const MEASURED_CLAMP = [-50, 500];
+  function median(xs) { const v = xs.slice().sort((a, b) => a - b), m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; }
+  function measuredSamples(signals, desks) {
+    const groups = {};
+    for (const s of signals || []) {
+      const ev = s.evidence || {}, o = ev.outcome;
+      if (!o || !s.family || (o.effect || ev.effect) === 'capacite') continue;
+      const f = (o.facts || {}).status;
+      if (f === 'non' || (f !== 'confirme' && !['confirme', 'faible'].includes(o.verdict))) continue;
+      for (const [code, d] of Object.entries(o.desks || {})) {
+        const desk = (desks || []).find(x => x.code === code);
+        if (!d || d.observed == null || !Number.isFinite(+d.observed) || !desk) continue;
+        const k = s.family + '|' + desk.id;
+        (groups[k] = groups[k] || { family: s.family, desk_id: desk.id, xs: [] }).xs.push(Math.max(MEASURED_CLAMP[0], Math.min(MEASURED_CLAMP[1], +d.observed)));
+      }
+    }
+    return Object.values(groups);
+  }
+  // learned = lignes de ops_learned_impacts {family, desk_id, n, median_uplift} ; renvoie les mêmes lignes enrichies
+  // (n = dossiers + mesures, cases = dossiers, measured = mesures) et les familles connues seulement par les mesures.
+  function mergeLearned(learned, signals, desks) {
+    const out = (learned || []).map(l => Object.assign({}, l, { cases: +l.n || 0, measured: 0 }));
+    for (const g of measuredSamples(signals, desks)) {
+      const cur = out.find(l => l.family === g.family && l.desk_id === g.desk_id);
+      const xs = g.xs.concat(cur ? Array(Math.min(cur.cases, 50)).fill(+cur.median_uplift) : []);
+      const row = { family: g.family, desk_id: g.desk_id, n: (cur ? cur.cases : 0) + g.xs.length, median_uplift: Math.round(median(xs)),
+        cases: cur ? cur.cases : 0, measured: g.xs.length };
+      if (cur) Object.assign(cur, row); else out.push(row);
+    }
+    return out;
+  }
+
   /* ------------------------------------------------ chaînes de risque composées → faisceaux « composés » (suivi n° 80) */
   const CHAIN_SEV = { surveiller: 1, prealerte: 3, alerte: 4 };
   const CHAIN_LEVEL_FR = { surveiller: 'à surveiller', prealerte: 'pré-alerte', alerte: 'alerte' };
@@ -263,6 +301,6 @@
     ...CHAINS_FR.map(chainPattern)];
 
   root.AngorAnticipation = { indices, evaluate, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy,
-    isComposed, CHAINS_FR, CHAIN_FAMILIES };
+    isComposed, CHAINS_FR, CHAIN_FAMILIES, mergeLearned, measuredSamples };
   if (typeof module !== 'undefined') module.exports = root.AngorAnticipation;
 })(typeof window !== 'undefined' ? window : globalThis);
