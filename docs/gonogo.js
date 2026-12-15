@@ -59,8 +59,8 @@
     }
     const us = adv['US State Dept'];
     if (us && us.level >= 4 && T < 4) { T = 4; factors.push(L(lang, 'US State Dept : Do not travel', 'US State Dept: Do not travel')); }
-    if (p && p.value < 35) { T += 1; factors.push(L(lang, `Pulse très bas (${p.value}/100)`, `Very low Pulse (${p.value}/100)`)); }
-    else if (p && p.d7 != null && p.d7 <= -10) { T += 1; factors.push(L(lang, `Pulse en forte baisse (${p.d7} en 7 j)`, `Pulse falling sharply (${p.d7} in 7 d)`)); }
+    if (p && p.value < 35) { T += 1; factors.push(L(lang, `Pays très instable (stabilité ${p.value}/100)`, `Very unstable country (stability ${p.value}/100)`)); }
+    else if (p && p.d7 != null && p.d7 <= -10) { T += 1; factors.push(L(lang, `Risque en forte hausse (stabilité ${p.d7} en 7 j)`, `Risk rising sharply (stability ${p.d7} in 7 d)`)); }
     let near = [];
     if (point) {
       near = (D.events || []).filter(e => e.lat != null && Date.now() - Date.parse(e.date) < 7 * 864e5 && e.severity >= 3 && e.confidence !== 'low' && hav(point.lat, point.lon, e.lat, e.lon) <= 100);

@@ -29,6 +29,62 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 ## Restant, par priorité
 
+**P0 – plan qualité et produit du 15/12/2026 (doc « Angor – analyse globale : clients, concurrence, donnée et
+priorités »)**. Priorité absolue des séances autonomes ET interactives, dans cet ordre. Chaque ligne = une PR. Les lignes
+marquées 🤖 peuvent être faites par une séance autonome seule ; 👤 demande une décision ou une action de Stef.
+Idées reprises de World Monitor (code sous AGPL-3.0 : on reprend des IDÉES, jamais de code).
+
+Sprint 1 (16 → 31 décembre)
+1. ✅ v0.77 – Une note pays + tendance (Pulse fusionné) ; onglet Trafic retiré.
+2. 🤖 **Synthèse programmée** : le briefing (v0.74) envoyé par e-mail (Brevo, secrets SMTP_*) chaque jour ou chaque
+   semaine, par compte (préférence dans « Mon compte ») ; mêmes rubriques, liens vers la carte. Rien de nominatif.
+3. 🤖 **Teams, Slack, webhook** : URL de webhook entrant par compte ou par organisation (Supabase, jamais dans le dépôt) ;
+   alertes graves près des sites et synthèse ; message court + lien.
+4. 🤖 **Veille des sources** : une source qui n'a jamais réussi, ou muette depuis 3 jours alors qu'elle produisait, est
+   signalée dans « État des sources » et dans la synthèse hebdomadaire de Stef ; la séance autonome suivante la répare
+   ou la désactive avec motif (cas d'école : prix du PAM jamais chargés).
+5. 🤖 **Points chauds** (convergence, idée World Monitor) : pays où au moins 3 familles de signaux s'allument en 48 h
+   (incidents de sécurité, cyber, infrastructures, avis officiel qui monte, chaîne de risque en pré-alerte) → rubrique
+   du briefing et badge sur la carte, avec la liste des signaux.
+6. 🤖👤 **Jeu de test de 100 événements** : Claude tire 100 fiches variées (pays, langues, familles, sources) avec une
+   pré-étiquette ; Stef corrige (≈ 1 h) dans un tableau ; mesure mensuelle automatique (tri, catégorie, gravité, lieu).
+7. 🤖 **Page « fiabilité »** publique, générée par le robot : précision, détection, avance par chaîne (bilan des chaînes
+   et onglet Bilan), résultats du jeu de test, erreurs comprises.
+8. 🤖 **Palette Ctrl+K** (idée World Monitor) : une recherche unique pays, villes, événements, sites, chaînes, onglets.
+
+Sprint 2 (janvier)
+9. 🤖 **Alertes par point d'intérêt côté serveur**, par compte (catégories, gravité minimale) ; e-mail et webhook.
+10. 🤖 **Import des sites en CSV** (nom, adresse ou coordonnées, rayon, type) avec géocodage et aperçu avant import.
+11. 🤖 **Seconde lecture par l'IA** des fiches graves (gravité ≥ 3) non recoupées : relecture du résumé de l'article,
+    gravité et lieu corrigés ; plafond de dépense ; mesure de l'effet sur le jeu de test.
+12. 🤖 **Lieu tiré de l'article** : pour les fiches placées au centre du pays, extraire la ville citée (IA légère ou
+    dictionnaire des villes) ; part des fiches « pays seul » suivie comme indicateur.
+13. 🤖 **Alertes de seuil** (idée World Monitor) : un pays suivi dont la note change ou dont la tendance passe « en hausse »
+    → e-mail ou webhook.
+14. 🤖 **Brief pays en un clic** (idée World Monitor) : frise des 7 derniers jours dans la fiche pays + synthèse rédigée
+    par le relais IA (tâche « brief » existante), en citant les sources.
+15. 🤖 **Profils d'affichage** (idée World Monitor « variantes ») : « Plateau », « Sûreté des sites », « Voyageurs » :
+    onglets, calques et rubriques du briefing adaptés ; les autres onglets derrière « Plus ».
+16. 🤖 **Couverture pilotée** : chaque séance autonome commence par les 3 pays suivis les moins couverts (tableau de
+    couverture) et leur cherche des sources officielles ou locales.
+
+Sprint 3 (février)
+17. 🤖👤 **File de validation de l'analyste** : fiches graves non recoupées d'abord, pré-triées par l'IA, délai cible ;
+    objectif : moins de 15 min par jour pour Stef.
+18. 🤖 **Vie d'une situation** : mises à jour, statut « en cours / terminée », bilan ; une fiche ne fait plus que vieillir.
+19. 👤🤖 **Plateau pilote** : import de l'historique KPI, onglet Bilan, recalage des seuils des faisceaux ; point juridique
+    (contrat de travail, conflit d'intérêts) AVANT tout contact.
+20. 🤖 **Flux ouverts** (idée World Monitor) : JSON et RSS par pays (titres, liens, cotes ; licences respectées) et un
+    `llms.txt` décrivant les données ; export CSV du bilan des anticipations pour les plateaux.
+21. 🤖👤 **Registre des licences** : pour chaque source, usage commercial oui / non / à demander (`config/legal.json`) ;
+    mode « commercial » qui coupe les sources non autorisées ; Stef décide des achats (météo, ACLED).
+
+Mars : vente (👤 CGV, grille de prix, 3 à 5 bêta-testeurs, micro-entreprise) – phase 3 du plan d'affaires.
+
+Gardé pour la suite (après le P0) : PWA hors ligne, IA locale dans le navigateur, interface en plus de langues, NOTAM FAA
+(demande d'accès par e-mail à la FAA), et tout ce qui suit ci-dessous (P0 précédents terminés, P1 benchmark UX
+terminé, sources P1, chaînes P2).
+
 **P0 – chantiers de Stef (14/12/2026), dans cet ordre**
 3. ✅ **Fait en v0.66** – Liste de diffusion e-mail à la place du groupe Telegram (générale + une par plateau), avec retour
    en un clic par plateau (« utile, on a agi » / « déjà su » / « pas pertinent » + impact constaté), table

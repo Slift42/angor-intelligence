@@ -4,6 +4,20 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.77 – Une note pays et sa tendance ; onglet Trafic retiré
+
+**Utilisateur.**
+- **Une seule note pays** : le niveau de 1 à 5 reste la note ; l'indice Pulse n'est plus affiché à part, il devient la
+  **tendance** du risque : « ↗ en hausse », « → stable », « ↘ en baisse » (dans la liste des pays, la fiche pays, le brief
+  de mission et le go/no-go). La fiche pays dit de combien le risque a bougé en 7 et 30 jours et pourquoi. Tri des
+  pays : « Note » ou « Tendance (plus forte hausse) ». Le calque « Pulse » de la carte est retiré.
+- **Onglet Trafic retiré** (aérien et maritime) : fenêtres vers des services tiers sans licence de données, peu utiles aux
+  plateaux et aux PME. Les avis officiels aériens et maritimes (EASA, MARAD, ReCAAP) restent dans la fiche pays et le
+  Travel buddy. Le robot ne télécharge plus l'instantané des avions.
+
+**Développeur.** `docs/app.js` : `trendOf`, `riskTrendChip`, `trendSection` ; `veille/traffic.py` supprimé ; tests
+`tests/test_note_tendance.py`.
+
 ## v0.76 – Travel buddy personnalisé : vos sites, ce qui arrive, et « Que faire ? »
 
 **Utilisateur.**
