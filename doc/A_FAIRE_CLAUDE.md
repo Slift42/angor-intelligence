@@ -59,7 +59,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
    Fil complet ; date de dernière visite gardée sur l'appareil.
 4. ✅ **Fait en v0.75** – **Pertinence et situations** (effort moyen) : regrouper les articles d'un même événement en une seule « situation »
    (s'appuyer sur le rattachement des doublons existant) et trier par distance aux sites du client puis par gravité.
-5. **À venir et « Que faire », fusionné avec le Travel buddy** (décision de Stef, 05/12) : les événements annoncés
+5. ✅ **Fait en v0.76** – **À venir et « Que faire », fusionné avec le Travel buddy** (décision de Stef, 05/12) : les événements annoncés
    (grèves, manifestations, sommets, élections de l'agenda) et, pour une situation grave, une conduite à tenir courte.
    Pas de nouvel écran : c'est le Travel buddy qui répond, branché sur la clé Anthropic par le relais Cloudflare
    (`tools/buddy-worker.js`, partie E du guide de mise en ligne), avec des réponses contextualisées et personnalisées :

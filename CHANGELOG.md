@@ -4,6 +4,22 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.76 – Travel buddy personnalisé : vos sites, ce qui arrive, et « Que faire ? »
+
+**Utilisateur.**
+- **« Que faire ? »** sur la fiche de tout événement de gravité élevée ou critique : le Travel buddy s'ouvre et répond par
+  une conduite à tenir courte (maintenant, dans les 24 h, qui prévenir, quoi surveiller), en tenant compte des sites
+  touchés. Sans IA, une conduite générale par type d'incident s'affiche, avec les sites concernés.
+- Le Travel buddy connaît désormais **vos sites, trajets et points d'intérêt** dans le pays (incidents des 7 derniers
+  jours autour de chacun), **ce qui est annoncé** (grèves, vigilances, prévisions datées) et les **avis aériens et
+  maritimes** (EASA, MARAD…). Questions possibles : « Qu'est-ce qui est prévu cette semaine près de mes sites ? ».
+- **Aucun nom de site ne part vers l'IA** : les sites sont envoyés sous des repères anonymes (SITE A, SITE B…) ; la
+  correspondance avec vos vrais noms s'affiche seulement sous la réponse, sur votre écran.
+
+**Développeur.** `docs/app.js` : `buddyPlaces`, `sitesIn`, `upcomingIn`, `focusText`, `wtdLocal`, `siteLegend`, `WTD` ;
+intentions `upcoming` et `mysites`. `tools/buddy-worker.js` : consigne enrichie (recopie dans le Worker conseillée, pas
+indispensable). Tests : `tests/test_buddy_contexte.py`.
+
 ## v0.75 – Pertinence et situations dans la liste des alertes
 
 **Utilisateur.**
