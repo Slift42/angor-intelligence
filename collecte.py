@@ -19,7 +19,7 @@ from datetime import datetime, timedelta, timezone
 
 from veille import (__version__, accounts, agenda, ai, analytics, chains, config, coordination, corroborate, country_detail, crises, early_warning, enrich, foresight, indicators, legal, notify, providers, robots,
                     practical, press, profiles, reports, traffic, transport,
-                    publish, pulse, quality, risk, risk_history, triage, vault)
+                    publish, pulse, quality, risk, risk_history, source_watch, triage, vault)
 from veille.connectors import REGISTRY, Context
 from veille.dedupe import dedupe
 from veille.geo import Countries, distance_to
@@ -231,13 +231,16 @@ def main():
                 new_events.extend(result)
                 count = len(result) + len(ctx.news) + len(ctx.press) + len(ctx.econ) - before
             status.update({"ok": True, "count": count, "error": None, "last_success": now_iso(), "fail_streak": 0})
+            source_watch.track(status, count, now)   # v0.78 : jours productifs, pour repérer les sources muettes
             log(f"✔ {src['id']:<22} {count:>5} élément(s)  ({time.time() - t0:.1f} s)")
         except AuthMissing as exc:
             status.update({"ok": False, "count": 0, "error": f"Identifiants manquants : {exc}"})
+            source_watch.track(status, 0, now, ok=False)
             log(f"– {src['id']:<22} ignorée : identifiants manquants ({exc})")
         except Exception as exc:  # une source en panne ne bloque jamais les autres
             status.update({"ok": False, "count": 0, "error": config.redact(f"{type(exc).__name__}: {exc}")[:300],
                            "fail_streak": status.get("fail_streak", 0) + 1})
+            source_watch.track(status, 0, now, ok=False)
             log(f"✘ {src['id']:<22} ERREUR : {type(exc).__name__}: {exc}")
         status["duration_s"] = round(time.time() - t0, 1)
         store["status"][src["id"]] = status
@@ -370,6 +373,14 @@ def main():
         except Exception as exc:
             log(f"✘ fiches pays détaillées : {type(exc).__name__}: {exc}")
 
+    # veille des sources (v0.78) : jamais réussies, en échec, vides ou muettes depuis 3 jours → « État des sources »
+    try:
+        sources_watch = source_watch.apply(store["status"], now, indicators.load_cache())
+        log(f"  Veille des sources : {source_watch.summary(sources_watch)}")
+    except Exception as exc:
+        sources_watch = []
+        log(f"✘ veille des sources : {type(exc).__name__}: {exc}")
+
     # En ligne (GitHub Pages), la localisation de vos sites ne doit jamais être publiée.
     public = os.environ.get("VS_PUBLIC") == "1" or not settings.get("publish_sites", True)
     payload = {
@@ -378,8 +389,9 @@ def main():
         "news": sorted((with_context(n) for n in store["news"].values()
                         if not (n.get("category") and press.not_incident(n["title"], n["category"]))),
                        key=lambda n: n["date"], reverse=True),
-        "status": list(store["status"].values()),
+        "status": [{k: v for k, v in st.items() if k != "produced_days"} for st in store["status"].values()],
         "coverage": coverage(sources, store),
+        "sources_watch": sources_watch,
         "source_quality": source_quality,
         "triage": triage.payload(store),
         "outlets_health": outlets_health(store),
@@ -402,7 +414,8 @@ def main():
                      ("Pulse", lambda: notify.send_pulse_alerts(pulse.alerts(pulse_idx, store, settings, now), settings, log,
                                                                 countries)),
                      ("point quotidien", lambda: notify.send_digest(events, country_risk, pulse_idx, store, settings, log, now,
-                                                                    countries, payload["news"], crisis_list, agenda_events))):
+                                                                    countries, payload["news"], crisis_list, agenda_events)),
+                     ("veille des sources", lambda: source_watch.weekly(store["state"], sources_watch, now, log))):
         try:
             fn()
         except Exception as exc:

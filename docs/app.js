@@ -203,7 +203,7 @@
       tg_recent: n => `Derniers titres refusés (${n})`, tg_restore: 'Rétablir', tg_restored: 'Rétabli', tg_restore_note: 'Rétabli depuis le contrôle des événements',
       tg_an_hint: 'Mode analyste : « Rétablir » force l’entrée sur la carte à la prochaine collecte (après export de verified.json).',
       cov_breakdown: c => `<strong>${c.total.toLocaleString('fr-FR')} sources surveillées</strong> : ${c.feeds} flux officiels, de presse et API · ${c.outlets.toLocaleString('fr-FR')} médias de référence dans ${c.countries} pays · ${c.telegram} canaux Telegram · ${c.report_feeds} producteurs de rapports. Flux en service : ${c.ok}/${c.checked}.`,
-      source_status: 'État des sources', ok: 'OK', error: 'Erreur', items: 'éléments', last_success: 'Dernier succès', paused: 'En pause (échecs répétés)',
+      source_status: 'État des sources', ok: 'OK', error: 'Erreur', items: 'éléments', last_success: 'Dernier succès', paused: 'En pause (échecs répétés)', sw_title: 'À réparer ou désactiver', sw_hint: 'Sources qui n\'ont jamais réussi, en échec, vides ou muettes depuis 3 jours (ou 3 fois leur rythme habituel). Signalées chaque lundi et traitées par la séance autonome suivante.', sw_st: { config: 'identifiants manquants', never: 'jamais réussie', failing: 'en échec', empty: 'jamais rien produit', silent: 'muette' }, sw_days: n => `depuis ${n} j`,
       date: 'Date', start: 'Début', place: 'Lieu', country: 'Pays', precision: 'Précision', coords: 'Coordonnées',
       confidence: 'Confiance', sources: 'Sources', source_lbl: 'Source', outlets: n => `${n} média${n > 1 ? 's' : ''}`,
       near_sites: 'Sites concernés', zoom: 'Centrer la carte', open_source: 'Ouvrir la source', description: 'Description',
@@ -416,7 +416,7 @@
       tg_recent: n => `Latest rejected headlines (${n})`, tg_restore: 'Restore', tg_restored: 'Restored', tg_restore_note: 'Restored from event control',
       tg_an_hint: 'Analyst mode: “Restore” forces the item onto the map at the next collection (after exporting verified.json).',
       cov_breakdown: c => `<strong>${c.total.toLocaleString('en-GB')} monitored sources</strong>: ${c.feeds} official, press and API feeds · ${c.outlets.toLocaleString('en-GB')} reference outlets in ${c.countries} countries · ${c.telegram} Telegram channels · ${c.report_feeds} report publishers. Feeds working: ${c.ok}/${c.checked}.`,
-      source_status: 'Source status', ok: 'OK', error: 'Error', items: 'items', last_success: 'Last success', paused: 'Paused (repeated failures)',
+      source_status: 'Source status', ok: 'OK', error: 'Error', items: 'items', last_success: 'Last success', paused: 'Paused (repeated failures)', sw_title: 'To fix or disable', sw_hint: 'Sources that never succeeded, are failing, empty or silent for 3 days (or 3 times their usual rhythm). Reported every Monday and handled by the next autonomous session.', sw_st: { config: 'missing credentials', never: 'never succeeded', failing: 'failing', empty: 'never produced anything', silent: 'silent' }, sw_days: n => `for ${n} d`,
       date: 'Date', start: 'Start', place: 'Location', country: 'Country', precision: 'Precision', coords: 'Coordinates',
       confidence: 'Confidence', sources: 'Sources', source_lbl: 'Source', outlets: n => `${n} outlet${n > 1 ? 's' : ''}`,
       near_sites: 'Affected sites', zoom: 'Center map', open_source: 'Open source', description: 'Description',
@@ -2219,13 +2219,18 @@
   }
 
   function openHealth() {
-    const rows = STATUS.map(s => `<li><span class="dot" style="background:${s.paused ? 'var(--muted)' : s.ok ? 'var(--risk1)' : 'var(--sev4)'}"></span>
+    const swLabel = w => `${esc((t('sw_st') || {})[w.state] || w.state)}${w.days && w.state !== 'never' ? ' ' + esc(t('sw_days', w.days)) : ''}`;
+    const SW = (D && D.sources_watch) || [];
+    const swSec = SW.length ? `<div class="d-sec" id="sources-watch"><h3>${icon('triangle-alert', 14)} ${esc(t('sw_title'))} (${SW.length})</h3><div class="hint">${esc(t('sw_hint'))}</div>
+      <ul class="mini-list">${SW.slice(0, 40).map(w => `<li><span class="t"><strong>${esc(w.name || w.id)}</strong> · ${swLabel(w)}<br><span class="tg-why">${esc(w.reason || '')}</span></span></li>`).join('')}</ul></div>` : '';
+    const rows = STATUS.map(s => `<li><span class="dot" style="background:${s.paused ? 'var(--muted)' : s.watch && s.ok ? 'var(--sev3)' : s.ok ? 'var(--risk1)' : 'var(--sev4)'}"></span>
       <span><strong>${esc(s.name)}</strong> <span style="color:var(--muted)">· ${esc(s.license || '')}</span>${(s.robots_exempt || []).length ? ` <span class="tg-why" title="${esc(t('robots_exempt_hint'))}">${esc(t('robots_exempt'))}</span>` : ''}<br>
-      <span style="color:var(--muted)">${s.paused ? t('paused') : s.ok ? `${s.count} ${t('items')}` : esc(s.error || t('error'))}${s.last_success ? ` · ${t('last_success')} ${esc(ago(s.last_success))}` : ''}</span></span></li>`).join('');
+      <span style="color:var(--muted)">${s.paused ? t('paused') : s.ok ? `${s.count} ${t('items')}` : esc(s.error || t('error'))}${s.last_success ? ` · ${t('last_success')} ${esc(ago(s.last_success))}` : ''}${s.watch ? ` · <strong>${swLabel(s.watch)}</strong>` : ''}</span></span></li>`).join('');
     openDrawer(`<div class="d-head"><h2 class="d-title">${t('source_status')}</h2>
       <div class="hint">${t('updated')} ${esc(fmtDate(D.generated))} · v${esc(D.version)}</div>
       ${D.coverage ? `<p class="hint" style="margin-top:8px">${t('cov_breakdown', D.coverage)}</p>` : ''}
       <button class="btn small" id="toggle-analyst">${icon('clipboard-check', 13)}${esc(t('an_menu'))}${state.analyst ? ' ✓' : ''}</button></div>
+      ${swSec}
       ${(D.source_quality || []).length ? `<div class="d-sec"><h3>${esc(t('sq_title'))}</h3><div class="hint">${esc(t('sq_hint'))}</div><ul class="mini-list">${D.source_quality.slice(0, 15).map(r =>
         { const adj = r.adjust || (r.weight != null && r.weight <= 0.5 ? 1 : r.weight > 1 ? -1 : 0);
           const parts = [r.n ? t('sq_row', r.n, Math.round(r.corr_rate * 100), Math.round(r.contra_rate * 100)) : '', r.decisions ? t('sq_dec', r.decisions, Math.round(r.false_rate * 100)) : '',

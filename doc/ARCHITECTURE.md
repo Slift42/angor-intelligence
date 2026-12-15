@@ -65,6 +65,7 @@ Chaque étape « annexe » (7) est encadrée par un `try/except` qui journalise 
 | `langs.py` | Vocabulaire de sûreté de 35 langues supplémentaires (v0.25) |
 | `dedupe.py` | Regroupement par histoire (presse, GDELT : mêmes mots, jours, lieux ou catégories différents) puis fusion des doublons (même lieu, même famille, mots communs) |
 | `quality.py` | Cotation de l'Amirauté, validations de l'analyste, qualité mesurée par source |
+| `source_watch.py` | Veille des sources (v0.78) : jamais réussies, en échec, vides ou muettes depuis 3 jours (ou 3 fois leur rythme) → « État des sources » et message du lundi |
 | `risk.py` | Note de risque pays 1–5 (avis officiels + activité sécuritaire + catastrophes) |
 | `pulse.py` | Indice de stabilité 0–100 et ses causes |
 | `crises.py` | Chronologies de crise (incidents liés sur plusieurs jours) |

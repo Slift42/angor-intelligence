@@ -86,7 +86,8 @@ le site, jamais versionnés (sauf les fichiers « figés »).
 | `countries` | `{ISO2: {level 1–5, score, basis "computed"/"analyst", components{advisories, security, hazards}, counts, advisories{nom: avis}, data_quality}}` |
 | `countries[iso].advisories[nom]` | `{level, scale, label, url, updated, base, max, parts}` (v0.31 : `base` = niveau du pays entier, `max` = zone la plus sensible, `parts` = max > base ; `level` = note de risque, inchangée) + selon la source : `map` (carte officielle), `excerpt` (MEAE), `reasons` (motifs US : `terrorism`, `crime`, `unrest`, `kidnapping`, `detention`, `conflict`, `health`, `natural`, `landmines`) |
 | `news` | Fil d'actualité (titres sans position, et titres de contexte : champ `context` = motif, v0.23) |
-| `status` | État de chaque source : `ok`, `count`, `error`, `last_success`, `fail_streak`, `paused`, `duration_s`, `license` |
+| `status` | État de chaque source : `ok`, `count`, `error`, `last_success`, `fail_streak`, `paused`, `duration_s`, `license` ; v0.78 : `first_attempt`, `last_nonempty` et `watch` (`{state, days, reason}` si la source est à réparer ; les jours productifs `produced_days` restent dans `data/store.json`) |
+| `sources_watch` | v0.78 – veille des sources : `[{id, name, state, days, reason}]`, états `never`, `failing`, `empty`, `silent`, `config`, sources de `config/sources.json` et indicateurs structurels (`indicateurs:wfp`…), les plus graves d'abord |
 | `coverage`, `source_quality` | Couverture par pays, qualité mesurée par source |
 | `sites`, `corridors`, `site_alerts` | Vides en ligne (`VS_PUBLIC=1`) |
 | `settings` | Réglages publics (nom du produit, langue, URL du relais IA, configuration publique des comptes) |
