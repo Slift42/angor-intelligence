@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
-<link rel="stylesheet" href="app.css?v=9b7e0408">
+<link rel="stylesheet" href="app.css?v=ac37653a">
 </head>
 <body>
 <div class="app" id="app">
@@ -86,7 +86,8 @@
       <div class="list-head"><span id="alerts-count"></span>
         <span class="list-actions">
           <button class="btn small" id="btn-export" type="button"></button>
-          <select id="sort" aria-label="Tri"><option value="date" data-i18n="sort_date"></option><option value="severity" data-i18n="sort_sev"></option></select>
+          <label class="switch small" title="Regrouper les fiches d'une même situation"><input type="checkbox" id="group-sit"><span data-i18n="group_sit"></span></label>
+          <select id="sort" aria-label="Tri"><option value="relevance" data-i18n="sort_rel"></option><option value="date" data-i18n="sort_date"></option><option value="severity" data-i18n="sort_sev"></option></select>
         </span>
       </div>
       <ol class="alert-list" id="alert-list"></ol>
@@ -259,6 +260,6 @@
 <script src="gonogo.js?v=ae66a6e1"></script>
 <script src="ew.js?v=6112affe"></script>
 <script src="foresight.js?v=c32ace6b"></script>
-  <script src="app.js?v=3a041259"></script>
+  <script src="app.js?v=023b2cc5"></script>
 </body>
 </html>
