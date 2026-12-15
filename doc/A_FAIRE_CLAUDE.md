@@ -54,7 +54,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
    temps d'affichage avant et après (ordinateur et mobile).
 2. ✅ **Fait en v0.48** – **Contexte du lieu** (effort faible) : dans la bulle d'un événement, les sites et trajets du client à moins de X km
    (distance affichée) et ce qui s'est passé au même endroit sur 30 jours (nombre et catégories, lien vers la liste).
-3. **Mon briefing** (effort moyen) : une page « ce qui a changé depuis votre dernière visite » pour les sites, trajets et
+3. ✅ **Fait en v0.74** – **Mon briefing** (effort moyen) : une page « ce qui a changé depuis votre dernière visite » pour les sites, trajets et
    pays suivis (nouveaux événements, niveaux de risque qui bougent, avis officiels nouveaux ou levés), à la place du
    Fil complet ; date de dernière visite gardée sur l'appareil.
 4. **Pertinence et situations** (effort moyen) : regrouper les articles d'un même événement en une seule « situation »
