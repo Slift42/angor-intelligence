@@ -47,8 +47,13 @@
       A.rest(`ops_raci?select=*&org_id=eq.${o}`),
       A.rest(`ops_kpi_points?select=desk_id,at,incoming,handled,answer_rate,source&org_id=eq.${o}&at=gte.${q(since)}&order=at.desc&limit=2000`),
       A.rest('ops_orgs?select=*&order=name').then(all => all.filter(x => S.orgs.some(y => y.id === x.id)))]);
-    [S.patterns, S.learned] = await Promise.all([A.rest(`ops_patterns?select=*&org_id=eq.${o}&order=code`).catch(() => []),
-      A.rpc('ops_learned_impacts', { p_org: S.org.id }).catch(() => [])]);
+    const since90 = new Date(Date.now() - 90 * 86400000).toISOString();
+    let measured;
+    [S.patterns, S.learned, measured] = await Promise.all([A.rest(`ops_patterns?select=*&org_id=eq.${o}&order=code`).catch(() => []),
+      A.rpc('ops_learned_impacts', { p_org: S.org.id }).catch(() => []),
+      A.rest(`ops_signals?select=family,evidence&org_id=eq.${o}&nature=eq.prevision&source=like.Anticipation*&created_at=gte.${q(since90)}&limit=500`).catch(() => [])]);
+    // v0.73 : hausses mesurées par le bilan des anticipations, ajoutées à celles des dossiers
+    if (window.AngorAnticipation) S.learned = window.AngorAnticipation.mergeLearned(S.learned, measured, S.desks);
     S.org = S.orgs.find(x => x.id === S.org.id) || S.org;
   }
 
@@ -220,7 +225,7 @@
   const SCOPE = { watch: 'Pays suivis', abroad: 'Étranger', all: 'Partout' };
   const list = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
   function renderPatterns() {
-    const learnedRows = S.learned.map(l => `<tr><td>${esc(l.family)}</td><td>${esc((S.desks.find(d => d.id === l.desk_id) || {}).code || '?')}</td><td>${esc(l.n)}</td><td>+${esc(l.median_uplift)} %</td><td class="hint">${l.n >= 3 ? 'utilisé' : 'pas encore (3 dossiers)'}</td></tr>`).join('');
+    const learnedRows = S.learned.map(l => `<tr><td>${esc(l.family)}</td><td>${esc((S.desks.find(d => d.id === l.desk_id) || {}).code || '?')}</td><td>${esc(l.cases ?? l.n)}</td><td>${esc(l.measured || 0)}</td><td>${l.median_uplift >= 0 ? '+' : ''}${esc(l.median_uplift)} %</td><td class="hint">${l.n >= 3 ? 'utilisé' : 'pas encore (3 cas)'}</td></tr>`).join('');
     const indRow = (x, j) => `<tr data-j="${j}"><td><input class="i" data-k="label" maxlength="120" value="${esc(x.label || '')}" aria-label="Indicateur"></td>
       <td><select class="i" data-k="source" aria-label="Source">${Object.entries(SRC).map(([k, l]) => `<option value="${k}" ${k === (x.source || 'event') ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
       <td><select class="i" data-k="kind" aria-label="Nature">${Object.entries(KIND).map(([k, l]) => `<option value="${k}" ${k === (x.kind || 'any') ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
@@ -249,8 +254,8 @@
         <p>Un faisceau décrit un scénario de pic d'activité. Il additionne le poids des indicateurs présents : à la moitié du seuil, « à surveiller » ; au seuil, « pré-alerte ». Les prévisions sont retenues jusqu'à l'horizon, les faits sur les 24 dernières heures.</p>
         <p class="hint">Catégories Angor : storm, flood, extreme_temp, wildfire, earthquake, cyclone, volcano, landslide, unrest, attack, terrorism, armed_conflict, crime, infrastructure, cyber, health, political, diplomatic. Agenda : holiday, strike, election, religious, summit. Chaîne de risque : code de la chaîne (TEMPETE_HAB, VERGLAS_AUTO, FEU_HAB, CRUE_HAB, CANICULE_SANTE, AEROPORT_TRAV) ; gravité 1 = à surveiller, 3 = pré-alerte, 4 = alerte. Une catégorie ou un mot de la liste suffit ; laisser vide = tous. Gravité : 1 faible (vigilance jaune = 2), 3 élevée (orange), 4 critique (rouge).</p>
         <div class="row"><button class="btn" id="seed-p">Charger les faisceaux types</button><span class="hint">Demande : tempête, crue, neige, canicule, grands départs, grèves, crise à l'étranger. Capacité : prestataires, panne téléphonie, épidémie chez les agents. Composés (chaînes de risque, conditions prévues réunies au même lieu) : tempête, verglas, feu de végétation, crue, canicule, aéroport dégradé. Un faisceau existant (même code) n'est pas remplacé.</span></div></div>
-      <div class="card"><h2>Ce que vos dossiers ont appris</h2><p class="hint">Hausse médiane observée (pic face à une demi-heure chargée habituelle) par famille de dossier et par plateau. Elle remplace la hausse paramétrée dès 3 dossiers.</p>
-        ${learnedRows ? `<div class="scroll"><table class="t"><thead><tr><th>Famille</th><th>Plateau</th><th>Dossiers</th><th>Hausse médiane</th><th></th></tr></thead><tbody>${learnedRows}</tbody></table></div>` : '<p class="empty">Rien encore : il faut des dossiers clos avec une famille, un plateau et des KPI importés.</p>'}</div>
+      <div class="card"><h2>Ce que vos dossiers et vos bilans ont appris</h2><p class="hint">Hausse médiane observée par famille et par plateau : sur vos dossiers clos (pic face à une demi-heure chargée habituelle) et sur les bilans des pré-alertes dont l'événement a eu lieu (pic face aux mêmes heures des trois semaines précédentes, onglet Bilan de la coordination). Elle remplace la hausse paramétrée dès 3 cas.</p>
+        ${learnedRows ? `<div class="scroll"><table class="t"><thead><tr><th>Famille</th><th>Plateau</th><th>Dossiers</th><th>Bilans</th><th>Hausse médiane</th><th></th></tr></thead><tbody>${learnedRows}</tbody></table></div>` : '<p class="empty">Rien encore : il faut des dossiers clos ou des bilans de pré-alertes, avec une famille, un plateau et des KPI importés.</p>'}</div>
       <div class="card"><h2>Calibrer sur votre historique</h2>
         <p>Pour que les hausses soient apprises dès le premier jour : 1) importez l'historique des KPI des plateaux (onglet KPI, plusieurs mois si possible) ; 2) listez ci-dessous les épisodes passés que vous connaissez. Chacun devient un dossier historique clos, sans message dans le fil ; la hausse réellement observée est alors mesurée (tableau ci-dessus, 3 épisodes par famille et par plateau).</p>
         <label class="f">Une ligne par épisode : debut;fin;famille;plateaux;titre<textarea class="i" id="h-txt" rows="5" spellcheck="false" placeholder="debut;fin;famille;plateaux;titre&#10;15/01/2026 06:00;16/01/2026 20:00;Demande · tempête;HAB AUTO;Tempête Ingrid&#10;03/03/2026 05:00;04/03/2026 22:00;Demande · grève;TRAV;Grève SNCF"></textarea></label>

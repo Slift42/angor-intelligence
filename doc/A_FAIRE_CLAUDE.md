@@ -37,12 +37,12 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
    manques de gravité élevée). v0.70 : chaque signal d'anticipation reçoit, après sa période, son bilan écrit par le
    robot (`veille/coordination_bilan.py`) : événement constaté ou non (registre des chaînes, ou incidents constatés),
    impact mesuré sur les KPI de chaque plateau (pic comparé aux 3 semaines précédentes), avance ; onglet « Bilan » de
-   Coordination avec les retours des plateaux, taux par faisceau et par plateau. Reste : export CSV pour les plateaux ;
-   nourrir l'apprentissage des hausses (`ops_learned_impacts`) avec les hausses mesurées, pas seulement les dossiers.
+   Coordination avec les retours des plateaux, taux par faisceau et par plateau. v0.73 : les hausses mesurées
+   nourrissent l'apprentissage des hausses attendues. Reste : export CSV pour les plateaux.
 2. **Sources, recoupement et méthode** : ✅ v0.71 pondération apprise de chaque source (recoupements, démentis ;
    poids dans la note pays, lettre ajustée). Reste : recalage des seuils des chaînes et des faisceaux sur les résultats
-   (fausses alertes, alertes manquées), document de méthode « comment Angor évalue un risque et son impact » (pour Stef et
-   pour la vente). ✅ v0.70 : alertes de l'OMS à plusieurs pays (« Democratic Republic of the Congo, Kenya
+   (fausses alertes, alertes manquées) ; ✅ document de méthode « Angor – méthode d'évaluation du risque et de l'impact »
+   (Claude Doc du 15/12, copie Word dans « Documentation Projet Stefan\En cours »). ✅ v0.70 : alertes de l'OMS à plusieurs pays (« Democratic Republic of the Congo, Kenya
    and Nigeria ») désormais lues, un événement par pays.
 
 

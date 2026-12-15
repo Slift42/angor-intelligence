@@ -14,7 +14,9 @@ process.stdin.on('end', () => {
   const now = inp.now ? Date.parse(inp.now) : Date.now();
   const xs = A.indices({ data: inp.data || {}, calendar: inp.calendar || {}, watch: inp.watch, signals: inp.signals || [],
     desks: inp.desks || [], kpi: inp.kpi || [], chains: inp.chains || null }, now);
-  const opts = { desks: inp.desks || [], kpi: inp.kpi || [], learned: inp.learned || [], levers: inp.levers || [] };
+  // v0.73 : hausses mesurées par le bilan des anticipations (inp.measured = signaux d'anticipation avec evidence.outcome)
+  const learned = A.mergeLearned(inp.learned || [], inp.measured || [], inp.desks || []);
+  const opts = { desks: inp.desks || [], kpi: inp.kpi || [], learned, levers: inp.levers || [] };
   const out = (inp.patterns || []).map(p => {
     const r = A.evaluate(p, xs, opts, now);
     return { code: p.code, name: p.name, family: p.family || null, effect: p.effect || 'demande', window_h: p.window_h || 48, composed: r.composed,

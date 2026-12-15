@@ -81,11 +81,16 @@
   const AN = { loaded: null, patterns: [], learned: [], kpi: [], levers: [], open: {} };
   async function loadAntic() {
     const o = q(S.org.id), since = new Date(Date.now() - 7 * 86400000 - 3600000).toISOString();
-    [AN.patterns, AN.learned, AN.kpi, AN.levers] = await Promise.all([
+    const since90 = new Date(Date.now() - 90 * 86400000).toISOString();
+    let measured;
+    [AN.patterns, AN.learned, AN.kpi, AN.levers, measured] = await Promise.all([
       A.rest(`ops_patterns?select=*&org_id=eq.${o}&active=is.true&order=code`).catch(() => []),
       A.rpc('ops_learned_impacts', { p_org: S.org.id }).catch(() => []),
       A.rest(`ops_kpi_points?select=desk_id,at,incoming&org_id=eq.${o}&at=gte.${q(since)}&order=at.asc&limit=5000`).catch(() => []),
-      A.rest(`ops_lever_catalog?select=name,capacity_gain,owner_function&org_id=eq.${o}`).catch(() => [])]);
+      A.rest(`ops_lever_catalog?select=name,capacity_gain,owner_function&org_id=eq.${o}`).catch(() => []),
+      A.rest(`ops_signals?select=family,evidence&org_id=eq.${o}&nature=eq.prevision&source=like.Anticipation*&created_at=gte.${q(since90)}&limit=500`).catch(() => [])]);
+    // v0.73 : hausses mesurées par le bilan, ajoutées à celles des dossiers (même calcul que le robot)
+    AN.learned = window.AngorAnticipation.mergeLearned(AN.learned, measured, S.desks);
     AN.loaded = S.org.id;
   }
   const when = t => { const h = Math.round((t - Date.now()) / 3600000); return h > 1 ? `dans ${h} h (${hm(t)})` : h < -1 ? `il y a ${-h} h` : 'maintenant'; };
@@ -114,13 +119,13 @@
         <div style="height:6px;border-radius:3px;background:var(--line);margin:8px 0"><div style="height:6px;border-radius:3px;width:${pct}%;background:${r.level === 'alert' ? 'var(--bad)' : r.level === 'watch' ? 'var(--warn)' : 'var(--muted)'}"></div></div>
         ${r.hits.length ? `<ul style="margin:4px 0 8px;padding-left:18px">${r.hits.map(h => `<li><strong>${esc(h.label)}</strong> <span class="meta">(poids ${h.weight})</span><div class="meta">${h.items.map(x => `${x.kind === 'prevision' ? 'prévision' : 'fait'} · ${esc(x.source)} · ${esc(String(x.label).slice(0, 110))} · ${x.kind === 'prevision' ? when(x.at) : hm(x.at)}${whyList(x.why)}`).join('<br>')}${h.more ? `<br>+ ${h.more} autre(s)` : ''}</div></li>`).join('')}</ul>` : '<p class="meta">Aucun indicateur présent.</p>'}
         ${r.level !== 'calm' && r.impacts.length ? `<div class="scroll"><table class="t"><thead><tr><th>Plateau</th>${capa ? '<th>Baisse de capacité</th><th>Demande habituelle / 30 min</th><th>Capacité restante</th>' : '<th>Hausse attendue</th><th>Pic estimé / 30 min</th><th>Capacité</th>'}<th>Leviers pour couvrir</th></tr></thead><tbody>
-          ${r.impacts.map(i => `<tr><td>${esc(i.desk.code)} · ${esc(i.desk.name)}</td><td>${i.effect === 'capacite' ? '−' : '+'}${fmtN(i.uplift)} % <span class="meta">${i.learned ? `(appris sur ${i.learned} dossiers)` : i.from_chain ? '(chaîne, selon son intensité)' : '(paramétrée)'}</span></td>
+          ${r.impacts.map(i => `<tr><td>${esc(i.desk.code)} · ${esc(i.desk.name)}</td><td>${i.effect === 'capacite' ? '−' : '+'}${fmtN(i.uplift)} % <span class="meta">${i.learned ? `(appris sur ${i.learned} cas : dossiers et bilans)` : i.from_chain ? '(chaîne, selon son intensité)' : '(paramétrée)'}</span></td>
             <td>${i.peak != null ? fmtN(i.peak) + ` <span class="meta">(réf. ${fmtN(i.base)})</span>` : '<span class="meta">KPI insuffisants</span>'}</td><td>${i.capacity != null ? fmtN(i.capacity) + (i.effect === 'capacite' && i.normal_capacity != null ? ` <span class="meta">(au lieu de ${fmtN(i.normal_capacity)})</span>` : '') : '—'}</td>
             <td>${i.gap > 0 ? `<strong style="color:var(--bad)">manque ≈ ${fmtN(i.gap)}</strong>${i.levers.length ? '<div class="meta">' + i.levers.map(l => esc(l.name) + ' (+' + fmtN(l.capacity_gain) + ')').join(', ') + '</div>' : ''}` : i.gap != null ? 'couvert' : '—'}</td></tr>`).join('')}</tbody></table></div>` : ''}</div>`;
     };
     const row = x => `<div class="ev"><div><div class="meta">${kindBadge(x)} ${esc(x.source)}${x.country ? ' · ' + esc(x.country) : ''}${x.place ? ' · ' + esc(x.place) : ''}</div><div style="font-size:14px">${esc(x.label)}</div></div><span class="meta">${x.kind === 'prevision' ? when(x.at) : hm(x.at)}</span></div>`;
     $('#body').innerHTML = `<div class="card"><h2>Anticipation des pics d'activité</h2>
-        <p class="hint">Chaque faisceau additionne des indicateurs faibles (vigilances, annonces, agenda, signaux internes, hausse naissante d'un plateau). Les faisceaux « composés » suivent une chaîne de risque : conditions prévues réunies au même lieu, dans la même fenêtre (rafales, pluie puis gel, brouillard…), avec le pourquoi critère par critère (carte : <a href="risques.html">Risques à venir</a>). Un indice seul met « à surveiller » ; plusieurs indices qui convergent déclenchent la pré-alerte. La hausse attendue est apprise sur vos dossiers passés dès 3 cas, sinon elle vient du paramétrage (back-office, onglet Faisceaux).</p>
+        <p class="hint">Chaque faisceau additionne des indicateurs faibles (vigilances, annonces, agenda, signaux internes, hausse naissante d'un plateau). Les faisceaux « composés » suivent une chaîne de risque : conditions prévues réunies au même lieu, dans la même fenêtre (rafales, pluie puis gel, brouillard…), avec le pourquoi critère par critère (carte : <a href="risques.html">Risques à venir</a>). Un indice seul met « à surveiller » ; plusieurs indices qui convergent déclenchent la pré-alerte. La hausse attendue est apprise dès 3 cas sur vos dossiers passés et sur les hausses mesurées après chaque pré-alerte (onglet Bilan), sinon elle vient du paramétrage (back-office, onglet Faisceaux).</p>
         ${settings().auto_anticipation ? '<div class="msg info">Anticipation automatique active : le robot crée les signaux de pré-alerte toutes les 30 minutes' + (((settings().alert_emails || []).length || Object.keys(settings().desk_emails || {}).length) ? ' et les envoie par e-mail aux listes de diffusion' : '') + '.</div>' : ''}
         ${limited ? '<div class="msg warn">Données détaillées indisponibles : seuls les événements publics sont lus (pas le fil ni l\'agenda).</div>' : ''}
         ${!AN.patterns.length ? '<div class="msg info">Aucun faisceau paramétré : back-office → Faisceaux → « Charger les faisceaux types ».</div>' : ''}</div>
