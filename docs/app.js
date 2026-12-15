@@ -29,9 +29,10 @@
       br_serious: 'Événements graves dans vos pays', br_serious_none: 'Aucun nouvel événement grave dans vos pays.', br_watch_hint: 'Suivez des pays (étoile dans l’onglet Pays) ou enregistrez des sites pour voir ici leurs événements graves.',
       br_mark: 'Tout marquer comme lu', br_device: 'Votre dernière visite est gardée sur cet appareil.',
       tab_alerts: 'Alertes', tab_ongoing: 'En cours', tab_countries: 'Pays', tab_news: 'Fil', tab_sites: 'Sites et points d’intérêt', tab_buddy: 'Travel buddy',
+      wtd_btn: 'Que faire ?', wtd_q: (t, p) => `Que faire face à : « ${t} »${p ? ' (' + p + ')' : ''} ?`, buddy_legend: 'Repères cités :',
       buddy_title: 'My travel buddy', buddy_ph: 'Votre question (pays, ville, trajet…)', buddy_send: 'Envoyer', buddy_clear: 'Effacer',
       buddy_hello: 'Bonjour ! Posez-moi une question sur une destination : sécurité, trajet, santé, tenue, usages, urgences… Je réponds à partir des avis officiels (MEAE, FCDO, US), des incidents récents et des fiches pays.',
-      buddy_examples: ['Quels vaccins faire avant d\'aller au Nigeria ?', 'Comment sécuriser mon trajet entre Lagos et Abuja ?', 'Quelle tenue porter en étant une femme en Indonésie ?', 'Numéros d\'urgence au Kenya ?'],
+      buddy_examples: ['Qu\'est-ce qui est prévu cette semaine près de mes sites ?', 'Quels vaccins faire avant d\'aller au Nigeria ?', 'Comment sécuriser mon trajet entre Lagos et Abuja ?', 'Quelle tenue porter en étant une femme en Indonésie ?', 'Numéros d\'urgence au Kenya ?'],
       buddy_thinking: 'Je rassemble les informations…', buddy_mode_ai: 'Réponse rédigée par IA à partir des données Angor – à vérifier', buddy_mode_local: 'Données Angor (sans IA)',
       buddy_ai_on: 'Assistant IA actif. Ne saisissez pas de données personnelles.', buddy_ai_off: 'Mode sans IA : réponses construites à partir des données Angor.', buddy_ai_down: 'Assistant IA indisponible : réponse construite à partir des données Angor.',
       legend: 'Légende',
@@ -241,9 +242,10 @@
       br_serious: 'Serious events in your countries', br_serious_none: 'No new serious event in your countries.', br_watch_hint: 'Follow countries (star in the Countries tab) or save sites to see their serious events here.',
       br_mark: 'Mark all as read', br_device: 'Your last visit is kept on this device.',
       tab_alerts: 'Alerts', tab_ongoing: 'Ongoing', tab_countries: 'Countries', tab_news: 'Feed', tab_sites: 'Sites & points of interest', tab_buddy: 'Travel buddy',
+      wtd_btn: 'What to do?', wtd_q: (t, p) => `What should I do about: “${t}”${p ? ' (' + p + ')' : ''}?`, buddy_legend: 'Markers cited:',
       buddy_title: 'My travel buddy', buddy_ph: 'Your question (country, city, route…)', buddy_send: 'Send', buddy_clear: 'Clear',
       buddy_hello: 'Hi! Ask me about a destination: security, routes, health, dress code, customs, emergency numbers… I answer from official advice (MEAE, FCDO, US), recent incidents and country sheets.',
-      buddy_examples: ['Which vaccines before travelling to Nigeria?', 'How to secure a road trip from Lagos to Abuja?', 'What should a woman wear in Indonesia?', 'Emergency numbers in Kenya?'],
+      buddy_examples: ['What is coming up this week near my sites?', 'Which vaccines before travelling to Nigeria?', 'How to secure a road trip from Lagos to Abuja?', 'What should a woman wear in Indonesia?', 'Emergency numbers in Kenya?'],
       buddy_thinking: 'Gathering information…', buddy_mode_ai: 'AI-written answer based on Angor data – to be verified', buddy_mode_local: 'Angor data (no AI)',
       buddy_ai_on: 'AI assistant on. Do not enter personal data.', buddy_ai_off: 'No-AI mode: answers built from Angor data.', buddy_ai_down: 'AI assistant unavailable: answer built from Angor data.',
       legend: 'Legend',
@@ -2111,7 +2113,8 @@
       ${placeContext(e)}
       <div class="d-sec"><h3>${t('sources')} (${(e.sources || []).length})</h3><ul class="src-list">${srcs}</ul>
         <div class="site-actions"><button class="btn" data-zoom="${esc(e.id)}">${icon('locate-fixed')}${t('zoom')}</button>
-        ${e.country ? `<a class="btn" href="report.html#${e.country}" target="_blank" rel="noopener">${icon('file-text')}${t('country_report')}</a>` : ''}</div></div>`, 'event', id);
+        ${e.country ? `<a class="btn" href="report.html#${e.country}" target="_blank" rel="noopener">${icon('file-text')}${t('country_report')}</a>` : ''}
+        ${e.severity >= 3 ? `<button class="btn primary" data-wtd="${esc(e.id)}">${icon('message-circle')}${esc(t('wtd_btn'))}</button>` : ''}</div></div>`, 'event', id);
   }
 
   function reopenDrawer() {
@@ -2613,6 +2616,8 @@
         store.set('vs-verified-local', LOCAL_V); renderAnalystBar(); openHealth();
         const d = $('#drawer .tg-recent'); if (d) d.open = true; return;
       }
+      const wtd = ev.target.closest('[data-wtd]');
+      if (wtd) { const e = EVENTS.find(x => x.id === wtd.dataset.wtd); if (e) { toggleBuddy(true); buddy.focus = e; sendBuddy(t('wtd_q', e.title, e.place || countryName(e.country) || '')); } return; }
       const pcl = ev.target.closest('[data-ctxload]');
       if (pcl) { ensureOlder(() => openEvent(pcl.dataset.ctxload, false)); return; }
       const c = ev.target.closest('[data-country]'); const e = ev.target.closest('[data-event]'); const z = ev.target.closest('[data-zoom]');
@@ -3276,6 +3281,8 @@
     providers: /prestataire|protection rapprochee|garde du corps|bodyguard|escort|evacuation|provider|securite privee/,
     telecom: /telephone|sim|reseau|internet|4g|satellite|phone|prise|plug|voltage/,
     agenda: /ferie|holiday|election|vote|scrutin|referendum|ramadan|aid |eid|fete|agenda|calendrier|calendar|greve|strike/,
+    upcoming: /a venir|prochain|prevu|annonce|upcoming|next|this week|cette semaine|demain|tomorrow|week-end|weekend/,
+    mysites: /mes sites|nos sites|mon site|notre site|mes trajets|nos trajets|my sites|our sites|my site|my routes|nos bureaux|mes bureaux/,
   };
   const intentsOf = q => Object.entries(INTENTS).filter(([, re]) => re.test(norm(q))).map(([k]) => k);
   function kmToSegment(p, a, b) {
@@ -3285,6 +3292,49 @@
   }
   const REGION_OF = p => !p ? '' : p.region === 'Western Asia' ? 'Moyen-Orient'
     : ({ Africa: 'Afrique', Europe: 'Europe', Asia: 'Asie', 'North America': 'Amériques', 'South America': 'Amériques', Oceania: 'Océanie' }[p.continent] || '');
+  /* v0.76 – réponses personnalisées sans donnée nominative : les sites, trajets et points d'intérêt de l'utilisateur
+     partent vers le relais IA sous des repères anonymes (SITE A, SITE B…) situés par la ville la plus proche ; la
+     correspondance repère → nom n'est affichée que sur l'écran de l'utilisateur, sous la réponse. */
+  const SITE_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  const buddyPlaces = () => allSites().concat(allCorridors()).map((s, i) => ({ s, label: 'SITE ' + (SITE_LETTERS.at(i) || i + 1),
+    lat: s.points ? s.points[0][0] : s.lat, lon: s.points ? s.points[0][1] : s.lon }));
+  function placeIso(p) { return p.s.country || (p.lat != null ? countryAtPoint(p.lat, p.lon) : null); }
+  function nearestCity(lat, lon) {
+    let best = null, bd = 60;
+    for (const c of CITY_INDEX) { const d = Math.abs(c.lat - lat) < 1 && Math.abs(c.lon - lon) < 1.5 ? haversine(lat, lon, c.lat, c.lon) : 999; if (d < bd) { bd = d; best = c.name; } }
+    return best;
+  }
+  function sitesIn(iso) {
+    const since = Date.now() - 7 * 864e5;
+    return buddyPlaces().filter(p => placeIso(p) === iso).map(p => {
+      const hits = EVENTS.filter(e => e._t >= since && Date.parse(e.date) <= Date.now() && !e._false && (e._near || []).some(n => n.site.key === p.s.key))
+        .sort((a, b) => b.severity - a.severity || b._t - a._t);
+      const kind = p.s.kind === 'corridor' ? 'trajet' : p.s.kind === 'poi' ? 'point d\'intérêt' : 'site';
+      return { ...p, kind, city: p.lat != null ? nearestCity(p.lat, p.lon) : null, hits,
+        km: e => ((e._near || []).find(n => n.site.key === p.s.key) || {}).d };
+    });
+  }
+  const upcomingIn = iso => EVENTS.filter(e => e.country === iso && Date.parse(e.date) > Date.now() && !e._false)
+    .sort((a, b) => Date.parse(a.date) - Date.parse(b.date)).slice(0, 8);
+  // Conduite à tenir générale, par famille d'incident (réponse sans IA ; l'IA s'appuie sur le contexte complet)
+  const WTD = {
+    violence: { fr: ['Éloignez-vous de la zone et mettez-vous à l\'abri.', 'Suivez les consignes des autorités et de votre employeur.', 'Signalez-vous à vos proches et à votre responsable sûreté.', 'Évitez les rassemblements ; ne relayez pas de rumeurs.'],
+      en: ['Move away from the area and take shelter.', 'Follow instructions from the authorities and your employer.', 'Check in with family and your security manager.', 'Avoid crowds; do not relay rumours.'] },
+    unrest: { fr: ['Évitez les rassemblements et les axes concernés.', 'Prévoyez un itinéraire de repli et des horaires décalés.', 'Suivez les médias locaux et les messages de l\'ambassade.', 'Gardez sur vous papiers et téléphone chargé.'],
+      en: ['Avoid gatherings and the affected roads.', 'Plan an alternative route and adjust timings.', 'Follow local media and embassy messages.', 'Keep documents and a charged phone with you.'] },
+    crime: { fr: ['Évitez le secteur, surtout de nuit.', 'Ne résistez pas en cas d\'agression.', 'Privilégiez des transports sûrs (chauffeur connu, VTC reconnu).', 'Signalez tout incident à la police et à votre employeur.'],
+      en: ['Avoid the area, especially at night.', 'Do not resist if attacked.', 'Use safe transport (known driver, reputable ride-hailing).', 'Report any incident to the police and your employer.'] },
+    weather: { fr: ['Suivez les consignes de vigilance des autorités.', 'Limitez les déplacements ; ne vous engagez jamais sur une route inondée.', 'Prévoyez eau, lampe et batterie de secours.', 'Vérifiez l\'état des vols et des routes avant de partir.'],
+      en: ['Follow the authorities\' warning instructions.', 'Limit travel; never drive onto a flooded road.', 'Keep water, a torch and a power bank.', 'Check flights and roads before leaving.'] },
+    quake: { fr: ['Attendez-vous à des répliques ; éloignez-vous des bâtiments endommagés.', 'Suivez les consignes des secours.', 'Signalez-vous à vos proches et à votre employeur.'],
+      en: ['Expect aftershocks; stay away from damaged buildings.', 'Follow the rescue services\' instructions.', 'Check in with family and your employer.'] },
+    health: { fr: ['Respectez les mesures sanitaires locales.', 'Consultez un médecin du voyage et vérifiez vos vaccinations.', 'Évitez les zones de foyer signalées.'],
+      en: ['Follow local health measures.', 'See a travel doctor and check your vaccinations.', 'Avoid reported outbreak areas.'] },
+    other: { fr: ['Évitez la zone touchée et suivez les consignes des autorités.', 'Prévoyez des moyens de communication de secours.', 'Reportez les déplacements non essentiels si les transports sont touchés.'],
+      en: ['Avoid the affected area and follow the authorities\' instructions.', 'Have backup means of communication.', 'Postpone non-essential travel if transport is affected.'] },
+  };
+  const wtdFamily = c => ['armed_conflict', 'attack', 'terrorism'].includes(c) ? 'violence' : ['unrest', 'political'].includes(c) ? 'unrest' : c === 'crime' ? 'crime'
+    : ['storm', 'cyclone', 'flood', 'landslide', 'extreme_temp', 'wildfire', 'volcano', 'drought'].includes(c) ? 'weather' : c === 'earthquake' ? 'quake' : c === 'health' ? 'health' : 'other';
   /** Données Angor utiles à la question, pour un pays (et éventuellement un trajet entre deux villes). */
   function collect(iso, det, intents) {
     const r = RISK[iso] || {}, adv = r.advisories || {};
@@ -3309,7 +3359,8 @@
     const hospitals = (pr.hospitals || []).filter(h => !cities.length || cities.some(c => norm(h.city).includes(c.key))).concat(pr.hospitals || [])
       .filter((h, i, a) => a.findIndex(x => x.name === h.name) === i).slice(0, 5);
     return { iso, name: countryName(iso), level: r.level, levelLabel: r.level ? riskLabel(r.level) : '', adv, guide: g, practical: pr,
-      hospitals, events: evs.slice(0, 8), nEvents: evs.length, corridor, cities, provs, ongoing: EVENTS.some(e => e.country === iso && isOngoing(e)) };
+      hospitals, events: evs.slice(0, 8), nEvents: evs.length, corridor, cities, provs, ongoing: EVENTS.some(e => e.country === iso && isOngoing(e)),
+      sites: sitesIn(iso), upcoming: upcomingIn(iso), transport: r.transport || [] };
   }
   function contextText(c) {
     const L = [];
@@ -3319,6 +3370,17 @@
       (a.excerpt || []).forEach(x => L.push(`  [${src} sécurité] ${x}`));
       (a.health || []).forEach(x => L.push(`  [${src} santé] ${x}`));
     });
+    (c.transport || []).slice(0, 6).forEach(i => L.push(`AVIS ${i.kind === 'air' ? 'ESPACE AÉRIEN' : 'MARITIME'} ${i.source || ''}: ${[i.ref, i.title].filter(Boolean).join(' – ')}`
+      + `${(i.regions || []).length ? ' — zones ' + i.regions.map(z => z.fr || z.en).join(', ') : ''}${i.until ? ' — jusqu\'au ' + i.until : ''}`));
+    if (c.sites && c.sites.length) {
+      L.push(`SITES DE L'UTILISATEUR DANS CE PAYS (${c.sites.length}) — repères anonymes, à reprendre tels quels (ex. « SITE A ») et à citer [Vos sites] :`);
+      c.sites.forEach(x => L.push(`  ${x.label} — ${x.kind}${x.city ? ' près de ' + x.city : ''}, rayon ${x.s.radius_km || 50} km : ${x.hits.length} incident(s) sur 7 j`
+        + (x.hits.length ? ` ; le plus grave : ${new Date(x.hits[0].date).toISOString().slice(0, 10)} ${catLabel(x.hits[0].category)} gravité ${x.hits[0].severity}/4 à ${Math.round(x.km(x.hits[0]) || 0)} km — ${x.hits[0].title}` : '')));
+    }
+    if (c.upcoming && c.upcoming.length) {
+      L.push('À VENIR (annonces, vigilances et prévisions datées) — cite [À venir] :');
+      c.upcoming.forEach(e => L.push(`  - ${new Date(e.date).toISOString().slice(0, 16).replace('T', ' ')} UTC ${catLabel(e.category)} gravité ${e.severity}/4 à ${e.place || '?'} : ${e.title}`));
+    }
     if (c.corridor) L.push(`TRAJET: ${c.corridor.from} → ${c.corridor.to}, ~${c.corridor.km} km à vol d'oiseau`);
     L.push(`INCIDENTS ANGOR 30 J (${c.corridor ? 'corridor ±60 km' : c.cities.length ? 'rayon 100 km' : 'pays'}): ${c.nEvents}`);
     c.events.forEach(e => L.push(`  - ${new Date(e.date).toISOString().slice(0, 10)} ${catLabel(e.category)} gravité ${e.severity}/4 à ${e.place || '?'} : ${e.title}${e.confidence === 'low' ? ' (non vérifié)' : ''}`));
@@ -3382,7 +3444,14 @@
           ...c.hospitals.slice(0, 3).map(x => `${esc(x.name)}${x.city ? ' (' + esc(x.city) + ')' : ''}`)]));
       }
       if (all.includes('emergency') || all.includes('health')) parts.push(`<p><strong>${fr ? 'Urgences' : 'Emergency'}</strong> : ${esc((p.emergency || []).join(' · ') || '—')} · ${fr ? 'indicatif' : 'code'} ${esc((p.calling_code || []).join(', ') || '—')}</p>`);
-      if (all.includes('agenda')) {
+      if (c.sites.length && (all.includes('mysites') || all.includes('security') || all.includes('upcoming'))) {
+        parts.push(`<p><strong>${fr ? 'Vos sites dans ce pays' : 'Your sites in this country'}</strong></p>` + li(c.sites.map(x => `${esc(x.s.name || x.label)} — ${x.hits.length
+          ? (fr ? `${x.hits.length} incident(s) en 7 j, le plus grave : ` : `${x.hits.length} incident(s) in 7 d, most serious: `) + `<a href="#" data-buddy-event="${esc(x.hits[0].id)}">${esc(x.hits[0].title)}</a>`
+          : esc(fr ? 'rien de signalé en 7 j' : 'nothing reported in 7 d')}`)));
+      }
+      if (all.includes('upcoming') && c.upcoming.length) parts.push(`<p><strong>${fr ? 'À venir (annonces et vigilances)' : 'Coming up (announcements and warnings)'}</strong></p>`
+        + li(c.upcoming.map(e => `${esc(fmtDay(e.date.slice(0, 10)))} — <a href="#" data-buddy-event="${esc(e.id)}">${esc(e.title)}</a>`)));
+      if (all.includes('agenda') || all.includes('upcoming')) {
         const today = new Date().toISOString().slice(0, 10), end = new Date(Date.now() + 120 * 864e5).toISOString().slice(0, 10);
         const items = agendaItems(today, end, new Set([iso])).filter(e => e.iso === iso || (e.type === 'religious' && MUSLIM.has(iso))).slice(0, 10);
         parts.push(`<p><strong>${fr ? 'Agenda (4 prochains mois)' : 'Agenda (next 4 months)'}</strong></p>` + (items.length ? li(items.map(e => `${e.prec === 'year' ? esc(e.d.slice(0, 4)) + ` (${fr ? 'date à préciser' : 'date tbc'})` : esc(fmtDay(e.d))} — ${esc(agTitle(e))}${e.type === 'religious' ? ` <span class="muted">(${fr ? 'date indicative' : 'indicative date'})</span>` : ''}`)) : `<p class="muted">${esc(t('no_upcoming'))}</p>`));
@@ -3394,6 +3463,30 @@
     });
     return out.join('<hr>') + buddyExtras(det, intents) + `<p class="muted">${fr ? 'Réponse construite à partir des données Angor (avis officiels, incidents, fiches) — à vérifier avant décision.' : 'Answer built from Angor data — verify before deciding.'}</p>`;
   }
+  /** « Que faire ? » sur un événement grave : l'événement en tête du contexte, avec sa distance aux sites (repères). */
+  function focusText(e) {
+    const L = [`ÉVÉNEMENT EN QUESTION (l'utilisateur demande la conduite à tenir) : ${new Date(e.date).toISOString().slice(0, 16).replace('T', ' ')} UTC — ${catLabel(e.category)}, gravité ${e.severity}/4, ${e.place || countryName(e.country) || '?'} (${e.country || '?'}) — ${e.title}`];
+    const sum = e.summary_fr || (e.summary && !/^(Auto-detected|Detected in)/.test(e.summary) ? e.summary : '');
+    if (sum) L.push(`  Résumé : ${String(sum).slice(0, 400)}`);
+    L.push(`  Sources : ${(e.sources || []).length || 1} · cote ${e.admiralty || '?'}${e.verified ? ' · validé par l\'analyste' : ''}${isOngoing(e) ? ' · en cours' : ''}`);
+    const places = buddyPlaces(), near = (e._near || []).map(n => { const p = places.find(x => x.s.key === n.site.key); return p ? `${p.label} à ${Math.round(n.d)} km` : ''; }).filter(Boolean);
+    L.push(near.length ? `  Sites de l'utilisateur concernés : ${near.join(', ')}` : '  Aucun site de l\'utilisateur dans le rayon.');
+    L.push('Réponds par une conduite à tenir courte et concrète (5 points au plus) : maintenant, dans les 24 h, à qui en parler ; puis ce qu\'il faut surveiller.');
+    return L.join('\n');
+  }
+  function wtdLocal(e) {
+    const fr = state.lang === 'fr', w = WTD[wtdFamily(e.category)][fr ? 'fr' : 'en'];
+    const near = (e._near || []).slice(0, 3).map(n => `${esc(n.site.name)} (${Math.round(n.d)} km)`).join(', ');
+    return `<h4>${esc(fr ? 'Que faire ?' : 'What to do?')} — ${esc(e.title)}</h4>${near ? `<p>${esc(fr ? 'Vos sites concernés : ' : 'Your sites affected: ')}${near}</p>` : ''}${li(w.map(esc))}`
+      + `<p class="muted">${esc(fr ? 'Conduite générale, à adapter aux consignes des autorités et de votre employeur.' : 'General guidance, to adapt to instructions from the authorities and your employer.')}</p><hr>`;
+  }
+  /** Sous une réponse IA : la correspondance des repères cités (SITE A…) avec les vrais noms, visible ici seulement. */
+  function siteLegend(answer) {
+    const cited = [...new Set((String(answer).match(/\bSITE ([A-Z])\b/g) || []))];
+    if (!cited.length) return '';
+    const places = buddyPlaces(), rows = cited.map(c => { const p = places.find(x => x.label === c); return p ? `${esc(c)} = ${esc(p.s.name || '?')}` : ''; }).filter(Boolean);
+    return rows.length ? `<p class="muted">${esc(t('buddy_legend'))} ${rows.join(' · ')}</p>` : '';
+  }
   function mdToHtml(md) {
     let h = esc(md).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/^#{1,4} (.+)$/gm, '<h4>$1</h4>');
     h = h.replace(/(?:^|\n)((?:[-•] .+(?:\n|$))+)/g, (m, block) => `\n<ul>${block.trim().split('\n').map(l => `<li>${l.replace(/^[-•] /, '')}</li>`).join('')}</ul>\n`);
@@ -3403,15 +3496,21 @@
     await ensureBuddyData();
     await ensureOlderP();
     await new Promise(r => ensureCalendar(r));
-    const det = detect(q), intents = intentsOf(q);
+    const det = detect(q), intents = intentsOf(q), focus = buddy.focus; buddy.focus = null;
+    if (focus && focus.country && !det.isos.includes(focus.country)) det.isos.unshift(focus.country);
+    if (!det.isos.length && intents.includes('mysites')) {   // « mes sites » : les pays où l'utilisateur a le plus de sites
+      const n = {}; buddyPlaces().forEach(p => { const iso = placeIso(p); if (iso) n[iso] = (n[iso] || 0) + 1; });
+      det.isos.push(...Object.entries(n).sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0]));
+    }
+    det.isos = det.isos.slice(0, 2);
     if (det.isos.length) buddy.lastIso = det.isos[0];
-    if (!AI_URL || !det.isos.length) return { html: localAnswer(q, det, intents), mode: 'local' };
-    const ctx = det.isos.map(iso => contextText(collect(iso, det, intents.length ? intents : ['security']))).join('\n\n').slice(0, 14000);
+    if (!AI_URL || !det.isos.length) return { html: (focus ? wtdLocal(focus) : '') + localAnswer(q, det, intents), mode: 'local' };
+    const ctx = ((focus ? focusText(focus) + '\n\n' : '') + det.isos.map(iso => contextText(collect(iso, det, intents.length ? intents : ['security']))).join('\n\n')).slice(0, 14000);
     try {
       const answer = await aiCall('buddy', q, ctx, buddy.log.slice(-4).map(m => ({ role: m.role, content: m.text.slice(0, 1500) })));
-      return { html: mdToHtml(answer) + buddyExtras(det, intents), mode: 'ai', text: answer };
+      return { html: mdToHtml(answer) + siteLegend(answer) + buddyExtras(det, intents), mode: 'ai', text: answer };
     } catch (e) {
-      return { html: `<p class="muted">${t('buddy_ai_down')}</p>` + localAnswer(q, det, intents), mode: 'local' };
+      return { html: `<p class="muted">${t('buddy_ai_down')}</p>` + (focus ? wtdLocal(focus) : '') + localAnswer(q, det, intents), mode: 'local' };
     }
   }
   function renderBuddy() {
