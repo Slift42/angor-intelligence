@@ -19,6 +19,15 @@
       pc_title: 'Contexte du lieu', pc_none: 'Aucun autre incident connu à moins de 25 km dans les 30 jours précédents.',
       pc_count: n => `${n} autre${n > 1 ? 's' : ''} incident${n > 1 ? 's' : ''} à moins de 25 km dans les 30 jours précédents`,
       pc_load: 'Afficher les incidents précédents',
+      tab_brief: 'Mon briefing', br_since_visit: d => `Depuis votre dernière visite (${d})`, br_since_24h: 'Ces dernières 24 heures', br_since_7d: 'Ces 7 derniers jours',
+      br_total: (a, b, c) => `${a} nouveauté(s) près de vos sites · ${b} pays qui bougent · ${c} événement(s) grave(s) dans vos pays`, br_nothing: 'Rien de nouveau : tout est calme sur vos sites et vos pays.',
+      br_mode_visit: 'Dernière visite', br_mode_24: '24 h', br_mode_7: '7 jours', br_first: 'Première visite sur cet appareil : voici les dernières 24 heures. La prochaine fois, vous ne verrez que ce qui a changé.',
+      br_sites: 'Près de vos sites, trajets et points d’intérêt', br_sites_none: 'Rien de nouveau près de vos sites.', br_no_sites: 'Aucun site, trajet ni point d’intérêt enregistré : ajoutez-en dans « Mes analyses ».',
+      br_near: (d, n) => `à ${d} km de ${n}`, br_countries: 'Niveaux de risque et avis officiels', br_countries_none: 'Aucun niveau de risque ni avis officiel n’a bougé.',
+      br_visit_only: 'Les changements de niveau et d’avis se comparent à votre dernière visite : choisissez « Dernière visite ».', br_level: (a, b) => `Niveau ${a} → ${b}`,
+      br_adv_new: (s, l) => `Nouvel avis ${s} : niveau ${l}`, br_adv_move: (s, a, b) => `Avis ${s} : niveau ${a} → ${b}`, br_adv_gone: s => `Avis ${s} levé`,
+      br_serious: 'Événements graves dans vos pays', br_serious_none: 'Aucun nouvel événement grave dans vos pays.', br_watch_hint: 'Suivez des pays (étoile dans l’onglet Pays) ou enregistrez des sites pour voir ici leurs événements graves.',
+      br_mark: 'Tout marquer comme lu', br_device: 'Votre dernière visite est gardée sur cet appareil.',
       tab_alerts: 'Alertes', tab_ongoing: 'En cours', tab_countries: 'Pays', tab_news: 'Fil', tab_sites: 'Sites et points d’intérêt', tab_buddy: 'Travel buddy',
       buddy_title: 'My travel buddy', buddy_ph: 'Votre question (pays, ville, trajet…)', buddy_send: 'Envoyer', buddy_clear: 'Effacer',
       buddy_hello: 'Bonjour ! Posez-moi une question sur une destination : sécurité, trajet, santé, tenue, usages, urgences… Je réponds à partir des avis officiels (MEAE, FCDO, US), des incidents récents et des fiches pays.',
@@ -221,6 +230,15 @@
       pc_title: 'Place context', pc_none: 'No other known incident within 25 km in the previous 30 days.',
       pc_count: n => `${n} other incident${n > 1 ? 's' : ''} within 25 km in the previous 30 days`,
       pc_load: 'Show previous incidents',
+      tab_brief: 'My briefing', br_since_visit: d => `Since your last visit (${d})`, br_since_24h: 'In the last 24 hours', br_since_7d: 'In the last 7 days',
+      br_total: (a, b, c) => `${a} new near your sites · ${b} countries moving · ${c} serious event(s) in your countries`, br_nothing: 'Nothing new: all quiet at your sites and in your countries.',
+      br_mode_visit: 'Last visit', br_mode_24: '24 h', br_mode_7: '7 days', br_first: 'First visit on this device: here are the last 24 hours. Next time you will only see what has changed.',
+      br_sites: 'Near your sites, routes and points of interest', br_sites_none: 'Nothing new near your sites.', br_no_sites: 'No site, route or point of interest saved: add some in “My Analytics”.',
+      br_near: (d, n) => `${d} km from ${n}`, br_countries: 'Risk levels and official advisories', br_countries_none: 'No risk level or official advisory has moved.',
+      br_visit_only: 'Level and advisory changes are compared with your last visit: choose “Last visit”.', br_level: (a, b) => `Level ${a} → ${b}`,
+      br_adv_new: (s, l) => `New ${s} advisory: level ${l}`, br_adv_move: (s, a, b) => `${s} advisory: level ${a} → ${b}`, br_adv_gone: s => `${s} advisory lifted`,
+      br_serious: 'Serious events in your countries', br_serious_none: 'No new serious event in your countries.', br_watch_hint: 'Follow countries (star in the Countries tab) or save sites to see their serious events here.',
+      br_mark: 'Mark all as read', br_device: 'Your last visit is kept on this device.',
       tab_alerts: 'Alerts', tab_ongoing: 'Ongoing', tab_countries: 'Countries', tab_news: 'Feed', tab_sites: 'Sites & points of interest', tab_buddy: 'Travel buddy',
       buddy_title: 'My travel buddy', buddy_ph: 'Your question (country, city, route…)', buddy_send: 'Send', buddy_clear: 'Clear',
       buddy_hello: 'Hi! Ask me about a destination: security, routes, health, dress code, customs, emergency numbers… I answer from official advice (MEAE, FCDO, US), recent incidents and country sheets.',
@@ -495,7 +513,7 @@
     if (['risk', 'pulse', 'meae', 'fcdo', 'us', 'de', 'none'].includes(P.get('layer'))) state.countryLayer = P.get('layer');
     if (BASEMAPS.includes(P.get('base'))) state.basemap = P.get('base');
     if (['fr', 'en'].includes(P.get('lang'))) state.lang = P.get('lang');
-    if (['alerts', 'ongoing', 'countries', 'news', 'sites', 'agenda', 'reports', 'trends', 'ew', 'air', 'sea', 'providers'].includes(P.get('tab'))) state.tab = P.get('tab');
+    if (['brief', 'alerts', 'ongoing', 'countries', 'news', 'sites', 'agenda', 'reports', 'trends', 'ew', 'air', 'sea', 'providers'].includes(P.get('tab'))) state.tab = P.get('tab');
     if (P.get('tab') === 'buddy') state.buddyOpen = true;   // v0.67 : le Travel buddy est une bulle de discussion sur la carte
     if (state.tab === 'ew') { state.tab = 'trends'; state.fsView = 'ew'; }   // v0.27 : l'alerte précoce est le niveau « subdivisions » des tendances
     if (P.get('focus')) state.crisisFocus = P.get('focus');
@@ -1435,12 +1453,119 @@
   }
 
   /* Quatre espaces (barre de gauche), chacun avec ses sous-onglets */
-  const SPACES = { veille: ['alerts', 'ongoing', 'news'], pays: ['countries', 'agenda', 'reports'], sites: ['sites'], anticipation: ['trends', 'analytics'], trafic: ['air', 'sea'], prestataires: ['providers'] };
+  /* ------------------------------------------------------------------ Mon briefing (v0.74)
+     « Ce qui a changé depuis votre dernière visite » : nouveaux événements près des sites, trajets et points d'intérêt,
+     niveaux de risque et avis officiels qui bougent dans les pays suivis, événements graves dans ces pays. La dernière
+     visite (date + niveaux et avis de chaque pays) est gardée sur l'appareil (localStorage « vs-brief ») quand on quitte
+     la page ; pendant la visite, la référence ne bouge pas (sessionStorage), même après un rechargement. */
+  const BRIEF_KEY = 'vs-brief';
+  function briefSnapshot() {
+    const levels = {}, adv = {};
+    Object.entries(RISK).forEach(([iso, r]) => {
+      levels[iso] = r.level;
+      const a = {}; Object.entries(r.advisories || {}).forEach(([src, x]) => { a[src] = x.base != null ? x.base : x.level; });
+      if (Object.keys(a).length) adv[iso] = a;
+    });
+    return { at: Date.now(), levels, adv };
+  }
+  const BRIEF = (() => {
+    let ref = null;
+    try { ref = JSON.parse(sessionStorage.getItem(BRIEF_KEY) || 'null'); } catch (e) { ref = null; }
+    if (!ref) { ref = store.get(BRIEF_KEY, null); try { if (ref) sessionStorage.setItem(BRIEF_KEY, JSON.stringify(ref)); } catch (e) { /* navigation privée */ } }
+    return { ref: ref && ref.at ? ref : null, mode: 'visit' };
+  })();
+  // visiteur qui revient : la carte s'ouvre sur son briefing (sauf lien vers un onglet précis)
+  if (BRIEF.ref && !new URLSearchParams(location.search).get('tab') && state.tab === 'alerts') state.tab = 'brief';
+  function saveBriefVisit() { if (D && Object.keys(RISK).length) store.set(BRIEF_KEY, briefSnapshot()); }
+  window.addEventListener('pagehide', saveBriefVisit);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveBriefVisit(); });
+  function briefSince() {
+    if (BRIEF.mode === '7d') return Date.now() - 7 * 864e5;
+    if (BRIEF.mode === '24h' || !BRIEF.ref) return Date.now() - 864e5;
+    return BRIEF.ref.at;
+  }
+  const isNewSince = (e, since) => Date.parse(e.first_seen || e.date) > since;
+  function briefCountries() {
+    const set = new Set(state.watch);
+    allSites().forEach(s => { const iso = s.country || (s.lat != null ? countryAtPoint(s.lat, s.lon) : null); if (iso) set.add(iso); });
+    return set;
+  }
+  function briefData() {
+    const since = briefSince(), visit = BRIEF.mode === 'visit' && BRIEF.ref, follow = briefCountries();
+    const ok = e => !e._false && !hiddenByReliable(e) && isNewSince(e, since);
+    const near = EVENTS.filter(e => ok(e) && e._near && e._near.length)
+      .sort((a, b) => b.severity - a.severity || a._near[0].d - b._near[0].d).slice(0, 25);
+    const nearIds = new Set(near.map(e => e.id));
+    const serious = EVENTS.filter(e => ok(e) && !nearIds.has(e.id) && e.severity >= 3 && follow.has(e.country))
+      .sort((a, b) => b.severity - a.severity || Date.parse(b.date) - Date.parse(a.date)).slice(0, 20);
+    const changes = [];
+    if (visit) {
+      const scope = follow.size ? [...follow] : Object.keys(RISK);
+      scope.forEach(iso => {
+        const r = RISK[iso]; if (!r) return;
+        const was = BRIEF.ref.levels[iso], items = [];
+        // sans pays suivi : seuls les mouvements qui touchent « Modéré » ou plus
+        if (was != null && was !== r.level && (follow.size || Math.max(was, r.level) >= 3)) items.push({ kind: r.level > was ? 'up' : 'down', text: t('br_level', riskLabel(was), riskLabel(r.level)) });
+        if (follow.size) {
+          const before = BRIEF.ref.adv[iso] || {}, now = {};
+          Object.entries(r.advisories || {}).forEach(([src, x]) => { now[src] = x.base != null ? x.base : x.level; });
+          Object.entries(now).forEach(([src, l]) => {
+            const b = before[src], name = src.split(' ')[0];
+            if (b == null && Object.keys(before).length) items.push({ kind: 'up', text: t('br_adv_new', name, l) });
+            else if (b != null && l !== b) items.push({ kind: l > b ? 'up' : 'down', text: t('br_adv_move', name, b, l) });
+          });
+          Object.keys(before).forEach(src => { if (now[src] == null) items.push({ kind: 'down', text: t('br_adv_gone', src.split(' ')[0]) }); });
+        }
+        if (items.length) changes.push({ iso, level: r.level, items });
+      });
+      changes.sort((a, b) => b.level - a.level);
+    }
+    return { since, visit, follow, near, serious, changes };
+  }
+  function briefCount() { if (!BRIEF.ref) return 0; const b = briefData(); return b.near.length + b.changes.length + b.serious.length; }
+  function briefItem(e) {
+    const place = e.place || countryName(e.country) || t('at_sea'), n = e._near && e._near[0];
+    return `<li class="alert${e._false ? ' is-false' : ''}" data-id="${esc(e.id)}"><span class="stripe" style="background:${sevColor(e.severity)}"></span>
+      <span class="ico" style="background:${sevColor(e.severity)}">${icon(cat(e.category).icon)}</span>
+      <div><div class="t">${ttl(e)}</div>${n ? `<div class="why near">${icon('map-pin', 13)}<span>${esc(t('br_near', Math.round(n.d), n.site.name || ''))}</span></div>` : ''}
+        <div class="m"><span>${esc(catLabel(e.category))}</span><span>${esc(place)}</span><span>${esc(ago(e.date))}</span><span class="rel">${e.verified && e.verified.status !== 'false' ? verBadge(e) : admBadge(e)}</span></div></div></li>`;
+  }
+  function renderBrief() {
+    const el = $('#brief'); if (!el) return;
+    const b = briefData(), hasSites = allSites().length + allCorridors().length > 0;
+    const when = BRIEF.ref ? new Date(BRIEF.ref.at).toLocaleString(state.lang === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+    const head = BRIEF.mode === 'visit' && BRIEF.ref ? t('br_since_visit', when) : BRIEF.mode === '7d' ? t('br_since_7d') : t('br_since_24h');
+    const total = b.near.length + b.changes.length + b.serious.length;
+    const sec = (title, body) => `<div class="brief-sec"><h3>${esc(title)}</h3>${body}</div>`;
+    el.innerHTML = `<div class="brief-head"><div><div class="brief-title">${esc(head)}</div><div class="hint">${esc(total ? t('br_total', b.near.length, b.changes.length, b.serious.length) : t('br_nothing'))}</div></div>
+        <div class="seg small" id="brief-mode">${[['visit', 'br_mode_visit'], ['24h', 'br_mode_24'], ['7d', 'br_mode_7']].map(([k, l]) => `<button data-mode="${k}" aria-pressed="${BRIEF.mode === k}"${k === 'visit' && !BRIEF.ref ? ' disabled' : ''}>${esc(t(l))}</button>`).join('')}</div></div>
+      ${!BRIEF.ref ? `<p class="hint">${esc(t('br_first'))}</p>` : ''}
+      ${sec(t('br_sites'), !hasSites ? `<p class="empty">${esc(t('br_no_sites'))}</p>` : b.near.length ? `<ol class="alert-list">${b.near.map(briefItem).join('')}</ol>` : `<p class="empty">${esc(t('br_sites_none'))}</p>`)}
+      ${sec(t('br_countries'), !b.visit ? `<p class="empty">${esc(t('br_visit_only'))}</p>` : b.changes.length ? `<ul class="brief-changes">${b.changes.map(c => `<li data-iso="${esc(c.iso)}"><span class="lvl" style="background:${riskColor(c.level)}">${c.level}</span><div><div class="n">${flagImg(c.iso)}${esc(countryName(c.iso) || c.iso)}</div>${c.items.map(x => `<div class="s ${x.kind}">${x.kind === 'up' ? '▲' : '▼'} ${esc(x.text)}</div>`).join('')}</div></li>`).join('')}</ul>` : `<p class="empty">${esc(t('br_countries_none'))}</p>`)}
+      ${sec(t('br_serious'), !b.follow.size ? `<p class="empty">${esc(t('br_watch_hint'))}</p>` : b.serious.length ? `<ol class="alert-list">${b.serious.map(briefItem).join('')}</ol>` : `<p class="empty">${esc(t('br_serious_none'))}</p>`)}
+      <div class="brief-foot"><button class="btn small" id="brief-read">${icon('check', 13)}${esc(t('br_mark'))}</button><span class="hint">${esc(t('br_device'))}</span></div>`;
+  }
+  function bindBrief() {
+    const el = $('#brief'); if (!el) return;
+    el.addEventListener('click', ev => {
+      const m = ev.target.closest('[data-mode]'); if (m && !m.disabled) { BRIEF.mode = m.dataset.mode; renderBrief(); return; }
+      if (ev.target.closest('#brief-read')) {
+        BRIEF.ref = briefSnapshot(); BRIEF.mode = 'visit';
+        try { sessionStorage.setItem(BRIEF_KEY, JSON.stringify(BRIEF.ref)); } catch (e) { /* navigation privée */ }
+        store.set(BRIEF_KEY, BRIEF.ref); renderBrief(); renderTabs(); return;
+      }
+      const li = ev.target.closest('.alert'); if (li) { openEvent(li.dataset.id); closePanelMobile(); return; }
+      const c = ev.target.closest('[data-iso]'); if (c) { openCountry(c.dataset.iso); closePanelMobile(); }
+    });
+  }
+
+  const SPACES = { veille: ['brief', 'alerts', 'ongoing', 'news'], pays: ['countries', 'agenda', 'reports'], sites: ['sites'], anticipation: ['trends', 'analytics'], trafic: ['air', 'sea'], prestataires: ['providers'] };
   const SPACE_ICON = { veille: 'siren', pays: 'globe', sites: 'building-2', anticipation: 'radar', trafic: 'plane', prestataires: 'handshake' };
-  const TAB_ICON = { alerts: 'siren', ongoing: 'radio-tower', countries: 'globe', news: 'newspaper', sites: 'building-2', buddy: 'message-circle', agenda: 'calendar', reports: 'book-open-text', trends: 'trending-up', ew: 'radar', analytics: 'chart-column', air: 'plane', sea: 'ship', providers: 'handshake' };
+  const TAB_ICON = { brief: 'sun', alerts: 'siren', ongoing: 'radio-tower', countries: 'globe', news: 'newspaper', sites: 'building-2', buddy: 'message-circle', agenda: 'calendar', reports: 'book-open-text', trends: 'trending-up', ew: 'radar', analytics: 'chart-column', air: 'plane', sea: 'ship', providers: 'handshake' };
   const spaceOf = tab => Object.keys(SPACES).find(k => SPACES[k].includes(tab)) || 'veille';
   const lastTab = store.get('vs-lasttab', {});
   function tabBadge(tab) {
+    if (tab === 'brief') return briefCount();
     return tab === 'sites' ? EVENTS.filter(e => inWindow(e) && e._near.length && e.severity >= 2 && !hiddenByReliable(e)).length
       : tab === 'ongoing' ? EVENTS.filter(e => isOngoing(e) && !hiddenByReliable(e)).length : 0;
   }
@@ -1464,6 +1589,7 @@
     $('#subtabs').innerHTML = SPACES[sp].map(k => { const n = tabBadge(k);
       return `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${icon(TAB_ICON[k], 15)}${esc(k === 'analytics' ? t('analytics') : t('tab_' + k))}${n ? `<span class="badge">${n}</span>` : ''}</button>`; }).join('');
     $$('.tab-body').forEach(s => { s.hidden = s.dataset.body !== state.tab; });
+    if (state.tab === 'brief') renderBrief();
     if (state.tab === 'agenda') renderAgenda();
     if (state.tab === 'reports') renderReports();
     if (state.tab === 'providers') renderProvidersTab();
@@ -2313,6 +2439,7 @@
   function refresh() { persist(); state.limit = 60; ensureArchives(renderAll); }
 
   function bind() {
+    bindBrief();
     $('#search .search-ico').innerHTML = icon('search');
     $('#drawer-close').innerHTML = icon('x');
     $('#btn-panel').innerHTML = icon('list');

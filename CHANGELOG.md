@@ -4,6 +4,23 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.74 – Mon briefing : ce qui a changé depuis votre dernière visite
+
+**Utilisateur.** Nouvel onglet **« Mon briefing »**, en tête de l'espace Veille ; la carte s'ouvre dessus quand on
+revient (sauf lien vers un autre onglet). Il montre, depuis la dernière visite sur cet appareil :
+- les **nouveaux événements près des sites, trajets et points d'intérêt** (distance et site indiqués), les plus graves
+  et les plus proches d'abord ;
+- les **niveaux de risque et avis officiels qui ont bougé** dans les pays suivis (étoile de l'onglet Pays) et les pays
+  des sites : niveau qui monte ou descend, avis nouveau, relevé, abaissé ou levé ;
+- les **événements graves** (gravité élevée ou critique) dans ces pays.
+On peut aussi regarder les 24 dernières heures ou les 7 derniers jours. « Tout marquer comme lu » repart de maintenant.
+La dernière visite (date, niveaux et avis de chaque pays) est gardée sur l'appareil, rien n'est envoyé ; pendant une
+visite, la référence ne bouge pas, même après un rechargement. Le compteur de l'onglet donne le nombre de nouveautés.
+
+**Développeur.** `docs/app.js` : `briefSnapshot`, `briefData`, `renderBrief` (clé `vs-brief` en localStorage, copie
+de session en sessionStorage, enregistrement sur `pagehide` et `visibilitychange`) ; un événement est « nouveau » d'après
+`first_seen` (première collecte), sinon sa date. `?tab=brief` ouvre l'onglet.
+
 ## v0.73 – Les hausses attendues apprennent des bilans
 
 **Utilisateur.** La hausse d'appels annoncée par une pré-alerte n'était apprise que sur les dossiers clos. Elle apprend
