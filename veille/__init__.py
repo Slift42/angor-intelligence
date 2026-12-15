@@ -10,6 +10,7 @@ Organisation :
 - risk.py        : note de risque pays (1 Minimal → 5 Extrême)
 - pulse.py       : indice de stabilité « Pulse » (0-100), tendance et causes
 - quality.py     : validations de l'analyste (config/verified.json) et cotation de l'Amirauté (A1-F6)
+- source_watch.py : veille des sources (jamais réussies, en échec, vides, muettes) → « État des sources », message du lundi
 - notify.py      : alertes Telegram / e-mail, point quotidien, alertes Pulse
 - crises.py      : chronologies de crise (incidents liés sur plusieurs jours)
 - agenda.py      : jours fériés, élections, fêtes religieuses, échéances de l'analyste
@@ -28,4 +29,4 @@ Organisation :
                    contrôle par IA, PDF, Word, envoi par e-mail
 """
 
-__version__ = "0.77"
+__version__ = "0.78"

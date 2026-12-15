@@ -4,6 +4,22 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.78 – Veille des sources : les sources muettes ou cassées signalées d'elles-mêmes (non publiée)
+
+**Utilisateur.**
+- **« État des sources »** s'ouvre sur une rubrique **« À réparer ou désactiver »** : les sources qui n'ont jamais réussi,
+  celles en échec depuis 3 jours, celles qui répondent sans jamais rien produire, et celles devenues **muettes** (elles
+  produisaient, et plus rien depuis 3 jours, ou depuis 3 fois leur rythme habituel pour une source qui ne produit que
+  certains jours). Les indicateurs structurels jamais chargés (cas d'école : prix du PAM) y figurent aussi. Dans la
+  liste complète, ces sources ont un point orange et leur état (« muette depuis 5 j »…).
+- **Chaque lundi** (à partir de 7 h UTC), Stef reçoit sur les canaux des alertes la liste des sources à examiner ; rien
+  n'est envoyé si tout va bien. La séance autonome suivante répare ou désactive chaque source signalée, avec un motif.
+
+**Développeur.** Nouveau `veille/source_watch.py` (`track`, `assess`, `silent_after`, `indicators_health`, `apply`,
+`weekly`, liste `QUIET_OK` des alertes saisonnières) ; `collecte.py` : suivi après chaque tentative, `sources_watch` et
+`status[].watch` publiés dans data.js (sans l'historique des jours productifs, gardé dans `data/store.json`) ;
+`docs/app.js` : rubrique `#sources-watch` d'`openHealth`, libellés `sw_*` (fr, en). Plan qualité P0, ligne 4.
+Tests : `tests/test_source_watch.py`.
 ## v0.77 – Une note pays et sa tendance ; onglet Trafic retiré
 
 **Utilisateur.**
