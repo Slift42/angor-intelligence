@@ -139,7 +139,9 @@
       <div class="row" style="margin-top:8px"><select class="i" id="add-watch" style="max-width:320px">${countryOpts('', 'Ajouter un pays…')}</select></div>
       <h3>Déplacements prévus (pays)</h3><div class="chips" id="travel">${chips(prefs.travel_countries, 't')}</div>
       <div class="row" style="margin-top:8px"><select class="i" id="add-travel" style="max-width:320px">${countryOpts('', 'Ajouter un pays…')}</select></div>
-      <label class="switch"><input type="checkbox" name="digest" ${prefs.digest !== false ? 'checked' : ''}><span>Recevoir le point quotidien</span></label>
+      <h3 id="synthese" style="scroll-margin-top:72px">Synthèse par e-mail</h3>
+      <label class="f" style="max-width:320px">Fréquence<select class="i" name="brief_email"><option value="off">Jamais</option><option value="daily">Chaque matin</option><option value="weekly">Chaque lundi matin</option></select></label>
+      <p class="hint">« Mon briefing » envoyé à votre adresse entre 6 h et 8 h (heure de Paris) : nouveautés près des sites et trajets enregistrés dans votre compte, niveaux de risque et avis qui bougent, événements graves dans vos pays suivis. Aucun e-mail quotidien les jours sans nouveauté.</p>
       <button class="btn primary" type="submit">Enregistrer les préférences</button>
       <p class="hint">Vos préférences s'appliquent sur tous vos appareils (téléphone, ordinateur) à la prochaine ouverture de la carte.</p></form>
     <div class="card"><h2>Notifications et position</h2><div id="m-dev"></div>
@@ -160,6 +162,8 @@
     fp.lang.value = prefs.lang || ls.get('vs-lang', 'fr'); fp.theme.value = prefs.theme || '';
     fp.hours.value = String(prefs.hours || ls.get('vs-hours', 72)); fp.basemap.value = prefs.basemap || ls.get('vs-basemap', 'detail');
     fp.alert_min_severity.value = String(prefs.alert_min_severity || 3);
+    fp.brief_email.value = ['daily', 'weekly'].includes(prefs.brief_email) ? prefs.brief_email : 'off';   // v0.79 : jamais activée d'office
+    if (location.hash === '#synthese') $('#synthese').scrollIntoView();   // lien « arrêter » des e-mails
     let watchList = watch.slice(), travel = (prefs.travel_countries || []).slice();
     const redrawChips = () => { $('#watch').innerHTML = chips(watchList, 'w'); $('#travel').innerHTML = chips(travel, 't'); };
     $('#add-watch').addEventListener('change', ev => { if (ev.target.value && !watchList.includes(ev.target.value)) watchList.push(ev.target.value); ev.target.value = ''; redrawChips(); });
@@ -173,12 +177,14 @@
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(fp).entries());
       const np = Object.assign({}, prefs, { lang: d.lang, theme: d.theme || null, hours: +d.hours, basemap: d.basemap, base_country: d.base_country || null,
-        alert_min_severity: +d.alert_min_severity, digest: !!d.digest, watch: watchList, travel_countries: travel });
+        alert_min_severity: +d.alert_min_severity, brief_email: d.brief_email, watch: watchList, travel_countries: travel });
+      delete np.digest;   // ancienne case « point quotidien », jamais reliée à un envoi
       try {
         P = await A.updateProfile({ prefs: np }); Object.assign(prefs, np);
         ls.set('vs-lang', np.lang); ls.set('vs-hours', np.hours); ls.set('vs-basemap', np.basemap); ls.set('vs-watch', watchList);
         if (np.theme) { ls.set('vs-theme', np.theme); document.documentElement.dataset.theme = np.theme; }
-        msg($('#m-prefs'), 'Préférences enregistrées.', 'ok');
+        const empty = np.brief_email !== 'off' && !watchList.length && !(P.sites || []).length && !(P.corridors || []).length;
+        msg($('#m-prefs'), empty ? 'Préférences enregistrées. Pour que la synthèse ait un contenu, ajoutez des pays suivis ou enregistrez vos sites dans votre compte.' : 'Préférences enregistrées.', empty ? 'info' : 'ok');
       } catch (e) { msg($('#m-prefs'), e.message); }
     });
     $('#f-profile').addEventListener('submit', async ev => {
