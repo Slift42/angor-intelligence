@@ -137,6 +137,12 @@
       drv_cat: (c, d) => `Hausse : ${c} (+${d} pts pondérés en 7 j)`, drv_adv: (s, a, b, d) => `Avis ${s} : niveau ${a} → ${b} (${d})`,
       pulse_scale: ['Très instable', 'Instable', 'Fragile', 'Plutôt stable', 'Stable'],
       sort_risk: 'Note (plus élevée)', sort_trend: 'Tendance (plus forte hausse)', trend_up: 'en hausse', trend_down: 'en baisse', trend_flat: 'stable',
+      wk_title: 'La semaine en un coup d’œil', wk_none: 'Aucun incident sur les 7 derniers jours.', wk_day: n => `${n} incident(s)`,
+      wk_auto: (n, g, peak, cats) => `${n} incident(s) en 7 jours, dont ${g} de gravité élevée ou critique${peak ? ` ; pic le ${peak}` : ''}${cats ? ` ; surtout : ${cats}` : ''}.`,
+      wk_top: 'Faits marquants de la semaine', wk_of: d => `Incidents du ${d}`, wk_all: 'Toute la semaine',
+      wk_ai: 'Brief de la semaine (IA)', wk_ai_busy: 'Rédaction…', wk_ai_fail: 'IA indisponible pour le moment.',
+      wk_ai_note: 'Rédigé par l’IA à partir des seuls faits ci-dessus et des avis officiels ; sources entre crochets. À vérifier avant décision.',
+      wk_q: name => `Brief de la semaine pour ${name} : en 4 à 6 phrases, ce qui s’est passé ces 7 derniers jours, la tendance et les points d’attention pour une entreprise présente dans le pays. Cite les sources entre crochets.`,
       trend_title: 'Note et tendance du risque', trend_line: (d7, d30) => `Variation du risque : ${d7} points sur 7 jours · ${d30} sur 30 jours`,
       trend_hint: 'Note de 1 à 5 : avis officiels et activité des 7 derniers jours. Tendance : la dynamique des 7 derniers jours (avis qui changent, activité sécuritaire comparée aux 3 semaines précédentes, aléas). « En hausse » = le risque augmente.',
       trend_drivers: 'Ce qui fait bouger la tendance', trend_na: 'Tendance disponible après 7 jours d’historique.',
@@ -358,6 +364,12 @@
       drv_cat: (c, d) => `Rise: ${c} (+${d} weighted pts in 7 d)`, drv_adv: (s, a, b, d) => `${s} advisory: level ${a} → ${b} (${d})`,
       pulse_scale: ['Very unstable', 'Unstable', 'Fragile', 'Fairly stable', 'Stable'],
       sort_risk: 'Score (highest)', sort_trend: 'Trend (sharpest rise)', trend_up: 'rising', trend_down: 'easing', trend_flat: 'stable',
+      wk_title: 'The week at a glance', wk_none: 'No incident over the last 7 days.', wk_day: n => `${n} incident(s)`,
+      wk_auto: (n, g, peak, cats) => `${n} incident(s) in 7 days, ${g} of them high or critical${peak ? `; peak on ${peak}` : ''}${cats ? `; mostly: ${cats}` : ''}.`,
+      wk_top: 'Key events of the week', wk_of: d => `Incidents on ${d}`, wk_all: 'Whole week',
+      wk_ai: 'Brief of the week (AI)', wk_ai_busy: 'Writing…', wk_ai_fail: 'AI unavailable for now.',
+      wk_ai_note: 'Written by AI from the facts above and official advisories only; sources in brackets. Check before deciding.',
+      wk_q: name => `Brief of the week for ${name}: in 4 to 6 sentences, what happened over the last 7 days, the trend and the points of attention for a company operating in the country. Cite sources in brackets.`,
       trend_title: 'Risk score and trend', trend_line: (d7, d30) => `Risk change: ${d7} points over 7 days · ${d30} over 30 days`,
       trend_hint: 'Score from 1 to 5: official advisories and activity over the last 7 days. Trend: the momentum over 7 days (changing advisories, security activity versus the previous 3 weeks, hazards). “Rising” = risk is increasing.',
       trend_drivers: 'What moves the trend', trend_na: 'Trend available after 7 days of history.',
@@ -2048,6 +2060,7 @@
       </div>
       ${hotSection(iso)}
       ${trendSection(iso)}
+      ${weekSection(iso)}
       ${(cs => cs.length ? `<div class="d-sec"><h3>${icon('activity', 14)} ${t('chrono_title')}</h3><ul class="mini-list">${cs.map(c => `<li data-crisis="${c.id}"><span class="dot" style="background:${sevColor(c.max_severity)}"></span><span class="t">${esc(crisisTitle(c))}</span><span class="w">${trendChip(c)}</span></li>`).join('')}</ul></div>` : '')(CRISES.filter(c => c.country === iso).slice(0, 5))}
       ${providersSection(iso)}
       ${upcomingSection(iso)}
@@ -2532,6 +2545,14 @@
       }
       const wtd = ev.target.closest('[data-wtd]');
       if (wtd) { const e = EVENTS.find(x => x.id === wtd.dataset.wtd); if (e) { toggleBuddy(true); buddy.focus = e; sendBuddy(t('wtd_q', e.title, e.place || countryName(e.country) || '')); } return; }
+      const wkd = ev.target.closest('[data-wk-day]');
+      if (wkd) { const { days, by } = weekData(wkd.dataset.wkIso), i = +wkd.dataset.wkDay, sec = wkd.closest('.wk-sec'), on = wkd.classList.contains('on');
+        sec.querySelectorAll('.wk-day.on').forEach(b => b.classList.remove('on'));
+        if (!on) wkd.classList.add('on');
+        sec.querySelector('.wk-list').innerHTML = on ? weekList(weekData(wkd.dataset.wkIso).evs, t('wk_top')) : weekList(by[i], t('wk_of', wkDay(days[i], true)));
+        return; }
+      const wka = ev.target.closest('[data-wk-ai]');
+      if (wka) { weekAi(wka.dataset.wkAi, wka); return; }
       const hev = ev.target.closest('[data-hot-ev]');
       if (hev) { ev.preventDefault(); openEvent(hev.dataset.hotEv); return; }
       const pcl = ev.target.closest('[data-ctxload]');
@@ -2936,6 +2957,70 @@
     return `<div class="d-sec hot-sec"><h3>${icon('flame', 14)} ${esc(t('hot_title'))} · ${esc(t('hot_n', h.n))}</h3><ul class="plain">${h.families.map(hotFamLine).join('')}</ul><div class="hint">${esc(t('hot_hint'))}</div></div>`;
   }
   const hotChip = iso => HOT_OF[iso] ? `<span class="hot-chip" title="${esc(t('hot_n', HOT_OF[iso].n))}">${icon('flame', 11)}${esc(t('hot_chip'))}</span>` : '';
+  /* Brief pays en un clic (v0.86, plan P0 n° 14, idée reprise de World Monitor) : frise des 7 derniers jours dans la fiche
+     pays, résumé automatique, faits marquants, et synthèse rédigée par le relais IA (tâche « brief ») en citant les sources.
+     Rien de l'utilisateur n'est envoyé à l'IA : le pays, ses avis officiels et les faits publics de la semaine. */
+  const WEEK_AI = {};
+  const srcNames = e => [...new Set((e.sources || []).map(x => x.name === 'Press (via GDELT)' ? hostOf(x.url) : x.name).filter(Boolean))];
+  function weekData(iso) {
+    const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+    const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(d0); d.setDate(d0.getDate() - 6 + i); return d; });
+    const evs = EVENTS.filter(e => e.country === iso && e._t >= days[0].getTime() && !hiddenByReliable(e));
+    const by = days.map((d, i) => evs.filter(e => e._t >= d.getTime() && (i === 6 || e._t < days[i + 1].getTime())));
+    return { days, evs, by };
+  }
+  const wkLoc = () => (state.lang === 'fr' ? 'fr-FR' : 'en-GB');
+  const wkDay = (d, long) => d.toLocaleDateString(wkLoc(), long ? { weekday: 'long', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric' });
+  function weekList(list, head) {
+    const top = list.slice().sort((a, b) => b.severity - a.severity || b._t - a._t).slice(0, 6);
+    return `<div class="small wk-head"><strong>${esc(head)}</strong></div><ul class="mini-list">${top.map(e => `<li data-event="${esc(e.id)}"><span class="dot" style="background:${sevColor(e.severity)}"></span><span class="t">${ttl(e)}</span><span class="w">${esc(new Date(e._t).toLocaleDateString(wkLoc(), { day: 'numeric', month: 'short' }))}</span></li>`).join('')}</ul>`;
+  }
+  function weekAiHtml(text) {
+    return esc(text).split(/\n{2,}/).map(p => `<p>${p.replace(/\n/g, '<br>').replace(/\[([^\]\n]{1,60})\]/g, '<span class="wk-cite">[$1]</span>')}</p>`).join('');
+  }
+  function weekSection(iso) {
+    const { days, evs, by } = weekData(iso);
+    const max = Math.max(1, ...by.map(x => x.length));
+    const cells = by.map((list, i) => {
+      const top = list.reduce((m, e) => Math.max(m, e.severity), 0);
+      return `<button type="button" class="wk-day${i === 6 ? ' today' : ''}" data-wk-day="${i}" data-wk-iso="${iso}" ${list.length ? '' : 'disabled'} aria-label="${esc(wkDay(days[i], true) + ' · ' + t('wk_day', list.length))}">
+        <span class="wk-bar"><i style="height:${list.length ? Math.max(8, Math.round(list.length / max * 100)) : 0}%;background:${top ? sevColor(top) : 'transparent'}"></i></span>
+        <span class="wk-n">${list.length}</span><span class="wk-d">${esc(wkDay(days[i]))}</span></button>`;
+    }).join('');
+    const peakI = by.reduce((b, x, i) => (x.length > by[b].length ? i : b), 0);
+    const peak = by[peakI].length > 1 && by.filter(x => x.length === by[peakI].length).length === 1;   // pic net seulement
+    const cats = Object.entries(evs.reduce((m, e) => (m[e.category] = (m[e.category] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]).slice(0, 3)
+      .map(([c]) => catLabel(c)).join(', ');
+    const auto = evs.length ? t('wk_auto', evs.length, evs.filter(e => e.severity >= 3).length, peak ? wkDay(days[peakI], true) : '', cats) : t('wk_none');
+    const cached = WEEK_AI[iso];
+    return `<div class="d-sec wk-sec" id="wk-${iso}"><h3>${icon('calendar', 14)} ${t('wk_title')}</h3>
+      <div class="wk-strip">${cells}</div><p class="small wk-auto">${esc(auto)}</p>
+      <div class="wk-list">${evs.length ? weekList(evs, t('wk_top')) : ''}</div>
+      ${AI_URL && evs.length ? `<div class="wk-ai-box">${cached ? `<div class="wk-ai">${weekAiHtml(cached)}</div><div class="hint">${esc(t('wk_ai_note'))}</div>`
+        : `<button type="button" class="btn small" data-wk-ai="${iso}">${icon('message-circle', 13)}${esc(t('wk_ai'))}</button>`}</div>` : ''}</div>`;
+  }
+  function weekContext(iso) {
+    const { days, evs } = weekData(iso), r = RISK[iso], tr = trendOf(iso), fr = state.lang === 'fr';
+    const d = x => x.toLocaleDateString(wkLoc(), { day: '2-digit', month: '2-digit' });
+    const lines = [`${fr ? 'PAYS' : 'COUNTRY'} : ${countryName(iso) || iso}.` + (r ? ` ${fr ? 'Niveau de risque Angor' : 'Angor risk level'} : ${r.level}/5 (${riskLabel(r.level)}).` : '')
+      + (tr ? ` ${fr ? 'Tendance' : 'Trend'} : ${t('trend_' + tr.kind)} (${fr ? 'variation du risque' : 'risk change'} ${tr.d7 > 0 ? '-' : '+'}${Math.abs(tr.d7)} ${fr ? 'points sur 7 jours' : 'points over 7 days'}).` : '')];
+    const adv = Object.entries((r && r.advisories) || {}).map(([src, a]) => `[${src}] ${fr ? 'niveau' : 'level'} ${a.level}/${a.scale || 4}${a.label ? ' – ' + a.label : ''}`);
+    if (adv.length) lines.push((fr ? 'AVIS OFFICIELS : ' : 'OFFICIAL ADVISORIES: ') + adv.join(' ; '));
+    lines.push(`${fr ? 'FAITS DES 7 DERNIERS JOURS' : 'EVENTS OF THE LAST 7 DAYS'} (${d(days[0])} – ${d(days[6])}), ${fr ? 'du plus grave au moins grave' : 'most serious first'} :`);
+    evs.slice().sort((a, b) => b.severity - a.severity || b._t - a._t).slice(0, 40).forEach(e => {
+      const title = (fr ? e.title_fr : e.title_en) || e.title;
+      lines.push(`- ${d(new Date(e._t))} · ${sevLabel(e.severity)} · ${catLabel(e.category)}${e.place ? ' · ' + e.place : ''} · « ${String(title).slice(0, 200)} » [${srcNames(e).slice(0, 3).join(', ') || e.source || 'Angor'}]`);
+    });
+    return lines.join('\n');
+  }
+  async function weekAi(iso, btn) {
+    btn.disabled = true; btn.textContent = t('wk_ai_busy');
+    try {
+      WEEK_AI[iso] = await aiCall('brief', t('wk_q', countryName(iso) || iso), weekContext(iso));
+      const box = btn.closest('.wk-ai-box');
+      if (box) box.innerHTML = `<div class="wk-ai">${weekAiHtml(WEEK_AI[iso])}</div><div class="hint">${esc(t('wk_ai_note'))}</div>`;
+    } catch (e) { btn.textContent = t('wk_ai_fail'); }
+  }
   function trendSection(iso) {
     const p = PULSE[iso], tr = trendOf(iso), r = RISK[iso]; if (!p && !r) return '';
     const fmt = v => v == null ? '—' : (v > 0 ? '+' : '') + v;

@@ -77,7 +77,7 @@ Sprint 2 (janvier)
     dictionnaire des villes) ; part des fiches « pays seul » suivie comme indicateur.
 13. ✅ v0.85 – 🤖 **Alertes de seuil** (idée World Monitor) : un pays suivi dont la note change ou dont la tendance passe « en hausse »
     → e-mail ou webhook.
-14. 🤖 **Brief pays en un clic** (idée World Monitor) : frise des 7 derniers jours dans la fiche pays + synthèse rédigée
+14. ✅ v0.86 – 🤖 **Brief pays en un clic** (idée World Monitor) : frise des 7 derniers jours dans la fiche pays + synthèse rédigée
     par le relais IA (tâche « brief » existante), en citant les sources.
 15. 🤖 **Profils d'affichage** (idée World Monitor « variantes ») : « Plateau », « Sûreté des sites », « Voyageurs » :
     onglets, calques et rubriques du briefing adaptés ; les autres onglets derrière « Plus ».
