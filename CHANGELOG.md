@@ -6,8 +6,6 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 
 ## v0.83 – Alertes et synthèse dans Teams, Slack ou un webhook (non publiée)
 
-(v0.80 à v0.82 : points chauds, palette Ctrl+K, page « Fiabilité mesurée », PR n° 59 à 61.)
-
 **Utilisateur.** « Mon compte » → **Teams, Slack, webhook** : coller l'adresse du webhook entrant de son canal.
 - **Alertes** : chaque nouvel événement de gravité élevée ou critique près des sites, trajets et points d'intérêt enregistrés
   dans le compte, une seule fois, regroupés en un message court (distance, nom du site, lieu, heure, lien vers la carte).
@@ -21,6 +19,51 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 `brief_mail.heading` partagés par les deux canaux. Table `webhooks` : **exécuter `supabase/webhooks.sql`** (sans elle, la page
 affiche « Pas encore activé » et le robot ne fait rien). Mémoire `state.webhooks` (empreintes seulement). Format du webhook
 libre : `doc/DONNEES.md`, § 5. Plan qualité P0, ligne 3. Tests : `tests/test_webhooks.py`.
+
+## v0.82 – Page « Fiabilité mesurée » : ce qu'Angor a vu venir, et ce qu'il a raté
+
+**Utilisateur.** Nouvelle page **Fiabilité mesurée** (lien dans le sommaire de la page Méthode) : sur 60 jours, le
+nombre de pré-alertes vérifiées, la part confirmée par les faits, les incidents graves non anticipés et les pré-alertes
+non vérifiables (zones peu couvertes). Un tableau par chaîne de risque donne la précision, la détection et la compétence
+face à une prévision naïve ; une chaîne n'est jugée qu'à partir de 8 pré-alertes vérifiées (« trop tôt pour conclure »
+avant). Trois listes d'exemples récents, erreurs comprises : vu venir (avec la preuve), fausses alertes, non anticipés.
+Le nombre de sources pénalisées ou renforcées par l'apprentissage est affiché. La page est **réservée aux comptes
+validés** tant que Stef ne l'a pas relue ; la rendre publique se fait en ajoutant `fiabilite.js` à `PUBLIC` dans
+`veille/vault.py`. Plan qualité P0, ligne 7 (les résultats du jeu de test de 100 fiches s'y ajouteront avec la ligne 6).
+
+**Développeur.** `veille/fiabilite.py` (`payload`, `write` → `docs/data/fiabilite.js`, `VS_FIAB`), appelé par
+`veille/chains.py` après la vérification des anticipations ; `collecte.py` passe `source_quality` au contexte des
+chaînes. Page `docs/fiabilite.html` + `docs/fiabilite.js`, ajoutée aux pages traduites (`tools/i18n_build.py`).
+Tests : `tests/test_fiabilite.py`.
+
+## v0.81 – Palette Ctrl+K : tout retrouver au clavier
+
+**Utilisateur.** **Ctrl+K** (Cmd+K sur Mac) ou **/** ouvre la recherche de partout. Vide, elle propose un accès rapide
+(onglets, Travel buddy, mode fiable, thème, points chauds). En tapant, elle trouve désormais aussi les **onglets**, les
+**actions**, les **crises en cours** et les **points chauds**, en plus des pays, sites, villes, événements et rapports.
+Flèches haut et bas pour choisir, Entrée pour ouvrir, Échap pour fermer. Idée reprise de World Monitor (l'idée
+seulement). Plan qualité P0, ligne 8.
+
+**Développeur.** `docs/app.js` : `paletteTabs`, `PALETTE_ACTS`, `markSearch`, `openPalette` ; `runSearch` étendue.
+Tests : `tests/test_palette.py`.
+
+## v0.80 – Points chauds : quand plusieurs natures de signaux convergent
+
+**Utilisateur.** Un pays devient un **point chaud** quand au moins 3 familles de signaux indépendantes s'y allument en
+48 heures : incidents de sécurité, aléas naturels, santé, infrastructures, cyber, avis officiel aux voyageurs relevé,
+chaîne de risque en pré-alerte. Un seul flux qui s'emballe (beaucoup d'articles sur une même manifestation) ne suffit
+pas. On les voit :
+- en tête de **« Mon briefing »** (vos pays suivis et ceux de vos sites d'abord) ; le résumé et le compteur de l'onglet
+  en tiennent compte ;
+- dans la **liste des pays** (pastille « point chaud ») ;
+- dans la **fiche pays** : les familles allumées, chacune avec sa fiche la plus grave (cliquable), l'avis relevé ou la
+  chaîne en cause.
+
+Idée reprise de World Monitor (« convergence ») : l'idée seulement, aucun code (licence AGPL). Plan qualité P0, ligne 5.
+
+**Développeur.** `veille/hotspots.py` (`compute`) appelé par `collecte.py` → `hotspots` dans data.js ; chaînes lues dans
+`data/chains*.json` du passage précédent ; avis relevés lus dans `state.pulse_adv_changes`. `docs/app.js` : `HOT`,
+`hotSection`, `hotChip`, rubrique du briefing. Tests : `tests/test_hotspots.py`.
 
 ## v0.79 – Synthèse programmée : « Mon briefing » par e-mail
 

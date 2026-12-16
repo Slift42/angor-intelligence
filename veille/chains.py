@@ -416,6 +416,10 @@ def run(events, agenda_events, settings, log, now=None, data_dir=DATA, publish_p
                 pbc.update({c["code"]: points_for(c, wpts) for c in wch})
                 pbc.update({c["code"]: points_for(c, spts) for c in sch})
                 _, _, bilan = foresight_verif.run(results + world, defs, pbc, events, now, log, data_dir)
+                if publish_page and bilan:   # v0.82 : page « Fiabilité » (docs/data/fiabilite.js, réservé aux comptes)
+                    from . import fiabilite
+                    names = {c["code"]: (c.get("nom") or {}).get("fr") for c in defs}
+                    fiabilite.write(bilan, names, (context or {}).get("source_quality"), now, log)
             except Exception as exc:
                 log(f"  Apprentissage : sauté ({type(exc).__name__})")
         if publish_page:   # étape 3 : page « Risques à venir » (docs/data/chains.js, réservé aux comptes validés)

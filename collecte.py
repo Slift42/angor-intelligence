@@ -15,10 +15,11 @@ import json
 import os
 import sys
 import time
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
 from veille import (__version__, accounts, agenda, ai, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, crises, early_warning, enrich, foresight, indicators, legal, notify, providers, robots,
-                    practical, press, profiles, reports, transport,
+                    hotspots, practical, press, profiles, reports, transport,
                     publish, pulse, quality, risk, risk_history, source_watch, triage, vault, webhooks)
 from veille.connectors import REGISTRY, Context
 from veille.dedupe import dedupe
@@ -137,6 +138,14 @@ def pause_seconds(streak, error=None):
     if error and "RobotsDisallowed" in error:
         return 86400   # interdit par le site : inutile de réessayer souvent
     return PAUSES_S.get(streak, 86400)
+
+
+def _safe_hotspots(events, store, now):
+    try:
+        return hotspots.compute(events, store["state"], now, Path(__file__).resolve().parent / "data")
+    except Exception as exc:   # jamais bloquant
+        print(f"  Points chauds : sautés ({type(exc).__name__}: {exc})")
+        return []
 
 
 def main():
@@ -400,6 +409,8 @@ def main():
         "country_stats": analytics.country_stats(all_events, now), "archives": archives,
         "analytics": analytics.global_series(all_events, now),
         "pulse": pulse_idx,
+        # v0.80 : points chauds (au moins 3 familles de signaux en 48 h) ; chaînes du passage précédent (data/chains*.json)
+        "hotspots": _safe_hotspots(events, store, now),
         "verified": {k: {x: v[x] for x in ("status", "severity", "category", "note", "date", "admiralty") if x in v}
                      for k, v in verified.items()},
     }
@@ -441,6 +452,7 @@ def main():
     chains.run(payload["events"], agenda_events, settings, log, now, world_step=True,   # + monde (v0.34), sécurité (v0.35)
                context={"countries": country_risk, "pulse": pulse_idx, "transport": transport.flags(store["state"]),
                         "news": payload["news"],     # v0.49 : alertes des CERT nationaux (chaîne cyber)
+                        "source_quality": payload.get("source_quality"),   # v0.82 : page « Fiabilité »
                         "indicators": ind})          # v0.63 : prix du PAM (chaîne vie chère)
     try:  # Angor Coordination : faisceaux d'anticipation évalués par le robot (organisations volontaires seulement)
         coordination.run(payload, agenda_events, settings, log)

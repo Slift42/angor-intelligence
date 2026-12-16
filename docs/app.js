@@ -14,13 +14,18 @@
   /* ------------------------------------------------------------------ textes */
   const I18N = {
     fr: {
-      search_ph: 'Rechercher un pays, une ville, un événement…',
+      search_ph: 'Rechercher un pays, une ville, un événement… (Ctrl+K)', sr_quick: 'Accès rapide', sr_tabs: 'Onglets', sr_actions: 'Actions', sr_crises: 'En cours', sr_hot: 'Points chauds',
+      act_buddy: 'Poser une question au Travel buddy', act_reliable: 'Mode fiable (activer ou couper)', act_theme: 'Thème clair ou sombre', act_lang: 'Passer en anglais', act_help: 'Aide', act_refresh: 'Recharger les données',
       crisis_major: 'Crise majeure', crisis_crisis: 'Crise', crisis_alert: 'Alerte', loading_archive: 'Chargement de l’historique…',
       pc_title: 'Contexte du lieu', pc_none: 'Aucun autre incident connu à moins de 25 km dans les 30 jours précédents.',
       pc_count: n => `${n} autre${n > 1 ? 's' : ''} incident${n > 1 ? 's' : ''} à moins de 25 km dans les 30 jours précédents`,
       pc_load: 'Afficher les incidents précédents',
+      hot_title: 'Points chauds', hot_chip: 'point chaud', hot_n: n => `${n} familles de signaux convergent en 48 h`,
+      hot_hint: 'Pays où au moins 3 natures de signaux indépendantes s’allument en 48 h : incidents de sécurité, aléas, santé, infrastructures, cyber, avis officiel relevé, chaîne de risque en pré-alerte.',
+      hot_none: 'Aucun point chaud en ce moment.', hot_fam: { securite: 'Sécurité', avis: 'Avis officiel relevé', chaine: 'Chaîne de risque', aleas: 'Aléas naturels', sante: 'Santé', infrastructures: 'Infrastructures', cyber: 'Cyber' },
+      hot_adv: (s, a, b) => `${s} : niveau ${a} → ${b}`, hot_chain: (c, p) => `${c}${p ? ' (' + p + ')' : ''}`,
       tab_brief: 'Mon briefing', br_since_visit: d => `Depuis votre dernière visite (${d})`, br_since_24h: 'Ces dernières 24 heures', br_since_7d: 'Ces 7 derniers jours',
-      br_total: (a, b, c) => `${a} nouveauté(s) près de vos sites · ${b} pays qui bougent · ${c} événement(s) grave(s) dans vos pays`, br_nothing: 'Rien de nouveau : tout est calme sur vos sites et vos pays.',
+      br_total: (a, b, c) => `${a} nouveauté(s) près de vos sites · ${b} pays qui bougent · ${c} événement(s) grave(s) dans vos pays`, br_nothing: 'Rien de nouveau : tout est calme sur vos sites et vos pays.', br_hot_only: n => `Rien de nouveau près de vos sites, mais ${n} de vos pays ${n > 1 ? 'sont des points chauds' : 'est un point chaud'}.`,
       br_mode_visit: 'Dernière visite', br_mode_24: '24 h', br_mode_7: '7 jours', br_first: 'Première visite sur cet appareil : voici les dernières 24 heures. La prochaine fois, vous ne verrez que ce qui a changé.',
       br_sites: 'Près de vos sites, trajets et points d’intérêt', br_sites_none: 'Rien de nouveau près de vos sites.', br_no_sites: 'Aucun site, trajet ni point d’intérêt enregistré : ajoutez-en dans « Mes analyses ».',
       br_near: (d, n) => `à ${d} km de ${n}`, br_countries: 'Niveaux de risque et avis officiels', br_countries_none: 'Aucun niveau de risque ni avis officiel n’a bougé.',
@@ -230,13 +235,18 @@
       period_long: { 24: 'Dernières 24 heures', 72: 'Dernières 72 heures', 168: '7 derniers jours', 720: '30 derniers jours', 2160: '3 derniers mois', 4320: '6 derniers mois', 8760: '12 derniers mois', all: 'Tout l\'historique' }, range_custom: 'Période personnalisée…'
     },
     en: {
-      search_ph: 'Search a country, city or event…',
+      search_ph: 'Search a country, city or event… (Ctrl+K)', sr_quick: 'Quick access', sr_tabs: 'Tabs', sr_actions: 'Actions', sr_crises: 'Ongoing', sr_hot: 'Hotspots',
+      act_buddy: 'Ask the Travel buddy', act_reliable: 'Reliable mode (on or off)', act_theme: 'Light or dark theme', act_lang: 'Switch to French', act_help: 'Help', act_refresh: 'Reload the data',
       crisis_major: 'Major crisis', crisis_crisis: 'Crisis', crisis_alert: 'Alert', loading_archive: 'Loading history…',
       pc_title: 'Place context', pc_none: 'No other known incident within 25 km in the previous 30 days.',
       pc_count: n => `${n} other incident${n > 1 ? 's' : ''} within 25 km in the previous 30 days`,
       pc_load: 'Show previous incidents',
+      hot_title: 'Hotspots', hot_chip: 'hotspot', hot_n: n => `${n} kinds of signals converging in 48 h`,
+      hot_hint: 'Countries where at least 3 independent kinds of signals light up within 48 h: security incidents, hazards, health, infrastructure, cyber, a raised official advisory, a risk chain on pre-alert.',
+      hot_none: 'No hotspot right now.', hot_fam: { securite: 'Security', avis: 'Official advisory raised', chaine: 'Risk chain', aleas: 'Natural hazards', sante: 'Health', infrastructures: 'Infrastructure', cyber: 'Cyber' },
+      hot_adv: (s, a, b) => `${s}: level ${a} → ${b}`, hot_chain: (c, p) => `${c}${p ? ' (' + p + ')' : ''}`,
       tab_brief: 'My briefing', br_since_visit: d => `Since your last visit (${d})`, br_since_24h: 'In the last 24 hours', br_since_7d: 'In the last 7 days',
-      br_total: (a, b, c) => `${a} new near your sites · ${b} countries moving · ${c} serious event(s) in your countries`, br_nothing: 'Nothing new: all quiet at your sites and in your countries.',
+      br_total: (a, b, c) => `${a} new near your sites · ${b} countries moving · ${c} serious event(s) in your countries`, br_nothing: 'Nothing new: all quiet at your sites and in your countries.', br_hot_only: n => `Nothing new near your sites, but ${n} of your countries ${n > 1 ? 'are hotspots' : 'is a hotspot'}.`,
       br_mode_visit: 'Last visit', br_mode_24: '24 h', br_mode_7: '7 days', br_first: 'First visit on this device: here are the last 24 hours. Next time you will only see what has changed.',
       br_sites: 'Near your sites, routes and points of interest', br_sites_none: 'Nothing new near your sites.', br_no_sites: 'No site, route or point of interest saved: add some in “My Analytics”.',
       br_near: (d, n) => `${d} km from ${n}`, br_countries: 'Risk levels and official advisories', br_countries_none: 'No risk level or official advisory has moved.',
@@ -495,6 +505,9 @@
     analyst: /[?&]analyste?=1/.test(location.search) || store.get('vs-analyst', false)
   };
   const PULSE = (D && D.pulse) || {};
+  // v0.80 : points chauds (veille/hotspots.py) : au moins 3 familles de signaux dans un pays en 48 h
+  const HOT = (D && Array.isArray(D.hotspots)) ? D.hotspots : [];
+  const HOT_OF = Object.fromEntries(HOT.map(h => [h.iso, h]));
   const CRISES = (D && D.crises) || [];
   const CRISIS_OF = {};
   CRISES.forEach(c => c.events.forEach(id => { if (!CRISIS_OF[id] || CRISIS_OF[id].status !== 'active') CRISIS_OF[id] = c; }));
@@ -1575,7 +1588,11 @@
     }
     return { since, visit, follow, near, serious, changes };
   }
-  function briefCount() { if (!BRIEF.ref) return 0; const b = briefData(); return b.near.length + b.changes.length + b.serious.length; }
+  function briefCount() {
+    if (!BRIEF.ref) return 0;
+    const b = briefData();
+    return b.near.length + b.changes.length + b.serious.length + HOT.filter(h => b.follow.has(h.iso)).length;
+  }
   function briefItem(e) {
     const place = e.place || countryName(e.country) || t('at_sea'), n = e._near && e._near[0];
     return `<li class="alert${e._false ? ' is-false' : ''}" data-id="${esc(e.id)}"><span class="stripe" style="background:${sevColor(e.severity)}"></span>
@@ -1589,10 +1606,14 @@
     const when = BRIEF.ref ? new Date(BRIEF.ref.at).toLocaleString(state.lang === 'en' ? 'en-GB' : 'fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
     const head = BRIEF.mode === 'visit' && BRIEF.ref ? t('br_since_visit', when) : BRIEF.mode === '7d' ? t('br_since_7d') : t('br_since_24h');
     const total = b.near.length + b.changes.length + b.serious.length;
+    HOT.forEach(h => { h.follow = b.follow.has(h.iso) ? 1 : 0; });   // pays suivis et pays des sites d'abord
+    const hotFollow = HOT.filter(h => h.follow).length;
     const sec = (title, body) => `<div class="brief-sec"><h3>${esc(title)}</h3>${body}</div>`;
-    el.innerHTML = `<div class="brief-head"><div><div class="brief-title">${esc(head)}</div><div class="hint">${esc(total ? t('br_total', b.near.length, b.changes.length, b.serious.length) : t('br_nothing'))}</div></div>
+    el.innerHTML = `<div class="brief-head"><div><div class="brief-title">${esc(head)}</div><div class="hint">${esc(total ? t('br_total', b.near.length, b.changes.length, b.serious.length) : hotFollow ? t('br_hot_only', hotFollow) : t('br_nothing'))}</div></div>
         <div class="seg small" id="brief-mode">${[['visit', 'br_mode_visit'], ['24h', 'br_mode_24'], ['7d', 'br_mode_7']].map(([k, l]) => `<button data-mode="${k}" aria-pressed="${BRIEF.mode === k}"${k === 'visit' && !BRIEF.ref ? ' disabled' : ''}>${esc(t(l))}</button>`).join('')}</div></div>
       ${!BRIEF.ref ? `<p class="hint">${esc(t('br_first'))}</p>` : ''}
+      ${HOT.length ? sec(t('hot_title'), `<ul class="brief-changes">${HOT.slice().sort((a, b) => b.follow - a.follow || b.score - a.score).slice(0, 6)
+        .map(h => `<li data-iso="${esc(h.iso)}"><span class="lvl hot">${icon('flame', 14)}</span><div><div class="n">${flagImg(h.iso)}${esc(countryName(h.iso) || h.iso)}</div><div class="s">${esc(h.families.map(f => (t('hot_fam') || {})[f.kind] || f.kind).join(' · '))}</div></div></li>`).join('')}</ul>`) : ''}
       ${sec(t('br_sites'), !hasSites ? `<p class="empty">${esc(t('br_no_sites'))}</p>` : b.near.length ? `<ol class="alert-list">${b.near.map(briefItem).join('')}</ol>` : `<p class="empty">${esc(t('br_sites_none'))}</p>`)}
       ${sec(t('br_countries'), !b.visit ? `<p class="empty">${esc(t('br_visit_only'))}</p>` : b.changes.length ? `<ul class="brief-changes">${b.changes.map(c => `<li data-iso="${esc(c.iso)}"><span class="lvl" style="background:${riskColor(c.level)}">${c.level}</span><div><div class="n">${flagImg(c.iso)}${esc(countryName(c.iso) || c.iso)}</div>${c.items.map(x => `<div class="s ${x.kind}">${x.kind === 'up' ? '▲' : '▼'} ${esc(x.text)}</div>`).join('')}</div></li>`).join('')}</ul>` : `<p class="empty">${esc(t('br_countries_none'))}</p>`)}
       ${sec(t('br_serious'), !b.follow.size ? `<p class="empty">${esc(t('br_watch_hint'))}</p>` : b.serious.length ? `<ol class="alert-list">${b.serious.map(briefItem).join('')}</ol>` : `<p class="empty">${esc(t('br_serious_none'))}</p>`)}
@@ -1812,7 +1833,7 @@
       const n = (c.security || 0) + (c.hazards || 0);
       return `<li class="country-row" data-iso="${x.iso}"><span class="lvl" style="background:${riskColor(x.r.level)}">${x.r.level}</span>
         <div><div class="n">${flagImg(x.iso)}${esc(x.name)}${state.watch.has(x.iso) ? `<span class="star-mini">${icon('star', 11)}</span>` : ''}${cov[x.iso] && cov[x.iso].level === 'low' ? ` <span class="cov-low" title="${esc(t('cov_low_tip'))}">${esc(t('cov_low'))}</span>` : ''}</div><div class="s">${esc(riskLabel(x.r.level))}${adv ? ` · ${adv}` : ''}</div></div>
-        <div class="s">${riskTrendChip(x.iso)}${n ? `<div>${esc(t('n_alerts', n))}</div>` : ''}</div></li>`;
+        <div class="s">${hotChip(x.iso)}${riskTrendChip(x.iso)}${n ? `<div>${esc(t('n_alerts', n))}</div>` : ''}</div></li>`;
     }).join('') : `<li class="empty">${state.countryWatch && !state.watch.size ? t('watch_empty') : t('no_data')}</li>`;
   }
 
@@ -2025,6 +2046,7 @@
         ${r && r.basis === 'analyst' ? `<div class="notice" style="border-style:solid">${t('analyst')}</div>` : ''}
         ${r && r.data_quality === 'events-only' ? `<div class="notice">${t('events_only')}</div>` : ''}
       </div>
+      ${hotSection(iso)}
       ${trendSection(iso)}
       ${(cs => cs.length ? `<div class="d-sec"><h3>${icon('activity', 14)} ${t('chrono_title')}</h3><ul class="mini-list">${cs.map(c => `<li data-crisis="${c.id}"><span class="dot" style="background:${sevColor(c.max_severity)}"></span><span class="t">${esc(crisisTitle(c))}</span><span class="w">${trendChip(c)}</span></li>`).join('')}</ul></div>` : '')(CRISES.filter(c => c.country === iso).slice(0, 5))}
       ${providersSection(iso)}
@@ -2239,12 +2261,24 @@
 
   /* ------------------------------------------------------------------ recherche */
   /* Recherche unique : pays, villes, incidents, rapports, vos sites. */
+  /* Palette Ctrl+K (v0.81, P0 n° 8 ; idée reprise de World Monitor, aucun code repris) : la recherche trouve aussi les
+     onglets, les actions, les crises en cours et les points chauds ; flèches haut et bas, Entrée ; Ctrl+K, Cmd+K ou « / »
+     l'ouvrent de partout, vide = accès rapide. */
+  const paletteTabs = () => Object.values(SPACES).flat().map(k => ({ k, label: k === 'analytics' ? t('analytics') : t('tab_' + k) }));
+  const PALETTE_ACTS = [['buddy', 'message-circle'], ['reliable', 'shield-check'], ['theme', 'moon'], ['lang', 'globe'], ['refresh', 'refresh-cw'], ['help', 'circle-help']];
   function runSearch(q) {
     const box = $('#search-results');
     const n = norm(q || '').trim();
-    if (n.length < 2) { box.hidden = true; return; }
-    const has = txt => norm(txt || '').includes(n);
     const head = k => `<div class="sr-h">${esc(t(k))}</div>`;
+    const tabBtn = x => `<button data-tab-go="${x.k}">${icon(TAB_ICON[x.k] || 'layout-list', 14)}${esc(x.label)}<span class="kind">${esc(t('sr_tabs'))}</span></button>`;
+    const actBtn = ([k, ic]) => `<button data-act="${k}">${icon(ic, 14)}${esc(t('act_' + k))}<span class="kind">${esc(t('sr_actions'))}</span></button>`;
+    if (n.length < 2) {
+      if (!box.dataset.palette) { box.hidden = true; return; }
+      const hot = HOT.slice(0, 3).map(h => `<button data-country="${h.iso}">${icon('flame', 14)}${flagImg(h.iso)}${esc(countryName(h.iso) || h.iso)}<span class="kind">${esc(t('sr_hot'))}</span></button>`);
+      box.innerHTML = head('sr_quick') + paletteTabs().slice(0, 6).map(tabBtn).join('') + PALETTE_ACTS.slice(0, 3).map(actBtn).join('') + (hot.length ? head('sr_hot') + hot.join('') : '');
+      box.hidden = false; markSearch(0); return;
+    }
+    const has = txt => norm(txt || '').includes(n);
     const cs = COUNTRIES.features.map(f => f.properties).filter(p => has(p.name_fr) || has(p.name_en) || (p.iso2 || '').toLowerCase() === n).slice(0, 4)
       .map(p => `<button data-country="${p.iso2}">${RISK[p.iso2] ? `<span class="pill" style="background:${riskColor(RISK[p.iso2].level)}">${RISK[p.iso2].level}</span>` : ''}${flagImg(p.iso2)}${esc(p['name_' + state.lang])}<span class="kind">${t('country')}</span></button>`);
     const sites = allSites().concat(allCorridors()).filter(x => has(x.name)).slice(0, 3)
@@ -2256,9 +2290,24 @@
       .map(e => `<button data-event="${esc(e.id)}"><span class="pill" style="background:${sevColor(e.severity)}">${e.severity}</span>${ttl(e)}<span class="kind">${esc(ago(e.date))}</span></button>`);
     const rs = ((window.VS_REPORTS || {}).items || []).filter(r => has(r.t) || has((repOrg(r) || {}).n) || (r.c || []).some(c => has(countryName(c)))).slice(0, 4)
       .map(r => `<button data-report-url="${esc(r.u)}">${icon('book-open-text', 14)}${trHtml(r.t, r.l)}<span class="kind">${esc(repOrg(r).n)}</span></button>`);
-    const blocks = [[cs, 'sr_countries'], [sites, 'sr_sites'], [cities, 'sr_cities'], [es, 'sr_events'], [rs, 'sr_reports']].filter(([l]) => l.length);
+    const tabs = paletteTabs().filter(x => has(x.label)).slice(0, 4).map(tabBtn);
+    const acts = PALETTE_ACTS.filter(([k]) => has(t('act_' + k))).slice(0, 3).map(actBtn);
+    const crs = CRISES.filter(c => has(crisisTitle(c)) || has(countryName(c.country))).slice(0, 3)
+      .map(c => `<button data-crisis-go="${esc(c.id)}">${icon('activity', 14)}${flagImg(c.country)}${esc(crisisTitle(c))}<span class="kind">${esc(t('sr_crises'))}</span></button>`);
+    const blocks = [[cs, 'sr_countries'], [tabs, 'sr_tabs'], [acts, 'sr_actions'], [crs, 'sr_crises'], [sites, 'sr_sites'], [cities, 'sr_cities'], [es, 'sr_events'], [rs, 'sr_reports']].filter(([l]) => l.length);
     box.innerHTML = blocks.map(([l, k]) => head(k) + l.join('')).join('') || `<div class="empty">—</div>`;
-    box.hidden = false;
+    box.hidden = false; markSearch(0);
+  }
+  function markSearch(i) {
+    const bs = $$('#search-results button'); if (!bs.length) return;
+    const k = (i + bs.length) % bs.length;
+    bs.forEach((b, j) => b.classList.toggle('kb', j === k));
+    $('#search-results').dataset.sel = k;
+    if (i !== 0) bs.at(k).scrollIntoView({ block: 'nearest' });
+  }
+  function openPalette() {
+    const input = $('#search-input'); if (!input) return;
+    prepareSearch(); $('#search-results').dataset.palette = '1'; input.focus(); input.select(); runSearch(input.value);
   }
   function prepareSearch() {  // villes et rapports chargés au premier usage de la recherche
     if (!CITY_INDEX.length) ensureBuddyData().then(() => { const i = $('#search-input'); if (i.value) runSearch(i.value); });
@@ -2483,6 +2532,8 @@
       }
       const wtd = ev.target.closest('[data-wtd]');
       if (wtd) { const e = EVENTS.find(x => x.id === wtd.dataset.wtd); if (e) { toggleBuddy(true); buddy.focus = e; sendBuddy(t('wtd_q', e.title, e.place || countryName(e.country) || '')); } return; }
+      const hev = ev.target.closest('[data-hot-ev]');
+      if (hev) { ev.preventDefault(); openEvent(hev.dataset.hotEv); return; }
       const pcl = ev.target.closest('[data-ctxload]');
       if (pcl) { ensureOlder(() => openEvent(pcl.dataset.ctxload, false)); return; }
       const c = ev.target.closest('[data-country]'); const e = ev.target.closest('[data-event]'); const z = ev.target.closest('[data-zoom]');
@@ -2541,11 +2592,33 @@
     const input = $('#search-input');
     input.addEventListener('focus', prepareSearch, { once: true });
     input.addEventListener('input', () => runSearch(input.value));
-    input.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const first = $('#search-results button'); if (first) first.click(); } });
+    input.addEventListener('keydown', ev => {
+      const sel = +($('#search-results').dataset.sel || 0);
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); markSearch(sel + (ev.key === 'ArrowDown' ? 1 : -1)); return; }
+      if (ev.key === 'Enter') { const b = $$('#search-results button').at(sel) || $('#search-results button'); if (b) b.click(); }
+    });
+    input.addEventListener('blur', () => setTimeout(() => { delete $('#search-results').dataset.palette; }, 200));
+    document.addEventListener('keydown', ev => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || (document.activeElement || {}).isContentEditable;
+      if ((ev.key === 'k' || ev.key === 'K') && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); openPalette(); }
+      else if (ev.key === '/' && !typing) { ev.preventDefault(); openPalette(); }
+    });
     $('#search-results').addEventListener('click', ev => {
       const c = ev.target.closest('[data-country]'); const e = ev.target.closest('[data-event]');
       const ci = ev.target.closest('[data-city]'), rp = ev.target.closest('[data-report-url]'), si = ev.target.closest('[data-site-key]');
       if (c) openCountry(c.dataset.country); if (e) openEvent(e.dataset.event);
+      const tg = ev.target.closest('[data-tab-go]'), ac = ev.target.closest('[data-act]'), cr = ev.target.closest('[data-crisis-go]');
+      if (tg) { state.tab = tg.dataset.tabGo; renderTabs(); $('#app').classList.add('panel-open'); closeDrawer(); }
+      if (cr) openCrisis(cr.dataset.crisisGo);
+      if (ac) {
+        const k = ac.dataset.act;
+        if (k === 'buddy') toggleBuddy(true);
+        else if (k === 'reliable') { state.reliable = !state.reliable; refresh(); toast(state.reliable ? t('rel_on', 0) : t('rel_off')); }
+        else if (k === 'theme') $('#btn-theme').click();
+        else if (k === 'lang') $('#btn-lang').click();
+        else if (k === 'refresh') forceRefresh();
+        else if (k === 'help') location.href = helpPage();
+      }
       if (ci) { const [la, lo] = ci.dataset.city.split(',').map(Number); map.flyTo([la, lo], 10, { duration: 0.8 }); closePanelMobile(); }
       if (rp) window.open(rp.dataset.reportUrl, '_blank', 'noopener');
       if (si) { const x = allSites().concat(allCorridors()).find(y => y.key === si.dataset.siteKey);
@@ -2851,6 +2924,18 @@
     if (d.type === 'advisory') return t('drv_adv', d.source, d.from, d.to, fmtDay(d.date));
     return '';
   }
+  function hotFamLine(f) {
+    const label = (t('hot_fam') || {})[f.kind] || f.kind, top = f.top || {};
+    const detail = f.kind === 'avis' ? t('hot_adv', String(top.source || '').split(' ')[0], top.from, top.to)
+      : f.kind === 'chaine' ? t('hot_chain', top.code || '', top.place || '') : (top.title || '');
+    const link = top.id && EVENTS.some(e => e.id === top.id);
+    return `<li><strong>${esc(label)}</strong>${f.n > 1 ? ` <span class="muted">×${f.n}</span>` : ''} — ${link ? `<a href="#" data-hot-ev="${esc(top.id)}">${esc(detail)}</a>` : esc(detail)}</li>`;
+  }
+  function hotSection(iso) {
+    const h = HOT_OF[iso]; if (!h) return '';
+    return `<div class="d-sec hot-sec"><h3>${icon('flame', 14)} ${esc(t('hot_title'))} · ${esc(t('hot_n', h.n))}</h3><ul class="plain">${h.families.map(hotFamLine).join('')}</ul><div class="hint">${esc(t('hot_hint'))}</div></div>`;
+  }
+  const hotChip = iso => HOT_OF[iso] ? `<span class="hot-chip" title="${esc(t('hot_n', HOT_OF[iso].n))}">${icon('flame', 11)}${esc(t('hot_chip'))}</span>` : '';
   function trendSection(iso) {
     const p = PULSE[iso], tr = trendOf(iso), r = RISK[iso]; if (!p && !r) return '';
     const fmt = v => v == null ? '—' : (v > 0 ? '+' : '') + v;

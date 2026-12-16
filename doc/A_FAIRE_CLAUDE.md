@@ -7,7 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
-| 16/12/2026 | P0 n° 3 | **Teams, Slack, webhook** : un canal par compte (« Mon compte »), alertes graves près des sites et « Mon briefing », message de confirmation, état du dernier envoi, adresse gardée secrète (v0.83). Lignes 5, 7 et 8 en PR ouvertes (n° 59 à 61) : non reprises. Aucune source ajoutée | « Séance autonome 2026-12-16 : alertes et synthèse dans Teams, Slack ou un webhook (P0 n° 3) » |
+| 16/12/2026 | P0 n° 3 | **Teams, Slack, webhook** : un canal par compte (« Mon compte »), alertes graves près des sites et « Mon briefing », message de confirmation, état du dernier envoi, adresse gardée secrète (v0.83). Aucune source ajoutée | « Séance autonome 2026-12-16 : alertes et synthèse dans Teams, Slack ou un webhook (P0 n° 3) » |
 | 15/12/2026 (12 h) | P0 n° 2 | Synthèse programmée : « Mon briefing » par e-mail, chaque matin ou chaque lundi, réglage par compte, désactivé par défaut (v0.79). Ligne 4 (veille des sources) : PR n° 57, fusionnée (v0.78). Aucune source ajoutée | « Séance autonome 2026-12-15 : synthèse programmée par e-mail » |
 | 15/12/2026 | P0 n° 4 | **Veille des sources** (plan qualité du 15/12, ligne 4) : sources jamais réussies, en échec, vides ou muettes depuis 3 jours (ou 3 fois leur rythme habituel), indicateurs jamais chargés (PAM) → rubrique « À réparer ou désactiver » d'« État des sources » et message du lundi à Stef ; alertes saisonnières exclues du « muette » (`QUIET_OK`) (v0.78). Lignes 2 et 3 (synthèse par e-mail, webhooks) laissées : elles touchent « Mon compte » et Supabase, refondus par la PR n° 56 encore ouverte | « Séance autonome 2026-12-15 : veille des sources (P0 n° 4) » |
 | 14/12/2026 (12 h) | axe A/B | Chaîne `MENACE_MARITIME` (famille « maritime ») sur 29 ports et détroits du monde (`points_maritimes.json`, type `port`) : incidents visant des navires à moins de 300 km (NGA ASAM + presse, 20 langues) ET avis MARAD/ReCAAP ou accélération ; vérification « catégorie ET mot de navire » avec exclusions (camion-citerne, pirates informatiques, Detroit) (v0.64). Recherche de sources sans suite : canaux Telegram des ministères de la santé d'Ouganda et d'Éthiopie (aucun canal officiel confirmé), flux de l'OMS EMRO (page « news » figée depuis 2024, adresses des flux RSS non publiées) | « Séance autonome 2026-12-14 : chaîne de risque « piraterie, attaques de navires » » |
@@ -55,14 +55,14 @@ Sprint 1 (16 → 31 décembre)
 4. ✅ v0.78 – 🤖 **Veille des sources** : une source qui n'a jamais réussi, ou muette depuis 3 jours alors qu'elle produisait, est
    signalée dans « État des sources » et dans la synthèse hebdomadaire de Stef ; la séance autonome suivante la répare
    ou la désactive avec motif (cas d'école : prix du PAM jamais chargés).
-5. 🤖 **Points chauds** (convergence, idée World Monitor) : pays où au moins 3 familles de signaux s'allument en 48 h
+5. ✅ v0.80 – 🤖 **Points chauds** (convergence, idée World Monitor) : pays où au moins 3 familles de signaux s'allument en 48 h
    (incidents de sécurité, cyber, infrastructures, avis officiel qui monte, chaîne de risque en pré-alerte) → rubrique
    du briefing et badge sur la carte, avec la liste des signaux.
 6. 🤖👤 **Jeu de test de 100 événements** : Claude tire 100 fiches variées (pays, langues, familles, sources) avec une
    pré-étiquette ; Stef corrige (≈ 1 h) dans un tableau ; mesure mensuelle automatique (tri, catégorie, gravité, lieu).
-7. 🤖 **Page « fiabilité »** publique, générée par le robot : précision, détection, avance par chaîne (bilan des chaînes
+7. ✅ v0.82 – 🤖 **Page « fiabilité »** publique, générée par le robot : précision, détection, avance par chaîne (bilan des chaînes
    et onglet Bilan), résultats du jeu de test, erreurs comprises.
-8. 🤖 **Palette Ctrl+K** (idée World Monitor) : une recherche unique pays, villes, événements, sites, chaînes, onglets.
+8. ✅ v0.81 – 🤖 **Palette Ctrl+K** (idée World Monitor) : une recherche unique pays, villes, événements, sites, chaînes, onglets.
 
 Sprint 2 (janvier)
 9. 🤖 **Alertes par point d'intérêt côté serveur**, par compte (catégories, gravité minimale) ; e-mail et webhook.
