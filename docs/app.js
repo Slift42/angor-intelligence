@@ -14,7 +14,8 @@
   /* ------------------------------------------------------------------ textes */
   const I18N = {
     fr: {
-      search_ph: 'Rechercher un pays, une ville, un événement…',
+      search_ph: 'Rechercher un pays, une ville, un événement… (Ctrl+K)', sr_quick: 'Accès rapide', sr_tabs: 'Onglets', sr_actions: 'Actions', sr_crises: 'En cours', sr_hot: 'Points chauds',
+      act_buddy: 'Poser une question au Travel buddy', act_reliable: 'Mode fiable (activer ou couper)', act_theme: 'Thème clair ou sombre', act_lang: 'Passer en anglais', act_help: 'Aide', act_refresh: 'Recharger les données',
       crisis_major: 'Crise majeure', crisis_crisis: 'Crise', crisis_alert: 'Alerte', loading_archive: 'Chargement de l’historique…',
       pc_title: 'Contexte du lieu', pc_none: 'Aucun autre incident connu à moins de 25 km dans les 30 jours précédents.',
       pc_count: n => `${n} autre${n > 1 ? 's' : ''} incident${n > 1 ? 's' : ''} à moins de 25 km dans les 30 jours précédents`,
@@ -234,7 +235,8 @@
       period_long: { 24: 'Dernières 24 heures', 72: 'Dernières 72 heures', 168: '7 derniers jours', 720: '30 derniers jours', 2160: '3 derniers mois', 4320: '6 derniers mois', 8760: '12 derniers mois', all: 'Tout l\'historique' }, range_custom: 'Période personnalisée…'
     },
     en: {
-      search_ph: 'Search a country, city or event…',
+      search_ph: 'Search a country, city or event… (Ctrl+K)', sr_quick: 'Quick access', sr_tabs: 'Tabs', sr_actions: 'Actions', sr_crises: 'Ongoing', sr_hot: 'Hotspots',
+      act_buddy: 'Ask the Travel buddy', act_reliable: 'Reliable mode (on or off)', act_theme: 'Light or dark theme', act_lang: 'Switch to French', act_help: 'Help', act_refresh: 'Reload the data',
       crisis_major: 'Major crisis', crisis_crisis: 'Crisis', crisis_alert: 'Alert', loading_archive: 'Loading history…',
       pc_title: 'Place context', pc_none: 'No other known incident within 25 km in the previous 30 days.',
       pc_count: n => `${n} other incident${n > 1 ? 's' : ''} within 25 km in the previous 30 days`,
@@ -2259,12 +2261,24 @@
 
   /* ------------------------------------------------------------------ recherche */
   /* Recherche unique : pays, villes, incidents, rapports, vos sites. */
+  /* Palette Ctrl+K (v0.81, P0 n° 8 ; idée reprise de World Monitor, aucun code repris) : la recherche trouve aussi les
+     onglets, les actions, les crises en cours et les points chauds ; flèches haut et bas, Entrée ; Ctrl+K, Cmd+K ou « / »
+     l'ouvrent de partout, vide = accès rapide. */
+  const paletteTabs = () => Object.values(SPACES).flat().map(k => ({ k, label: k === 'analytics' ? t('analytics') : t('tab_' + k) }));
+  const PALETTE_ACTS = [['buddy', 'message-circle'], ['reliable', 'shield-check'], ['theme', 'moon'], ['lang', 'globe'], ['refresh', 'refresh-cw'], ['help', 'circle-help']];
   function runSearch(q) {
     const box = $('#search-results');
     const n = norm(q || '').trim();
-    if (n.length < 2) { box.hidden = true; return; }
-    const has = txt => norm(txt || '').includes(n);
     const head = k => `<div class="sr-h">${esc(t(k))}</div>`;
+    const tabBtn = x => `<button data-tab-go="${x.k}">${icon(TAB_ICON[x.k] || 'layout-list', 14)}${esc(x.label)}<span class="kind">${esc(t('sr_tabs'))}</span></button>`;
+    const actBtn = ([k, ic]) => `<button data-act="${k}">${icon(ic, 14)}${esc(t('act_' + k))}<span class="kind">${esc(t('sr_actions'))}</span></button>`;
+    if (n.length < 2) {
+      if (!box.dataset.palette) { box.hidden = true; return; }
+      const hot = HOT.slice(0, 3).map(h => `<button data-country="${h.iso}">${icon('flame', 14)}${flagImg(h.iso)}${esc(countryName(h.iso) || h.iso)}<span class="kind">${esc(t('sr_hot'))}</span></button>`);
+      box.innerHTML = head('sr_quick') + paletteTabs().slice(0, 6).map(tabBtn).join('') + PALETTE_ACTS.slice(0, 3).map(actBtn).join('') + (hot.length ? head('sr_hot') + hot.join('') : '');
+      box.hidden = false; markSearch(0); return;
+    }
+    const has = txt => norm(txt || '').includes(n);
     const cs = COUNTRIES.features.map(f => f.properties).filter(p => has(p.name_fr) || has(p.name_en) || (p.iso2 || '').toLowerCase() === n).slice(0, 4)
       .map(p => `<button data-country="${p.iso2}">${RISK[p.iso2] ? `<span class="pill" style="background:${riskColor(RISK[p.iso2].level)}">${RISK[p.iso2].level}</span>` : ''}${flagImg(p.iso2)}${esc(p['name_' + state.lang])}<span class="kind">${t('country')}</span></button>`);
     const sites = allSites().concat(allCorridors()).filter(x => has(x.name)).slice(0, 3)
@@ -2276,9 +2290,24 @@
       .map(e => `<button data-event="${esc(e.id)}"><span class="pill" style="background:${sevColor(e.severity)}">${e.severity}</span>${ttl(e)}<span class="kind">${esc(ago(e.date))}</span></button>`);
     const rs = ((window.VS_REPORTS || {}).items || []).filter(r => has(r.t) || has((repOrg(r) || {}).n) || (r.c || []).some(c => has(countryName(c)))).slice(0, 4)
       .map(r => `<button data-report-url="${esc(r.u)}">${icon('book-open-text', 14)}${trHtml(r.t, r.l)}<span class="kind">${esc(repOrg(r).n)}</span></button>`);
-    const blocks = [[cs, 'sr_countries'], [sites, 'sr_sites'], [cities, 'sr_cities'], [es, 'sr_events'], [rs, 'sr_reports']].filter(([l]) => l.length);
+    const tabs = paletteTabs().filter(x => has(x.label)).slice(0, 4).map(tabBtn);
+    const acts = PALETTE_ACTS.filter(([k]) => has(t('act_' + k))).slice(0, 3).map(actBtn);
+    const crs = CRISES.filter(c => has(crisisTitle(c)) || has(countryName(c.country))).slice(0, 3)
+      .map(c => `<button data-crisis-go="${esc(c.id)}">${icon('activity', 14)}${flagImg(c.country)}${esc(crisisTitle(c))}<span class="kind">${esc(t('sr_crises'))}</span></button>`);
+    const blocks = [[cs, 'sr_countries'], [tabs, 'sr_tabs'], [acts, 'sr_actions'], [crs, 'sr_crises'], [sites, 'sr_sites'], [cities, 'sr_cities'], [es, 'sr_events'], [rs, 'sr_reports']].filter(([l]) => l.length);
     box.innerHTML = blocks.map(([l, k]) => head(k) + l.join('')).join('') || `<div class="empty">—</div>`;
-    box.hidden = false;
+    box.hidden = false; markSearch(0);
+  }
+  function markSearch(i) {
+    const bs = $$('#search-results button'); if (!bs.length) return;
+    const k = (i + bs.length) % bs.length;
+    bs.forEach((b, j) => b.classList.toggle('kb', j === k));
+    $('#search-results').dataset.sel = k;
+    if (i !== 0) bs.at(k).scrollIntoView({ block: 'nearest' });
+  }
+  function openPalette() {
+    const input = $('#search-input'); if (!input) return;
+    prepareSearch(); $('#search-results').dataset.palette = '1'; input.focus(); input.select(); runSearch(input.value);
   }
   function prepareSearch() {  // villes et rapports chargés au premier usage de la recherche
     if (!CITY_INDEX.length) ensureBuddyData().then(() => { const i = $('#search-input'); if (i.value) runSearch(i.value); });
@@ -2563,11 +2592,33 @@
     const input = $('#search-input');
     input.addEventListener('focus', prepareSearch, { once: true });
     input.addEventListener('input', () => runSearch(input.value));
-    input.addEventListener('keydown', ev => { if (ev.key === 'Enter') { const first = $('#search-results button'); if (first) first.click(); } });
+    input.addEventListener('keydown', ev => {
+      const sel = +($('#search-results').dataset.sel || 0);
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { ev.preventDefault(); markSearch(sel + (ev.key === 'ArrowDown' ? 1 : -1)); return; }
+      if (ev.key === 'Enter') { const b = $$('#search-results button').at(sel) || $('#search-results button'); if (b) b.click(); }
+    });
+    input.addEventListener('blur', () => setTimeout(() => { delete $('#search-results').dataset.palette; }, 200));
+    document.addEventListener('keydown', ev => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || '') || (document.activeElement || {}).isContentEditable;
+      if ((ev.key === 'k' || ev.key === 'K') && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); openPalette(); }
+      else if (ev.key === '/' && !typing) { ev.preventDefault(); openPalette(); }
+    });
     $('#search-results').addEventListener('click', ev => {
       const c = ev.target.closest('[data-country]'); const e = ev.target.closest('[data-event]');
       const ci = ev.target.closest('[data-city]'), rp = ev.target.closest('[data-report-url]'), si = ev.target.closest('[data-site-key]');
       if (c) openCountry(c.dataset.country); if (e) openEvent(e.dataset.event);
+      const tg = ev.target.closest('[data-tab-go]'), ac = ev.target.closest('[data-act]'), cr = ev.target.closest('[data-crisis-go]');
+      if (tg) { state.tab = tg.dataset.tabGo; renderTabs(); $('#app').classList.add('panel-open'); closeDrawer(); }
+      if (cr) openCrisis(cr.dataset.crisisGo);
+      if (ac) {
+        const k = ac.dataset.act;
+        if (k === 'buddy') toggleBuddy(true);
+        else if (k === 'reliable') { state.reliable = !state.reliable; refresh(); toast(state.reliable ? t('rel_on', 0) : t('rel_off')); }
+        else if (k === 'theme') $('#btn-theme').click();
+        else if (k === 'lang') $('#btn-lang').click();
+        else if (k === 'refresh') forceRefresh();
+        else if (k === 'help') location.href = helpPage();
+      }
       if (ci) { const [la, lo] = ci.dataset.city.split(',').map(Number); map.flyTo([la, lo], 10, { duration: 0.8 }); closePanelMobile(); }
       if (rp) window.open(rp.dataset.reportUrl, '_blank', 'noopener');
       if (si) { const x = allSites().concat(allCorridors()).find(y => y.key === si.dataset.siteKey);
