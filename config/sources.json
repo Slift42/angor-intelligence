@@ -895,14 +895,16 @@
           "country": "IL",
           "lang": "he",
           "label": "ynet – alertes",
-          "reliability": "C"
+          "reliability": "C",
+          "always": true
         },
         {
           "name": "Mahsa_Alert",
           "country": "IR",
           "lang": "en",
           "label": "MahsaAlert (alertes Iran)",
-          "note": "Alertes de sécurité, opposition"
+          "note": "Alertes de sécurité, opposition",
+          "always": true
         },
         {
           "name": "iranintltv",
@@ -995,13 +997,15 @@
           "lang": "uk",
           "label": "DeepState (cartographie)",
           "reliability": "D",
-          "note": "Cartographie du front, pro-ukrainien"
+          "note": "Cartographie du front, pro-ukrainien",
+          "always": true
         },
         {
           "name": "liveuamap",
           "lang": "en",
           "label": "Liveuamap",
-          "reliability": "C"
+          "reliability": "C",
+          "always": true
         },
         {
           "name": "insiderpaper",
@@ -1100,10 +1104,817 @@
           "lang": "en",
           "label": "Conflict Intelligence Team",
           "reliability": "C"
+        },
+        {
+          "name": "air_alert_ua",
+          "country": "UA",
+          "lang": "uk",
+          "label": "Повітряна тривога – alertes aériennes officielles",
+          "reliability": "A",
+          "note": "Alertes aériennes par région (autorités ukrainiennes), vérifié le 16/12/2026",
+          "always": true
+        },
+        {
+          "name": "hromadske_ua",
+          "country": "UA",
+          "lang": "uk",
+          "label": "Hromadske",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "name": "babel",
+          "country": "UA",
+          "lang": "uk",
+          "label": "Babel",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "uniannet",
+          "country": "UA",
+          "lang": "uk",
+          "label": "UNIAN",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "truexanewsua",
+          "country": "UA",
+          "lang": "uk",
+          "label": "Trukha (agrégateur)",
+          "reliability": "D",
+          "note": "Agrégateur très rapide, non vérifié",
+          "candidate": true
+        },
+        {
+          "name": "currenttime",
+          "country": "RU",
+          "lang": "ru",
+          "label": "Nastoïachtcheïe Vremia (RFE/RL)",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "name": "svobodaradio",
+          "country": "RU",
+          "lang": "ru",
+          "label": "Radio Svoboda (RFE/RL)",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "name": "ovdinfo",
+          "country": "RU",
+          "lang": "ru",
+          "label": "OVD-Info (arrestations, répression)",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "name": "sotaproject",
+          "country": "RU",
+          "lang": "ru",
+          "label": "SOTA (manifestations)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "agentstvonews",
+          "country": "RU",
+          "lang": "ru",
+          "label": "Agentstvo (indépendant)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "novaya_pishet",
+          "country": "RU",
+          "lang": "ru",
+          "label": "Novaïa Gazeta",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "bazabazon",
+          "country": "RU",
+          "lang": "ru",
+          "label": "Baza (faits divers, incidents)",
+          "reliability": "D",
+          "note": "Proche des forces de l'ordre : rapide sur les incidents, à recouper",
+          "candidate": true
+        },
+        {
+          "name": "shot_shot",
+          "country": "RU",
+          "lang": "ru",
+          "label": "SHOT (incidents)",
+          "reliability": "D",
+          "note": "Rapide sur les incidents, à recouper",
+          "candidate": true
+        },
+        {
+          "name": "ostorozhno_novosti",
+          "country": "RU",
+          "lang": "ru",
+          "label": "Ostorojno, novosti",
+          "reliability": "D",
+          "candidate": true
+        },
+        {
+          "name": "zerkaloio",
+          "country": "BY",
+          "lang": "ru",
+          "label": "Zerkalo (Biélorussie, indépendant)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "nashaniva",
+          "country": "BY",
+          "lang": "be",
+          "label": "Nacha Niva (Biélorussie)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "kloopnews",
+          "country": "KG",
+          "lang": "ru",
+          "label": "Kloop (Kirghizistan)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "asiaplus",
+          "country": "TJ",
+          "lang": "ru",
+          "label": "Asia-Plus (Tadjikistan)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "kunuz",
+          "country": "UZ",
+          "lang": "uz",
+          "label": "Kun.uz (Ouzbékistan)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "tengrinews",
+          "country": "KZ",
+          "lang": "ru",
+          "label": "Tengrinews (Kazakhstan)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "jamnews",
+          "lang": "ru",
+          "label": "JAMnews (Caucase)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "VahidOnline",
+          "country": "IR",
+          "lang": "fa",
+          "label": "Vahid Online",
+          "reliability": "D",
+          "note": "Grand agrégateur iranien (manifestations, incidents), vérifié le 16/12/2026"
+        },
+        {
+          "name": "iranwire",
+          "country": "IR",
+          "lang": "fa",
+          "label": "IranWire",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "afintl",
+          "country": "AF",
+          "lang": "fa",
+          "label": "Afghanistan International",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "amu_tv",
+          "country": "AF",
+          "lang": "fa",
+          "label": "Amu TV",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "tolonews",
+          "country": "AF",
+          "lang": "fa",
+          "label": "TOLOnews",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "bbcurdu",
+          "country": "PK",
+          "lang": "ur",
+          "label": "BBC ourdou",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "name": "skynewsarabia",
+          "lang": "ar",
+          "label": "Sky News Arabia",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "bbcarabic",
+          "lang": "ar",
+          "label": "BBC arabe",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "name": "shafaqnews",
+          "country": "IQ",
+          "lang": "ar",
+          "label": "Shafaq News (Irak)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "rudawnews",
+          "country": "IQ",
+          "lang": "ku",
+          "label": "Rudaw (Kurdistan irakien)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "timesofisrael",
+          "country": "IL",
+          "lang": "en",
+          "label": "The Times of Israel",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "kann_news",
+          "country": "IL",
+          "lang": "he",
+          "label": "Kan (audiovisuel public israélien)",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "name": "lorientlejour",
+          "country": "LB",
+          "lang": "fr",
+          "label": "L'Orient-Le Jour",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "bbcturkce",
+          "country": "TR",
+          "lang": "tr",
+          "label": "BBC turc",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "name": "SudanWarMonitor",
+          "country": "SD",
+          "lang": "en",
+          "label": "Sudan War Monitor",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "addisstandard",
+          "country": "ET",
+          "lang": "en",
+          "label": "Addis Standard",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "ethiopiainsider",
+          "country": "ET",
+          "lang": "am",
+          "label": "Ethiopia Insider",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "hiiraanonline",
+          "country": "SO",
+          "lang": "so",
+          "label": "Hiiraan Online (Somalie)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "garoweonline",
+          "country": "SO",
+          "lang": "en",
+          "label": "Garowe Online (Somalie)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "channelstv",
+          "country": "NG",
+          "lang": "en",
+          "label": "Channels TV (Nigeria)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "saharareporters",
+          "country": "NG",
+          "lang": "en",
+          "label": "Sahara Reporters (Nigeria)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "bbcafrique",
+          "lang": "fr",
+          "label": "BBC Afrique",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "name": "bbchausa",
+          "lang": "ha",
+          "label": "BBC haoussa",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "name": "jeuneafrique",
+          "lang": "fr",
+          "label": "Jeune Afrique",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "actualitecd",
+          "country": "CD",
+          "lang": "fr",
+          "label": "Actualite.cd (RDC)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "menastream",
+          "lang": "en",
+          "label": "MENASTREAM (djihadisme, Sahel)",
+          "reliability": "D",
+          "note": "Veille des groupes armés : à recouper",
+          "candidate": true
+        },
+        {
+          "name": "mizzima",
+          "country": "MM",
+          "lang": "en",
+          "label": "Mizzima (Birmanie)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "ndtv",
+          "country": "IN",
+          "lang": "en",
+          "label": "NDTV (Inde)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "indiatoday",
+          "country": "IN",
+          "lang": "en",
+          "label": "India Today",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "BNONews",
+          "lang": "en",
+          "label": "BNO News (dernière minute)",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "Faytuks",
+          "lang": "en",
+          "label": "Faytuks News (OSINT)",
+          "reliability": "D",
+          "candidate": true
+        },
+        {
+          "name": "rnintel",
+          "lang": "en",
+          "label": "Rerum Novarum (OSINT)",
+          "reliability": "D",
+          "candidate": true
+        },
+        {
+          "name": "AuroraIntel",
+          "lang": "en",
+          "label": "Aurora Intel (OSINT)",
+          "reliability": "D",
+          "candidate": true
+        },
+        {
+          "name": "warmonitors",
+          "lang": "en",
+          "label": "War Monitor (OSINT)",
+          "reliability": "D",
+          "candidate": true
+        },
+        {
+          "name": "GeoConfirmed",
+          "lang": "en",
+          "label": "GeoConfirmed (géolocalisation)",
+          "reliability": "D",
+          "candidate": true
+        },
+        {
+          "name": "dwnews",
+          "lang": "en",
+          "label": "DW News",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "name": "franceinfo",
+          "country": "FR",
+          "lang": "fr",
+          "label": "Franceinfo",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "name": "bfmtv",
+          "country": "FR",
+          "lang": "fr",
+          "label": "BFMTV",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "brutofficiel",
+          "country": "FR",
+          "lang": "fr",
+          "label": "Brut",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "rainews",
+          "country": "IT",
+          "lang": "it",
+          "label": "Rai News",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "name": "infobae",
+          "country": "AR",
+          "lang": "es",
+          "label": "Infobae",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "name": "efectococuyo",
+          "country": "VE",
+          "lang": "es",
+          "label": "Efecto Cocuyo (Venezuela)",
+          "reliability": "C",
+          "candidate": true
         }
       ],
-      "_comment": "Canaux PUBLICS lus via t.me/s/<canal> (vérifiés le 30/09/2026). Champs : name (sans @), country (vide = international), lang, label, reliability (B = canal officiel d'un média de référence, C = relais, D = partisan/OSINT établi, vide = E), note. Écartés volontairement : canaux de belligérants et de propagande (IDF, Forces aériennes UA, Rybar, TASS, Al Mayadeen, Quds News…). @max_conflits n'a pas d'aperçu public (compte personnel ou privé) : illisible sans compte.",
-      "time_budget_s": 90
+      "_comment": "Canaux PUBLICS lus via t.me/s/<canal> (vérifiés le 30/09/2026). Champs : name (sans @), country (vide = international), lang, label, reliability (B = canal officiel d'un média de référence, C = relais, D = partisan/OSINT établi, vide = E), note. Écartés volontairement : canaux de belligérants et de propagande (IDF, Forces aériennes UA, Rybar, TASS, Al Mayadeen, Quds News…). @max_conflits n'a pas d'aperçu public (compte personnel ou privé) : illisible sans compte. v0.96 : catalogue élargi ; « candidate » : ajouté sans vérification, confirmé ou mis en sommeil par le robot (pas d'aperçu public deux fois de suite) ; « always » : lu à chaque passage, les autres en rotation (per_run).",
+      "time_budget_s": 120,
+      "per_run": 80,
+      "workers": 4
+    },
+    {
+      "id": "bluesky",
+      "type": "bluesky",
+      "enabled": true,
+      "name": "Bluesky – comptes publics",
+      "license": "Titre + lien (réseaux sociaux, non vérifié)",
+      "_comment": "v0.96 : comptes publics lus par l'API publique de Bluesky (gratuite, sans compte). « candidate » : ajouté sans vérification, confirmé ou mis en sommeil par le robot.",
+      "per_run": 60,
+      "workers": 4,
+      "time_budget_s": 60,
+      "max_age_hours": 48,
+      "max_items_per_account": 20,
+      "accounts": [
+        {
+          "handle": "reuters.com",
+          "lang": "en",
+          "label": "Reuters",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "apnews.com",
+          "lang": "en",
+          "label": "Associated Press",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "afp.com",
+          "lang": "en",
+          "label": "AFP",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "nytimes.com",
+          "lang": "en",
+          "label": "The New York Times",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "washingtonpost.com",
+          "lang": "en",
+          "label": "The Washington Post",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "theguardian.com",
+          "lang": "en",
+          "label": "The Guardian",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "ft.com",
+          "lang": "en",
+          "label": "Financial Times",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "economist.com",
+          "lang": "en",
+          "label": "The Economist",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "politico.com",
+          "lang": "en",
+          "label": "Politico",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "handle": "bloomberg.com",
+          "lang": "en",
+          "label": "Bloomberg",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "aljazeera.com",
+          "lang": "en",
+          "label": "Al Jazeera",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "handle": "dw.com",
+          "lang": "en",
+          "label": "DW",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "france24.com",
+          "lang": "en",
+          "label": "France 24",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "lemonde.fr",
+          "lang": "fr",
+          "label": "Le Monde",
+          "reliability": "B",
+          "country": "FR",
+          "candidate": true
+        },
+        {
+          "handle": "liberation.fr",
+          "lang": "fr",
+          "label": "Libération",
+          "reliability": "C",
+          "country": "FR",
+          "candidate": true
+        },
+        {
+          "handle": "mediapart.fr",
+          "lang": "fr",
+          "label": "Mediapart",
+          "reliability": "C",
+          "country": "FR",
+          "candidate": true
+        },
+        {
+          "handle": "franceinfo.fr",
+          "lang": "fr",
+          "label": "Franceinfo",
+          "reliability": "B",
+          "country": "FR",
+          "candidate": true
+        },
+        {
+          "handle": "kyivindependent.com",
+          "lang": "en",
+          "label": "The Kyiv Independent",
+          "reliability": "B",
+          "country": "UA",
+          "candidate": true
+        },
+        {
+          "handle": "meduza.io",
+          "lang": "en",
+          "label": "Meduza",
+          "reliability": "B",
+          "country": "RU",
+          "candidate": true
+        },
+        {
+          "handle": "bellingcat.com",
+          "lang": "en",
+          "label": "Bellingcat",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "handle": "osinttechnical.bsky.social",
+          "lang": "en",
+          "label": "OSINTtechnical",
+          "reliability": "D",
+          "candidate": true
+        },
+        {
+          "handle": "bnonews.com",
+          "lang": "en",
+          "label": "BNO News",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "handle": "crisisgroup.org",
+          "lang": "en",
+          "label": "International Crisis Group",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "hrw.org",
+          "lang": "en",
+          "label": "Human Rights Watch",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "amnesty.org",
+          "lang": "en",
+          "label": "Amnesty International",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "unocha.org",
+          "lang": "en",
+          "label": "OCHA (ONU)",
+          "reliability": "A",
+          "candidate": true
+        },
+        {
+          "handle": "who.int",
+          "lang": "en",
+          "label": "OMS",
+          "reliability": "A",
+          "candidate": true
+        },
+        {
+          "handle": "thenewhumanitarian.org",
+          "lang": "en",
+          "label": "The New Humanitarian",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "insightcrime.org",
+          "lang": "en",
+          "label": "InSight Crime",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "acleddata.com",
+          "lang": "en",
+          "label": "ACLED",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "understandingwar.org",
+          "lang": "en",
+          "label": "Institute for the Study of War",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "handle": "cfr.org",
+          "lang": "en",
+          "label": "Council on Foreign Relations",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "chathamhouse.org",
+          "lang": "en",
+          "label": "Chatham House",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "icij.org",
+          "lang": "en",
+          "label": "ICIJ",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "occrp.org",
+          "lang": "en",
+          "label": "OCCRP",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "globalvoices.org",
+          "lang": "en",
+          "label": "Global Voices",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "handle": "rfi.fr",
+          "lang": "fr",
+          "label": "RFI",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "euronews.com",
+          "lang": "en",
+          "label": "Euronews",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "handle": "npr.org",
+          "lang": "en",
+          "label": "NPR",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "cbcnews.ca",
+          "lang": "en",
+          "label": "CBC News",
+          "reliability": "B",
+          "country": "CA",
+          "candidate": true
+        },
+        {
+          "handle": "abc.net.au",
+          "lang": "en",
+          "label": "ABC News (Australie)",
+          "reliability": "B",
+          "country": "AU",
+          "candidate": true
+        }
+      ]
     },
     {
       "id": "reliefweb",
@@ -2225,7 +3036,13 @@
       "name": "JTWC – cyclones du Pacifique Nord-Ouest, de l'océan Indien et de l'hémisphère Sud",
       "license": "Domaine public (gouvernement fédéral des États-Unis, US Navy / US Air Force) ; produits non officiels pour les pays concernés, aucune caution sous-entendue",
       "url": "https://www.metoc.navy.mil/jtwc/rss/jtwc.rss",
-      "basins": ["W", "A", "B", "S", "P"],
+      "basins": [
+        "W",
+        "A",
+        "B",
+        "S",
+        "P"
+      ],
       "max_age_days": 2,
       "max_storms": 12,
       "_comment": "v0.58 (séance autonome du 10/12/2026) : un cyclone = une fiche, position et vent lus dans le texte de l'avis (wpNNAAweb.txt, shNNAAweb.txt, ioNNAAweb.txt). Bassins E et C laissés à la NOAA. Cotation A, capteur officiel. Adresse relevée le 10/12 dans des inventaires publics de sources (réponse 200 le 04/10/2026), non lue depuis le cloud. Sert la vérification de TEMPETE_MONDE (catégorie cyclone)."

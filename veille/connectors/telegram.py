@@ -18,10 +18,18 @@ Options (config/sources.json) :
     un faux incident « santé ».
 ⚠ Choisir des canaux de médias ou d'ONG identifiés. Un canal de belligérant = propagande : à ne suivre
    qu'en connaissance de cause (et à signaler comme tel dans "label").
+
+v0.96 – catalogue élargi (plus de 150 canaux) :
+  - rotation : "per_run" canaux lus par collecte (les canaux "always": true à chaque fois, les autres à tour de rôle,
+    mémoire ctx.state["telegram"]) ; lecture en parallèle ("workers", 4 par défaut) ;
+  - mise en sommeil automatique : un canal sans aperçu public (nom erroné, canal fermé ou privé) deux fois de suite
+    est mis en sommeil 14 jours, puis réessayé ; les canaux ajoutés sans vérification portent "candidate": true et
+    sont ainsi confirmés ou écartés par le robot lui-même ; la liste des canaux en sommeil est écrite dans le journal.
 """
 import html
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
 from .. import http
@@ -49,27 +57,77 @@ def _clean(fragment):
     return re.sub(r"\s+", " ", html.unescape(TAG_RE.sub(" ", text))).strip()
 
 
+SLEEP_DAYS, SLEEP_AFTER = 14, 2
+
+
+def pick(channels, mem, now, per_run):
+    """Canaux à lire ce passage : ceux marqués "always", puis les autres à tour de rôle ; jamais ceux en sommeil."""
+    nows = now.timestamp()
+    awake = [c for c in channels if (mem.get("sleep", {}).get(c["name"].lstrip("@").lower()) or 0) <= nows]
+    first = [c for c in awake if c.get("always")]
+    rest = [c for c in awake if not c.get("always")]
+    room = max(0, per_run - len(first))
+    if not rest or room >= len(rest):
+        return first + rest
+    start = int(mem.get("cursor", 0)) % len(rest)
+    chosen = (rest[start:] + rest[:start])[:room]
+    mem["cursor"] = (start + room) % len(rest)
+    return first + chosen
+
+
+def _read(name):
+    try:
+        return name, http.get(URL.format(name=name), retries=1, timeout=20, robots=True).text, None
+    except Exception as exc:
+        return name, None, exc
+
+
 def fetch(cfg, ctx):
     max_age = timedelta(hours=int(cfg.get("max_age_hours", 48)))
     per = int(cfg.get("max_items_per_channel", 20))
     budget = float(cfg.get("time_budget_s", 90))
-    ok, fails, t0 = 0, 0, time.time()
-    for i, ch in enumerate(cfg.get("channels", [])):
-        name = ch["name"].lstrip("@")
-        if time.time() - t0 > budget:
-            ctx.log(f"  Telegram : temps écoulé, {len(cfg['channels']) - i} canal(aux) reporté(s) à la prochaine collecte")
-            break
-        if i:
-            time.sleep(0.4)  # lecture espacée : quelques dizaines de pages publiques par demi-heure
-        try:
-            page = http.get(URL.format(name=name), retries=1, timeout=20, robots=True).text
-        except Exception as exc:
+    mem = ctx.state.setdefault("telegram", {}) if isinstance(getattr(ctx, "state", None), dict) else {}
+    mem.setdefault("sleep", {})
+    mem.setdefault("empty", {})
+    chans = pick(cfg.get("channels", []), mem, ctx.now, int(cfg.get("per_run", 10 ** 6)))
+    workers = max(1, int(cfg.get("workers", 4)))
+    ok, fails, t0, nows = 0, 0, time.time(), ctx.now.timestamp()
+    by_name = {ch["name"].lstrip("@"): ch for ch in chans}
+    pages = []
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = []
+        for i, name in enumerate(by_name):
+            futures.append(pool.submit(_read, name))
+            if i % workers == workers - 1:
+                time.sleep(0.3)   # lecture espacée : quelques pages publiques par seconde, pas davantage
+        for i, fut in enumerate(futures):
+            left = budget - (time.time() - t0)
+            if left <= 0:
+                ctx.log(f"  Telegram : temps écoulé, {len(futures) - i} canal(aux) reporté(s) à la prochaine collecte")
+                for f in futures[i:]:
+                    f.cancel()
+                break
+            try:
+                pages.append(fut.result(timeout=left))
+            except Exception:   # délai dépassé : le canal attendra
+                continue
+    asleep = []
+    for name, page, exc in pages:
+        key = name.lower()
+        if exc is not None:
             ctx.log(f"  Telegram @{name} : {type(exc).__name__}")
             fails += 1
-            if fails >= 5 and not ok:
-                break  # Telegram refuse l'accès depuis cette machine : inutile d'insister
             continue
+        if "tgme_widget_message" not in page:   # pas d'aperçu public : nom erroné, canal fermé ou privé
+            mem["empty"][key] = int(mem["empty"].get(key, 0)) + 1
+            if mem["empty"][key] >= SLEEP_AFTER:
+                mem["sleep"][key] = nows + SLEEP_DAYS * 86400
+                mem["empty"][key] = 0
+                asleep.append("@" + name)
+            continue
+        mem["empty"].pop(key, None)
         ok += 1
+        ch = by_name[name]
         rel = (ch.get("reliability") or "").upper()
         social = rel not in ("A", "B", "C")
         keep = re.compile(ch["keep"], re.I) if ch.get("keep") else None
@@ -89,6 +147,13 @@ def fetch(cfg, ctx):
                               "site": "t.me/" + name.lower(), "date": date, "country_hint": ch.get("country") or None,
                               "lang": ch.get("lang", ""), "feed": "Telegram", "snippet": text[:300] if len(text) > 180 else "",
                               "social": social})
-    if not ok and cfg.get("channels"):
+    if asleep:
+        ctx.log(f"  Telegram : {len(asleep)} canal(aux) sans aperçu public mis en sommeil {SLEEP_DAYS} jours : {', '.join(asleep[:12])}")
+    for k in [k for k, t in mem["sleep"].items() if t <= nows - 30 * 86400]:
+        del mem["sleep"][k]
+    sleeping = sum(1 for t in mem["sleep"].values() if t > nows)
+    ctx.log(f"  Telegram : {ok}/{len(chans)} canal(aux) lus ce passage ({len(cfg.get('channels', []))} au catalogue, "
+            f"{sleeping} en sommeil)")
+    if not ok and chans and fails >= min(5, len(chans)):
         raise RuntimeError("aucun canal Telegram joignable")
     return []
