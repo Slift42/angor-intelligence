@@ -55,13 +55,14 @@ HELP = [
     ("Attention", "La réponse affichée est celle d'Angor, pas la bonne réponse. Lisez le titre d'abord, jugez, puis comparez."),
     ("Vrai incident à publier ?", "« oui » : un fait physique, récent, qui peut toucher un voyageur ou un site. "
                                   "« non » : arrestation, procès, hommage, déclaration, analyse, "
-                                  " rétrospective, annonce, prévision, prévention. Si « non », laissez le reste."),
+                                  "rétrospective, annonce, prévision, prévention. Si « non », laissez le reste."),
     ("Traduction", "Quand Angor n'a pas de traduction en mémoire, « traduire » ouvre le titre dans Google Traduction."),
     ("Catégorie", "Choisissez dans la liste celle qui décrit le mieux l'incident."),
     ("Gravité", " · ".join(f"{k} = {v['fr']}" for k, v in SEVERITY.items())),
     ("Pays", "Code à 2 lettres du pays où l'incident a lieu (FR, NG, MX…)."),
     ("Lieu d'Angor", "« juste » : la bonne ville, ou la bonne zone si le titre ne dit pas mieux. "
-                     "« approximatif » : bonne région, ou centre du pays alors que le titre cite une ville. « faux » : ailleurs. Inutile pour une fiche non publiée."),
+                     "« approximatif » : bonne région, ou centre du pays alors que le titre cite une ville. "
+                     "« faux » : ailleurs. Inutile pour une fiche non publiée."),
     ("Commentaire", "Facultatif, et PUBLIC (le fichier relu va dans le dépôt GitHub) : aucun nom de personne, de client ou de site."),
     ("À la fin", "Enregistrez, puis : python tools/jeu_test.py importer <ce fichier>. Vous pouvez importer en plusieurs fois."),
 ]
