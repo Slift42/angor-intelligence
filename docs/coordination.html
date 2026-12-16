@@ -37,6 +37,14 @@
   .ladder label:has(input:disabled) { opacity: .45; cursor: not-allowed; }
   .vd { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; color: #fff; }
   .vd.ok { background: #2F7D4F; } .vd.weak { background: #B7791F; } .vd.no { background: #A3192E; } .vd.na { background: #7A8694; }
+  /* v0.90 : KPI alertes */
+  .fn { display: grid; gap: 10px; }
+  .fn-row { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 5.5rem; gap: 12px; align-items: center; }
+  .fn-l { display: grid; gap: 1px; min-width: 0; } .fn-n { display: grid; text-align: right; font-variant-numeric: tabular-nums; }
+  .fn-bar { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; } .fn-bar i { display: block; height: 100%; background: var(--accent); border-radius: 6px; }
+  @media (max-width: 600px) { .fn-row { grid-template-columns: minmax(0, 1fr) 4.5rem; } .fn-bar { grid-column: 1 / -1; grid-row: 2; } }
+  .kp-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; } .kp-charts > * { min-width: 0; }
+  .kp-charts h3 { font-size: 14px; margin: 0 0 6px; } .kp-c { position: relative; height: 230px; }
   .ladder input:checked + .state { outline: 2px solid var(--ink); outline-offset: 1px; }
 </style>
 <script src="i18n-pages.js?v=a7426eac"></script>
@@ -51,6 +59,6 @@
 <script src="vault.js?v=9dbc9d6b" data-need="data.js data_older.js calendar.js chains.js" data-guest="guest.js"></script>
 <script src="coordination-anticipation.js?v=930428e4"></script>
 <script src="vendor/chartjs/chart.umd.min.js"></script>
-<script src="coordination.js?v=14612baf"></script>
+<script src="coordination.js?v=6841c41a"></script>
 </body>
 </html>

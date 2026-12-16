@@ -4,6 +4,24 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.90 – Tableau de bord « KPI alertes » : les pré-alertes, de l'émission à l'impact
+
+**Utilisateur.** Angor Coordination gagne un onglet **KPI alertes** (lien direct `coordination.html#kpi`), à jour en
+permanence puisqu'il lit la base en direct. Sur 30, 90 ou 365 jours :
+- indicateurs clés : pré-alertes, taux de réponse des plateaux, « utile, on a agi », impact confirmé, part qualifiée en
+  dossier ou écartée par l'équipe, événement constaté, avance médiane ;
+- **entonnoir de conversion** : émise par le robot → envoyée par e-mail → retour des plateaux → « utile, on a agi » →
+  événement constaté → impact confirmé sur les KPI ;
+- évolution semaine par semaine (volume, puis taux en %) ;
+- mêmes taux **par faisceau** et **par plateau** (retours de la liste du plateau seulement) ;
+- **export CSV** (une ligne par pré-alerte, lisible par Excel) pour un dossier partagé ou un tableur.
+Tous les membres de l'organisation le voient, lecteurs compris : pour le partager, donner le rôle « Lecteur ». Les
+e-mails d'essai (v0.89) n'y entrent jamais.
+
+**Développeur.** `docs/coordination.js` : `KP`, `loadAlertKpi`, `kpiTally`, `renderAlertKpi`, `alertKpiCsv` (attention :
+`loadKpi` existe déjà pour les KPI d'un dossier) ; styles `.fn-*` et `.kp-*` dans `docs/coordination.html`. Aucun SQL.
+Tests : `tests/test_kpi_alertes.py`.
+
 ## v0.89 – E-mail d'essai des pré-alertes aux plateaux
 
 **Utilisateur.** Back-office d'Angor Coordination → Organisation : nouveau bouton **Envoyer un e-mail d'essai**, sous les
