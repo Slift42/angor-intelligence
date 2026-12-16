@@ -1,0 +1,50 @@
+/* Angor Intelligence – « Fiabilité mesurée » (v0.82, plan qualité P0 n° 7).
+   Lit docs/data/fiabilite.js (window.VS_FIAB, écrit par veille/fiabilite.py à chaque relecture des chaînes de risque) :
+   sur 60 jours, ce que les chaînes ont vu venir, leurs fausses alertes et les incidents graves non anticipés, chaîne par
+   chaîne, erreurs comprises. Réservé aux comptes validés (coffre) tant que Stef ne l'a pas rendu public. */
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  try { const th = JSON.parse(localStorage.getItem('vs-theme')); if (th) document.documentElement.dataset.theme = th; } catch (e) { /* */ }
+  const T = s => (window.AngorTr ? window.AngorTr(s) : s);
+  const main = $('#main');
+  const pct = v => v == null ? '—' : Math.round(v * 100) + ' %';
+  const day = d => d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '';
+  const color = v => v == null ? 'var(--line)' : v >= 0.6 ? '#2F7D4F' : v >= 0.4 ? '#B7791F' : '#A3192E';
+  const bar = v => `<span class="bar"><i style="width:${v == null ? 0 : Math.round(Math.max(0, Math.min(1, v)) * 100)}%;background:${color(v)}"></i></span>${esc(pct(v))}`;
+  const kpi = (n, l) => `<div class="kpi"><div class="n">${esc(n)}</div><div class="l">${esc(T(l))}</div></div>`;
+
+  function render(D) {
+    const t = D.total || {}, src = D.sources || {};
+    const rows = (D.chaines || []).map(c => `<tr><td>${esc(c.nom)}</td><td class="num">${c.pre}</td><td class="num">${c.pre_ok}</td>
+      <td>${c.mesure ? bar(c.precision) : `<span class="tag">${esc(T('trop tôt pour conclure'))}</span>`}</td>
+      <td>${c.mesure ? esc(pct(c.detection)) : '—'}</td><td>${c.mesure && c.competence != null ? esc((c.competence > 0 ? '+' : '') + Math.round(c.competence * 100) + ' pts') : '—'}</td>
+      <td>${c.validee ? `<span class="tag ok">${esc(T('fiable'))}</span>` : ''}</td></tr>`).join('');
+    const list = (items, fn) => items && items.length ? `<ul class="ex">${items.map(fn).join('')}</ul>` : `<p class="empty">${esc(T('Rien sur la période.'))}</p>`;
+    const conf = list(D.confirmees, x => `<li><div class="t">${esc(x.nom_chaine || '')} · ${esc(x.point || '')}</div>
+      <div class="s">${esc(day(x.debut))}${(x.preuves || [])[0] ? ` · « ${esc(String(x.preuves[0].titre || '').slice(0, 110))} »` : ''}</div></li>`);
+    const fausses = list(D.non_confirmees, x => `<li><div class="t">${esc(x.nom_chaine || '')} · ${esc(x.point || '')}</div><div class="s">${esc(day(x.debut))} · ${esc(T('aucun incident constaté'))}</div></li>`);
+    const manques = list(D.manques, x => `<li><div class="t">${esc(String(x.titre || '').slice(0, 120))}</div><div class="s">${esc(day(x.date))} · ${esc(x.nom_chaine || '')}${x.point ? ' · ' + esc(x.point) : ''}</div></li>`);
+    main.innerHTML = `<div class="card fb-head"><h1>${esc(T('Fiabilité mesurée'))}</h1>
+        <p class="lede">${esc(T('Chaque pré-alerte d’Angor est vérifiée après coup contre les incidents réellement constatés par nos sources (les vigilances ne comptent pas comme preuve). Voici les chiffres des 60 derniers jours, erreurs comprises.'))}</p>
+        <div class="meta">${esc(T('Mis à jour le'))} ${esc(new Date(D.generated).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}</div>
+        <div class="kpis">${kpi(t.pre ?? 0, 'pré-alertes vérifiées')}${kpi(t.pre_ok ?? 0, 'confirmées par les faits')}${kpi(pct(t.precision), 'précision')}${kpi(t.manques ?? 0, 'incidents graves non anticipés')}${kpi(t.non_verifiables ?? 0, 'non vérifiables (zone peu couverte)')}${kpi(`${src.penalisees ?? 0} / ${src.renforcees ?? 0}`, 'sources pénalisées / renforcées')}</div></div>
+      <div class="card"><h2>${esc(T('Par chaîne de risque'))}</h2>
+        <p class="hint">${esc(T('Précision : part des pré-alertes confirmées. Détection : part des incidents graves vus venir. Compétence : ce que la chaîne apporte de plus qu’une prévision naïve fondée sur le rythme habituel des incidents au même endroit. Une chaîne n’est jugée qu’à partir de'))} ${D.min_verified || 8} ${esc(T('pré-alertes vérifiées.'))}</p>
+        ${rows ? `<div class="scroll"><table class="fb"><thead><tr><th>${esc(T('Chaîne'))}</th><th>${esc(T('Pré-alertes'))}</th><th>${esc(T('Confirmées'))}</th><th>${esc(T('Précision'))}</th><th>${esc(T('Détection'))}</th><th>${esc(T('Compétence'))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="empty">${esc(T('Aucune pré-alerte vérifiée pour le moment.'))}</p>`}</div>
+      <p class="hint ex-note">${esc(T('Derniers exemples, sur les'))} ${D.examples_days || 14} ${esc(T('derniers jours.'))}</p>
+      <div class="cols"><div class="card"><h2>${esc(T('Vu venir'))}</h2>${conf}</div><div class="card"><h2>${esc(T('Fausses alertes'))}</h2>${fausses}</div><div class="card"><h2>${esc(T('Non anticipés'))}</h2>${manques}</div></div>
+      <div class="card"><p class="hint">${esc(T('Méthode complète, sources et limites :'))} <a href="methodologie.html">${esc(T('page Méthode'))}</a>. ${esc(T('Angor est un outil d’aide à la décision : il ne garantit pas l’exhaustivité.'))}</p></div>`;
+  }
+
+  function start() {
+    const D = window.VS_FIAB;
+    if (!D || !D.total) {
+      main.innerHTML = `<div class="card"><div class="msg warn">${esc(T('Données indisponibles pour le moment : premier calcul en cours, ou compte non validé.'))}</div></div>`;
+      return;
+    }
+    render(D);
+  }
+  if (window.AngorVault) window.AngorVault.ready(start); else start();
+})();
