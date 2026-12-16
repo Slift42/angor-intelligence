@@ -28,8 +28,8 @@ DOCS = ROOT / "docs"
 DICT = ROOT / "tools" / "i18n_en.json"
 OUT = DOCS / "data" / "i18n_en.js"
 PAGES = ["compte", "admin", "coordination", "coordination-admin", "risques", "rapport-sites", "prestataire", "annuaire",
-         "legal", "retour", "fiabilite", "cgu", "cgv", "confidentialite", "mentions-legales", "sous-traitance", "licences"]
-EXTRA_JS = ["account.js", "coordination-anticipation.js", "providers-lib.js", "legal.js"]
+         "legal", "retour", "fiabilite", "kpi", "cgu", "cgv", "confidentialite", "mentions-legales", "sous-traitance", "licences"]
+EXTRA_JS = ["account.js", "coordination-anticipation.js", "providers-lib.js", "legal.js", "kpi-lib.js"]
 ATTRS = {"placeholder", "title", "aria-label", "alt"}
 FR_HINT = re.compile(r"[àâäçéèêëîïôöùûüÿœæÀÂÇÉÈÊËÎÏÔÙÛÜŒ]|\b(le|la|les|des|du|un|une|et|ou|de|en|au|aux|pour|par|sur|"
                      r"avec|"

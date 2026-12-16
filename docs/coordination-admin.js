@@ -100,6 +100,41 @@
     if (req && (!done || Date.parse(done) < Date.parse(req))) return Date.now() - Date.parse(req) > 864e5 ? `Essai du ${fmt(req)} non traité : le robot ne tourne pas ? Redemandez-le.` : `Essai demandé le ${fmt(req)} : envoi au prochain passage du robot.`;
     return done ? `Dernier essai le ${fmt(done)} : ${st.test_email_result || 'résultat inconnu'}.` : '';
   }
+  // v0.91 : liens de lecture seule des « KPI alertes » (kpi.html?t=…), créés et révoqués ici ; jeton montré une seule fois
+  async function loadShares() {
+    const box = $('#sh-list'); if (!box) return;
+    let rows;
+    try { rows = await A.rest(`ops_kpi_shares?select=id,label,created_at,revoked_at,last_seen_at,views&org_id=eq.${q(S.org.id)}&order=created_at.desc`); }
+    catch (e) { box.textContent = /ops_kpi_shares|relation|schema cache/i.test(e.raw || e.message) ? 'Relancez supabase/coordination.sql dans Supabase pour activer les liens de partage.' : e.message; return; }
+    const day = v => new Date(v).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+    box.innerHTML = rows.length ? `<div class="scroll"><table class="t"><thead><tr><th>Lien</th><th>Créé</th><th>Consultations</th><th>État</th><th></th></tr></thead><tbody>${rows.map(r => `<tr>
+      <td>${esc(r.label)}</td><td>${day(r.created_at)}</td><td>${r.views}${r.last_seen_at ? ` <span class="hint">(dernière le ${day(r.last_seen_at)})</span>` : ''}</td>
+      <td>${r.revoked_at ? `révoqué le ${day(r.revoked_at)}` : 'actif'}</td><td>${r.revoked_at ? '' : `<button class="btn small" data-revoke="${esc(r.id)}">Révoquer</button>`}</td></tr>`).join('')}</tbody></table></div>`
+      : 'Aucun lien pour le moment.';
+  }
+  function bindShares() {
+    const f = $('#f-share'); if (!f) return;
+    f.onsubmit = async ev => {
+      ev.preventDefault();
+      const btn = ev.submitter; if (btn) btn.disabled = true;
+      try {
+        const token = await A.rpc('ops_kpi_share_create', { p_org: S.org.id, p_label: $('#sh-label').value.trim() });
+        const url = new URL('kpi.html', location.href); url.searchParams.set('t', String(token).replace(/"/g, ''));
+        $('#sh-new').innerHTML = `<div class="msg ok" style="margin-top:8px">Lien créé. Copiez-le maintenant : il ne sera plus affiché.<div class="row" style="margin-top:6px"><input class="i" id="sh-url" readonly value="${esc(url.href)}" style="flex:1 1 260px"><button type="button" class="btn small" id="sh-copy">Copier</button></div></div>`;
+        $('#sh-copy').onclick = async () => { const i = $('#sh-url'); try { await navigator.clipboard.writeText(i.value); $('#sh-copy').textContent = 'Copié'; } catch (e) { i.select(); $('#sh-copy').textContent = 'Faites Ctrl+C'; } };
+        $('#sh-label').value = ''; loadShares();
+      } catch (e) { msg(/ops_kpi_share|function|schema cache/i.test(e.raw || e.message) ? 'Relancez supabase/coordination.sql dans Supabase pour activer les liens de partage.' : e.message); }
+      if (btn) btn.disabled = false;
+    };
+    $('#sh-list').onclick = async ev => {
+      const b = ev.target.closest('[data-revoke]'); if (!b) return;
+      if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Confirmer la révocation'; return; }
+      b.disabled = true;
+      try { await A.rpc('ops_kpi_share_revoke', { p_id: b.dataset.revoke }); msg('Lien révoqué : il ne fonctionne plus.', 'ok'); } catch (e) { msg(e.message); }
+      loadShares();
+    };
+    loadShares();
+  }
   function renderOrg() {
     const st = S.org.settings || {};
     $('#body').innerHTML = `<div class="card"><h2>Organisation</h2><form id="f-o">
@@ -120,6 +155,11 @@
         <p class="hint" style="margin:4px 0 0">Le robot envoie au prochain passage (30 minutes au plus) un e-mail marqué ESSAI à chaque liste enregistrée, avec de vrais boutons de retour. Les retours d'essai ne comptent pas dans le bilan. Enregistrez d'abord vos listes.</p></div>
       <label class="f">Rappel affiché en tête du fil de discussion<input class="i" id="o-notice" maxlength="300" value="${esc(st.chat_notice || 'Pas de données personnelles de bénéficiaires dans le fil : seulement des faits opérationnels.')}"></label>
       <div class="row"><button class="btn primary">Enregistrer</button></div></form></div>
+      <div class="card" id="kpi-share"><h2>Partager les KPI alertes hors Angor</h2>
+        <p class="hint">Un lien de lecture seule vers le tableau « KPI alertes », pour une personne sans compte Angor (direction, client, partenaire). Il montre seulement les compteurs : pas de titre de signal, de commentaire, d'adresse ni de nom. Le lien n'apparaît qu'une fois, à sa création : copiez-le aussitôt. Vous pouvez le révoquer à tout moment.</p>
+        <form id="f-share" class="row" style="align-items:flex-end"><label class="f" style="margin:0;flex:1 1 220px">Nom du lien (pour vous y retrouver)<input class="i" id="sh-label" maxlength="80" required placeholder="Ex. Direction, Client X"></label>
+          <button class="btn primary">Créer un lien</button></form>
+        <div id="sh-new"></div><div id="sh-list" class="hint" style="margin-top:8px">Chargement des liens…</div></div>
       <div class="card"><h2>Paramétrage type</h2><p>Charge les plateaux (Habitation, Dépannage automobile, Travel management), les 6 leviers et la RACI des états C, D et E de la maquette validée. Rien n'est remplacé : seules les rubriques encore vides sont remplies.</p>
       <button class="btn" id="seed">Charger le paramétrage type</button></div>`;
     $('#f-o').onsubmit = ev => {
@@ -136,6 +176,7 @@
     $('#o-test').onclick = ev => act(ev.target, () => A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH',
       body: { settings: Object.assign({}, S.org.settings || {}, { test_email_at: new Date().toISOString() }) } }),
       'Essai demandé : le robot l\'enverra à son prochain passage (30 minutes au plus). Rechargez la page ensuite pour voir le résultat.');
+    bindShares();
     $('#seed').onclick = ev => { let r; act(ev.target, async () => { r = await A.rpc('ops_seed_org', { p_org: S.org.id }); }).then(() => r && msg(r, 'ok')); };
   }
 
