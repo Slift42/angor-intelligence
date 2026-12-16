@@ -5,6 +5,7 @@
   précision, détection, compétence face à la prévision naïve, nombre de pré-alertes non vérifiables ;
 - des derniers exemples, erreurs comprises : pré-alertes confirmées (avec leur preuve), pré-alertes non confirmées,
   incidents graves non anticipés ;
+- du jeu de test relu à la main (veille/jeu_test.py, v0.84), absent tant que Stef n'a rien relu ;
 - du poids appris des sources (veille/quality.py, v0.71) : combien de sources pénalisées ou renforcées.
 
 Comme tous les fichiers de docs/data, il est réservé aux comptes validés (coffre) tant qu'il n'est pas ajouté à la liste
@@ -35,7 +36,7 @@ def _ex(rows, keys):
     return [{k: r.get(k) for k in keys} for r in (rows or [])[:EXAMPLES]]
 
 
-def payload(bilan, names, source_quality, now):
+def payload(bilan, names, source_quality, now, jeu=None):
     bilan = bilan or {}
     tot = bilan.get("total") or {}
     pre, ok = int(tot.get("pre") or 0), int(tot.get("pre_ok") or 0)
@@ -57,11 +58,12 @@ def payload(bilan, names, source_quality, now):
         "manques": _ex(bilan.get("manques"), ("nom_chaine", "point", "titre", "date")),
         "sources": {"suivies": len(sq), "penalisees": down, "renforcees": up},
         "min_verified": MIN_VERIFIED,
+        "jeu_test": jeu,
     }
 
 
-def write(bilan, names, source_quality, now, log=print):
+def write(bilan, names, source_quality, now, log=print, jeu=None):
     try:
-        publish.write_js("fiabilite.js", "VS_FIAB", payload(bilan, names, source_quality, now))
+        publish.write_js("fiabilite.js", "VS_FIAB", payload(bilan, names, source_quality, now, jeu))
     except Exception as exc:   # jamais bloquant
         log(f"  Page fiabilité : sautée ({type(exc).__name__}: {exc})")

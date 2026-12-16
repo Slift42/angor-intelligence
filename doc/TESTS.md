@@ -22,6 +22,7 @@ Les trois premiers et le test de fumée tournent automatiquement à chaque `push
 | `test_indicators.py` | Indicateurs structurels : lecture FMI, Banque mondiale, BCE, signaux de seuil, fonctionnement hors ligne |
 | `test_prix_pam.py` | Prix des marchés du PAM via HDX HAPI (v0.57) : séries par marché, unité et monnaie, médiane par pays, séries trop anciennes ou trop peu nombreuses, filtre carburants, signaux de flambée, pagination, identifiant d'application (configuration ou variable d'environnement), réponse invalide, libellés de la page |
 | `test_webhooks.py` | Teams, Slack, webhook (v0.83) : adresses acceptées et refusées (autre domaine, réseau interne), formats et échappement, alertes une seule fois et sans rattrapage, gravité minimale, synthèse, pannes et reprise, pause après 5 échecs, rien de secret au journal ni en mémoire, droits de la table, page « Mon compte » |
+| `test_jeu_test.py` | Jeu de test relu à la main (v0.84) : tirage varié, reproductible, sans doublon ni titre déjà étiqueté, motifs de doute, mesures et intervalles de confiance, une mesure par mois et recul signalé, aller-retour du classeur Excel (lignes en erreur refusées, jamais d'écrasement, titre jamais lu comme une formule), affichage et traductions |
 | `test_refugies_hcr.py` | Réfugiés et demandeurs d'asile du HCR via HDX HAPI (v0.59) : totaux par pays d'accueil et d'origine, groupes retenus (réfugiés, situation assimilée, demandeurs d'asile, autres besoins de protection ; pas les déplacés internes), ventilations par sexe ou par âge sans double compte, chiffres de mi-année, données trop anciennes, origine inconnue, signaux d'afflux et de départs, pagination par groupe, relecture mensuelle, réponse invalide ou vide, volet sauté sans identifiant, libellés de la page |
 | `test_foresight.py` | Tendances de risques : configuration publiable, scores et niveaux, pression, contrôle des sources (nombre, éditeurs, cotation), dates et échelles, signal en temps réel, vues pays et région, révision due, historique mensuel, méthode publique |
 | `test_corroborate.py` | Recoupement : reprises et groupes de presse, rattachement d'un récit de presse à la mesure USGS, séisme non confirmé, démenti, crédibilité |
@@ -83,6 +84,17 @@ précision, pas les incidents manqués.
 Mesures (mots-clés v0.29) : **précision 65 %** (196 vrais incidents sur 300), catégorie juste 93 %, pays juste 96 %.
 Après la règle « l'aléa naturel l'emporte sur le verbe frapper » (v0.31) : catégorie 94 %. Précision de l'IA sur ce même
 jeu : `python tools/eval_ia.py` (réponses gardées dans `data/eval_ia_cache.json`, rien n'est refacturé au second passage).
+
+## Jeu de test relu à la main (`config/jeu_test.csv`, v0.84)
+
+Complète le jeu de contrôle : il mesure aussi la **gravité**, le **pays** et le **lieu**, les fiches GDELT et officielles, et ce
+qu'Angor **écarte à tort**. Étapes : `python tools/jeu_test.py tirer` (après une collecte complète) → corriger le classeur →
+`python tools/jeu_test.py importer revue/Jeu_de_test_AAAA-MM.xlsx` → publier `config/jeu_test.csv`. Le robot mesure ensuite
+tout seul ; `python tools/jeu_test.py mesurer` donne les chiffres et tous les écarts à l'écran.
+
+Deux règles : **ce jeu ne sert jamais à régler les mots-clés ni les consignes de l'IA** ; les fiches étant choisies pour leur
+variété et non au hasard, ses taux ne décrivent pas l'ensemble des fiches (le jeu de contrôle, lui, est tiré au hasard).
+Les titres ignorés par les mots-clés dès la lecture des flux n'entrent pas en mémoire : ils échappent aux deux jeux.
 
 ## Test de fumée du site (`tests/e2e/smoke.mjs`)
 

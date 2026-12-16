@@ -4,6 +4,24 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.84 – Jeu de test : la fiabilité d'Angor mesurée sur des fiches relues à la main (non publiée)
+
+**Utilisateur.** La page **« Fiabilité mesurée »** (comptes validés) reçoit une rubrique **« Fiches relues à la main »** dès que
+30 fiches ont été relues : part des fiches publiées à raison, part des fiches écartées à tort, bonne catégorie, bonne gravité
+(surestimée, sous-estimée), bon pays, lieu juste, chacune avec sa marge d'erreur à 95 %, et des exemples d'écarts. Sans
+relecture, rien ne s'affiche : la page ne change pas.
+
+**Analyste (Stef).** `python tools/jeu_test.py tirer` produit un classeur Excel de 100 fiches variées (pays, langues, familles,
+sources, gravités ; trois quarts publiées, un quart écartées), pré-rempli avec la réponse d'Angor et ses points douteux ; on
+corrige, on marque « oui » dans « Relu », puis `python tools/jeu_test.py importer <classeur>`. Les titres étrangers ont leur
+traduction ou un lien « traduire ». Une ligne non relue n'est jamais comptée.
+
+**Développeur.** `veille/jeu_test.py` (tirage, contrôle, mesure), appelé par `collecte.py` : mesure recalculée à chaque
+collecte, une ligne gardée par mois (`state.jeu_test`), recul de 5 points du tri sur les mêmes fiches signalé au journal et
+sur la page. Jeu relu : `config/jeu_test.csv` (créé par l'import), compatible avec `tools/eval_ia.py --jeu` ; il ne sert
+**jamais** à régler les mots-clés ni les consignes de l'IA. `fiabilite.js` : champ `jeu_test`. Plan qualité P0, ligne 6.
+Tests : `tests/test_jeu_test.py`.
+
 ## v0.83 – Alertes et synthèse dans Teams, Slack ou un webhook (non publiée)
 
 **Utilisateur.** « Mon compte » → **Teams, Slack, webhook** : coller l'adresse du webhook entrant de son canal.

@@ -1,7 +1,7 @@
 /* Angor Intelligence – « Fiabilité mesurée » (v0.82, plan qualité P0 n° 7).
    Lit docs/data/fiabilite.js (window.VS_FIAB, écrit par veille/fiabilite.py à chaque relecture des chaînes de risque) :
    sur 60 jours, ce que les chaînes ont vu venir, leurs fausses alertes et les incidents graves non anticipés, chaîne par
-   chaîne, erreurs comprises. Réservé aux comptes validés (coffre) tant que Stef ne l'a pas rendu public. */
+   chaîne, erreurs comprises ; puis le jeu de test relu à la main (v0.84, champ jeu_test). Réservé aux comptes validés (coffre) tant que Stef ne l'a pas rendu public. */
 (function () {
   'use strict';
   const $ = s => document.querySelector(s);
@@ -14,6 +14,44 @@
   const color = v => v == null ? 'var(--line)' : v >= 0.6 ? '#2F7D4F' : v >= 0.4 ? '#B7791F' : '#A3192E';
   const bar = v => `<span class="bar"><i style="width:${v == null ? 0 : Math.round(Math.max(0, Math.min(1, v)) * 100)}%;background:${color(v)}"></i></span>${esc(pct(v))}`;
   const kpi = (n, l) => `<div class="kpi"><div class="n">${esc(n)}</div><div class="l">${esc(T(l))}</div></div>`;
+
+  // jeu de test relu à la main (veille/jeu_test.py) : taux avec leur marge, règles du jour, derniers écarts
+  const GAP = { tri: 'tri', categorie: 'catégorie', gravite: 'gravité', pays: 'pays', lieu: 'lieu' };
+  const shade = v => v >= 0.85 ? '#2F7D4F' : v >= 0.7 ? '#B7791F' : '#A3192E';   // plus exigeant que pour une prévision
+  const SORT = { true: 'à publier', false: 'à écarter' };
+  function rate(label, m, inverse) {
+    if (!m || m.taux == null) return `<tr><td>${esc(T(label))}</td><td>—</td><td></td><td></td></tr>`;
+    const tint = inverse ? 1 - m.taux : m.taux;
+    return `<tr><td>${esc(T(label))}</td><td><span class="bar"><i style="width:${Math.round(m.taux * 100)}%;background:${shade(tint)}"></i></span>${esc(pct(m.taux))}</td>
+      <td class="num">${m.ok} / ${m.n}</td><td class="num">${esc(pct(m.bas))} – ${esc(pct(m.haut))}</td></tr>`;
+  }
+  const gapValue = (g, v) => g.type === 'tri' ? T(SORT[v]) : g.type === 'categorie' ? T(CAT[v] || v) : g.type === 'lieu' ? T(v || '—') : String(v || '—');
+  const CAT = { armed_conflict: 'Conflit armé', attack: 'Attaque', terrorism: 'Terrorisme', crime: 'Criminalité', unrest: 'Troubles civils',
+    political: 'Crise politique', earthquake: 'Séisme', cyclone: 'Cyclone', storm: 'Tempête', flood: 'Inondation', wildfire: 'Feu de forêt',
+    volcano: 'Volcan', drought: 'Sécheresse', landslide: 'Glissement de terrain', extreme_temp: 'Température extrême', health: 'Épidémie',
+    cyber: 'Cyber', infrastructure: 'Infrastructure', diplomatic: 'Diplomatie', other: 'Autre' };
+  function testSet(J) {
+    if (!J) return '';
+    const head = `<h2>${esc(T('Fiches relues à la main'))}</h2>`;
+    if (!J.mesure) {
+      return `<div class="card" id="jeu-test">${head}<p class="empty">${esc(T('Relecture en cours, trop tôt pour conclure. Fiches relues :'))} ${J.n} / ${J.min}</p></div>`;
+    }
+    const p = J.publie || {}, r = J.regles || {};
+    const table = rows => `<div class="scroll"><table class="fb"><thead><tr><th>${esc(T('Mesure'))}</th><th>${esc(T('Taux'))}</th><th class="num">${esc(T('Fiches'))}</th><th class="num">${esc(T('Marge à 95 %'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    const months = (J.historique || []).slice(-12);
+    const trend = months.length > 1 ? `<p class="hint">${esc(T('Tri juste, mois par mois :'))} ${months.map(h => `${esc(h.mois)} : <b>${esc(pct(h.tri))}</b>`).join(' · ')}</p>` : '';
+    const gaps = (J.erreurs || []).map(e => `<li><div class="t" translate="no">${esc(String(e.titre || '').slice(0, 140))}</div>
+      <div class="s">${(e.ecarts || []).map(g => `${esc(T(GAP[g.type] || g.type))} : <span>${esc(gapValue(g, g.angor))}</span> → <b>${esc(gapValue(g, g.relu))}</b>`).join(' · ')}</div></li>`).join('');
+    return `<div class="card" id="jeu-test">${head}
+      <p class="hint">${esc(T('Fiches variées (pays, langues, familles, sources) jugées une à une par un analyste. Elles sont choisies pour leur variété, pas au hasard : ces taux ne sont pas ceux de l’ensemble des fiches. Nombre de fiches relues :'))} ${J.n}</p>
+      ${J.recul ? `<div class="msg warn">${esc(T('Le tri recule par rapport au mois précédent, sur les mêmes fiches.'))}</div>` : ''}
+      <h3>${esc(T('Telles qu’Angor les a publiées'))}</h3>
+      ${table(rate('Publiées à raison', p.tri) + rate('Écartées à tort', p.ecartees_a_tort, true) + rate('Bonne catégorie', p.categorie) + rate('Bonne gravité', p.gravite) + rate('Bon pays', p.pays) + rate('Lieu juste', p.lieu))}
+      <p class="hint">${esc(T('Gravité surestimée :'))} ${p.gravite_haute || 0} · ${esc(T('sous-estimée :'))} ${p.gravite_basse || 0}</p>
+      <h3>${esc(T('Avec les règles de tri du jour (sans IA)'))}</h3>
+      ${table(rate('Tri juste', r.tri) + rate('Bonne catégorie', r.categorie) + rate('Bonne gravité', r.gravite))}${trend}
+      ${gaps ? `<h3>${esc(T('Exemples d’écarts (Angor → analyste)'))}</h3><ul class="ex">${gaps}</ul>` : ''}</div>`;
+  }
 
   function render(D) {
     const t = D.total || {}, src = D.sources || {};
@@ -35,6 +73,7 @@
         ${rows ? `<div class="scroll"><table class="fb"><thead><tr><th>${esc(T('Chaîne'))}</th><th>${esc(T('Pré-alertes'))}</th><th>${esc(T('Confirmées'))}</th><th>${esc(T('Précision'))}</th><th>${esc(T('Détection'))}</th><th>${esc(T('Compétence'))}</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : `<p class="empty">${esc(T('Aucune pré-alerte vérifiée pour le moment.'))}</p>`}</div>
       <p class="hint ex-note">${esc(T('Derniers exemples, sur les'))} ${D.examples_days || 14} ${esc(T('derniers jours.'))}</p>
       <div class="cols"><div class="card"><h2>${esc(T('Vu venir'))}</h2>${conf}</div><div class="card"><h2>${esc(T('Fausses alertes'))}</h2>${fausses}</div><div class="card"><h2>${esc(T('Non anticipés'))}</h2>${manques}</div></div>
+      ${testSet(D.jeu_test)}
       <div class="card"><p class="hint">${esc(T('Méthode complète, sources et limites :'))} <a href="methodologie.html">${esc(T('page Méthode'))}</a>. ${esc(T('Angor est un outil d’aide à la décision : il ne garantit pas l’exhaustivité.'))}</p></div>`;
   }
 

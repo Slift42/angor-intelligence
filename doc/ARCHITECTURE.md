@@ -68,6 +68,7 @@ Chaque étape « annexe » (7) est encadrée par un `try/except` qui journalise 
 | `source_watch.py` | Veille des sources (v0.78) : jamais réussies, en échec, vides ou muettes depuis 3 jours (ou 3 fois leur rythme) → « État des sources » et message du lundi |
 | `risk.py` | Note de risque pays 1–5 (avis officiels + activité sécuritaire + catastrophes) |
 | `pulse.py` | Indice de stabilité 0–100 et ses causes |
+| `fiabilite.py`, `jeu_test.py` | Page « Fiabilité mesurée » : bilan des chaînes (v0.82) et jeu de fiches relues à la main (v0.84 : tirage varié, contrôle de la relecture, mesure mensuelle du tri, de la catégorie, de la gravité et du lieu) |
 | `crises.py` | Chronologies de crise (incidents liés sur plusieurs jours) |
 | `agenda.py` | Jours fériés, élections, fêtes religieuses |
 | `reports.py` | Agrégateur de rapports (think tanks, OI, ONG) |

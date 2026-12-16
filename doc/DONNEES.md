@@ -69,6 +69,7 @@ Produit par `veille/model.py → make_event`, complété au fil de la chaîne. C
 | `cities.js` | `VS_CITIES` | `publish.write_cities` (GeoNames) | 30 min | recherche, Travel buddy |
 | `config.js` | `VS_CONFIG` | `collecte.py` | 30 min | comptes, trafic (aucun secret : URL et clé **publique** Supabase seulement) |
 | `providers.js` | `VS_PROVIDERS` | `veille/providers.py` | 30 min | `categories`, `groups`, `tiers` (config/providers.json), `registered` (fiches inscrites : id, name, web, hq, countries, categories, tier, score), `providers` (repérés par Angor, niveau E : name, web, hq, regions, categories, note) et `local` (par pays) ; `services` = ancien nom des catégories |
+| `fiabilite.js` | `VS_FIAB` | `veille/fiabilite.py` (étape des chaînes) | 30 min | page « Fiabilité mesurée » : `total`, `chaines`, `confirmees`, `non_confirmees`, `manques`, `sources`, et `jeu_test` (v0.84 ; `null` sans fiche relue) : `n`, `mesure` (faux sous 30 fiches), `publie` et `regles` (taux `{ok, n, taux, bas, haut}`), `historique` par mois, `recul`, `erreurs` ; réservé aux comptes validés |
 | `legal.js` | `VS_LEGAL` | `veille/legal.py` | 30 min | informations légales de `config/legal.json` (sans les clés `_…`), `sources` (nom, licence des sources actives), `missing` (champs obligatoires vides) ; lu par les pages légales et `account.js` (versions à accepter) |
 | `countries.js` | `VS_COUNTRIES` | `tools/build_countries.py` | figé (versionné) | toutes les pages |
 | `factbook.js`, `guides.js`, `providers.js` | `VS_FACTBOOK`, `VS_GUIDES`, `VS_PROVIDERS` | outils ponctuels | figés (versionnés) | rapport, Travel buddy |
@@ -124,6 +125,7 @@ plus pour `emergency` un 12e élément : `hijack` | `radio` | `emergency`.
 | `sources.json` | Liste des sources : `{id, type, enabled, name, license, …paramètres du connecteur}` | développeur |
 | `risk.json` | Pondérations et seuils de la note de risque, niveaux imposés par l'analyste (`overrides`) | analyste |
 | `verified.json` | Validations « Vérifié Angor » et fausses alertes | analyste (mode analyste du site) |
+| `jeu_test.csv` | Jeu de test relu à la main (v0.84), créé par `tools/jeu_test.py importer` : une fiche par ligne, réponse d'Angor (`publie`, `categorie_angor`, `gravite_angor`, `pays_angor`, `lieu_angor`, `precision_angor`) et réponse du relecteur (`garder` 1/0, `categorie`, `gravite`, `pays`, `lieu` : juste, approximatif, faux, `commentaire`). Fichier public : aucun nom de personne, de client ou de site | analyste |
 | `sites.json` | Sites et trajets **d'exemple** ; les vrais vont dans `sites.local.json` (ignoré par git) ou le secret `SITES_JSON` | analyste |
 | `calendar.json` | Échéances ajoutées à la main | analyste |
 | `reports.json` | Flux de rapports et ajouts manuels | analyste |
