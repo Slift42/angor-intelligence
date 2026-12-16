@@ -68,7 +68,9 @@
       rel_on: n => `Mode fiable${n ? ` · ${n} détection(s) non recoupée(s) masquée(s)` : ''}`, rel_off: 'Toutes les détections (y compris non recoupées)',
       rel_title: 'Mode fiable : les détections automatiques de sources peu fiables (cotées D, E ou F) restent masquées tant qu’aucune autre source ne les confirme.',
       why_site: (s, km) => `À ${km} km de ${s}`, why_corr: (s, km) => `Sur votre trajet ${s} (${km} km)`, why_watch: 'Pays suivi',
-      why_crisis: n => `Crise en cours · ${n} incidents liés`, why_toll: 'Bilan humain signalé', why_multi: n => `Recoupé par ${n} sources`,
+      why_crisis: n => `Crise en cours · ${n} incidents liés`, why_crisis_upd: (n, st, a) => `Crise ${st} · ${n} incidents liés · mise à jour ${a}`, why_crisis_end: n => `Crise terminée · ${n} incidents liés · bilan disponible`,
+      cr_upd_title: 'Mises à jour', cr_bilan: 'Bilan', cr_tracked: d => `Suivie depuis le ${d}`, cr_upd_last: a => `Mise à jour ${a}`,
+      cr_st: { active: 'en cours', calmed: 'apaisée', ended: 'terminée' }, status_ended: 'Terminée', why_toll: 'Bilan humain signalé', why_multi: n => `Recoupé par ${n} sources`,
       why_risk: l => `Pays à risque ${l}`, why_official: 'Alerte officielle', why_verified: 'Vérifié par un analyste',
       sr_countries: 'Pays', sr_cities: 'Villes', sr_events: 'Incidents', sr_reports: 'Rapports', sr_sites: 'Mes sites',
       an_quick_ok: 'Valider', an_quick_false: 'Fausse alerte', sq_title: 'Qualité mesurée des sources', sq_hint: 'Fiches des 60 derniers jours · part recoupée par d’autres sources / part contredite (démenti, capteurs muets), et décisions de l’analyste. Poids : place de la source dans la note de risque des pays. ↓ : lettre de fiabilité abaissée, ↑ : relevée.', sq_row: (n, c, x) => `${n} fiches · ${c} % recoupées · ${x} % contredites`, sq_dec: (n, f) => `${n} décision(s) · ${f} % fausses`, sq_w: 'poids', an_menu: 'Mode analyste', an_save: n => `Enregistrer (${n})`,
@@ -304,7 +306,9 @@
       rel_on: n => `Reliable mode${n ? ` · ${n} uncorroborated detection(s) hidden` : ''}`, rel_off: 'All detections (including uncorroborated)',
       rel_title: 'Reliable mode: automatic detections from low-reliability sources (graded D, E or F) stay hidden until another source confirms them.',
       why_site: (s, km) => `${km} km from ${s}`, why_corr: (s, km) => `On your route ${s} (${km} km)`, why_watch: 'Watched country',
-      why_crisis: n => `Ongoing crisis · ${n} linked incidents`, why_toll: 'Casualties reported', why_multi: n => `Corroborated by ${n} sources`,
+      why_crisis: n => `Ongoing crisis · ${n} linked incidents`, why_crisis_upd: (n, st, a) => `Crisis ${st} · ${n} linked incidents · updated ${a}`, why_crisis_end: n => `Crisis ended · ${n} linked incidents · review available`,
+      cr_upd_title: 'Updates', cr_bilan: 'Review', cr_tracked: d => `Tracked since ${d}`, cr_upd_last: a => `Updated ${a}`,
+      cr_st: { active: 'ongoing', calmed: 'calmed', ended: 'ended' }, status_ended: 'Ended', why_toll: 'Casualties reported', why_multi: n => `Corroborated by ${n} sources`,
       why_risk: l => `${l} risk country`, why_official: 'Official alert', why_verified: 'Verified by an analyst',
       sr_countries: 'Countries', sr_cities: 'Cities', sr_events: 'Incidents', sr_reports: 'Reports', sr_sites: 'My sites',
       an_quick_ok: 'Confirm', an_quick_false: 'False alarm', sq_title: 'Measured source quality', sq_hint: 'Items from the last 60 days · share corroborated by other sources / share contradicted (denial, silent sensors), and analyst decisions. Weight: the source’s share in country risk scores. ↓: reliability letter lowered, ↑: raised.', sq_row: (n, c, x) => `${n} items · ${c} % corroborated · ${x} % contradicted`, sq_dec: (n, f) => `${n} decision(s) · ${f} % false`, sq_w: 'weight', an_menu: 'Analyst mode', an_save: n => `Save (${n})`,
@@ -1123,7 +1127,11 @@
     return `<svg class="bars" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" preserveAspectRatio="none">${days.map((d, i) => { const v = (c.daily[d] || [0, 0]); const bh = Math.max(v[0] ? 2 : 0, v[0] / mx * (h - 2));
       return `<rect x="${(i * bw + 0.5).toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${bh.toFixed(1)}" fill="${v[1] ? sevColor(v[1]) : 'transparent'}"><title>${d} : ${v[0]}</title></rect>`; }).join('')}</svg>`;
   }
-  const trendChip = c => `<span class="trend t-${c.status === 'calmed' ? 'calmed' : c.trend}">${esc(c.status === 'calmed' ? t('status_calmed') : t('trend')[c.trend])}</span>`;
+  const trendChip = c => c.status === 'ended' ? `<span class="trend t-ended">${esc(t('status_ended'))}</span>`
+    : `<span class="trend t-${c.status === 'calmed' ? 'calmed' : c.trend}">${esc(c.status === 'calmed' ? t('status_calmed') : t('trend')[c.trend])}</span>`;
+  // v0.93 : vie d'une situation (mises à jour notées par le robot, veille/crises.py → lifecycle)
+  const crUpd = u => (state.lang === 'fr' ? u.fr : u.en) || u.fr || '';
+  const crLastUpd = c => (c.updates && c.updates.length ? c.updates[0] : null);
   function renderChrono() {
     const list = CRISES.filter(c => state.chronoAll || c.status === 'active').filter(c => !(state.onlyWatch && !state.watch.has(c.country)));
     $('#chrono-count').textContent = t('chrono_n', CRISES.filter(c => c.status === 'active').length, CRISES.length);
@@ -1131,7 +1139,8 @@
     $('#chrono-list').innerHTML = list.length ? list.map(c => `<li class="chrono" data-crisis="${c.id}">
       <span class="lvl" style="background:${sevColor(c.max_severity)}">${c.n}</span>
       <div><div class="n">${flagImg(c.country)}${esc(crisisTitle(c))}</div>
-        <div class="s">${esc(fmtDay(c.start.slice(0, 10)))} → ${esc(fmtDay(c.last.slice(0, 10)))} · ${esc(t('chrono_days', Object.keys(c.daily).length))} ${trendChip(c)}</div></div>
+        <div class="s">${esc(fmtDay(c.start.slice(0, 10)))} → ${esc(fmtDay(c.last.slice(0, 10)))} · ${esc(t('chrono_days', Object.keys(c.daily).length))} ${trendChip(c)}</div>
+        ${crLastUpd(c) ? `<div class="s cr-upd">${icon('refresh-cw', 12)} ${esc(t('cr_upd_last', ago(crLastUpd(c).at)))} : ${esc(crUpd(crLastUpd(c)))}</div>` : ''}</div>
       ${dailyBars(c, 70, 22)}</li>`).join('') : `<li class="empty">${t('chrono_none')}</li>`;
   }
   function openCrisis(id, fly = true) {
@@ -1146,6 +1155,7 @@
     openDrawer(`<div class="d-head">
         <div class="d-kicker">${icon('activity', 14)} ${esc(t('chrono_timeline'))} · ${trendChip(c)}</div>
         <h2 class="d-title">${flagImg(c.country, 26)}${esc(crisisTitle(c))}</h2>
+        ${c.status === 'ended' && (c.bilan_fr || c.bilan_en) ? `<div class="notice cr-bilan" aria-label="${esc(t('cr_bilan'))}">${icon('clipboard-check', 14)} ${esc(state.lang === 'fr' ? c.bilan_fr : c.bilan_en)}</div>` : ''}
         <div class="d-sum"><p class="d-desc">${esc(sum)}</p><span class="d-sum-kind">${esc(c.summary_kind === 'ai' ? t('sum_ai_crisis') : t('sum_auto'))}</span></div>
         <div class="site-actions"><button class="btn primary" data-focus="${c.id}">${icon('map', 15)}${esc(t('chrono_show'))}</button>
           <a class="btn" href="#" data-country="${c.country}">${icon('globe', 15)}${esc(countryName(c.country))}</a></div>
@@ -1155,6 +1165,7 @@
         <div class="stat"><div class="n">${Object.keys(c.daily).length}</div><div class="l">${esc(t('chrono_days', Object.keys(c.daily).length).replace(/^\d+ /, ''))}</div></div>
         <div class="stat"><div class="n">${c.n_sources}</div><div class="l">${esc(t('sources'))}</div></div>
         <div class="stat"><div class="n" style="color:${sevColor(c.max_severity)}">${c.max_severity}/4</div><div class="l">${esc(t('max_sev'))}</div></div></div></div>
+      ${c.updates && c.updates.length ? `<div class="d-sec"><h3>${icon('refresh-cw', 14)} ${esc(t('cr_upd_title'))}</h3><ul class="cr-updates">${c.updates.map(u => `<li class="k-${esc(u.kind)}"><span class="w">${esc(ago(u.at))}</span><span>${esc(crUpd(u))}</span></li>`).join('')}</ul>${c.tracked_since ? `<div class="hint">${esc(t('cr_tracked', fmtDay(c.tracked_since.slice(0, 10))))}</div>` : ''}</div>` : ''}
       <div class="d-sec"><h3>${t('chrono_daily')}</h3>${dailyBars(c, 320, 60)}<div class="hint">${esc(t('peak'))} : ${esc(fmtDay(c.peak))} · ${esc((c.places || []).join(', '))}</div></div>
       <div class="d-sec"><h3>${t('chrono_timeline')}</h3><div class="timeline">${Object.entries(byDay).map(([d, list]) => `<div class="tl-day"><div class="tl-date">${esc(fmtDay(d))}</div>
         <ul class="mini-list">${list.map(e => `<li data-event="${esc(e.id)}"><span class="dot" style="background:${sevColor(e.severity)}"></span><span class="t">${ttl(e)}<br><span class="muted small">${esc(new Date(e.date).toLocaleTimeString(state.lang === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' }))} · ${esc(e.place || '')}</span></span><span class="w">${admBadge(e)}</span></li>`).join('')}</ul></div>`).join('')}</div></div>`, 'crisis', id);
@@ -1792,8 +1803,8 @@
       return n.site.kind === 'corridor' ? { cls: 'site', icon: 'route', text: t('why_corr', n.site.name, km) } : { cls: 'site', icon: 'building-2', text: t('why_site', n.site.name, km) };
     }
     if (e.verified && e.verified.status !== 'false') return { cls: '', icon: 'badge-check', text: t('why_verified') };
-    const cr = CRISES.find(c => (c.events || []).includes(e.id));
-    if (cr && (cr.events || []).length >= 3) return { cls: '', icon: 'activity', text: t('why_crisis', cr.events.length) };
+    const cr = CRISIS_OF[e.id];
+    if (cr && (cr.events || []).length >= 3) return { cls: '', icon: 'activity', text: cr.status === 'ended' ? t('why_crisis_end', cr.events.length) : cr.updated ? t('why_crisis_upd', cr.events.length, t('cr_st')[cr.status] || '', ago(cr.updated)) : t('why_crisis', cr.events.length) };
     if (state.watch.has(e.country)) return { cls: 'watch', icon: 'star', text: t('why_watch') + (countryName(e.country) ? ' · ' + countryName(e.country) : '') };
     const outlets = new Set((e.sources || []).map(x => x.site || x.name)).size;
     if (outlets >= 2) return { cls: '', icon: 'layers', text: t('why_multi', outlets) };
@@ -2046,7 +2057,7 @@
         ${e.unconfirmed ? `<div class="notice disputed-notice">${icon('triangle-alert', 14)} ${esc(t('cr_unconf'))}</div>` : ''}
         ${e.verified && e.verified.status !== 'false' ? `<div class="notice verified-notice">${icon('badge-check', 15)} ${esc(t('verified_notice', e.verified.date ? fmtDay(e.verified.date) : ''))}${e.verified.status === 'corrected' ? ' ' + esc(t('corrected_notice')) : ''}${e.verified.note ? `<br><span class="muted">${esc(e.verified.note)}</span>` : ''}</div>` : ''}
       </div>
-      ${CRISIS_OF[e.id] ? `<div class="d-sec"><a href="#" class="crisis-link" data-crisis="${CRISIS_OF[e.id].id}">${icon('activity', 14)} ${esc(t('chrono_part'))} : <strong>${esc(crisisTitle(CRISIS_OF[e.id]))}</strong> (${esc(t('chrono_inc', CRISIS_OF[e.id].n))}) →</a></div>` : ''}
+      ${CRISIS_OF[e.id] ? `<div class="d-sec"><a href="#" class="crisis-link" data-crisis="${CRISIS_OF[e.id].id}">${icon('activity', 14)} ${esc(t('chrono_part'))} : <strong>${esc(crisisTitle(CRISIS_OF[e.id]))}</strong> (${esc(t('chrono_inc', CRISIS_OF[e.id].n))} · ${esc(t('cr_st')[CRISIS_OF[e.id].status] || '')}) →</a>${crLastUpd(CRISIS_OF[e.id]) ? `<div class="hint">${esc(t('cr_upd_last', ago(crLastUpd(CRISIS_OF[e.id]).at)))} : ${esc(crUpd(crLastUpd(CRISIS_OF[e.id])))}</div>` : ''}</div>` : ''}
       ${ACC.profile && ACC.profile.role === 'admin' && ACC.profile.status === 'approved' ? `<div class="d-sec"><a class="btn" href="admin.html?tab=checks&check_title=${encodeURIComponent(e.title.slice(0, 110))}&lat=${e.lat}&lon=${e.lon}&place=${encodeURIComponent((e.place || '').split(',')[0])}&iso=${e.country || ''}&event=${encodeURIComponent(e.id)}">${icon('shield', 15)}${esc(t('sc_launch'))}</a></div>` : ''}
       ${state.analyst ? analystPanel(e) : ''}
       <div class="d-sec"><dl class="kv">

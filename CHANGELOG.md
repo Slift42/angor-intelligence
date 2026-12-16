@@ -4,6 +4,24 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.93 – Vie d'une situation : mises à jour, statut, bilan
+
+**Utilisateur.** Une chronologie de crise ne fait plus que vieillir :
+- **mises à jour** notées à chaque collecte : nouveaux incidents (avec le dernier titre), gravité qui monte, tendance qui
+  change, changement de statut ; la plus récente s'affiche sur la carte de la chronologie (« Mise à jour il y a 4 h : … »),
+  toutes dans sa fiche, avec la date depuis laquelle elle est suivie ;
+- **statut** : active, apaisée (48 h sans incident), puis **terminée** (7 jours sans incident) ; une reprise après une
+  accalmie est signalée comme telle ;
+- **bilan** d'une chronologie terminée : durée, incidents, sources, gravité maximale, jour du pic, lieux ; elle reste
+  visible 30 jours ;
+- sur les fiches d'alerte liées : « Crise en cours · 5 incidents liés · mise à jour il y a 4 h », ou « Crise terminée ·
+  bilan disponible ».
+Plan qualité P0, ligne 18.
+
+**Développeur.** `veille/crises.py` : statut `ended`, `lifecycle` (identifiant stable par incidents en commun, mémoire
+`store["crisis_life"]` sans donnée nominative, purgée après 40 jours), `bilan`. Champs ajoutés aux chronologies :
+`updates`, `updated`, `tracked_since`, `bilan_fr`, `bilan_en`. Aucun SQL. Tests : `tests/test_vie_situation.py`.
+
 ## v0.92 – File de validation de l'analyste : décider en quelques clics, publié tout seul
 
 **Utilisateur.** En mode analyste (`angor.fr/?analyste=1`), la barre gagne un bouton **File (n)**. Il ouvre les fiches

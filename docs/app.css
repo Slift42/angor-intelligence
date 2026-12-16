@@ -1160,3 +1160,14 @@ body.guest .top-right { margin-left: auto; }
 .aq-s.ok { background: color-mix(in srgb, #2F7D4F 12%, transparent); }
 .aq-s.doubt { background: color-mix(in srgb, var(--sev3) 14%, transparent); }
 .aq-b { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+
+/* v0.93 – vie d'une situation : statut terminée, mises à jour, bilan */
+.trend.t-ended { background: #6B7280; }
+.chrono .cr-upd { color: var(--ink-2); margin-top: 2px; }
+.chrono .cr-upd svg { vertical-align: -2px; }
+.cr-updates { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cr-updates li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 8px; font-size: 13px; padding-left: 8px; border-left: 3px solid var(--line); }
+.cr-updates li .w { color: var(--muted); font-size: 12px; }
+.cr-updates li.k-severity, .cr-updates li.k-start { border-left-color: var(--sev3); }
+.cr-updates li.k-status { border-left-color: var(--accent); }
+.cr-bilan { border-style: solid; }
