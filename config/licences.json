@@ -1,0 +1,29 @@
+{
+ "_comment": "Registre des licences (v0.94, plan P0 ligne 21). « sources » : décisions qui remplacent le statut déduit du champ license de config/sources.json. « services » : données et fonds de carte utilisés hors de sources.json. commercial = oui | non | a_demander. Aide à la décision, pas un avis juridique : relire les conditions de l'éditeur avant de vendre. Régénérer le registre : python -m veille.licences (écrit doc/REGISTRE_LICENCES.md).",
+ "sources": {
+  "fr_advisories": {"commercial": "oui", "note": "informations publiques de l'État, réutilisables en citant la source (CRPA, art. L321-1 et suivants)"},
+  "gdelt": {"commercial": "oui", "note": "GDELT annonce un usage libre et sans restriction, y compris commercial, en citant le projet"},
+  "copernicus_ems": {"commercial": "oui", "note": "politique de données Copernicus : accès libre, complet et gratuit, y compris commercial, avec attribution"},
+  "cloudflare_radar": {"commercial": "non", "note": "CC BY-NC 4.0 : usage non commercial seulement", "action": "Demander une licence commerciale à Cloudflare, ou retirer la source avant la vente"},
+  "telegram": {"commercial": "a_demander", "note": "réseaux sociaux, non vérifiés : titres repris de chaînes publiques", "action": "Garder hors des offres payantes tant que ce n'est pas clarifié"}
+ },
+ "services": [
+  {"id": "open_meteo", "name": "Open-Meteo", "used_for": "prévisions des chaînes de risque (France et monde)", "license": "Données CC BY 4.0 ; API gratuite réservée à l'usage non commercial", "commercial": "non", "note": "l'API gratuite exclut l'usage commercial", "action": "Souscrire l'offre commerciale d'Open-Meteo avant la vente (ou passer à une autre source de prévisions) : décision de Stef"},
+  {"id": "esri_tiles", "name": "Esri (fonds de carte satellite)", "used_for": "fond de carte « satellite » du site", "license": "Conditions d'utilisation des fonds de carte Esri (ArcGIS)", "commercial": "a_demander", "note": "usage commercial soumis aux conditions Esri (compte ArcGIS, attribution)", "action": "Vérifier les conditions Esri ou garder seulement OpenFreeMap dans l'offre payante"},
+  {"id": "openfreemap", "name": "OpenFreeMap", "used_for": "fond de carte principal du site", "license": "Service gratuit, données OpenStreetMap (ODbL)", "commercial": "oui", "note": "usage commercial permis, attribution « © OpenStreetMap » obligatoire"},
+  {"id": "geonames", "name": "GeoNames", "used_for": "géocodage des lieux", "license": "CC BY 4.0", "commercial": "oui", "note": "attribution requise"},
+  {"id": "nager_date", "name": "Nager.Date", "used_for": "jours fériés de l'agenda", "license": "API publique gratuite, code libre (MIT)", "commercial": "oui", "note": "service gratuit sans garantie"},
+  {"id": "world_bank", "name": "Banque mondiale (API)", "used_for": "indicateurs pays", "license": "CC BY 4.0", "commercial": "oui", "note": "attribution requise"},
+  {"id": "ecb", "name": "Banque centrale européenne (API de données)", "used_for": "taux de change", "license": "Réutilisation permise en citant la source", "commercial": "oui", "note": "mention « Source : BCE »"},
+  {"id": "imf", "name": "FMI (données)", "used_for": "indicateurs économiques des pays", "license": "Conditions du FMI", "commercial": "a_demander", "note": "conditions de réutilisation commerciale à relire", "action": "Relire les conditions du FMI (imf.org/external/terms.htm)"},
+  {"id": "unhcr", "name": "HCR (statistiques des réfugiés)", "used_for": "déplacements de population", "license": "Conditions du HCR", "commercial": "a_demander", "note": "licence des jeux de données à confirmer", "action": "Vérifier la licence de l'API du HCR"},
+  {"id": "hdx_hapi", "name": "HDX HAPI (OCHA) – prix du PAM", "used_for": "chaîne « vie chère »", "license": "Licence propre à chaque jeu (PAM : CC BY IGO 3.0)", "commercial": "oui", "note": "prix du PAM sous CC BY IGO, attribution requise ; vérifier tout autre jeu ajouté"},
+  {"id": "nasa", "name": "NASA FIRMS et POWER", "used_for": "feux actifs, climatologie", "license": "Données de la NASA, sans restriction d'usage", "commercial": "oui", "note": "citer la NASA"},
+  {"id": "noaa_awc", "name": "NOAA Aviation Weather Center", "used_for": "météo aéronautique", "license": "Domaine public (gouvernement des États-Unis)", "commercial": "oui"},
+  {"id": "faa_nas", "name": "FAA NAS Status", "used_for": "état des aéroports américains", "license": "Domaine public (gouvernement des États-Unis)", "commercial": "oui"},
+  {"id": "wmo_swic", "name": "OMM – Severe Weather Information Centre", "used_for": "alertes météo mondiales", "license": "Conditions de l'OMM (contenus des services météo nationaux)", "commercial": "a_demander", "note": "contenus des services nationaux, conditions variables", "action": "Relire les conditions de l'OMM"},
+  {"id": "wikidata", "name": "Wikidata", "used_for": "données de référence des pays", "license": "CC0", "commercial": "oui"},
+  {"id": "restcountries", "name": "REST Countries", "used_for": "données de référence des pays", "license": "Logiciel libre (MPL 2.0), données publiques", "commercial": "oui"},
+  {"id": "anthropic", "name": "API Claude (Anthropic)", "used_for": "classement et synthèses par l'IA", "license": "Conditions commerciales d'Anthropic (contrat de service)", "commercial": "oui", "note": "service payant à l'usage, sous contrat"}
+ ]
+}

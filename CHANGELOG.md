@@ -4,6 +4,23 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.94 – Registre des licences et mode commercial
+
+**Utilisateur (Stef).** Nouveau `doc/REGISTRE_LICENCES.md` : pour chaque source et chaque service, l'usage commercial est-il
+permis (oui, non, à demander), pourquoi, et quoi faire. État actuel :
+- **2 bloquants avant la vente** : Open-Meteo (API gratuite non commerciale : offre commerciale à souscrire ou source à
+  remplacer) et Cloudflare Radar (CC BY-NC : licence à demander ou source à retirer) ;
+- **à demander** surtout pour la presse (titres et liens : a priori de très courts extraits, hors droit voisin des
+  éditeurs, à faire confirmer), plus quelques services (Esri, FMI, HCR, OMM) ;
+- **oui** pour les données publiques et ouvertes (domaine public, CC BY, Licence Ouverte, Open Government Licence…).
+**Mode commercial** : `"commercial_mode": true` dans `config/settings.json` coupe les sources « non » ; `"strict"` coupe
+aussi les « à demander ». Par défaut (absent ou `false`, bêta gratuite) rien ne change. Plan qualité P0, ligne 21 ; les
+achats restent la décision de Stef. Aide à la décision, pas un avis juridique.
+
+**Développeur.** `veille/licences.py` (`classify`, `registry`, `cut`, `markdown` ; `python -m veille.licences` régénère le
+registre) ; décisions et services dans `config/licences.json` ; `collecte.py` désactive les sources coupées. Un test
+vérifie que le registre est à jour et qu'aucune source n'est oubliée. Tests : `tests/test_licences.py`.
+
 ## v0.93 – Vie d'une situation : mises à jour, statut, bilan
 
 **Utilisateur.** Une chronologie de crise ne fait plus que vieillir :

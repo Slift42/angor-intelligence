@@ -64,6 +64,9 @@ def fetch(cfg, ctx):
 5. Tester en réel : `python collecte.py --only ma_source`, puis vérifier « État des sources » sur la carte.
 6. Si la source a besoin d'un secret : l'ajouter à `.env.example` (vide), à `collecte.yml` (`env:`) et au guide.
 7. Mettre à jour [DONNEES.md](DONNEES.md) si un champ nouveau apparaît, `CHANGELOG.md` et l'aide utilisateur.
+8. (v0.94) Régénérer le registre des licences : `python -m veille.licences` (met à jour `doc/REGISTRE_LICENCES.md` ; un
+   test échoue sinon). Si l'usage commercial est clair mais mal déduit du champ `license`, l'écrire dans
+   `config/licences.json` → `sources` avec sa raison.
 
 ## Connecteurs génériques (sans code)
 

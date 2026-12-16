@@ -99,7 +99,7 @@ Sprint 3 (février)
     (contrat de travail, conflit d'intérêts) AVANT tout contact.
 20. 🤖 **Flux ouverts** (idée World Monitor) : JSON et RSS par pays (titres, liens, cotes ; licences respectées) et un
     `llms.txt` décrivant les données ; export CSV du bilan des anticipations pour les plateaux.
-21. 🤖👤 **Registre des licences** : pour chaque source, usage commercial oui / non / à demander (`config/legal.json`) ;
+21. ✅ v0.94 (👤 décisions d'achat à prendre : Open-Meteo, Cloudflare Radar) – 🤖👤 **Registre des licences** : pour chaque source, usage commercial oui / non / à demander (`config/legal.json`) ;
     mode « commercial » qui coupe les sources non autorisées ; Stef décide des achats (météo, ACLED).
 
 Mars : vente (👤 CGV, grille de prix, 3 à 5 bêta-testeurs, micro-entreprise) – phase 3 du plan d'affaires.
