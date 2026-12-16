@@ -145,7 +145,7 @@ planter (l'historique se reconstitue en quelques collectes, les référentiels s
 
 | Élément | Contenu |
 |---|---|
-| `store.json` | `events` (95 jours), `news`, `econ`, `headlines`, `advisories` (dernier état par source), `status`, `state` (curseurs, signatures de configuration, alertes déjà envoyées, historique Pulse, robots.txt lus `robots`, flux des médias `outlet_feeds`, synthèse par e-mail : `brief_snapshots` (niveaux et avis par jour, 10 jours) et `brief_sent` (empreinte du compte → date et fréquence, jamais l'adresse)…), caches IA |
+| `store.json` | `events` (95 jours), `news`, `econ`, `headlines`, `advisories` (dernier état par source), `status`, `state` (curseurs, signatures de configuration, alertes déjà envoyées, historique Pulse, robots.txt lus `robots`, flux des médias `outlet_feeds`, synthèse par e-mail : `brief_snapshots` (niveaux et avis par jour, 10 jours) et `brief_sent` (empreinte du compte → date et fréquence, jamais l'adresse), canaux Teams, Slack et webhook : `webhooks` (empreinte du compte → empreinte de l'adresse et des alertes envoyées depuis 3 jours, dates, échecs de suite)…), caches IA |
 | `fcdo/<ISO2>.json` | Texte FCDO découpé (voir `fcdo.py`) |
 | `admin1/<ISO2>.json` | Centres des régions administratives (geoBoundaries) |
 | `ne_places.json`, `airports.json`, `hotlines.json` | Référentiels hebdomadaires (Natural Earth, OurAirports, worldhotlines.org) |
@@ -163,6 +163,7 @@ planter (l'historique se reconstitue en quelques collectes, les référentiels s
 | Table / fonction | Contenu | Accès |
 |---|---|---|
 | `profiles` | Profil, rôle (`user`/`admin`), statut (`pending`/`approved`/`rejected`/`suspended`), préférences, sites, trajets, position facultative | soi-même ; administrateurs |
+| `webhooks` (`supabase/webhooks.sql`, v0.83) | Canal Teams, Slack ou webhook d'un compte : service, adresse (secrète), domaine, alertes, fréquence du briefing, état du dernier envoi | soi-même, **sauf l'adresse**, que seul le robot lit ; pas les administrateurs |
 | `safety_checks`, `safety_responses` | Safety checks et réponses | comptes validés ; administrateurs |
 | `push_subscriptions` | Abonnements Web Push par appareil | soi-même |
 | `legal_acceptances` | `(user_id, doc, version, accepted_at)` – `doc` ∈ `cgu`, `confidentialite`, `cgv`, `dpa` ; version suffixée `-projet` tant que les textes sont au statut « projet » | lecture : soi-même, administrateurs ; écriture : `accept_legal()` et le déclencheur d'inscription (`raw_user_meta_data.accepted`) |
@@ -175,6 +176,19 @@ planter (l'historique se reconstitue en quelques collectes, les référentiels s
 | `provider_reviews` | Avis (note 1-5, commentaire, réponse du prestataire, statut published/hidden) ; un par client et par prestataire | comptes validés ; écriture : clients validés, réponse : prestataire, masquage : admin |
 | `provider_requests` | Demandes de devis (message, catégorie, pays, période, statut) | demandeur, prestataire concerné, admin |
 | Stockage | `provider-media` (public, photos 5 Mo), `provider-docs` (privé, 10 Mo) ; dossier = identifiant de la fiche | règles sur `storage.objects` |
+
+### Message envoyé à un webhook libre (v0.83, `version: 1`)
+
+`POST` JSON, réponse 2xx attendue en 10 secondes, aucune redirection suivie ; en cas d'échec, nouvel essai au passage suivant
+(une alerte est retentée pendant 6 h). Slack et Teams reçoivent le même contenu, mis en forme pour eux.
+
+| Champ | Contenu |
+|---|---|
+| `source`, `version` | `"angor-intelligence"`, `1` |
+| `type` | `test` (confirmation), `alert` (événements graves près des sites) ou `brief` (« Mon briefing ») |
+| `lang`, `title`, `text`, `url` | Langue du compte, titre, résumé en une ligne, lien vers la carte |
+| `sections[]` | `{title, items[], more}` ; `more` : « + n autre(s) » au-delà de 5 éléments |
+| `sections[].items[]` | `{title, detail, url, severity}` ; pour `alert` aussi `id`, `category`, `country`, `date`, `lat`, `lon`, `site`, `distance_km`. Dans la rubrique des niveaux du `brief`, `severity` est le niveau du pays (1 à 5) |
 
 ## Données publiques et données réservées (v0.22)
 

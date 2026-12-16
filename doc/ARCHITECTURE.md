@@ -44,7 +44,7 @@ flowchart LR
 | 5. Fusion | `publish.merge` | Ajout à l'historique (rétention 95 jours), fil d'actualité, veille économique |
 | 6. Qualité | `triage.check` (contrôle **permanent** de toute la mémoire), `triage.on_map`, `triage.journal`, `dedupe.dedupe`, `corroborate.run` (sources indépendantes, capteurs, démentis), `quality.learn`, `quality.filter_and_rate` | Tri (bruit, contexte, GDELT hors sujet), regroupement par histoire puis fusion des doublons, validations de l'analyste (`config/verified.json`), cotation de l'Amirauté A1–F6, apprentissage de la fiabilité par source |
 | 7. Indices | `risk.compute`, `pulse.compute`, `crises.build`, `agenda.update`, `reports.update`, `early_warning.update`, `indicators.update`, `foresight.update`, `chains.run` (après l'agenda), `traffic.update`, `country_detail.build`, `profiles.build`, `practical.update` | Note de risque pays, indice Pulse, chronologies de crise, agenda, rapports, alerte précoce, tendances de risques, trafic, fiches pays |
-| 8. Alertes | `notify.send`, `notify.send_digest`, `brief_mail.run` | Telegram et e-mail (incidents graves, point quotidien), synthèse par compte |
+| 8. Alertes | `notify.send`, `notify.send_digest`, `brief_mail.run`, `webhooks.run` | Telegram et e-mail (incidents graves, point quotidien), synthèse par compte, canaux Teams, Slack et webhook des comptes |
 | 9. Publication | `publish.write_outputs`, `write_js`, `legal.write`, `accounts.ping`, `bust_cache`, `save_store` | Fichiers `docs/data/*.js`, empreinte de version dans les pages HTML, sauvegarde de la mémoire |
 
 Chaque étape « annexe » (7) est encadrée par un `try/except` qui journalise l'erreur sans arrêter la collecte.
@@ -82,6 +82,7 @@ Chaque étape « annexe » (7) est encadrée par un `try/except` qui journalise 
 | `analytics.py` | Statistiques par pays et séries temporelles pour l'onglet Analyses |
 | `notify.py` | Alertes Telegram / e-mail, point quotidien |
 | `brief_mail.py` | Synthèse programmée (v0.79) : « Mon briefing » par e-mail, chaque matin ou chaque lundi, aux comptes qui l'ont demandé |
+| `webhooks.py` | Teams, Slack, webhook (v0.83) : alertes graves près des sites du compte et « Mon briefing » dans le canal relié ; contrôle de l'adresse, formats, reprise après panne |
 | `providers.py` | Annuaire des prestataires : fiches inscrites (Supabase, clé publique) + repérés par Angor → `docs/data/providers.js` |
 | `legal.py` | Informations légales : `config/legal.json` → `docs/data/legal.js` (+ licences des sources, champs manquants) |
 | `accounts.py` | Signe de vie à la base Supabase à chaque collecte (projet gratuit maintenu actif) |

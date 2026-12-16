@@ -144,6 +144,7 @@
       <p class="hint">« Mon briefing » envoyé à votre adresse entre 6 h et 8 h (heure de Paris) : nouveautés près des sites et trajets enregistrés dans votre compte, niveaux de risque et avis qui bougent, événements graves dans vos pays suivis. Aucun e-mail quotidien les jours sans nouveauté.</p>
       <button class="btn primary" type="submit">Enregistrer les préférences</button>
       <p class="hint">Vos préférences s'appliquent sur tous vos appareils (téléphone, ordinateur) à la prochaine ouverture de la carte.</p></form>
+    <div class="card" id="webhook" style="scroll-margin-top:72px"><h2>Teams, Slack, webhook</h2><div id="m-hook"></div><div id="hook-body" class="hint">Chargement…</div></div>
     <div class="card"><h2>Notifications et position</h2><div id="m-dev"></div>
       <label class="switch"><input type="checkbox" id="push" ${pushOn ? 'checked' : ''}><span>Notifications sur cet appareil (safety checks, alertes graves)</span></label>
       <label class="switch"><input type="checkbox" id="consent" ${P.consent_location ? 'checked' : ''}><span>Partager ma position pour les safety checks (mise à jour quand j'ouvre l'application)</span></label>
@@ -222,6 +223,7 @@
       try { await A.deleteAccount(); mode = 'login'; renderAuth('Votre compte et vos données ont été supprimés.'); } catch (e) { msg($('#m-sec'), e.message); }
     });
     renderChecks();
+    renderHook().then(() => { if (location.hash === '#webhook') $('#webhook').scrollIntoView(); });   // lien « régler ou arrêter » des messages
     A.legalAccepted().then(rows => {
       const names = { cgu: 'CGU', confidentialite: 'Politique de confidentialité', cgv: 'CGV', dpa: 'Accord de sous-traitance' };
       $('#legal-acc').innerHTML = rows.length ? rows.map(r => `${esc(names[r.doc] || r.doc)} ${esc(r.version)} – ${esc(new Date(r.accepted_at).toLocaleString('fr-FR'))}`).join('<br>')
@@ -246,6 +248,64 @@
         const l = { lat: +pos.coords.latitude.toFixed(3), lon: +pos.coords.longitude.toFixed(3), iso: isoAt(pos.coords.latitude, pos.coords.longitude), at: new Date().toISOString() };
         try { P = await A.updateProfile({ location: l }); ok(l); } catch (e) { ko(e); }
       }, () => ko(new Error('Position refusée ou indisponible.')), { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 });
+    });
+  }
+
+  /* ------------------------------------------------ Teams, Slack, webhook (v0.83) */
+  // même contrôle que supabase/webhooks.sql et veille/webhooks.py ; l'adresse est un secret : écrite, jamais relue
+  const HOOK_URL = { slack: /^https:\/\/hooks\.slack(-gov)?\.com\/\S+$/i, teams: /^https:\/\/([a-z0-9-]+\.)+(api\.powerplatform|logic\.azure)\.com(:443)?\/\S+$/i,
+    generic: /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(:443)?([/?]\S*)?$/i };
+  const HOOK_HELP = {
+    slack: 'Slack : api.slack.com/apps → votre application → Incoming Webhooks → Add New Webhook, choisir le canal, puis copier l\'adresse.',
+    teams: 'Teams : canal → ⋯ → Workflows → modèle « Envoyer des alertes webhook à un canal », enregistrer, puis copier le lien du webhook. Les anciens connecteurs (webhook.office.com) ne fonctionnent plus.',
+    generic: 'Votre propre service : une adresse https publique qui accepte une requête POST en JSON.' };
+  function hookState(h) {
+    if (h.last_error) {
+      const why = /^(403|404|410)$/.test(h.last_error) ? 'adresse refusée ou supprimée : créez un nouveau webhook et enregistrez-le ici' : h.last_error === 'private' ? 'machine introuvable ou non publique' : 'le service n\'a pas accepté le message, nouvel essai automatique';
+      return { kind: 'err', text: 'Dernier envoi en échec : ' + why, code: h.last_error };
+    }
+    if (h.last_ok_at) return { kind: 'ok', text: 'Canal relié. Dernier envoi réussi :', code: new Date(h.last_ok_at).toLocaleString('fr-FR') };
+    return { kind: 'info', text: 'Adresse enregistrée : un message de confirmation arrivera dans le canal d\'ici 30 à 60 minutes.' };
+  }
+  async function renderHook() {
+    const el = $('#hook-body');
+    let h;
+    try { h = (await A.rest(`webhooks?user_id=eq.${P.id}&select=kind,host,alerts,brief,last_ok_at,last_error`))[0]; } catch (e) {
+      el.textContent = e.status === 404 ? 'Pas encore activé sur cette installation.' : e.message;   // 404 : supabase/webhooks.sql pas encore exécuté
+      return;
+    }
+    const st = h && hookState(h);
+    el.classList.remove('hint');
+    el.innerHTML = `<p>Recevez les alertes et la synthèse là où votre équipe travaille.</p>
+      ${h ? `<div class="msg ${st.kind}"><span>${esc(st.text)}</span> ${st.code ? `<span>${esc(st.code)}</span>` : ''} <span class="hint">${esc(h.host)}</span></div>` : ''}
+      <form id="f-hook"><div class="grid2">
+      <label class="f">Service<select class="i" name="kind"><option value="teams">Microsoft Teams</option><option value="slack">Slack</option><option value="generic">Autre (webhook JSON)</option></select></label>
+      <label class="f">Mon briefing dans le canal<select class="i" name="brief"><option value="off">Jamais</option><option value="daily">Chaque matin</option><option value="weekly">Chaque lundi matin</option></select></label></div>
+      <label class="f">Adresse du webhook<input class="i" name="url" type="url" maxlength="1000" autocomplete="off" spellcheck="false" placeholder="${h ? 'Enregistrée (masquée) : remplir seulement pour la remplacer' : 'https://…'}"></label>
+      <p class="hint" id="hook-help"></p>
+      <label class="switch"><input type="checkbox" name="alerts" ${!h || h.alerts ? 'checked' : ''}><span>Événements graves près des sites et trajets enregistrés dans mon compte</span></label>
+      <p class="hint">Gravité élevée ou critique (critique seulement si c'est votre gravité minimale). Les messages citent le nom de vos sites : choisissez un canal réservé aux personnes concernées. L'adresse est gardée secrète : elle ne s'affiche plus après l'enregistrement.</p>
+      <div class="row"><button class="btn primary" type="submit">Enregistrer le canal</button>${h ? '<button class="btn bad" type="button" id="hook-del">Retirer le canal</button>' : ''}</div></form>`;
+    const f = $('#f-hook'), help = () => { $('#hook-help').textContent = HOOK_HELP[f.kind.value]; };
+    f.kind.value = h ? h.kind : 'teams'; f.brief.value = h ? h.brief : 'off';
+    help(); f.kind.addEventListener('change', help);
+    f.addEventListener('submit', async ev => {
+      ev.preventDefault();
+      const url = f.url.value.trim(), body = { kind: f.kind.value, alerts: f.alerts.checked, brief: f.brief.value };
+      if (!url && (!h || h.kind !== body.kind)) return msg($('#m-hook'), 'Collez l\'adresse du webhook.');
+      if (url && !HOOK_URL[body.kind].test(url)) return msg($('#m-hook'), 'Cette adresse ne correspond pas au service choisi. Vérifiez qu\'elle est complète et commence par https://.');
+      if (url) body.url = url;
+      try {
+        await A.rest(h ? `webhooks?user_id=eq.${P.id}` : 'webhooks', { method: h ? 'PATCH' : 'POST', body, headers: { Prefer: 'return=minimal' } });
+        await renderHook();
+        const empty = body.alerts && !(P.sites || []).length && !(P.corridors || []).length;
+        msg($('#m-hook'), empty ? 'Canal enregistré. Aucun site dans votre compte : enregistrez-en pour recevoir des alertes.' : 'Canal enregistré.', empty ? 'info' : 'ok');
+      } catch (e) { msg($('#m-hook'), e.message); }
+    });
+    const del = $('#hook-del');
+    if (del) del.addEventListener('click', async () => {
+      try { await A.rest(`webhooks?user_id=eq.${P.id}`, { method: 'DELETE', headers: { Prefer: 'return=minimal' } }); await renderHook(); msg($('#m-hook'), 'Canal retiré : plus aucun message n\'y sera envoyé.', 'ok'); }
+      catch (e) { msg($('#m-hook'), e.message); }
     });
   }
 
