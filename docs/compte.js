@@ -133,6 +133,7 @@
       <label class="f">Thème<select class="i" name="theme"><option value="">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></label>
       <label class="f">Période affichée par défaut<select class="i" name="hours"><option value="24">24 h</option><option value="72">72 h</option><option value="168">7 jours</option><option value="720">30 jours</option></select></label>
       <label class="f">Fond de carte<select class="i" name="basemap"><option value="detail">Détaillé</option><option value="bright">Contrasté</option><option value="clean">Épuré</option><option value="satellite">Satellite</option></select></label>
+      <label class="f">Profil d'affichage de la carte<select class="i" name="view_profile"><option value="complet">Complet</option><option value="plateau">Plateau</option><option value="sites">Sûreté des sites</option><option value="voyageurs">Voyageurs</option></select></label>
       <label class="f">Pays de résidence ou d'affectation<select class="i" name="base_country">${countryOpts(prefs.base_country, '—')}</select></label>
       <label class="f">Gravité minimale de mes alertes<select class="i" name="alert_min_severity"><option value="2">Modérée et plus</option><option value="3">Élevée et plus</option><option value="4">Critique uniquement</option></select></label></div>
       <h3>Pays suivis</h3><div class="chips" id="watch">${chips(watch, 'w')}</div>
@@ -164,6 +165,7 @@
       <div class="row"><input class="i" id="del-confirm" placeholder="Tapez SUPPRIMER" style="max-width:220px"><button class="btn bad" id="del">Supprimer définitivement</button></div></div>`;
     const fp = $('#f-prefs');
     fp.lang.value = prefs.lang || ls.get('vs-lang', 'fr'); fp.theme.value = prefs.theme || '';
+    fp.view_profile.value = ['plateau', 'sites', 'voyageurs'].includes(prefs.view_profile || ls.get('vs-profile', '')) ? (prefs.view_profile || ls.get('vs-profile', '')) : 'complet';   // v0.87
     fp.hours.value = String(prefs.hours || ls.get('vs-hours', 72)); fp.basemap.value = prefs.basemap || ls.get('vs-basemap', 'detail');
     fp.alert_min_severity.value = String(prefs.alert_min_severity || 3);
     fp.brief_email.value = ['daily', 'weekly'].includes(prefs.brief_email) ? prefs.brief_email : 'off';   // v0.79 : jamais activée d'office
@@ -182,11 +184,11 @@
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(fp).entries());
       const np = Object.assign({}, prefs, { lang: d.lang, theme: d.theme || null, hours: +d.hours, basemap: d.basemap, base_country: d.base_country || null,
-        alert_min_severity: +d.alert_min_severity, brief_email: d.brief_email, threshold_alerts: d.threshold_alerts, watch: watchList, travel_countries: travel });
+        alert_min_severity: +d.alert_min_severity, brief_email: d.brief_email, view_profile: d.view_profile, threshold_alerts: d.threshold_alerts, watch: watchList, travel_countries: travel });
       delete np.digest;   // ancienne case « point quotidien », jamais reliée à un envoi
       try {
         P = await A.updateProfile({ prefs: np }); Object.assign(prefs, np);
-        ls.set('vs-lang', np.lang); ls.set('vs-hours', np.hours); ls.set('vs-basemap', np.basemap); ls.set('vs-watch', watchList);
+        ls.set('vs-lang', np.lang); ls.set('vs-hours', np.hours); ls.set('vs-basemap', np.basemap); ls.set('vs-profile', np.view_profile); ls.set('vs-watch', watchList);
         if (np.theme) { ls.set('vs-theme', np.theme); document.documentElement.dataset.theme = np.theme; }
         const empty = (np.brief_email !== 'off' || np.threshold_alerts !== 'off') && !watchList.length && !(P.sites || []).length && !(P.corridors || []).length;
         msg($('#m-prefs'), empty ? 'Préférences enregistrées. Pour que la synthèse ait un contenu, ajoutez des pays suivis ou enregistrez vos sites dans votre compte.' : 'Préférences enregistrées.', empty ? 'info' : 'ok');
