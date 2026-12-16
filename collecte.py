@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
-from veille import (__version__, accounts, agenda, ai, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, crises, early_warning, enrich, foresight, indicators, jeu_test, legal, notify, providers, robots,
+from veille import (__version__, accounts, agenda, ai, analyste, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, crises, early_warning, enrich, foresight, indicators, jeu_test, legal, notify, providers, robots,
                     hotspots, practical, press, profiles, reports, transport,
                     publish, pulse, quality, risk, risk_history, seuils, source_watch, triage, vault, webhooks)
 from veille.connectors import REGISTRY, Context
@@ -275,7 +275,7 @@ def main():
     # GDELT : le titre réel de l'article est lu d'abord (sans lui, l'événement reste en attente, hors carte).
     fetch_budget = settings.get("headline_fetch_per_run", 150)
     fetch_budget -= enrich.add_headlines(new_events, store["headlines"], log, max_fetch=fetch_budget)
-    verified = quality.load_verified()
+    verified = analyste.merge(quality.load_verified(), analyste.remote(settings, log=log), log)   # v0.92 : + décisions en ligne
     new_counts = triage.check(new_events, now, verified)
     if new_events:
         log(f"  Contrôle d'entrée : {len(new_events)} nouveauté(s) – {triage.summary(new_counts)}")

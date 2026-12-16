@@ -4,6 +4,25 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.92 – File de validation de l'analyste : décider en quelques clics, publié tout seul
+
+**Utilisateur.** En mode analyste (`angor.fr/?analyste=1`), la barre gagne un bouton **File (n)**. Il ouvre les fiches
+graves (élevée ou critique) des 72 dernières heures qui n'ont pas encore de décision :
+- les moins recoupées d'abord, puis les plus graves et les plus anciennes ;
+- un **pré-tri** sur chaque fiche : probable (source cotée A ou B, ou fiche recoupée), douteuse (détection automatique,
+  source peu fiable et seule) ou à vérifier ;
+- un **délai cible** (2 h pour une fiche critique, 6 h pour une élevée), avec la mention « en retard » au-delà ;
+- **Valider** et **Infirmer** en un clic, **Corriger** ouvre la fiche ; en tête, le nombre à traiter, en retard et décidé
+  aujourd'hui.
+**Administrateur connecté** : chaque décision est enregistrée en ligne et le robot l'applique et la publie à la collecte
+suivante (30 min au plus) : plus d'export de `verified.json` ni de `publier.bat`. Sans compte ou en cas de panne, la
+décision reste dans le navigateur et s'exporte comme avant. Objectif : moins de 15 min par jour. Plan qualité P0, ligne 17.
+
+**Développeur.** **SQL à relancer** (`supabase/coordination.sql`) : table `analyst_verdicts`, réservée aux administrateurs
+Angor. `veille/analyste.py` (`remote`, `merge`) : décisions en ligne ajoutées à `config/verified.json` (prioritaires) dans
+`collecte.py`. `docs/app.js` : `queueItems`, `openQueue`, `saveOnline`, `REMOTE_V` (décisions en attente de publication,
+oubliées une fois publiées). Essai SQL : `tools/test_analyste.sql`. Tests : `tests/test_file_analyste.py`.
+
 ## v0.91 – KPI alertes partageables hors Angor par un lien de lecture seule
 
 **Utilisateur.** Back-office d'Angor Coordination → Organisation → **Partager les KPI alertes hors Angor** : on donne un

@@ -650,3 +650,24 @@ revoke execute on function public.ops_kpi_share_create(uuid, text), public.ops_k
 grant execute on function public.ops_kpi_share_create(uuid, text), public.ops_kpi_share_revoke(uuid) to authenticated;
 revoke execute on function public.ops_kpi_public(text, int) from public;
 grant execute on function public.ops_kpi_public(text, int) to anon, authenticated;
+
+-- ------------------------------------------------------------------ v0.92 : décisions de l'analyste Angor (carte)
+-- Hors coordination, placé ici pour n'avoir qu'un script à relancer. La file de validation de la carte (mode analyste)
+-- enregistre les décisions d'un administrateur Angor : valider, infirmer, corriger une fiche. Le robot de collecte les lit
+-- (clé de service) et les applique comme config/verified.json, puis les publie à la collecte suivante : plus d'export de
+-- fichier ni de publier.bat. Aucune donnée personnelle : l'identifiant d'une fiche publique et une note de l'analyste.
+create table if not exists public.analyst_verdicts (
+  event_id   text primary key check (length(event_id) between 1 and 200),
+  status     text not null check (status in ('verified', 'corrected', 'false')),
+  severity   int check (severity between 1 and 4),
+  category   text check (category is null or length(category) <= 40),
+  note       text check (note is null or length(note) <= 300),
+  decided_at timestamptz not null default now(),
+  decided_by uuid default auth.uid()
+);
+alter table public.analyst_verdicts enable row level security;
+revoke all on public.analyst_verdicts from anon, authenticated;
+grant select, insert, update, delete on public.analyst_verdicts to authenticated;
+drop policy if exists analyst_verdicts_admin on public.analyst_verdicts;
+create policy analyst_verdicts_admin on public.analyst_verdicts for all to authenticated
+  using (private.is_admin()) with check (private.is_admin());

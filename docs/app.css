@@ -1147,3 +1147,16 @@ body.guest .top-right { margin-left: auto; }
 .more-pop .mp-prof span { color: var(--muted); font-size: 12px; line-height: 1.3; }
 .more-pop .mp-prof[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
 @media (max-width: 860px) { .rail-more, .more-pop { display: none !important; } }
+
+/* v0.92 – file de validation de l'analyste */
+.aq-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.aq-item { border: 1px solid var(--line); border-radius: 10px; padding: 10px; display: grid; gap: 4px; }
+.aq-item.late { border-color: color-mix(in srgb, var(--sev4) 45%, var(--line)); box-shadow: inset 3px 0 0 var(--sev4); }
+.aq-t { display: flex; gap: 8px; align-items: baseline; text-align: left; border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
+.aq-t .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; transform: translateY(1px); }
+.aq-m { font-size: 12px; color: var(--muted); }
+.aq-late { color: var(--sev4); }
+.aq-s { font-size: 12.5px; padding: 3px 8px; border-radius: 6px; background: var(--surface-2); color: var(--ink-2); }
+.aq-s.ok { background: color-mix(in srgb, #2F7D4F 12%, transparent); }
+.aq-s.doubt { background: color-mix(in srgb, var(--sev3) 14%, transparent); }
+.aq-b { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
