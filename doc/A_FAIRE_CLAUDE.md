@@ -39,6 +39,13 @@ désactiver » d'« État des sources » (ou le message du lundi transmis par St
 daté dans `"_disabled"`. Une alerte saisonnière signalée à tort comme muette va dans `QUIET_OK`
 (`veille/source_watch.py`).
 
+**Couverture pilotée (v0.88) – juste après, à chaque séance autonome** : récupérer https://angor.fr/data/couverture.js
+(WebFetch, fichier public publié par le robot), l'enregistrer, puis `python tools/couverture.py <fichier> --top 3`. Pour
+ces 3 pays, chercher des sources officielles (police, protection civile, ministères) ou locales (presse régionale,
+agences) dans la langue du pays ; ajouter les médias à `config/press_outlets.json` ou un connecteur (robots=True,
+licence vérifiée dans `config/legal.json`, test sur une réponse simulée). Une ligne par pays traité dans le tableau des
+séances. Si le fichier est inaccessible (avant la première collecte en v0.88), passer à la suite.
+
 **P0 – plan qualité et produit du 15/12/2026 (doc « Angor – analyse globale : clients, concurrence, donnée et
 priorités »)**. Priorité absolue des séances autonomes ET interactives, dans cet ordre. Chaque ligne = une PR. Les lignes
 marquées 🤖 peuvent être faites par une séance autonome seule ; 👤 demande une décision ou une action de Stef.
@@ -81,7 +88,7 @@ Sprint 2 (janvier)
     par le relais IA (tâche « brief » existante), en citant les sources.
 15. ✅ v0.87 – 🤖 **Profils d'affichage** (idée World Monitor « variantes ») : « Plateau », « Sûreté des sites », « Voyageurs » :
     onglets, calques et rubriques du briefing adaptés ; les autres onglets derrière « Plus ».
-16. 🤖 **Couverture pilotée** : chaque séance autonome commence par les 3 pays suivis les moins couverts (tableau de
+16. ✅ v0.88 – 🤖 **Couverture pilotée** : chaque séance autonome commence par les 3 pays suivis les moins couverts (tableau de
     couverture) et leur cherche des sources officielles ou locales.
 
 Sprint 3 (février)
