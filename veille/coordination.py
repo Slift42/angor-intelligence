@@ -18,6 +18,8 @@ back-office (onglet Organisation → « Anticipation automatique », réglage se
    l'empreinte du jeton est stockée). Telegram reste possible (settings.telegram_chat_id, bot TELEGRAM_BOT_TOKEN).
 5. v0.70 : écrit le bilan des signaux d'anticipation dont la période est passée (veille/coordination_bilan.py) :
    événement constaté ou non, impact mesuré sur les KPI de chaque plateau, avance ; lu par l'onglet « Bilan ».
+6. v0.89 : e-mail d'essai demandé par le bouton du back-office (settings.test_email_at) : envoyé une fois à chaque liste,
+   avec de vrais liens de retour (signal « Essai Angor », état ignoré, hors bilan) ; résultat noté dans les réglages.
 
 Clé : SUPABASE_SERVICE_KEY (Secret GitHub, déjà utilisé par le coffre), jamais écrite dans un fichier ni un journal.
 Sans clé, sans node, sans tables de coordination ou sans organisation volontaire : ne fait rien. Ne fait jamais échouer
@@ -207,16 +209,27 @@ def new_token():
     return token, hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
-def email_content(org, r, list_name, token):
-    """(objet, texte, html) d'une pré-alerte ; liens de retour si un jeton est fourni."""
-    text = message(org, r)
-    subject = f"[Angor] Pré-alerte · {r['name']}"[:180]
+def test_message(org, list_name):
+    """Texte de l'e-mail d'essai (v0.89) : aucune pré-alerte réelle, ce qu'il faut vérifier."""
+    return "\n".join([f"🧪 ESSAI · {org['name']}",
+                      "Ceci est un e-mail d'essai demandé depuis le back-office d'Angor Coordination : aucune pré-alerte réelle.",
+                      f"Liste : {list_name}.", "", "À vérifier :",
+                      "• cet e-mail est bien arrivé, et pas dans les indésirables ;",
+                      "• les boutons de retour ci-dessous ouvrent la page de retour et enregistrent votre réponse.",
+                      "Les retours d'essai ne comptent pas dans le bilan des anticipations.", "",
+                      f"{SITE}/coordination.html#antic"])
+
+
+def email_content(org, r, list_name, token, test=False):
+    """(objet, texte, html) d'une pré-alerte (ou de l'e-mail d'essai) ; liens de retour si un jeton est fourni."""
+    text = test_message(org, list_name) if test else message(org, r)
+    subject = "[Angor] ESSAI · e-mail de test des pré-alertes" if test else f"[Angor] Pré-alerte · {r['name']}"[:180]
     links = [(v, label, f"{SITE}/retour.html?t={token}&v={v}") for v, label in VERDICTS] if token else []
     if links:
         text += ("\n\nVotre retour (" + list_name + ", 10 secondes, sans connexion) :\n"
                  + "\n".join(f"• {label} : {url}" for _, label, url in links))
     text += "\n\nOutil d'aide à la décision – informations non exhaustives, à vérifier."
-    body = "<br>".join(escape(line) for line in message(org, r).split("\n"))
+    body = "<br>".join(escape(line) for line in (test_message(org, list_name) if test else message(org, r)).split("\n"))
     buttons = "".join(f'<a href="{escape(url)}" style="display:inline-block;margin:4px 6px 4px 0;padding:9px 14px;'
                       f'border-radius:6px;background:{"#1f6f43" if v == "acted" else "#455a75" if v == "known" else "#8a3b3b"};'
                       f'color:#fff;text-decoration:none;font-weight:600">{escape(label)}</a>' for v, label, url in links)
@@ -271,6 +284,81 @@ def notify_lists(db, org, st, r, signal_id, desks, log, smtp=None):
     return sent
 
 
+# ------------------------------------------------------------------ v0.89 : e-mail d'essai demandé par le back-office
+TEST_SOURCE = "Essai Angor"      # signal d'essai : état « ignoré », jamais dans le bilan (source hors « Anticipation… »)
+TEST_TTL = timedelta(hours=24)   # demande plus ancienne (robot arrêté) : abandonnée, à redemander
+
+
+def _when(v):
+    try:
+        return datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+
+
+def test_due(st, now):
+    """Un essai a-t-il été demandé (settings.test_email_at) depuis le dernier envoi d'essai, il y a moins de 24 h ?"""
+    req, done = _when(st.get("test_email_at")), _when(st.get("test_email_done_at"))
+    return bool(req and now - req <= TEST_TTL and (done is None or done < req))
+
+
+def all_lists(st, desks):
+    """Toutes les listes de l'organisation (générale + chaque plateau), pour l'essai : [(id du plateau, nom, adresses)]."""
+    out, general = [], clean_emails(st.get("alert_emails"))
+    if general:
+        out.append((None, "liste générale", general))
+    names = {d["id"]: d.get("name") or d.get("code") or "plateau" for d in desks or []}
+    for d, emails in (st.get("desk_emails") or {}).items():
+        emails = [e for e in clean_emails(emails) if e not in general]
+        if emails and d in names:
+            out.append((d, names[d], emails))
+    return out
+
+
+def send_test(db, org, now, log, smtp=None):
+    """Envoie l'e-mail d'essai à chaque liste, avec de vrais liens de retour, et note le résultat dans les réglages
+    (affiché par le back-office). Renvoie le nombre de listes servies."""
+    st, o = dict(org.get("settings") or {}), quote(org["id"])
+    sent, lists = 0, []
+    try:
+        lists = all_lists(st, db.get(f"ops_desks?select=id,code,name&org_id=eq.{o}&active=is.true"))
+        if not lists:
+            result = "aucune adresse dans les listes de diffusion"
+        elif not (secret("SMTP_HOST") and (secret("SMTP_FROM") or secret("RADAR_FROM") or secret("SMTP_USER"))):
+            result = "serveur d'envoi non configuré (secrets SMTP_* du robot)"
+        else:
+            signal_id = None
+            try:
+                rows = db.post("ops_signals", {"org_id": org["id"], "source": TEST_SOURCE, "status": "ignored",
+                                               "title": "ESSAI – e-mail de test des pré-alertes"})
+                signal_id = (rows[0] if isinstance(rows, list) and rows else rows if isinstance(rows, dict) else {}).get("id")
+            except Exception as exc:
+                log(f"  Coordination « {org['name']} » : signal d'essai non créé ({type(exc).__name__})")
+            for desk_id, name, emails in lists:
+                token = None
+                if signal_id:
+                    tok, digest = new_token()
+                    try:
+                        db.post("ops_signal_feedback", {"org_id": org["id"], "signal_id": signal_id, "desk_id": desk_id,
+                                                        "token_hash": digest})
+                        token = tok
+                    except Exception as exc:   # coordination.sql pas relancé : l'essai part sans boutons
+                        log(f"  Coordination : lien de retour d'essai non créé ({type(exc).__name__})")
+                if send_email(emails, *email_content(org, None, name, token, test=True), log, smtp=smtp):
+                    sent += 1
+            result = f"{sent} liste(s) sur {len(lists)} envoyée(s)" + ("" if signal_id else ", sans boutons de retour")
+    except Exception as exc:
+        result = f"échec ({type(exc).__name__})"
+    req = _when(st.get("test_email_at"))   # horloge du navigateur en avance : l'essai ne repart pas au passage suivant
+    st.update(test_email_done_at=_iso(max(now, req) if req else now), test_email_result=result)
+    try:
+        db.patch(f"ops_orgs?id=eq.{o}", {"settings": st})
+    except Exception as exc:
+        log(f"  Coordination « {org['name']} » : résultat de l'essai non enregistré ({type(exc).__name__})")
+    log(f"  Coordination « {org['name']} » : e-mail d'essai, {result}")
+    return sent
+
+
 def _telegram(chat, text, log, session=None):
     token = secret("TELEGRAM_BOT_TOKEN")
     if not (token and chat):
@@ -293,10 +381,14 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
     now = now or datetime.now(timezone.utc)
     try:
         db = base or Base(url, key)
-        orgs = [o for o in db.get("ops_orgs?select=id,name,settings") if (o.get("settings") or {}).get("auto_anticipation")]
+        every = db.get("ops_orgs?select=id,name,settings")
     except Exception as exc:  # tables de coordination absentes (coordination.sql pas encore exécuté), réseau…
         log(f"  Coordination : base injoignable ou pas encore installée ({type(exc).__name__})")
         return None
+    for org in every:   # v0.89 : e-mail d'essai demandé depuis le back-office (avec ou sans anticipation automatique)
+        if test_due(org.get("settings") or {}, now):
+            send_test(db, org, now, log)
+    orgs = [o for o in every if (o.get("settings") or {}).get("auto_anticipation")]
     if not orgs:
         return {"orgs": 0, "alerts": 0, "created": 0, "notified": 0, "emails": 0, "bilans": 0}
     if not ENGINE.exists() or not (node or shutil.which("node")):
