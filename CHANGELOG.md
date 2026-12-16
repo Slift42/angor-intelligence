@@ -4,6 +4,23 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.95 – Correctif urgent : la collecte dépassait la limite de 20 minutes
+
+**Utilisateur.** Depuis le 15/12 vers 3 h, presque toutes les collectes étaient arrêtées par GitHub au bout de 20 minutes,
+avant la publication : le site n'était plus mis à jour, et aucun e-mail (pré-alertes, essais, synthèses, alertes de
+seuil) ne partait. Cause : l'étape « Apprentissage » des chaînes de risque recompilait ses expressions de mots pour chaque
+incident (plus de 800 mots au total) et durait plus de 8 minutes. Corrigé, avec deux garde-fous :
+- apprentissage environ 50 fois plus rapide (39 s → 0,8 s sur un échantillon), borné à 90 s par étape (le reste au
+  passage suivant) ;
+- analyse IA des titres en 4 lots parallèles (environ 5 min → 1 min 30) ;
+- si la collecte dure déjà plus de 14 minutes, les chaînes de risque sont reportées au passage suivant : la publication et
+  les e-mails passent toujours.
+
+**Développeur.** `veille/foresight_verif.py` : `_combined` (une expression compilée par liste de mots, `lru_cache`),
+`_norm_words`, famille d'incidents calculée une fois par chaîne, `TIME_BUDGET_S`. `veille/ai.py` : vagues parallèles
+(`PARALLEL`, `settings.ai.parallel`). `collecte.py` : `CHAINS_DEADLINE_MIN` (`settings.chains_deadline_min`). Tests :
+`tests/test_collecte_rapide.py`.
+
 ## v0.94 – Registre des licences et mode commercial
 
 **Utilisateur (Stef).** Nouveau `doc/REGISTRE_LICENCES.md` : pour chaque source et chaque service, l'usage commercial est-il

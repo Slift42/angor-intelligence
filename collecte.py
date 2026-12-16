@@ -156,6 +156,9 @@ def _safe_jeu_test(store, now):
         return None
 
 
+CHAINS_DEADLINE_MIN = 14   # v0.95 : au-delà, les chaînes de risque sont reportées au passage suivant
+
+
 def main():
     try:  # console Windows : ne jamais planter sur un caractère spécial
         sys.stdout.reconfigure(errors="replace")
@@ -464,12 +467,18 @@ def main():
     accounts.ping(settings, log)  # signe de vie : le projet Supabase gratuit ne se met pas en pause
     providers.update(settings, log)  # annuaire : inscrits (Supabase) + repérés par Angor → docs/data/providers.js
     # chaînes de risque composées (étape 1) : prévisions Open-Meteo + vigilances + agenda → data/chains.json (jamais bloquant)
-    chains.run(payload["events"], agenda_events, settings, log, now, world_step=True,   # + monde (v0.34), sécurité (v0.35)
-               context={"countries": country_risk, "pulse": pulse_idx, "transport": transport.flags(store["state"]),
-                        "news": payload["news"],     # v0.49 : alertes des CERT nationaux (chaîne cyber)
-                        "source_quality": payload.get("source_quality"),   # v0.82 : page « Fiabilité »
-                        "jeu_test": _safe_jeu_test(store, now),   # v0.84 : fiches relues à la main (même page)
-                        "indicators": ind})          # v0.63 : prix du PAM (chaîne vie chère)
+    # v0.95 : garde-fou de durée. GitHub arrête la collecte au bout de 20 minutes, et rien n'est alors publié ni envoyé
+    # (e-mails aux plateaux compris) ; passé CHAINS_DEADLINE_MIN, les chaînes attendent le passage suivant.
+    elapsed_min = (datetime.now(timezone.utc) - now).total_seconds() / 60
+    if elapsed_min > float(settings.get("chains_deadline_min", CHAINS_DEADLINE_MIN)):
+        log(f"  Chaînes de risque : reportées au passage suivant (collecte déjà longue de {elapsed_min:.0f} min)")
+    else:
+        chains.run(payload["events"], agenda_events, settings, log, now, world_step=True,   # + monde (v0.34), sécurité (v0.35)
+                   context={"countries": country_risk, "pulse": pulse_idx, "transport": transport.flags(store["state"]),
+                            "news": payload["news"],     # v0.49 : alertes des CERT nationaux (chaîne cyber)
+                            "source_quality": payload.get("source_quality"),   # v0.82 : page « Fiabilité »
+                            "jeu_test": _safe_jeu_test(store, now),   # v0.84 : fiches relues à la main (même page)
+                            "indicators": ind})          # v0.63 : prix du PAM (chaîne vie chère)
     try:  # Angor Coordination : faisceaux d'anticipation évalués par le robot (organisations volontaires seulement)
         coordination.run(payload, agenda_events, settings, log)
     except Exception as exc:  # ne fait jamais échouer la collecte
