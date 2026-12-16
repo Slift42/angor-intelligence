@@ -4,6 +4,22 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.82 – Page « Fiabilité mesurée » : ce qu'Angor a vu venir, et ce qu'il a raté
+
+**Utilisateur.** Nouvelle page **Fiabilité mesurée** (lien dans le sommaire de la page Méthode) : sur 60 jours, le
+nombre de pré-alertes vérifiées, la part confirmée par les faits, les incidents graves non anticipés et les pré-alertes
+non vérifiables (zones peu couvertes). Un tableau par chaîne de risque donne la précision, la détection et la compétence
+face à une prévision naïve ; une chaîne n'est jugée qu'à partir de 8 pré-alertes vérifiées (« trop tôt pour conclure »
+avant). Trois listes d'exemples récents, erreurs comprises : vu venir (avec la preuve), fausses alertes, non anticipés.
+Le nombre de sources pénalisées ou renforcées par l'apprentissage est affiché. La page est **réservée aux comptes
+validés** tant que Stef ne l'a pas relue ; la rendre publique se fait en ajoutant `fiabilite.js` à `PUBLIC` dans
+`veille/vault.py`. Plan qualité P0, ligne 7 (les résultats du jeu de test de 100 fiches s'y ajouteront avec la ligne 6).
+
+**Développeur.** `veille/fiabilite.py` (`payload`, `write` → `docs/data/fiabilite.js`, `VS_FIAB`), appelé par
+`veille/chains.py` après la vérification des anticipations ; `collecte.py` passe `source_quality` au contexte des
+chaînes. Page `docs/fiabilite.html` + `docs/fiabilite.js`, ajoutée aux pages traduites (`tools/i18n_build.py`).
+Tests : `tests/test_fiabilite.py`.
+
 ## v0.81 – Palette Ctrl+K : tout retrouver au clavier
 
 **Utilisateur.** **Ctrl+K** (Cmd+K sur Mac) ou **/** ouvre la recherche de partout. Vide, elle propose un accès rapide

@@ -57,7 +57,7 @@ Sprint 1 (16 → 31 décembre)
    du briefing et badge sur la carte, avec la liste des signaux.
 6. 🤖👤 **Jeu de test de 100 événements** : Claude tire 100 fiches variées (pays, langues, familles, sources) avec une
    pré-étiquette ; Stef corrige (≈ 1 h) dans un tableau ; mesure mensuelle automatique (tri, catégorie, gravité, lieu).
-7. 🤖 **Page « fiabilité »** publique, générée par le robot : précision, détection, avance par chaîne (bilan des chaînes
+7. ✅ v0.82 – 🤖 **Page « fiabilité »** publique, générée par le robot : précision, détection, avance par chaîne (bilan des chaînes
    et onglet Bilan), résultats du jeu de test, erreurs comprises.
 8. ✅ v0.81 – 🤖 **Palette Ctrl+K** (idée World Monitor) : une recherche unique pays, villes, événements, sites, chaînes, onglets.
 
