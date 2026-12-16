@@ -142,6 +142,9 @@
       <h3 id="synthese" style="scroll-margin-top:72px">Synthèse par e-mail</h3>
       <label class="f" style="max-width:320px">Fréquence<select class="i" name="brief_email"><option value="off">Jamais</option><option value="daily">Chaque matin</option><option value="weekly">Chaque lundi matin</option></select></label>
       <p class="hint">« Mon briefing » envoyé à votre adresse entre 6 h et 8 h (heure de Paris) : nouveautés près des sites et trajets enregistrés dans votre compte, niveaux de risque et avis qui bougent, événements graves dans vos pays suivis. Aucun e-mail quotidien les jours sans nouveauté.</p>
+      <h3 id="seuils" style="scroll-margin-top:72px">Alertes de seuil sur mes pays</h3>
+      <label class="f" style="max-width:320px">Me prévenir<select class="i" name="threshold_alerts"><option value="off">Jamais</option><option value="email">Par e-mail</option><option value="webhook">Dans Teams, Slack ou le webhook</option><option value="both">Les deux</option></select></label>
+      <p class="hint">Sans attendre la synthèse : quand le niveau de risque d'un pays suivi (ou d'un pays de vos sites) monte ou baisse, ou quand sa tendance passe « en hausse ». Un seul message par passage du robot, regroupant les pays concernés. Pour Teams, Slack ou un webhook, reliez d'abord votre canal ci-dessous.</p>
       <button class="btn primary" type="submit">Enregistrer les préférences</button>
       <p class="hint">Vos préférences s'appliquent sur tous vos appareils (téléphone, ordinateur) à la prochaine ouverture de la carte.</p></form>
     <div class="card" id="webhook" style="scroll-margin-top:72px"><h2>Teams, Slack, webhook</h2><div id="m-hook"></div><div id="hook-body" class="hint">Chargement…</div></div>
@@ -164,7 +167,8 @@
     fp.hours.value = String(prefs.hours || ls.get('vs-hours', 72)); fp.basemap.value = prefs.basemap || ls.get('vs-basemap', 'detail');
     fp.alert_min_severity.value = String(prefs.alert_min_severity || 3);
     fp.brief_email.value = ['daily', 'weekly'].includes(prefs.brief_email) ? prefs.brief_email : 'off';   // v0.79 : jamais activée d'office
-    if (location.hash === '#synthese') $('#synthese').scrollIntoView();   // lien « arrêter » des e-mails
+    fp.threshold_alerts.value = ['email', 'webhook', 'both'].includes(prefs.threshold_alerts) ? prefs.threshold_alerts : 'off';   // v0.85
+    if (location.hash === '#synthese' || location.hash === '#seuils') $(location.hash).scrollIntoView();   // lien « arrêter » des e-mails
     let watchList = watch.slice(), travel = (prefs.travel_countries || []).slice();
     const redrawChips = () => { $('#watch').innerHTML = chips(watchList, 'w'); $('#travel').innerHTML = chips(travel, 't'); };
     $('#add-watch').addEventListener('change', ev => { if (ev.target.value && !watchList.includes(ev.target.value)) watchList.push(ev.target.value); ev.target.value = ''; redrawChips(); });
@@ -178,13 +182,13 @@
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(fp).entries());
       const np = Object.assign({}, prefs, { lang: d.lang, theme: d.theme || null, hours: +d.hours, basemap: d.basemap, base_country: d.base_country || null,
-        alert_min_severity: +d.alert_min_severity, brief_email: d.brief_email, watch: watchList, travel_countries: travel });
+        alert_min_severity: +d.alert_min_severity, brief_email: d.brief_email, threshold_alerts: d.threshold_alerts, watch: watchList, travel_countries: travel });
       delete np.digest;   // ancienne case « point quotidien », jamais reliée à un envoi
       try {
         P = await A.updateProfile({ prefs: np }); Object.assign(prefs, np);
         ls.set('vs-lang', np.lang); ls.set('vs-hours', np.hours); ls.set('vs-basemap', np.basemap); ls.set('vs-watch', watchList);
         if (np.theme) { ls.set('vs-theme', np.theme); document.documentElement.dataset.theme = np.theme; }
-        const empty = np.brief_email !== 'off' && !watchList.length && !(P.sites || []).length && !(P.corridors || []).length;
+        const empty = (np.brief_email !== 'off' || np.threshold_alerts !== 'off') && !watchList.length && !(P.sites || []).length && !(P.corridors || []).length;
         msg($('#m-prefs'), empty ? 'Préférences enregistrées. Pour que la synthèse ait un contenu, ajoutez des pays suivis ou enregistrez vos sites dans votre compte.' : 'Préférences enregistrées.', empty ? 'info' : 'ok');
       } catch (e) { msg($('#m-prefs'), e.message); }
     });
