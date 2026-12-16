@@ -198,7 +198,7 @@ En ligne (robot GitHub Actions, `VS_PUBLIC=1`) et comptes configurés, `veille/v
 
 | Publics (GitHub Pages) | Réservés (Supabase Storage, compartiment privé `angor-data`) |
 |---|---|
-| `config.js`, `countries.js`, `legal.js`, `providers.js`, `cities.js`, `factbook.js`, `guides.js`, `history/`, `guest.js`, `foresight_method.js` | tout le reste : `data.js`, `events.geojson`, `reports.js`, `early_warning.js`, `early_warning/`, `foresight.js`, `calendar.js`, `econ.js`, `profiles.js`, `practical.js`, `health.js`, `traffic.js`, `country/`, `archive/` |
+| `config.js`, `countries.js`, `legal.js`, `providers.js`, `cities.js`, `factbook.js`, `guides.js`, `history/`, `guest.js`, `foresight_method.js`, `couverture.js` (v0.88 : pays mal couverts, codes et comptes seulement) | tout le reste : `data.js`, `events.geojson`, `reports.js`, `early_warning.js`, `early_warning/`, `foresight.js`, `calendar.js`, `econ.js`, `profiles.js`, `practical.js`, `health.js`, `traffic.js`, `country/`, `archive/` |
 
 `guest.js` = carte des visiteurs (7 jours, champs : id, catégorie, gravité, titre, date, position, lieu, pays, précision,
 fiabilité). Les fichiers réservés sont envoyés s'ils ont changé (`data/vault_manifest.json`), puis retirés de `docs/data`

@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
-from veille import (__version__, accounts, agenda, ai, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, crises, early_warning, enrich, foresight, indicators, jeu_test, legal, notify, providers, robots,
+from veille import (__version__, accounts, agenda, ai, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, crises, early_warning, enrich, foresight, indicators, jeu_test, legal, notify, providers, robots,
                     hotspots, practical, press, profiles, reports, transport,
                     publish, pulse, quality, risk, risk_history, seuils, source_watch, triage, vault, webhooks)
 from veille.connectors import REGISTRY, Context
@@ -439,6 +439,8 @@ def main():
             fn()
         except Exception as exc:
             log(f"  Notifications ({name}) : sautées ({type(exc).__name__}: {exc})")
+    # v0.88 : couverture pilotée (docs/data/couverture.js, public) : les pays mal couverts que les séances autonomes traitent d'abord
+    couverture.run(events, country_risk, settings, now, log, countries)
     split = publish.write_outputs(payload)
     log(f"  Chargement par période : {split['recent']} incident(s) dans data.js, {split['older']} chargé(s) à la demande ; "
         f"contexte du lieu pour {split['place_context']} incident(s)")

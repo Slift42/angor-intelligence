@@ -4,6 +4,19 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.88 – Couverture pilotée : les pays mal couverts d'abord
+
+**Utilisateur.** Rien de visible sur la carte. À chaque collecte, le robot classe les pays où Angor voit bien moins
+d'incidents de sécurité que d'habitude (30 derniers jours face à la moyenne mensuelle de l'année passée), en donnant plus
+de poids aux pays suivis par les comptes, aux pays des sites et aux pays à risque élevé. Chaque séance autonome commence
+désormais par les 3 premiers de ce classement et leur cherche des sources officielles ou locales. Plan qualité P0,
+ligne 16 (les lignes 9 à 12 du sprint 2 restent aux séances autonomes).
+
+**Développeur.** `veille/couverture.py` (`compute`, `followed_all`, `run`) → `docs/data/couverture.js` (`VS_COUV`),
+**fichier public** (ajouté à `PUBLIC` dans `veille/vault.py`) : codes pays, comptes d'incidents et de sources, rang ;
+jamais quel compte suit quoi, ni même si un pays est suivi. `tools/couverture.py` pour les séances ; consigne dans
+`doc/A_FAIRE_CLAUDE.md`. Tests : `tests/test_couverture.py`.
+
 ## v0.87 – Profils d'affichage : Plateau, Sûreté des sites, Voyageurs
 
 **Utilisateur.** Un bouton **Plus**, en bas de la barre des espaces, permet de choisir un **profil d'affichage** (aussi
