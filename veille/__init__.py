@@ -25,9 +25,10 @@ Organisation :
 - legal.py       : informations légales (config/legal.json → docs/data/legal.js)
 - providers.py   : annuaire des prestataires (inscrits + repérés par Angor) → docs/data/providers.js
 - accounts.py    : signe de vie envoyé à la base des comptes Supabase (évite sa mise en pause)
+- jeu_test.py    : fiches relues à la main (config/jeu_test.csv) : tirage, mesure mensuelle → page Fiabilité mesurée
 - publish.py     : historique local et fichiers lus par la carte
 - radar/         : Health & Security Radar hebdomadaire (radar.py, robot du lundi) : paquet de la semaine, rédaction et
                    contrôle par IA, PDF, Word, envoi par e-mail
 """
 
-__version__ = "0.83"
+__version__ = "0.84"

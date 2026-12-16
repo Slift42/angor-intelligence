@@ -80,6 +80,8 @@ Créer un `L.layerGroup()`, l'ajouter / le retirer selon l'onglet ou une case à
 - `ew.js` (alerte précoce par subdivision) : `window.AngorEW.init(pont)` (pont commun `mapBridge`), puis piloté par `foresight.js` :
   `mount(élément, {region, country, bbox})`, `unmount()`, `openUnit(id)`. Données par région chargées à la demande.
   L'ancien onglet `ew` n'existe plus : `?tab=ew` ouvre l'onglet `trends` au niveau subdivisions.
+- `fiabilite.js` (page « Fiabilité mesurée ») : bilan des chaînes, puis `testSet()` (fiches relues à la main, v0.84), masqué tant
+  que `VS_FIAB.jeu_test` est absent.
 - `gonogo.js` : moteur de décision partagé par la carte et le brief (`window.AngorGNG`).
 - `account.js` : client Supabase minimal (Auth + REST), désactivé si `VS_CONFIG.accounts` est vide. Conditions : `legalRequired()`,
   `legalMissing()`, `acceptLegal()` ; l'inscription envoie les versions acceptées (`data.accepted`).

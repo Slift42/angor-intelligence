@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 16/12/2026 (12 h) | P0 n° 6 | **Jeu de test de 100 fiches**, partie Claude : tirage varié, classeur Excel à corriger, import contrôlé, mesure par le robot (une ligne par mois), rubrique de la page « Fiabilité mesurée » (v0.84). Reste la relecture par Stef (≈ 1 h). Aucune source ajoutée | « Séance autonome 2026-12-16 : jeu de test de 100 fiches relues à la main (P0 n° 6) » |
 | 16/12/2026 | P0 n° 3 | **Teams, Slack, webhook** : un canal par compte (« Mon compte »), alertes graves près des sites et « Mon briefing », message de confirmation, état du dernier envoi, adresse gardée secrète (v0.83). Aucune source ajoutée | « Séance autonome 2026-12-16 : alertes et synthèse dans Teams, Slack ou un webhook (P0 n° 3) » |
 | 15/12/2026 (12 h) | P0 n° 2 | Synthèse programmée : « Mon briefing » par e-mail, chaque matin ou chaque lundi, réglage par compte, désactivé par défaut (v0.79). Ligne 4 (veille des sources) : PR n° 57, fusionnée (v0.78). Aucune source ajoutée | « Séance autonome 2026-12-15 : synthèse programmée par e-mail » |
 | 15/12/2026 | P0 n° 4 | **Veille des sources** (plan qualité du 15/12, ligne 4) : sources jamais réussies, en échec, vides ou muettes depuis 3 jours (ou 3 fois leur rythme habituel), indicateurs jamais chargés (PAM) → rubrique « À réparer ou désactiver » d'« État des sources » et message du lundi à Stef ; alertes saisonnières exclues du « muette » (`QUIET_OK`) (v0.78). Lignes 2 et 3 (synthèse par e-mail, webhooks) laissées : elles touchent « Mon compte » et Supabase, refondus par la PR n° 56 encore ouverte | « Séance autonome 2026-12-15 : veille des sources (P0 n° 4) » |
@@ -58,7 +59,10 @@ Sprint 1 (16 → 31 décembre)
 5. ✅ v0.80 – 🤖 **Points chauds** (convergence, idée World Monitor) : pays où au moins 3 familles de signaux s'allument en 48 h
    (incidents de sécurité, cyber, infrastructures, avis officiel qui monte, chaîne de risque en pré-alerte) → rubrique
    du briefing et badge sur la carte, avec la liste des signaux.
-6. 🤖👤 **Jeu de test de 100 événements** : Claude tire 100 fiches variées (pays, langues, familles, sources) avec une
+6. 🤖 ✅ v0.84 (16/12) · 👤 **relecture à faire par Stef** – **Jeu de test de 100 événements** (`veille/jeu_test.py`,
+   `tools/jeu_test.py`). Suite possible : refaire un tirage de 30 fiches par mois ; mesurer aussi l'IA sur ce jeu
+   (`tools/eval_ia.py --jeu config/jeu_test.csv`, payant) ; ne jamais régler les mots-clés dessus. Demande d'origine :
+   Claude tire 100 fiches variées (pays, langues, familles, sources) avec une
    pré-étiquette ; Stef corrige (≈ 1 h) dans un tableau ; mesure mensuelle automatique (tri, catégorie, gravité, lieu).
 7. ✅ v0.82 – 🤖 **Page « fiabilité »** publique, générée par le robot : précision, détection, avance par chaîne (bilan des chaînes
    et onglet Bilan), résultats du jeu de test, erreurs comprises.
@@ -237,6 +241,10 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - n° 12, 13, 14, 16, 17, 20, 25, 26, 27 et suivants : sources, localisation, doublons, traductions, dette technique.
 
 ## Actions en attente de Stef
+
+**Jeu de test (v0.84), ≈ 1 h** : sur le PC, `pip install -r requirements-dev.txt`, `python collecte.py`, puis
+`python tools/jeu_test.py tirer` ; corriger le classeur de `revue/`, « oui » dans « Relu » ; `python tools/jeu_test.py importer
+revue/Jeu_de_test_AAAA-MM.xlsx` (nom affiché par la commande), puis `publier.bat`.
 
 **Teams, Slack, webhook (v0.83)** : Supabase → SQL Editor → coller tout `supabase/webhooks.sql` → Run (relançable), puis relier
 un canal dans « Mon compte » et vérifier l'arrivée du message de confirmation. Politique de confidentialité : ajouter le
