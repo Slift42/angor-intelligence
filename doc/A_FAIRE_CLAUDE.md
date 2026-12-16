@@ -112,7 +112,7 @@ Sprint 3 (février)
 18. ✅ v0.93 – 🤖 **Vie d'une situation** : mises à jour, statut « en cours / terminée », bilan ; une fiche ne fait plus que vieillir.
 19. 👤🤖 **Plateau pilote** : import de l'historique KPI, onglet Bilan, recalage des seuils des faisceaux ; point juridique
     (contrat de travail, conflit d'intérêts) AVANT tout contact.
-20. 🤖 **Flux ouverts** (idée World Monitor) : JSON et RSS par pays (titres, liens, cotes ; licences respectées) et un
+20. ✅ v0.98 (adaptée à un outil interne : exports CSV, JSON, RSS dans le navigateur, llms.txt) – 🤖 **Flux ouverts** (idée World Monitor) : JSON et RSS par pays (titres, liens, cotes ; licences respectées) et un
     `llms.txt` décrivant les données ; export CSV du bilan des anticipations pour les plateaux.
 21. ✅ v0.94 (👤 décisions d'achat à prendre : Open-Meteo, Cloudflare Radar) – 🤖👤 **Registre des licences** : pour chaque source, usage commercial oui / non / à demander (`config/legal.json`) ;
     mode « commercial » qui coupe les sources non autorisées ; Stef décide des achats (météo, ACLED).

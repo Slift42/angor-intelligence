@@ -1,0 +1,34 @@
+# Angor Intelligence
+
+> Outil interne de veille sûreté : une carte des incidents (sécurité, catastrophes, santé, cyber, transport) collectés
+> toutes les 30 minutes dans plus de 1 700 sources publiques (presse locale de 206 pays, bulletins officiels, Telegram,
+> Bluesky, Mastodon, YouTube, Wikipédia), classés par une IA puis recoupés, avec une cote de fiabilité (grille de
+> l'Amirauté, A1 à F6). Le détail des données est réservé aux comptes validés ; ce fichier décrit seulement leur forme.
+
+Principes : des événements, jamais des personnes (pas de profil, pas de donnée nominative) ; pour chaque fiche, un titre,
+un résumé, le lien de la source et sa cote ; outil d'aide à la décision, sans garantie d'exhaustivité.
+
+## Pages
+
+- [Carte et alertes](https://angor.fr/index.html) : fiches des 72 dernières heures (jusqu'à 30 jours), filtres, pays,
+  chronologies de crise, points chauds, briefing personnel. Exports CSV, JSON et RSS de la liste filtrée et de la
+  semaine d'un pays (boutons à côté de « PDF » et dans la fiche pays).
+- [Méthode](https://angor.fr/methodologie.html) : sources, tri, cotes, recoupement, limites.
+- [Fiabilité mesurée](https://angor.fr/fiabilite.html) : précision et ratés des pré-alertes, vérifiés après coup.
+- [Angor Coordination](https://angor.fr/coordination.html) : anticipation pour les plateaux d'assistance (comptes).
+- [Sources et licences](https://angor.fr/licences.html) : crédits et conditions de réutilisation.
+
+## Format d'une fiche exportée (JSON, champ « items »)
+
+- `date_utc` : date de l'incident (ISO 8601, UTC)
+- `titre` : titre (français si disponible), `categorie` : famille d'incident, `gravite` : 1 (faible) à 4 (critique)
+- `pays` (code ISO 3166-1 alpha-2), `lieu`, `lat`, `lon` (position de la fiche, parfois le centre du pays)
+- `cote` : fiabilité de la source et crédibilité de l'information (A1 à F6)
+- `verification` : décision de l'analyste (`verified`, `corrected`, `false`) ou vide
+- `detection_auto` : `oui` si la fiche vient d'une détection automatique (presse ou réseaux sociaux non recoupés)
+- `sources` : noms des sources, `lien` : article ou bulletin d'origine
+
+## Données publiques
+
+- [Pays mal couverts](https://angor.fr/data/couverture.js) : codes pays et comptes d'incidents (variable `VS_COUV`).
+- [Historique agrégé](https://angor.fr/data/history/index.js) : moyennes mensuelles par pays.
