@@ -2,7 +2,7 @@
 
 Fichier régénéré par `python -m veille.licences` ; ne pas le modifier à la main. Décisions et services : `config/licences.json`. Aide à la décision, pas un avis juridique.
 
-- Sources actives : oui : 28 · à demander : 100 · non : 1
+- Sources actives : oui : 29 · à demander : 102 · non : 1
 - Services : oui : 12 · à demander : 4 · non : 1
 
 Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coupe rien ; `true` coupe les sources « non » ; `"strict"` coupe aussi les « à demander ».
@@ -98,6 +98,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **à demander** | Le Parisien | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Le Progrès (Rhône) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Lefaso.net (Burkina Faso) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
+| **à demander** | Mastodon – comptes publics | Titre + lien (réseaux sociaux, non vérifié) | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Mediazona | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Meduza (EN, indépendant) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Meduza (RU, indépendant) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
@@ -132,6 +133,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **à demander** | WHO | Attribution | conditions muettes ou floues pour un usage payant : demander à l'éditeur ou à un juriste |  |
 | **à demander** | Wakat Séra (Burkina Faso) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Wazema (Éthiopie, amharique) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
+| **à demander** | YouTube – chaînes d'information | Titre + lien (vidéos publiques, API YouTube Data) | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Zitamar News (Mozambique) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | allAfrica – dernières dépêches | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **oui** | Auswärtiges Amt (DE) | Données ouvertes du gouvernement fédéral allemand | licence ouverte ou domaine public (attribution à respecter) |  |
@@ -162,3 +164,4 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **oui** | US State Dept | Domaine public | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | USGS | Domaine public | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | Vigicrues – vigilance crues France (orange et rouge) | Licence Ouverte / Open Licence (Etalab) – attribuer « Vigicrues » | licence ouverte ou domaine public (attribution à respecter) |  |
+| **oui** | Wikipédia – Current events | CC BY-SA 4.0 – titre et lien de la source citée, attribution Wikipédia | licence ouverte ou domaine public (attribution à respecter) |  |

@@ -75,6 +75,7 @@ def fetch(cfg, ctx):
 | `rss` | Flux RSS/Atom : presse, bulletins. Tolère les flux mal formés (`parse_xml`) |
 | `official_rss` | Bulletins officiels (catégorie et gravité fixées ou déduites de mots-clés, géolocalisation GeoRSS / texte). Option `group` (v0.28) : expression à un groupe (nom de la tempête) ; seul le dernier bulletin de chaque groupe est gardé, sous un identifiant stable (NHC : un cyclone = une fiche) |
 | `jsonapi` | API JSON authentifiée (fournisseur payant) : correspondance des champs dans la configuration |
+| `mastodon`, `youtube`, `wikipedia_events` | v0.97 : comptes Mastodon (flux RSS public), chaînes YouTube (API officielle, clé gratuite `YOUTUBE_API_KEY`), Wikipédia « Current events » (faits sourcés du jour). Mécanique commune : `veille/connectors/social.py` |
 | `telegram`, `bluesky` | Réseaux sociaux publics sans compte (v0.96) : canaux Telegram (aperçu t.me/s/) et comptes Bluesky (API publique) ; rotation (`per_run`, `always`), lectures parallèles, mise en sommeil automatique des canaux ou comptes introuvables (`candidate`) |
 | `gnews`, `outlets` | Presse locale via Google News, en rotation par pays (exemption robots.txt **temporaire**, voir ci-dessous) |
 | `outlet_feeds` | Flux RSS propres des médias de `press_outlets.json` : découverte (page d'accueil, puis `/feed/`, `/rss`…), puis lecture par roulement (v0.28) |
