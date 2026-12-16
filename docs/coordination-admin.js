@@ -93,6 +93,13 @@
   }
 
   /* ------------------------------------------------ organisation */
+  // v0.89 : état de l'e-mail d'essai (demandé par ce bouton, envoyé par le robot qui note le résultat dans les réglages)
+  function testStatus(st) {
+    const fmt = v => new Date(v).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+    const req = st.test_email_at, done = st.test_email_done_at;
+    if (req && (!done || Date.parse(done) < Date.parse(req))) return Date.now() - Date.parse(req) > 864e5 ? `Essai du ${fmt(req)} non traité : le robot ne tourne pas ? Redemandez-le.` : `Essai demandé le ${fmt(req)} : envoi au prochain passage du robot.`;
+    return done ? `Dernier essai le ${fmt(done)} : ${st.test_email_result || 'résultat inconnu'}.` : '';
+  }
   function renderOrg() {
     const st = S.org.settings || {};
     $('#body').innerHTML = `<div class="card"><h2>Organisation</h2><form id="f-o">
@@ -107,7 +114,10 @@
         <p class="hint" style="margin:4px 0">Reçoit toutes les pré-alertes. Chaque plateau peut avoir sa propre liste : elle ne reçoit que les pré-alertes qui le touchent.</p>
         ${S.desks.length ? S.desks.map(d => `<label class="f" style="margin:6px 0 0">${esc(d.code)} · ${esc(d.name)}<textarea class="i" data-desk-mails="${esc(d.id)}" rows="2" placeholder="plateau@exemple.fr">${esc(((st.desk_emails || {})[d.id] || []).join('\n'))}</textarea></label>`).join('') : '<p class="hint">Créez d\'abord vos plateaux (onglet Plateaux) pour leur donner une liste.</p>'}
         <p class="hint" style="margin:6px 0 0">Chaque e-mail porte trois boutons de retour (« Utile, on a agi », « Déjà su », « Pas pertinent ») et l'impact constaté, sans connexion. Les retours sont enregistrés par plateau, jamais par personne, et alimentent le bilan des anticipations. Adresses professionnelles uniquement ; elles ne servent qu'à ces envois.</p>
-        <p class="hint" id="o-mails-msg" style="margin:4px 0 0"></p></div>
+        <p class="hint" id="o-mails-msg" style="margin:4px 0 0"></p>
+        <div class="row" style="margin-top:8px;align-items:center"><button type="button" class="btn" id="o-test">Envoyer un e-mail d'essai</button>
+          <span class="hint" id="o-test-st">${esc(testStatus(st))}</span></div>
+        <p class="hint" style="margin:4px 0 0">Le robot envoie au prochain passage (30 minutes au plus) un e-mail marqué ESSAI à chaque liste enregistrée, avec de vrais boutons de retour. Les retours d'essai ne comptent pas dans le bilan. Enregistrez d'abord vos listes.</p></div>
       <label class="f">Rappel affiché en tête du fil de discussion<input class="i" id="o-notice" maxlength="300" value="${esc(st.chat_notice || 'Pas de données personnelles de bénéficiaires dans le fil : seulement des faits opérationnels.')}"></label>
       <div class="row"><button class="btn primary">Enregistrer</button></div></form></div>
       <div class="card"><h2>Paramétrage type</h2><p>Charge les plateaux (Habitation, Dépannage automobile, Travel management), les 6 leviers et la RACI des états C, D et E de la maquette validée. Rien n'est remplacé : seules les rubriques encore vides sont remplies.</p>
@@ -123,6 +133,9 @@
       $('#o-mails-msg').textContent = bad ? `${bad} adresse(s) non valable(s) ignorée(s).` : '';
       act(ev.submitter, () => A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { name: $('#o-name').value.trim(), case_prefix: $('#o-prefix').value.trim().toUpperCase(), settings } }), 'Enregistré.');
     };
+    $('#o-test').onclick = ev => act(ev.target, () => A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH',
+      body: { settings: Object.assign({}, S.org.settings || {}, { test_email_at: new Date().toISOString() }) } }),
+      'Essai demandé : le robot l\'enverra à son prochain passage (30 minutes au plus). Rechargez la page ensuite pour voir le résultat.');
     $('#seed').onclick = ev => { let r; act(ev.target, async () => { r = await A.rpc('ops_seed_org', { p_org: S.org.id }); }).then(() => r && msg(r, 'ok')); };
   }
 

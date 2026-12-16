@@ -164,7 +164,7 @@
       A.rest(`ops_patterns?select=code,name&org_id=eq.${o}`)]);
     let fb = [];
     try { fb = await A.rest(`ops_signal_feedback?select=signal_id,desk_id,verdict,impact,answered_at&org_id=eq.${o}&sent_at=gte.${since}&limit=2000`); } catch (e) { /* table pas encore créée */ }
-    BL.sigs = sigs.filter(s => s.evidence && s.evidence.pattern); BL.fb = fb; BL.names = Object.fromEntries(pats.map(p => [p.code, p.name])); BL.loaded = S.org.id;
+    BL.sigs = sigs.filter(s => s.evidence && s.evidence.pattern); BL.fb = fb.filter(f => BL.sigs.some(s => s.id === f.signal_id));   // v0.89 : ni essais ni signaux hors bilan BL.names = Object.fromEntries(pats.map(p => [p.code, p.name])); BL.loaded = S.org.id;
   }
   async function renderBilan() {
     if (BL.loaded !== S.org.id) { $('#body').innerHTML = '<div class="card"><p class="hint">Chargement du bilan…</p></div>'; try { await loadBilan(); } catch (e) { msg(e.message); return; } }

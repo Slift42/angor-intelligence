@@ -108,3 +108,55 @@ def test_lien_valable_trente_jours_dans_le_schema():
     assert "interval '30 days'" in sql and "sha256(convert_to(p_token" in sql
     assert "grant execute on function public.ops_feedback_view(text), public.ops_feedback_answer" in sql
     assert re.search(r"revoke all on public\.ops_signal_feedback from anon", sql)
+
+
+# ------------------------------------------------------------------ v0.89 : e-mail d'essai demandé par le back-office
+class EssaiBase(Base):
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.patched = []
+
+    def patch(self, path, body):
+        self.patched.append((path, body))
+        org = next(o for o in self.orgs if f"id=eq.{o['id']}" in path)
+        org["settings"] = body["settings"]
+
+
+def test_essai_demande_envoye_une_fois_a_chaque_liste(smtp):
+    db = EssaiBase()
+    db.orgs[0]["settings"].update(auto_anticipation=False, test_email_at="2026-12-02T09:00:00.000Z")   # horloge du navigateur en avance
+    logs = []
+    coordination.run({"events": []}, [], {}, logs.append, now=NOW, base=db)
+    assert [m["Bcc"] for m in smtp.sent] == ["chef@centre.fr", "hab@centre.fr"]           # générale puis plateau
+    msg = smtp.sent[0]
+    assert "ESSAI" in msg["Subject"] and "retour.html?t=" in msg.get_body(("plain",)).get_content()
+    sig = next(b for p, b in db.posted if p == "ops_signals")
+    assert sig["source"] == coordination.TEST_SOURCE and sig["status"] == "ignored"          # hors bilan, hors file
+    st = db.orgs[0]["settings"]
+    assert st["test_email_result"] == "2 liste(s) sur 2 envoyée(s)" and st["alert_emails"] == ["chef@centre.fr"]
+    assert not any("@" in m for m in logs)
+    coordination.run({"events": []}, [], {}, logs.append, now=NOW + coordination.timedelta(minutes=30), base=db)
+    assert len(smtp.sent) == 2                                                               # une seule fois
+
+
+def test_essai_sans_liste_ou_sans_serveur_ou_trop_ancien(monkeypatch, smtp):
+    db = EssaiBase()
+    db.orgs[0]["settings"].update(auto_anticipation=False, alert_emails=[], desk_emails={}, test_email_at=NOW.isoformat())
+    coordination.run({"events": []}, [], {}, lambda *_: None, now=NOW, base=db)
+    assert db.orgs[0]["settings"]["test_email_result"] == "aucune adresse dans les listes de diffusion" and not smtp.sent
+    db = EssaiBase()
+    db.orgs[0]["settings"].update(auto_anticipation=False, test_email_at=NOW.isoformat())
+    monkeypatch.delenv("SMTP_HOST")
+    coordination.run({"events": []}, [], {}, lambda *_: None, now=NOW, base=db)
+    assert "non configuré" in db.orgs[0]["settings"]["test_email_result"]
+    st = {"test_email_at": (NOW - coordination.timedelta(hours=30)).isoformat()}
+    assert not coordination.test_due(st, NOW)
+    assert not coordination.test_due({"test_email_at": NOW.isoformat(), "test_email_done_at": NOW.isoformat()}, NOW)
+
+
+def test_back_office_et_bilan():
+    root = coordination.ROOT
+    adm = (root / "docs" / "coordination-admin.js").read_text(encoding="utf-8")
+    assert 'id="o-test"' in adm and "test_email_at: new Date().toISOString()" in adm and "function testStatus(st)" in adm
+    page = (root / "docs" / "coordination.js").read_text(encoding="utf-8")
+    assert "BL.fb = fb.filter(f => BL.sigs.some(s => s.id === f.signal_id))" in page

@@ -4,6 +4,20 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.89 – E-mail d'essai des pré-alertes aux plateaux
+
+**Utilisateur.** Back-office d'Angor Coordination → Organisation : nouveau bouton **Envoyer un e-mail d'essai**, sous les
+listes de diffusion. Au passage suivant du robot (30 minutes au plus), chaque liste (générale et par plateau) reçoit un
+e-mail marqué ESSAI, avec de vrais boutons de retour : on vérifie la réception, les indésirables et la page de retour sans
+attendre une vraie pré-alerte. Le résultat s'affiche à côté du bouton (« 2 liste(s) sur 2 envoyée(s) », « aucune adresse
+dans les listes », « serveur d'envoi non configuré »…). Fonctionne même si l'anticipation automatique n'est pas cochée.
+Les retours d'essai ne comptent pas dans le bilan.
+
+**Développeur.** `veille/coordination.py` : `test_due`, `all_lists`, `send_test`, `test_message` ; réglages
+`test_email_at` (bouton), `test_email_done_at` et `test_email_result` (robot). Signal d'essai : source « Essai Angor »,
+état `ignored`. Onglet Bilan : retours limités aux signaux du bilan. Aucun SQL à relancer. Tests :
+`tests/test_coordination_emails.py`.
+
 ## v0.88 – Couverture pilotée : les pays mal couverts d'abord
 
 **Utilisateur.** Rien de visible sur la carte. À chaque collecte, le robot classe les pays où Angor voit bien moins

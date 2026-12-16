@@ -1988,5 +1988,14 @@
  "Complet": "Full",
  "Profil d'affichage de la carte": "Map display profile",
  "Sûreté des sites": "Site security",
- "Voyageurs": "Travellers"
+ "Voyageurs": "Travellers",
+ ": envoi au prochain passage du robot.": ": will be sent at the robot's next run.",
+ "Dernier essai le": "Last test on",
+ "Envoyer un e-mail d'essai": "Send a test e-mail",
+ "Essai demandé : le robot l'enverra à son prochain passage (30 minutes au plus). Rechargez la page ensuite pour voir le résultat.": "Test requested: the robot will send it at its next run (30 minutes at most). Reload the page afterwards to see the result.",
+ "Essai demandé le": "Test requested on",
+ "Essai du": "Test of",
+ "Le robot envoie au prochain passage (30 minutes au plus) un e-mail marqué ESSAI à chaque liste enregistrée, avec de vrais boutons de retour. Les retours d'essai ne comptent pas dans le bilan. Enregistrez d'abord vos listes.": "At its next run (30 minutes at most), the robot sends an e-mail marked TEST to each saved list, with real feedback buttons. Test feedback does not count in the review. Save your lists first.",
+ "non traité : le robot ne tourne pas ? Redemandez-le.": "not processed: is the robot running? Request it again.",
+ "résultat inconnu": "unknown result"
 }
