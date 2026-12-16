@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
-from veille import (__version__, accounts, agenda, ai, analyste, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, crises, early_warning, enrich, foresight, indicators, jeu_test, legal, notify, providers, robots,
+from veille import (__version__, accounts, agenda, ai, analyste, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, foresight, indicators, jeu_test, legal, notify, providers, robots,
                     hotspots, practical, press, profiles, reports, transport,
                     publish, pulse, quality, risk, risk_history, seuils, source_watch, triage, vault, webhooks)
 from veille.connectors import REGISTRY, Context
@@ -171,6 +171,9 @@ def main():
     config.load_dotenv()
     sources = config.load_json("sources.json")["sources"]
     settings = config.load_json("settings.json", {})
+    # v0.94 : mode commercial (settings.commercial_mode) : sources sans licence commerciale coupées (doc/REGISTRE_LICENCES.md)
+    blocked = licences.cut(sources, settings, log)
+    sources = [{**s, "enabled": False} if s["id"] in blocked else s for s in sources]
     # vos vrais sites vont dans config/sites.local.json (jamais envoyé sur GitHub)
     site_cfg = config.load_json("sites.local.json") or config.load_json("sites.json", {"sites": []})
     if os.environ.get("SITES_JSON"):  # en ligne : vrais sites fournis par un Secret GitHub, jamais publiés
