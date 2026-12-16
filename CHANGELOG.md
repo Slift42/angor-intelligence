@@ -4,6 +4,17 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.81 – Palette Ctrl+K : tout retrouver au clavier
+
+**Utilisateur.** **Ctrl+K** (Cmd+K sur Mac) ou **/** ouvre la recherche de partout. Vide, elle propose un accès rapide
+(onglets, Travel buddy, mode fiable, thème, points chauds). En tapant, elle trouve désormais aussi les **onglets**, les
+**actions**, les **crises en cours** et les **points chauds**, en plus des pays, sites, villes, événements et rapports.
+Flèches haut et bas pour choisir, Entrée pour ouvrir, Échap pour fermer. Idée reprise de World Monitor (l'idée
+seulement). Plan qualité P0, ligne 8.
+
+**Développeur.** `docs/app.js` : `paletteTabs`, `PALETTE_ACTS`, `markSearch`, `openPalette` ; `runSearch` étendue.
+Tests : `tests/test_palette.py`.
+
 ## v0.80 – Points chauds : quand plusieurs natures de signaux convergent
 
 **Utilisateur.** Un pays devient un **point chaud** quand au moins 3 familles de signaux indépendantes s'y allument en

@@ -1112,3 +1112,6 @@ body.guest .top-right { margin-left: auto; }
 .brief-changes .lvl.hot svg { width: 14px; height: 14px; }
 .hot-sec h3 { color: #B4431A; }
 :root[data-theme="dark"] .hot-sec h3 { color: #FF9A6B; }
+
+/* Palette Ctrl+K (v0.81) : sélection au clavier */
+.search-results button.kb { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }

@@ -59,7 +59,7 @@ Sprint 1 (16 → 31 décembre)
    pré-étiquette ; Stef corrige (≈ 1 h) dans un tableau ; mesure mensuelle automatique (tri, catégorie, gravité, lieu).
 7. 🤖 **Page « fiabilité »** publique, générée par le robot : précision, détection, avance par chaîne (bilan des chaînes
    et onglet Bilan), résultats du jeu de test, erreurs comprises.
-8. 🤖 **Palette Ctrl+K** (idée World Monitor) : une recherche unique pays, villes, événements, sites, chaînes, onglets.
+8. ✅ v0.81 – 🤖 **Palette Ctrl+K** (idée World Monitor) : une recherche unique pays, villes, événements, sites, chaînes, onglets.
 
 Sprint 2 (janvier)
 9. 🤖 **Alertes par point d'intérêt côté serveur**, par compte (catégories, gravité minimale) ; e-mail et webhook.
