@@ -95,7 +95,7 @@ Sprint 2 (janvier)
 10. 🤖 **Import des sites en CSV** (nom, adresse ou coordonnées, rayon, type) avec géocodage et aperçu avant import.
 11. 🤖 **Seconde lecture par l'IA** des fiches graves (gravité ≥ 3) non recoupées : relecture du résumé de l'article,
     gravité et lieu corrigés ; plafond de dépense ; mesure de l'effet sur le jeu de test.
-12. 🤖 **Lieu tiré de l'article** : pour les fiches placées au centre du pays, extraire la ville citée (IA légère ou
+12. ✅ v0.99 – 🤖 **Lieu tiré de l'article** : pour les fiches placées au centre du pays, extraire la ville citée (IA légère ou
     dictionnaire des villes) ; part des fiches « pays seul » suivie comme indicateur.
 13. ✅ v0.85 – 🤖 **Alertes de seuil** (idée World Monitor) : un pays suivi dont la note change ou dont la tendance passe « en hausse »
     → e-mail ou webhook.

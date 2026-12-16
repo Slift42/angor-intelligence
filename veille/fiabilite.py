@@ -6,7 +6,8 @@
 - des derniers exemples, erreurs comprises : pré-alertes confirmées (avec leur preuve), pré-alertes non confirmées,
   incidents graves non anticipés ;
 - du jeu de test relu à la main (veille/jeu_test.py, v0.84), absent tant que Stef n'a rien relu ;
-- du poids appris des sources (veille/quality.py, v0.71) : combien de sources pénalisées ou renforcées.
+- du poids appris des sources (veille/quality.py, v0.71) : combien de sources pénalisées ou renforcées ;
+- de la part des incidents placés au pays seul (veille/geoloc.py, v0.99) et de son historique quotidien.
 
 Comme tous les fichiers de docs/data, il est réservé aux comptes validés (coffre) tant qu'il n'est pas ajouté à la liste
 publique de veille/vault.py : Stef relit avant de le rendre public. Rien de personnel : des prévisions en des points
@@ -36,7 +37,7 @@ def _ex(rows, keys):
     return [{k: r.get(k) for k in keys} for r in (rows or [])[:EXAMPLES]]
 
 
-def payload(bilan, names, source_quality, now, jeu=None):
+def payload(bilan, names, source_quality, now, jeu=None, geoloc=None):
     bilan = bilan or {}
     tot = bilan.get("total") or {}
     pre, ok = int(tot.get("pre") or 0), int(tot.get("pre_ok") or 0)
@@ -59,11 +60,12 @@ def payload(bilan, names, source_quality, now, jeu=None):
         "sources": {"suivies": len(sq), "penalisees": down, "renforcees": up},
         "min_verified": MIN_VERIFIED,
         "jeu_test": jeu,
+        "geoloc": geoloc,   # v0.99 : part des incidents placés au pays seul (veille/geoloc.py)
     }
 
 
-def write(bilan, names, source_quality, now, log=print, jeu=None):
+def write(bilan, names, source_quality, now, log=print, jeu=None, geoloc=None):
     try:
-        publish.write_js("fiabilite.js", "VS_FIAB", payload(bilan, names, source_quality, now, jeu))
+        publish.write_js("fiabilite.js", "VS_FIAB", payload(bilan, names, source_quality, now, jeu, geoloc))
     except Exception as exc:   # jamais bloquant
         log(f"  Page fiabilité : sautée ({type(exc).__name__}: {exc})")

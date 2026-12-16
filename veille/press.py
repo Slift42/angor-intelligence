@@ -1844,28 +1844,56 @@ def gazetteer(countries, log=print):
     return _GAZ["g"]
 
 
+GENERIC_SUMMARY = "Detected in local and international press"
+
+
+def _texts(ev):
+    """Textes où chercher la ville, du plus sûr au moins sûr : titre de l'article lu, titre de presse, puis le résumé de
+    l'IA (v0.99 : il nomme souvent la ville que le titre tait ; jamais le résumé générique d'un regroupement)."""
+    out = []
+    if ev.get("headline"):
+        out.append(("titre", ev["headline"]))
+    if ev.get("source") == "Press" and ev.get("title"):
+        out.append(("titre", ev["title"]))
+    for key in ("summary", "summary_fr"):
+        s = ev.get(key) or ""
+        if s and not s.startswith(GENERIC_SUMMARY):
+            out.append(("resume", s))
+    return out
+
+
 def refine_regional(events, countries, log):
-    """Incidents placés au niveau d'une région (GDELT, provinces) : si le titre de l'article cite une ville du pays,
-    proche du point actuel (< 400 km), on la retient (précision « ville »)."""
+    """Incidents placés au niveau d'une région (GDELT, provinces) ou au centre du pays : si l'article cite une ville du
+    pays, on la retient (précision « ville »). Pour une région, la ville doit être proche du point actuel (< 400 km) ;
+    pour le pays seul, le point actuel (centre du pays) ne dit rien : seule compte l'appartenance au pays (v0.99, P0
+    n° 12). La capitale seule n'est jamais retenue (« Moscou annonce… » ne place pas l'incident à Moscou)."""
     from .geo import haversine_km
     gaz = None
-    moved = 0
+    moved = {"titre": 0, "resume": 0}
     for ev in events:
         if ev.get("precision") not in ("region", "country") or not ev.get("country"):
             continue
-        text = " ".join(x for x in (ev.get("headline"), ev.get("title") if ev.get("source") == "Press" else "") if x)
-        if not text:
+        texts = _texts(ev)
+        if not texts:
             continue
         gaz = gaz or gazetteer(countries, log)
         if not gaz:
             return 0
-        city = gaz.find_city(text, ev["country"], False, ev.get("lang", ""))
-        if city and (ev.get("lat") is None or haversine_km(ev["lat"], ev["lon"], city["lat"], city["lon"]) < 400):
-            ev.update(lat=city["lat"], lon=city["lon"], place=city["place"], precision="city")
-            moved += 1
-    if moved:
-        log(f"  Géolocalisation : {moved} incident(s) précisé(s) au niveau de la ville grâce au titre de l'article")
-    return moved
+        for origin, text in texts:
+            city = gaz.find_city(text, ev["country"], False, ev.get("lang", "") if origin == "titre" else "")
+            if not city:
+                continue
+            near = (ev.get("precision") == "country" or ev.get("lat") is None
+                    or haversine_km(ev["lat"], ev["lon"], city["lat"], city["lon"]) < 400)
+            if near:
+                ev.update(lat=city["lat"], lon=city["lon"], place=city["place"], precision="city", geo_from=origin)
+                moved[origin] += 1
+                break
+    n = moved["titre"] + moved["resume"]
+    if n:
+        log(f"  Géolocalisation : {n} incident(s) précisé(s) au niveau de la ville grâce à l'article "
+            f"({moved['titre']} par le titre, {moved['resume']} par le résumé)")
+    return n
 
 
 # ------------------------------------------------------------------ géolocalisation complémentaire
