@@ -4,6 +4,22 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.87 – Profils d'affichage : Plateau, Sûreté des sites, Voyageurs
+
+**Utilisateur.** Un bouton **Plus**, en bas de la barre des espaces, permet de choisir un **profil d'affichage** (aussi
+dans « Mon compte » → Préférences et dans le menu « Plus » sur téléphone) :
+- **Plateau** : Veille, Anticipation, Pays ; ouverture sur « Mon briefing », points chauds et niveaux qui bougent d'abord ;
+- **Sûreté des sites** : Mes sites, Veille, Pays ; ouverture sur les sites, alertes de proximité d'abord dans le briefing ;
+- **Voyageurs** : Pays, Veille, Prestataires ; ouverture sur la liste des pays, couche des avis du MEAE ;
+- **Complet** : tous les espaces, comme avant (réglage par défaut).
+Les espaces hors profil restent à un clic, sous « Plus » : rien n'est supprimé. Le choix est retenu sur l'appareil ; le
+profil enregistré dans le compte s'applique aux appareils qui n'en ont pas encore choisi. Idée reprise des « variantes »
+de World Monitor (l'idée seulement). Plan qualité P0, ligne 15.
+
+**Développeur.** `docs/app.js` : `PROFILES_UI`, `PROF`, `setProfile`, `renderMorePop`, `toggleMorePop` ; briefing par
+rubriques (`parts`) ; barre mobile construite depuis le profil. `docs/index.html` : `#rail-more`, `#more-pop`.
+Préférence `profiles.prefs.view_profile`, localStorage `vs-profile`, lien `?profil=plateau`. Tests : `tests/test_profils.py`.
+
 ## v0.86 – Brief pays en un clic : la semaine d'un pays d'un coup d'œil
 
 **Utilisateur.** La fiche pays gagne une rubrique **La semaine en un coup d'œil** : une frise des 7 derniers jours (nombre

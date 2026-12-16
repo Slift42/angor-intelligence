@@ -41,6 +41,10 @@
       buddy_thinking: 'Je rassemble les informations…', buddy_mode_ai: 'Réponse rédigée par IA à partir des données Angor – à vérifier', buddy_mode_local: 'Données Angor (sans IA)',
       buddy_ai_on: 'Assistant IA actif. Ne saisissez pas de données personnelles.', buddy_ai_off: 'Mode sans IA : réponses construites à partir des données Angor.', buddy_ai_down: 'Assistant IA indisponible : réponse construite à partir des données Angor.',
       legend: 'Légende',
+      mp_spaces: 'Autres espaces', mp_profile: 'Profil d’affichage', prof_set: n => `Profil « ${n} » appliqué`,
+      prof: { complet: 'Complet', plateau: 'Plateau', sites: 'Sûreté des sites', voyageurs: 'Voyageurs' },
+      prof_d: { complet: 'Tous les espaces, comme avant.', plateau: 'Briefing, anticipation et pays : pour un plateau d’assistance.',
+        sites: 'Vos sites d’abord : alertes de proximité et briefing des sites.', voyageurs: 'Pays, avis officiels et prestataires : préparer et suivre les déplacements.' },
       m_map: 'Carte', m_alerts: 'Alertes', m_ongoing: 'En cours', m_travel: 'Voyage', m_more: 'Plus', m_account: 'Mon compte', m_admin: 'Administration', m_legal: 'Informations légales',
       m_install: 'Installer l’application', layers_btn: 'Couches', offline: d => `Hors ligne : dernière situation enregistrée (${d}).`,
       sc_title: 'Safety check', sc_safe: 'Je suis en sécurité', sc_help: 'J’ai besoin d’aide', sc_nc: 'Pas concerné', sc_later: 'Plus tard',
@@ -268,6 +272,10 @@
       buddy_thinking: 'Gathering information…', buddy_mode_ai: 'AI-written answer based on Angor data – to be verified', buddy_mode_local: 'Angor data (no AI)',
       buddy_ai_on: 'AI assistant on. Do not enter personal data.', buddy_ai_off: 'No-AI mode: answers built from Angor data.', buddy_ai_down: 'AI assistant unavailable: answer built from Angor data.',
       legend: 'Legend',
+      mp_spaces: 'Other spaces', mp_profile: 'Display profile', prof_set: n => `“${n}” profile applied`,
+      prof: { complet: 'Full', plateau: 'Operations desk', sites: 'Site security', voyageurs: 'Travellers' },
+      prof_d: { complet: 'All spaces, as before.', plateau: 'Briefing, anticipation and countries: for an assistance desk.',
+        sites: 'Your sites first: proximity alerts and site briefing.', voyageurs: 'Countries, official advisories and providers: prepare and follow trips.' },
       m_map: 'Map', m_alerts: 'Alerts', m_ongoing: 'Ongoing', m_travel: 'Travel', m_more: 'More', m_account: 'My account', m_admin: 'Administration', m_legal: 'Legal information',
       m_install: 'Install the app', layers_btn: 'Layers', offline: d => `Offline: last saved situation (${d}).`,
       sc_title: 'Safety check', sc_safe: 'I am safe', sc_help: 'I need help', sc_nc: 'Not concerned', sc_later: 'Later',
@@ -1552,6 +1560,18 @@
     if (!ref) { ref = store.get(BRIEF_KEY, null); try { if (ref) sessionStorage.setItem(BRIEF_KEY, JSON.stringify(ref)); } catch (e) { /* navigation privée */ } }
     return { ref: ref && ref.at ? ref : null, mode: 'visit' };
   })();
+  /* Profils d'affichage (v0.87, plan P0 n° 15, idée reprise des « variantes » de World Monitor) : un même outil, trois
+     métiers. Chaque profil choisit les espaces de la barre (les autres passent derrière « Plus »), l'onglet d'ouverture,
+     l'ordre des rubriques du briefing et, au moment du choix seulement, la couche des pays. Rien n'est caché pour de bon. */
+  const PROFILES_UI = {
+    complet: { spaces: ['veille', 'pays', 'sites', 'anticipation', 'prestataires'], start: null, brief: ['hot', 'sites', 'countries', 'serious'] },
+    plateau: { spaces: ['veille', 'anticipation', 'pays'], start: 'brief', brief: ['hot', 'countries', 'serious', 'sites'], layer: 'risk' },
+    sites: { spaces: ['sites', 'veille', 'pays'], start: 'sites', brief: ['sites', 'serious', 'hot', 'countries'], layer: 'risk' },
+    voyageurs: { spaces: ['pays', 'veille', 'prestataires'], start: 'countries', brief: ['countries', 'serious', 'hot', 'sites'], layer: 'meae' },
+  };
+  state.profile = (v => PROFILES_UI[v] ? v : 'complet')(new URLSearchParams(location.search).get('profil') || store.get('vs-profile', 'complet'));
+  const PROF = () => PROFILES_UI[state.profile] || PROFILES_UI.complet;
+  if (!new URLSearchParams(location.search).get('tab') && PROF().start) state.tab = PROF().start;
   // visiteur qui revient : la carte s'ouvre sur son briefing (sauf lien vers un onglet précis)
   if (BRIEF.ref && !new URLSearchParams(location.search).get('tab') && state.tab === 'alerts') state.tab = 'brief';
   function saveBriefVisit() { if (D && Object.keys(RISK).length) store.set(BRIEF_KEY, briefSnapshot()); }
@@ -1621,14 +1641,16 @@
     HOT.forEach(h => { h.follow = b.follow.has(h.iso) ? 1 : 0; });   // pays suivis et pays des sites d'abord
     const hotFollow = HOT.filter(h => h.follow).length;
     const sec = (title, body) => `<div class="brief-sec"><h3>${esc(title)}</h3>${body}</div>`;
+    const parts = {   // v0.87 : rubriques dans l'ordre du profil d'affichage
+      hot: HOT.length ? sec(t('hot_title'), `<ul class="brief-changes">${HOT.slice().sort((a, b) => b.follow - a.follow || b.score - a.score).slice(0, 6)
+        .map(h => `<li data-iso="${esc(h.iso)}"><span class="lvl hot">${icon('flame', 14)}</span><div><div class="n">${flagImg(h.iso)}${esc(countryName(h.iso) || h.iso)}</div><div class="s">${esc(h.families.map(f => (t('hot_fam') || {})[f.kind] || f.kind).join(' · '))}</div></div></li>`).join('')}</ul>`) : '',
+      sites: sec(t('br_sites'), !hasSites ? `<p class="empty">${esc(t('br_no_sites'))}</p>` : b.near.length ? `<ol class="alert-list">${b.near.map(briefItem).join('')}</ol>` : `<p class="empty">${esc(t('br_sites_none'))}</p>`),
+      countries: sec(t('br_countries'), !b.visit ? `<p class="empty">${esc(t('br_visit_only'))}</p>` : b.changes.length ? `<ul class="brief-changes">${b.changes.map(c => `<li data-iso="${esc(c.iso)}"><span class="lvl" style="background:${riskColor(c.level)}">${c.level}</span><div><div class="n">${flagImg(c.iso)}${esc(countryName(c.iso) || c.iso)}</div>${c.items.map(x => `<div class="s ${x.kind}">${x.kind === 'up' ? '▲' : '▼'} ${esc(x.text)}</div>`).join('')}</div></li>`).join('')}</ul>` : `<p class="empty">${esc(t('br_countries_none'))}</p>`),
+      serious: sec(t('br_serious'), !b.follow.size ? `<p class="empty">${esc(t('br_watch_hint'))}</p>` : b.serious.length ? `<ol class="alert-list">${b.serious.map(briefItem).join('')}</ol>` : `<p class="empty">${esc(t('br_serious_none'))}</p>`) };
     el.innerHTML = `<div class="brief-head"><div><div class="brief-title">${esc(head)}</div><div class="hint">${esc(total ? t('br_total', b.near.length, b.changes.length, b.serious.length) : hotFollow ? t('br_hot_only', hotFollow) : t('br_nothing'))}</div></div>
         <div class="seg small" id="brief-mode">${[['visit', 'br_mode_visit'], ['24h', 'br_mode_24'], ['7d', 'br_mode_7']].map(([k, l]) => `<button data-mode="${k}" aria-pressed="${BRIEF.mode === k}"${k === 'visit' && !BRIEF.ref ? ' disabled' : ''}>${esc(t(l))}</button>`).join('')}</div></div>
       ${!BRIEF.ref ? `<p class="hint">${esc(t('br_first'))}</p>` : ''}
-      ${HOT.length ? sec(t('hot_title'), `<ul class="brief-changes">${HOT.slice().sort((a, b) => b.follow - a.follow || b.score - a.score).slice(0, 6)
-        .map(h => `<li data-iso="${esc(h.iso)}"><span class="lvl hot">${icon('flame', 14)}</span><div><div class="n">${flagImg(h.iso)}${esc(countryName(h.iso) || h.iso)}</div><div class="s">${esc(h.families.map(f => (t('hot_fam') || {})[f.kind] || f.kind).join(' · '))}</div></div></li>`).join('')}</ul>`) : ''}
-      ${sec(t('br_sites'), !hasSites ? `<p class="empty">${esc(t('br_no_sites'))}</p>` : b.near.length ? `<ol class="alert-list">${b.near.map(briefItem).join('')}</ol>` : `<p class="empty">${esc(t('br_sites_none'))}</p>`)}
-      ${sec(t('br_countries'), !b.visit ? `<p class="empty">${esc(t('br_visit_only'))}</p>` : b.changes.length ? `<ul class="brief-changes">${b.changes.map(c => `<li data-iso="${esc(c.iso)}"><span class="lvl" style="background:${riskColor(c.level)}">${c.level}</span><div><div class="n">${flagImg(c.iso)}${esc(countryName(c.iso) || c.iso)}</div>${c.items.map(x => `<div class="s ${x.kind}">${x.kind === 'up' ? '▲' : '▼'} ${esc(x.text)}</div>`).join('')}</div></li>`).join('')}</ul>` : `<p class="empty">${esc(t('br_countries_none'))}</p>`)}
-      ${sec(t('br_serious'), !b.follow.size ? `<p class="empty">${esc(t('br_watch_hint'))}</p>` : b.serious.length ? `<ol class="alert-list">${b.serious.map(briefItem).join('')}</ol>` : `<p class="empty">${esc(t('br_serious_none'))}</p>`)}
+      ${PROF().brief.map(k => parts[k]).join('')}
       <div class="brief-foot"><button class="btn small" id="brief-read">${icon('check', 13)}${esc(t('br_mark'))}</button><span class="hint">${esc(t('br_device'))}</span></div>`;
   }
   function bindBrief() {
@@ -1662,16 +1684,42 @@
     setTimeout(() => map.invalidateSize(), 220);
   }
   function gotoSpace(sp) { state.tab = lastTab[sp] && SPACES[sp].includes(lastTab[sp]) ? lastTab[sp] : SPACES[sp][0]; renderTabs(); }
+  function renderMorePop() {
+    const pop = $('#more-pop'); if (!pop) return;
+    const extra = Object.keys(SPACES).filter(k => !PROF().spaces.includes(k));
+    pop.innerHTML = (extra.length ? `<div class="mp-h">${esc(t('mp_spaces'))}</div>${extra.map(k => `<button class="mp-sp" data-more-space="${k}">${icon(SPACE_ICON[k], 16)}<span>${esc(t('sp_' + k))}</span></button>`).join('')}` : '')
+      + `<div class="mp-h">${esc(t('mp_profile'))}</div>${Object.keys(PROFILES_UI).map(k => `<button class="mp-prof" data-profile="${k}" aria-pressed="${k === state.profile}"><strong>${esc(t('prof')[k])}</strong><span>${esc(t('prof_d')[k])}</span></button>`).join('')}`;
+  }
+  function toggleMorePop(on) {
+    const pop = $('#more-pop'), btn = $('#rail-more'); if (!pop || !btn) return;
+    on = on == null ? pop.hidden : on;
+    if (on) { renderMorePop(); pop.hidden = false; const r = btn.getBoundingClientRect();
+      pop.style.left = (r.right + 8) + 'px'; pop.style.top = Math.max(8, Math.min(r.top, innerHeight - pop.offsetHeight - 8)) + 'px'; }
+    else pop.hidden = true;
+    btn.setAttribute('aria-expanded', String(on));
+  }
+  function setProfile(k) {
+    if (!PROFILES_UI[k]) return;
+    state.profile = k; store.set('vs-profile', k);
+    const P = PROF();
+    if (P.layer && P.layer !== state.countryLayer) { state.countryLayer = P.layer; const sel = $('#country-layer'); if (sel) sel.value = P.layer; persist(); refreshRiskStyle(); renderLegend(); }
+    if (P.start) state.tab = P.start;
+    renderTabs(); renderBrief(); toast(t('prof_set', t('prof')[k]));
+  }
   function renderTabs() {
     if (!Object.values(SPACES).flat().includes(state.tab)) state.tab = 'alerts';
     if (renderTabs.ready) setCollapsed(false); renderTabs.ready = true;   // ouverture d'un onglet par le code : panneau visible
     const sp = spaceOf(state.tab);
     lastTab[sp] = state.tab; store.set('vs-lasttab', lastTab);
+    const vis = PROF().spaces;
     $$('.tabs button[data-space]').forEach(b => {
-      const k = b.dataset.space, n = SPACES[k].reduce((a, x) => a + tabBadge(x), 0);
+      const k = b.dataset.space, n = SPACES[k].reduce((a, x) => a + tabBadge(x), 0), i = vis.indexOf(k);
+      b.hidden = i < 0 && k !== sp; b.style.order = i < 0 ? 50 : i;   // v0.87 : espace hors profil, visible tant qu'il est ouvert
       b.setAttribute('aria-selected', String(k === sp));
       b.innerHTML = icon(SPACE_ICON[k], 20) + `<span>${esc(t('sp_' + k))}</span>` + (n ? `<span class="badge">${n}</span>` : '');
     });
+    const rm = $('#rail-more');
+    if (rm) { rm.style.order = 60; rm.innerHTML = icon('list', 20) + `<span>${esc(t('m_more'))}</span>`; }
     $('#subtabs').innerHTML = SPACES[sp].map(k => { const n = tabBadge(k);
       return `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${icon(TAB_ICON[k], 15)}${esc(k === 'analytics' ? t('analytics') : t('tab_' + k))}${n ? `<span class="badge">${n}</span>` : ''}</button>`; }).join('');
     $$('.tab-body').forEach(s => { s.hidden = s.dataset.body !== state.tab; });
@@ -2468,12 +2516,24 @@
     markPeriod();
     // v0.67 : un second clic sur l'espace actif replie le panneau (la carte prend la place) ; un clic le rouvre
     $('.tabs').addEventListener('click', ev => {
+      if (ev.target.closest('#rail-more')) { ev.stopPropagation(); toggleMorePop(); return; }
       const b = ev.target.closest('button[data-space]'); if (!b) return;
       const app = $('#app'), same = b.dataset.space === spaceOf(state.tab);
       if (same && !app.classList.contains('panel-collapsed')) setCollapsed(true);
       else { setCollapsed(false); if (!same) gotoSpace(b.dataset.space); }
     });
     $('#subtabs').addEventListener('click', ev => { const b = ev.target.closest('button[data-tab]'); if (b) { state.tab = b.dataset.tab; renderTabs(); } });
+    const mpop = $('#more-pop');
+    if (mpop) {
+      mpop.addEventListener('click', ev => {
+        ev.stopPropagation();
+        const sp = ev.target.closest('[data-more-space]'), pr = ev.target.closest('[data-profile]');
+        if (sp) { toggleMorePop(false); setCollapsed(false); gotoSpace(sp.dataset.moreSpace); }
+        else if (pr) { toggleMorePop(false); setProfile(pr.dataset.profile); }
+      });
+      document.addEventListener('click', ev => { if (!mpop.hidden && !ev.target.closest('#more-pop')) toggleMorePop(false); });
+      document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !mpop.hidden) toggleMorePop(false); });
+    }
     $('#sev-summary').addEventListener('click', ev => {
       const b = ev.target.closest('[data-sev]'); if (!b) return;
       const s = +b.dataset.sev; state.sev[s] = !state.sev[s];
@@ -2722,7 +2782,9 @@
       ev.stopPropagation();
       const b = ev.target.closest('[data-mm]'); if (!b) return;
       const k = b.dataset.mm; menu.hidden = true;
-      if (['countries', 'news', 'agenda', 'sites', 'reports', 'trends', 'providers'].includes(k)) { state.tab = k; renderTabs(); $('#app').classList.add('panel-open'); closeDrawer(); }
+      if (k.startsWith('sp:')) { gotoSpace(k.slice(3)); $('#app').classList.add('panel-open'); closeDrawer(); }
+      else if (k.startsWith('prof:')) setProfile(k.slice(5));
+      else if (['countries', 'news', 'agenda', 'sites', 'reports', 'trends', 'providers'].includes(k)) { state.tab = k; renderTabs(); $('#app').classList.add('panel-open'); closeDrawer(); }
       else if (k === 'analytics') { $('#app').classList.remove('panel-open'); $('#btn-analytics').click(); }
       else if (k === 'refresh') forceRefresh();
       else if (k === 'reliable') { state.reliable = !state.reliable; refresh(); toast(state.reliable ? t('rel_on', 0) : t('rel_off')); }
@@ -2741,16 +2803,18 @@
     const nav = $('#mnav'), menu = $('#mmenu'); if (!nav) return;
     const open = $('#app').classList.contains('panel-open');
     const cur = !menu.hidden ? 'more' : !open ? 'map' : spaceOf(state.tab);
-    nav.innerHTML = [['map', 'map', 'm_map'], ['veille', 'siren', 'sp_veille'], ['pays', 'globe', 'sp_pays'], ['sites', 'building-2', 'sp_sites'], ['anticipation', 'radar', 'sp_anticipation']]
+    nav.innerHTML = [['map', 'map', 'm_map'], ...PROF().spaces.slice(0, 4).map(k => [k, SPACE_ICON[k], 'sp_' + k])]
       .map(([k, ic, lb]) => { const n = SPACES[k] ? SPACES[k].reduce((a, x) => a + tabBadge(x), 0) : 0;
         return `<button data-m="${k}" class="${cur === k ? 'on' : ''}" aria-label="${esc(t(lb))}">${icon(ic, 22)}<span>${esc(t(lb))}</span>${n ? `<b class="nb">${n}</b>` : ''}</button>`; }).join('')
       + `<button data-m="more" class="${cur === 'more' ? 'on' : ''}" aria-label="${esc(t('m_more'))}">${icon('list', 22)}<span>${esc(t('m_more'))}</span></button>`;
     const acc = window.AngorAccount && window.AngorAccount.enabled;
-    menu.innerHTML = [['providers', 'handshake', t('sp_prestataires')], ['refresh', 'refresh-cw', t('rf_title').split(' :')[0].split(':')[0]], ['reliable', state.reliable ? 'shield-check' : 'shield', state.reliable ? t('rel_off').split(' (')[0] : t('rel_on', 0)],
+    const extra = Object.keys(SPACES).filter(k => !PROF().spaces.slice(0, 4).includes(k));
+    menu.innerHTML = [...extra.map(k => ['sp:' + k, SPACE_ICON[k], t('sp_' + k)]), ['refresh', 'refresh-cw', t('rf_title').split(' :')[0].split(':')[0]], ['reliable', state.reliable ? 'shield-check' : 'shield', state.reliable ? t('rel_off').split(' (')[0] : t('rel_on', 0)],
       ['analyst', 'clipboard-check', t('an_menu')], ['share', 'share-2', t('share')], ...(acc ? [['account', 'users', t('m_account')]] : []),
       ...(ACC.ops ? [['ops', 'radar', t('m_ops')]] : []), ...(ACC.profile && ACC.profile.role === 'admin' ? [['admin', 'shield', t('m_admin')]] : []), ['help', 'circle-help', t('help')], ['legal', 'scale', t('m_legal')],
       ['lang', 'globe', state.lang === 'fr' ? 'English' : 'Français'], ['theme', state.theme === 'dark' ? 'sun-medium' : 'moon', state.theme === 'dark' ? 'Clair' : 'Sombre'],
-      ...(installEvt ? [['install', 'download', t('m_install')]] : [])]
+      ...(installEvt ? [['install', 'download', t('m_install')]] : []),
+      ...Object.keys(PROFILES_UI).map(k => ['prof:' + k, k === state.profile ? 'check' : 'layout-dashboard', `${t('mp_profile')} : ${t('prof')[k]}`])]
       .map(([k, ic, lb]) => k === 'account' ? `<a class="mm" href="compte.html">${icon(ic, 20)}<span>${esc(lb)}</span></a>` : k === 'admin' ? `<a class="mm" href="admin.html">${icon(ic, 20)}<span>${esc(lb)}</span></a>`
         : k === 'ops' ? `<a class="mm" href="coordination.html">${icon(ic, 20)}<span>${esc(lb)}</span></a>`
         : k === 'help' ? `<a class="mm" href="${helpPage()}">${icon(ic, 20)}<span>${esc(lb)}</span></a>`
@@ -2864,6 +2928,9 @@
     const addAll = (arr, from, k) => { const seen = new Set(arr.map(key)); from.forEach(x => { if (!seen.has(key(x))) { arr.push(x); changed = true; } }); store.set(k, arr); };
     addAll(state.localSites, p.sites || [], 'vs-sites'); addAll(state.localCorridors, p.corridors || [], 'vs-corridors');
     if (changed) { persist(); computeProximity(); renderAll(); }
+    // v0.87 : profil d'affichage du compte, sur un appareil qui n'en a pas encore choisi
+    if (PROFILES_UI[pr.view_profile] && store.get('vs-profile', null) == null && pr.view_profile !== state.profile) {
+      state.profile = pr.view_profile; store.set('vs-profile', pr.view_profile); renderTabs(); renderBrief(); renderMobileNav(); }
     // position (volontaire), au plus toutes les 30 minutes
     if (p.consent_location && navigator.geolocation && (!p.location || Date.now() - Date.parse(p.location.at) > 30 * 60e3)) {
       navigator.geolocation.getCurrentPosition(pos => {

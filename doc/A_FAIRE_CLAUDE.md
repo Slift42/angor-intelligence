@@ -79,7 +79,7 @@ Sprint 2 (janvier)
     → e-mail ou webhook.
 14. ✅ v0.86 – 🤖 **Brief pays en un clic** (idée World Monitor) : frise des 7 derniers jours dans la fiche pays + synthèse rédigée
     par le relais IA (tâche « brief » existante), en citant les sources.
-15. 🤖 **Profils d'affichage** (idée World Monitor « variantes ») : « Plateau », « Sûreté des sites », « Voyageurs » :
+15. ✅ v0.87 – 🤖 **Profils d'affichage** (idée World Monitor « variantes ») : « Plateau », « Sûreté des sites », « Voyageurs » :
     onglets, calques et rubriques du briefing adaptés ; les autres onglets derrière « Plus ».
 16. 🤖 **Couverture pilotée** : chaque séance autonome commence par les 3 pays suivis les moins couverts (tableau de
     couverture) et leur cherche des sources officielles ou locales.
