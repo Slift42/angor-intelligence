@@ -4,6 +4,18 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.86 – Brief pays en un clic : la semaine d'un pays d'un coup d'œil
+
+**Utilisateur.** La fiche pays gagne une rubrique **La semaine en un coup d'œil** : une frise des 7 derniers jours (nombre
+d'incidents par jour, couleur de la gravité la plus haute), un résumé automatique (total, faits graves, jour de pic,
+catégories dominantes) et les faits marquants. Un clic sur un jour affiche ses incidents. Le bouton **Brief de la
+semaine (IA)** fait rédiger par le relais IA une synthèse de 4 à 6 phrases à partir des seuls faits de la semaine et des
+avis officiels, sources entre crochets. Rien de l'utilisateur (sites, préférences) n'est envoyé. Le mode fiable est
+respecté. Idée reprise de World Monitor (l'idée seulement). Plan qualité P0, ligne 14.
+
+**Développeur.** `docs/app.js` : `weekData`, `weekSection`, `weekList`, `weekContext`, `weekAi` (tâche `brief` du relais :
+rien à recopier dans le Worker) ; styles `.wk-*` dans `docs/app.css`. Tests : `tests/test_brief_pays.py`.
+
 ## v0.85 – Alertes de seuil : prévenu quand un pays suivi bascule
 
 **Utilisateur.** Dans « Mon compte » → Préférences, nouvelle rubrique **Alertes de seuil sur mes pays** (Jamais, par
