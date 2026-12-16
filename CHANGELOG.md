@@ -4,6 +4,25 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.97 – YouTube, Wikipédia, Mastodon ; sourcer au maximum à chaque séance
+
+**Utilisateur.** Trois nouvelles familles de sources gratuites, pour croiser davantage :
+- **Wikipédia « Current events »** : les faits du jour tenus et sourcés par la communauté (conflits et attentats,
+  catastrophes, criminalité, politique, santé), chacun lié à l'article de presse cité ;
+- **YouTube : 24 chaînes d'information** (Al Jazeera, BBC, DW, Reuters, AP, France 24, franceinfo, BFMTV, CNN, WION,
+  NDTV, Africanews, Channels TV, Citizen TV, Milenio, Geo News, Iran International…) : les titres des dernières vidéos,
+  souvent les premiers flashs des télévisions locales. Il faut une **clé gratuite** Google (`YOUTUBE_API_KEY`), le flux
+  public des vidéos étant interdit aux robots ; sans clé, la source attend proprement ;
+- **Mastodon : 14 comptes** (tagesschau, ZDF, BSI et protection civile allemands, Commission européenne, Bellingcat,
+  Kyiv Independent, NetBlocks, presse cyber…).
+Comme Telegram et Bluesky, les comptes non vérifiés sont confirmés ou mis en sommeil par le robot.
+**Consigne permanente** : chaque séance autonome ajoute au moins 10 sources gratuites et vérifiables, en priorité pour
+les pays mal couverts (`doc/A_FAIRE_CLAUDE.md`).
+
+**Développeur.** `veille/connectors/social.py` (rotation, parallèle, sommeil, `Absent`), `mastodon.py`, `youtube.py`
+(`playlistItems` de la liste « uploads », 1 unité de quota par chaîne), `wikipedia_events.py` (API REST de MediaWiki,
+texte source, lignes citant une source seulement). Tests : `tests/test_sources_ouvertes.py`.
+
 ## v0.96 – Réseaux sociaux élargis : Telegram ×2, Bluesky
 
 **Utilisateur.** Angor écoute davantage les analystes et médias locaux, gratuitement :

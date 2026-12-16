@@ -1917,6 +1917,327 @@
       ]
     },
     {
+      "id": "mastodon",
+      "type": "mastodon",
+      "enabled": true,
+      "name": "Mastodon – comptes publics",
+      "license": "Titre + lien (réseaux sociaux, non vérifié)",
+      "_comment": "v0.97 : flux RSS public de chaque compte (robots.txt de l'instance respecté). « candidate » : confirmé ou mis en sommeil par le robot.",
+      "per_run": 40,
+      "workers": 4,
+      "time_budget_s": 45,
+      "max_age_hours": 48,
+      "max_items_per_account": 15,
+      "accounts": [
+        {
+          "acct": "tagesschau@ard.social",
+          "lang": "de",
+          "label": "tagesschau (ARD)",
+          "reliability": "B",
+          "country": "DE",
+          "candidate": true
+        },
+        {
+          "acct": "ZDFheute@zdf.social",
+          "lang": "de",
+          "label": "ZDFheute",
+          "reliability": "B",
+          "country": "DE",
+          "candidate": true
+        },
+        {
+          "acct": "heiseonline@social.heise.de",
+          "lang": "de",
+          "label": "heise online (cyber)",
+          "reliability": "C",
+          "country": "DE",
+          "candidate": true
+        },
+        {
+          "acct": "bsi@social.bund.de",
+          "lang": "de",
+          "label": "BSI (cybersécurité, Allemagne)",
+          "reliability": "A",
+          "country": "DE",
+          "candidate": true
+        },
+        {
+          "acct": "bbk@social.bund.de",
+          "lang": "de",
+          "label": "BBK (protection civile, Allemagne)",
+          "reliability": "A",
+          "country": "DE",
+          "candidate": true
+        },
+        {
+          "acct": "AuswaertigesAmt@social.bund.de",
+          "lang": "de",
+          "label": "Auswärtiges Amt",
+          "reliability": "A",
+          "country": "DE",
+          "candidate": true
+        },
+        {
+          "acct": "EU_Commission@ec.social-network.europa.eu",
+          "lang": "en",
+          "label": "Commission européenne",
+          "reliability": "A",
+          "candidate": true
+        },
+        {
+          "acct": "bellingcat@mstdn.social",
+          "lang": "en",
+          "label": "Bellingcat",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "acct": "briankrebs@infosec.exchange",
+          "lang": "en",
+          "label": "Krebs on Security",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "acct": "BleepingComputer@infosec.exchange",
+          "lang": "en",
+          "label": "BleepingComputer",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "acct": "thehackernews@infosec.exchange",
+          "lang": "en",
+          "label": "The Hacker News",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "acct": "KyivIndependent@mastodon.social",
+          "lang": "en",
+          "label": "The Kyiv Independent",
+          "reliability": "B",
+          "country": "UA",
+          "candidate": true
+        },
+        {
+          "acct": "euronews@mastodon.social",
+          "lang": "en",
+          "label": "Euronews",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "acct": "netblocks@mastodon.social",
+          "lang": "en",
+          "label": "NetBlocks (coupures d'internet)",
+          "reliability": "C",
+          "candidate": true
+        }
+      ]
+    },
+    {
+      "id": "youtube",
+      "type": "youtube",
+      "enabled": true,
+      "name": "YouTube – chaînes d'information",
+      "license": "Titre + lien (vidéos publiques, API YouTube Data)",
+      "_comment": "v0.97 : titres des dernières vidéos par l'API officielle (le flux /feeds/videos.xml est interdit aux robots). Clé gratuite YOUTUBE_API_KEY (Google Cloud) ; sans elle, ignorée proprement. 1 unité de quota par chaîne lue.",
+      "key_env": "YOUTUBE_API_KEY",
+      "per_run": 30,
+      "workers": 4,
+      "time_budget_s": 45,
+      "max_age_hours": 36,
+      "max_items_per_account": 10,
+      "channels": [
+        {
+          "id": "UCNye-wNBqNL5ZzHSJj3l8Bg",
+          "label": "Al Jazeera English",
+          "lang": "en",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "id": "UC16niRr50-MSBwiO3YDb3RA",
+          "label": "BBC News",
+          "lang": "en",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "id": "UCknLrEdhRCp1aegoMqRaCZg",
+          "label": "DW News",
+          "lang": "en",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "id": "UChqUTb7kYRX8-EiaN3XFrSQ",
+          "label": "Reuters",
+          "lang": "en",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "id": "UC52X5wxOL_s5yw0dQk7NtgA",
+          "label": "Associated Press",
+          "lang": "en",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "id": "UCoMdktPbSTixAyNGwb-UYkQ",
+          "label": "Sky News",
+          "lang": "en",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "id": "UCQfwfsi5VrQ8yKZ-UWmAEFg",
+          "label": "France 24 English",
+          "lang": "en",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "id": "UCCCPCZNChQdGa9EkATeye4g",
+          "label": "France 24",
+          "lang": "fr",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "id": "UCO6K_kkdP-lnSCiO3tPx7WA",
+          "label": "franceinfo",
+          "lang": "fr",
+          "reliability": "B",
+          "country": "FR",
+          "candidate": true
+        },
+        {
+          "id": "UCXwDLMDV86ldKoFVc_g8P0g",
+          "label": "BFMTV",
+          "lang": "fr",
+          "reliability": "C",
+          "country": "FR",
+          "candidate": true
+        },
+        {
+          "id": "UCSrZ3UV4jOidv8ppoVuvW9Q",
+          "label": "euronews",
+          "lang": "en",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "id": "UCupvZG-5ko_eiXAupbDfxWw",
+          "label": "CNN",
+          "lang": "en",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "id": "UCeY0bbntWzzVIaj2z3QigXg",
+          "label": "NBC News",
+          "lang": "en",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "id": "UCBi2mrWuNuyYy4gbM6fW3Wg",
+          "label": "ABC News (États-Unis)",
+          "lang": "en",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "id": "UC_gUM8rL-Lrg6O3adPW9K1g",
+          "label": "WION (Inde)",
+          "lang": "en",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "id": "UCZFMm1mMw0F81Z37aaEzTUA",
+          "label": "NDTV (Inde)",
+          "lang": "en",
+          "reliability": "C",
+          "country": "IN",
+          "candidate": true
+        },
+        {
+          "id": "UC7fWeaHhqgM4Ry-RMpM2YYw",
+          "label": "TRT World",
+          "lang": "en",
+          "reliability": "D",
+          "candidate": true
+        },
+        {
+          "id": "UCfiwzLy-8yKzIbsmZTzxDgw",
+          "label": "Al Jazeera (arabe)",
+          "lang": "ar",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "id": "UC1_E8NeF5QHY2dtdLRBCCLA",
+          "label": "Africanews",
+          "lang": "en",
+          "reliability": "C",
+          "candidate": true
+        },
+        {
+          "id": "UCEXGDNclvmg6RW0vipJYsTQ",
+          "label": "Channels Television (Nigeria)",
+          "lang": "en",
+          "reliability": "C",
+          "country": "NG",
+          "candidate": true
+        },
+        {
+          "id": "UChBQgieUidXV1CmDxSdRm3g",
+          "label": "Citizen TV (Kenya)",
+          "lang": "en",
+          "reliability": "C",
+          "country": "KE",
+          "candidate": true
+        },
+        {
+          "id": "UCFxHplbcoJK9m70c4VyTIxg",
+          "label": "Milenio (Mexique)",
+          "lang": "es",
+          "reliability": "C",
+          "country": "MX",
+          "candidate": true
+        },
+        {
+          "id": "UC_vt34wimdCzdkrzVejwX9g",
+          "label": "Geo News (Pakistan)",
+          "lang": "ur",
+          "reliability": "C",
+          "country": "PK",
+          "candidate": true
+        },
+        {
+          "id": "UCat6bC0Wrqq9Bcq7EkH_yQw",
+          "label": "Iran International",
+          "lang": "fa",
+          "reliability": "C",
+          "country": "IR",
+          "candidate": true
+        }
+      ]
+    },
+    {
+      "id": "wikipedia_events",
+      "type": "wikipedia_events",
+      "enabled": true,
+      "name": "Wikipédia – Current events",
+      "license": "CC BY-SA 4.0 – titre et lien de la source citée, attribution Wikipédia",
+      "_comment": "v0.97 : faits du jour sourcés par les contributeurs de Wikipédia (rubriques sûreté seulement), pour recouper.",
+      "days": 2
+    },
+    {
       "id": "reliefweb",
       "type": "reliefweb",
       "enabled": false,

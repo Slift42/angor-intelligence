@@ -46,6 +46,21 @@ agences) dans la langue du pays ; ajouter les médias à `config/press_outlets.j
 licence vérifiée dans `config/legal.json`, test sur une réponse simulée). Une ligne par pays traité dans le tableau des
 séances. Si le fichier est inaccessible (avant la première collecte en v0.88), passer à la suite.
 
+**Sourcer au maximum (v0.97, consigne permanente de Stef du 16/12) – à chaque séance autonome** : plus on croise de
+sources, plus l'information est rapide, juste et factuelle. Chaque séance, après la couverture pilotée, ajoute au moins
+10 sources gratuites et vérifiables, en priorité pour les pays mal couverts et les régions où Angor manque de relais
+locaux :
+- canaux Telegram publics (`telegram` → `channels`), comptes Bluesky (`bluesky` → `accounts`), comptes Mastodon
+  (`mastodon` → `accounts`, flux RSS du compte), chaînes YouTube d'information (`youtube` → `channels`, identifiant
+  `UC…`), flux RSS de médias locaux (`rss` ou `config/press_outlets.json`), bulletins officiels (police, protection
+  civile, santé, météo, cyber) ;
+- marquer `"candidate": true` ce qui n'a pas pu être vérifié : le robot confirme ou met en sommeil tout seul ; relire
+  dans le journal les canaux et comptes « mis en sommeil » et retirer ceux qui le sont deux fois de suite ;
+- jamais de canal de belligérant ni de propagande (liste d'exclusion testée dans `tests/test_reseaux_sociaux.py`), jamais
+  de source payante, jamais de contournement d'un robots.txt ou des conditions d'un service (pas de X, pas de Facebook) ;
+- régénérer le registre des licences (`python -m veille.licences`) et noter dans le tableau des séances le nombre de
+  sources ajoutées par famille.
+
 **P0 – plan qualité et produit du 15/12/2026 (doc « Angor – analyse globale : clients, concurrence, donnée et
 priorités »)**. Priorité absolue des séances autonomes ET interactives, dans cet ordre. Chaque ligne = une PR. Les lignes
 marquées 🤖 peuvent être faites par une séance autonome seule ; 👤 demande une décision ou une action de Stef.
