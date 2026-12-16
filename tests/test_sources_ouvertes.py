@@ -70,14 +70,17 @@ def test_youtube_cle_requise_puis_videos(monkeypatch):
     assert [p["url"] for p in c.press] == ["https://www.youtube.com/watch?v=v1"] and "Chili" in c.press[0]["title"]
 
 
-WIKI = """{{Current events|year=2026|month=12|day=16|content=
-'''Armed conflicts and attacks'''
-* [[Russian invasion of Ukraine]]
-** A [[Russia|Russian]] drone strike on [[Odesa]] kills three people and damages the port. """ + """([https://www.reuters.com/x Reuters]) ([https://apnews.com/y AP])
-* Gunmen attack a village in [[Zamfara State]], [[Nigeria]], killing 12 people. ([https://www.premiumtimesng.com/z Premium Times])
-'''Sports'''
-* [[Real Madrid]] wins the final against another club in Madrid. ([https://espn.com/a ESPN])
-}}"""
+WIKI = "\n".join([
+    "{{Current events|year=2026|month=12|day=16|content=",
+    "'''Armed conflicts and attacks'''",
+    "* [[Russian invasion of Ukraine]]",
+    "** A [[Russia|Russian]] drone strike on [[Odesa]] kills three people and damages the port. "
+    "([https://www.reuters.com/x Reuters]) ([https://apnews.com/y AP])",
+    "* Gunmen attack a village in [[Zamfara State]], [[Nigeria]], killing 12 people. "
+    "([https://www.premiumtimesng.com/z Premium Times])",
+    "'''Sports'''",
+    "* [[Real Madrid]] wins the final against another club in Madrid. ([https://espn.com/a ESPN])",
+    "}}"])
 
 
 def test_wikipedia_faits_sources_rubriques_surete(monkeypatch):
