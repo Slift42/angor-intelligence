@@ -12,6 +12,7 @@ Organisation :
 - quality.py     : validations de l'analyste (config/verified.json) et cotation de l'Amirauté (A1-F6)
 - source_watch.py : veille des sources (jamais réussies, en échec, vides, muettes) → « État des sources », message du lundi
 - notify.py      : alertes Telegram / e-mail, point quotidien, alertes Pulse
+- brief_mail.py  : « Mon briefing » par e-mail, chaque matin ou chaque lundi, aux comptes volontaires
 - crises.py      : chronologies de crise (incidents liés sur plusieurs jours)
 - agenda.py      : jours fériés, élections, fêtes religieuses, échéances de l'analyste
 - llm.py         : socle IA commun (budget, cache, tâches activables)
@@ -29,4 +30,4 @@ Organisation :
                    contrôle par IA, PDF, Word, envoi par e-mail
 """
 
-__version__ = "0.78"
+__version__ = "0.79"

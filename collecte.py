@@ -17,7 +17,7 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 
-from veille import (__version__, accounts, agenda, ai, analytics, chains, config, coordination, corroborate, country_detail, crises, early_warning, enrich, foresight, indicators, legal, notify, providers, robots,
+from veille import (__version__, accounts, agenda, ai, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, crises, early_warning, enrich, foresight, indicators, legal, notify, providers, robots,
                     practical, press, profiles, reports, transport,
                     publish, pulse, quality, risk, risk_history, source_watch, triage, vault)
 from veille.connectors import REGISTRY, Context
@@ -409,6 +409,8 @@ def main():
                                                                 countries)),
                      ("point quotidien", lambda: notify.send_digest(events, country_risk, pulse_idx, store, settings, log, now,
                                                                     countries, payload["news"], crisis_list, agenda_events)),
+                     # v0.79 : « Mon briefing » par e-mail, aux comptes qui l'ont demandé (Mon compte → Préférences)
+                     ("synthèse par e-mail", lambda: brief_mail.run(events, country_risk, store, settings, log, now, countries)),
                      ("veille des sources", lambda: source_watch.weekly(store["state"], sources_watch, now, log))):
         try:
             fn()
