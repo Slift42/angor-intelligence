@@ -52,7 +52,7 @@ Sprint 1 (16 → 31 décembre)
 4. ✅ v0.78 – 🤖 **Veille des sources** : une source qui n'a jamais réussi, ou muette depuis 3 jours alors qu'elle produisait, est
    signalée dans « État des sources » et dans la synthèse hebdomadaire de Stef ; la séance autonome suivante la répare
    ou la désactive avec motif (cas d'école : prix du PAM jamais chargés).
-5. 🤖 **Points chauds** (convergence, idée World Monitor) : pays où au moins 3 familles de signaux s'allument en 48 h
+5. ✅ v0.80 – 🤖 **Points chauds** (convergence, idée World Monitor) : pays où au moins 3 familles de signaux s'allument en 48 h
    (incidents de sécurité, cyber, infrastructures, avis officiel qui monte, chaîne de risque en pré-alerte) → rubrique
    du briefing et badge sur la carte, avec la liste des signaux.
 6. 🤖👤 **Jeu de test de 100 événements** : Claude tire 100 fiches variées (pays, langues, familles, sources) avec une

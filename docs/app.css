@@ -1102,3 +1102,13 @@ body.guest .top-right { margin-left: auto; }
 .trend-chip.up { color: var(--sev4); border-color: color-mix(in srgb, var(--sev4) 35%, transparent); background: color-mix(in srgb, var(--sev4) 8%, transparent); }
 .trend-chip.down { color: #2F7D4F; border-color: color-mix(in srgb, #2F7D4F 35%, transparent); background: color-mix(in srgb, #2F7D4F 8%, transparent); }
 :root[data-theme="dark"] .trend-chip.down { color: #5FCB8E; }
+
+/* Points chauds (v0.80) : au moins 3 familles de signaux en 48 h */
+.hot-chip { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; padding: 1px 7px; margin-right: 4px; border-radius: 999px;
+  color: #B4431A; background: color-mix(in srgb, #E0592A 12%, transparent); border: 1px solid color-mix(in srgb, #E0592A 35%, transparent); white-space: nowrap; }
+.hot-chip svg { width: 11px; height: 11px; }
+:root[data-theme="dark"] .hot-chip { color: #FF9A6B; }
+.brief-changes .lvl.hot { background: #E0592A; }
+.brief-changes .lvl.hot svg { width: 14px; height: 14px; }
+.hot-sec h3 { color: #B4431A; }
+:root[data-theme="dark"] .hot-sec h3 { color: #FF9A6B; }
