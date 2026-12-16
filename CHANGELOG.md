@@ -22,6 +22,21 @@ Idée reprise de World Monitor (« convergence ») : l'idée seulement, aucun co
 `data/chains*.json` du passage précédent ; avis relevés lus dans `state.pulse_adv_changes`. `docs/app.js` : `HOT`,
 `hotSection`, `hotChip`, rubrique du briefing. Tests : `tests/test_hotspots.py`.
 
+## v0.79 – Synthèse programmée : « Mon briefing » par e-mail
+
+**Utilisateur.** « Mon compte » → Préférences → **Synthèse par e-mail** : jamais (réglage par défaut), chaque matin ou
+chaque lundi matin, entre 6 h et 8 h, heure de Paris.
+- Mêmes rubriques que l'onglet « Mon briefing » : nouveautés près des sites, trajets et points d'intérêt **enregistrés dans
+  le compte**, niveaux de risque et avis officiels qui ont bougé, événements graves dans les pays suivis. Chaque ligne
+  ouvre la carte. Message en français ou en anglais selon la langue du compte.
+- Aucun e-mail quotidien les jours sans nouveauté ; la synthèse du lundi part toujours. Lien d'arrêt dans chaque e-mail.
+- La case « Recevoir le point quotidien », qui n'était reliée à aucun envoi, est retirée. Personne n'est inscrit d'office.
+
+**Développeur.** `veille/brief_mail.py`, appelé par `collecte.py` avec les notifications ; préférence
+`profiles.prefs.brief_email` (aucun SQL à exécuter) ; mémoire `state.brief_snapshots` (niveaux et avis, 10 jours) et
+`state.brief_sent` (empreinte du compte, date). Secrets `SMTP_*` et `SUPABASE_SERVICE_KEY`, robot en ligne seulement.
+Tests : `tests/test_brief_mail.py`. (v0.78 : veille des sources, PR n° 57.)
+
 ## v0.78 – Veille des sources : les sources muettes ou cassées signalées d'elles-mêmes (non publiée)
 
 **Utilisateur.**
@@ -38,6 +53,7 @@ Idée reprise de World Monitor (« convergence ») : l'idée seulement, aucun co
 `status[].watch` publiés dans data.js (sans l'historique des jours productifs, gardé dans `data/store.json`) ;
 `docs/app.js` : rubrique `#sources-watch` d'`openHealth`, libellés `sw_*` (fr, en). Plan qualité P0, ligne 4.
 Tests : `tests/test_source_watch.py`.
+
 ## v0.77 – Une note pays et sa tendance ; onglet Trafic retiré
 
 **Utilisateur.**
