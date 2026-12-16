@@ -50,9 +50,11 @@ v0.68 (14 décembre, bilan des anticipations, chantier 1) : vérification assain
 Limites assumées : la couverture de la presse varie selon les pays ; les ajustements restent donc prudents, bornés et
 lisibles (page « Risques à venir », journal).
 """
+import functools
 import json
 import math
 import re
+import time
 import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -74,6 +76,7 @@ ROUTINE = re.compile(r"bison\s*fut|\bdir\s+(?:nord|est|ouest|sud|centre|med|atl|
 LEDGER_VERSION = 68
 REVERIFY_DAYS = 25
 COVER_DAYS = 30
+TIME_BUDGET_S = 90      # v0.95 : par étape (vérification, manques) ; le reste attend le passage suivant
 COVER_TOTAL = 30          # au-delà de 30 incidents en 30 jours, un pays est « couvert » même sans incident de la famille
 
 
@@ -105,11 +108,26 @@ def _word_re(w):
     return rf"\b{re.escape(w)}(s|e|es|ee|ees|x|d|ed|ing)?\b"
 
 
+@functools.lru_cache(maxsize=1024)
+def _combined(words):
+    """Une seule expression compilée pour une liste de mots (v0.95 : plus de 800 mots au total dépassaient le cache
+    d'expressions de `re` ; chaque recherche recompilait, et l'apprentissage durait plus de 8 minutes)."""
+    pats = [_word_re(w) for w in words if w]
+    return re.compile("|".join(f"(?:{p})" for p in pats)) if pats else None
+
+
+@functools.lru_cache(maxsize=4096)
+def _norm_words(words):
+    return tuple(_norm(w) for w in words)
+
+
 def word_match(text, words, exclude=()):
     """Un des `words` dans `text` (normalisé), sauf si `text` contient un des `exclude`."""
-    if any(x and re.search(_word_re(x), text) for x in exclude):
+    ex = _combined(tuple(exclude))
+    if ex is not None and ex.search(text):
         return False
-    return any(w and re.search(_word_re(w), text) for w in words)
+    rx = _combined(tuple(words))
+    return bool(rx is not None and rx.search(text))
 
 
 def _ts(s):
@@ -196,8 +214,8 @@ def _matches(inc, spec):
     (GDACS pour les cyclones), dont les fiches ne peuvent pas la confirmer (raisonnement circulaire)."""
     if inc.get("source") in set(spec.get("exclure_sources") or []):
         return False
-    cats, words = set(spec.get("categories") or []), [_norm(w) for w in spec.get("mots") or []]
-    exclude = [_norm(w) for w in spec.get("mots_exclus") or []]
+    cats, words = set(spec.get("categories") or []), _norm_words(tuple(spec.get("mots") or []))
+    exclude = _norm_words(tuple(spec.get("mots_exclus") or []))
     if spec.get("mots_requis"):
         # v0.60 : catégorie trop large (« infrastructure » = pannes, déraillements, effondrements…) → il faut aussi un mot
         return inc["cat"] in cats and word_match(inc["txt"], words, exclude)
@@ -214,6 +232,7 @@ def _spec(chain):
 def verify(ledger, chains_by_code, incidents, now):
     """Clôt les prévisions dont la fenêtre est passée ; renvoie le nombre de prévisions vérifiées."""
     nows, n = now.timestamp(), 0
+    fams, t_start = {}, time.monotonic()
     for p in ledger.get("predictions") or []:
         ch = chains_by_code.get(p["chain"])
         if p.get("issue") is not None or not ch or not ch.get("verification"):
@@ -221,8 +240,12 @@ def verify(ledger, chains_by_code, incidents, now):
         sp = _spec(ch)
         if nows < p["fin"] + sp["marge_h"] * 3600:
             continue
+        if time.monotonic() - t_start > TIME_BUDGET_S:   # le reste au passage suivant : la collecte ne doit jamais caler
+            break
         t0, t1 = p["debut"] - 6 * 3600, p["fin"] + sp["marge_h"] * 3600
-        fam = [i for i in incidents if _matches(i, sp)]
+        if p["chain"] not in fams:   # v0.95 : la famille d'incidents d'une chaîne, calculée une fois par passage
+            fams[p["chain"]] = [i for i in incidents if _matches(i, sp)]
+        fam = fams[p["chain"]]
         near = _near(p, fam, sp)
         hits = [i for i in near if t0 <= i["t"] <= t1]
         # probabilité naïve : au moins un incident ici sur une fenêtre de même durée, au rythme des 30 derniers jours
@@ -268,10 +291,12 @@ def misses(ledger, chains_by_code, points_by_chain, incidents, now):
     seen = ledger.setdefault("manques", [])
     known = {(m["chain"], m["incident"]) for m in seen}
     preds = ledger.get("predictions") or []
-    n = 0
+    n, t_start = 0, time.monotonic()
     for code, ch in chains_by_code.items():
         if not ch.get("verification"):
             continue
+        if time.monotonic() - t_start > TIME_BUDGET_S:
+            break
         sp = _spec(ch)
         pts = points_by_chain.get(code) or []
         cover = [p for p in preds if p["chain"] == code]

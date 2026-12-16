@@ -18,6 +18,7 @@ Maîtrise des coûts :
 - coût compté au prix du modèle utilisé (veille/llm.py, PRICES) : ≈ 0,0001 $ par titre avec Haiku 5.5.
 """
 import calendar
+from concurrent.futures import ThreadPoolExecutor
 import json
 import re
 
@@ -26,6 +27,7 @@ from .config import redact, secret
 
 API = llm.API
 DEFAULTS = {"max_items_per_run": 400, "batch_size": 25, "prefilter_keywords": True}
+PARALLEL = 4   # v0.95 : lots envoyés en même temps (configurable : settings.ai.parallel)
 CATEGORIES = ["terrorism", "armed_conflict", "attack", "crime", "unrest", "political", "cyber", "infrastructure",
               "health", "earthquake", "cyclone", "storm", "flood", "wildfire", "volcano", "landslide",
               "extreme_temp", "drought", "diplomatic"]
@@ -168,22 +170,29 @@ def analyze(items, store, settings, log, now):
             todo.append(it)
     todo = todo[: int(cfg["max_items_per_run"])]
     done, size = 0, int(cfg["batch_size"])
-    for start in range(0, len(todo), size):
+    batches = [todo[i:i + size] for i in range(0, len(todo), size)]
+    workers = max(1, int(cfg.get("parallel", PARALLEL)))
+    # v0.95 : lots envoyés par vagues parallèles (16 lots en série prenaient 5 minutes et faisaient dépasser la limite
+    # de 20 minutes de la collecte) ; le budget est vérifié avant chaque vague, le dépassement possible reste d'une vague.
+    for w in range(0, len(batches), workers):
         if month["usd"] >= _allowed(cfg, now):
             log(f"  IA : budget atteint pour l'instant ({month['usd']:.2f} $ sur {_allowed(cfg, now):.2f} $ autorisés"
                 " à ce jour) – retour aux mots-clés jusqu'à demain")
             break
-        batch = todo[start:start + size]
-        try:
-            fiches, usage = ask(batch, cfg, key)
-        except Exception as exc:
-            log(f"  IA : lot ignoré ({type(exc).__name__}: {redact(exc)[:200]})")
-            continue
-        llm.account(store, settings, now, usage, cfg)
-        for b, f in zip(batch, fiches):
-            if f is not None:
-                cache[b["title"]] = results[b["title"]] = f
-                done += 1
+        wave = batches[w:w + workers]
+        with ThreadPoolExecutor(max_workers=len(wave)) as pool:
+            futures = [pool.submit(ask, batch, cfg, key) for batch in wave]
+        for batch, fut in zip(wave, futures):
+            try:
+                fiches, usage = fut.result()
+            except Exception as exc:
+                log(f"  IA : lot ignoré ({type(exc).__name__}: {redact(exc)[:200]})")
+                continue
+            llm.account(store, settings, now, usage, cfg)
+            for b, f in zip(batch, fiches):
+                if f is not None:
+                    cache[b["title"]] = results[b["title"]] = f
+                    done += 1
     if len(cache) > 20000:  # le cache ne grossit pas indéfiniment
         for k in list(cache)[: len(cache) - 15000]:
             del cache[k]
