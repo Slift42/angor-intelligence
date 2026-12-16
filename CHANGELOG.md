@@ -4,6 +4,21 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.85 – Alertes de seuil : prévenu quand un pays suivi bascule
+
+**Utilisateur.** Dans « Mon compte » → Préférences, nouvelle rubrique **Alertes de seuil sur mes pays** (Jamais, par
+e-mail, dans Teams, Slack ou le webhook, ou les deux ; désactivée par défaut). Sans attendre la synthèse du matin, Angor
+prévient quand, dans un pays suivi ou un pays de vos sites, **le niveau de risque monte ou baisse** (confirmé sur deux
+passages du robot, pour ignorer un aller-retour de quelques minutes) ou quand **la tendance passe « en hausse »**
+(stabilité en baisse d'au moins 3 points sur 7 jours, même règle que la carte ; nouvelle alerte seulement après un retour
+à la normale). Un seul message par passage, regroupant les pays concernés, avec un lien vers chaque fiche pays. Idée
+reprise de World Monitor (l'idée seulement). Plan qualité P0, ligne 13.
+
+**Développeur.** `veille/seuils.py` (`detect` une fois par passage, mémoire `state.seuils` ; envoi par e-mail, mémoire
+`state.seuils_sent` en empreintes) appelé par `collecte.py` juste avant `webhooks.run`, qui relaie les mêmes changements
+(type `threshold`, documenté dans `doc/DONNEES.md`). Préférence `profiles.prefs.threshold_alerts` : aucune modification
+de la base. Tests : `tests/test_seuils.py`.
+
 ## v0.84 – Jeu de test : la fiabilité d'Angor mesurée sur des fiches relues à la main (non publiée)
 
 **Utilisateur.** La page **« Fiabilité mesurée »** (comptes validés) reçoit une rubrique **« Fiches relues à la main »** dès que

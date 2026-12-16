@@ -29,7 +29,7 @@ from urllib.parse import quote
 
 import requests
 
-from . import brief_mail, http
+from . import brief_mail, http, seuils
 from .config import secret
 from .coordination import PARIS, SITE, Base
 from .model import CATEGORIES, SEVERITY, parse_iso
@@ -200,7 +200,7 @@ def _stamp(now):
     return now.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def messages(hook, profile, mem, uid, events, cur, snaps, now, countries, min_severity):
+def messages(hook, profile, mem, uid, events, cur, snaps, now, countries, min_severity, thresholds=None):
     """Messages à envoyer à ce canal : [(message, fonction à appeler une fois le message accepté)]."""
     lang = "en" if (profile.get("prefs") or {}).get("lang") == "en" else "fr"
     out = []
@@ -210,6 +210,12 @@ def messages(hook, profile, mem, uid, events, cur, snaps, now, countries, min_se
         hits = select(profile, events, mem, uid, now)
         if hits:
             out.append((alert(hits, lang), lambda: mem["ids"].update({_sig(uid, e["id"]): _stamp(now) for e, _ in hits})))
+    if "webhook" in seuils.channels(profile.get("prefs")):     # v0.85 : alertes de seuil sur les pays suivis
+        todo = [e for e in seuils.pending(profile, thresholds or [], (), countries)
+                if parse_iso(e["at"]) >= parse_iso(mem["since"]) and _sig(uid, "seuil", e["id"]) not in mem["ids"]]
+        if todo:
+            out.append((seuils.message(todo, lang, countries),
+                        lambda: mem["ids"].update({_sig(uid, "seuil", e["id"]): _stamp(now) for e in todo})))
     freq = hook.get("brief")
     if brief_mail.due(freq, mem.get("brief"), now.astimezone(PARIS)):
         since = brief_mail.since_for(freq, mem.get("brief"), now)
@@ -241,6 +247,7 @@ def run(events, country_risk, store, settings, log=print, now=None, countries=No
         return None
     state = store.setdefault("state", {})
     known, snaps, cur = state.setdefault("webhooks", {}), state.get("brief_snapshots") or {}, brief_mail.snapshot(country_risk)
+    thresholds = seuils.recent(state, now)     # changements détectés par seuils.run, appelé juste avant
     current = {_sig("compte", h["user_id"]) for h in hooks}
     for k in [k for k in known if k not in current]:     # canal retiré ou compte supprimé : plus aucune trace
         del known[k]
@@ -260,7 +267,8 @@ def run(events, country_risk, store, settings, log=print, now=None, countries=No
             out["paused"] += 1
             continue
         try:
-            todo = messages(h, h["profiles"], mem, uid, events, cur, snaps, now, countries, settings.get("site_alert_min_severity", 2))
+            todo = messages(h, h["profiles"], mem, uid, events, cur, snaps, now, countries, settings.get("site_alert_min_severity", 2),
+                            thresholds)
         except Exception as exc:     # compte aux données inattendues : les autres canaux sont servis quand même
             out["failed"] += 1
             log(f"  Teams, Slack, webhook : contenu impossible pour un canal ({type(exc).__name__})")

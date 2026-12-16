@@ -75,7 +75,7 @@ Sprint 2 (janvier)
     gravité et lieu corrigés ; plafond de dépense ; mesure de l'effet sur le jeu de test.
 12. 🤖 **Lieu tiré de l'article** : pour les fiches placées au centre du pays, extraire la ville citée (IA légère ou
     dictionnaire des villes) ; part des fiches « pays seul » suivie comme indicateur.
-13. 🤖 **Alertes de seuil** (idée World Monitor) : un pays suivi dont la note change ou dont la tendance passe « en hausse »
+13. ✅ v0.85 – 🤖 **Alertes de seuil** (idée World Monitor) : un pays suivi dont la note change ou dont la tendance passe « en hausse »
     → e-mail ou webhook.
 14. 🤖 **Brief pays en un clic** (idée World Monitor) : frise des 7 derniers jours dans la fiche pays + synthèse rédigée
     par le relais IA (tâche « brief » existante), en citant les sources.

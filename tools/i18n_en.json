@@ -1980,5 +1980,9 @@
  "lieu": "place",
  "juste": "right",
  "approximatif": "approximate",
- "faux": "wrong"
+ "faux": "wrong",
+ "Alertes de seuil sur mes pays": "Threshold alerts on my countries",
+ "Dans Teams, Slack ou le webhook": "In Teams, Slack or the webhook",
+ "Me prévenir": "Notify me",
+ "Sans attendre la synthèse : quand le niveau de risque d'un pays suivi (ou d'un pays de vos sites) monte ou baisse, ou quand sa tendance passe « en hausse ». Un seul message par passage du robot, regroupant les pays concernés. Pour Teams, Slack ou un webhook, reliez d'abord votre canal ci-dessous.": "Without waiting for the briefing: when the risk level of a followed country (or a country of your sites) goes up or down, or when its trend turns “rising”. One message per robot run, grouping the countries concerned. For Teams, Slack or a webhook, link your channel below first."
 }

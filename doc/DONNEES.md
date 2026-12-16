@@ -187,10 +187,10 @@ planter (l'historique se reconstitue en quelques collectes, les référentiels s
 | Champ | Contenu |
 |---|---|
 | `source`, `version` | `"angor-intelligence"`, `1` |
-| `type` | `test` (confirmation), `alert` (événements graves près des sites) ou `brief` (« Mon briefing ») |
+| `type` | `test` (confirmation), `alert` (événements graves près des sites), `brief` (« Mon briefing ») ou `threshold` (v0.85 : niveau ou tendance d'un pays suivi qui change) |
 | `lang`, `title`, `text`, `url` | Langue du compte, titre, résumé en une ligne, lien vers la carte |
 | `sections[]` | `{title, items[], more}` ; `more` : « + n autre(s) » au-delà de 5 éléments |
-| `sections[].items[]` | `{title, detail, url, severity}` ; pour `alert` aussi `id`, `category`, `country`, `date`, `lat`, `lon`, `site`, `distance_km`. Dans la rubrique des niveaux du `brief`, `severity` est le niveau du pays (1 à 5) |
+| `sections[].items[]` | `{title, detail, url, severity}` ; pour `alert` aussi `id`, `category`, `country`, `date`, `lat`, `lon`, `site`, `distance_km`. Dans la rubrique des niveaux du `brief`, `severity` est le niveau du pays (1 à 5). Pour `threshold` : `iso`, `kind` (`level` ou `trend`), `from` et `to` (niveaux 1 à 5), `d7` (variation de la stabilité sur 7 jours), `at` |
 
 ## Données publiques et données réservées (v0.22)
 
