@@ -161,6 +161,11 @@
       share: 'Partager', share_done: 'Lien copié : il ouvre la carte avec la même vue et les mêmes filtres.', views: 'Vues', views_title: 'Vues enregistrées',
       view_ph: 'Nom de la vue (ex. Sahel – 7 j)', view_save: 'Enregistrer la vue actuelle', views_empty: 'Aucune vue enregistrée.', view_saved: 'Vue enregistrée dans ce navigateur', view_link: 'Copier le lien',
       brief: 'Brief de mission',
+      aq_title: 'File de validation', aq_btn: n => `File (${n})`, aq_empty: 'Rien à valider : toutes les fiches graves récentes ont une décision.',
+      aq_hint: 'Fiches graves (élevée ou critique) des 72 dernières heures sans décision. Les moins recoupées d’abord, puis les plus graves et les plus anciennes. Délai cible : 2 h pour une fiche critique, 6 h pour une élevée.',
+      aq_stats: (n, late, today) => `${n} à traiter · ${late} en retard · ${today} décision(s) aujourd’hui`, aq_late: 'en retard',
+      aq_sugg: { ok: 'Pré-tri : probable (source cotée A ou B, ou fiche recoupée), à valider', doubt: 'Pré-tri : douteuse (détection automatique, source peu fiable, seule), à vérifier ou infirmer', check: 'Pré-tri : à vérifier (une seule source)' },
+      aq_remote: 'Décision enregistrée : publiée sur angor.fr à la prochaine collecte (30 min au plus).', aq_remote_fail: 'Enregistrement en ligne impossible : décision gardée dans ce navigateur, à exporter.',
       an_mode: 'Mode analyste', an_valid: 'Valider', an_false: 'Infirmer', an_fix: 'Corriger', an_reset: 'Annuler ma décision', an_note: 'Note : source de confirmation, commentaire…',
       an_export: n => `Exporter verified.json (${n})`, an_exit: 'Quitter', an_done: 'Fichier téléchargé : remplacez config/verified.json par ce fichier, puis double-cliquez sur publier.bat.',
       an_status: { verified: 'Validé', false: 'Infirmé', corrected: 'Corrigé' }, an_local: 'Décision enregistrée dans ce navigateur – à exporter', an_hint: 'Vos décisions s’appliquent tout de suite ici ; exportez-les pour les publier sur angor.fr.',
@@ -392,6 +397,11 @@
       share: 'Share', share_done: 'Link copied: it opens the map with the same view and filters.', views: 'Views', views_title: 'Saved views',
       view_ph: 'View name (e.g. Sahel – 7 d)', view_save: 'Save current view', views_empty: 'No saved view.', view_saved: 'View saved in this browser', view_link: 'Copy link',
       brief: 'Mission brief',
+      aq_title: 'Review queue', aq_btn: n => `Queue (${n})`, aq_empty: 'Nothing to review: every recent serious item has a decision.',
+      aq_hint: 'Serious items (high or critical) from the last 72 hours without a decision. Least corroborated first, then most serious and oldest. Target time: 2 h for a critical item, 6 h for a high one.',
+      aq_stats: (n, late, today) => `${n} to review · ${late} overdue · ${today} decision(s) today`, aq_late: 'overdue',
+      aq_sugg: { ok: 'Pre-sort: likely (source rated A or B, or corroborated item), to validate', doubt: 'Pre-sort: doubtful (auto-detected, low-reliability single source), check or reject', check: 'Pre-sort: to check (single source)' },
+      aq_remote: 'Decision saved: published on angor.fr at the next collection (30 min at most).', aq_remote_fail: 'Could not save online: decision kept in this browser, to export.',
       an_mode: 'Analyst mode', an_valid: 'Validate', an_false: 'Reject', an_fix: 'Correct', an_reset: 'Undo my decision', an_note: 'Note: confirming source, comment…',
       an_export: n => `Export verified.json (${n})`, an_exit: 'Exit', an_done: 'File downloaded: replace config/verified.json with it, then double-click publier.bat.',
       an_status: { verified: 'Validated', false: 'Rejected', corrected: 'Corrected' }, an_local: 'Decision saved in this browser – export it', an_hint: 'Your decisions apply here immediately; export them to publish on angor.fr.',
@@ -2063,6 +2073,7 @@
     if (d.kind === 'event') openEvent(d.id, false);
     else if (d.kind === 'country') openCountry(d.id, false);
     else if (d.kind === 'health') openHealth();
+    else if (d.kind === 'queue') openQueue();
     else if (d.kind === 'ew' && window.AngorEW) window.AngorEW.reopen(d.id);
     else if (d.kind === 'fs' && window.AngorFS) window.AngorFS.reopen(d.id);
     else if (d.kind === 'crisis') openCrisis(d.id, false);
@@ -2618,6 +2629,8 @@
       const pcl = ev.target.closest('[data-ctxload]');
       if (pcl) { ensureOlder(() => openEvent(pcl.dataset.ctxload, false)); return; }
       const c = ev.target.closest('[data-country]'); const e = ev.target.closest('[data-event]'); const z = ev.target.closest('[data-zoom]');
+      const aq = ev.target.closest('[data-aq]');
+      if (aq) { aq.disabled = true; analystAction(aq.dataset.aq, aq.dataset.id, true); return; }
       const w = ev.target.closest('[data-watch]'); const an = ev.target.closest('[data-an]');
       const cr = ev.target.closest('[data-crisis]'); const fo = ev.target.closest('[data-focus]');
       if (fo) { focusCrisis(fo.dataset.focus); return; }
@@ -3176,6 +3189,46 @@
   /* Mode analyste (?analyste=1) : valider, infirmer ou corriger un incident ; décisions gardées dans ce navigateur
      puis exportées en config/verified.json (publiées par le robot à la collecte suivante). */
   const LOCAL_V = store.get('vs-verified-local', {});
+  /* v0.92 : un administrateur connecté enregistre ses décisions en ligne (table analyst_verdicts) : le robot les applique
+     et les publie à la collecte suivante, sans export ni publier.bat. Sinon, ou en cas d'échec : ce navigateur + export. */
+  const REMOTE_V = store.get('vs-verified-remote', {});
+  const canSaveOnline = () => !!(window.AngorAccount && window.AngorAccount.session && ACC.profile && ACC.profile.role === 'admin' && ACC.profile.status === 'approved');
+  async function saveOnline(id, v) {
+    const A = window.AngorAccount;
+    if (!v) { await A.rest(`analyst_verdicts?event_id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' }); return; }
+    await A.rest('analyst_verdicts?on_conflict=event_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: { event_id: id, status: v.status, severity: v.severity || null, category: v.category || null, note: v.note || null, decided_at: new Date().toISOString() } });
+  }
+  const decisionOf = id => LOCAL_V[id] || REMOTE_V[id] || ((D && D.verified) || {})[id] || null;
+  /** File de validation (v0.92, plan P0 n° 17) : fiches graves récentes sans décision, pré-triées. */
+  const AQ_TARGET_H = { 4: 2, 3: 6 };
+  function queueItems() {
+    const since = Date.now() - 72 * 3600e3;
+    return EVENTS.filter(e => e.severity >= 3 && e._t >= since && !e.hist && !decisionOf(e.id) && !(e.verified && e.verified.status)).map(e => {
+      const letter = (e.admiralty || 'F')[0], indep = (e.corroboration || {}).independent || 0;
+      const corro = (e.tags || []).includes('multi-source') || indep >= 2;
+      const sugg = corro || 'AB'.includes(letter) ? 'ok' : isAuto(e) && 'DEF'.includes(letter) && e.confidence !== 'high' ? 'doubt' : 'check';
+      const ageH = (Date.now() - Date.parse(e.first_seen || e.date)) / 3600e3;
+      return { e, corro, sugg, ageH, late: ageH > (AQ_TARGET_H[e.severity] || 6) };
+    }).sort((a, b) => a.corro - b.corro || b.e.severity - a.e.severity || b.ageH - a.ageH);
+  }
+  function decidedToday() {
+    const d = new Date().toISOString().slice(0, 10);
+    return [...Object.values(LOCAL_V), ...Object.values(REMOTE_V)].filter(v => v && v.date === d).length;
+  }
+  function openQueue() {
+    const items = queueItems(), late = items.filter(x => x.late).length;
+    openDrawer(`<div class="d-head"><h2 class="d-title">${icon('clipboard-check', 20)} ${esc(t('aq_title'))}</h2>
+        <div class="hint">${esc(t('aq_stats', items.length, late, decidedToday()))}</div><p class="hint">${esc(t('aq_hint'))}</p></div>
+      <div class="d-sec">${items.length ? `<ul class="aq-list">${items.slice(0, 80).map(({ e, sugg, ageH, late }) => `<li class="aq-item${late ? ' late' : ''}">
+        <button class="aq-t" data-event="${esc(e.id)}"><span class="dot" style="background:${sevColor(e.severity)}"></span>${ttl(e)}</button>
+        <div class="aq-m">${esc([sourceLabel(e), e.admiralty, e.place || countryName(e.country), ago(e.first_seen || e.date)].filter(Boolean).join(' · '))}${late ? ` · <strong class="aq-late">${esc(t('aq_late'))}</strong>` : ''}</div>
+        <div class="aq-s ${sugg}">${esc(t('aq_sugg')[sugg])}</div>
+        <div class="aq-b"><button class="btn small primary" data-aq="verified" data-id="${esc(e.id)}">${icon('check', 13)}${esc(t('an_valid'))}</button>
+          <button class="btn small danger" data-aq="false" data-id="${esc(e.id)}">${icon('circle-x', 13)}${esc(t('an_false'))}</button>
+          <button class="btn small ghost" data-event="${esc(e.id)}">${icon('pencil', 13)}${esc(t('an_fix'))}</button></div></li>`).join('')}</ul>`
+        : `<p class="empty">${esc(t('aq_empty'))}</p>`}</div>`, 'queue');
+  }
   function applyDecision(e, v) {
     if (!e._orig) e._orig = { severity: e.severity, category: e.category, title: e.title, verified: e.verified, admiralty: e.admiralty, confidence: e.confidence };
     const o = e._orig;
@@ -3189,9 +3242,14 @@
     e.confidence = 'high';
     if (e.admiralty) e.admiralty = e.admiralty[0] + '1';
   }
-  function applyLocalDecisions() { EVENTS.forEach(e => { if (LOCAL_V[e.id] || e._orig) applyDecision(e, LOCAL_V[e.id]); }); }
+  function applyLocalDecisions() {
+    // décisions en ligne déjà publiées par le robot : plus besoin de les rejouer ici
+    Object.keys(REMOTE_V).forEach(id => { if (((D && D.verified) || {})[id] || Date.now() - Date.parse(REMOTE_V[id].date || 0) > 3 * 864e5) delete REMOTE_V[id]; });
+    store.set('vs-verified-remote', REMOTE_V);
+    EVENTS.forEach(e => { const v = LOCAL_V[e.id] || REMOTE_V[e.id]; if (v || e._orig) applyDecision(e, v); });
+  }
   function analystPanel(e) {
-    const v = LOCAL_V[e.id] || (D && D.verified || {})[e.id] || null;
+    const v = decisionOf(e.id);
     const sevOpts = [1, 2, 3, 4].map(s => `<option value="${s}"${s === e.severity ? ' selected' : ''}>${esc(sevLabel(s))}</option>`).join('');
     const catOpts = Object.keys(TAX.categories).map(k => `<option value="${k}"${k === e.category ? ' selected' : ''}>${esc(catLabel(k))}</option>`).join('');
     return `<div class="d-sec analyst-panel"><h3>${icon('clipboard-check', 14)} ${t('an_mode')}${v ? ` · <span class="an-st an-${v.status}">${esc(t('an_status')[v.status])}</span>` : ''}</h3>
@@ -3203,17 +3261,23 @@
         <button class="btn small danger" data-an="false" data-id="${esc(e.id)}">${icon('circle-x', 13)}${t('an_false')}</button>
         ${LOCAL_V[e.id] ? `<button class="btn small ghost" data-an="reset" data-id="${esc(e.id)}">${t('an_reset')}</button>` : ''}</div></div>`;
   }
-  function analystAction(kind, id) {
+  async function analystAction(kind, id, fromQueue) {
     const e = EVENTS.find(x => x.id === id); if (!e) return;
-    if (kind === 'reset') delete LOCAL_V[id];
-    else {
-      const v = { status: kind, note: ($('#an-note') || {}).value || '', date: new Date().toISOString().slice(0, 10) };
+    let v = null;
+    if (kind !== 'reset') {
+      v = { status: kind, note: (!fromQueue && $('#an-note') || {}).value || '', date: new Date().toISOString().slice(0, 10) };
       if (kind === 'corrected') { v.severity = +$('#an-sev').value; v.category = $('#an-cat').value; }
-      LOCAL_V[id] = v;
     }
+    let online = false;
+    if (canSaveOnline()) {
+      try { await saveOnline(id, v); online = true; } catch (err) { toast(t('aq_remote_fail'), 6000); }
+    }
+    if (online) { if (v) REMOTE_V[id] = v; else delete REMOTE_V[id]; delete LOCAL_V[id]; store.set('vs-verified-remote', REMOTE_V); if (v) toast(t('aq_remote'), 4000); }
+    else if (v) LOCAL_V[id] = v; else delete LOCAL_V[id];
     store.set('vs-verified-local', LOCAL_V);
-    applyDecision(e, LOCAL_V[id]);
-    renderAll(); openEvent(id, false); renderAnalystBar();
+    applyDecision(e, v);
+    renderAll(); renderAnalystBar();
+    if (fromQueue) openQueue(); else openEvent(id, false);
   }
   function renderAnalystBar() {
     let bar = $('#analyst-bar');
@@ -3221,11 +3285,13 @@
     if (!bar) { bar = document.createElement('div'); bar.id = 'analyst-bar'; bar.className = 'analyst-bar'; $('.map-wrap').appendChild(bar);
       bar.addEventListener('click', ev => {
         if (ev.target.closest('#an-export')) exportVerified();
+        if (ev.target.closest('#an-queue')) openQueue();
         if (ev.target.closest('#an-exit')) { state.analyst = false; store.set('vs-analyst', false); renderAnalystBar(); renderAll(); reopenDrawer(); }
       }); }
     const n = Object.keys(LOCAL_V).length;
     bar.title = t('an_hint');
     bar.innerHTML = `${icon('clipboard-check', 15)}<strong>${t('an_mode')}</strong>
+      <button class="btn small" id="an-queue">${esc(t('aq_btn', queueItems().length))}</button>
       <button class="btn small primary" id="an-export">${icon(window.showSaveFilePicker ? 'save' : 'download', 13)}${esc(window.showSaveFilePicker ? t('an_save', n) : t('an_export', n))}</button><button class="btn small ghost" id="an-exit">${esc(t('an_exit'))}</button>`;
   }
   function idb() {

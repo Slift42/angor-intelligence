@@ -92,7 +92,7 @@ Sprint 2 (janvier)
     couverture) et leur cherche des sources officielles ou locales.
 
 Sprint 3 (février)
-17. 🤖👤 **File de validation de l'analyste** : fiches graves non recoupées d'abord, pré-triées par l'IA, délai cible ;
+17. ✅ v0.92 – 🤖👤 **File de validation de l'analyste** : fiches graves non recoupées d'abord, pré-triées par l'IA, délai cible ;
     objectif : moins de 15 min par jour pour Stef.
 18. 🤖 **Vie d'une situation** : mises à jour, statut « en cours / terminée », bilan ; une fiche ne fait plus que vieillir.
 19. 👤🤖 **Plateau pilote** : import de l'historique KPI, onglet Bilan, recalage des seuils des faisceaux ; point juridique

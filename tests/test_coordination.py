@@ -8,9 +8,9 @@ TABLES = re.findall(r"create table if not exists public\.(\w+)", SQL)
 
 
 def test_toutes_les_tables_ont_la_securite_par_ligne():
-    assert len(TABLES) == 14
+    assert len(TABLES) == 15
     loop = re.search(r"foreach t in array array\[([^\]]+)\] loop\s+execute format\('alter table public\.%I enable row level", SQL)
-    apart = {"ops_signal_feedback", "ops_kpi_shares"}   # v0.66 et v0.91, ajoutées à part
+    apart = {"ops_signal_feedback", "ops_kpi_shares", "analyst_verdicts"}   # v0.66, v0.91, v0.92 : ajoutées à part
     assert loop and set(re.findall(r"'(\w+)'", loop.group(1))) == set(TABLES) - apart
     for t in apart:
         assert f"alter table public.{t} enable row level security" in SQL, t
