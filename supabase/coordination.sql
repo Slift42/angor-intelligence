@@ -573,3 +573,80 @@ begin
 end $$;
 revoke execute on function public.ops_feedback_view(text), public.ops_feedback_answer(text, text, text, text) from public;
 grant execute on function public.ops_feedback_view(text), public.ops_feedback_answer(text, text, text, text) to anon, authenticated;
+
+-- ------------------------------------------------------------------ v0.91 : partage des « KPI alertes » hors Angor
+-- L'administrateur des opérations crée un lien de lecture seule (kpi.html?t=…) pour une personne sans compte Angor
+-- (direction, client, partenaire). Le jeton n'est montré qu'une fois, à la création ; seule son empreinte SHA-256 est
+-- stockée. Le lien se révoque d'un clic. La page ne reçoit que les compteurs du tableau de bord : date, faisceau, statut
+-- et bilan de chaque pré-alerte, verdicts des plateaux ; jamais de titre libre, de commentaire, d'adresse ni de nom.
+create table if not exists public.ops_kpi_shares (
+  id uuid primary key default gen_random_uuid(),
+  org_id uuid not null references public.ops_orgs(id) on delete cascade,
+  label text not null check (length(label) between 1 and 80),   -- « Direction », « Client X »… pour s'y retrouver
+  token_hash text not null unique,
+  created_at timestamptz not null default now(),
+  created_by uuid default auth.uid(),
+  revoked_at timestamptz,
+  last_seen_at timestamptz,
+  views int not null default 0
+);
+alter table public.ops_kpi_shares enable row level security;
+revoke all on public.ops_kpi_shares from anon, authenticated;
+grant select (id, org_id, label, created_at, revoked_at, last_seen_at, views) on public.ops_kpi_shares to authenticated;
+drop policy if exists ops_kpi_shares_read on public.ops_kpi_shares;
+create policy ops_kpi_shares_read on public.ops_kpi_shares for select to authenticated using (private.ops_rank(org_id) >= 5);
+
+create or replace function public.ops_kpi_share_create(p_org uuid, p_label text) returns text
+language plpgsql security definer set search_path = '' as $$
+declare v_token text;
+begin
+  if private.ops_rank(p_org) < 5 then raise exception 'droits insuffisants'; end if;
+  if coalesce(length(trim(p_label)), 0) = 0 then raise exception 'nom du lien manquant'; end if;
+  v_token := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');
+  insert into public.ops_kpi_shares (org_id, label, token_hash)
+    values (p_org, left(trim(p_label), 80), encode(sha256(convert_to(v_token, 'UTF8')), 'hex'));
+  return v_token;
+end $$;
+
+create or replace function public.ops_kpi_share_revoke(p_id uuid) returns boolean
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.ops_kpi_shares set revoked_at = now()
+   where id = p_id and revoked_at is null and private.ops_rank(org_id) >= 5;
+  return found;
+end $$;
+
+-- Lecture par le lien (page kpi.html, sans compte) : null si le jeton est inconnu ou révoqué.
+create or replace function public.ops_kpi_public(p_token text, p_days int default 90) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare sh public.ops_kpi_shares%rowtype; v_days int := least(greatest(coalesce(p_days, 90), 7), 365); v_since timestamptz;
+        v_sigs jsonb; v_fb jsonb;
+begin
+  if coalesce(length(p_token), 0) < 40 then return null; end if;
+  select * into sh from public.ops_kpi_shares where token_hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex');
+  if not found or sh.revoked_at is not null then return null; end if;
+  v_since := now() - make_interval(days => v_days);
+  select coalesce(jsonb_agg(jsonb_build_object('id', s.id, 'created_at', s.created_at, 'status', s.status, 'family', s.family,
+           'evidence', jsonb_build_object('pattern', s.evidence -> 'pattern',
+             'impacts', (select coalesce(jsonb_agg(jsonb_build_object('desk', i -> 'desk')), '[]'::jsonb)
+                           from jsonb_array_elements(case when jsonb_typeof(s.evidence -> 'impacts') = 'array' then s.evidence -> 'impacts' else '[]'::jsonb end) i),
+             'outcome', case when s.evidence ? 'outcome' then jsonb_build_object('verdict', s.evidence -> 'outcome' -> 'verdict',
+                 'lead_h', s.evidence -> 'outcome' -> 'lead_h', 'facts', jsonb_build_object('status', s.evidence -> 'outcome' -> 'facts' -> 'status')) end))
+           order by s.created_at), '[]'::jsonb)
+    into v_sigs from public.ops_signals s
+   where s.org_id = sh.org_id and s.nature = 'prevision' and s.source like 'Anticipation%' and s.created_at >= v_since
+     and s.evidence ? 'pattern';
+  select coalesce(jsonb_agg(jsonb_build_object('signal_id', f.signal_id, 'desk_id', f.desk_id, 'verdict', f.verdict, 'impact', f.impact)), '[]'::jsonb)
+    into v_fb from public.ops_signal_feedback f join public.ops_signals s on s.id = f.signal_id
+   where f.org_id = sh.org_id and s.nature = 'prevision' and s.source like 'Anticipation%' and s.created_at >= v_since;
+  update public.ops_kpi_shares set views = views + 1, last_seen_at = now() where id = sh.id;
+  return jsonb_build_object('org', (select name from public.ops_orgs where id = sh.org_id), 'label', sh.label, 'days', v_days,
+    'generated', now(), 'sigs', v_sigs, 'fb', v_fb,
+    'names', (select coalesce(jsonb_object_agg(p.code, p.name), '{}'::jsonb) from public.ops_patterns p where p.org_id = sh.org_id),
+    'desks', (select coalesce(jsonb_agg(jsonb_build_object('id', d.id, 'code', d.code, 'name', d.name) order by d.code), '[]'::jsonb)
+                from public.ops_desks d where d.org_id = sh.org_id and d.active));
+end $$;
+revoke execute on function public.ops_kpi_share_create(uuid, text), public.ops_kpi_share_revoke(uuid) from public, anon;
+grant execute on function public.ops_kpi_share_create(uuid, text), public.ops_kpi_share_revoke(uuid) to authenticated;
+revoke execute on function public.ops_kpi_public(text, int) from public;
+grant execute on function public.ops_kpi_public(text, int) to anon, authenticated;

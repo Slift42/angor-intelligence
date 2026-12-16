@@ -4,6 +4,21 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.91 – KPI alertes partageables hors Angor par un lien de lecture seule
+
+**Utilisateur.** Back-office d'Angor Coordination → Organisation → **Partager les KPI alertes hors Angor** : on donne un
+nom au lien (« Direction », « Client X »), on clique **Créer un lien**, on copie l'adresse (`angor.fr/kpi.html?t=…`),
+affichée une seule fois. La personne voit le même tableau que l'onglet « KPI alertes », à jour en permanence, sans compte
+et sans rien pouvoir modifier : indicateurs clés, entonnoir, semaines, faisceaux, plateaux, export CSV. Seulement des
+compteurs : ni titre de signal, ni commentaire, ni adresse, ni nom. Le tableau des liens montre le nombre de consultations
+et la dernière ; **Révoquer** (deux clics) coupe le lien aussitôt. Réservé à l'administrateur des opérations.
+
+**Développeur.** Rendu commun dans `docs/kpi-lib.js` (`AngorKpi.tally`, `render`, `csv`), utilisé par `coordination.js`
+et par la nouvelle page `docs/kpi.html` + `docs/kpi.js` ; styles déplacés dans `docs/account.css`. **SQL à relancer**
+(`supabase/coordination.sql`) : table `ops_kpi_shares` (empreinte SHA-256 du jeton seulement), fonctions
+`ops_kpi_share_create`, `ops_kpi_share_revoke`, `ops_kpi_public` (anon : compteurs seulement). Essai sur un PostgreSQL
+local : `tools/test_kpi_partage.sql`. Tests : `tests/test_kpi_alertes.py`.
+
 ## v0.90 – Tableau de bord « KPI alertes » : les pré-alertes, de l'émission à l'impact
 
 **Utilisateur.** Angor Coordination gagne un onglet **KPI alertes** (lien direct `coordination.html#kpi`), à jour en
