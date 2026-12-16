@@ -4,6 +4,26 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.96 – Réseaux sociaux élargis : Telegram ×2, Bluesky
+
+**Utilisateur.** Angor écoute davantage les analystes et médias locaux, gratuitement :
+- **Telegram : 113 canaux** (contre 50) : Ukraine (dont les alertes aériennes officielles), Russie et Biélorussie
+  indépendantes, Asie centrale, Iran, Afghanistan, Irak, Israël, Liban, Turquie, Soudan, Éthiopie, Somalie, Nigeria,
+  Afrique francophone, Inde, Birmanie, comptes OSINT de dernière minute, médias français et européens. Les canaux de
+  belligérants et de propagande restent écartés. 80 canaux lus par collecte, à tour de rôle (les canaux d'alerte à chaque
+  fois), en parallèle.
+- **Bluesky : 41 comptes** (nouveau, API publique gratuite) : agences (Reuters, AP, AFP), grands titres, Kyiv
+  Independent, Meduza, Bellingcat, Crisis Group, OCHA, OMS, ACLED, ISW…
+- Les canaux et comptes ajoutés sans vérification (« candidate ») sont **confirmés ou mis en sommeil par le robot** : un
+  canal sans aperçu public, ou un compte introuvable, deux fois de suite, dort 14 jours puis est réessayé ; le journal
+  les liste.
+Tout passe par le même tri que la presse, marqué « réseaux sociaux – non vérifié » sauf les comptes de médias de
+référence. On garde l'événement (texte ramené à un titre, lien, date), jamais le profil.
+
+**Développeur.** `veille/connectors/telegram.py` : `pick` (rotation, `always`, sommeil), lectures parallèles
+(`workers`), mémoire `state.telegram`. Nouveau `veille/connectors/bluesky.py` (`app.bsky.feed.getAuthorFeed`, partages
+ignorés, mémoire `state.bluesky`). Catalogue dans `config/sources.json`. Tests : `tests/test_reseaux_sociaux.py`.
+
 ## v0.95 – Correctif urgent : la collecte dépassait la limite de 20 minutes
 
 **Utilisateur.** Depuis le 15/12 vers 3 h, presque toutes les collectes étaient arrêtées par GitHub au bout de 20 minutes,

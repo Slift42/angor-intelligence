@@ -12,7 +12,7 @@ puis déclarer la source dans config/sources.json (avec "enabled": true).
 from . import (acled, au_advisories, bison_fute, bmkg, ca_advisories, cisa_kev, cloudflare_radar, de_advisories, easa_czib,
                emsc, eonet, faa_restrictions, fr_advisories, gdacs, gdelt_events, geonet, gnews, inmet, ioda, jsonapi, jtwc, marad_msci,
                meteoalarm, nga_asam, nws, official_rss, outlet_feeds, outlets, paho_alerts, recaap_alerts, reliefweb,
-               rss, telegram, tw_cdc, uk_advisories, us_advisories, usgs, vigicrues, who_don)
+               bluesky, rss, telegram, tw_cdc, uk_advisories, us_advisories, usgs, vigicrues, who_don)
 
 REGISTRY = {
     "usgs": usgs,
@@ -49,6 +49,7 @@ REGISTRY = {
     "outlet_feeds": outlet_feeds,  # flux RSS propres des médias du catalogue (v0.28 : remplace Google News)
     "rss": rss,          # générique : flux RSS/Atom gratuits ou sous abonnement
     "telegram": telegram,  # canaux Telegram publics (aperçu t.me/s/…)
+    "bluesky": bluesky,    # v0.96 : comptes Bluesky publics (API publique, sans compte)
     "reliefweb": reliefweb,  # ONU OCHA – rapports humanitaires par pays (nom d'application requis)
     "jsonapi": jsonapi,  # générique : API JSON authentifiée (sources payantes)
     "acled": acled,      # exemple de source sous licence (désactivée par défaut)
