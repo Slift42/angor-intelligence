@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 16/12/2026 | P0 n° 3 | **Teams, Slack, webhook** : un canal par compte (« Mon compte »), alertes graves près des sites et « Mon briefing », message de confirmation, état du dernier envoi, adresse gardée secrète (v0.83). Lignes 5, 7 et 8 en PR ouvertes (n° 59 à 61) : non reprises. Aucune source ajoutée | « Séance autonome 2026-12-16 : alertes et synthèse dans Teams, Slack ou un webhook (P0 n° 3) » |
 | 15/12/2026 (12 h) | P0 n° 2 | Synthèse programmée : « Mon briefing » par e-mail, chaque matin ou chaque lundi, réglage par compte, désactivé par défaut (v0.79). Ligne 4 (veille des sources) : PR n° 57, fusionnée (v0.78). Aucune source ajoutée | « Séance autonome 2026-12-15 : synthèse programmée par e-mail » |
 | 15/12/2026 | P0 n° 4 | **Veille des sources** (plan qualité du 15/12, ligne 4) : sources jamais réussies, en échec, vides ou muettes depuis 3 jours (ou 3 fois leur rythme habituel), indicateurs jamais chargés (PAM) → rubrique « À réparer ou désactiver » d'« État des sources » et message du lundi à Stef ; alertes saisonnières exclues du « muette » (`QUIET_OK`) (v0.78). Lignes 2 et 3 (synthèse par e-mail, webhooks) laissées : elles touchent « Mon compte » et Supabase, refondus par la PR n° 56 encore ouverte | « Séance autonome 2026-12-15 : veille des sources (P0 n° 4) » |
 | 14/12/2026 (12 h) | axe A/B | Chaîne `MENACE_MARITIME` (famille « maritime ») sur 29 ports et détroits du monde (`points_maritimes.json`, type `port`) : incidents visant des navires à moins de 300 km (NGA ASAM + presse, 20 langues) ET avis MARAD/ReCAAP ou accélération ; vérification « catégorie ET mot de navire » avec exclusions (camion-citerne, pirates informatiques, Detroit) (v0.64). Recherche de sources sans suite : canaux Telegram des ministères de la santé d'Ouganda et d'Éthiopie (aucun canal officiel confirmé), flux de l'OMS EMRO (page « news » figée depuis 2024, adresses des flux RSS non publiées) | « Séance autonome 2026-12-14 : chaîne de risque « piraterie, attaques de navires » » |
@@ -47,7 +48,9 @@ Sprint 1 (16 → 31 décembre)
 2. ✅ v0.79 (15/12, séance de 12 h) – **Synthèse programmée** (`veille/brief_mail.py`). Suite possible : heure et fuseau au
    choix, regroupement par situation (v0.75) dans l'e-mail, synthèse hebdomadaire de Stef (ligne 4). Demande d'origine : le briefing (v0.74) envoyé par e-mail (Brevo, secrets SMTP_*) chaque jour ou chaque
    semaine, par compte (préférence dans « Mon compte ») ; mêmes rubriques, liens vers la carte. Rien de nominatif.
-3. 🤖 **Teams, Slack, webhook** : URL de webhook entrant par compte ou par organisation (Supabase, jamais dans le dépôt) ;
+3. ✅ v0.83 (16/12) – 🤖 **Teams, Slack, webhook** (`veille/webhooks.py`, `supabase/webhooks.sql`), un canal **par compte**. Suite
+   possible : canal partagé par organisation, plusieurs canaux par compte, signature des messages du webhook libre. Demande
+   d'origine : URL de webhook entrant par compte ou par organisation (Supabase, jamais dans le dépôt) ;
    alertes graves près des sites et synthèse ; message court + lien.
 4. ✅ v0.78 – 🤖 **Veille des sources** : une source qui n'a jamais réussi, ou muette depuis 3 jours alors qu'elle produisait, est
    signalée dans « État des sources » et dans la synthèse hebdomadaire de Stef ; la séance autonome suivante la répare
@@ -234,6 +237,10 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - n° 12, 13, 14, 16, 17, 20, 25, 26, 27 et suivants : sources, localisation, doublons, traductions, dette technique.
 
 ## Actions en attente de Stef
+
+**Teams, Slack, webhook (v0.83)** : Supabase → SQL Editor → coller tout `supabase/webhooks.sql` → Run (relançable), puis relier
+un canal dans « Mon compte » et vérifier l'arrivée du message de confirmation. Politique de confidentialité : ajouter le
+canal relié (texte proposé dans la PR).
 
 **Synthèse par e-mail (v0.79)** : secrets `SMTP_*` et `SMTP_FROM` (étape 2 ci-dessous) et `SUPABASE_SERVICE_KEY` présents,
 puis choisir « Chaque matin » dans « Mon compte » et vérifier la réception le lendemain. Aucun SQL à exécuter.

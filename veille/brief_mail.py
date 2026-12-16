@@ -212,13 +212,10 @@ def _country(iso, lang, countries, tr):
     return item.get(f"name_{lang}") or item.get("name_fr") or iso or tr["sea"]
 
 
-def content(b, freq, lang, since, now, countries=None):
-    """(objet, texte, html) de la synthèse ; tout texte venu des données est échappé dans la version HTML."""
+def rows(b, lang, countries=None):
+    """Les trois rubriques prêtes à afficher : [(titre, [(texte, détail, lien, niveau)], phrase si vide)].
+    Partagé par l'e-mail et par les messages Teams, Slack et webhook (veille/webhooks.py)."""
     tr = TXT[lang]
-    day = f"{now.astimezone(PARIS):%d/%m/%Y}"
-    title = tr[freq].format(d=day)
-    total = len(b["near"]) + len(b["changes"]) + len(b["serious"])
-    count = tr["subject"].format(n=len(b["near"]), c=len(b["changes"]), g=len(b["serious"])) if total else tr["calm"]
 
     def event(e, hit=None):
         head = e.get(f"title_{lang}") or e["title"]
@@ -239,26 +236,40 @@ def content(b, freq, lang, since, now, countries=None):
     near_empty = tr["near_none"] if b["sites"] else tr["no_sites"]
     moves_empty = tr["no_countries"] if not b["countries"] else tr["changes_none"] if b["compared"] else tr["changes_na"]
     serious_empty = tr["serious_none"] if b["countries"] else tr["no_countries"]
-    sections = [(tr["near"], [event(e, h) for e, h in b["near"]], near_empty),
-                (tr["changes"], [change(*c) for c in b["changes"]], moves_empty),
-                (tr["serious"], [event(e) for e in b["serious"]], serious_empty)]
+    return [(tr["near"], [event(e, h) for e, h in b["near"]], near_empty),
+            (tr["changes"], [change(*c) for c in b["changes"]], moves_empty),
+            (tr["serious"], [event(e) for e in b["serious"]], serious_empty)]
+
+
+def heading(b, freq, lang, now):
+    """(titre, résumé en une ligne) de la synthèse."""
+    tr = TXT[lang]
+    total = len(b["near"]) + len(b["changes"]) + len(b["serious"])
+    count = tr["subject"].format(n=len(b["near"]), c=len(b["changes"]), g=len(b["serious"])) if total else tr["calm"]
+    return tr[freq].format(d=f"{now.astimezone(PARIS):%d/%m/%Y}"), count
+
+
+def content(b, freq, lang, since, now, countries=None):
+    """(objet, texte, html) de la synthèse ; tout texte venu des données est échappé dans la version HTML."""
+    tr = TXT[lang]
+    title, count = heading(b, freq, lang, now)
     since_txt = tr["since"].format(d=f"{since.astimezone(PARIS):%d/%m %H:%M}")
     text = [f"Angor Intelligence – {title}", since_txt]
     html = [f'<h1 style="font-size:20px;margin:0 0 4px">{escape(title)}</h1><p style="color:#5b6478;margin:0 0 18px">{escape(since_txt)}</p>']
     colors = {1: "#5b7a99", 2: "#b98900", 3: "#c8560b", 4: "#a3201f", 5: "#6d1414"}
-    for head, rows, empty in sections:
+    for head, lines, empty in rows(b, lang, countries):
         text += ["", head.upper()]
         html.append(f'<h2 style="font-size:16px;margin:20px 0 8px;border-bottom:1px solid #d9dee7;padding-bottom:4px">{escape(head)}</h2>')
-        if not rows:
+        if not lines:
             text.append(empty)
             html.append(f'<p style="color:#5b6478;margin:0">{escape(empty)}</p>')
-        for t, meta, url, level in rows[:MAX_ITEMS]:
+        for t, meta, url, level in lines[:MAX_ITEMS]:
             text += [f"• {t}", f"  {meta}", f"  {url}"]
             html.append(f'<p style="margin:0 0 10px;padding-left:10px;border-left:4px solid {colors.get(level, colors[1])}">'
                         f'<a href="{escape(url)}" style="color:#13263d;font-weight:600;text-decoration:none">{escape(t)}</a><br>'
                         f'<span style="color:#5b6478;font-size:13px">{escape(meta)}</span></p>')
-        if len(rows) > MAX_ITEMS:
-            more = tr["more"].format(n=len(rows) - MAX_ITEMS)
+        if len(lines) > MAX_ITEMS:
+            more = tr["more"].format(n=len(lines) - MAX_ITEMS)
             text.append(more)
             html.append(f'<p style="color:#5b6478;font-size:13px;margin:0">{escape(more)}</p>')
     brief, stop = f"{SITE}/?tab=brief", f"{SITE}/compte.html#synthese"

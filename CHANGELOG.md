@@ -4,6 +4,24 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.83 – Alertes et synthèse dans Teams, Slack ou un webhook (non publiée)
+
+(v0.80 à v0.82 : points chauds, palette Ctrl+K, page « Fiabilité mesurée », PR n° 59 à 61.)
+
+**Utilisateur.** « Mon compte » → **Teams, Slack, webhook** : coller l'adresse du webhook entrant de son canal.
+- **Alertes** : chaque nouvel événement de gravité élevée ou critique près des sites, trajets et points d'intérêt enregistrés
+  dans le compte, une seule fois, regroupés en un message court (distance, nom du site, lieu, heure, lien vers la carte).
+  Critique seulement si c'est la gravité minimale choisie. Les détections isolées peu fiables ne déclenchent rien.
+- **« Mon briefing »** dans le canal, au choix : jamais (par défaut), chaque matin ou chaque lundi.
+- Un message de confirmation arrive au premier passage ; la page dit ensuite si le dernier envoi a réussi ou pourquoi il a
+  échoué. Messages en français ou en anglais selon la langue du compte.
+- L'adresse est un secret : elle ne s'affiche plus après l'enregistrement, et l'administrateur ne la voit pas.
+
+**Développeur.** `veille/webhooks.py`, appelé par `collecte.py` après la synthèse par e-mail ; `brief_mail.rows` et
+`brief_mail.heading` partagés par les deux canaux. Table `webhooks` : **exécuter `supabase/webhooks.sql`** (sans elle, la page
+affiche « Pas encore activé » et le robot ne fait rien). Mémoire `state.webhooks` (empreintes seulement). Format du webhook
+libre : `doc/DONNEES.md`, § 5. Plan qualité P0, ligne 3. Tests : `tests/test_webhooks.py`.
+
 ## v0.79 – Synthèse programmée : « Mon briefing » par e-mail
 
 **Utilisateur.** « Mon compte » → Préférences → **Synthèse par e-mail** : jamais (réglage par défaut), chaque matin ou
