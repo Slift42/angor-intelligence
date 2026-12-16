@@ -6,8 +6,14 @@ de moins de 72 h ; les liens s'enchaînent (A~B, B~C → A, B, C). Une chronolog
 s'étend sur au moins 2 jours avec 3 incidents, ou 2 incidents dont un grave.
 
 Chaque chronologie donne : dates de début et de fin, nombre d'incidents et de sources, gravité maximale,
-lieux touchés, comptes par jour, statut (active / apaisée), tendance (escalade, stable, décrue) et une
+lieux touchés, comptes par jour, statut (active / apaisée / terminée), tendance (escalade, stable, décrue) et une
 synthèse (automatique ; rédigée par l'IA si la tâche « crisis_summaries » est active).
+
+v0.93 – vie d'une situation (plan P0 du 15/12/2026, ligne 18) : une chronologie ne fait plus que vieillir. D'une collecte à
+l'autre, le robot la reconnaît (incidents en commun : identifiant stable) et note ses mises à jour : nouveaux incidents,
+gravité qui monte, tendance qui change, passage d'« active » à « apaisée » (48 h sans incident), puis « terminée » (7 jours
+sans incident) ou reprise. Une chronologie terminée reçoit un bilan (durée, incidents, sources, pic, lieux) et reste
+visible 30 jours. Mémoire : store["crisis_life"] (identifiants d'incidents et compteurs, rien de nominatif).
 """
 import hashlib
 from collections import Counter
@@ -35,6 +41,8 @@ LABELS = {"violence": ("Violences armées", "Armed violence"), "unrest": ("Troub
           "wildfire": ("Feux de forêt", "Wildfires"), "volcano": ("Activité volcanique", "Volcanic activity"),
           "health": ("Épidémie", "Outbreak"), "cyber": ("Cyber et infrastructures", "Cyber and infrastructure")}
 GAP_H = 72
+CALM_H, END_DAYS = 48, 7      # apaisée après 48 h sans incident, terminée après 7 jours
+MAX_UPDATES, LIFE_KEEP_DAYS = 15, 40
 
 
 def _reliable(ev):
@@ -84,8 +92,10 @@ def build(events, now, days=30, store=None, settings=None, log=print, countries=
             if len(day_set) < 2 or not (len(members) >= 3 or (len(members) >= 2 and maxsev >= 3)):
                 continue
             crises.append(_describe(iso, fam, members, now, countries))
-    crises.sort(key=lambda c: (c["status"] != "active", -c["max_severity"], -c["n"]))
+    crises.sort(key=lambda c: ({"active": 0, "calmed": 1}.get(c["status"], 2), -c["max_severity"], -c["n"]))
     crises = crises[:80]
+    if store is not None:   # v0.93 : identifiant stable, mises à jour et bilan d'une collecte à l'autre
+        lifecycle(crises, store, now, {e["id"]: e for e in pool})
     # synthèses IA (si activées) pour les chronologies actives les plus importantes
     if store is not None and settings is not None:
         by_id = {e["id"]: e for e in pool}
@@ -108,12 +118,12 @@ def _describe(iso, fam, members, now, countries=None):
         d[0] += 1
         d[1] = max(d[1], e["severity"])
     last_t = parse_iso(last["date"])
-    status = "active" if now - last_t <= timedelta(hours=48) else "calmed"
+    status = "active" if now - last_t <= timedelta(hours=CALM_H) else "calmed" if now - last_t <= timedelta(days=END_DAYS) else "ended"
     recent = sum(1 for e in members if parse_iso(e["date"]) >= now - timedelta(days=3))
     before = sum(1 for e in members if now - timedelta(days=6) <= parse_iso(e["date"]) < now - timedelta(days=3))
     trend = "escalating" if recent >= before + 2 and recent >= 1.5 * max(before, 1) else \
         "declining" if before >= recent + 2 else "stable"
-    if status == "calmed":
+    if status in ("calmed", "ended"):
         trend = "declining"
     elif now - parse_iso(first["date"]) <= timedelta(hours=72):
         trend = "new"
@@ -145,3 +155,99 @@ def _describe(iso, fam, members, now, countries=None):
             "bbox": [min(lats), min(lons), max(lats), max(lons)],
             "events": [e["id"] for e in members], "summary_fr": summary_fr, "summary_en": summary_en,
             "summary_kind": "auto"}
+
+
+# ------------------------------------------------------------------ v0.93 : vie d'une situation
+STATUS_TXT = {"active": ("active", "active"), "calmed": ("apaisée", "calmed"), "ended": ("terminée", "ended")}
+TREND_TXT = {"escalating": ("en escalade", "escalating"), "declining": ("en décrue", "de-escalating")}
+
+
+def _fmt(d):
+    return f"{d[8:10]}/{d[5:7]}"
+
+
+def _update_text(u):
+    """(fr, en) d'une mise à jour."""
+    k = u["kind"]
+    if k == "start":
+        return "Nouvelle chronologie détectée.", "New timeline detected."
+    if k == "incidents":
+        t = f" Dernier : « {u['title']} »." if u.get("title") else ""
+        te = f" Latest: “{u['title']}”." if u.get("title") else ""
+        return f"+{u['n']} incident(s), {u['total']} au total.{t}", f"+{u['n']} incident(s), {u['total']} in total.{te}"
+    if k == "severity":
+        return f"Gravité en hausse : {u['from']}/4 → {u['to']}/4.", f"Severity up: {u['from']}/4 → {u['to']}/4."
+    if k == "trend":
+        fr, en = TREND_TXT.get(u["to"], (u["to"], u["to"]))
+        return f"Tendance : {fr}.", f"Trend: {en}."
+    if k == "status":
+        if u["from"] in ("calmed", "ended") and u["to"] == "active":
+            return "Reprise : nouveaux incidents après une accalmie.", "Flare-up: new incidents after a lull."
+        fr, en = STATUS_TXT[u["to"]]
+        return f"Statut : {fr}.", f"Status: {en}."
+    return "", ""
+
+
+def bilan(c):
+    """Bilan d'une chronologie terminée (fr, en)."""
+    days = (parse_iso(c["last"]).date() - parse_iso(c["start"]).date()).days + 1   # durée, jours calmes compris
+    pl = ", ".join((c.get("places") or [])[:4])
+    fr = (f"Terminée : aucun nouvel incident depuis le {_fmt(c['last'])}. Bilan : {c['n']} incidents sur {days} jour(s) "
+          f"(du {_fmt(c['start'])} au {_fmt(c['last'])}), {c['n_sources']} source(s), gravité maximale {c['max_severity']}/4, "
+          f"pic le {_fmt(c['peak'])}" + (f" ; lieux : {pl}" if pl else "") + ".")
+    en = (f"Ended: no new incident since {c['last'][:10]}. Review: {c['n']} incidents over {days} day(s) "
+          f"({c['start'][:10]} to {c['last'][:10]}), {c['n_sources']} source(s), peak severity {c['max_severity']}/4 "
+          f"on {c['peak']}" + (f"; places: {pl}" if pl else "") + ".")
+    return fr, en
+
+
+def lifecycle(crises, store, now, by_id=None):
+    """Reconnaît chaque chronologie d'une collecte à l'autre (incidents en commun), note ses mises à jour et, une fois
+    terminée, son bilan. Modifie les chronologies sur place (id stable, updates, updated, bilan_fr/en)."""
+    by_id = by_id or {}
+    mem = store.setdefault("crisis_life", {})
+    first_run = not mem
+    owner = {}
+    for cid, m in mem.items():
+        for eid in m.get("events") or []:
+            owner.setdefault(eid, cid)
+    taken, stamp = set(), now.isoformat()
+    for c in crises:
+        votes = Counter(owner[e] for e in c["events"] if e in owner and owner[e] not in taken)
+        prev_id = votes.most_common(1)[0][0] if votes else None
+        if prev_id:
+            c["id"] = prev_id
+        taken.add(c["id"])
+        m = mem.get(c["id"])
+        ups = list((m or {}).get("updates") or [])
+        new = []
+        if m is None:
+            if not first_run:
+                new.append({"kind": "start"})
+        else:
+            fresh = [e for e in c["events"] if e not in set(m.get("events") or [])]
+            if fresh and c["n"] > m.get("n", 0):
+                latest = max((by_id[e] for e in fresh if e in by_id), key=lambda e: e["date"], default=None)
+                new.append({"kind": "incidents", "n": len(fresh), "total": c["n"],
+                            "title": (latest.get("title_fr") or latest.get("title") or "")[:140] if latest else ""})
+            if c["max_severity"] > m.get("max", 0):
+                new.append({"kind": "severity", "from": m.get("max", 0), "to": c["max_severity"]})
+            if c["status"] == "active" and c["trend"] != m.get("trend") and c["trend"] in ("escalating", "declining"):
+                new.append({"kind": "trend", "to": c["trend"]})
+            if c["status"] != m.get("status"):
+                new.append({"kind": "status", "from": m.get("status"), "to": c["status"]})
+        for u in new:
+            u["at"] = stamp
+            u["fr"], u["en"] = _update_text(u)
+        ups = (new[::-1] + ups)[:MAX_UPDATES]          # la plus récente d'abord
+        mem[c["id"]] = {"events": c["events"][-300:], "n": c["n"], "max": c["max_severity"], "status": c["status"],
+                        "trend": c["trend"], "updates": ups, "seen": stamp,
+                        "since": (m or {}).get("since") or stamp}
+        c["updates"] = [{"at": u["at"], "kind": u["kind"], "fr": u["fr"], "en": u["en"]} for u in ups]
+        c["updated"] = ups[0]["at"] if ups else c["last"]
+        c["tracked_since"] = mem[c["id"]]["since"]
+        if c["status"] == "ended":
+            c["bilan_fr"], c["bilan_en"] = bilan(c)
+    for cid in [k for k, m in mem.items() if now - parse_iso(m.get("seen") or stamp) > timedelta(days=LIFE_KEEP_DAYS)]:
+        del mem[cid]
+    return crises
