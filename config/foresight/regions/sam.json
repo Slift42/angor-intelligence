@@ -26,6 +26,407 @@
   ],
   "perimeter_fr": "Amérique du Sud (dont la Guyane pour l'alerte précoce).",
   "perimeter_en": "South America (including French Guiana for early warning).",
-  "outlook": null,
-  "trends": []
+  "outlook": {
+    "fr": "Fin 2026, l'Amérique du Sud vit un tournant sécuritaire : transition sous tutelle américaine au Venezuela après la capture de Maduro, président à poigne en Colombie face à des groupes armés en expansion, militarisation de la lutte contre les gangs en Équateur. Le Brésil, qui a réélu Lula de justesse, reste divisé et miné par le crime organisé.",
+    "en": "In late 2026 South America is at a security turning point: a transition under US tutelage in Venezuela after Maduro's capture, an iron-fisted president in Colombia facing expanding armed groups, a militarised fight against gangs in Ecuador. Brazil, which narrowly re-elected Lula, remains divided and undermined by organised crime."
+  },
+  "trends": [
+    {
+      "id": "sam-venezuela",
+      "family": "political",
+      "also": [
+        "geopolitics",
+        "energy"
+      ],
+      "title": {
+        "fr": "Venezuela : une transition sous tutelle américaine",
+        "en": "Venezuela: a transition under US tutelage"
+      },
+      "summary": {
+        "fr": "Depuis la capture de Nicolás Maduro par les forces américaines le 3 janvier 2026, Delcy Rodríguez gouverne par intérim. Washington pèse sur les négociations entre pouvoir et opposition (sanctions, accords économiques et militaire). María Corina Machado est rentrée en octobre ; aucune élection n'est fixée, sans doute pas avant fin 2027.",
+        "en": "Since US forces captured Nicolás Maduro on 3 January 2026, Delcy Rodríguez has governed as acting president. Washington weighs on talks between the government and the opposition (sanctions, economic and military deals). María Corina Machado returned in October; no election has been set, probably not before late 2027."
+      },
+      "drivers": [
+        "gov_stability",
+        "elections",
+        "oil_gas"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 4,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Décembre 2026 : progrès des pourparlers sur un nouveau Tribunal suprême et un nouveau Conseil électoral ; retour de María Corina Machado le 25 octobre ; élections évoquées pour fin 2027 ou début 2028 ; deux séismes majeurs en juin ont retardé la stabilisation.",
+          "en": "December 2026: progress in talks on a new Supreme Tribunal and electoral council; María Corina Machado returned on 25 October; elections mentioned for late 2027 or early 2028; two major earthquakes in June slowed stabilisation.",
+          "src": [
+            "crs_ve_dec26"
+          ],
+          "d": "2026-12-01"
+        },
+        {
+          "fr": "Janvier 2026 : la « coercition à distance » des États-Unis après l'enlèvement de Maduro.",
+          "en": "January 2026: US \"remote coercion\" after Maduro's abduction.",
+          "src": [
+            "aj_ve_jan26"
+          ],
+          "d": "2026-01-24"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Calendrier électoral et réforme du Conseil électoral",
+          "en": "Electoral timetable and reform of the electoral council"
+        },
+        {
+          "fr": "Manifestations de l'opposition ou des chavistes",
+          "en": "Opposition or chavista protests"
+        },
+        {
+          "fr": "Groupes armés illégaux à la frontière colombienne",
+          "en": "Illegal armed groups on the Colombian border"
+        }
+      ],
+      "rupture": {
+        "fr": "Rupture des pourparlers, nouvelles frappes américaines ou soulèvement chaviste.",
+        "en": "Talks collapse, new US strikes or chavista uprising."
+      },
+      "implications": {
+        "business": {
+          "fr": "Retour progressif des entreprises pétrolières et de services ; sanctions et licences à vérifier.",
+          "en": "Gradual return of oil and service companies; check sanctions and licences."
+        },
+        "travel": {
+          "fr": "Caracas avec précautions (criminalité élevée) ; frontières à éviter.",
+          "en": "Caracas with precautions (high crime); avoid borders."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Suivre les licences américaines et l'évolution des sanctions.",
+            "en": "Follow US licences and sanctions changes."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Transferts sécurisés ; pas de déplacements de nuit.",
+            "en": "Secure transfers; no travel at night."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "finance",
+        "all"
+      ],
+      "live": [
+        "political",
+        "unrest"
+      ],
+      "links": [
+        "sam-colombia"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "sam-colombia",
+      "family": "security",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Colombie : groupes armés en expansion, président à poigne",
+        "en": "Colombia: expanding armed groups, iron-fisted president"
+      },
+      "summary": {
+        "fr": "Les groupes armés (Clan del Golfo, ELN, dissidents des FARC) ont presque doublé leurs effectifs depuis 2022 et sont présents dans un quart des communes. Élu en juin 2026 sur un programme sécuritaire, Abelardo de la Espriella, investi en août, met fin à la « paix totale » de Gustavo Petro et promet des frappes appuyées par les États-Unis : risque de représailles contre les forces de l'ordre et les infrastructures.",
+        "en": "Armed groups (Clan del Golfo, ELN, FARC dissidents) have almost doubled their ranks since 2022 and are present in a quarter of municipalities. Elected in June 2026 on a security platform, Abelardo de la Espriella, sworn in in August, is ending Gustavo Petro's \"total peace\" and promises US-backed strikes: risk of retaliation against security forces and infrastructure."
+      },
+      "drivers": [
+        "armed_conflict",
+        "organised_crime",
+        "terrorism"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 3,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Premier semestre 2026 : 25 000 membres de groupes armés contre 13 000 en 2022 ; présence dans un quart des communes (Défenseur du peuple) ; extorsion en hausse.",
+          "en": "First half of 2026: 25,000 armed group members versus 13,000 in 2022; presence in a quarter of municipalities (ombudsman); extortion rising.",
+          "src": [
+            "star_co_jun26"
+          ],
+          "d": "2026-06-18"
+        },
+        {
+          "fr": "8 août 2026 : le nouveau président promet de refonder le pays et de défier les groupes rebelles.",
+          "en": "8 August 2026: the new president vows to remake the country and challenge rebel groups.",
+          "src": [
+            "opb_co_aug26"
+          ],
+          "d": "2026-08-08"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Attentats à l'explosif ou aux drones contre la police et l'armée",
+          "en": "Bomb or drone attacks on police and army"
+        },
+        {
+          "fr": "Attaques contre les oléoducs et les mines",
+          "en": "Attacks on pipelines and mines"
+        },
+        {
+          "fr": "Grèves armées dans le Catatumbo et le Cauca",
+          "en": "Armed strikes in Catatumbo and Cauca"
+        }
+      ],
+      "rupture": {
+        "fr": "Campagne d'attentats urbains de l'ELN ou des dissidences.",
+        "en": "Urban bombing campaign by the ELN or dissidents."
+      },
+      "implications": {
+        "business": {
+          "fr": "Extorsion et attaques contre les infrastructures rurales (pétrole, mines, énergie).",
+          "en": "Extortion and attacks on rural infrastructure (oil, mining, energy)."
+        },
+        "travel": {
+          "fr": "Grandes villes fréquentables avec précautions ; zones rurales du Catatumbo, du Cauca et de l'Arauca à proscrire.",
+          "en": "Major cities accessible with precautions; rural Catatumbo, Cauca and Arauca off limits."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Protection des sites ruraux et procédures anti-extorsion.",
+            "en": "Protection of rural sites and anti-extortion procedures."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Trajets interurbains de jour, par avion de préférence.",
+            "en": "Intercity travel by day, preferably by air."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "industry",
+        "agri",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack",
+        "crime"
+      ],
+      "links": [
+        "sam-venezuela"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "sam-ecuador",
+      "family": "security",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Équateur : gangs du narcotrafic et militarisation",
+        "en": "Ecuador: drug gangs and militarisation"
+      },
+      "summary": {
+        "fr": "Plaque tournante de la cocaïne, l'Équateur a connu en 2025 son année la plus meurtrière (9 216 homicides). Daniel Noboa a lancé en mars 2026, avec l'appui des États-Unis, une opération militaire contre les gangs classés terroristes, avec couvre-feux provinciaux ; les homicides baissent selon le gouvernement, mais les abus sont dénoncés.",
+        "en": "A cocaine hub, Ecuador had its deadliest year in 2025 (9,216 homicides). In March 2026, with US support, Daniel Noboa launched a military operation against gangs designated as terrorists, with provincial curfews; homicides are falling according to the government, but abuses are being reported."
+      },
+      "drivers": [
+        "organised_crime",
+        "terrorism",
+        "governance"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 4,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": -1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Mars 2026 : opération conjointe avec les États-Unis (3 mars), couvre-feu de deux semaines dans quatre provinces dont le Guayas, 4 300 arrestations ; homicides de mars en baisse de 28 % sur un an selon le gouvernement.",
+          "en": "March 2026: joint operation with the US (3 March), two-week curfew in four provinces including Guayas, 4,300 arrests; March homicides down 28% year on year according to the government.",
+          "src": [
+            "aj_ec_apr26"
+          ],
+          "d": "2026-04-01"
+        },
+        {
+          "fr": "2026 : la pression monte sur le gouvernement pour contenir la violence des gangs (ACLED).",
+          "en": "2026: pressure rises on the government to rein in gang violence (ACLED).",
+          "src": [
+            "acled_ec26"
+          ],
+          "d": "2026"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Massacres en prison, attentats à Guayaquil",
+          "en": "Prison massacres, bombings in Guayaquil"
+        },
+        {
+          "fr": "Extorsion des commerces et des transporteurs",
+          "en": "Extortion of shops and hauliers"
+        }
+      ],
+      "rupture": {
+        "fr": "Attaques coordonnées des gangs contre l'État, comme en janvier 2024.",
+        "en": "Coordinated gang attacks on the state, as in January 2024."
+      },
+      "implications": {
+        "business": {
+          "fr": "Ports et logistique (Guayaquil) exposés à la contamination des conteneurs et à l'extorsion.",
+          "en": "Ports and logistics (Guayaquil) exposed to container contamination and extortion."
+        },
+        "travel": {
+          "fr": "Guayaquil, Esmeraldas et la côte avec grande prudence ; respecter les couvre-feux.",
+          "en": "Guayaquil, Esmeraldas and the coast with great caution; observe curfews."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Contrôle des conteneurs et du personnel portuaire.",
+            "en": "Container and port staff screening."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Transferts organisés ; aucun déplacement de nuit sur la côte.",
+            "en": "Organised transfers; no night travel on the coast."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "agri",
+        "all"
+      ],
+      "live": [
+        "crime",
+        "attack"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "sam-brazil",
+      "family": "political",
+      "also": [
+        "security"
+      ],
+      "title": {
+        "fr": "Brésil : pays coupé en deux et crime organisé",
+        "en": "Brazil: a divided country and organised crime"
+      },
+      "summary": {
+        "fr": "Lula a été réélu le 25 octobre 2026 avec un peu plus de 51 % face à Flávio Bolsonaro, qui conteste le résultat ; Jair Bolsonaro purge une peine de 27 ans pour tentative de coup d'État. La sécurité reste la première inquiétude : les factions (Comando Vermelho, PCC) étendent leur emprise, et la descente policière la plus meurtrière de l'histoire du pays (Rio, octobre 2025) a durci le débat.",
+        "en": "Lula was re-elected on 25 October 2026 with just over 51% against Flávio Bolsonaro, who disputes the result; Jair Bolsonaro is serving a 27-year sentence for attempting a coup. Security remains the top concern: factions (Comando Vermelho, PCC) are extending their grip, and the deadliest police raid in the country's history (Rio, October 2025) has hardened the debate."
+      },
+      "drivers": [
+        "polarisation",
+        "organised_crime",
+        "elections"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 3,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "25 octobre 2026 : Lula l'emporte (plus de 51 %, plus de 64 millions de voix) ; Flávio Bolsonaro refuse de reconnaître le résultat et veut le faire annuler ; investiture le 5 janvier 2027.",
+          "en": "25 October 2026: Lula wins (over 51%, more than 64 million votes); Flávio Bolsonaro refuses to accept the result and seeks to annul it; inauguration on 5 January 2027.",
+          "src": [
+            "aj_br_oct26"
+          ],
+          "d": "2026-10-26"
+        },
+        {
+          "fr": "2026 : les retombées périlleuses de la descente policière la plus meurtrière du Brésil.",
+          "en": "2026: the perilous fallout from Brazil's deadliest police raid.",
+          "src": [
+            "gitoc_br26"
+          ],
+          "d": "2026"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Manifestations autour de l'investiture du 5 janvier 2027",
+          "en": "Protests around the 5 January 2027 inauguration"
+        },
+        {
+          "fr": "Opérations policières et représailles des factions à Rio",
+          "en": "Police operations and faction reprisals in Rio"
+        }
+      ],
+      "rupture": {
+        "fr": "Troubles post-électoraux et blocages routiers nationaux.",
+        "en": "Post-election unrest and nationwide road blockades."
+      },
+      "implications": {
+        "business": {
+          "fr": "Vols de fret et extorsion ; vigilance autour des favelas et des ports.",
+          "en": "Cargo theft and extortion; vigilance near favelas and ports."
+        },
+        "travel": {
+          "fr": "Grandes villes avec précautions : éviter les favelas et les applications de navigation qui y mènent.",
+          "en": "Major cities with precautions: avoid favelas and navigation apps that route through them."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Sûreté des convois et des entrepôts ; suivre les opérations policières.",
+            "en": "Convoy and warehouse security; follow police operations."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Taxis réservés ; vigilance au téléphone dans la rue.",
+            "en": "Booked taxis; caution using phones in the street."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "retail",
+        "all"
+      ],
+      "live": [
+        "crime",
+        "unrest",
+        "political"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    }
+  ],
+  "reviewed": "2026-12-17"
 }

@@ -25,7 +25,7 @@
       "drivers": ["middle_east", "oil_gas"],
       "likelihood": 5, "impact": {"business": 4, "travel": 3}, "horizon": "12m", "momentum": 1, "confidence": "high",
       "signals": [
-        {"fr": "Brent à 111 $ le baril le 22 octobre 2026, après un pic vers 118 $ fin mars.", "en": "Brent at $111 a barrel on 22 October 2026, after peaking near $118 in late March.", "src": ["straits_live", "wiki_fuel"], "d": "2026-10-22"},
+        {"fr": "Brent à 111 $ le baril le 22 octobre 2026, après un pic vers 118 $ fin mars.", "en": "Brent at $111 a barrel on 22 October 2026, after peaking near $118 in late March.", "src": ["straits_live", "wiki_fuel"], "d": "2026-10"},
         {"fr": "4 passages dans le détroit le 18 octobre, contre 85 par jour avant la crise (IMF PortWatch).", "en": "4 transits through the strait on 18 October, against 85 a day before the crisis (IMF PortWatch).", "src": ["straits_live", "imf_portwatch"], "d": "2026-10-18"},
         {"fr": "BCE : inflation de l'énergie de 9,3 % en 2026 ; inflation totale attendue à 3,6 % au 4e trimestre 2026.", "en": "ECB: energy inflation of 9.3% in 2026; headline inflation expected at 3.6% in Q4 2026.", "src": ["ecb_mp_sep26", "ecb_proj_sep26"], "d": "2026-09-10"},
         {"fr": "Rationnement des carburants en Slovénie (mars), baisse des taxes sur les carburants en Allemagne (avril), manifestations en Irlande (avril).", "en": "Fuel rationing in Slovenia (March), fuel tax cuts in Germany (April), protests in Ireland (April).", "src": ["wiki_fuel"], "d": "2026-04"},
