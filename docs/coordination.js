@@ -152,7 +152,7 @@
   const FACTS = { confirme: 'Événement constaté', non: 'Aucun événement constaté', inverifiable: 'Invérifiable (zone peu couverte)', inconnu: 'Non vérifiable automatiquement' };
   const FB = { acted: 'utile, on a agi', known: 'déjà su', irrelevant: 'pas pertinent' };
   const FBI = { none: 'aucun', low: 'faible', medium: 'moyen', high: 'fort' };
-  const BL = { loaded: null, sigs: [], fb: [], names: {} };
+  const BL = { loaded: null, sigs: [], fb: [], names: {}, pats: [] };
   const median = xs => { const v = xs.filter(x => x != null && Number.isFinite(+x)).map(Number).sort((a, b) => a - b); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
   const pctOf = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
   const sgn = n => n == null ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '') + fmtN(Math.abs(n));
@@ -161,7 +161,8 @@
     const o = q(S.org.id), since = q(new Date(Date.now() - 60 * 86400000).toISOString());
     const [sigs, pats] = await Promise.all([
       A.rest(`ops_signals?select=id,source,title,created_at,expected_at,evidence,status&org_id=eq.${o}&nature=eq.prevision&source=like.Anticipation*&created_at=gte.${since}&order=created_at.desc&limit=500`),
-      A.rest(`ops_patterns?select=code,name&org_id=eq.${o}`)]);
+      A.rest(`ops_patterns?select=id,code,name,threshold&org_id=eq.${o}`)]);
+    BL.pats = pats;   // v0.103 : seuils pour le recalage
     let fb = [];
     try { fb = await A.rest(`ops_signal_feedback?select=signal_id,desk_id,verdict,impact,answered_at&org_id=eq.${o}&sent_at=gte.${since}&limit=2000`); } catch (e) { /* table pas encore créée */ }
     BL.sigs = sigs.filter(s => s.evidence && s.evidence.pattern); BL.fb = fb.filter(f => BL.sigs.some(s => s.id === f.signal_id));   // v0.89 : ni essais ni signaux hors bilan
@@ -194,6 +195,19 @@
     a.download = `bilan-anticipations-${desk ? desk + '-' : ''}${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     return rows.length - 1;
+  }
+
+  function recalCard() {
+    const rows = window.AngorAnticipation ? window.AngorAnticipation.recalage(BL.sigs, BL.fb, BL.pats) : [];
+    if (!rows.length) return '';
+    const admin = S.rank >= 5;
+    return `<div class="card"><h2>Recalage des seuils</h2>
+      <p class="hint">Proposé à partir des bilans mesurés sur les KPI et des retours des plateaux (au moins ${window.AngorAnticipation.RECAL_MIN} bilans mesurés par faisceau). Rien n'est changé sans votre accord ; un seuil plus haut = moins de pré-alertes, plus bas = plus tôt.</p>
+      <div class="scroll"><table class="t"><thead><tr><th>Faisceau</th><th>Bilans mesurés</th><th>Impact confirmé</th><th>Seuil</th><th>Proposition</th><th></th></tr></thead><tbody>
+      ${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.measured}</td><td>${pctOf(r.confirmed, r.measured)}</td><td>${fmtN(r.threshold)}</td>
+        <td>${r.proposed != null ? `<strong>${fmtN(r.threshold)} → ${fmtN(r.proposed)}</strong> <span class="meta">${esc(r.reason)}</span>` : `<span class="meta">${esc(r.reason)}</span>`}</td>
+        <td>${r.proposed != null && admin && r.id ? `<button class="btn small" data-recal="${esc(r.id)}" data-thr="${r.proposed}">Appliquer</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+      ${rows.some(r => r.proposed != null) && !admin ? '<p class="meta">Seul l\'administrateur des opérations peut appliquer un nouveau seuil.</p>' : ''}</div>`;
   }
 
   async function renderBilan() {
@@ -241,6 +255,7 @@
           <select id="bl-desk"><option value="">tous les plateaux</option>${[...new Set(BL.sigs.flatMap(s => (s.evidence.impacts || []).map(i => i.desk)))].sort().map(k => `<option>${esc(k)}</option>`).join('')}</select>
           <button class="btn" id="bl-csv">Exporter le bilan (CSV)</button><span class="meta" id="bl-csv-st"></span></div>` : ''}
         ${!settings().auto_anticipation ? '<div class="msg info">Le bilan est écrit par le robot de collecte : activez l\'anticipation automatique (back-office, onglet Organisation).</div>' : ''}</div>
+      ${recalCard()}
       ${done.length ? `<div class="card"><h2>Par faisceau</h2><div class="scroll"><table class="t"><thead><tr><th>Faisceau</th><th>Bilans</th><th>Événement constaté</th><th>Impact confirmé</th><th>Avance médiane</th><th>Retours</th></tr></thead><tbody>
         ${Object.entries(byPat).sort((a, b) => b[1].length - a[1].length).map(([k, xs]) => `<tr><td>${esc(BL.names[k] || k)}</td>${tally(xs)}</tr>`).join('')}</tbody></table></div></div>
       <div class="card"><h2>Par plateau</h2><div class="scroll"><table class="t"><thead><tr><th>Plateau</th><th>Annonces</th><th>Impact confirmé</th><th>Hausse annoncée (médiane)</th><th>Hausse mesurée (médiane)</th><th>Avance médiane</th><th>Retours</th></tr></thead><tbody>
@@ -248,6 +263,14 @@
       <div class="card"><h2>Annoncé → arrivé → impact</h2>${BL.sigs.length ? `<div class="scroll"><table class="t"><thead><tr><th>Signal</th><th>Annoncé</th><th>Arrivé</th><th>Impact mesuré</th><th>Retour des plateaux</th><th>Bilan</th></tr></thead><tbody>${BL.sigs.slice(0, 60).map(item).join('')}</tbody></table></div>` : '<p class="empty">Aucune pré-alerte sur 60 jours.</p>'}</div>`;
     const btn = $('#bl-csv');
     if (btn) btn.onclick = () => { const n = bilanCsv($('#bl-desk').value); $('#bl-csv-st').textContent = `${n} ligne(s) exportée(s)`; };
+    document.querySelectorAll('[data-recal]').forEach(b => { b.onclick = async () => {
+      b.disabled = true;
+      try {
+        await A.rest(`ops_patterns?id=eq.${q(b.dataset.recal)}`, { method: 'PATCH', body: { threshold: +b.dataset.thr, updated_at: new Date().toISOString() } });
+        const p = BL.pats.find(x => x.id === b.dataset.recal); if (p) p.threshold = +b.dataset.thr;
+        msg('Seuil mis à jour : la prochaine évaluation l\'utilise.', 'ok'); renderBilan();
+      } catch (e) { b.disabled = false; msg(e.message); }
+    }; });
   }
 
   /* ------------------------------------------------ v0.90 : tableau de bord « KPI alertes » (rendu : docs/kpi-lib.js)

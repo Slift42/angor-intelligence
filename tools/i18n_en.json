@@ -2088,5 +2088,20 @@
  "Export pour": "Export for",
  "Exporter le bilan (CSV)": "Export the review (CSV)",
  "ligne(s) exportée(s)": "row(s) exported",
- "tous les plateaux": "all desks"
+ "tous les plateaux": "all desks",
+ ") mais avance médiane de": ") but median lead time of",
+ "Appliquer": "Apply",
+ "Bilans mesurés": "Measured reviews",
+ "Proposition": "Proposal",
+ "Proposé à partir des bilans mesurés sur les KPI et des retours des plateaux (au moins": "Proposed from reviews measured on KPIs and from desk feedback (at least",
+ "Recalage des seuils": "Threshold recalibration",
+ "Seuil": "Threshold",
+ "Seuil mis à jour : la prochaine évaluation l'utilise.": "Threshold updated: the next evaluation will use it.",
+ "Seul l'administrateur des opérations peut appliquer un nouveau seuil.": "Only the operations administrator can apply a new threshold.",
+ "bilans mesurés par faisceau). Rien n'est changé sans votre accord ; un seuil plus haut = moins de pré-alertes, plus bas = plus tôt.": "measured reviews per pattern). Nothing changes without your approval; a higher threshold means fewer early warnings, a lower one means earlier ones.",
+ "impact(s) sur": "impact(s) out of",
+ "pré-alerte(s) sur": "early warning(s) out of",
+ "retour(s) « pas pertinent » sur": "“not relevant” answer(s) out of",
+ "sans impact mesuré": "with no measured impact",
+ "seuil adapté": "threshold fits"
 }

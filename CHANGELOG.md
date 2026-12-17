@@ -4,6 +4,22 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.103 – Recalage des seuils des faisceaux, proposé à partir des bilans
+
+**Utilisateur.** Coordination → onglet **Bilan** : nouvelle carte **Recalage des seuils**. Pour chaque faisceau qui a au
+moins 6 bilans mesurés sur les KPI, Angor propose :
+- **seuil + 1** quand au moins la moitié des pré-alertes n'a eu aucun impact mesuré, ou quand la moitié des retours des
+  plateaux dit « pas pertinent » (moins de pré-alertes) ;
+- **seuil − 1** (jamais sous 2) quand le faisceau est fiable (70 % d'impacts confirmés) mais prévient trop tard
+  (avance médiane sous 12 h) ;
+- sinon « seuil adapté », ou « trop tôt pour conclure ».
+Rien ne change sans accord : l'administrateur des opérations clique sur **Appliquer** ; le robot utilise le nouveau
+seuil dès la collecte suivante. Les chaînes de risque, elles, recalent déjà leurs seuils seules (apprentissage, v0.35).
+
+**Développeur.** `docs/coordination-anticipation.js` : `recalage(sigs, fb, patterns)`, `RECAL_MIN` ; `docs/coordination.js` :
+`recalCard`, bouton `data-recal` (PATCH `ops_patterns.threshold`, admin seulement). Tests sous Node :
+`tests/test_bilan_csv.py`.
+
 ## v0.102 – Export CSV du bilan des anticipations ; noms des faisceaux rétablis
 
 **Utilisateur.** Coordination → onglet **Bilan** : bouton **Exporter le bilan (CSV)**, pour tous les plateaux ou un seul.
