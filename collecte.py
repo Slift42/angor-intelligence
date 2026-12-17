@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
-from veille import (__version__, accounts, agenda, ai, analyste, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, foresight, indicators, jeu_test, legal, notify, providers, robots,
+from veille import (__version__, accounts, agenda, ai, analyste, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, foresight, geoloc, indicators, jeu_test, legal, notify, providers, robots,
                     hotspots, practical, press, profiles, reports, transport,
                     publish, pulse, quality, risk, risk_history, seuils, alertes_sites, source_watch, triage, vault, webhooks)
 from veille.connectors import REGISTRY, Context
@@ -307,6 +307,7 @@ def main():
     stored = list(store["events"].values())
     all_counts = triage.check(stored, now, verified)
     candidates = triage.on_map(stored)
+    geo_quality = geoloc.run(candidates, store["state"], now, log)   # v0.99 : part des incidents placés au pays seul
     log(f"  Contrôle permanent : {len(stored)} fiche(s) en mémoire – {triage.summary(all_counts)}")
     triage.journal(store, now, new_counts, all_counts, stored, alarm_list)
     all_events = dedupe(candidates)
@@ -480,6 +481,7 @@ def main():
                             "news": payload["news"],     # v0.49 : alertes des CERT nationaux (chaîne cyber)
                             "source_quality": payload.get("source_quality"),   # v0.82 : page « Fiabilité »
                             "jeu_test": _safe_jeu_test(store, now),   # v0.84 : fiches relues à la main (même page)
+                            "geoloc": geo_quality,                    # v0.99 : part des incidents « pays seul »
                             "indicators": ind})          # v0.63 : prix du PAM (chaîne vie chère)
     try:  # Angor Coordination : faisceaux d'anticipation évalués par le robot (organisations volontaires seulement)
         coordination.run(payload, agenda_events, settings, log)

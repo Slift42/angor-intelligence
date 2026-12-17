@@ -97,7 +97,7 @@ Sprint 2 (janvier)
 10. 🤖 **Import des sites en CSV** (nom, adresse ou coordonnées, rayon, type) avec géocodage et aperçu avant import.
 11. 🤖 **Seconde lecture par l'IA** des fiches graves (gravité ≥ 3) non recoupées : relecture du résumé de l'article,
     gravité et lieu corrigés ; plafond de dépense ; mesure de l'effet sur le jeu de test.
-12. 🤖 **Lieu tiré de l'article** : pour les fiches placées au centre du pays, extraire la ville citée (IA légère ou
+12. ✅ v0.99 – 🤖 **Lieu tiré de l'article** : pour les fiches placées au centre du pays, extraire la ville citée (IA légère ou
     dictionnaire des villes) ; part des fiches « pays seul » suivie comme indicateur.
 13. ✅ v0.85 – 🤖 **Alertes de seuil** (idée World Monitor) : un pays suivi dont la note change ou dont la tendance passe « en hausse »
     → e-mail ou webhook.
@@ -114,7 +114,7 @@ Sprint 3 (février)
 18. ✅ v0.93 – 🤖 **Vie d'une situation** : mises à jour, statut « en cours / terminée », bilan ; une fiche ne fait plus que vieillir.
 19. 👤🤖 **Plateau pilote** : import de l'historique KPI, onglet Bilan, recalage des seuils des faisceaux ; point juridique
     (contrat de travail, conflit d'intérêts) AVANT tout contact.
-20. 🤖 **Flux ouverts** (idée World Monitor) : JSON et RSS par pays (titres, liens, cotes ; licences respectées) et un
+20. ✅ v0.98 (adaptée à un outil interne : exports CSV, JSON, RSS dans le navigateur, llms.txt) – 🤖 **Flux ouverts** (idée World Monitor) : JSON et RSS par pays (titres, liens, cotes ; licences respectées) et un
     `llms.txt` décrivant les données ; export CSV du bilan des anticipations pour les plateaux.
 21. ✅ v0.94 (👤 décisions d'achat à prendre : Open-Meteo, Cloudflare Radar) – 🤖👤 **Registre des licences** : pour chaque source, usage commercial oui / non / à demander (`config/legal.json`) ;
     mode « commercial » qui coupe les sources non autorisées ; Stef décide des achats (météo, ACLED).

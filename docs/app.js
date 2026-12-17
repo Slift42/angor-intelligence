@@ -180,7 +180,7 @@
       k_multi: 'Recoupées (multi-sources)', k_auto: 'Part de détections auto', c_places: 'Lieux les plus touchés',
       filters: 'Filtres', only_sites: 'Uniquement près de mes sites', hide_auto: 'Masquer les détections automatiques non vérifiées',
       sort_date: 'Plus récentes', sort_sev: 'Plus graves', sort_rel: 'Pertinence (mes sites)', group_sit: 'Situations',
-      n_alerts_sit: (n, g) => `${n} alerte${n > 1 ? 's' : ''} · ${g} situation${g > 1 ? 's' : ''}`, sit_line: (n, p, h) => `+ ${n} autre${n > 1 ? 's' : ''} fiche${n > 1 ? 's' : ''} de la même situation · ${p} · sur ${h} h`, all: 'Tout', none: 'Aucun', export_pdf: 'PDF',
+      n_alerts_sit: (n, g) => `${n} alerte${n > 1 ? 's' : ''} · ${g} situation${g > 1 ? 's' : ''}`, sit_line: (n, p, h) => `+ ${n} autre${n > 1 ? 's' : ''} fiche${n > 1 ? 's' : ''} de la même situation · ${p} · sur ${h} h`, all: 'Tout', none: 'Aucun', export_pdf: 'PDF', exp_title: 'Exporter les fiches', exp_country: 'Exporter (7 jours)', exp_done: n => `${n} fiche(s) exportée(s)`, exp_none: 'Aucune fiche à exporter.',
       n_alerts: n => `${n} alerte${n > 1 ? 's' : ''}`, show_more: n => `Afficher ${n} de plus`,
       no_alerts: 'Aucune alerte ne correspond à ces filtres sur la période.',
       countries_hint: 'Niveau de risque pays de 1 (Minimal) à 5 (Extrême), calculé à partir des avis officiels et de l’activité récente. Cliquez sur un pays pour son rapport.',
@@ -418,7 +418,7 @@
       k_multi: 'Corroborated (multi-source)', k_auto: 'Share of auto-detections', c_places: 'Most affected places',
       filters: 'Filters', only_sites: 'Only near my sites', hide_auto: 'Hide unverified auto-detections',
       sort_date: 'Most recent', sort_sev: 'Most severe', sort_rel: 'Relevance (my sites)', group_sit: 'Situations',
-      n_alerts_sit: (n, g) => `${n} alert${n > 1 ? 's' : ''} · ${g} situation${g > 1 ? 's' : ''}`, sit_line: (n, p, h) => `+ ${n} more item${n > 1 ? 's' : ''} in the same situation · ${p} · over ${h} h`, all: 'All', none: 'None', export_pdf: 'PDF',
+      n_alerts_sit: (n, g) => `${n} alert${n > 1 ? 's' : ''} · ${g} situation${g > 1 ? 's' : ''}`, sit_line: (n, p, h) => `+ ${n} more item${n > 1 ? 's' : ''} in the same situation · ${p} · over ${h} h`, all: 'All', none: 'None', export_pdf: 'PDF', exp_title: 'Export items', exp_country: 'Export (7 days)', exp_done: n => `${n} item(s) exported`, exp_none: 'Nothing to export.',
       n_alerts: n => `${n} alert${n > 1 ? 's' : ''}`, show_more: n => `Show ${n} more`,
       no_alerts: 'No alert matches these filters for the period.',
       countries_hint: 'Country risk level from 1 (Minimal) to 5 (Extreme), computed from official advisories and recent activity. Click a country for its report.',
@@ -1100,6 +1100,7 @@
     renderCountries(); renderNews(); renderSites(); renderOngoing(); renderChrono(); renderLegend(); renderHealth(); renderTabs();
     $('#btn-analytics').innerHTML = icon('chart-column') + `<span>${esc(t('analytics'))}</span>`;
     $('#btn-export').innerHTML = icon('printer') + esc(t('export_pdf'));
+    const ex = $('#btn-export-fmt'); if (ex) { ex.innerHTML = expButtons('data-exp-list'); ex.title = t('exp_title'); }
     if (state.analytics) renderAnalytics();
   }
 
@@ -2125,6 +2126,7 @@
           <div><div class="name">${r ? esc(riskLabel(lvl)) : t('no_data')}</div><div class="desc">${esc(desc)}</div></div></div>
         <div class="site-actions"><a class="btn primary" href="report.html#${iso}" target="_blank" rel="noopener">${icon('file-text')}${t('country_report')}</a>
         <a class="btn" href="brief.html#${iso}" target="_blank" rel="noopener">${icon('plane')}${t('brief')}</a></div>
+        <div class="exp-row" title="${esc(t('exp_title'))}"><span class="hint">${icon('download', 13)} ${esc(t('exp_country'))}</span>${['csv', 'json', 'rss'].map(f => `<button class="btn small ghost" data-exp-country="${iso}" data-fmt="${f}">${f.toUpperCase()}</button>`).join('')}</div>
         ${r && r.basis === 'analyst' ? `<div class="notice" style="border-style:solid">${t('analyst')}</div>` : ''}
         ${r && r.data_quality === 'events-only' ? `<div class="notice">${t('events_only')}</div>` : ''}
       </div>
@@ -2324,6 +2326,40 @@
     const r = Math.round(((n >> 16) & 255) * f), g = Math.round(((n >> 8) & 255) * f), b = Math.round((n & 255) * f);
     return `rgb(${r},${g},${b})`;
   }
+
+  /* v0.98 (plan P0 n° 20, flux ouverts adaptés à un outil interne) : la liste filtrée ou la semaine d'un pays en CSV
+     (tableur), JSON (outils, IA) ou RSS (lecteur de flux). Construit dans le navigateur à partir des fiches déjà
+     chargées : rien de plus n'est publié, les données restent derrière le compte. */
+  const EXP_COLS = ['date_utc', 'titre', 'categorie', 'gravite', 'pays', 'lieu', 'lat', 'lon', 'cote', 'verification', 'detection_auto', 'sources', 'lien'];
+  function expRow(e) {
+    return { date_utc: new Date(e.date).toISOString(), titre: (state.lang === 'fr' ? e.title_fr : e.title_en) || e.title, categorie: catLabel(e.category),
+      gravite: e.severity, pays: e.country || '', lieu: e.place || '', lat: e.lat, lon: e.lon, cote: e.admiralty || '',
+      verification: (e.verified && e.verified.status) || '', detection_auto: isAuto(e) ? 'oui' : 'non', sources: sourceLabel(e), lien: e.url || '' };
+  }
+  function exportEvents(list, fmt, name) {
+    if (!list.length) { toast(t('exp_none')); return; }
+    const rows = list.map(expRow);
+    let body, type;
+    if (fmt === 'csv') {
+      const q = String.fromCharCode(34), cell = v => { const x = v == null ? '' : String(v); return [q, ';', '\n'].some(c => x.includes(c)) ? q + x.split(q).join(q + q) + q : x; };
+      body = '\uFEFF' + [EXP_COLS.join(';'), ...rows.map(r => EXP_COLS.map(k => cell(r[k])).join(';'))].join('\r\n'); type = 'text/csv;charset=utf-8';
+    } else if (fmt === 'json') {
+      body = JSON.stringify({ source: 'Angor Intelligence', generated: new Date().toISOString(), filter: name, items: rows }, null, 1); type = 'application/json';
+    } else {
+      const x = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+      body = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${x('Angor Intelligence – ' + name)}</title><link>${x(location.origin + location.pathname)}</link>` +
+        `<description>${x(t('exp_title'))}</description><lastBuildDate>${new Date().toUTCString()}</lastBuildDate>` +
+        rows.map(r => `<item><title>${x(`[${r.gravite}/4] ${r.titre}`)}</title><link>${x(r.lien)}</link><guid isPermaLink="false">${x(r.lien || r.titre)}</guid>` +
+          `<pubDate>${new Date(r.date_utc).toUTCString()}</pubDate><category>${x(r.categorie)}</category>` +
+          `<description>${x([r.lieu, r.pays, r.cote && 'cote ' + r.cote, r.sources].filter(Boolean).join(' · '))}</description></item>`).join('') + '</channel></rss>';
+      type = 'application/rss+xml';
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type }));
+    a.download = `angor-${String(name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${new Date().toISOString().slice(0, 10)}.${fmt === 'rss' ? 'xml' : fmt}`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast(t('exp_done', rows.length));
+  }
+  const expButtons = attr => ['csv', 'json', 'rss'].map(f => `<button class="btn small ghost" ${attr}="${f}">${f.toUpperCase()}</button>`).join('');
 
   /* ------------------------------------------------------------------ export PDF de la liste */
   function exportList() {
@@ -2602,6 +2638,8 @@
     $('#group-sit').checked = state.groupSits;
     $('#group-sit').addEventListener('change', ev => { state.groupSits = ev.target.checked; store.set('vs-group-sit', state.groupSits); renderAlerts(visible()); });
     $('#btn-export').addEventListener('click', exportList);
+    const exf = $('#btn-export-fmt');
+    if (exf) exf.addEventListener('click', ev => { const b = ev.target.closest('[data-exp-list]'); if (b) exportEvents(sorted(visible()), b.dataset.expList, t('tab_alerts')); });
     $('#alert-list').addEventListener('click', ev => {
       if (ev.target.id === 'more') { state.limit += 60; renderAlerts(visible()); return; }
       const sb = ev.target.closest('[data-sit]');
@@ -2627,6 +2665,9 @@
       }
       const wtd = ev.target.closest('[data-wtd]');
       if (wtd) { const e = EVENTS.find(x => x.id === wtd.dataset.wtd); if (e) { toggleBuddy(true); buddy.focus = e; sendBuddy(t('wtd_q', e.title, e.place || countryName(e.country) || '')); } return; }
+      const exc = ev.target.closest('[data-exp-country]');
+      if (exc) { const iso = exc.dataset.expCountry, since = Date.now() - 7 * 864e5;
+        exportEvents(EVENTS.filter(e => e.country === iso && e._t >= since && !hiddenByReliable(e)).sort((a, b) => b._t - a._t), exc.dataset.fmt, countryName(iso) || iso); return; }
       const wkd = ev.target.closest('[data-wk-day]');
       if (wkd) { const { days, by } = weekData(wkd.dataset.wkIso), i = +wkd.dataset.wkDay, sec = wkd.closest('.wk-sec'), on = wkd.classList.contains('on');
         sec.querySelectorAll('.wk-day.on').forEach(b => b.classList.remove('on'));

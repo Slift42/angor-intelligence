@@ -53,6 +53,21 @@
       ${gaps ? `<h3>${esc(T('Exemples d’écarts (Angor → analyste)'))}</h3><ul class="ex">${gaps}</ul>` : ''}</div>`;
   }
 
+  // v0.99 (P0 n° 12) : part des incidents placés au centre du pays, faute de ville reconnue (veille/geoloc.py)
+  function geoCard(G) {
+    if (!G || !G.total) return '';
+    const hist = (G.historique || []).filter(h => h.part != null).slice(-30);
+    const max = Math.max(0.1, ...hist.map(x => x.part)) * 1.15, w = 300, h = 60;
+    const pts = hist.map((x, i) => `${hist.length > 1 ? Math.round(i * w / (hist.length - 1)) : 0},${Math.round(h - x.part / max * h)}`).join(' ');
+    const spark = hist.length > 1 ? `<svg class="spark" viewBox="-2 -2 ${w + 4} ${h + 4}" preserveAspectRatio="none" role="img" aria-label="${esc(T('Part des incidents placés au pays seul, jour par jour'))}"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/><line x1="0" x2="${w}" y1="${h}" y2="${h}" stroke="var(--line, #ccc)" vector-effect="non-scaling-stroke"/></svg>
+      <p class="hint">${esc(day(hist[0].jour))} → ${esc(day(hist[hist.length - 1].jour))} · 0 – ${esc(pct(max))} · ${esc(T('plus bas, c’est mieux'))}</p>` : '';
+    const top = (items, label) => items && items.length ? `<p class="hint">${esc(T(label))} ${items.map(([k, n]) => `<span translate="no">${esc(k)}</span> (${n})`).join(' · ')}</p>` : '';
+    return `<div class="card" id="geoloc"><h2>${esc(T('Précision des lieux'))}</h2>
+      <p class="hint">${esc(T('Un incident placé au centre du pays, faute de ville reconnue dans l’article, ne peut déclencher aucune alerte de site. Part de ces fiches parmi les incidents affichés sur 7 jours (phénomènes naturels exclus : ils arrivent avec leurs coordonnées).'))}</p>
+      <div class="kpis">${kpi(pct(G.part), 'placés au pays seul')}${kpi(`${G.pays_seul} / ${G.total}`, 'incidents concernés')}${kpi(G.par_article ?? 0, 'précisés grâce à l’article')}</div>
+      ${spark}${top(G.sources, 'Sources les plus concernées :')}${top(G.pays, 'Pays les plus concernés :')}</div>`;
+  }
+
   function render(D) {
     const t = D.total || {}, src = D.sources || {};
     const rows = (D.chaines || []).map(c => `<tr><td>${esc(c.nom)}</td><td class="num">${c.pre}</td><td class="num">${c.pre_ok}</td>
@@ -74,6 +89,7 @@
       <p class="hint ex-note">${esc(T('Derniers exemples, sur les'))} ${D.examples_days || 14} ${esc(T('derniers jours.'))}</p>
       <div class="cols"><div class="card"><h2>${esc(T('Vu venir'))}</h2>${conf}</div><div class="card"><h2>${esc(T('Fausses alertes'))}</h2>${fausses}</div><div class="card"><h2>${esc(T('Non anticipés'))}</h2>${manques}</div></div>
       ${testSet(D.jeu_test)}
+      ${geoCard(D.geoloc)}
       <div class="card"><p class="hint">${esc(T('Méthode complète, sources et limites :'))} <a href="methodologie.html">${esc(T('page Méthode'))}</a>. ${esc(T('Angor est un outil d’aide à la décision : il ne garantit pas l’exhaustivité.'))}</p></div>`;
   }
 

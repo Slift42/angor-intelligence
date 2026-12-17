@@ -2068,5 +2068,14 @@
  "Politique et troubles": "Politics and unrest",
  "Préférences enregistrées. Aucun site dans votre compte : enregistrez-en pour recevoir des alertes.": "Preferences saved. No site in your account: save some to receive alerts.",
  "À partir de quelle gravité": "From which severity",
- "Événements dans le rayon des sites, trajets et points d'intérêt enregistrés dans votre compte. Un e-mail regroupe les nouveautés : au plus un par heure, sauf événement critique. La gravité et les familles valent aussi pour Teams, Slack et le webhook. Un point d'intérêt garde en plus ses propres réglages. Aucune famille cochée = toutes.": "Events within the radius of the sites, routes and points of interest saved in your account. One e-mail groups what is new: at most one per hour, except for critical events. Severity and families also apply to Teams, Slack and the webhook. A point of interest also keeps its own settings. No family ticked = all."
+ "Événements dans le rayon des sites, trajets et points d'intérêt enregistrés dans votre compte. Un e-mail regroupe les nouveautés : au plus un par heure, sauf événement critique. La gravité et les familles valent aussi pour Teams, Slack et le webhook. Un point d'intérêt garde en plus ses propres réglages. Aucune famille cochée = toutes.": "Events within the radius of the sites, routes and points of interest saved in your account. One e-mail groups what is new: at most one per hour, except for critical events. Severity and families also apply to Teams, Slack and the webhook. A point of interest also keeps its own settings. No family ticked = all.",
+ "Part des incidents placés au pays seul, jour par jour": "Share of incidents placed at country level only, day by day",
+ "Pays les plus concernés :": "Most affected countries:",
+ "Précision des lieux": "Location precision",
+ "Sources les plus concernées :": "Most affected sources:",
+ "Un incident placé au centre du pays, faute de ville reconnue dans l’article, ne peut déclencher aucune alerte de site. Part de ces fiches parmi les incidents affichés sur 7 jours (phénomènes naturels exclus : ils arrivent avec leurs coordonnées).": "An incident placed at the centre of the country, because no city was recognised in the article, cannot trigger any site alert. Share of these items among incidents shown over 7 days (natural hazards excluded: they come with their own coordinates).",
+ "incidents concernés": "incidents affected",
+ "placés au pays seul": "country level only",
+ "plus bas, c’est mieux": "lower is better",
+ "précisés grâce à l’article": "located from the article"
 }
