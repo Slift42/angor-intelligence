@@ -463,6 +463,7 @@ def main():
         econ_by_country.setdefault(e["country"], []).append(e)
     publish.write_js("econ.js", "VS_ECON", {"generated": now_iso(), "countries": econ_by_country})
     publish.write_cities()
+    publish.write_towns()  # import des sites en CSV (v0.104)
     acc = settings.get("accounts") or {}
     publish.write_js("config.js", "VS_CONFIG", {  # réglages publics lus par les pages Compte et Administration
         "product_name": product, "ai_url": settings.get("ai_url") or settings.get("buddy_url", ""),

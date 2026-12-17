@@ -67,6 +67,7 @@ Produit par `veille/model.py → make_event`, complété au fil de la chaîne. C
 | `traffic.js` | `VS_TRAFFIC` | `traffic.py` | 30 min | espace Trafic |
 | `econ.js` | `VS_ECON` | `collecte.py` | 30 min | rapport pays |
 | `cities.js` | `VS_CITIES` | `publish.write_cities` (GeoNames) | 30 min | recherche, Travel buddy |
+| `villes.js` | `VS_VILLES` | `publish.write_towns` (GeoNames, CC BY 4.0) | 30 min | import des sites en CSV : `[nom, ISO2, lat, lon, population, "autre nom\|autre nom"]`, villes de plus de 15 000 habitants, chargé à l'ouverture de l'import (v0.104) |
 | `config.js` | `VS_CONFIG` | `collecte.py` | 30 min | comptes, trafic (aucun secret : URL et clé **publique** Supabase seulement) |
 | `providers.js` | `VS_PROVIDERS` | `veille/providers.py` | 30 min | `categories`, `groups`, `tiers` (config/providers.json), `registered` (fiches inscrites : id, name, web, hq, countries, categories, tier, score), `providers` (repérés par Angor, niveau E : name, web, hq, regions, categories, note) et `local` (par pays) ; `services` = ancien nom des catégories |
 | `fiabilite.js` | `VS_FIAB` | `veille/fiabilite.py` (étape des chaînes) | 30 min | page « Fiabilité mesurée » : `total`, `chaines`, `confirmees`, `non_confirmees`, `manques`, `sources`, et `jeu_test` (v0.84 ; `null` sans fiche relue) : `n`, `mesure` (faux sous 30 fiches), `publie` et `regles` (taux `{ok, n, taux, bas, haut}`), `historique` par mois, `recul`, `erreurs` ; réservé aux comptes validés |
@@ -206,7 +207,7 @@ En ligne (robot GitHub Actions, `VS_PUBLIC=1`) et comptes configurés, `veille/v
 
 | Publics (GitHub Pages) | Réservés (Supabase Storage, compartiment privé `angor-data`) |
 |---|---|
-| `config.js`, `countries.js`, `legal.js`, `providers.js`, `cities.js`, `factbook.js`, `guides.js`, `history/`, `guest.js`, `foresight_method.js`, `couverture.js` (v0.88 : pays mal couverts, codes et comptes seulement) | tout le reste : `data.js`, `events.geojson`, `reports.js`, `early_warning.js`, `early_warning/`, `foresight.js`, `calendar.js`, `econ.js`, `profiles.js`, `practical.js`, `health.js`, `traffic.js`, `country/`, `archive/` |
+| `config.js`, `countries.js`, `legal.js`, `providers.js`, `cities.js`, `villes.js`, `factbook.js`, `guides.js`, `history/`, `guest.js`, `foresight_method.js`, `couverture.js` (v0.88 : pays mal couverts, codes et comptes seulement) | tout le reste : `data.js`, `events.geojson`, `reports.js`, `early_warning.js`, `early_warning/`, `foresight.js`, `calendar.js`, `econ.js`, `profiles.js`, `practical.js`, `health.js`, `traffic.js`, `country/`, `archive/` |
 
 `guest.js` = carte des visiteurs (7 jours, champs : id, catégorie, gravité, titre, date, position, lieu, pays, précision,
 fiabilité). Les fichiers réservés sont envoyés s'ils ont changé (`data/vault_manifest.json`), puis retirés de `docs/data`

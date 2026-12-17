@@ -17,7 +17,7 @@
   const BUCKET = CFG.vault && CFG.vault.bucket;
   const active = !!(BUCKET && A && A.enabled);
   // même liste que veille/vault.py (PUBLIC, PUBLIC_DIRS)
-  const PUBLIC = new Set(['config.js', 'countries.js', 'legal.js', 'providers.js', 'cities.js', 'factbook.js', 'guides.js', 'guest.js']);
+  const PUBLIC = new Set(['config.js', 'countries.js', 'legal.js', 'providers.js', 'cities.js', 'villes.js', 'factbook.js', 'guides.js', 'guest.js']);
   const MISSING = { 'data.js': 'VS_DATA_MISSING', 'profiles.js': 'VS_PROFILES_MISSING', 'econ.js': 'VS_ECON_MISSING' };
   const need = ((me && me.dataset.need) || '').split(/\s+/).filter(Boolean);
   const guestFile = me && me.dataset.guest;

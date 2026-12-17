@@ -4,6 +4,26 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.104 – Import des sites en CSV, avec contrôle et aperçu
+
+**Utilisateur.** Mes analyses → Sites et points d'intérêt → **Importer (CSV)** (P0 n° 10) : une liste de sites tenue dans
+Excel est ajoutée en une fois.
+- Colonnes en français ou en anglais : nom, puis ville et pays, ou latitude et longitude ; en option adresse, code postal,
+  rayon, type (site ou point d'intérêt), gravité minimale. **Modèle CSV** à télécharger ; 1 000 lignes au plus par fichier.
+- **Aperçu avant import**, ligne par ligne : lieu retenu, rayon, type, contrôle. Les villes homonymes sont à choisir dans une
+  liste ; latitude et longitude inversées, point dans un autre pays que celui annoncé et doublons sont signalés et décochés.
+- Sans coordonnées, le site est placé au **centre de la ville** (villes de plus de 15 000 habitants, monde entier) ; le
+  fichier est lu dans le navigateur et n'est pas envoyé.
+- **Adresses en France** : localisation exacte par le service gratuit de l'IGN (Géoplateforme), à la demande. Le bouton
+  n'apparaît qu'une fois ce service déclaré dans `config/legal.json` (à faire par Stef).
+- Avec un compte, une case enregistre aussi les sites dans le compte, ce qui est nécessaire aux alertes envoyées par le robot.
+
+**Sources.** 11 médias au catalogue, 10 petits pays : Antigua-et-Barbuda, Cap-Vert (2), Eswatini, Guam, îles Caïmans, îles
+Salomon, Maurice, Samoa, São Tomé-et-Príncipe, Timor oriental.
+
+**Développeur.** Nouveau `docs/import-sites.js` (`AngorImport.open`), `openImport()` dans `app.js` ; `publish.write_towns` →
+`docs/data/villes.js` (GeoNames, public, chargé à l'ouverture de l'import). Aucun SQL. Tests : `tests/test_import_sites.py`.
+
 ## v0.103 – Recalage des seuils des faisceaux, proposé à partir des bilans
 
 **Utilisateur.** Coordination → onglet **Bilan** : nouvelle carte **Recalage des seuils**. Pour chaque faisceau qui a au

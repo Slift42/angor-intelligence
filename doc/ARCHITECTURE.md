@@ -142,7 +142,7 @@ Détails : [FRONTEND.md](FRONTEND.md).
 
 | Page | Scripts | Rôle |
 |---|---|---|
-| `index.html` | `app.js` (+ `ew.js`, `gonogo.js`, `account.js`) | Carte et tous les onglets |
+| `index.html` | `app.js` (+ `ew.js`, `gonogo.js`, `import-sites.js`, `account.js`) | Carte et tous les onglets |
 | `report.html` | `report.js`, `dossier.css` | Rapport pays (écran + PDF A4) |
 | `brief.html` | `brief.js`, `report.css` | Brief de mission |
 | `aide.html` | — | Aide utilisateur |

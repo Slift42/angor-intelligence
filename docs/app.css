@@ -1176,3 +1176,24 @@ body.guest .top-right { margin-left: auto; }
 .exp-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
 .d-head .exp-row { display: flex; margin-top: 8px; }
 .exp-row .btn.small { padding: 3px 8px; font-size: 11.5px; }
+
+/* ---------- import des sites en CSV (v0.104, import-sites.js) ---------- */
+.imp-dlg { width: min(960px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 16px; border: 1px solid var(--line-2); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink); box-shadow: var(--shadow); overflow: auto; }
+.imp-dlg::backdrop { background: rgba(13, 24, 40, .55); }
+.imp-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.imp-head h2 { margin: 0; font-size: 17px; }
+.imp-dlg .site-actions { align-items: center; margin: 12px 0; }
+.imp-file { font-size: 12.5px; font-weight: 600; max-width: 100%; }
+.imp-file input { max-width: 100%; font-weight: 400; }
+.imp-msg { margin: 8px 0; padding: 8px 10px; border-left: 3px solid var(--sev3); background: var(--surface-2); font-size: 13px; }
+.imp-geo { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.imp-geo .hint { flex: 1 1 260px; }
+.imp-scroll { overflow: auto; max-height: 48dvh; border: 1px solid var(--line); border-radius: 8px; }
+.imp-scroll table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: 12.5px; }
+.imp-scroll th { position: sticky; top: 0; background: var(--surface-2); text-align: left; padding: 6px 8px; z-index: 1; }
+.imp-scroll td { border-top: 1px solid var(--line); padding: 6px 8px; vertical-align: top; }
+.imp-scroll select { max-width: 220px; background: var(--surface); color: var(--ink); border: 1px solid var(--line-2); border-radius: 6px; height: 28px; }
+.imp-xy { color: var(--muted); font-family: var(--mono); font-size: 11.5px; }
+.imp-st.choose, .imp-st.check { color: var(--sev3); } .imp-st.error { color: var(--sev4); } .imp-st.dup { color: var(--muted); }
+.imp-acc { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 13px; }

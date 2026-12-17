@@ -33,7 +33,7 @@ from .config import ROOT, secret
 
 BUCKET = "angor-data"
 OUT = publish.OUT_DIR
-PUBLIC = {"config.js", "countries.js", "legal.js", "providers.js", "cities.js", "factbook.js", "guides.js", "guest.js",
+PUBLIC = {"config.js", "countries.js", "legal.js", "providers.js", "cities.js", "villes.js", "factbook.js", "guides.js", "guest.js",
           "foresight_method.js",  # méthode des tendances : publique (page methodologie.html), les tendances restent réservées
           "couverture.js"}  # v0.88 : pays mal couverts (codes et comptes seulement), lu par les séances autonomes
 PUBLIC_DIRS = {"history"}

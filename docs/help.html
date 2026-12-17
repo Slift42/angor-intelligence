@@ -285,6 +285,11 @@ footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 2
     <h3>Add a site</h3>
     <ol><li>Tab <strong>My sites</strong> → <strong>Add a site</strong>.</li><li>Click on the map at the site's location.</li><li>Give a name and a vigilance radius (in km) → <strong>Save</strong>.</li></ol>
     <p>Alerts within the radius are flagged everywhere (◉ site name · distance), counted in the tab and filterable (“only near my sites”).</p>
+    <h3>Import a list of sites (CSV)</h3>
+    <ol><li>Tab <strong>My sites</strong> → <strong>Import (CSV)</strong>, then download the <strong>CSV template</strong> and fill it in with Excel (save it as “CSV UTF-8”).</li>
+      <li>One row per site: a name, then the city and country, or the latitude and longitude. Optional: address, postcode, radius (km), type (site or point of interest) and minimum severity.</li>
+      <li>Choose the file: a preview shows the place used for each row. Cities sharing a name, doubtful coordinates and duplicates are flagged and left unticked. Check, then click <strong>Import</strong>.</li></ol>
+    <p>Without coordinates, the site is placed at the city centre (cities of more than 15,000 inhabitants): allow a wide enough radius. When the button <strong>Locate addresses in France</strong> is offered, it sends the addresses concerned, never the site names, to the geocoding service of IGN, the French mapping agency. With an account, a tick box also saves the sites in the account, which is required to receive alerts.</p>
     <h3>Add a monitored journey</h3>
     <p>A journey is a vigilance band around a route, for example Lagos – Abuja by road.</p>
     <ol><li><strong>Add a journey</strong> → name, departure city, optional stops (separated by commas), arrival city, vigilance width (km on either side) → <strong>Save</strong> ;</li>

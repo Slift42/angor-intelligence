@@ -191,7 +191,7 @@
       poi_types: 'Types de risques suivis', poi_types_hint: 'Rien de coché : tous les types. Cliquez sur un groupe pour tout cocher ou décocher.',
       poi_minsev: 'Gravité minimale', poi_all: 'Tout cocher', poi_none: 'Tout décocher', poi_badge: 'Point d’intérêt', poi_all_types: 'tous les risques',
       poi_name: 'Nom du point d’intérêt',
-      add_site: 'Ajouter un site', export_sites: 'Exporter (sites.json)', site_name: 'Nom du site', site_radius: 'Rayon de vigilance (km)',
+      add_site: 'Ajouter un site', import_sites: 'Importer (CSV)', export_sites: 'Exporter (sites.json)', site_name: 'Nom du site', site_radius: 'Rayon de vigilance (km)',
       save: 'Enregistrer', cancel: 'Annuler', pick_site: 'Cliquez sur la carte pour placer le site', site_saved: 'Site enregistré dans ce navigateur',
       site_config: 'Défini dans config/sites.json', site_local: 'Ajouté dans ce navigateur', delete: 'Supprimer',
       hits: n => n ? `${n} alerte${n > 1 ? 's' : ''} dans le rayon` : 'Aucune alerte dans le rayon', radius: 'rayon',
@@ -429,7 +429,7 @@
       poi_types: 'Risk types followed', poi_types_hint: 'Nothing ticked: every type. Click a group to tick or untick it all.',
       poi_minsev: 'Minimum severity', poi_all: 'Tick all', poi_none: 'Untick all', poi_badge: 'Point of interest', poi_all_types: 'all risks',
       poi_name: 'Point of interest name',
-      add_site: 'Add a site', export_sites: 'Export (sites.json)', site_name: 'Site name', site_radius: 'Watch radius (km)',
+      add_site: 'Add a site', import_sites: 'Import (CSV)', export_sites: 'Export (sites.json)', site_name: 'Site name', site_radius: 'Watch radius (km)',
       save: 'Save', cancel: 'Cancel', pick_site: 'Click on the map to place the site', site_saved: 'Site saved in this browser',
       site_config: 'Defined in config/sites.json', site_local: 'Added in this browser', delete: 'Delete',
       hits: n => n ? `${n} alert${n > 1 ? 's' : ''} within radius` : 'No alert within radius', radius: 'radius',
@@ -1947,6 +1947,7 @@
   function renderSites() {
     $('#btn-add-site').innerHTML = icon('plus') + esc(t('add_site'));
     $('#btn-export-sites').innerHTML = icon('download') + esc(t('export_sites'));
+    $('#btn-import-sites').innerHTML = icon('layers') + esc(t('import_sites'));
     const win = EVENTS.filter(inWindow);
     $('#btn-add-poi').innerHTML = icon('crosshair') + esc(t('add_poi'));
     $('#site-list').innerHTML = allSites().map(s => {
@@ -2813,12 +2814,28 @@
       if (del) { state.localSites.splice(+del.dataset.del.slice(1), 1); store.set('vs-sites', state.localSites); computeProximity(); renderAll(); return; }
       const row = ev.target.closest('.site-row'); if (row) { map.flyTo([+row.dataset.lat, +row.dataset.lon], 9, { duration: 0.8 }); closePanelMobile(); }
     });
+    $('#btn-import-sites').addEventListener('click', openImport);
     $('#btn-export-sites').addEventListener('click', () => {
       const sites = allSites().map(({ origin, key, ...s }) => s);
       const corridors = allCorridors().map(({ origin, key, kind, radius_km, ...c }) => ({ ...c, buffer_km: c.buffer_km || radius_km }));
       const blob = new Blob([JSON.stringify({ sites, corridors }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'sites.local.json';
       document.body.appendChild(a); a.click(); a.remove(); toast(t('export_done'), 6000);
+    });
+  }
+  /** Import des sites en CSV (v0.104) : lecture, contrôle et aperçu dans import-sites.js ; ici, l'ajout au navigateur et au compte. */
+  function openImport() {
+    const A = window.AngorAccount, p = ACC.profile;
+    window.AngorImport.open({
+      lang: state.lang, countries: Object.values(countryProps), aliases: ALIASES, countryAt: countryAtPoint, existing: allSites, load: loadScript, toast,
+      add(sites) {
+        state.localSites.push(...sites); store.set('vs-sites', state.localSites); computeProximity(); renderAll();
+        map.flyToBounds(L.latLngBounds(sites.map(s => [s.lat, s.lon])), { padding: [60, 60], maxZoom: 9, duration: 0.8 });
+      },
+      account: A && p && p.status === 'approved' ? async sites => {   // profil relu : on complète, sans écraser un ajout fait ailleurs
+        const cur = (await A.profile()).sites || [], key = s => `${s.name}|${s.lat}|${s.lon}`, seen = new Set(cur.map(key));
+        ACC.profile = await A.updateProfile({ sites: cur.concat(sites.filter(s => !seen.has(key(s)))) }) || ACC.profile;
+      } : null,
     });
   }
   function stopPicking() { state.picking = false; $('#app').classList.remove('picking'); $('#toast').hidden = true; }
