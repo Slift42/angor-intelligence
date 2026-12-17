@@ -4,6 +4,18 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.106 – Langues des preuves : mesurer l'apport de la presse non anglaise et non française
+
+**Utilisateur.** Page « Fiabilité mesurée » : nouvelle carte **Langues des preuves**. Pour les prévisions des chaînes
+confirmées sur 14 jours, la langue des articles qui les ont confirmées, et combien l'ont été grâce à un mot de la langue
+(la catégorie seule ne suffisait pas). C'est la mesure prévue le 03/12 : une langue durablement absente signale une
+presse qui manque. Le journal de collecte donne la même ligne (« Apprentissage, langues des preuves »).
+Les preuves écrites avant cette version n'ont pas de langue : la mesure se remplit au fil des vérifications.
+
+**Développeur.** `veille/foresight_verif.py` : `observed` garde `lang` ; preuves `{…, lang, par}` (`_how` : « categorie »
+ou « mot ») ; `languages(ledger, now, days=14)` ajouté au bilan (`b["langues"]`), publié dans `docs/data/fiabilite.js`.
+Tests : `tests/test_langues_preuves.py`.
+
 ## v0.105 – Hors ligne plus fiable ; Wikipédia relu
 
 **Utilisateur.**

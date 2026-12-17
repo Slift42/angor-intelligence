@@ -171,7 +171,8 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - ✅ chaînes France faites le 07/12 (v0.50) ; chaînes sécurité sans mots : laissées à la catégorie seule (décision
   motivée dans `doc/FORESIGHT_APPRENTISSAGE.md`), à revoir si la production montre des incidents manqués faute de
   catégorie ;
-- mesurer en production, après 2 semaines, la part des confirmations obtenues par un mot non anglais ou non français
+- ✅ v0.106 (mesure en place, carte « Langues des preuves » de la page Fiabilité ; lire les chiffres fin décembre) –
+  mesurer en production, après 2 semaines, la part des confirmations obtenues par un mot non anglais ou non français
   (preuves du registre) ; si elle reste nulle pour une langue, c'est que la presse de cette langue manque (axe C) ;
 - sources encore à trouver : MARAD/MSCI (avis maritimes américains : abonnement GovDelivery, pas de flux RSS public
   trouvé le 03/12 ; fait depuis en v0.39), NGA ASAM (fait le 04/12, PR n° 16 ; l'API `msi.nga.mil` répond 503 aux machines de GitHub depuis

@@ -202,7 +202,7 @@ def observed(events):
         if t is None:
             continue
         out.append({"id": e.get("id"), "cat": e.get("category"), "t": t, "lat": la, "lon": lo,
-                    "pays_seul": e.get("precision") == "country",
+                    "pays_seul": e.get("precision") == "country", "lang": str(e.get("lang") or "")[:5],
                     "pays": str(e.get("country") or "").upper(),
                     "txt": _norm(f"{e.get('title') or ''} {e.get('summary') or ''}"), "title": (e.get("title") or "")[:140],
                     "source": e.get("source"), "sev": int(e.get("severity") or 0), "routine": bool(ROUTINE.search(names))})
@@ -222,6 +222,35 @@ def _matches(inc, spec):
     if inc.get("routine"):   # v0.68 : flux routier → seulement par les mots
         return bool(words) and word_match(inc["txt"], words, exclude)
     return (inc["cat"] in cats) or word_match(inc["txt"], words, exclude)
+
+
+def _how(inc, spec):
+    """« categorie » si la catégorie seule suffisait à rattacher l'incident à la chaîne, sinon « mot »."""
+    if spec.get("mots_requis") or inc.get("routine"):
+        return "mot"
+    return "categorie" if inc["cat"] in set(spec.get("categories") or []) else "mot"
+
+
+def languages(ledger, now, days=14):
+    """Preuves des prévisions confirmées (automatiquement) sur `days` jours : par langue d'article, et parmi elles celles
+    trouvées par un mot (la catégorie ne suffisait pas). Une langue à zéro durablement = presse de cette langue absente."""
+    since = now.timestamp() - days * 86400
+    by_lang, by_word, n, known = {}, {}, 0, 0
+    for p in ledger.get("predictions") or []:
+        if p.get("issue") != "confirmee" or p.get("humain") or (p.get("verifie") or 0) < since:
+            continue
+        n += 1
+        for pr in p.get("preuves") or []:
+            if "par" not in pr:          # preuve écrite avant la v0.106
+                continue
+            known += 1
+            lang = pr.get("lang") or "?"
+            by_lang[lang] = by_lang.get(lang, 0) + 1
+            if pr["par"] == "mot":
+                by_word[lang] = by_word.get(lang, 0) + 1
+    order = sorted(by_lang, key=lambda k: -by_lang[k])
+    return {"jours": days, "confirmees": n, "preuves": known,
+            "langues": [{"lang": k, "preuves": by_lang[k], "par_mot": by_word.get(k, 0)} for k in order]}
 
 
 def _spec(chain):
@@ -255,7 +284,10 @@ def verify(ledger, chains_by_code, incidents, now):
         covered = any(i["pays"] == pays for i in fam if nows - COVER_DAYS * 86400 <= i["t"]) or \
             sum(1 for i in incidents if i["pays"] == pays and nows - COVER_DAYS * 86400 <= i["t"]) >= COVER_TOTAL
         p["issue"] = "confirmee" if hits else "non_confirmee" if covered else "non_verifiable"
-        p["preuves"] = [{"titre": i["title"], "source": i["source"], "id": i["id"]} for i in hits[:3]]
+        # v0.106 : langue de l'article et ce qui l'a rattaché à la chaîne (catégorie ou mot), pour mesurer l'apport des
+        # mots non anglais et non français (P1 du 03/12)
+        p["preuves"] = [{"titre": i["title"], "source": i["source"], "id": i["id"], "lang": i.get("lang") or "",
+                         "par": _how(i, sp)} for i in hits[:3]]
         p["verifie"] = nows
         n += 1
     return n
@@ -533,6 +565,11 @@ def run(results, chains_list, points_by_chain, events, now, log, data_dir, deliv
         names = {c["code"]: (c.get("nom") or {}).get("fr") for c in chains_list}
         b = bilan(ledger, stats, names, now, verdicts=verdicts)
         b["pistes"] = leads(ledger, names, now)
+        b["langues"] = languages(ledger, now)
+        lg = b["langues"]
+        if lg["preuves"]:
+            log("  Apprentissage, langues des preuves (14 j) : " + ", ".join(
+                f"{x['lang']} {x['preuves']} (dont {x['par_mot']} par un mot)" for x in lg["langues"][:8]))
         week_ago = (now - timedelta(days=7)).date().isoformat()
         last7 = [f"{code} : {h['raison']}" for code, L in learning.items() if isinstance(L, dict)
                  for h in L.get("historique") or [] if h.get("date", "") >= week_ago]

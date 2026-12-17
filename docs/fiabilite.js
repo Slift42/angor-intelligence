@@ -76,6 +76,19 @@
       <div class="kpis">${kpi(R.relues, 'fiches relues')}${kpi(R.baissees ?? 0, 'gravités abaissées')}${kpi(R.montees ?? 0, 'gravités relevées')}${kpi(R.douteuses ?? 0, 'jugées douteuses')}${kpi(R.lieux ?? 0, 'lieux précisés')}</div></div>`;
   }
 
+  // v0.106 : langues des articles qui ont confirmé les prévisions (preuves du registre, 14 jours)
+  function langCard(G) {
+    if (!G || !G.preuves) return '';
+    let names = null;
+    try { names = new Intl.DisplayNames([document.documentElement.lang || 'fr'], { type: 'language' }); } catch (e) { /* ancien navigateur */ }
+    const nm = k => k === '?' ? T('inconnue') : (names && names.of(k)) || k;
+    return `<div class="card" id="langues"><h2>${esc(T('Langues des preuves'))}</h2>
+      <p class="hint">${esc(T('Langue des articles qui ont confirmé les prévisions des chaînes sur 14 jours, et combien ont été trouvés grâce à un mot de la langue (la catégorie seule ne suffisait pas). Une langue toujours absente signale une presse qui manque.'))}</p>
+      <div class="scroll"><table class="fb"><thead><tr><th>${esc(T('Langue'))}</th><th class="num">${esc(T('Preuves'))}</th><th class="num">${esc(T('dont par un mot'))}</th></tr></thead><tbody>
+      ${G.langues.map(x => `<tr><td>${esc(nm(x.lang))}</td><td class="num">${x.preuves}</td><td class="num">${x.par_mot}</td></tr>`).join('')}</tbody></table></div>
+      <p class="hint">${esc(T('Prévisions confirmées :'))} ${G.confirmees} · ${esc(T('preuves datées d’après la v0.106 :'))} ${G.preuves}</p></div>`;
+  }
+
   function render(D) {
     const t = D.total || {}, src = D.sources || {};
     const rows = (D.chaines || []).map(c => `<tr><td>${esc(c.nom)}</td><td class="num">${c.pre}</td><td class="num">${c.pre_ok}</td>
@@ -99,6 +112,7 @@
       ${testSet(D.jeu_test)}
       ${geoCard(D.geoloc)}
       ${relCard(D.relecture)}
+      ${langCard(D.langues)}
       <div class="card"><p class="hint">${esc(T('Méthode complète, sources et limites :'))} <a href="methodologie.html">${esc(T('page Méthode'))}</a>. ${esc(T('Angor est un outil d’aide à la décision : il ne garantit pas l’exhaustivité.'))}</p></div>`;
   }
 

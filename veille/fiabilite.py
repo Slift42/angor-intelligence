@@ -61,6 +61,7 @@ def payload(bilan, names, source_quality, now, jeu=None, geoloc=None, relecture=
         "sources": {"suivies": len(sq), "penalisees": down, "renforcees": up},
         "min_verified": MIN_VERIFIED,
         "jeu_test": jeu,
+        "langues": bilan.get("langues"),   # v0.106 : langues des preuves des prévisions confirmées (foresight_verif)
         "geoloc": geoloc,   # v0.99 : part des incidents placés au pays seul (veille/geoloc.py)
         "relecture": relecture,   # v0.101 : seconde lecture des fiches graves non recoupées (veille/relecture.py)
     }
