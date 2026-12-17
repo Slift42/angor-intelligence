@@ -615,8 +615,8 @@ for _iso, _items in AJOUTS_V100.items():
 
 # ---------------------------------------------------------------- ajouts v0.104 (séance autonome du 17/12/2026, 12 h)
 # Petits pays et îles qui n'avaient que 3 ou 4 médias. Publications de 2026 vues par recherche web : Antigua.news et Cayman
-# Marl Road (décembre), A Nação, Balai, Tavuli News, RTP África. Pages trouvées sans date lisible (activité à confirmer par
-# le robot, « médias muets ») : Samoa Global News, Eswatini Observer, ION News, Diligente, Pacific Island Times.
+# Marl Road (décembre), A Nação, Balai, Tavuli News. Pages trouvées sans date lisible (activité à confirmer par
+# le robot, « médias muets ») : RTP África, Samoa Global News, Eswatini Observer, ION News, Diligente, Pacific Island Times.
 # D : Eswatini Observer, journal détenu par un fonds de la monarchie.
 AJOUTS_V104 = {
  "AG": [("Antigua.news", "antigua.news", "en", "", "C")],
