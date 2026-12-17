@@ -223,6 +223,11 @@ def _combine(group):
         else primary.get("confidence", "low")
     primary["date"] = max(g["date"] for g in group)  # dernière information connue
     primary["start"] = min(g.get("start") or g["date"] for g in group)
+    rep = [g["reported"] for g in group if g.get("reported")]
+    if rep:
+        primary["reported"] = max(rep)   # dernier article publié (date d'incident ≠ date de publication, v0.123)
+    if any(not (g.get("dating") or {}).get("late") for g in group) and (primary.get("dating") or {}).get("late"):
+        primary["dating"] = {k: v for k, v in primary["dating"].items() if k != "late"}   # une source récente : fait récent
     if not primary.get("headline"):
         primary["headline"] = next((g.get("headline") for g in group if g.get("headline")), "")
     primary["merged"] = list(dict.fromkeys(list(primary.get("merged") or []) +
