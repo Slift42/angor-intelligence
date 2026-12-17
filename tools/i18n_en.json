@@ -2084,5 +2084,9 @@
  "gravités abaissées": "severities lowered",
  "gravités relevées": "severities raised",
  "jugées douteuses": "judged doubtful",
- "lieux précisés": "locations refined"
+ "lieux précisés": "locations refined",
+ "Export pour": "Export for",
+ "Exporter le bilan (CSV)": "Export the review (CSV)",
+ "ligne(s) exportée(s)": "row(s) exported",
+ "tous les plateaux": "all desks"
 }
