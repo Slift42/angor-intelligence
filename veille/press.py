@@ -2007,14 +2007,41 @@ def ai_location(ai, it, iso, cat, gaz, countries, log=None):
     return loc
 
 
+def incident_span(items):
+    """Début et fin de l'incident : une heure de publication le jour même vaut mieux que le midi conventionnel d'un
+    article redaté (on n'en connaît que le jour)."""
+    days = [x["event_dt"] for x in items]
+    exact = [x["event_dt"] for x in items if x["event_dt"] == x["date"]]
+    lo, hi = min(days), max(days)
+    lo_x = [d for d in exact if d.date() == lo.date()]
+    hi_x = [d for d in exact if d.date() == hi.date()]
+    return (min(lo_x) if lo_x else lo), (max(hi_x) if hi_x else hi)
+
+
+def dating_summary(ds):
+    """Base de la date d'une fiche à partir des datations de ses articles : la plus sûre l'emporte."""
+    order = ["recoupee", "texte", "ia", "article"]
+    best = min(ds, key=lambda d: order.index(d["basis"]))
+    out = {"basis": best["basis"]}
+    if best.get("evidence"):
+        out["evidence"] = best["evidence"][:40]
+    if any(d["check"] for d in ds):
+        out["check"] = True
+    if all(d["late"] for d in ds):
+        out["late"] = True   # tous les articles racontent un fait antérieur de plus de 2 jours
+    return out
+
+
 def build(press_items, econ_items, countries, log, now, ai_results=None):
     """Transforme les titres collectés en : événements cartographiés, articles du Fil, veille économique."""
     import hashlib
+    from . import datation
     from .model import make_event, to_iso
 
     gaz = gazetteer(countries, log) if press_items else None
 
     seen, news, groups = set(), [], {}
+    dstat = {"redated": 0, "crossed": 0, "conflict": 0, "late": 0}
     for it in press_items:
         key = norm(it["title"])[:120]
         if key in seen:
@@ -2045,6 +2072,16 @@ def build(press_items, econ_items, countries, log, now, ai_results=None):
             elif it.get("country_hint"):
                 loc = {"country": it["country_hint"]}
         it["lang"] = item_lang(it)
+        # date de l'incident, pas de l'article : texte et IA recoupés (veille/datation.py, v0.123)
+        it["date"] = datation._utc(it["date"])
+        dd = datation.decide(it["date"], datation.from_text(f"{it['title']} {it.get('snippet') or ''}", it["date"]),
+                             (ai or {}).get("event_date"))
+        it["event_dt"], it["_dating"] = datation.incident_dt(it["date"], dd["day"]), dd
+        redated = it["event_dt"].date() != it["date"].date()
+        dstat["redated"] += redated
+        dstat["crossed"] += dd["basis"] == "recoupee"
+        dstat["conflict"] += dd["check"] and dd["basis"] != "article"
+        dstat["late"] += dd["late"]
         loc = refine_location(loc, it, gaz, countries, log)
         uid = hashlib.sha1(key.encode()).hexdigest()[:12]
         if ai:  # titres traduits par l'IA (affichés dans la langue de la plateforme)
@@ -2054,11 +2091,12 @@ def build(press_items, econ_items, countries, log, now, ai_results=None):
                      "summary_en": (ai or {}).get("summary_en", ""),
                      "date": to_iso(it["date"]), "lang": it.get("lang", ""), "category": cat, "severity": sev,
                      **({"announced": ai["announced_date"]} if ai and ai.get("announced_date") else {}),
+                     **({"event_date": dd["day"].isoformat()} if redated else {}), **({"late": True} if dd["late"] else {}),
                      "country": (loc or {}).get("country"), "place": (loc or {}).get("place", ""),
                      **({"context": ctx} if ctx else {})})
         if loc and "lat" in loc and not ctx:
             family = FAMILY.get(cat, cat)
-            gkey = f"{loc['country']}-{norm(loc['place'])}-{family}-{it['date']:%Y%m%d}"
+            gkey = f"{loc['country']}-{norm(loc['place'])}-{family}-{it['event_dt']:%Y%m%d}"   # jour de l'incident
             g = groups.setdefault(gkey, {"loc": loc, "cat": cat, "sev": sev, "items": [], "outlets": set()})
             if PRIORITY.index(cat) < PRIORITY.index(g["cat"]):
                 g["cat"] = cat
@@ -2077,22 +2115,26 @@ def build(press_items, econ_items, countries, log, now, ai_results=None):
 
     events = []
     for gkey, g in groups.items():
-        items = sorted(g["items"], key=lambda x: x["date"])
+        items = sorted(g["items"], key=lambda x: (x["event_dt"], x["date"]))
         n = len(g["outlets"])
         conf = "high" if n >= 4 else "medium" if n >= 2 else "low"
-        first, last = items[0], items[-1]
+        first = items[0]
         uid = hashlib.sha1(gkey.encode()).hexdigest()[:14]
+        span = incident_span(items)
         ev = make_event(
             id=f"press-{uid}", source="Press", category=g["cat"], severity=g["sev"],
             title=first["title"], summary=g.get("summary") or f"Detected in local and international press ({n} outlet(s)). "
                                          f"Location and category inferred automatically from headlines.",
-            date=to_iso(last["date"]), start=to_iso(first["date"]), lat=g["loc"]["lat"], lon=g["loc"]["lon"],
+            date=to_iso(span[1]), start=to_iso(span[0]), lat=g["loc"]["lat"], lon=g["loc"]["lon"],
             url=first["url"], place=g["loc"]["place"], precision=g["loc"].get("precision", "city"), country=g["loc"]["country"],
             confidence="low" if g.get("social") and n < 2 else conf,
             tags=["auto-detected", "unverified", "press"] + (["ai"] if g.get("ai") else []) + (["social"] if g.get("social") else []))
         ev["sources"] = [{"name": x["outlet"], "url": x["url"], "title": x["title"], **({"site": x["site"]} if x.get("site") else {})}
                          for x in items[:8]]
         ev["headline"] = first["title"]
+        reported = max(x["date"] for x in items)
+        ev["reported"] = to_iso(reported)   # dernier article publié ; « date » reste celle de l'incident
+        ev["dating"] = dating_summary([x["_dating"] for x in items])
         if first.get("lang"):
             ev["lang"] = first["lang"][:2]
         for k, f in (("title_fr", "_tfr"), ("title_en", "_ten")):
@@ -2119,6 +2161,8 @@ def build(press_items, econ_items, countries, log, now, ai_results=None):
             continue
         econ.append({"id": it["id"], "country": iso, "title": it["title"], "url": it["url"],
                      "source": it["outlet"], "date": to_iso(it["date"]), "lang": it.get("lang", "")})
+    log(f"  Datation : {dstat['redated']} article(s) redaté(s) à la date de l'incident ({dstat['crossed']} recoupé(s) texte + IA, "
+        f"{dstat['conflict']} désaccord(s) à vérifier), {dstat['late']} compte(s) rendu(s) tardif(s)")
     nctx = sum(1 for n in news if n.get("context"))
     log(f"  Presse : {len(news)} titres de sûreté ({nctx} de contexte, Fil seulement), {len(events)} placés sur la carte, "
         f"{len(econ)} titres économiques")

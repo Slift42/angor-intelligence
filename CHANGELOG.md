@@ -4,6 +4,30 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.123 – Date de l'incident, pas de l'article
+
+**Utilisateur.** Une fiche de presse porte désormais la date de l'**incident**, plus celle de l'article qui en parle.
+Exemple de départ : « Milwaukee Shooting: One Dead and One Wounded at a Mosque » (New York Times) affichait « il y a 12 h »
+pour une fusillade du 11 décembre ; la carte affiche maintenant « 11 déc. · signalé il y a 12 h ». La date est lue et
+recoupée à trois niveaux : (1) le texte du titre et du chapeau (« Dec. 11 », « le 11 décembre », « 14 de diciembre »,
+« 12. Dezember », « yesterday », « hier », « on Monday », « el martes »), (2) l'IA de tri, qui renvoie la date du fait,
+(3) les autres articles du même incident, regroupés désormais par jour de l'incident : un compte rendu tardif rejoint la
+fiche d'origine au lieu d'en créer une nouvelle. Texte et IA d'accord : date « recoupée » ; en désaccord : la date écrite
+l'emporte et la fiche est marquée « à vérifier ». Le panneau de détail montre la date de l'incident, la date du dernier
+article (« Signalé ») et la base de la datation avec l'extrait du texte. Le Fil d'actualité garde la date de l'article et
+ajoute « fait du 11 déc. » quand elles diffèrent. Effet de bord voulu : un fait ancien découvert aujourd'hui n'est plus
+présenté comme récent, donc ne déclenche plus d'alerte de site ni d'entrée « nouveau » dans la synthèse (bornes déjà en
+place : `alertes_sites.MAX_AGE`, `brief_mail.LATE_REPORT`).
+
+**Développeur.** Nouveau `veille/datation.py` (`from_text`, `decide`, `incident_dt`) ; `ai.SYSTEM` demande `event_date`,
+validé dans `ai.fiche` (les fiches déjà en cache n'en ont pas : le texte seul date) ; `press.build` regroupe par jour de
+l'incident, écrit `date`/`start` d'après l'incident, et ajoute `reported` (dernier article) et `dating`
+(`basis` recoupee|texte|ia|article, `evidence`, `check`, `late`) ; les articles du Fil gagnent `event_date` et `late` ;
+`dedupe._combine` garde le `reported` le plus récent. Bornes : jamais après la publication (+1 jour), jamais plus de
+60 jours avant ; un jour de semaine dans une annonce (« strike to begin Monday ») ne date rien. Ligne de journal :
+« Datation : N article(s) redaté(s)… (M recoupé(s) texte + IA, K désaccord(s) à vérifier), P compte(s) rendu(s)
+tardif(s) ». Tests : `tests/test_datation.py`.
+
 ## v0.122 – Tendances régionales : Balkans
 
 **Utilisateur.** Page « Risques » : la région **Balkans** reçoit sa perspective et **3 tendances** sourcées au 17 décembre 2026 : fin du règne d'Aleksandar Vučić en Serbie et présidentielle du 27 décembre ; séparatisme de Milorad Dodik en Bosnie-Herzégovine ; nouveau gouvernement au Kosovo, nord fragile. Pression régionale : 29/100.

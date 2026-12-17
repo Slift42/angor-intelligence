@@ -181,6 +181,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - Compteur des sources ajoutées par les séances : **Monde (zones de conflit hors d'Europe : Moyen-Orient, Afrique,
   Amérique latine) : +1, EASA CZIB (03/12)** ; à reporter dans le tableau par région de la PR Cloudflare Radar.
 
+- n° 86 – Datation des incidents : ✅ v0.123 (17/12, demande de Stef). Suite : après une semaine de production, lire
+  la ligne « Datation » du journal ; si les désaccords texte/IA dépassent 10 % des articles redatés, relire 20 cas et
+  corriger le lexique de `veille/datation.py` ; vérifier si les fiches GDELT ont le même défaut (date d'article) et,
+  si oui, leur appliquer `datation.decide`.
+
 **P2**
 - n° 82 – Chaînes, étape 4 : outil de calibration ONISR en PR n° 5 (séance interactive) ; ensuite proposer les nouvelles
   hausses d'après le rapport, puis CatNat (habitation) et BDIFF (feux).

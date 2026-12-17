@@ -229,7 +229,7 @@
       tg_an_hint: 'Mode analyste : « Rétablir » force l’entrée sur la carte à la prochaine collecte (après export de verified.json).',
       cov_breakdown: c => `<strong>${c.total.toLocaleString('fr-FR')} sources surveillées</strong> : ${c.feeds} flux officiels, de presse et API · ${c.outlets.toLocaleString('fr-FR')} médias de référence dans ${c.countries} pays · ${c.telegram} canaux Telegram · ${c.report_feeds} producteurs de rapports. Flux en service : ${c.ok}/${c.checked}.`,
       source_status: 'État des sources', ok: 'OK', error: 'Erreur', items: 'éléments', last_success: 'Dernier succès', paused: 'En pause (échecs répétés)', sw_title: 'À réparer ou désactiver', sw_hint: 'Sources qui n\'ont jamais réussi, en échec, vides ou muettes depuis 3 jours (ou 3 fois leur rythme habituel). Signalées chaque lundi et traitées par la séance autonome suivante.', sw_st: { config: 'identifiants manquants', never: 'jamais réussie', failing: 'en échec', empty: 'jamais rien produit', silent: 'muette' }, sw_days: n => `depuis ${n} j`,
-      date: 'Date', start: 'Début', place: 'Lieu', country: 'Pays', precision: 'Précision', coords: 'Coordonnées',
+      date: 'Date de l’incident', start: 'Début', reported_l: 'Signalé', reported_ago: a => `signalé ${a}`, incident_of: d => `fait du ${d}`, dating: 'Datation', dating_b: { recoupee: 'date de l’incident lue dans le texte et confirmée par l’IA', texte: 'date de l’incident lue dans le texte', ia: 'date de l’incident déduite par l’IA', article: 'date de publication (aucune date d’incident trouvée dans le texte)' }, dating_check: 'à vérifier : le texte et l’IA ne donnent pas la même date', dating_late: 'compte rendu tardif d’un fait antérieur', place: 'Lieu', country: 'Pays', precision: 'Précision', coords: 'Coordonnées',
       confidence: 'Confiance', sources: 'Sources', source_lbl: 'Source', outlets: n => `${n} média${n > 1 ? 's' : ''}`,
       near_sites: 'Sites concernés', zoom: 'Centrer la carte', open_source: 'Ouvrir la source', description: 'Description',
       auto_notice: 'Détection automatique à partir de la presse, non vérifiée. Lieu et nature de l’événement à confirmer avant toute décision.',
@@ -467,7 +467,7 @@
       tg_an_hint: 'Analyst mode: “Restore” forces the item onto the map at the next collection (after exporting verified.json).',
       cov_breakdown: c => `<strong>${c.total.toLocaleString('en-GB')} monitored sources</strong>: ${c.feeds} official, press and API feeds · ${c.outlets.toLocaleString('en-GB')} reference outlets in ${c.countries} countries · ${c.telegram} Telegram channels · ${c.report_feeds} report publishers. Feeds working: ${c.ok}/${c.checked}.`,
       source_status: 'Source status', ok: 'OK', error: 'Error', items: 'items', last_success: 'Last success', paused: 'Paused (repeated failures)', sw_title: 'To fix or disable', sw_hint: 'Sources that never succeeded, are failing, empty or silent for 3 days (or 3 times their usual rhythm). Reported every Monday and handled by the next autonomous session.', sw_st: { config: 'missing credentials', never: 'never succeeded', failing: 'failing', empty: 'never produced anything', silent: 'silent' }, sw_days: n => `for ${n} d`,
-      date: 'Date', start: 'Start', place: 'Location', country: 'Country', precision: 'Precision', coords: 'Coordinates',
+      date: 'Incident date', start: 'Start', reported_l: 'Reported', reported_ago: a => `reported ${a}`, incident_of: d => `incident of ${d}`, dating: 'Dating', dating_b: { recoupee: 'incident date read in the text and confirmed by the AI', texte: 'incident date read in the text', ia: 'incident date inferred by the AI', article: 'publication date (no incident date found in the text)' }, dating_check: 'to be checked: the text and the AI disagree on the date', dating_late: 'late report of an earlier incident', place: 'Location', country: 'Country', precision: 'Precision', coords: 'Coordinates',
       confidence: 'Confidence', sources: 'Sources', source_lbl: 'Source', outlets: n => `${n} outlet${n > 1 ? 's' : ''}`,
       near_sites: 'Affected sites', zoom: 'Center map', open_source: 'Open source', description: 'Description',
       auto_notice: 'Automatically detected from news coverage, unverified. Confirm location and nature before any decision.',
@@ -679,6 +679,14 @@
     if (a < 86400) return rtf.format(Math.round(diff / 3600), 'hour');
     return rtf.format(Math.round(diff / 86400), 'day');
   }
+  // Date de l'incident ≠ date de l'article (v0.123) : un compte rendu publié des jours après le fait affiche le jour du
+  // fait et « signalé il y a … », jamais « il y a 12 h » pour une fusillade d'il y a six jours.
+  function dayShort(iso) {
+    try { return new Date(iso).toLocaleDateString(state.lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short' }); }
+    catch (e) { return String(iso).slice(0, 10); }
+  }
+  const lateRep = e => !!(e && e.reported && Date.parse(e.reported) - Date.parse(e.date) > 24 * 3600e3);
+  const when = e => lateRep(e) ? `${dayShort(e.date)} · ${t('reported_ago', ago(e.reported))}` : ago(e.date);
   function haversine(la1, lo1, la2, lo2) {
     const r = 6371, p1 = la1 * Math.PI / 180, p2 = la2 * Math.PI / 180;
     const dp = p2 - p1, dl = (lo2 - lo1) * Math.PI / 180;
@@ -1116,7 +1124,7 @@
     $('#ongoing-list').innerHTML = crises.length ? crises.map(c => `<li class="crisis">
       <div class="c-head" data-country="${c.iso === '_sea' ? '' : c.iso}"><span class="lvl" style="background:${sevColor(c.max)}">${c.evs.length}</span>
         <div><div class="n">${c.iso === '_sea' ? '' : flagImg(c.iso)}${esc(c.iso === '_sea' ? t('at_sea') : countryName(c.iso))} <span class="crisis-tag ${crisisLevel(c.evs)}">${t('crisis_' + crisisLevel(c.evs))}</span></div><div class="s">${c.risk ? `${t('risk_level')} ${c.risk} · ${esc(riskLabel(c.risk))}` : ''}</div></div></div>
-      <ul class="mini-list">${c.evs.slice(0, 5).map(e => `<li data-event="${esc(e.id)}"><span class="dot" style="background:${sevColor(e.severity)}"></span><span class="t">${ttl(e)}</span><span class="w">${esc(ago(e.date))}</span></li>`).join('')}</ul>
+      <ul class="mini-list">${c.evs.slice(0, 5).map(e => `<li data-event="${esc(e.id)}"><span class="dot" style="background:${sevColor(e.severity)}"></span><span class="t">${ttl(e)}</span><span class="w">${esc(when(e))}</span></li>`).join('')}</ul>
       ${c.evs.length > 5 ? `<div class="hint">+ ${c.evs.length - 5}</div>` : ''}</li>`).join('') : `<li class="empty">${t('no_ongoing')}</li>`;
   }
 
@@ -1652,7 +1660,7 @@
     return `<li class="alert${e._false ? ' is-false' : ''}" data-id="${esc(e.id)}"><span class="stripe" style="background:${sevColor(e.severity)}"></span>
       <span class="ico" style="background:${sevColor(e.severity)}">${icon(cat(e.category).icon)}</span>
       <div><div class="t">${ttl(e)}</div>${n ? `<div class="why near">${icon('map-pin', 13)}<span>${esc(t('br_near', Math.round(n.d), n.site.name || ''))}</span></div>` : ''}
-        <div class="m"><span>${esc(catLabel(e.category))}</span><span>${esc(place)}</span><span>${esc(ago(e.date))}</span><span class="rel">${e.verified && e.verified.status !== 'false' ? verBadge(e) : admBadge(e)}</span></div></div></li>`;
+        <div class="m"><span>${esc(catLabel(e.category))}</span><span>${esc(place)}</span><span>${esc(when(e))}</span><span class="rel">${e.verified && e.verified.status !== 'false' ? verBadge(e) : admBadge(e)}</span></div></div></li>`;
   }
   function renderBrief() {
     const el = $('#brief'); if (!el) return;
@@ -1832,7 +1840,7 @@
         <span class="ico" style="background:${sevColor(e.severity)}">${icon(cat(e.category).icon)}</span>
         <div><div class="t">${ttl(e)}</div>
           ${why ? `<div class="why ${why.cls}">${icon(why.icon, 13)}<span>${esc(why.text)}</span></div>` : ''}
-          <div class="m"><span>${esc(catLabel(e.category))}</span><span>${esc(place)}</span><span>${esc(ago(e.date))}</span><span class="rel">${e.verified && e.verified.status !== 'false' ? verBadge(e) : admBadge(e)}</span></div></div></li>`;
+          <div class="m"><span>${esc(catLabel(e.category))}</span><span>${esc(place)}</span><span>${esc(when(e))}</span><span class="rel">${e.verified && e.verified.status !== 'false' ? verBadge(e) : admBadge(e)}</span></div></div></li>`;
   }
   function sitLine(g) {
     const places = [...new Set(g.items.map(e => e.place || countryName(e.country)).filter(Boolean))];
@@ -1860,7 +1868,7 @@
     Object.keys(markers).forEach(k => delete markers[k]);
     const ms = list.map(e => {
       const m = L.marker([e.lat, e.lon], { icon: markerIcon(e, e.id === state.selected), sev: e.severity, cat: e.category, eid: e.id, riseOnHover: true, zIndexOffset: e.severity * 100 });
-      m.bindTooltip(`<strong>${esc(e.title)}</strong><br>${esc(sevLabel(e.severity))} · ${esc(ago(e.date))} · ${esc(sourceLabel(e))}`, { className: 'vs-tip', direction: 'top', offset: [0, -14] });
+      m.bindTooltip(`<strong>${esc(e.title)}</strong><br>${esc(sevLabel(e.severity))} · ${esc(when(e))} · ${esc(sourceLabel(e))}`, { className: 'vs-tip', direction: 'top', offset: [0, -14] });
       m.on('click', () => { if (GUEST.on) { m.closeTooltip(); guestPopup(e); } else openEvent(e.id, false); });
       markers[e.id] = m;
       return m;
@@ -1927,7 +1935,7 @@
     const items = NEWS.filter(n => !q || (n.title + ' ' + n.source + ' ' + countryName(n.country)).toLowerCase().includes(q)).slice(0, 200);
     $('#news-list').innerHTML = items.length ? items.map(n =>
       `<li class="news-item"><a href="${esc(n.url)}" target="_blank" rel="noopener"><div class="t">${ttl(n)}</div>
-        <div class="m">${n.severity ? `<i class="dot" style="background:${sevColor(n.severity)}"></i>` : ''}${esc(n.source)} · ${esc(ago(n.date))}${n.country ? ' · ' + esc(countryName(n.country)) : ''}${n.category ? ' · ' + esc(catLabel(n.category)) : ''}${n.lang ? ' · ' + esc(n.lang.toUpperCase()) : ''}${n.context ? ` <span class="ctx" title="${esc(t('news_ctx_tip'))}">${esc(t('news_ctx'))}</span>` : ''}</div></a></li>`
+        <div class="m">${n.severity ? `<i class="dot" style="background:${sevColor(n.severity)}"></i>` : ''}${esc(n.source)} · ${esc(ago(n.date))}${n.event_date ? ' · ' + esc(t('incident_of', dayShort(n.event_date + 'T12:00:00Z'))) : ''}${n.country ? ' · ' + esc(countryName(n.country)) : ''}${n.category ? ' · ' + esc(catLabel(n.category)) : ''}${n.lang ? ' · ' + esc(n.lang.toUpperCase()) : ''}${n.context ? ` <span class="ctx" title="${esc(t('news_ctx_tip'))}">${esc(t('news_ctx'))}</span>` : ''}</div></a></li>`
     ).join('') : `<li class="empty">${t('no_news')}</li>`;
   }
 
@@ -2066,8 +2074,10 @@
       ${ACC.profile && ACC.profile.role === 'admin' && ACC.profile.status === 'approved' ? `<div class="d-sec"><a class="btn" href="admin.html?tab=checks&check_title=${encodeURIComponent(e.title.slice(0, 110))}&lat=${e.lat}&lon=${e.lon}&place=${encodeURIComponent((e.place || '').split(',')[0])}&iso=${e.country || ''}&event=${encodeURIComponent(e.id)}">${icon('shield', 15)}${esc(t('sc_launch'))}</a></div>` : ''}
       ${state.analyst ? analystPanel(e) : ''}
       <div class="d-sec"><dl class="kv">
-        <dt>${t('date')}</dt><dd>${esc(fmtDate(e.date))} <span style="color:var(--muted)">(${esc(ago(e.date))})</span><br><span class="mono">${esc(fmtUTC(e.date))}</span></dd>
-        ${e.start && e.start !== e.date ? `<dt>${t('start')}</dt><dd>${esc(fmtDate(e.start))}</dd>` : ''}
+        <dt>${t('date')}</dt><dd>${lateRep(e) ? esc(dayShort(e.date)) : `${esc(fmtDate(e.date))} <span style="color:var(--muted)">(${esc(ago(e.date))})</span><br><span class="mono">${esc(fmtUTC(e.date))}</span>`}</dd>
+        ${lateRep(e) ? `<dt>${t('reported_l')}</dt><dd>${esc(fmtDate(e.reported))} <span style="color:var(--muted)">(${esc(ago(e.reported))})</span></dd>` : ''}
+        ${e.dating && (e.dating.basis !== 'article' || e.dating.check || e.dating.late) ? `<dt>${t('dating')}</dt><dd>${esc((t('dating_b') || {})[e.dating.basis] || e.dating.basis)}${e.dating.evidence ? ` <span class="mono">« ${esc(e.dating.evidence)} »</span>` : ''}${e.dating.check ? `<br><span class="muted">${icon('triangle-alert', 12)} ${esc(t('dating_check'))}</span>` : ''}${e.dating.late ? `<br><span class="muted">${esc(t('dating_late'))}</span>` : ''}</dd>` : ''}
+        ${e.start && e.start.slice(0, 10) !== e.date.slice(0, 10) ? `<dt>${t('start')}</dt><dd>${esc(lateRep(e) ? dayShort(e.start) : fmtDate(e.start))}</dd>` : ''}
         <dt>${t('place')}</dt><dd>${esc(e.place || '—')}</dd>
         <dt>${t('country')}</dt><dd>${e.country ? `<a href="#" data-country="${e.country}">${esc(countryName(e.country))}</a>${r ? ` <span class="pill" style="background:${riskColor(r.level)}">${r.level} · ${esc(riskLabel(r.level))}</span>` : ''}` : esc(t('at_sea'))}</dd>
         <dt>${t('precision')}</dt><dd>${esc(t('prec')[e.precision] || e.precision)}</dd>
@@ -2146,7 +2156,7 @@
       ${r ? `<div class="d-sec"><h3>${t('components')}</h3>${bars}</div>` : ''}
       ${advs ? `<div class="d-sec"><h3>${t('advisories')}</h3><ul class="mini-list">${advs}</ul></div>` : ''}
       ${transportSection(r)}
-      <div class="d-sec"><h3>${t('recent')}</h3>${recent.length ? `<ul class="mini-list">${recent.map(e => `<li data-event="${esc(e.id)}"><span class="dot" style="background:${sevColor(e.severity)}"></span><span class="t">${ttl(e)}</span><span class="w">${esc(ago(e.date))}</span></li>`).join('')}</ul>` : `<div class="hint">${t('no_recent')}</div>`}</div>
+      <div class="d-sec"><h3>${t('recent')}</h3>${recent.length ? `<ul class="mini-list">${recent.map(e => `<li data-event="${esc(e.id)}"><span class="dot" style="background:${sevColor(e.severity)}"></span><span class="t">${ttl(e)}</span><span class="w">${esc(when(e))}</span></li>`).join('')}</ul>` : `<div class="hint">${t('no_recent')}</div>`}</div>
       <div class="d-sec"><div class="hint">${t('risk_notice')}</div></div>`, 'country', iso);
     if (!window.VS_CALENDAR && !ensureCalendar.failed) ensureCalendar(() => { if (state.drawer && state.drawer.kind === 'country' && state.drawer.id === iso) openCountry(iso, false); });
     if (!window.VS_PROVIDERS && !ensureProviders.failed) ensureProviders(() => { if (window.VS_PROVIDERS && state.drawer && state.drawer.kind === 'country' && state.drawer.id === iso) openCountry(iso, false); });
@@ -2410,7 +2420,7 @@
       .map(c => `<button data-city="${c.lat},${c.lon}">${flagImg(c.iso)}${esc(c.name)}<span class="kind">${esc(countryName(c.iso) || c.iso)}</span></button>`);
     const es = EVENTS.filter(e => !e._false && (has(e.title) || has(e.place) || has(e.headline) || has(e.title_fr) || has(e.title_en)))
       .sort((a, b) => b._t - a._t).slice(0, 6)
-      .map(e => `<button data-event="${esc(e.id)}"><span class="pill" style="background:${sevColor(e.severity)}">${e.severity}</span>${ttl(e)}<span class="kind">${esc(ago(e.date))}</span></button>`);
+      .map(e => `<button data-event="${esc(e.id)}"><span class="pill" style="background:${sevColor(e.severity)}">${e.severity}</span>${ttl(e)}<span class="kind">${esc(when(e))}</span></button>`);
     const rs = ((window.VS_REPORTS || {}).items || []).filter(r => has(r.t) || has((repOrg(r) || {}).n) || (r.c || []).some(c => has(countryName(c)))).slice(0, 4)
       .map(r => `<button data-report-url="${esc(r.u)}">${icon('book-open-text', 14)}${trHtml(r.t, r.l)}<span class="kind">${esc(repOrg(r).n)}</span></button>`);
     const tabs = paletteTabs().filter(x => has(x.label)).slice(0, 4).map(tabBtn);
@@ -3692,7 +3702,7 @@
       }
       if (all.includes('security') || all.includes('route')) {
         parts.push(`<p><strong>${fr ? 'Incidents récents' : 'Recent incidents'} (30 ${fr ? 'j' : 'd'}${c.corridor ? (fr ? ', le long de l\'axe' : ', along the route') : ''}) : ${c.nEvents}</strong></p>`
-          + li(c.events.slice(0, 5).map(e => `<a href="#" data-buddy-event="${esc(e.id)}">${esc(e.title)}</a> <span class="muted">— ${esc(e.place || '')}, ${esc(ago(e.date))}</span>`)));
+          + li(c.events.slice(0, 5).map(e => `<a href="#" data-buddy-event="${esc(e.id)}">${esc(e.title)}</a> <span class="muted">— ${esc(e.place || '')}, ${esc(when(e))}</span>`)));
       }
       if (all.includes('dress') || all.includes('women')) parts.push(`<p><strong>${fr ? 'Tenue' : 'Dress'}</strong></p>` + li((g.tenue || []).map(esc)));
       if (all.includes('women')) parts.push(`<p><strong>${fr ? 'Voyageuses' : 'Women travellers'}</strong></p>` + li((g.voyageuses || []).map(esc)));
@@ -3875,7 +3885,7 @@
     L.popup({ className: 'vs-gpop', maxWidth: 300, minWidth: 240, offset: [0, -10], autoPanPadding: [20, 70] }).setLatLng([e.lat, e.lon]).setContent(`
       <div class="gp"><div class="gp-k"><span class="gp-ico" style="--c:${sevColor(e.severity)}">${icon(cat(e.category).icon, 14)}</span><span>${esc(catLabel(e.category))}</span>
         <span class="gp-sev" style="--c:${sevColor(e.severity)}">${esc(sevLabel(e.severity))}</span></div>
-        <div class="gp-t">${ttl(e)}</div><div class="gp-m">${icon('map-pin', 12)} ${esc(place)} · ${esc(ago(e.date))}</div>
+        <div class="gp-t">${ttl(e)}</div><div class="gp-m">${icon('map-pin', 12)} ${esc(place)} · ${esc(when(e))}</div>
         <div class="gp-lock">${icon('lock', 13)}<span>${esc(t('g_more'))}</span></div>
         <div class="gp-b"><a class="btn small ghost" href="compte.html?mode=signup">${esc(t('g_signup'))}</a><a class="btn small primary" href="compte.html">${esc(t('g_login'))}</a></div></div>`).openOn(map);
   }

@@ -89,7 +89,11 @@ Return ONLY a JSON array, one object per headline, in the same order:
   "summary_fr": the same summary in French, 2-3 short sentences, max 45 words,
   "announced_date": only when the item ANNOUNCES a future dated event (strike, walkout, protest or blockade called,
   planned closure or disruption): its first day as YYYY-MM-DD, resolving "tomorrow", "Thursday", "next week" from the
-  item date given in brackets; null otherwise (events already under way, no date, opinion)}}
+  item date given in brackets; null otherwise (events already under way, no date, opinion),
+  "event_date": the day the reported incident ACTUALLY HAPPENED as YYYY-MM-DD, which is often before the item date
+  (a follow-up, court case, funeral, investigation or tribute about an earlier attack): resolve "yesterday", "on
+  Thursday", "last night", "Dec. 11" from the item date in brackets; never after the item date; null if the text
+  gives no clue (do NOT copy the item date by default)}}
 Summaries: use ONLY the facts in the headline and snippet (who, what, where, when, toll if stated);
 you may add neutral geographic context (province/region, country) but NEVER invent casualties, actors,
 causes or consequences that are not stated. For irrelevant items, titles and summaries may be null."""
@@ -125,8 +129,10 @@ def fiche(row):
         row["physical"] = None   # réponse incomplète : le tri par mots-clés tranche
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(row.get("announced_date") or "")):
         row["announced_date"] = None   # date annoncée (grève, blocage…) : alimente l'agenda (v0.33)
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(row.get("event_date") or "")):
+        row["event_date"] = None   # date de l'incident lue par l'IA, recoupée avec le texte (veille/datation.py, v0.123)
     return {k: row.get(k) for k in ("relevant", "physical", "category", "severity", "country", "place",
-                                    "summary_en", "summary_fr", "title_en", "title_fr", "announced_date")}
+                                    "summary_en", "summary_fr", "title_en", "title_fr", "announced_date", "event_date")}
 
 
 def ask(batch, cfg, key):
