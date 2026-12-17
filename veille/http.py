@@ -116,8 +116,22 @@ def _robots_check(url):
     robots.check(url)
 
 
+def snippet(text, n=70):
+    """Début lisible d'une réponse inattendue, pour le journal (v0.110) : « vide », ou les premiers caractères."""
+    t = text.decode("utf-8", "replace") if isinstance(text, bytes) else str(text or "")
+    t = " ".join(t.split())
+    return "réponse vide" if not t else repr(t[:n] + ("…" if len(t) > n else ""))
+
+
 def get_json(url, **kwargs):
-    return get(url, **kwargs).json()
+    """GET puis JSON. v0.110 : si la réponse n'est pas du JSON (page de maintenance, protection anti-robots, réponse
+    vide), l'erreur dit ce qui est arrivé (type de contenu et début du texte) au lieu de « Expecting value »."""
+    r = get(url, **kwargs)
+    try:
+        return r.json()
+    except ValueError:
+        ctype = (r.headers.get("content-type") or "?").split(";")[0]
+        raise ValueError(f"réponse non JSON ({r.status_code}, {ctype}) : {snippet(r.content)}") from None
 
 
 def post_json(url, body, headers=None, timeout=90, retries=2):
