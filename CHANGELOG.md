@@ -4,6 +4,15 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.112 – Tendances régionales : Asie du Sud-Est
+
+**Utilisateur.** Page « Risques » : la région **Asie du Sud-Est** reçoit sa perspective et **5 tendances** sourcées au
+17 décembre 2026 : guerre civile en Birmanie (reconquête partielle de l'armée, frappes aériennes) ; frontière armée entre
+la Thaïlande et le Cambodge ; pression chinoise sur les Philippines jusqu'au détroit de Luçon ; contestation de la
+jeunesse en Indonésie ; centres d'escroquerie des zones frontalières. Pression régionale : 62/100.
+
+**Développeur.** `config/foresight/regions/sea.json` ; 10 sources ajoutées à `config/foresight/sources.json`.
+
 ## v0.111 – Tendances régionales : Asie du Sud
 
 **Utilisateur.** Page « Risques » : la région **Asie du Sud** reçoit sa perspective et **6 tendances** sourcées au

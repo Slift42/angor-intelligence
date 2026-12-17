@@ -24,6 +24,492 @@
   ],
   "perimeter_fr": "Pays de l'ASEAN et Timor oriental.",
   "perimeter_en": "ASEAN countries and Timor-Leste.",
-  "outlook": null,
-  "trends": []
+  "outlook": {
+    "fr": "Fin 2026, l'Asie du Sud-Est reste marquée par la guerre civile birmane : l'armée de Min Aung Hlaing, devenu président, regagne du terrain avec l'aide de la Chine, sans briser la résistance. À la frontière thaïlando-cambodgienne, la paix n'est pas faite. En mer, la Chine accentue la pression sur les Philippines jusqu'au détroit de Luçon. L'Indonésie vit au rythme des manifestations, et les centres d'escroquerie des zones grises frontalières se reconstituent malgré les fermetures.",
+    "en": "In late 2026 South-East Asia remains marked by Myanmar's civil war: the army of Min Aung Hlaing, now president, is regaining ground with China's help without breaking the resistance. On the Thai-Cambodian border, there is no peace. At sea, China is stepping up pressure on the Philippines as far as the Luzon Strait. Indonesia lives to the rhythm of protests, and scam centres in lawless border areas are re-forming despite closures."
+  },
+  "trends": [
+    {
+      "id": "sea-myanmar",
+      "family": "security",
+      "also": [
+        "humanitarian",
+        "political"
+      ],
+      "title": {
+        "fr": "Birmanie : la guerre civile continue malgré la reconquête de l'armée",
+        "en": "Myanmar: civil war continues despite the army's comeback"
+      },
+      "summary": {
+        "fr": "Devenu président en avril 2026 après des élections contestées, Min Aung Hlaing a repris, avec l'appui de la Chine, des corridors commerciaux et des villes clés. Mais l'armée n'a récupéré qu'une petite partie du terrain perdu depuis 2023 : près de 40 % du pays lui échappe, l'Armée d'Arakan domine l'Arakan et les frappes aériennes sur les civils se poursuivent.",
+        "en": "Having become president in April 2026 after disputed elections, Min Aung Hlaing has, with China's backing, retaken trade corridors and key towns. But the army has recovered only a small part of the ground lost since 2023: nearly 40% of the country is outside its control, the Arakan Army dominates Rakhine and air strikes on civilians continue."
+      },
+      "drivers": [
+        "armed_conflict",
+        "displacement",
+        "organised_crime"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 3,
+        "travel": 5
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "Fin novembre 2026 : plus de 3 600 frappes aériennes et plus de 4 400 civils tués par les airs depuis le coup d'État ; plus de 4 millions de déplacés internes ; croissance prévue divisée par deux (1 %) par la Banque mondiale le 8 décembre.",
+          "en": "Late November 2026: more than 3,600 air strikes and more than 4,400 civilians killed from the air since the coup; more than 4 million internally displaced; World Bank halves its growth forecast (1%) on 8 December.",
+          "src": [
+            "asiatimes_mm_dec26"
+          ],
+          "d": "2026-12-11"
+        },
+        {
+          "fr": "Août 2026 : frappes aériennes, conscription et appui chinois permettent à l'armée de regagner du terrain.",
+          "en": "August 2026: air strikes, conscription and Chinese support allow the army to regain ground.",
+          "src": [
+            "aj_mm_aug26"
+          ],
+          "d": "2026-08-30"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Offensives dans la zone sèche (Sagaing, Magway) et en Arakan",
+          "en": "Offensives in the Dry Zone (Sagaing, Magway) and Rakhine"
+        },
+        {
+          "fr": "Coupures des routes commerciales vers la Chine et la Thaïlande",
+          "en": "Closure of trade routes to China and Thailand"
+        }
+      ],
+      "rupture": {
+        "fr": "Effondrement de l'économie et nouvel exode vers la Thaïlande et le Bangladesh.",
+        "en": "Economic collapse and new exodus to Thailand and Bangladesh."
+      },
+      "implications": {
+        "business": {
+          "fr": "Activité limitée à Rangoun ; sanctions, conscription et pénuries de devises.",
+          "en": "Business limited to Yangon; sanctions, conscription and currency shortages."
+        },
+        "travel": {
+          "fr": "Pays déconseillé hors Rangoun et Mandalay ; régions frontalières à proscrire.",
+          "en": "Advised against outside Yangon and Mandalay; border regions off limits."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Contrôler l'exposition aux sanctions et la sûreté des fournisseurs birmans.",
+            "en": "Check sanctions exposure and the security of Myanmar suppliers."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Missions essentielles seulement, vols directs, aucun trajet routier hors des villes.",
+            "en": "Essential missions only, direct flights, no road travel outside cities."
+          }
+        ]
+      },
+      "sectors": [
+        "industry",
+        "logistics",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack"
+      ],
+      "links": [
+        "sea-scams",
+        "sea-thaicam"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "sea-thaicam",
+      "family": "security",
+      "also": [
+        "geopolitics"
+      ],
+      "title": {
+        "fr": "Thaïlande et Cambodge : une frontière armée sans paix",
+        "en": "Thailand and Cambodia: an armed border without peace"
+      },
+      "summary": {
+        "fr": "Les combats de juillet et décembre 2025 (frappes aériennes thaïlandaises, roquettes cambodgiennes, dizaines de morts, centaines de milliers de déplacés) ont laissé une frontière fermée et militarisée. Fin 2026, la Thaïlande signale un renforcement cambodgien face au temple de Preah Vihear et des mines posées ; le Premier ministre Anutin exclut la réouverture de la frontière.",
+        "en": "The fighting of July and December 2025 (Thai air strikes, Cambodian rockets, dozens dead, hundreds of thousands displaced) left a closed, militarised border. In late 2026 Thailand reports a Cambodian build-up facing the Preah Vihear temple and newly laid mines; Prime Minister Anutin rules out reopening the border."
+      },
+      "drivers": [
+        "armed_conflict",
+        "transport"
+      ],
+      "likelihood": 3,
+      "impact": {
+        "business": 3,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "14 décembre 2026 : renforts cambodgiens à environ 500 m des positions thaïlandaises à Preah Vihear, drones de reconnaissance et plus de 50 mines déminées ; nouvelle force opérationnelle thaïlandaise.",
+          "en": "14 December 2026: Cambodian reinforcements about 500 m from Thai positions at Preah Vihear, reconnaissance drones and more than 50 mines cleared; new Thai task force.",
+          "src": [
+            "nation_thkh_dec26"
+          ],
+          "d": "2026-12-14"
+        },
+        {
+          "fr": "Décembre 2026 : un an après la reprise des combats, le cessez-le-feu reste incertain.",
+          "en": "December 2026: one year after fighting resumed, the ceasefire remains uncertain.",
+          "src": [
+            "ann_thkh_dec26"
+          ],
+          "d": "2026-12-08"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Échanges de tirs ou frappes aériennes le long de la frontière",
+          "en": "Exchanges of fire or air strikes along the border"
+        },
+        {
+          "fr": "Nationalisme et manifestations dans les deux capitales",
+          "en": "Nationalism and protests in both capitals"
+        }
+      ],
+      "rupture": {
+        "fr": "Guerre frontalière ouverte, frappes sur des villes cambodgiennes ou thaïlandaises.",
+        "en": "Open border war, strikes on Cambodian or Thai towns."
+      },
+      "implications": {
+        "business": {
+          "fr": "Commerce frontalier coupé ; chaînes d'approvisionnement régionales à réorganiser.",
+          "en": "Border trade cut; regional supply chains to be rearranged."
+        },
+        "travel": {
+          "fr": "Zones frontalières (Surin, Sisaket, Oddar Meanchey, Preah Vihear) à éviter ; passages terrestres fermés.",
+          "en": "Avoid border areas (Surin, Sisaket, Oddar Meanchey, Preah Vihear); land crossings closed."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Prévoir des routes alternatives par la mer ou par le Laos et le Vietnam.",
+            "en": "Plan alternative routes by sea or via Laos and Vietnam."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Voyager entre les deux pays par avion seulement.",
+            "en": "Travel between the two countries by air only."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "tourism",
+        "all"
+      ],
+      "live": [
+        "armed_conflict"
+      ],
+      "links": [
+        "sea-scams"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "sea-scs",
+      "family": "geopolitics",
+      "also": [
+        "security"
+      ],
+      "title": {
+        "fr": "Mer de Chine méridionale et détroit de Luçon : la Chine pousse les Philippines",
+        "en": "South China Sea and Luzon Strait: China presses the Philippines"
+      },
+      "summary": {
+        "fr": "Les incidents entre garde-côtes chinois et philippins se multiplient et s'étendent vers le nord (détroit de Luçon, près de Taïwan) : canons à eau, manœuvres d'intimidation, escortes de navires de recherche. Pékin interdit de fait l'accès à Scarborough. Le risque d'un accident grave impliquant l'allié américain grandit.",
+        "en": "Incidents between Chinese and Philippine coast guards are multiplying and spreading north (Luzon Strait, near Taiwan): water cannon, intimidating manoeuvres, escorts of research vessels. Beijing in effect bars access to Scarborough. The risk of a serious accident involving the US ally is growing."
+      },
+      "drivers": [
+        "maritime",
+        "armed_conflict",
+        "geoeconomic"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 4,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "5 décembre 2026 : un garde-côte chinois emploie le canon à eau contre le BRP Teresa Magbanua qui interceptait un navire de recherche chinois dans le détroit de Luçon ; Pékin juge sa réaction « légale ».",
+          "en": "5 December 2026: a Chinese coast guard cutter uses water cannon against BRP Teresa Magbanua, which was intercepting a Chinese research vessel in the Luzon Strait; Beijing calls its response \"lawful\".",
+          "src": [
+            "usni_luzon_dec26"
+          ],
+          "d": "2026-12-08"
+        },
+        {
+          "fr": "Décembre 2026 : les tensions chinoises avec les Philippines et le Japon montent sur les différends territoriaux.",
+          "en": "December 2026: Chinese tensions with the Philippines and Japan surge over territorial disputes.",
+          "src": [
+            "cgs_scs_dec26"
+          ],
+          "d": "2026-12-07"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Collision, blessés ou tirs entre navires",
+          "en": "Collision, injuries or shots between vessels"
+        },
+        {
+          "fr": "Activation du traité de défense américano-philippin",
+          "en": "Activation of the US-Philippine defence treaty"
+        }
+      ],
+      "rupture": {
+        "fr": "Affrontement armé en mer, crise entre la Chine et les États-Unis.",
+        "en": "Armed clash at sea, crisis between China and the United States."
+      },
+      "implications": {
+        "business": {
+          "fr": "Routes maritimes et câbles sous-marins de la région exposés ; risque de sanctions croisées.",
+          "en": "Regional sea lanes and undersea cables exposed; risk of tit-for-tat sanctions."
+        },
+        "travel": {
+          "fr": "Peu d'effet direct pour les voyageurs, sauf en mer dans les zones disputées.",
+          "en": "Little direct effect on travellers except at sea in disputed areas."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Cartographier la dépendance aux routes de la mer de Chine et de Taïwan.",
+            "en": "Map dependence on South China Sea and Taiwan routes."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Éviter les excursions maritimes vers les îles disputées.",
+            "en": "Avoid sea trips to disputed islands."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "tech",
+        "energy",
+        "all"
+      ],
+      "live": [
+        "diplomatic",
+        "armed_conflict"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "sea-indonesia",
+      "family": "social",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Indonésie : la contestation de la jeunesse s'installe",
+        "en": "Indonesia: youth protest takes root"
+      },
+      "summary": {
+        "fr": "Depuis les émeutes d'août 2025, les manifestations contre le président Prabowo reviennent par vagues : vie chère, corruption, gestion des feux de forêt. En octobre et novembre 2026, des dizaines de rassemblements à Jakarta, Yogyakarta, Surabaya et Bandung ont été dispersés au gaz lacrymogène et aux balles en caoutchouc, avec des centaines d'interpellations et un fort déploiement militaire.",
+        "en": "Since the riots of August 2025, protests against President Prabowo return in waves: cost of living, corruption, handling of forest fires. In October and November 2026, dozens of rallies in Jakarta, Yogyakarta, Surabaya and Bandung were dispersed with tear gas and rubber bullets, with hundreds of arrests and a heavy military deployment."
+      },
+      "drivers": [
+        "mobilisation",
+        "cost_of_living",
+        "gov_stability"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 3,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "10 novembre 2026 : près de 3 000 personnes dans 74 actions à Jakarta, violences à Yogyakarta (police sur le campus de Gadjah Mada), 157 interpellations ; des dizaines de milliers de militaires déployés à Jakarta.",
+          "en": "10 November 2026: nearly 3,000 people in 74 actions in Jakarta, violence in Yogyakarta (police on the Gadjah Mada campus), 157 arrests; tens of thousands of troops deployed in Jakarta.",
+          "src": [
+            "cgfoe_id_nov26"
+          ],
+          "d": "2026-11-19"
+        },
+        {
+          "fr": "Octobre 2026 : 9 500 policiers déployés pour les deux ans de pouvoir de Prabowo.",
+          "en": "October 2026: 9,500 police deployed as protests mark Prabowo's two years in power.",
+          "src": [
+            "nst_id_oct26"
+          ],
+          "d": "2026-10-20"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Mort d'un manifestant, étincelle d'émeutes comme en août 2025",
+          "en": "Death of a protester sparking riots as in August 2025"
+        },
+        {
+          "fr": "Hausse des prix des carburants ou de l'alimentation",
+          "en": "Rise in fuel or food prices"
+        }
+      ],
+      "rupture": {
+        "fr": "Émeutes urbaines généralisées, couvre-feu, coupure des réseaux sociaux.",
+        "en": "Widespread urban riots, curfew, social media shutdown."
+      },
+      "implications": {
+        "business": {
+          "fr": "Perturbations ponctuelles à Jakarta et dans les grandes villes ; vigilance sur les sites près des lieux de manifestation.",
+          "en": "Occasional disruption in Jakarta and major cities; vigilance for sites near protest venues."
+        },
+        "travel": {
+          "fr": "Éviter les rassemblements, notamment autour du Parlement à Jakarta.",
+          "en": "Avoid gatherings, especially around parliament in Jakarta."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Suivre les appels à manifester et ajuster les horaires de travail.",
+            "en": "Follow protest calls and adjust working hours."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Se tenir à l'écart des campus et des bâtiments publics les jours de manifestation.",
+            "en": "Stay away from campuses and public buildings on protest days."
+          }
+        ]
+      },
+      "sectors": [
+        "retail",
+        "logistics",
+        "all"
+      ],
+      "live": [
+        "unrest"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "sea-scams",
+      "family": "security",
+      "also": [
+        "cyber"
+      ],
+      "title": {
+        "fr": "Centres d'escroquerie : une industrie criminelle qui se déplace",
+        "en": "Scam centres: a criminal industry on the move"
+      },
+      "summary": {
+        "fr": "Les complexes d'escroquerie en ligne des zones frontalières de Birmanie, du Cambodge et du Laos, tenus surtout par des réseaux chinois, emploient des milliers de travailleurs souvent victimes de traite. Malgré les fermetures annoncées sous la pression de la Chine et des États-Unis, ils se fragmentent et se déplacent ; ils visent les entreprises et les particuliers du monde entier.",
+        "en": "The online scam compounds in the border areas of Myanmar, Cambodia and Laos, mostly run by Chinese networks, employ thousands of workers who are often trafficking victims. Despite closures announced under Chinese and US pressure, they are breaking up and moving; they target companies and individuals worldwide."
+      },
+      "drivers": [
+        "organised_crime",
+        "ransomware"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 3,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Novembre 2026 : les réseaux se sont fragmentés en petits groupes ; 60 % des Thaïlandais escroqués en un an (3,2 milliards de dollars) ; 1,6 milliard de dollars perdus par les Malaisiens en trois ans.",
+          "en": "November 2026: the networks have broken into smaller groups; 60% of Thais scammed in a year (US$3.2 billion); Malaysians lost US$1.6 billion in three years.",
+          "src": [
+            "scmp_scam_nov26"
+          ],
+          "d": "2026-11-19"
+        },
+        {
+          "fr": "Août 2026 : le Cambodge dit avoir fermé plus de 700 sites d'escroquerie en un an.",
+          "en": "August 2026: Cambodia says it shut more than 700 scam sites in a year.",
+          "src": [
+            "euronews_kh_aug26"
+          ],
+          "d": "2026-08-28"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Offres d'emploi frauduleuses visant les ressortissants",
+          "en": "Fraudulent job offers targeting nationals"
+        },
+        {
+          "fr": "Fraudes au président et faux investissements visant les entreprises",
+          "en": "CEO fraud and fake investments targeting companies"
+        }
+      ],
+      "rupture": {
+        "fr": "Prise d'otages ou traite de ressortissants occidentaux à grande échelle.",
+        "en": "Large-scale hostage-taking or trafficking of Western nationals."
+      },
+      "implications": {
+        "business": {
+          "fr": "Fraudes au virement et à l'investissement en hausse ; sensibiliser les services financiers.",
+          "en": "Rising payment and investment fraud; train finance teams."
+        },
+        "travel": {
+          "fr": "Méfiance envers les offres d'emploi en Asie du Sud-Est ; zones frontalières à éviter.",
+          "en": "Beware of job offers in South-East Asia; avoid border areas."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Renforcer les procédures de double validation des paiements.",
+            "en": "Strengthen dual approval of payments."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Vérifier toute offre d'emploi et ne jamais franchir de frontière terrestre sur invitation.",
+            "en": "Check any job offer and never cross a land border on invitation."
+          }
+        ]
+      },
+      "sectors": [
+        "finance",
+        "tech",
+        "all"
+      ],
+      "live": [
+        "crime",
+        "cyber"
+      ],
+      "links": [
+        "sea-myanmar",
+        "sea-thaicam"
+      ],
+      "reviewed": "2026-12-17"
+    }
+  ],
+  "reviewed": "2026-12-17"
 }
