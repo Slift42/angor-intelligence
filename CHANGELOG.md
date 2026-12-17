@@ -4,6 +4,20 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.109 – Tendances régionales : Moyen-Orient et Afrique du Nord
+
+**Utilisateur.** Page « Risques » (et fiches pays de la région) : la région **Moyen-Orient et Afrique du Nord** reçoit sa
+perspective et **9 tendances** rédigées et sourcées au 17 décembre 2026 : guerre entre l'Iran, Israël et les États-Unis ;
+détroit d'Ormuz (mines, blocus, pétroliers) ; économie de siège en Iran ; reprise de la guerre au Yémen avec l'Arabie
+saoudite ; cessez-le-feu de Gaza et nouveau gouvernement israélien ; désarmement du Hezbollah au Liban ; transition
+syrienne ; bras de fer avec les milices en Irak ; double pouvoir en Libye. Chacune donne ses signaux datés, ce qu'il faut
+surveiller, le scénario de rupture et les conduites à tenir (entreprise, voyageur). La tendance « mer Rouge » reste dans
+la région Afrique de l'Est (liée).
+
+**Développeur.** `config/foresight/regions/mena.json` (`outlook`, `reviewed`, `trends`) ; 14 sources ajoutées à
+`config/foresight/sources.json` ; date de référence de `tests/test_foresight.py` portée au 17/12/2026. Liens à contrôler
+sur le PC : `python tools/check_foresight_sources.py` (réseau bloqué depuis le cloud).
+
 ## v0.108 – Vigilances officielles du monde entier sur la carte
 
 **Utilisateur.** Les vigilances **orange et rouge** des services météo et de protection civile nationaux du monde
