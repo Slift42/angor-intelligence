@@ -21,6 +21,395 @@
   ],
   "perimeter_fr": "Afrique centrale, dont le Cameroun (Extrême-Nord : bassin du lac Tchad).",
   "perimeter_en": "Central Africa, including Cameroon (Far North: Lake Chad Basin).",
-  "outlook": null,
-  "trends": []
+  "outlook": {
+    "fr": "Fin 2026, l'Afrique centrale est dominée par la guerre de l'est de la RDC : un an après les accords de Washington, le M23 intégré au FRN de Joseph Kabila relance son offensive au Sud-Kivu et le Burundi s'inquiète pour sa frontière. Au Cameroun, deux insurrections se prolongent sous un pouvoir vieillissant ; la Centrafrique vit sous protection russe ; l'Angola aborde la campagne de 2027 sous la pression de la vie chère.",
+    "en": "In late 2026 Central Africa is dominated by the war in eastern DRC: a year after the Washington accords, M23, now part of Joseph Kabila's FRN, is relaunching its offensive in South Kivu and Burundi fears for its border. In Cameroon two insurgencies drag on under an ageing regime; the Central African Republic lives under Russian protection; Angola enters the 2027 campaign under cost-of-living pressure."
+  },
+  "trends": [
+    {
+      "id": "cafr-kivu",
+      "family": "security",
+      "also": [
+        "humanitarian",
+        "geopolitics"
+      ],
+      "title": {
+        "fr": "Est de la RDC : l'offensive rebelle reprend malgré les accords de Washington",
+        "en": "Eastern DRC: rebel offensive resumes despite the Washington accords"
+      },
+      "summary": {
+        "fr": "Un an après les accords de paix signés à Washington par les présidents congolais et rwandais (décembre 2025), le M23, désormais intégré au Front pour la refondation de la nation (FRN) de l'ancien président Joseph Kabila, a relancé une offensive au Sud-Kivu vers Uvira. Artillerie et drones frappent des zones habitées, des réfugiés passent au Burundi, qui masse des troupes à sa frontière ; Kinshasa vote un effort militaire massif.",
+        "en": "A year after the peace accords signed in Washington by the Congolese and Rwandan presidents (December 2025), M23, now part of former president Joseph Kabila's Front for the Refoundation of the Nation (FRN), has relaunched an offensive in South Kivu towards Uvira. Artillery and drones hit populated areas, refugees cross into Burundi, which is massing troops on its border; Kinshasa votes a massive military build-up."
+      },
+      "drivers": [
+        "armed_conflict",
+        "displacement",
+        "food_insecurity"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 4,
+        "travel": 5
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "Décembre 2026 : nouvelle offensive du FRN au Sud-Kivu (Uvira) ; artillerie lourde et drones armés dans des zones peuplées ; réfugiés vers le Burundi ; la commission d'enquête de l'ONU appelle à protéger les civils (7 décembre).",
+          "en": "December 2026: new FRN offensive in South Kivu (Uvira); heavy artillery and armed drones in populated areas; refugees into Burundi; the UN commission of inquiry calls for civilians to be protected (7 December).",
+          "src": [
+            "hrw_drc_dec26"
+          ],
+          "d": "2026-12-11"
+        },
+        {
+          "fr": "2-11 décembre 2026 : combats à Minembwe, Kalehe et pour la première fois depuis mars à Lubero (Nord-Kivu) ; 2 400 soldats burundais à la frontière ; loi de programmation militaire congolaise de 15,45 milliards de dollars et 160 000 recrues en quatre ans.",
+          "en": "2-11 December 2026: fighting in Minembwe, Kalehe and, for the first time since March, Lubero (North Kivu); 2,400 Burundian troops on the border; Congolese military bill of US$15.45 billion and 160,000 recruits over four years.",
+          "src": [
+            "ctp_drc_dec26"
+          ],
+          "d": "2026-12-11"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Prise d'Uvira ou extension du front vers le Burundi",
+          "en": "Capture of Uvira or spread of the front towards Burundi"
+        },
+        {
+          "fr": "Frappes de drones sur Goma, Bukavu ou les sites miniers",
+          "en": "Drone strikes on Goma, Bukavu or mining sites"
+        },
+        {
+          "fr": "Référendum constitutionnel et tensions à Kinshasa",
+          "en": "Constitutional referendum and tensions in Kinshasa"
+        }
+      ],
+      "rupture": {
+        "fr": "Guerre régionale ouverte entre la RDC, le Rwanda et le Burundi.",
+        "en": "Open regional war between the DRC, Rwanda and Burundi."
+      },
+      "implications": {
+        "business": {
+          "fr": "Chaînes d'approvisionnement minières (étain, tantale, cobalt) exposées ; conformité et sanctions à surveiller.",
+          "en": "Mining supply chains (tin, tantalum, cobalt) exposed; compliance and sanctions to monitor."
+        },
+        "travel": {
+          "fr": "Nord et Sud-Kivu, Ituri à proscrire ; Kinshasa et Lubumbashi avec précautions.",
+          "en": "North and South Kivu, Ituri off limits; Kinshasa and Lubumbashi with precautions."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Contrôler l'origine des minerais et l'exposition des fournisseurs de l'Est.",
+            "en": "Check mineral origin and the exposure of eastern suppliers."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Aucun déplacement dans l'Est ; vols intérieurs vérifiés la veille.",
+            "en": "No travel to the east; check domestic flights the day before."
+          }
+        ]
+      },
+      "sectors": [
+        "industry",
+        "logistics",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "cafr-cameroon",
+      "family": "security",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Cameroun : deux insurrections et une fin de règne",
+        "en": "Cameroon: two insurgencies and an ageing regime"
+      },
+      "summary": {
+        "fr": "Dix ans après les premières manifestations anglophones (2016), le conflit du Nord-Ouest et du Sud-Ouest reste figé (jusqu'à 10 000 morts selon une ONG locale, enlèvements, villes mortes) malgré quelques redditions. À l'Extrême-Nord, Boko Haram et l'État islamique en Afrique de l'Ouest frappent toujours autour du lac Tchad. Paul Biya, au pouvoir depuis 1982, a été réélu en octobre 2025 lors d'un scrutin contesté.",
+        "en": "Ten years after the first Anglophone protests (2016), the conflict in the North-West and South-West remains deadlocked (up to 10,000 dead according to a local NGO, kidnappings, ghost towns) despite some surrenders. In the Far North, Boko Haram and Islamic State West Africa still strike around Lake Chad. Paul Biya, in power since 1982, was re-elected in October 2025 in a disputed vote."
+      },
+      "drivers": [
+        "armed_conflict",
+        "terrorism",
+        "gov_stability"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 3,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Novembre 2026 : le conflit anglophone est dans l'impasse ; environ 800 combattants auraient déposé les armes ; bilan pouvant atteindre 10 000 morts (CHRDA, octobre 2026).",
+          "en": "November 2026: the Anglophone conflict is deadlocked; about 800 fighters reportedly laid down arms; toll of up to 10,000 dead (CHRDA, October 2026).",
+          "src": [
+            "aj_cmr_nov26"
+          ],
+          "d": "2026-11-23"
+        },
+        {
+          "fr": "Août 2026 : des commandants camerounais de Boko Haram étendent la portée du groupe.",
+          "en": "August 2026: Boko Haram's Cameroonian commanders are extending the group's reach.",
+          "src": [
+            "iss_bh_aug26"
+          ],
+          "d": "2026-08-03"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Enlèvements et « villes mortes » à Bamenda et Buea",
+          "en": "Kidnappings and \"ghost towns\" in Bamenda and Buea"
+        },
+        {
+          "fr": "Question de la succession de Paul Biya",
+          "en": "Question of Paul Biya's succession"
+        }
+      ],
+      "rupture": {
+        "fr": "Crise de succession brutale et violences à Yaoundé et Douala.",
+        "en": "Abrupt succession crisis and violence in Yaoundé and Douala."
+      },
+      "implications": {
+        "business": {
+          "fr": "Activité possible à Douala et Yaoundé ; régions anglophones et Extrême-Nord très exposées.",
+          "en": "Business possible in Douala and Yaoundé; Anglophone regions and the Far North highly exposed."
+        },
+        "travel": {
+          "fr": "Nord-Ouest, Sud-Ouest et Extrême-Nord à proscrire.",
+          "en": "North-West, South-West and Far North off limits."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Plan de continuité en cas de crise de succession.",
+            "en": "Continuity plan in case of a succession crisis."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Déplacements limités à Douala et Yaoundé, de jour.",
+            "en": "Travel limited to Douala and Yaoundé, by day."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "agri",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack",
+        "terrorism"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "cafr-car",
+      "family": "political",
+      "also": [
+        "security"
+      ],
+      "title": {
+        "fr": "Centrafrique : un troisième mandat sous protection russe",
+        "en": "Central African Republic: a third term under Russian protection"
+      },
+      "summary": {
+        "fr": "Faustin-Archange Touadéra a obtenu un troisième mandat en décembre 2025 grâce à une Constitution révisée. Le pouvoir s'appuie sur les forces russes (ex-Wagner) ; les groupes armés restent actifs dans le nord-ouest et l'est, avec des violations graves contre les civils.",
+        "en": "Faustin-Archange Touadéra won a third term in December 2025 under a revised constitution. The government relies on Russian forces (ex-Wagner); armed groups remain active in the north-west and east, with grave abuses against civilians."
+      },
+      "drivers": [
+        "armed_conflict",
+        "governance"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 2,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "low",
+      "signals": [
+        {
+          "fr": "5 janvier 2026 : Touadéra remporte un troisième mandat présidentiel (résultats provisoires).",
+          "en": "5 January 2026: Touadéra wins a third presidential term (provisional results).",
+          "src": [
+            "aj_car_jan26"
+          ],
+          "d": "2026-01-05"
+        },
+        {
+          "fr": "Janvier 2026 : rapport mondial de Human Rights Watch sur la Centrafrique.",
+          "en": "January 2026: Human Rights Watch world report chapter on the Central African Republic.",
+          "src": [
+            "hrw_car_wr26"
+          ],
+          "d": "2026-01-15"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Attaques de groupes armés sur les axes et les sites miniers",
+          "en": "Armed group attacks on roads and mining sites"
+        },
+        {
+          "fr": "Retrait ou réduction de la mission de l'ONU",
+          "en": "Withdrawal or reduction of the UN mission"
+        }
+      ],
+      "rupture": {
+        "fr": "Offensive rebelle vers Bangui.",
+        "en": "Rebel offensive towards Bangui."
+      },
+      "implications": {
+        "business": {
+          "fr": "Environnement des affaires dominé par des intérêts russes ; risque de sanctions.",
+          "en": "Business environment dominated by Russian interests; sanctions risk."
+        },
+        "travel": {
+          "fr": "Bangui seulement, avec protection ; provinces à proscrire.",
+          "en": "Bangui only, with protection; provinces off limits."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Diligence raisonnable renforcée sur les partenaires locaux.",
+            "en": "Enhanced due diligence on local partners."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Escorte et transferts aéroport sécurisés à Bangui.",
+            "en": "Escort and secure airport transfers in Bangui."
+          }
+        ]
+      },
+      "sectors": [
+        "industry",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "cafr-angola",
+      "family": "social",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Angola : la vie chère avant les élections de 2027",
+        "en": "Angola: cost of living ahead of the 2027 elections"
+      },
+      "summary": {
+        "fr": "La hausse des prix du gazole et la fin des subventions ont provoqué en juillet 2025 les émeutes les plus graves depuis des années (au moins 29 morts, plus de 1 500 arrestations). Le MPLA, au pouvoir depuis 1975, est au plus bas et João Lourenço termine son dernier mandat : la campagne de 2027 risque de raviver la contestation.",
+        "en": "Diesel price rises and the end of subsidies triggered in July 2025 the worst riots in years (at least 29 dead, more than 1,500 arrests). The MPLA, in power since 1975, is at a historic low and João Lourenço is serving his final term: the 2027 campaign risks rekindling protest."
+      },
+      "drivers": [
+        "cost_of_living",
+        "mobilisation",
+        "elections"
+      ],
+      "likelihood": 3,
+      "impact": {
+        "business": 3,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "low",
+      "signals": [
+        {
+          "fr": "28-30 juillet 2025 : émeutes contre la vie chère à Luanda, Huambo, Malanje et Benguela ; au moins 29 morts, 250 blessés, plus de 1 500 arrestations ; hausse du gazole de 33 %.",
+          "en": "28-30 July 2025: cost-of-living riots in Luanda, Huambo, Malanje and Benguela; at least 29 dead, 250 injured, more than 1,500 arrests; 33% diesel price rise.",
+          "src": [
+            "iss_angola_aug25"
+          ],
+          "d": "2025-08-11"
+        },
+        {
+          "fr": "Janvier 2026 : rapport mondial de Human Rights Watch sur l'Angola.",
+          "en": "January 2026: Human Rights Watch world report chapter on Angola.",
+          "src": [
+            "hrw_angola_wr26"
+          ],
+          "d": "2026-01-15"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Nouvelles hausses des carburants ou des tarifs de transport",
+          "en": "New fuel or transport fare rises"
+        },
+        {
+          "fr": "Grèves des taxis et manifestations à Luanda",
+          "en": "Taxi strikes and protests in Luanda"
+        }
+      ],
+      "rupture": {
+        "fr": "Émeutes nationales pendant la campagne électorale.",
+        "en": "Nationwide riots during the election campaign."
+      },
+      "implications": {
+        "business": {
+          "fr": "Pillages possibles lors des émeutes à Luanda ; logistique perturbée.",
+          "en": "Possible looting during riots in Luanda; logistics disrupted."
+        },
+        "travel": {
+          "fr": "Éviter les manifestations ; vigilance à Luanda.",
+          "en": "Avoid protests; vigilance in Luanda."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Plan de protection des sites et des stocks en cas d'émeutes.",
+            "en": "Plan to protect sites and stock in case of riots."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Suivre les appels à la grève des taxis.",
+            "en": "Follow taxi strike calls."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "retail",
+        "logistics",
+        "all"
+      ],
+      "live": [
+        "unrest"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    }
+  ],
+  "reviewed": "2026-12-17"
 }

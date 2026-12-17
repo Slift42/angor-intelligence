@@ -1993,5 +1993,69 @@
     "d": "2026-08-28",
     "kind": "press",
     "rel": "B"
+  },
+  "hrw_drc_dec26": {
+    "t": "New Fighting in DR Congo Renews Concerns for Protection of Civilians",
+    "pub": "Human Rights Watch",
+    "url": "https://www.hrw.org/news/2026/12/11/new-fighting-in-dr-congo-renews-concerns-for-protection-of-civilians",
+    "d": "2026-12-11",
+    "kind": "ngo",
+    "rel": "B"
+  },
+  "ctp_drc_dec26": {
+    "t": "Congo War Security Review, December 11, 2026",
+    "pub": "Critical Threats (AEI)",
+    "url": "https://www.criticalthreats.org/briefs/congo-war-security-review/december-11-2026",
+    "d": "2026-12-11",
+    "kind": "report",
+    "rel": "B"
+  },
+  "aj_cmr_nov26": {
+    "t": "Cameroon's ex-rebels caught between hiding and broken promises",
+    "pub": "Al Jazeera",
+    "url": "https://aljazeera.com/news/2026/11/23/cameroons-ex-rebels-caught-between-hiding-and-broken-promises",
+    "d": "2026-11-23",
+    "kind": "press",
+    "rel": "B"
+  },
+  "iss_bh_aug26": {
+    "t": "Boko Haram's Cameroonian Commanders Are Extending the Group's Reach",
+    "pub": "Institute for Security Studies (via AllAfrica)",
+    "url": "https://allafrica.com/stories/202608030669.html",
+    "d": "2026-08-03",
+    "kind": "report",
+    "rel": "B"
+  },
+  "aj_car_jan26": {
+    "t": "Central African Republic's Touadera wins third presidential term",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2026/1/5/central-african-republics-touadera-wins-third-presidential-term",
+    "d": "2026-01-05",
+    "kind": "press",
+    "rel": "B"
+  },
+  "hrw_car_wr26": {
+    "t": "World Report 2026: Central African Republic",
+    "pub": "Human Rights Watch",
+    "url": "https://www.hrw.org/world-report/2026/country-chapters/central-african-republic",
+    "d": "2026-01",
+    "kind": "ngo",
+    "rel": "B"
+  },
+  "iss_angola_aug25": {
+    "t": "Angola's wave of protests reflects historic lows in MPLA support",
+    "pub": "Institute for Security Studies",
+    "url": "https://issafrica.org/iss-today/angola-s-wave-of-protests-reflects-historic-lows-in-mpla-support",
+    "d": "2025-08-11",
+    "kind": "report",
+    "rel": "B"
+  },
+  "hrw_angola_wr26": {
+    "t": "World Report 2026: Angola",
+    "pub": "Human Rights Watch (via ecoi.net)",
+    "url": "https://www.ecoi.net/en/document/2136185.html",
+    "d": "2026-01",
+    "kind": "ngo",
+    "rel": "B"
   }
 }
