@@ -7,6 +7,7 @@
 - docs/data/events.geojson   : les mêmes événements au format standard GeoJSON (réutilisable ailleurs)
 """
 import json
+import re
 from datetime import timedelta
 
 from .config import ROOT
@@ -144,11 +145,35 @@ def write_cities(min_pop=250000):
     return len(rows)
 
 
+_LATIN = re.compile(r"[A-Za-zÀ-ɏ][A-Za-zÀ-ɏ' .-]{3,39}")
+
+
+def write_towns(alt_pop=200000):
+    """docs/data/villes.js : toutes les villes de plus de 15 000 habitants, pour l'import des sites en CSV (v0.104 ;
+    chargé seulement à l'ouverture de l'import). Quartiers et lieux disparus écartés ; autres noms en lettres latines
+    (« Londres », « Le Caire ») gardés pour les villes de plus de `alt_pop` habitants. GeoNames, CC BY 4.0."""
+    src = ROOT / "data" / "geonames" / "cities15000.txt"
+    if not src.exists():
+        return 0
+    rows = []
+    with open(src, encoding="utf-8") as fh:
+        for line in fh:
+            f = line.rstrip("\n").split("\t")
+            if len(f) < 15 or not f[14].isdigit() or f[7] in ("PPLX", "PPLH", "PPLQ", "PPLW"):
+                continue
+            name, pop = f[1] or f[2], int(f[14])
+            alts = {a.strip() for a in [f[2], *f[3].split(",")]} if pop >= alt_pop else {f[2]}
+            alts = sorted(a for a in alts if a.lower() != name.lower() and not a.isupper() and _LATIN.fullmatch(a))
+            rows.append([name, f[8], round(float(f[4]), 3), round(float(f[5]), 3), pop, *(["|".join(alts)] if alts else [])])
+    rows.sort(key=lambda r: -r[4])
+    write_js("villes.js", "VS_VILLES", {"source": "GeoNames (CC BY 4.0)", "cities": rows})
+    return len(rows)
+
+
 def bust_cache():
     """Ajoute l'empreinte de chaque fichier de code dans les pages (app.js?v=1a2b3c4d) : après une mise à jour,
     le navigateur recharge le nouveau code au lieu de garder l'ancien en cache. Idempotent."""
     import hashlib
-    import re
     docs = OUT_DIR.parent
     rx = re.compile(r'((?:src|href)=")([\w/.-]+\.(?:js|css))\?v=[^"]*"')
     for page in docs.glob("*.html"):

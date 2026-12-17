@@ -613,6 +613,27 @@ for _iso, _items in AJOUTS_V100.items():
     _known = {o[1] for o in O.get(_iso, [])}
     O.setdefault(_iso, []).extend(o for o in _items if o[1] not in _known)
 
+# ---------------------------------------------------------------- ajouts v0.104 (séance autonome du 17/12/2026, 12 h)
+# Petits pays et îles qui n'avaient que 3 ou 4 médias. Publications de 2026 vues par recherche web : Antigua.news et Cayman
+# Marl Road (décembre), A Nação, Balai, Tavuli News, RTP África. Pages trouvées sans date lisible (activité à confirmer par
+# le robot, « médias muets ») : Samoa Global News, Eswatini Observer, ION News, Diligente, Pacific Island Times.
+# D : Eswatini Observer, journal détenu par un fonds de la monarchie.
+AJOUTS_V104 = {
+ "AG": [("Antigua.news", "antigua.news", "en", "", "C")],
+ "CV": [("A Nação", "anacao.cv", "pt", "", "C"), ("Balai", "balai.cv", "pt", "", "C")],
+ "GU": [("Pacific Island Times", "pacificislandtimes.com", "en", "", "C")],
+ "KY": [("Cayman Marl Road", "caymanmarlroad.com", "en", "", "C")],
+ "MU": [("ION News", "ionnews.mu", "fr", "", "C")],
+ "SB": [("Tavuli News", "tavulinews.com.sb", "en", "", "C")],
+ "ST": [("RTP África", "rtpafrica.rtp.pt", "pt", "+", "B")],
+ "SZ": [("Eswatini Observer", "eswatiniobserver.com", "en", "", "D")],
+ "TL": [("Diligente", "diligenteonline.com", "pt", "", "C")],
+ "WS": [("Samoa Global News", "samoaglobalnews.com", "en", "", "C")],
+}
+for _iso, _items in AJOUTS_V104.items():
+    _known = {o[1] for o in O.get(_iso, [])}
+    O.setdefault(_iso, []).extend(o for o in _items if o[1] not in _known)
+
 if __name__ == "__main__":
     out = {"_comment": ("Médias de référence par pays, interrogés via Google News (site:). Généré par "
                         "tools/outlets_src.py – modifiez ce fichier-là puis relancez-le. Chaque entrée : "

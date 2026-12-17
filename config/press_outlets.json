@@ -145,6 +145,13 @@
     "loopnews.com",
     "en",
     "+"
+   ],
+   [
+    "Antigua.news",
+    "antigua.news",
+    "en",
+    "",
+    "C"
    ]
   ],
   "AL": [
@@ -2030,6 +2037,20 @@
     "A Semana",
     "asemana.publ.cv",
     "pt"
+   ],
+   [
+    "A Nação",
+    "anacao.cv",
+    "pt",
+    "",
+    "C"
+   ],
+   [
+    "Balai",
+    "balai.cv",
+    "pt",
+    "",
+    "C"
    ]
   ],
   "CY": [
@@ -3597,6 +3618,13 @@
     "The Guam Daily Post",
     "postguam.com",
     "en"
+   ],
+   [
+    "Pacific Island Times",
+    "pacificislandtimes.com",
+    "en",
+    "",
+    "C"
    ]
   ],
   "GW": [
@@ -5007,6 +5035,13 @@
     "loopnews.com",
     "en",
     "+"
+   ],
+   [
+    "Cayman Marl Road",
+    "caymanmarlroad.com",
+    "en",
+    "",
+    "C"
    ]
   ],
   "KZ": [
@@ -6086,6 +6121,13 @@
     "Le Mauricien",
     "lemauricien.com",
     "fr"
+   ],
+   [
+    "ION News",
+    "ionnews.mu",
+    "fr",
+    "",
+    "C"
    ]
   ],
   "MV": [
@@ -8032,6 +8074,13 @@
     "Island Sun",
     "theislandsun.com.sb",
     "en"
+   ],
+   [
+    "Tavuli News",
+    "tavulinews.com.sb",
+    "en",
+    "",
+    "C"
    ]
   ],
   "SC": [
@@ -8582,6 +8631,13 @@
     "jeuneafrique.com",
     "fr",
     "+"
+   ],
+   [
+    "RTP África",
+    "rtpafrica.rtp.pt",
+    "pt",
+    "+",
+    "B"
    ]
   ],
   "SV": [
@@ -8714,6 +8770,13 @@
     "africanews.com",
     "en",
     "+"
+   ],
+   [
+    "Eswatini Observer",
+    "eswatiniobserver.com",
+    "en",
+    "",
+    "D"
    ]
   ],
   "TD": [
@@ -8962,6 +9025,13 @@
     "pt",
     "+",
     "B"
+   ],
+   [
+    "Diligente",
+    "diligenteonline.com",
+    "pt",
+    "",
+    "C"
    ]
   ],
   "TM": [
@@ -9818,6 +9888,13 @@
    [
     "Talamua",
     "talamua.com",
+    "en",
+    "",
+    "C"
+   ],
+   [
+    "Samoa Global News",
+    "samoaglobalnews.com",
     "en",
     "",
     "C"

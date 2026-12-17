@@ -284,6 +284,11 @@ footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 2
     <h3>Ajouter un site</h3>
     <ol><li>Onglet <strong>Mes sites</strong> → <strong>Ajouter un site</strong>.</li><li>Cliquez sur la carte à l'emplacement du site.</li><li>Donnez un nom et un rayon de vigilance (en km) → <strong>Enregistrer</strong>.</li></ol>
     <p>Les alertes dans le rayon sont signalées partout (◉ nom du site · distance), comptées dans l'onglet et filtrables (« uniquement près de mes sites »).</p>
+    <h3>Importer une liste de sites (CSV)</h3>
+    <ol><li>Onglet <strong>Mes sites</strong> → <strong>Importer (CSV)</strong>, puis téléchargez le <strong>Modèle CSV</strong> et remplissez-le dans Excel (enregistrez au format « CSV UTF-8 »).</li>
+      <li>Une ligne par site : un nom, puis la ville et le pays, ou la latitude et la longitude. En option : adresse, code postal, rayon (km), type (site ou point d'intérêt) et gravité minimale.</li>
+      <li>Choisissez le fichier : un aperçu montre le lieu retenu pour chaque ligne. Les homonymes, les coordonnées douteuses et les doublons sont signalés et ne sont pas cochés d'office. Vérifiez, puis cliquez sur <strong>Importer</strong>.</li></ol>
+    <p>Sans coordonnées, le site est placé au centre de la ville (villes de plus de 15 000 habitants) : prévoyez un rayon assez large. Quand le bouton <strong>Localiser les adresses en France</strong> est proposé, il envoie les adresses concernées, jamais les noms de sites, au service de géocodage de l'IGN. Avec un compte, une case permet d'enregistrer aussi les sites dans le compte, ce qui est nécessaire pour recevoir les alertes.</p>
     <h3>Ajouter un trajet surveillé</h3>
     <p>Un trajet est une bande de vigilance autour d'un itinéraire, par exemple Lagos – Abuja par la route.</p>
     <ol><li><strong>Ajouter un trajet</strong> → nom, ville de départ, étapes éventuelles (séparées par des virgules), ville d'arrivée, largeur de vigilance (km de part et d'autre) → <strong>Enregistrer</strong> ;</li>

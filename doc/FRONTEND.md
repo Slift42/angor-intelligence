@@ -82,6 +82,9 @@ Créer un `L.layerGroup()`, l'ajouter / le retirer selon l'onglet ou une case à
   L'ancien onglet `ew` n'existe plus : `?tab=ew` ouvre l'onglet `trends` au niveau subdivisions.
 - `fiabilite.js` (page « Fiabilité mesurée ») : bilan des chaînes, puis `testSet()` (fiches relues à la main, v0.84), masqué tant
   que `VS_FIAB.jeu_test` est absent.
+- `import-sites.js` (`window.AngorImport`, v0.104) : import des sites en CSV. Calcul pur et testé sous Node (`parse`, `locate`,
+  `markDuplicates`, `applyAddress`) ; `open(ctx)` affiche la fenêtre, `openImport()` dans `app.js` fournit le contexte. Le géocodage
+  d'adresses (IGN) ne s'active que si « Géoplateforme » figure dans `tiers_techniques` de `config/legal.json`.
 - `gonogo.js` : moteur de décision partagé par la carte et le brief (`window.AngorGNG`).
 - `account.js` : client Supabase minimal (Auth + REST), désactivé si `VS_CONFIG.accounts` est vide. Conditions : `legalRequired()`,
   `legalMissing()`, `acceptLegal()` ; l'inscription envoie les versions acceptées (`data.accepted`).
