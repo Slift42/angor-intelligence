@@ -21,6 +21,394 @@
   ],
   "perimeter_fr": "Chine, Hong Kong, Macao, Taïwan, Japon, Corées et Mongolie.",
   "perimeter_en": "China, Hong Kong, Macao, Taiwan, Japan, the Koreas and Mongolia.",
-  "outlook": null,
-  "trends": []
+  "outlook": {
+    "fr": "Fin 2026, l'Asie de l'Est vit sous la pression militaire chinoise : répétitions de blocus autour de Taïwan, brouille durable avec le Japon de Sanae Takaichi, et durcissement juridique pour les étrangers en Chine (interdictions de sortie). La Corée du Nord a repris ses tirs de missiles, adossée à Pékin et à Moscou. Aucun conflit ouvert n'est jugé imminent, mais les conséquences d'une crise autour de Taïwan seraient mondiales.",
+    "en": "In late 2026 East Asia lives under Chinese military pressure: blockade rehearsals around Taiwan, a lasting rift with Sanae Takaichi's Japan and legal tightening for foreigners in China (exit bans). North Korea has resumed missile launches, backed by Beijing and Moscow. No open conflict is judged imminent, but the consequences of a Taiwan crisis would be global."
+  },
+  "trends": [
+    {
+      "id": "eas-taiwan",
+      "family": "geopolitics",
+      "also": [
+        "security",
+        "economy"
+      ],
+      "title": {
+        "fr": "Détroit de Taïwan : la Chine répète le blocus",
+        "en": "Taiwan Strait: China rehearses a blockade"
+      },
+      "summary": {
+        "fr": "Après les manœuvres de décembre 2025 simulant le blocus des grands ports taïwanais, la marine chinoise a déployé fin octobre 2026 des dizaines de navires autour de Taïwan et dans le Pacifique occidental (« exercices d'interdiction de zone » selon Taipei). Une opération réelle n'est pas jugée imminente, mais un blocus, même partiel, toucherait les semi-conducteurs et les routes maritimes du monde entier.",
+        "en": "After the December 2025 manoeuvres simulating a blockade of Taiwan's main ports, the Chinese navy deployed dozens of ships around Taiwan and in the western Pacific in late October 2026 (\"area denial drills\" according to Taipei). A real operation is not judged imminent, but even a partial blockade would hit semiconductors and sea lanes worldwide."
+      },
+      "drivers": [
+        "armed_conflict",
+        "maritime",
+        "geoeconomic"
+      ],
+      "likelihood": 2,
+      "impact": {
+        "business": 5,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Fin octobre 2026 : des dizaines de navires chinois des théâtres Est, Nord et Sud autour de Taïwan et vers Guam ; Taipei parle de « menace évidente », Pékin d'« entraînement de routine ».",
+          "en": "Late October 2026: dozens of Chinese ships from the Eastern, Northern and Southern theatres around Taiwan and towards Guam; Taipei speaks of an \"obvious threat\", Beijing of \"routine training\".",
+          "src": [
+            "md_taiwan_nov26"
+          ],
+          "d": "2026-11-13"
+        },
+        {
+          "fr": "29 décembre 2025 : la Chine lance des manœuvres de blocus autour de Taïwan pour protester contre des ventes d'armes américaines.",
+          "en": "29 December 2025: China launches blockade drills around Taiwan in protest at US arms sales.",
+          "src": [
+            "usni_taiwan_dec25"
+          ],
+          "d": "2025-12-29"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Manœuvres de grande ampleur annoncées, zones de tir fermant des routes aériennes et maritimes",
+          "en": "Large-scale exercises announced, firing zones closing air and sea routes"
+        },
+        {
+          "fr": "Contrôles de navires par les garde-côtes chinois",
+          "en": "Inspections of ships by the Chinese coast guard"
+        }
+      ],
+      "rupture": {
+        "fr": "Quarantaine ou blocus réel de Taïwan, crise sino-américaine.",
+        "en": "Real quarantine or blockade of Taiwan, Sino-US crisis."
+      },
+      "implications": {
+        "business": {
+          "fr": "Risque majeur pour les semi-conducteurs et l'électronique ; cartographier la dépendance à Taïwan.",
+          "en": "Major risk for semiconductors and electronics; map dependence on Taiwan."
+        },
+        "travel": {
+          "fr": "Vols et liaisons maritimes perturbés lors des manœuvres.",
+          "en": "Flights and sea links disrupted during exercises."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Plan de continuité sur l'approvisionnement en puces et stocks de sécurité.",
+            "en": "Continuity plan for chip supply and safety stocks."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Vérifier les fermetures d'espace aérien pendant les manœuvres.",
+            "en": "Check airspace closures during exercises."
+          }
+        ]
+      },
+      "sectors": [
+        "tech",
+        "industry",
+        "logistics",
+        "all"
+      ],
+      "live": [
+        "diplomatic",
+        "armed_conflict"
+      ],
+      "links": [
+        "sea-scs",
+        "eas-japanchina"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "eas-japanchina",
+      "family": "geopolitics",
+      "also": [
+        "economy"
+      ],
+      "title": {
+        "fr": "Japon et Chine : la brouille s'installe",
+        "en": "Japan and China: the rift settles in"
+      },
+      "summary": {
+        "fr": "Depuis que la Première ministre Sanae Takaichi a dit, en novembre 2025, qu'une attaque contre Taïwan pourrait menacer la survie du Japon, Pékin multiplie les mesures de rétorsion : tourisme et échanges réduits, importations de produits de la mer freinées, exportations de terres rares et de biens à double usage interdites, patrouilles et tirs dans la zone économique japonaise. Tokyo ne recule pas et renforce ses alliances.",
+        "en": "Since Prime Minister Sanae Takaichi said in November 2025 that an attack on Taiwan could threaten Japan's survival, Beijing has stepped up retaliation: tourism and exchanges reduced, seafood imports curbed, exports of rare earths and dual-use goods banned, patrols and live fire in Japan's economic zone. Tokyo is not backing down and is strengthening its alliances."
+      },
+      "drivers": [
+        "geoeconomic",
+        "armed_conflict"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 4,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Juillet 2026 : tir réel chinois dans ce que le Japon considère comme sa zone économique près d'Okinotori ; juin 2026 : vol conjoint de bombardiers chinois et russes au-dessus de la mer du Japon ; fin août, Pékin éconduit une délégation de parlementaires japonais.",
+          "en": "July 2026: Chinese live fire in what Japan considers its economic zone near Okinotori; June 2026: joint flight by Chinese and Russian bombers over the Sea of Japan; late August, Beijing rebuffs a delegation of Japanese lawmakers.",
+          "src": [
+            "asiatimes_jpcn_sep26"
+          ],
+          "d": "2026-09-03"
+        },
+        {
+          "fr": "Novembre 2026 : froideur diplomatique au sommet de l'APEC, révélatrice de l'ampleur des tensions sino-japonaises.",
+          "en": "November 2026: diplomatic coldness at the APEC summit reveals the extent of Sino-Japanese tensions.",
+          "src": [
+            "iris_jpcn_nov26"
+          ],
+          "d": "2026-11-15"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Incidents aériens ou navals autour des Senkaku et d'Okinawa",
+          "en": "Air or naval incidents around the Senkaku and Okinawa"
+        },
+        {
+          "fr": "Manifestations ou agressions visant des Japonais en Chine",
+          "en": "Protests or attacks targeting Japanese in China"
+        }
+      ],
+      "rupture": {
+        "fr": "Accrochage militaire, sanctions économiques larges.",
+        "en": "Military clash, broad economic sanctions."
+      },
+      "implications": {
+        "business": {
+          "fr": "Chaînes d'approvisionnement en terres rares et composants exposées ; boycotts possibles.",
+          "en": "Rare earth and component supply chains exposed; possible boycotts."
+        },
+        "travel": {
+          "fr": "Ressortissants japonais en Chine : vigilance accrue.",
+          "en": "Japanese nationals in China: heightened vigilance."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Diversifier les sources de terres rares et de composants.",
+            "en": "Diversify sources of rare earths and components."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Discrétion des personnels japonais en Chine lors des dates sensibles.",
+            "en": "Low profile for Japanese staff in China on sensitive dates."
+          }
+        ]
+      },
+      "sectors": [
+        "industry",
+        "tech",
+        "tourism",
+        "all"
+      ],
+      "live": [
+        "diplomatic"
+      ],
+      "links": [
+        "eas-taiwan"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "eas-dprk",
+      "family": "security",
+      "also": [
+        "geopolitics"
+      ],
+      "title": {
+        "fr": "Corée du Nord : tirs de missiles et rapprochement avec Pékin",
+        "en": "North Korea: missile launches and closer ties with Beijing"
+      },
+      "summary": {
+        "fr": "Pyongyang a repris ses tirs de missiles balistiques en décembre 2026, quelques jours après la visite de Kim Jong-un en Chine, où il a promis des liens « très spéciaux » avec Xi Jinping. Le régime rejette les interdictions de l'ONU et poursuit ses programmes, adossé à la Russie et à la Chine.",
+        "en": "Pyongyang resumed ballistic missile launches in December 2026, days after Kim Jong Un's visit to China, where he pledged \"most special\" ties with Xi Jinping. The regime rejects UN bans and pursues its programmes, backed by Russia and China."
+      },
+      "drivers": [
+        "armed_conflict",
+        "geoeconomic"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 2,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "9 et 10 décembre 2026 : plusieurs missiles balistiques de courte portée tirés vers la mer du Japon ; réunion de sécurité d'urgence à Séoul.",
+          "en": "9 and 10 December 2026: several short-range ballistic missiles fired towards the Sea of Japan; emergency security meeting in Seoul.",
+          "src": [
+            "aj_dprk_dec26"
+          ],
+          "d": "2026-12-10"
+        },
+        {
+          "fr": "10 décembre 2026 : deuxième jour consécutif de tirs, selon Séoul.",
+          "en": "10 December 2026: second straight day of launches, according to Seoul.",
+          "src": [
+            "scmp_dprk_dec26"
+          ],
+          "d": "2026-12-10"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Essai nucléaire ou tir de missile intercontinental",
+          "en": "Nuclear test or intercontinental missile launch"
+        },
+        {
+          "fr": "Incidents sur la ligne de démarcation",
+          "en": "Incidents on the demarcation line"
+        }
+      ],
+      "rupture": {
+        "fr": "Essai nucléaire et crise régionale.",
+        "en": "Nuclear test and regional crisis."
+      },
+      "implications": {
+        "business": {
+          "fr": "Peu d'effet direct sur l'activité en Corée du Sud et au Japon, hors alertes ponctuelles.",
+          "en": "Little direct effect on business in South Korea and Japan, apart from occasional alerts."
+        },
+        "travel": {
+          "fr": "Corée du Nord à proscrire ; suivre les alertes J-Alert au Japon.",
+          "en": "North Korea off limits; follow J-Alert warnings in Japan."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Inclure les alertes missiles dans les consignes des sites japonais et coréens.",
+            "en": "Include missile alerts in instructions for Japanese and Korean sites."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Connaître les consignes de mise à l'abri au Japon.",
+            "en": "Know shelter instructions in Japan."
+          }
+        ]
+      },
+      "sectors": [
+        "aviation",
+        "all"
+      ],
+      "live": [
+        "armed_conflict"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "eas-exitbans",
+      "family": "political",
+      "also": [
+        "security"
+      ],
+      "title": {
+        "fr": "Chine : interdictions de sortie et risque juridique pour les étrangers",
+        "en": "China: exit bans and legal risk for foreigners"
+      },
+      "summary": {
+        "fr": "Le décret n° 841, entré en vigueur le 15 septembre 2026, élargit les motifs d'interdiction de sortie du territoire (sécurité nationale, contrôle des exportations, transferts de technologie) et vise aussi les étrangers inscrits sur les listes de contre-mesures. Des cadres étrangers ont déjà été retenus sans inculpation : le risque pèse sur les voyages d'affaires et les personnels techniques.",
+        "en": "Decree No. 841, in force since 15 September 2026, widens the grounds for exit bans (national security, export control, technology transfer) and also targets foreigners on countermeasure lists. Foreign executives have already been held without charge: the risk weighs on business travel and technical staff."
+      },
+      "drivers": [
+        "governance",
+        "geoeconomic"
+      ],
+      "likelihood": 3,
+      "impact": {
+        "business": 4,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "15 septembre 2026 : entrée en vigueur du décret n° 841 ; interdictions de sortie jusqu'à trois ans pour des nationaux, motifs pouvant rester secrets ; étrangers des listes de contre-mesures visés.",
+          "en": "15 September 2026: Decree No. 841 takes effect; exit bans of up to three years for nationals, reasons may remain secret; foreigners on countermeasure lists targeted.",
+          "src": [
+            "hrw_cn_exit_sep26"
+          ],
+          "d": "2026-09-16"
+        },
+        {
+          "fr": "Août 2026 : ce que la nouvelle réglementation chinoise sur les entrées et sorties change pour les multinationales.",
+          "en": "August 2026: what China's new exit and entry regulation means for multinational companies.",
+          "src": [
+            "dla_cn_exit_aug26"
+          ],
+          "d": "2026-08-04"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Retenue d'un cadre étranger lors d'un différend commercial ou d'une enquête",
+          "en": "Foreign executive held during a commercial dispute or investigation"
+        },
+        {
+          "fr": "Inscription d'entreprises sur la liste des entités non fiables",
+          "en": "Companies added to the unreliable entity list"
+        }
+      ],
+      "rupture": {
+        "fr": "Détention de ressortissants en représailles à des sanctions.",
+        "en": "Detention of nationals in retaliation for sanctions."
+      },
+      "implications": {
+        "business": {
+          "fr": "Évaluer le risque avant d'envoyer en Chine des personnels techniques ou liés à des litiges.",
+          "en": "Assess the risk before sending technical staff or staff linked to disputes to China."
+        },
+        "travel": {
+          "fr": "Voyageurs d'affaires : vérifier l'exposition de leur entreprise aux listes chinoises.",
+          "en": "Business travellers: check their company's exposure to Chinese lists."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Procédure d'assistance juridique et consulaire prête avant tout déplacement sensible.",
+            "en": "Legal and consular support procedure ready before any sensitive trip."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Appareils dédiés aux voyages ; aucune donnée sensible à bord.",
+            "en": "Dedicated travel devices; no sensitive data carried."
+          }
+        ]
+      },
+      "sectors": [
+        "tech",
+        "industry",
+        "finance",
+        "all"
+      ],
+      "live": [
+        "political",
+        "diplomatic"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    }
+  ],
+  "reviewed": "2026-12-17"
 }

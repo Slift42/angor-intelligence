@@ -4,6 +4,15 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.116 – Tendances régionales : Asie de l'Est
+
+**Utilisateur.** Page « Risques » : la région **Asie de l'Est** reçoit sa perspective et **4 tendances** sourcées au
+17 décembre 2026 : répétitions de blocus chinois autour de Taïwan ; brouille durable entre le Japon et la Chine depuis
+novembre 2025 (terres rares, tourisme, incidents militaires) ; reprise des tirs de missiles nord-coréens ; interdictions de
+sortie et risque juridique pour les étrangers en Chine (décret n° 841).
+
+**Développeur.** `config/foresight/regions/eas.json` ; 8 sources ajoutées à `config/foresight/sources.json`.
+
 ## v0.115 – Tendances régionales : Afrique australe et océan Indien
 
 **Utilisateur.** Page « Risques » : la région **Afrique australe** reçoit sa perspective et **4 tendances** sourcées au
