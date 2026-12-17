@@ -8,6 +8,7 @@ activée ou coupée séparément dans config/settings.json → "ai" → "tasks" 
   crisis_summaries    synthèse de 2-3 phrases de chaque chronologie de crise active
   digest_editorial    « L'essentiel du jour » en tête du point quotidien Telegram
   pulse_explanations  une phrase qui explique les plus fortes variations du Pulse
+  second_reading      seconde lecture des fiches graves non recoupées (veille/relecture.py, v0.101)
 
 Modèle par défaut (v0.31) : Claude Haiku 5.5, réflexion coupée, effort bas ; coût compté au prix du modèle (PRICES).
 Garde-fous communs : budget mensuel lissé jour par jour (monthly_budget_usd, partagé par toutes les tâches),
@@ -27,7 +28,7 @@ API = "https://api.anthropic.com/v1/messages"
 DEFAULTS = {"enabled": True, "model": "claude-haiku-5-5", "monthly_budget_usd": 20.0,
             "thinking": "disabled", "effort": "low", "max_calls_per_run": 12,
             "tasks": {"event_summaries": True, "crisis_summaries": True, "digest_editorial": True,
-                      "pulse_explanations": True}}
+                      "pulse_explanations": True, "second_reading": True}}
 # Prix publics en dollars par million de jetons (entrée, sortie), vérifiés le 01/12/2026 sur
 # https://platform.claude.com/docs/en/about-claude/pricing (Haiku 5.5 : tarif des requêtes de moins de 100 000 jetons,
 # toujours le cas ici). "price_in_per_mtok" / "price_out_per_mtok" dans settings.json remplacent ce tableau.

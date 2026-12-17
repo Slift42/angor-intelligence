@@ -4,6 +4,28 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.101 – Seconde lecture par l'IA des fiches graves non recoupées
+
+**Utilisateur.** Une fiche de gravité 3 ou 4 qu'**une seule source** porte (ni recoupement, ni capteur, ni source
+officielle) est relue par l'IA avec une consigne plus stricte, avant les alertes :
+- **gravité** revue d'après les faits écrits (sans mort ni perturbation majeure écrits, ce n'est pas un 3) ;
+- fiche **douteuse** (menace, prévision, fait ancien, texte trop vague) : gravité 2 au plus, plus d'alerte grave ; elle
+  reste dans la **file de l'analyste**, marquée « à vérifier », avec le motif de l'IA ;
+- **lieu** précisé si la fiche était au pays seul ou à la région et que la ville citée est connue dans ce pays ;
+- dans la liste, la ligne « pourquoi » l'indique (« Relu par l'IA : gravité 3 → 2 ») ; page « Fiabilité mesurée » :
+  carte **Seconde lecture des fiches graves** (relues, abaissées, relevées, douteuses, lieux précisés, sur 30 jours).
+Une décision de l'analyste l'emporte toujours ; pays et catégorie ne sont jamais changés.
+
+**Coût.** Un appel par collecte au plus (15 fiches), chaque fiche relue une seule fois, plafond propre de 2 $ par mois
+(`settings.ai.second_reading.monthly_usd`) en plus du budget IA commun ; tâche `second_reading` coupable dans
+`settings.ai.tasks`. Sans clé, rien ne change.
+
+**Développeur.** Nouveau `veille/relecture.py` (`eligible`, `review`, `verdict`, `apply`, `run`, `stats`), appelé
+après le recoupement dans `collecte.py` ; mémoire `state.relecture` (30 jours) réappliquée à chaque collecte (les fiches
+de la collecte sont des copies) ; dépense dans `state.relecture_usd`. Champ `relu_ia` et étiquette `doute_ia` sur la fiche.
+Mesure de l'effet sur le jeu de test : `python tools/eval_relecture.py` (clé nécessaire). Wikipédia : le journal dit
+désormais combien de pages et de rubriques ont été lues (0 fait le 17/12, à diagnostiquer). Tests : `tests/test_relecture.py`.
+
 ## v0.100 – Alertes près de mes sites : par e-mail, selon la gravité et les familles choisies
 
 **Utilisateur.** « Mon compte » → Préférences → **Alertes près de mes sites** :

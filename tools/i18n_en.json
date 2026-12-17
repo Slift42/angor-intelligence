@@ -2077,5 +2077,12 @@
  "incidents concernés": "incidents affected",
  "placés au pays seul": "country level only",
  "plus bas, c’est mieux": "lower is better",
- "précisés grâce à l’article": "located from the article"
+ "précisés grâce à l’article": "located from the article",
+ "Seconde lecture des fiches graves": "Second reading of severe items",
+ "Une fiche de gravité 3 ou 4 qu’une seule source porte est relue par l’IA avec une consigne plus stricte : fait réel et actuel, gravité justifiée par les faits écrits, lieu le plus précis. Une fiche douteuse descend à la gravité 2 et attend la décision de l’analyste. Chiffres des 30 derniers jours.": "A severity 3 or 4 item carried by a single source is re-read by the AI under stricter instructions: real and current event, severity justified by the stated facts, most precise location. A doubtful item drops to severity 2 and awaits the analyst's decision. Figures for the last 30 days.",
+ "fiches relues": "items re-read",
+ "gravités abaissées": "severities lowered",
+ "gravités relevées": "severities raised",
+ "jugées douteuses": "judged doubtful",
+ "lieux précisés": "locations refined"
 }

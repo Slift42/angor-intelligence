@@ -68,6 +68,14 @@
       ${spark}${top(G.sources, 'Sources les plus concernées :')}${top(G.pays, 'Pays les plus concernés :')}</div>`;
   }
 
+  // v0.101 (P0 n° 11) : seconde lecture par l'IA des fiches graves qu'une seule source porte (veille/relecture.py)
+  function relCard(R) {
+    if (!R || !R.relues) return '';
+    return `<div class="card" id="relecture"><h2>${esc(T('Seconde lecture des fiches graves'))}</h2>
+      <p class="hint">${esc(T('Une fiche de gravité 3 ou 4 qu’une seule source porte est relue par l’IA avec une consigne plus stricte : fait réel et actuel, gravité justifiée par les faits écrits, lieu le plus précis. Une fiche douteuse descend à la gravité 2 et attend la décision de l’analyste. Chiffres des 30 derniers jours.'))}</p>
+      <div class="kpis">${kpi(R.relues, 'fiches relues')}${kpi(R.baissees ?? 0, 'gravités abaissées')}${kpi(R.montees ?? 0, 'gravités relevées')}${kpi(R.douteuses ?? 0, 'jugées douteuses')}${kpi(R.lieux ?? 0, 'lieux précisés')}</div></div>`;
+  }
+
   function render(D) {
     const t = D.total || {}, src = D.sources || {};
     const rows = (D.chaines || []).map(c => `<tr><td>${esc(c.nom)}</td><td class="num">${c.pre}</td><td class="num">${c.pre_ok}</td>
@@ -90,6 +98,7 @@
       <div class="cols"><div class="card"><h2>${esc(T('Vu venir'))}</h2>${conf}</div><div class="card"><h2>${esc(T('Fausses alertes'))}</h2>${fausses}</div><div class="card"><h2>${esc(T('Non anticipés'))}</h2>${manques}</div></div>
       ${testSet(D.jeu_test)}
       ${geoCard(D.geoloc)}
+      ${relCard(D.relecture)}
       <div class="card"><p class="hint">${esc(T('Méthode complète, sources et limites :'))} <a href="methodologie.html">${esc(T('page Méthode'))}</a>. ${esc(T('Angor est un outil d’aide à la décision : il ne garantit pas l’exhaustivité.'))}</p></div>`;
   }
 
