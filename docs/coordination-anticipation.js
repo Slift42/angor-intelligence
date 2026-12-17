@@ -300,7 +300,40 @@
     // Faisceaux « composés » : un par chaîne de risque (conditions physiques prévues au même lieu, dans la même fenêtre)
     ...CHAINS_FR.map(chainPattern)];
 
+  /* v0.103 (P0 n° 2, reste) : recalage des seuils des faisceaux sur leurs bilans. Rien n'est changé d'office : une
+     proposition par faisceau, que l'administrateur applique ou non (onglet Bilan). Mesure : bilans dont l'impact a pu
+     être mesuré sur les KPI (confirmé, faible, non) et retours des plateaux.
+     - seuil + 1 : au moins la moitié des pré-alertes mesurées sans impact, ou la moitié des retours « pas pertinent » ;
+     - seuil − 1 (jamais sous 2) : 70 % d'impacts confirmés mais une avance médiane sous 12 h (on prévient trop tard).
+     En dessous de RECAL_MIN bilans mesurés : trop tôt pour conclure. */
+  const RECAL_MIN = 6;
+  function recalage(sigs, fb, patterns) {
+    const byCode = {}, out = [];
+    (sigs || []).forEach(s => { const ev = s.evidence || {}; if (ev.pattern && ev.outcome) (byCode[ev.pattern] = byCode[ev.pattern] || []).push(s); });
+    const med = xs => { const v = xs.filter(x => x != null && Number.isFinite(+x)).map(Number).sort((a, b) => a - b); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
+    Object.entries(byCode).forEach(([code, list]) => {
+      const p = (patterns || []).find(x => x.code === code) || DEFAULT_PATTERNS.find(x => x.code === code) || {};
+      const thr = +p.threshold || 4;
+      const m = list.filter(s => ['confirme', 'faible', 'non'].includes(s.evidence.outcome.verdict));
+      const ids = new Set(list.map(s => s.id)), ans = (fb || []).filter(f => ids.has(f.signal_id) && f.verdict);
+      const ok = m.filter(s => s.evidence.outcome.verdict === 'confirme').length, no = m.filter(s => s.evidence.outcome.verdict === 'non').length;
+      const irr = ans.filter(f => f.verdict === 'irrelevant').length, lead = med(m.filter(s => s.evidence.outcome.verdict === 'confirme').map(s => s.evidence.outcome.lead_h));
+      const row = { code, name: p.name || code, id: p.id || null, measured: m.length, confirmed: ok, without: no, answers: ans.length, irrelevant: irr,
+        lead_h: lead, threshold: thr, proposed: null, reason: '' };
+      if (m.length < RECAL_MIN) row.reason = 'trop tôt pour conclure';
+      else if (no / m.length >= 0.5 || (ans.length >= 3 && irr / ans.length >= 0.5)) {
+        row.proposed = thr + 1;
+        row.reason = no / m.length >= 0.5 ? `${no} pré-alerte(s) sur ${m.length} sans impact mesuré` : `${irr} retour(s) « pas pertinent » sur ${ans.length}`;
+      } else if (ok / m.length >= 0.7 && lead != null && lead < 12 && thr > 2) {
+        row.proposed = Math.max(2, thr - 1);
+        row.reason = `fiable (${ok} impact(s) sur ${m.length}) mais avance médiane de ${Math.round(lead)} h seulement`;
+      } else row.reason = 'seuil adapté';
+      out.push(row);
+    });
+    return out.sort((a, b) => (b.proposed != null) - (a.proposed != null) || b.measured - a.measured);
+  }
+
   root.AngorAnticipation = { indices, evaluate, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy,
-    isComposed, CHAINS_FR, CHAIN_FAMILIES, mergeLearned, measuredSamples };
+    isComposed, CHAINS_FR, CHAIN_FAMILIES, mergeLearned, measuredSamples, recalage, RECAL_MIN };
   if (typeof module !== 'undefined') module.exports = root.AngorAnticipation;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -136,8 +136,8 @@ terminé, sources P1, chaînes P2).
    Coordination avec les retours des plateaux, taux par faisceau et par plateau. v0.73 : les hausses mesurées
    nourrissent l'apprentissage des hausses attendues. ✅ v0.102 : export CSV pour les plateaux (onglet Bilan).
 2. **Sources, recoupement et méthode** : ✅ v0.71 pondération apprise de chaque source (recoupements, démentis ;
-   poids dans la note pays, lettre ajustée). Reste : recalage des seuils des chaînes et des faisceaux sur les résultats
-   (fausses alertes, alertes manquées) ; ✅ document de méthode « Angor – méthode d'évaluation du risque et de l'impact »
+   poids dans la note pays, lettre ajustée). ✅ v0.103 : recalage des seuils des faisceaux proposé dans l'onglet Bilan
+   (appliqué par l'administrateur ; les chaînes se recalent seules depuis la v0.35) ; ✅ document de méthode « Angor – méthode d'évaluation du risque et de l'impact »
    (Claude Doc du 15/12, copie Word dans « Documentation Projet Stefan\En cours »). ✅ v0.70 : alertes de l'OMS à plusieurs pays (« Democratic Republic of the Congo, Kenya
    and Nigeria ») désormais lues, un événement par pays.
 
