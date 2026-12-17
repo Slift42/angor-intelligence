@@ -2059,5 +2059,14 @@
  "Un lien de lecture seule vers le tableau « KPI alertes », pour une personne sans compte Angor (direction, client, partenaire). Il montre seulement les compteurs : pas de titre de signal, de commentaire, d'adresse ni de nom. Le lien n'apparaît qu'une fois, à sa création : copiez-le aussitôt. Vous pouvez le révoquer à tout moment.": "A read-only link to the “Alert KPIs” board, for someone without an Angor account (management, client, partner). It shows counts only: no signal title, comment, address or name. The link is shown only once, when created: copy it straight away. You can revoke it at any time.",
  "Visible par tous les membres de l'organisation, lecteurs compris (lien : coordination.html#kpi).": "Visible to all members of the organisation, readers included (link: coordination.html#kpi).",
  "révoqué le": "revoked on",
- "» · données au": "” · data as of"
+ "» · données au": "” · data as of",
+ "Part des incidents placés au pays seul, jour par jour": "Share of incidents placed at country level only, day by day",
+ "Pays les plus concernés :": "Most affected countries:",
+ "Précision des lieux": "Location precision",
+ "Sources les plus concernées :": "Most affected sources:",
+ "Un incident placé au centre du pays, faute de ville reconnue dans l’article, ne peut déclencher aucune alerte de site. Part de ces fiches parmi les incidents affichés sur 7 jours (phénomènes naturels exclus : ils arrivent avec leurs coordonnées).": "An incident placed at the centre of the country, because no city was recognised in the article, cannot trigger any site alert. Share of these items among incidents shown over 7 days (natural hazards excluded: they come with their own coordinates).",
+ "incidents concernés": "incidents affected",
+ "placés au pays seul": "country level only",
+ "plus bas, c’est mieux": "lower is better",
+ "précisés grâce à l’article": "located from the article"
 }

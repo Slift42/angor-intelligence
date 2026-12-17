@@ -4,6 +4,21 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.99 – Lieu tiré de l'article ; indicateur « pays seul »
+
+**Utilisateur.** Moins de fiches posées au centre d'un pays :
+- quand le titre ne cite aucune ville, le robot cherche aussi dans **le résumé de l'IA** (qui nomme souvent la ville) ;
+- une fiche « pays seul » prend la ville citée **où qu'elle soit dans le pays** (avant : seulement à moins de 400 km du
+  centre, ce qui excluait presque toute l'Ukraine, la Russie, les États-Unis…) ; la capitale seule n'est jamais retenue
+  (« Moscou annonce… » ne place pas l'incident à Moscou) ;
+- page « Fiabilité mesurée » : nouvelle carte **Précision des lieux** – part des incidents placés au pays seul sur
+  7 jours (phénomènes naturels exclus), courbe jour par jour, sources et pays les plus concernés.
+
+**Développeur.** `veille/press.py` : `refine_regional` lit titre puis résumé (`_texts`, `GENERIC_SUMMARY` ignoré),
+champ `geo_from` (« titre » ou « resume ») sur la fiche. Nouveau `veille/geoloc.py` (`measure`, `track`, `run`) ;
+historique dans `state.geoloc_hist` (90 jours) ; publié dans `docs/data/fiabilite.js` (champ `geoloc`).
+La seconde lecture par l'IA (P0 n° 11) corrigera les lieux restants des fiches graves. Tests : `tests/test_geoloc.py`.
+
 ## v0.98 – Exports CSV, JSON et RSS ; llms.txt
 
 **Utilisateur.** Les fiches se sortent en un clic, pour un tableur, un autre outil ou une IA :
