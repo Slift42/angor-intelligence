@@ -1817,5 +1817,101 @@
     "d": "2026-04-11",
     "kind": "press",
     "rel": "B"
+  },
+  "lwj_afpak_dec26": {
+    "t": "Taliban and Pakistan exchange airstrikes following militant attack in southwest Pakistan",
+    "pub": "FDD's Long War Journal",
+    "url": "https://www.longwarjournal.org/archives/2026/12/taliban-and-pakistan-exchange-airstrikes-following-militant-attack-in-southwest-pakistan.php",
+    "d": "2026-12-10",
+    "kind": "press",
+    "rel": "B"
+  },
+  "star_afpak_jul26": {
+    "t": "Open war, closed border",
+    "pub": "The Star (Malaysia)",
+    "url": "https://www.thestar.com.my/news/focus/2026/07/03/open-war-closed-border",
+    "d": "2026-07-03",
+    "kind": "press",
+    "rel": "B"
+  },
+  "aj_afpak_feb26": {
+    "t": "Afghanistan launches attacks against Pakistan, draws 'immediate response'",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2026/2/26/afghanistan-says-it-launches-attacks-against-pakistan",
+    "d": "2026-02-26",
+    "kind": "press",
+    "rel": "B"
+  },
+  "acled_pak_dec25": {
+    "t": "Pakistan battles rising militancy as risks spread beyond its frontiers",
+    "pub": "ACLED",
+    "url": "https://acleddata.com/report/pakistan-battles-rising-militancy-risks-spreading-beyond-frontiers",
+    "d": "2025-12-11",
+    "kind": "data",
+    "rel": "A"
+  },
+  "aj_baloch_jul26": {
+    "t": "Pakistan military says 42 killed in fighter attacks in Balochistan",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/amp/news/2026/7/8/pakistan-military-says-42-killed-in-fighter-attacks-in-balochistan",
+    "d": "2026-07-08",
+    "kind": "press",
+    "rel": "B"
+  },
+  "cfr_indopak": {
+    "t": "Conflict Between India and Pakistan (Global Conflict Tracker)",
+    "pub": "Council on Foreign Relations",
+    "url": "https://www.cfr.org/global-conflict-tracker/conflict/conflict-between-india-and-pakistan",
+    "d": "2026-12-10",
+    "kind": "report",
+    "rel": "B"
+  },
+  "print_bd_dec26": {
+    "t": "Bangladesh security forces on high alert amid tensions linked to Hasina's planned return",
+    "pub": "ThePrint (PTI)",
+    "url": "https://theprint.in/world/bangladesh-security-forces-on-high-alert-amid-tensions-linked-to-hasinas-planned-return/3126287/",
+    "d": "2026-12-14",
+    "kind": "press",
+    "rel": "B"
+  },
+  "ukho_bd_oct26": {
+    "t": "Country policy and information note: political situation, Bangladesh, October 2026",
+    "pub": "UK Home Office",
+    "url": "https://www.gov.uk/government/publications/bangladesh-country-policy-and-information-notes/country-policy-and-information-note-political-situation-bangladesh-october-2026-accessible",
+    "d": "2026-10",
+    "kind": "official",
+    "rel": "A"
+  },
+  "dh_manipur_jun26": {
+    "t": "After success against Maoists, CRPF tasked with 'Mission Manipur'",
+    "pub": "Deccan Herald",
+    "url": "https://www.deccanherald.com/amp/story/india/manipur/after-success-against-maoists-crpf-tasked-with-mission-manipur-job-cobra-battalions-deployed-4031648",
+    "d": "2026-06-08",
+    "kind": "press",
+    "rel": "B"
+  },
+  "print_manipur26": {
+    "t": "Manipur on the boil again, MHA diverts CoBRA battalion, ITBP companies from anti-Naxal ops",
+    "pub": "ThePrint",
+    "url": "https://theprint.in/india/exclusive-manipur-on-the-boil-again-mha-diverts-cobra-battalion-itbp-coys-from-anti-naxal-ops/3084489/",
+    "d": "2026-06",
+    "kind": "press",
+    "rel": "B"
+  },
+  "bbc_nepal_mar26": {
+    "t": "Nepal election results: Balendra Shah's party wins in a landslide",
+    "pub": "BBC (via Yahoo News)",
+    "url": "https://www.yahoo.com/news/articles/nepal-election-2026-vote-main-001041217.html",
+    "d": "2026-03-07",
+    "kind": "press",
+    "rel": "B"
+  },
+  "crs_nepal_mar26": {
+    "t": "Parliamentary Elections in Nepal (IN12677)",
+    "pub": "US Congressional Research Service",
+    "url": "https://www.everycrsreport.com/reports/IN12677.html",
+    "d": "2026-03-31",
+    "kind": "official",
+    "rel": "A"
   }
 }

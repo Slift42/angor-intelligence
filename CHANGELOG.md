@@ -4,6 +4,16 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.111 – Tendances régionales : Asie du Sud
+
+**Utilisateur.** Page « Risques » : la région **Asie du Sud** reçoit sa perspective et **6 tendances** sourcées au
+17 décembre 2026 : guerre ouverte entre le Pakistan et le gouvernement taliban ; insurrections du TTP et des séparatistes
+baloutches (attaque du camp minier de Reko Diq le 5 décembre) ; crise toujours possible entre l'Inde et le Pakistan ;
+violences politiques au Bangladesh autour du retour annoncé de Sheikh Hasina ; conflit du Manipur ; transition au Népal
+après la révolte de 2025. Pression régionale : 67/100.
+
+**Développeur.** `config/foresight/regions/sas.json` ; 12 sources ajoutées à `config/foresight/sources.json`.
+
 ## v0.110 – Sources en panne : des messages d'erreur qui disent ce qui est arrivé
 
 **Utilisateur.** Plusieurs sources sont en pause depuis des jours avec des erreurs muettes : Vigicrues (« Expecting
