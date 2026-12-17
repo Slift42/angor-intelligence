@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.121 – Tendances régionales : Amérique du Nord
+
+**Utilisateur.** Page « Risques » : la région **Amérique du Nord** reçoit sa perspective et **2 tendances** sourcées au 17 décembre 2026 : pouvoir divisé aux États-Unis à partir de janvier 2027 (Congrès démocrate selon l'AP, guerre avec l'Iran, polarisation) ; guerre commerciale entre les États-Unis et le Canada. Pression régionale : 54/100.
+
+**Développeur.** `config/foresight/regions/nam.json` ; 5 sources ajoutées à `config/foresight/sources.json`.
+
 ## v0.120 – Tendances régionales : Amérique du Sud
 
 **Utilisateur.** Page « Risques » : la région **Amérique du Sud** reçoit sa perspective et **4 tendances** sourcées au 17 décembre 2026 : transition sous tutelle américaine au Venezuela après la capture de Maduro ; groupes armés en expansion et président à poigne en Colombie ; gangs et militarisation en Équateur ; Brésil divisé après la réélection de Lula et crime organisé. Pression régionale : 68/100.
