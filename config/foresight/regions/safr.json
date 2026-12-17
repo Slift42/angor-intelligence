@@ -26,6 +26,397 @@
   ],
   "perimeter_fr": "Afrique australe et îles de l'océan Indien occidental (dont La Réunion et Mayotte pour l'alerte précoce).",
   "perimeter_en": "Southern Africa and the western Indian Ocean islands (including Réunion and Mayotte for early warning).",
-  "outlook": null,
-  "trends": []
+  "outlook": {
+    "fr": "Fin 2026, l'Afrique australe est surtout exposée au nord du Mozambique, où l'insurrection liée à l'État islamique s'intensifie près des grands projets gaziers. L'Afrique du Sud reste minée par la criminalité organisée et la violence politique locale ; Madagascar vit sous une junte qui déçoit ; Mayotte peine à se reconstruire et reste tendue. La saison des cyclones (décembre à avril) menace le Mozambique, Madagascar et les îles.",
+    "en": "In late 2026 Southern Africa's main exposure is northern Mozambique, where the Islamic State-linked insurgency is intensifying near major gas projects. South Africa remains undermined by organised crime and local political violence; Madagascar lives under a disappointing junta; Mayotte is struggling to rebuild and remains tense. The cyclone season (December to April) threatens Mozambique, Madagascar and the islands."
+  },
+  "trends": [
+    {
+      "id": "safr-cabo",
+      "family": "security",
+      "also": [
+        "humanitarian",
+        "energy"
+      ],
+      "title": {
+        "fr": "Nord du Mozambique : l'État islamique regagne du terrain",
+        "en": "Northern Mozambique: Islamic State regains ground"
+      },
+      "summary": {
+        "fr": "L'insurrection liée à l'État islamique au Cabo Delgado, active depuis 2017, s'intensifie malgré les troupes rwandaises et tanzaniennes : villages attaqués, dizaines de milliers de déplacés, choléra. Le chantier gazier de TotalEnergies (20 milliards de dollars), relancé début 2026 après des années d'arrêt, se trouve dans la zone.",
+        "en": "The Islamic State-linked insurgency in Cabo Delgado, active since 2017, is intensifying despite Rwandan and Tanzanian troops: villages attacked, tens of thousands displaced, cholera. TotalEnergies' US$20 billion gas project, restarted in early 2026 after years of standstill, is in the area."
+      },
+      "drivers": [
+        "terrorism",
+        "armed_conflict",
+        "displacement"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 4,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "28 novembre - 7 décembre 2026 : au moins 54 880 déplacés et 17 morts selon l'OCHA ; choléra dans une partie du Cabo Delgado.",
+          "en": "28 November - 7 December 2026: at least 54,880 displaced and 17 killed according to OCHA; cholera in parts of Cabo Delgado.",
+          "src": [
+            "ap_moz_dec26"
+          ],
+          "d": "2026-12-10"
+        },
+        {
+          "fr": "Août 2026 : la violence en hausse dans le nord du Mozambique aggrave la crise des déplacés.",
+          "en": "August 2026: surging violence in northern Mozambique worsens the displacement crisis.",
+          "src": [
+            "aj_moz_aug26"
+          ],
+          "d": "2026-08-26"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Attaque près de Palma, Mocímboa da Praia ou des installations gazières",
+          "en": "Attack near Palma, Mocímboa da Praia or gas facilities"
+        },
+        {
+          "fr": "Extension vers Nampula et Niassa",
+          "en": "Spread towards Nampula and Niassa"
+        }
+      ],
+      "rupture": {
+        "fr": "Attaque d'ampleur contre un site gazier, comme à Palma en 2021.",
+        "en": "Large-scale attack on a gas site, as in Palma in 2021."
+      },
+      "implications": {
+        "business": {
+          "fr": "Projets gaziers, miniers et logistiques du nord exposés ; protection armée indispensable.",
+          "en": "Gas, mining and logistics projects in the north exposed; armed protection essential."
+        },
+        "travel": {
+          "fr": "Cabo Delgado à proscrire ; Nampula et Niassa avec précautions.",
+          "en": "Cabo Delgado off limits; Nampula and Niassa with precautions."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Revoir les plans de sûreté et d'évacuation des sites du nord.",
+            "en": "Review security and evacuation plans for northern sites."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Déplacements dans le nord seulement par avion et avec escorte.",
+            "en": "Travel in the north only by air and with escort."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "industry",
+        "logistics",
+        "all"
+      ],
+      "live": [
+        "terrorism",
+        "attack",
+        "armed_conflict"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "safr-zacrime",
+      "family": "security",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Afrique du Sud : criminalité organisée et violence politique",
+        "en": "South Africa: organised crime and political violence"
+      },
+      "summary": {
+        "fr": "Les révélations de 2025 sur les liens entre crime organisé, police et responsables politiques (commission Madlanga) ont mis à nu l'infiltration de l'État. Les assassinats politiques augmentent autour des élections locales : des conseillers ont été tués avant le scrutin de novembre 2026. La criminalité violente (braquages, extorsion, « mafias de la construction ») reste parmi les plus élevées au monde.",
+        "en": "The 2025 revelations about links between organised crime, police and politicians (Madlanga commission) exposed the infiltration of the state. Political assassinations increase around local elections: councillors were killed before the November 2026 vote. Violent crime (robberies, extortion, \"construction mafias\") remains among the highest in the world."
+      },
+      "drivers": [
+        "organised_crime",
+        "gov_stability",
+        "elections"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 4,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Fin 2025 : commission Madlanga sur la corruption de la justice pénale ; ministre de la Police suspendu ; lanceurs d'alerte et enquêteurs assassinés ; plus d'assassinats politiques en période d'élections locales selon la GI-TOC.",
+          "en": "Late 2025: Madlanga commission on corruption in criminal justice; police minister suspended; whistleblowers and investigators murdered; more political assassinations during local election periods according to GI-TOC.",
+          "src": [
+            "dm_za_dec25"
+          ],
+          "d": "2025-12-28"
+        },
+        {
+          "fr": "Automne 2026 : le gouvernement condamne l'assassinat de cinq conseillers avant les élections locales.",
+          "en": "Autumn 2026: the government condemns the killing of five councillors ahead of local elections.",
+          "src": [
+            "briefly_za_lge26"
+          ],
+          "d": "2026-10-15"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Assassinats de conseillers et de témoins",
+          "en": "Killings of councillors and witnesses"
+        },
+        {
+          "fr": "Extorsion des chantiers et des entreprises de transport",
+          "en": "Extortion of construction sites and transport firms"
+        }
+      ],
+      "rupture": {
+        "fr": "Crise politique après les élections locales, violences dans le KwaZulu-Natal.",
+        "en": "Political crisis after the local elections, violence in KwaZulu-Natal."
+      },
+      "implications": {
+        "business": {
+          "fr": "Extorsion, vols de câbles et de marchandises, sabotages : coûts de sûreté élevés.",
+          "en": "Extortion, cable and cargo theft, sabotage: high security costs."
+        },
+        "travel": {
+          "fr": "Vigilance permanente : braquages de véhicules, enlèvements express.",
+          "en": "Constant vigilance: carjackings, express kidnappings."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Diligence sur les sous-traitants ; protection des chantiers et des convois.",
+            "en": "Due diligence on subcontractors; protection of sites and convoys."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Transferts organisés depuis l'aéroport, pas de déplacements de nuit.",
+            "en": "Organised airport transfers, no travel at night."
+          }
+        ]
+      },
+      "sectors": [
+        "construction",
+        "logistics",
+        "industry",
+        "all"
+      ],
+      "live": [
+        "crime",
+        "attack"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "safr-madagascar",
+      "family": "political",
+      "also": [
+        "social"
+      ],
+      "title": {
+        "fr": "Madagascar : une junte qui déçoit la génération Z",
+        "en": "Madagascar: a junta disappointing Gen Z"
+      },
+      "summary": {
+        "fr": "Le colonel Michael Randrianirina a pris le pouvoir en octobre 2025 après la révolte de la jeunesse contre les coupures d'eau et d'électricité. Un an plus tard, les arrestations de militants et d'opposants, un projet de loi de surveillance en ligne et l'absence de calendrier clair déçoivent ceux qui l'ont porté.",
+        "en": "Colonel Michael Randrianirina seized power in October 2025 after the youth revolt against water and power cuts. A year later, arrests of activists and opponents, an online surveillance bill and the lack of a clear timetable are disappointing those who brought him to power."
+      },
+      "drivers": [
+        "gov_stability",
+        "mobilisation",
+        "power_grid"
+      ],
+      "likelihood": 3,
+      "impact": {
+        "business": 2,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "low",
+      "signals": [
+        {
+          "fr": "Novembre 2026 : au moins 20 détenus politiques, neuf meneurs de la génération Z arrêtés en avril ; projet de loi sur la cybercriminalité donnant à l'État un accès permanent aux données des opérateurs.",
+          "en": "November 2026: at least 20 political detainees, nine Gen Z leaders arrested in April; cybercrime bill giving the state permanent access to telecom data.",
+          "src": [
+            "amnesty_mg_nov26"
+          ],
+          "d": "2026-11-02"
+        },
+        {
+          "fr": "Septembre 2026 : la génération Z malgache se dit « trahie » par le pouvoir militaire.",
+          "en": "September 2026: Madagascar's Gen Z says it was \"betrayed\" by the military government.",
+          "src": [
+            "africanews_mg_sep26"
+          ],
+          "d": "2026-09-26"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Retour des manifestations contre les délestages à Antananarivo",
+          "en": "Return of protests against power cuts in Antananarivo"
+        },
+        {
+          "fr": "Fractures au sein de l'armée",
+          "en": "Rifts within the army"
+        }
+      ],
+      "rupture": {
+        "fr": "Nouveau soulèvement urbain ou contre-coup d'État.",
+        "en": "New urban uprising or counter-coup."
+      },
+      "implications": {
+        "business": {
+          "fr": "Coupures d'électricité et d'eau ; administration en transition.",
+          "en": "Power and water cuts; administration in transition."
+        },
+        "travel": {
+          "fr": "Éviter les rassemblements à Antananarivo.",
+          "en": "Avoid gatherings in Antananarivo."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Prévoir groupes électrogènes et stocks d'eau pour les sites.",
+            "en": "Plan generators and water stocks for sites."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Suivre les appels à manifester avant de se déplacer en ville.",
+            "en": "Check protest calls before moving around town."
+          }
+        ]
+      },
+      "sectors": [
+        "tourism",
+        "agri",
+        "all"
+      ],
+      "live": [
+        "unrest",
+        "political"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "safr-mayotte",
+      "family": "security",
+      "also": [
+        "social",
+        "humanitarian"
+      ],
+      "title": {
+        "fr": "Mayotte : insécurité, immigration et reconstruction après Chido",
+        "en": "Mayotte: insecurity, immigration and reconstruction after Chido"
+      },
+      "summary": {
+        "fr": "Deux ans après le cyclone Chido (décembre 2024), la reconstruction de Mayotte reste lente ; violences de bandes, barrages et tensions autour de l'immigration irrégulière depuis les Comores restent fortes. L'État renforce son dispositif sécuritaire et maritime.",
+        "en": "Two years after Cyclone Chido (December 2024), Mayotte's reconstruction remains slow; gang violence, roadblocks and tensions over irregular immigration from the Comoros remain high. The French state is reinforcing its security and maritime set-up."
+      },
+      "drivers": [
+        "organised_crime",
+        "displacement",
+        "flood_storm"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 3,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "26 août 2026 : le Premier ministre Sébastien Lecornu annonce à Mayotte une accélération de la reconstruction et des renforts contre l'immigration clandestine.",
+          "en": "26 August 2026: Prime Minister Sébastien Lecornu announces in Mayotte a faster reconstruction and reinforcements against irregular immigration.",
+          "src": [
+            "euronews_yt_aug26"
+          ],
+          "d": "2026-08-26"
+        },
+        {
+          "fr": "Novembre 2026 : Paris renforce son dispositif sécuritaire à Mayotte.",
+          "en": "November 2026: Paris reinforces its security set-up in Mayotte.",
+          "src": [
+            "rfi_yt_nov26"
+          ],
+          "d": "2026-11-27"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Barrages et affrontements entre bandes",
+          "en": "Roadblocks and clashes between gangs"
+        },
+        {
+          "fr": "Saison cyclonique (décembre - avril)",
+          "en": "Cyclone season (December - April)"
+        }
+      ],
+      "rupture": {
+        "fr": "Nouveau cyclone majeur sur une île non reconstruite.",
+        "en": "New major cyclone on an island not yet rebuilt."
+      },
+      "implications": {
+        "business": {
+          "fr": "Chantiers et logistique perturbés par les barrages ; sûreté des sites à renforcer.",
+          "en": "Sites and logistics disrupted by roadblocks; site security to be strengthened."
+        },
+        "travel": {
+          "fr": "Déplacements à organiser ; éviter de circuler de nuit.",
+          "en": "Plan travel carefully; avoid moving around at night."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Plan cyclonique et protection des sites à jour avant l'été austral.",
+            "en": "Cyclone plan and site protection up to date before the southern summer."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Suivre les consignes de la préfecture et l'état des routes.",
+            "en": "Follow prefecture instructions and road status."
+          }
+        ]
+      },
+      "sectors": [
+        "construction",
+        "public",
+        "all"
+      ],
+      "live": [
+        "crime",
+        "unrest",
+        "cyclone"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    }
+  ],
+  "reviewed": "2026-12-17"
 }

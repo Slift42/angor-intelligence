@@ -4,6 +4,15 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.115 – Tendances régionales : Afrique australe et océan Indien
+
+**Utilisateur.** Page « Risques » : la région **Afrique australe** reçoit sa perspective et **4 tendances** sourcées au
+17 décembre 2026 : insurrection liée à l'État islamique dans le nord du Mozambique (près des projets gaziers) ;
+criminalité organisée et violence politique en Afrique du Sud ; junte à Madagascar ; insécurité, immigration et
+reconstruction à Mayotte. Pression régionale : 61/100.
+
+**Développeur.** `config/foresight/regions/safr.json` ; 8 sources ajoutées à `config/foresight/sources.json`.
+
 ## v0.114 – Tendances régionales : Afrique centrale
 
 **Utilisateur.** Page « Risques » : la région **Afrique centrale** reçoit sa perspective et **4 tendances** sourcées au
