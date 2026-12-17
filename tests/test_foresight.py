@@ -6,7 +6,7 @@ import pytest
 
 from veille import foresight
 
-NOW = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)   # v0.31 : fiches France revues le 1er décembre
+NOW = datetime(2026, 12, 17, 12, tzinfo=timezone.utc)   # v0.109 : tendances MENA rédigées le 17 décembre (v0.31 : 1er décembre)
 
 
 @pytest.fixture(scope="module")

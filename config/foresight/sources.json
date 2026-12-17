@@ -1705,5 +1705,117 @@
     "d": "2026-07-07",
     "kind": "press",
     "rel": "B"
+  },
+  "cfr_iran26": {
+    "t": "Iran's War With Israel and the United States (Global Conflict Tracker)",
+    "pub": "Council on Foreign Relations",
+    "url": "https://cfr.org/global-conflict-tracker/conflict/confrontation-between-united-states-and-iran",
+    "d": "2026-12-14",
+    "kind": "report",
+    "rel": "B"
+  },
+  "aj_iranlive_dec26": {
+    "t": "Iran war live: IRGC claims Kuwait attack; Trump says US may go on offensive",
+    "pub": "Al Jazeera",
+    "url": "https://aljazeera.com/amp/news/liveblog/2026/12/14/iran-war-live-araghchi-urges-talks-houthis-fire-four-missiles-at-marib",
+    "d": "2026-12-14",
+    "kind": "press",
+    "rel": "B"
+  },
+  "aj_iransiege_dec26": {
+    "t": "'It's humiliating': Common Iranians bear the brunt of US siege",
+    "pub": "Al Jazeera",
+    "url": "https://aljazeera.com/news/2026/12/2/common-iranians-bear-the-brunt-of-us-siege",
+    "d": "2026-12-02",
+    "kind": "press",
+    "rel": "B"
+  },
+  "aj_yemen_dec26": {
+    "t": "Saudi-led coalition, Yemeni government attack Houthis after Riyadh strike",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2026/12/9/saudi-led-coalition-yemeni-government-attack-houthis-after-riyadh-strike",
+    "d": "2026-12-09",
+    "kind": "press",
+    "rel": "B"
+  },
+  "npr_houthi_sep26": {
+    "t": "What to know after a week of Houthi attacks that threaten Saudi oil",
+    "pub": "NPR",
+    "url": "https://npr.org/2026/09/18/nx-s1-5973810/houthi-attacks-saudi-oil-world-markets",
+    "d": "2026-09-18",
+    "kind": "press",
+    "rel": "B"
+  },
+  "aj_lebanon_dec26": {
+    "t": "Israel strikes Lebanon in first attack under new Eisenkot government",
+    "pub": "Al Jazeera",
+    "url": "https://aljazeera.com/news/2026/12/15/israel-strikes-lebanon-in-first-attack-under-new-eisenkot-government",
+    "d": "2026-12-15",
+    "kind": "press",
+    "rel": "B"
+  },
+  "cgtn_gaza_dec26": {
+    "t": "Gaza ceasefire under strain as Israeli government signals policy shift",
+    "pub": "CGTN",
+    "url": "https://news.cgtn.com/news/2026-12-14/Gaza-ceasefire-under-strain-as-Israeli-government-signals-policy-shift-1SRiMi1Zj0c/p.html",
+    "d": "2026-12-14",
+    "kind": "press",
+    "rel": "C"
+  },
+  "ap_gaza_oct26": {
+    "t": "A US-brokered ceasefire was supposed to end the war in Gaza. A year later, progress has stalled",
+    "pub": "Associated Press (Anchorage Daily News)",
+    "url": "https://www.adn.com/nation-world/2026/10/10/a-us-brokered-ceasefire-was-supposed-to-end-the-war-in-gaza-a-year-later-progress-has-stalled/",
+    "d": "2026-10-10",
+    "kind": "press",
+    "rel": "B"
+  },
+  "euaa_syria_dec26": {
+    "t": "Country Guidance: Syria – Security situation, recent events (data to 30 September 2026)",
+    "pub": "European Union Agency for Asylum (EUAA)",
+    "url": "https://www.euaa.europa.eu/country-guidance-syria/security-situation-syria-recent-events-0",
+    "d": "2026-12",
+    "kind": "official",
+    "rel": "B"
+  },
+  "aj_syria_feb26": {
+    "t": "Syria faces twin battles as Assad loyalists and ISIL attack in west, east",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/amp/news/2026/2/25/syria-faces-twin-battles-as-assad-loyalists-and-isil-attack-in-west-east",
+    "d": "2026-02-25",
+    "kind": "press",
+    "rel": "B"
+  },
+  "almonitor_iraq_dec26": {
+    "t": "Iraq PM escalates crackdown on powerful Iran-backed militia",
+    "pub": "Al-Monitor (Reuters)",
+    "url": "https://www.al-monitor.com/originals/2026/12/iraq-pm-escalates-crackdown-powerful-iran-backed-militia",
+    "d": "2026-12-15",
+    "kind": "press",
+    "rel": "B"
+  },
+  "afp_iraq_jul26": {
+    "t": "US, Saudi strikes test Iraq's fragile security balance",
+    "pub": "Iraqi News (AFP)",
+    "url": "https://www.iraqinews.com/iraq/us-saudi-strikes-test-iraqs-fragile-security-balance/",
+    "d": "2026-07-29",
+    "kind": "press",
+    "rel": "C"
+  },
+  "hornreview_libya_dec26": {
+    "t": "Saddam Haftar, Abdulhamid Dbeibah and the entrenchment of Libya's dual sovereignty",
+    "pub": "Horn Review",
+    "url": "https://hornreview.org/2026/12/13/saddam-haftar-abdulhamid-dbeibah-and-the-entrenchment-of-libyas-dual-sovereignty/",
+    "d": "2026-12-13",
+    "kind": "report",
+    "rel": "C"
+  },
+  "aj_libya_apr26": {
+    "t": "Libya approves first unified budget in more than a decade",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2026/4/11/libya-approves-first-unified-budget-in-more-than-a-decade",
+    "d": "2026-04-11",
+    "kind": "press",
+    "rel": "B"
   }
 }

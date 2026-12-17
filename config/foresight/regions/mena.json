@@ -33,6 +33,940 @@
   ],
   "perimeter_fr": "Maghreb, Égypte, Levant, péninsule Arabique, Irak et Iran.",
   "perimeter_en": "Maghreb, Egypt, the Levant, the Arabian Peninsula, Iraq and Iran.",
-  "outlook": null,
-  "trends": []
+  "outlook": {
+    "fr": "Fin 2026, la région vit au rythme de la guerre entre l'Iran, Israël et les États-Unis, commencée le 28 février : frappes iraniennes sur le Golfe, détroit d'Ormuz miné et sous blocus, économie iranienne asphyxiée. La guerre a ravivé les autres fronts : le Yémen est de nouveau en guerre avec l'Arabie saoudite, l'Irak tente de désarmer ses milices, le Liban attend le désarmement du Hezbollah sous les frappes israéliennes, et le cessez-le-feu de Gaza s'use. La Syrie se stabilise lentement ; la Libye cherche sa réunification. Le nouveau gouvernement israélien (10 décembre) et le Congrès américain de janvier sont les prochains tournants.",
+    "en": "In late 2026 the region lives to the rhythm of the war between Iran, Israel and the United States that began on 28 February: Iranian strikes on the Gulf, a mined and blockaded Strait of Hormuz, a suffocated Iranian economy. The war has reignited other fronts: Yemen is again at war with Saudi Arabia, Iraq is trying to disarm its militias, Lebanon awaits Hezbollah's disarmament under Israeli strikes, and the Gaza ceasefire is fraying. Syria is slowly stabilising; Libya is seeking reunification. Israel's new government (10 December) and the US Congress in January are the next turning points."
+  },
+  "trends": [
+    {
+      "id": "mena-iranwar",
+      "family": "security",
+      "also": [
+        "geopolitics",
+        "energy"
+      ],
+      "title": {
+        "fr": "Guerre entre l'Iran, Israël et les États-Unis",
+        "en": "War between Iran, Israel and the United States"
+      },
+      "summary": {
+        "fr": "Depuis les frappes américano-israéliennes du 28 février 2026 (mort d'Ali Khamenei, remplacé par son fils Mojtaba), l'Iran frappe des bases américaines et des infrastructures civiles et énergétiques dans le Golfe (Bahreïn, Koweït, Qatar, Émirats, Jordanie) et en Israël. Une trêve de juin (médiation pakistanaise) n'a pas tenu : violations réciproques, blocus naval américain depuis juillet, négociations nucléaires au point mort. Le conflit s'aggrave à la mi-décembre.",
+        "en": "Since the US-Israeli strikes of 28 February 2026 (Ali Khamenei killed and succeeded by his son Mojtaba), Iran has struck US bases and civilian and energy infrastructure in the Gulf (Bahrain, Kuwait, Qatar, UAE, Jordan) and in Israel. A June truce (Pakistani mediation) has not held: mutual violations, a US naval blockade since July, nuclear talks stalled. The conflict is worsening in mid-December."
+      },
+      "drivers": [
+        "middle_east",
+        "armed_conflict",
+        "oil_gas"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 5,
+        "travel": 5
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "14 décembre 2026 : drone des Gardiens de la révolution sur une base utilisée par l'armée américaine au Koweït, condamné par l'Arabie saoudite, le Qatar, les Émirats et la Jordanie ; Téhéran dit avoir renoncé à l'espoir d'une fin rapide de la guerre et tient le blocus pour une guerre totale.",
+          "en": "14 December 2026: IRGC drone strike on a base used by the US military in Kuwait, condemned by Saudi Arabia, Qatar, the UAE and Jordan; Tehran says it has given up hope of a quick end to the war and treats the blockade as all-out war.",
+          "src": [
+            "aj_iranlive_dec26"
+          ],
+          "d": "2026-12-14"
+        },
+        {
+          "fr": "Bilan relevé par le CFR : au moins 1 701 civils tués en Iran (avril 2026), jusqu'à 3,2 millions de déplacés, 13 militaires américains tués ; conflit jugé « en aggravation ».",
+          "en": "Toll compiled by the CFR: at least 1,701 civilians killed in Iran (April 2026), up to 3.2 million displaced, 13 US service members killed; conflict rated as \"worsening\".",
+          "src": [
+            "cfr_iran26"
+          ],
+          "d": "2026-12-14"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Nouvelles frappes iraniennes sur des bases ou des installations pétrolières du Golfe",
+          "en": "New Iranian strikes on Gulf bases or oil facilities"
+        },
+        {
+          "fr": "Reprise de frappes américaines ou israéliennes sur le territoire iranien",
+          "en": "Resumption of US or Israeli strikes on Iranian territory"
+        },
+        {
+          "fr": "Changement de majorité au Congrès américain en janvier 2027 et vote sur le financement de la guerre",
+          "en": "Change of majority in the US Congress in January 2027 and vote on war funding"
+        }
+      ],
+      "rupture": {
+        "fr": "Reprise de la guerre ouverte : frappes massives sur les capitales et les infrastructures du Golfe, fermeture des espaces aériens de la région.",
+        "en": "Return to open war: massive strikes on Gulf capitals and infrastructure, regional airspace closures."
+      },
+      "implications": {
+        "business": {
+          "fr": "Sites et personnels exposés dans tout le Golfe ; énergie, assurance et fret très chers ; sanctions renforcées sur tout partenaire lié à l'Iran.",
+          "en": "Sites and staff exposed across the Gulf; energy, insurance and freight very expensive; tighter sanctions on any partner linked to Iran."
+        },
+        "travel": {
+          "fr": "Iran à proscrire ; déplacements dans le Golfe à préparer (abris, fermetures soudaines d'aéroports et d'espaces aériens).",
+          "en": "Iran off limits; Gulf travel needs preparation (shelters, sudden airport and airspace closures)."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Tenir à jour les plans de mise à l'abri et d'évacuation des sites du Golfe ; contrôler l'exposition aux sanctions.",
+            "en": "Keep shelter and evacuation plans for Gulf sites up to date; check sanctions exposure."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Aucun déplacement en Iran ; suivre les avis officiels et l'état des espaces aériens avant chaque vol dans le Golfe.",
+            "en": "No travel to Iran; check official advice and airspace status before every Gulf flight."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "aviation",
+        "logistics",
+        "finance",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack"
+      ],
+      "links": [
+        "mena-hormuz",
+        "mena-iran-home",
+        "mena-yemen",
+        "mena-iraq",
+        "mena-lebanon"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "mena-hormuz",
+      "family": "infrastructure",
+      "also": [
+        "energy",
+        "economy"
+      ],
+      "title": {
+        "fr": "Détroit d'Ormuz : mines, blocus et pétroliers",
+        "en": "Strait of Hormuz: mines, blockade and tankers"
+      },
+      "summary": {
+        "fr": "L'Iran a fermé de fait le détroit d'Ormuz au printemps 2026, provoquant un choc énergétique mondial ; les États-Unis imposent depuis juillet un blocus des ports iraniens et escortent le trafic. Malgré un accord de juin, les navires continuent d'être attaqués ; en décembre, des pétroliers ont sauté sur des mines et l'Iran interdit le détroit aux navires faisant escale en Israël.",
+        "en": "Iran effectively closed the Strait of Hormuz in spring 2026, triggering a global energy shock; since July the US has blockaded Iranian ports and escorts traffic. Despite a June deal, ships are still being attacked; in December tankers hit mines and Iran barred the strait to ships calling at Israeli ports."
+      },
+      "drivers": [
+        "maritime",
+        "oil_gas",
+        "middle_east"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 5,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "10 décembre 2026 : l'Iran annonce une interdiction de deux ans du détroit pour les navires faisant escale dans des ports israéliens ; mines signalées dans le détroit les 10 et 14 décembre (bilan contesté par le CENTCOM).",
+          "en": "10 December 2026: Iran announces a two-year ban from the strait for ships calling at Israeli ports; mines reported in the strait on 10 and 14 December (toll disputed by CENTCOM).",
+          "src": [
+            "cfr_iran26"
+          ],
+          "d": "2026-12-14"
+        },
+        {
+          "fr": "14 décembre 2026 : selon la marine iranienne, huit navires touchés par des mines, dont deux ont explosé au nord de l'île de Ghanem ; le CENTCOM dit avoir escorté plus de 4 500 navires et dérouté 170 navires liés à l'Iran depuis juillet.",
+          "en": "14 December 2026: according to Iran's navy, eight vessels hit mines, two of which exploded north of Ghanem Island; CENTCOM says it has escorted more than 4,500 vessels and turned back 170 Iran-linked vessels since July.",
+          "src": [
+            "aj_iranlive_dec26"
+          ],
+          "d": "2026-12-14"
+        },
+        {
+          "fr": "Octobre 2026 : suivi quotidien du trafic du détroit (Straits Daily Brief).",
+          "en": "October 2026: daily tracking of strait traffic (Straits Daily Brief).",
+          "src": [
+            "straits_live"
+          ],
+          "d": "2026-10-22"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Nouveau navire touché par une mine ou une attaque dans le détroit ou le golfe d'Oman",
+          "en": "New ship hit by a mine or attack in the strait or the Gulf of Oman"
+        },
+        {
+          "fr": "Fin ou durcissement du blocus américain des ports iraniens",
+          "en": "End or tightening of the US blockade of Iranian ports"
+        }
+      ],
+      "rupture": {
+        "fr": "Fermeture complète et durable du détroit : un cinquième du pétrole mondial bloqué.",
+        "en": "Complete and lasting closure of the strait: a fifth of the world's oil blocked."
+      },
+      "implications": {
+        "business": {
+          "fr": "Prix du pétrole, du gaz et du kérosène volatils ; primes de risque de guerre ; délais d'approvisionnement dans tout le Golfe et en Asie.",
+          "en": "Volatile oil, gas and jet fuel prices; war-risk premiums; supply delays across the Gulf and Asia."
+        },
+        "travel": {
+          "fr": "Liaisons maritimes du Golfe et croisières à éviter.",
+          "en": "Avoid Gulf sea links and cruises."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Vérifier les clauses de force majeure et les stocks de sécurité ; diversifier les routes et les fournisseurs d'énergie.",
+            "en": "Check force majeure clauses and safety stocks; diversify routes and energy suppliers."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Aucune traversée maritime dans le détroit sans avis de sûreté à jour.",
+            "en": "No sea crossing of the strait without up-to-date security advice."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "logistics",
+        "aviation",
+        "industry",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack",
+        "infrastructure"
+      ],
+      "links": [
+        "mena-iranwar",
+        "eafr-redsea"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "mena-iran-home",
+      "family": "economy",
+      "also": [
+        "social"
+      ],
+      "title": {
+        "fr": "Iran : économie de siège, coupures et colère sociale",
+        "en": "Iran: siege economy, outages and social anger"
+      },
+      "summary": {
+        "fr": "Le blocus américain bloque les exportations de pétrole brut depuis juillet 2026. Le rial s'effondre, l'inflation dépasse 85 %, Téhéran subit des coupures d'électricité programmées et le gaz manquera cet hiver. Le pouvoir distribue des aides et des bons alimentaires et imprime de la monnaie ; un économiste estime qu'il peut tenir 6 à 12 mois.",
+        "en": "The US blockade has stopped crude exports since July 2026. The rial is collapsing, inflation exceeds 85%, Tehran has scheduled power cuts and gas will run short this winter. The authorities hand out cash and food coupons and print money; one economist estimates they can hold out for 6 to 12 months."
+      },
+      "drivers": [
+        "cost_of_living",
+        "mobilisation",
+        "power_grid"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 4,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Fin novembre 2026 : le dollar dépasse 3 millions de rials (2 millions fin août) ; prix urbains +85,8 % sur un an ; coupures de courant de deux heures à Téhéran à partir de début décembre.",
+          "en": "Late November 2026: the dollar tops 3 million rials (2 million in late August); urban prices up 85.8% year on year; two-hour power cuts in Tehran from early December.",
+          "src": [
+            "aj_iransiege_dec26"
+          ],
+          "d": "2026-12-02"
+        },
+        {
+          "fr": "Blocus naval américain des ports iraniens depuis juillet 2026 ; jusqu'à 3,2 millions de déplacés en Iran.",
+          "en": "US naval blockade of Iranian ports since July 2026; up to 3.2 million displaced in Iran.",
+          "src": [
+            "cfr_iran26"
+          ],
+          "d": "2026-12-14"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Manifestations contre la vie chère ou les coupures, grèves dans les bazars et le secteur pétrolier",
+          "en": "Protests over prices or outages, strikes in bazaars and the oil sector"
+        },
+        {
+          "fr": "Rationnement du pain ou du carburant",
+          "en": "Bread or fuel rationing"
+        }
+      ],
+      "rupture": {
+        "fr": "Soulèvement national réprimé par la force, coupure générale d'Internet.",
+        "en": "Nationwide uprising crushed by force, general Internet shutdown."
+      },
+      "implications": {
+        "business": {
+          "fr": "Aucune activité possible sous sanctions ; risques de non-paiement chez les partenaires régionaux exposés à l'Iran.",
+          "en": "No business possible under sanctions; payment risks with regional partners exposed to Iran."
+        },
+        "travel": {
+          "fr": "Pays à proscrire : pénuries, coupures, répression.",
+          "en": "Country off limits: shortages, outages, repression."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Recenser les partenaires et sous-traitants dépendants du marché iranien.",
+            "en": "List partners and subcontractors that depend on the Iranian market."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Aucun déplacement ; ressortissants binationaux particulièrement exposés.",
+            "en": "No travel; dual nationals particularly exposed."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "retail",
+        "finance",
+        "all"
+      ],
+      "live": [
+        "unrest",
+        "infrastructure"
+      ],
+      "links": [
+        "mena-iranwar",
+        "mena-hormuz"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "mena-yemen",
+      "family": "security",
+      "also": [
+        "humanitarian"
+      ],
+      "title": {
+        "fr": "Yémen : la guerre reprend entre les Houthis et l'Arabie saoudite",
+        "en": "Yemen: war resumes between the Houthis and Saudi Arabia"
+      },
+      "summary": {
+        "fr": "Après environ quatre ans de calme relatif, la guerre du Yémen a repris en 2026. Les Houthis ont avancé sur la côte de la mer Rouge, assiègent Taëz et frappent l'Arabie saoudite (Riyad, Jazan, installations gazières). La coalition saoudienne et le gouvernement yéménite ont lancé une contre-offensive aérienne et terrestre (Marib, al-Jawf, Lahij, Taëz), sans reprendre le terrain perdu.",
+        "en": "After about four years of relative calm, Yemen's war resumed in 2026. The Houthis have advanced along the Red Sea coast, besiege Taiz and strike Saudi Arabia (Riyadh, Jazan, gas facilities). The Saudi-led coalition and the Yemeni government have launched an air and ground counter-offensive (Marib, al-Jawf, Lahij, Taiz) without retaking lost ground."
+      },
+      "drivers": [
+        "armed_conflict",
+        "middle_east",
+        "food_insecurity"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 4,
+        "travel": 5
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "9 décembre 2026 : attaque houthie sur la Kingdom Tower à Riyad (13 blessés) ; la veille, drone sur l'usine à gaz d'al-Ahliya à Khamis Mushait (4 blessés) ; plus de 130 frappes de la coalition en 24 heures selon les Houthis.",
+          "en": "9 December 2026: Houthi attack on Riyadh's Kingdom Tower (13 injured); the day before, a drone hit the al-Ahliya gas plant in Khamis Mushait (4 injured); more than 130 coalition strikes in 24 hours, according to the Houthis.",
+          "src": [
+            "aj_yemen_dec26"
+          ],
+          "d": "2026-12-09"
+        },
+        {
+          "fr": "14 décembre 2026 : 54 frappes de la coalition sur le front de Sabr (Taëz) ; les Houthis désignent le port de Djeddah comme « cible légitime ».",
+          "en": "14 December 2026: 54 coalition strikes on the Sabr front (Taiz); the Houthis call Jeddah port a \"legitimate target\".",
+          "src": [
+            "aj_iranlive_dec26"
+          ],
+          "d": "2026-12-14"
+        },
+        {
+          "fr": "Septembre 2026 : une semaine d'attaques houthies menace la production pétrolière saoudienne.",
+          "en": "September 2026: a week of Houthi attacks threatens Saudi oil output.",
+          "src": [
+            "npr_houthi_sep26"
+          ],
+          "d": "2026-09-18"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Frappe houthie sur Djeddah, sur un aéroport ou une raffinerie saoudienne",
+          "en": "Houthi strike on Jeddah, a Saudi airport or refinery"
+        },
+        {
+          "fr": "Chute de Taëz ou percée vers Aden et Marib",
+          "en": "Fall of Taiz or breakthrough towards Aden and Marib"
+        }
+      ],
+      "rupture": {
+        "fr": "Frappes répétées sur les villes et les terminaux pétroliers saoudiens, fermeture d'aéroports du royaume.",
+        "en": "Repeated strikes on Saudi cities and oil terminals, closure of the kingdom's airports."
+      },
+      "implications": {
+        "business": {
+          "fr": "Sites du sud et de l'ouest de l'Arabie saoudite exposés (Jazan, Khamis Mushait, Djeddah) ; logistique en mer Rouge perturbée.",
+          "en": "Sites in southern and western Saudi Arabia exposed (Jazan, Khamis Mushait, Jeddah); Red Sea logistics disrupted."
+        },
+        "travel": {
+          "fr": "Yémen à proscrire ; vigilance accrue à Riyad, Djeddah et dans le sud du royaume.",
+          "en": "Yemen off limits; extra caution in Riyadh, Jeddah and southern Saudi Arabia."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Revoir les consignes d'alerte et de mise à l'abri des sites saoudiens.",
+            "en": "Review alert and shelter instructions for Saudi sites."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Éviter les zones frontalières du Yémen (Jazan, Najran) ; suivre les avis officiels.",
+            "en": "Avoid areas bordering Yemen (Jazan, Najran); follow official advice."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "logistics",
+        "aviation",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack"
+      ],
+      "links": [
+        "mena-iranwar",
+        "eafr-redsea"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "mena-gaza",
+      "family": "security",
+      "also": [
+        "humanitarian",
+        "political"
+      ],
+      "title": {
+        "fr": "Gaza : un cessez-le-feu qui s'use, un nouveau gouvernement israélien",
+        "en": "Gaza: a fraying ceasefire and a new Israeli government"
+      },
+      "summary": {
+        "fr": "Le cessez-le-feu conclu en octobre 2025 (plan Trump, accord de Charm el-Cheikh) tient mal : des frappes israéliennes font encore des morts, et le désarmement du Hamas, le retrait israélien et la reconstruction n'ont pas de calendrier. Le gouvernement de Gadi Eisenkot, investi le 10 décembre 2026 à la place de celui de Benyamin Netanyahou, promet d'agir contre la violence des colons en Cisjordanie mais exclut un État palestinien à court terme.",
+        "en": "The ceasefire agreed in October 2025 (Trump plan, Sharm el-Sheikh agreement) is holding poorly: Israeli strikes are still killing people, and Hamas disarmament, Israeli withdrawal and reconstruction have no timetable. Gadi Eisenkot's government, sworn in on 10 December 2026 in place of Benjamin Netanyahu's, pledges action against settler violence in the West Bank but rules out a Palestinian state in the near term."
+      },
+      "drivers": [
+        "armed_conflict",
+        "displacement",
+        "food_insecurity"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 3,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "13 décembre 2026 : six Palestiniens tués par des tirs israéliens à Gaza ; huit ministres des Affaires étrangères (Égypte, Turquie, Arabie saoudite, Qatar, Émirats…) demandent le respect du cessez-le-feu ; 1,4 million de Gazaouis vivent sous des tentes selon le nouveau ministre israélien des Affaires étrangères.",
+          "en": "13 December 2026: six Palestinians killed by Israeli fire in Gaza; eight foreign ministers (Egypt, Türkiye, Saudi Arabia, Qatar, UAE…) call for the ceasefire to be respected; 1.4 million Gazans live in tents according to Israel's new foreign minister.",
+          "src": [
+            "cgtn_gaza_dec26"
+          ],
+          "d": "2026-12-14"
+        },
+        {
+          "fr": "Octobre 2026 : un an après, la mise en œuvre du cessez-le-feu négocié par les États-Unis est au point mort.",
+          "en": "October 2026: a year on, implementation of the US-brokered ceasefire has stalled.",
+          "src": [
+            "ap_gaza_oct26"
+          ],
+          "d": "2026-10-10"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Reprise d'opérations terrestres israéliennes à Gaza",
+          "en": "Resumption of Israeli ground operations in Gaza"
+        },
+        {
+          "fr": "Déploiement effectif d'une force internationale de stabilisation",
+          "en": "Actual deployment of an international stabilisation force"
+        },
+        {
+          "fr": "Violences de colons et opérations militaires en Cisjordanie",
+          "en": "Settler violence and military operations in the West Bank"
+        }
+      ],
+      "rupture": {
+        "fr": "Effondrement du cessez-le-feu et reprise de la guerre à Gaza, embrasement en Cisjordanie.",
+        "en": "Collapse of the ceasefire and return to war in Gaza, flare-up in the West Bank."
+      },
+      "implications": {
+        "business": {
+          "fr": "Manifestations et appels au boycott possibles dans la région et en Europe ; risque réputationnel pour les entreprises liées au conflit.",
+          "en": "Possible protests and boycott calls in the region and in Europe; reputational risk for companies linked to the conflict."
+        },
+        "travel": {
+          "fr": "Gaza inaccessible ; Cisjordanie et zones frontalières à éviter ; Israël : suivre les consignes du Commandement du front intérieur.",
+          "en": "Gaza inaccessible; avoid the West Bank and border areas; Israel: follow Home Front Command instructions."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Anticiper les manifestations devant les sites exposés.",
+            "en": "Plan for protests at exposed sites."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Vérifier les avis officiels et les points de passage avant tout déplacement.",
+            "en": "Check official advice and crossing points before any trip."
+          }
+        ]
+      },
+      "sectors": [
+        "public",
+        "tourism",
+        "retail",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack",
+        "unrest"
+      ],
+      "links": [
+        "mena-lebanon",
+        "mena-iranwar"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "mena-lebanon",
+      "family": "security",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Liban : le désarmement du Hezbollah en suspens, frappes israéliennes",
+        "en": "Lebanon: Hezbollah disarmament stalled, Israeli strikes"
+      },
+      "summary": {
+        "fr": "Entraîné dans la guerre régionale en mars 2026, le Hezbollah a subi une invasion terrestre israélienne. Les combats ont reculé après juin (entente irano-américaine, accord-cadre Israël-Liban parrainé par les États-Unis, qui prévoit son désarmement). Le Hezbollah refuse de rendre ses armes ; Israël occupe une bande d'environ 10 km au sud et frappe encore le sud et la Bekaa.",
+        "en": "Drawn into the regional war in March 2026, Hezbollah faced an Israeli ground invasion. Fighting receded after June (US-Iran understanding, US-sponsored Israel-Lebanon framework agreement providing for its disarmament). Hezbollah refuses to hand over its weapons; Israel occupies a strip about 10 km deep in the south and still strikes the south and the Bekaa."
+      },
+      "drivers": [
+        "armed_conflict",
+        "gov_stability",
+        "middle_east"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 3,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "14 décembre 2026 : frappes israéliennes sur des sites souterrains du Hezbollah dans la Bekaa, dont une ancienne usine de missiles, premières sous le gouvernement Eisenkot ; à Beyrouth, des partisans du Hezbollah bloquent des routes après une affaire d'explosifs.",
+          "en": "14 December 2026: Israeli strikes on underground Hezbollah sites in the Bekaa, including a former missile plant, the first under the Eisenkot government; in Beirut, Hezbollah supporters block roads over an explosives case.",
+          "src": [
+            "aj_lebanon_dec26"
+          ],
+          "d": "2026-12-15"
+        },
+        {
+          "fr": "Juin 2026 : l'accord intérimaire négocié par le Pakistan prévoit la fin des combats entre Israël et le Hezbollah.",
+          "en": "June 2026: the Pakistan-mediated interim deal provides for an end to Israel-Hezbollah fighting.",
+          "src": [
+            "cfr_iran26"
+          ],
+          "d": "2026-06-14"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Tirs du Hezbollah vers Israël ou frappes israéliennes sur Beyrouth",
+          "en": "Hezbollah fire at Israel or Israeli strikes on Beirut"
+        },
+        {
+          "fr": "Affrontements entre l'armée libanaise et le Hezbollah autour du désarmement",
+          "en": "Clashes between the Lebanese army and Hezbollah over disarmament"
+        }
+      ],
+      "rupture": {
+        "fr": "Nouvelle guerre ouverte : frappes sur Beyrouth et l'aéroport, fermeture du pays.",
+        "en": "New open war: strikes on Beirut and its airport, country cut off."
+      },
+      "implications": {
+        "business": {
+          "fr": "Activité possible à Beyrouth mais sous menace d'escalade rapide ; sud et Bekaa à éviter.",
+          "en": "Business possible in Beirut but under threat of rapid escalation; avoid the south and the Bekaa."
+        },
+        "travel": {
+          "fr": "Sud du Liban et Bekaa à proscrire ; Beyrouth : plan de sortie prêt.",
+          "en": "South Lebanon and the Bekaa off limits; Beirut: exit plan ready."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Prévoir le repli du personnel et la continuité hors du Liban.",
+            "en": "Plan staff relocation and continuity outside Lebanon."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "S'inscrire auprès de son ambassade ; vérifier les vols vers Beyrouth chaque jour.",
+            "en": "Register with your embassy; check flights to Beirut daily."
+          }
+        ]
+      },
+      "sectors": [
+        "aviation",
+        "finance",
+        "tourism",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack",
+        "unrest"
+      ],
+      "links": [
+        "mena-iranwar",
+        "mena-gaza",
+        "mena-syria"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "mena-syria",
+      "family": "security",
+      "also": [
+        "political",
+        "humanitarian"
+      ],
+      "title": {
+        "fr": "Syrie : une transition fragile, Daech et Israël au sud",
+        "en": "Syria: a fragile transition, ISIS and Israel in the south"
+      },
+      "summary": {
+        "fr": "Le pouvoir de transition a repris en 2026 les zones tenues par les FDS (offensive de janvier, dissolution des FDS annoncée en août, déploiement à Hassaké et Kobané). La violence a baissé mais persiste : assassinats d'alaouites et d'anciens du régime à Homs et Hama, Soueïda sous contrôle druze local, attaques de Daech dans l'est, incursions et tirs israéliens au sud.",
+        "en": "The transitional authorities took over SDF-held areas in 2026 (January offensive, SDF dissolution announced in August, deployment in Hasaka and Kobane). Violence has fallen but persists: killings of Alawites and former regime affiliates in Homs and Hama, Sweida under local Druze control, ISIS attacks in the east, Israeli incursions and fire in the south."
+      },
+      "drivers": [
+        "armed_conflict",
+        "terrorism",
+        "displacement"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 3,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": -1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "ACLED : 3 805 incidents d'octobre 2025 à septembre 2026, avec un pic de 683 en janvier ; 803 civils tués (SNHR), 111 en janvier et 53 en septembre ; environ 5,5 millions de déplacés internes en septembre 2026.",
+          "en": "ACLED: 3,805 incidents from October 2025 to September 2026, peaking at 683 in January; 803 civilians killed (SNHR), 111 in January and 53 in September; about 5.5 million internally displaced in September 2026.",
+          "src": [
+            "euaa_syria_dec26"
+          ],
+          "d": "2026-09-30"
+        },
+        {
+          "fr": "Février 2026 : double front pour le pouvoir de transition, entre partisans d'Assad à l'ouest et Daech à l'est.",
+          "en": "February 2026: twin battles for the transitional authorities, with Assad loyalists in the west and ISIS in the east.",
+          "src": [
+            "aj_syria_feb26"
+          ],
+          "d": "2026-02-25"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Attentat de Daech dans une grande ville (Damas, Alep, Deir ez-Zor)",
+          "en": "ISIS attack in a major city (Damascus, Aleppo, Deir ez-Zor)"
+        },
+        {
+          "fr": "Affrontements à Soueïda ou entre anciens FDS et forces gouvernementales",
+          "en": "Clashes in Sweida or between former SDF and government forces"
+        }
+      ],
+      "rupture": {
+        "fr": "Retour à la guerre civile : soulèvement communautaire et effondrement du pouvoir central.",
+        "en": "Return to civil war: communal uprising and collapse of central authority."
+      },
+      "implications": {
+        "business": {
+          "fr": "Reconstruction et levée partielle des sanctions : des occasions, mais sécurité et conformité à vérifier projet par projet.",
+          "en": "Reconstruction and partial sanctions relief: opportunities, but security and compliance must be checked project by project."
+        },
+        "travel": {
+          "fr": "Déconseillé sauf mission essentielle ; sud, est et Soueïda à éviter.",
+          "en": "Advised against except essential missions; avoid the south, the east and Sweida."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Faire une évaluation de sûreté et de sanctions avant tout projet.",
+            "en": "Carry out a security and sanctions assessment before any project."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Escorte et itinéraires validés ; éviter les déplacements de nuit.",
+            "en": "Escort and approved routes; avoid travel at night."
+          }
+        ]
+      },
+      "sectors": [
+        "construction",
+        "energy",
+        "public",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack",
+        "terrorism"
+      ],
+      "links": [
+        "mena-lebanon",
+        "mena-iraq"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "mena-iraq",
+      "family": "security",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Irak : bras de fer avec les milices pro-iraniennes",
+        "en": "Iraq: stand-off with pro-Iranian militias"
+      },
+      "summary": {
+        "fr": "Entraîné dans la guerre régionale, l'Irak a vu les milices de la Résistance islamique attaquer des bases américaines et subi des frappes américaines et saoudiennes (juillet 2026). Le Premier ministre Ali al-Zaidi tente de les désarmer : en décembre, il ordonne la dissolution de trois brigades du Kataeb Hezbollah, qui refuse de quitter son bastion de Jurf al-Sakhar.",
+        "en": "Dragged into the regional war, Iraq saw Islamic Resistance militias attack US bases and suffered US and Saudi strikes (July 2026). Prime Minister Ali al-Zaidi is trying to disarm them: in December he ordered three Kataib Hezbollah brigades disbanded; the group refuses to leave its Jurf al-Sakhar stronghold."
+      },
+      "drivers": [
+        "armed_conflict",
+        "gov_stability",
+        "middle_east"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 4,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "15 décembre 2026 : dissolution de trois brigades du Kataeb Hezbollah, 72 heures pour rejoindre des camps désignés ; au moins 2 000 combattants restent à Jurf al-Sakhar malgré l'ultimatum.",
+          "en": "15 December 2026: three Kataib Hezbollah brigades disbanded, 72 hours to report to designated camps; at least 2,000 fighters remain at Jurf al-Sakhar despite the ultimatum.",
+          "src": [
+            "almonitor_iraq_dec26"
+          ],
+          "d": "2026-12-15"
+        },
+        {
+          "fr": "29 juillet 2026 : frappes américaines et saoudiennes sur une base du Hachd al-Chaabi dans la province de Diyala, au moins 20 morts, dont cinq conseillers iraniens selon le Hachd.",
+          "en": "29 July 2026: US and Saudi strikes on a Hashd al-Shaabi base in Diyala province, at least 20 dead, including five Iranian advisers according to the Hashd.",
+          "src": [
+            "afp_iraq_jul26"
+          ],
+          "d": "2026-07-29"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Affrontements entre l'armée et le Kataeb Hezbollah au sud de Bagdad",
+          "en": "Clashes between the army and Kataib Hezbollah south of Baghdad"
+        },
+        {
+          "fr": "Attaques de drones contre des bases, l'aéroport de Bagdad ou Erbil",
+          "en": "Drone attacks on bases, Baghdad airport or Erbil"
+        },
+        {
+          "fr": "Intervention fédérale sur les champs pétroliers du Kurdistan",
+          "en": "Federal move on Kurdistan's oil fields"
+        }
+      ],
+      "rupture": {
+        "fr": "Guerre ouverte entre l'État et les milices, frappes iraniennes ou américaines sur le sol irakien.",
+        "en": "Open war between the state and the militias, Iranian or US strikes on Iraqi soil."
+      },
+      "implications": {
+        "business": {
+          "fr": "Sites pétroliers et logistiques exposés (Bassora, Kurdistan) ; enlèvements et intimidation possibles.",
+          "en": "Oil and logistics sites exposed (Basra, Kurdistan); kidnapping and intimidation possible."
+        },
+        "travel": {
+          "fr": "Missions essentielles seulement, avec protection ; Kurdistan moins exposé mais visé par des drones.",
+          "en": "Essential missions only, with protection; Kurdistan less exposed but targeted by drones."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Revoir la protection des sites et les itinéraires routiers ; plan d'évacuation prêt.",
+            "en": "Review site protection and road routes; evacuation plan ready."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Éviter le sud de Bagdad et Jurf al-Sakhar ; transferts aéroport sécurisés.",
+            "en": "Avoid south Baghdad and Jurf al-Sakhar; secure airport transfers."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "logistics",
+        "construction",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack"
+      ],
+      "links": [
+        "mena-iranwar",
+        "mena-syria"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "mena-libya",
+      "family": "political",
+      "also": [
+        "security"
+      ],
+      "title": {
+        "fr": "Libye : double pouvoir et réunification incertaine",
+        "en": "Libya: dual power and uncertain reunification"
+      },
+      "summary": {
+        "fr": "La Libye reste coupée entre le gouvernement d'Abdelhamid Dbeibah à Tripoli et le camp Haftar à l'est. Un premier budget unifié depuis plus de dix ans (avril 2026) et un plan soutenu par Washington et Ankara pour un exécutif commun laissent espérer une réunification, mais le partage du pouvoir reste ouvert.",
+        "en": "Libya remains split between Abdulhamid Dbeibah's government in Tripoli and the Haftar camp in the east. A first unified budget in more than a decade (April 2026) and a Washington- and Ankara-backed plan for a joint executive raise hopes of reunification, but power-sharing remains open."
+      },
+      "drivers": [
+        "gov_stability",
+        "armed_conflict",
+        "oil_gas"
+      ],
+      "likelihood": 3,
+      "impact": {
+        "business": 4,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "low",
+      "signals": [
+        {
+          "fr": "Décembre 2026 : plan américain pour garder Abdelhamid Dbeibah au poste de Premier ministre et confier le Conseil présidentiel à Saddam Haftar ; conditions finales non réglées ; Tripoli cherche un appui européen.",
+          "en": "December 2026: US plan to keep Abdulhamid Dbeibah as prime minister and give Saddam Haftar the Presidency Council; final terms unsettled; Tripoli seeks European support.",
+          "src": [
+            "hornreview_libya_dec26"
+          ],
+          "d": "2026-12-13"
+        },
+        {
+          "fr": "Avril 2026 : la Libye adopte son premier budget unifié depuis plus de dix ans.",
+          "en": "April 2026: Libya approves its first unified budget in more than a decade.",
+          "src": [
+            "aj_libya_apr26"
+          ],
+          "d": "2026-04-11"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Affrontements entre milices à Tripoli, fermeture de l'aéroport de Mitiga",
+          "en": "Militia clashes in Tripoli, closure of Mitiga airport"
+        },
+        {
+          "fr": "Blocage des terminaux pétroliers",
+          "en": "Blockade of oil terminals"
+        }
+      ],
+      "rupture": {
+        "fr": "Échec du plan d'unification et reprise des combats entre l'est et l'ouest.",
+        "en": "Failure of the unification plan and renewed fighting between east and west."
+      },
+      "implications": {
+        "business": {
+          "fr": "Secteur pétrolier attractif mais sous risque de blocages et d'affrontements soudains.",
+          "en": "Attractive oil sector but at risk of blockades and sudden clashes."
+        },
+        "travel": {
+          "fr": "Déplacements à préparer avec une protection ; Tripoli exposée aux affrontements de milices.",
+          "en": "Trips need protection; Tripoli exposed to militia clashes."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Prévoir des plans de repli en cas de combats à Tripoli.",
+            "en": "Plan fallback options in case of fighting in Tripoli."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Itinéraires et hébergements validés ; éviter les déplacements de nuit.",
+            "en": "Approved routes and lodging; avoid travel at night."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "construction",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "unrest"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    }
+  ],
+  "reviewed": "2026-12-17"
 }
