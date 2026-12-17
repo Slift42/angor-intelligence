@@ -25,6 +25,408 @@
   ],
   "perimeter_fr": "Ukraine, Biélorussie, Moldavie, Russie, Caucase du Sud et Asie centrale.",
   "perimeter_en": "Ukraine, Belarus, Moldova, Russia, the South Caucasus and Central Asia.",
-  "outlook": null,
-  "trends": []
+  "outlook": {
+    "fr": "Fin 2026, l'Europe de l'Est reste dominée par la guerre en Ukraine : front quasi figé, frappes en profondeur des deux côtés, diplomatie hésitante. La Russie mène en parallèle une guerre irrégulière contre l'Europe (sabotages, drones, brouillage). La Géorgie se ferme, tandis que l'Arménie et l'Azerbaïdjan avancent vers la paix et que l'influence russe recule dans le Caucase du Sud.",
+    "en": "In late 2026 Eastern Europe remains dominated by the war in Ukraine: a near-frozen front, deep strikes on both sides, hesitant diplomacy. In parallel Russia wages an irregular war against Europe (sabotage, drones, jamming). Georgia is closing up, while Armenia and Azerbaijan move towards peace and Russian influence recedes in the South Caucasus."
+  },
+  "trends": [
+    {
+      "id": "eeca-ukrwar",
+      "family": "security",
+      "also": [
+        "geopolitics",
+        "energy"
+      ],
+      "title": {
+        "fr": "Guerre en Ukraine : un front figé, des frappes en profondeur",
+        "en": "War in Ukraine: a frozen front, deep strikes"
+      },
+      "summary": {
+        "fr": "Fin 2026, la guerre se poursuit sans percée : Moscou revendique plus de 8 000 km² conquis cette année, l'ISW n'en compte qu'une centaine, et l'Ukraine dit avoir repris du terrain (opération « Baleine »). Les deux camps frappent en profondeur (industrie de défense russe, infrastructures ukrainiennes). Les Européens se disent prêts à négocier ; les États-Unis ont ralenti certaines livraisons.",
+        "en": "In late 2026 the war continues without a breakthrough: Moscow claims more than 8,000 km² taken this year, the ISW counts only about a hundred, and Ukraine says it has retaken ground (Operation \"Whale\"). Both sides strike deep (Russian defence industry, Ukrainian infrastructure). Europeans say they are ready to negotiate; the US has slowed some deliveries."
+      },
+      "drivers": [
+        "armed_conflict",
+        "power_grid",
+        "displacement"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 4,
+        "travel": 5
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "11 décembre 2026 : Moscou dit avoir pris Orikhiv et approcher Zaporijia à 2 km ; selon l'ISW, gain russe de 83 km² seulement en 2026 ; frappes ukrainiennes sur l'usine Sverdlov (Nijni Novgorod) le 4 décembre et à Rostov le 9.",
+          "en": "11 December 2026: Moscow says it has taken Orikhiv and is within 2 km of Zaporizhzhia; according to the ISW, Russia gained only 83 km² in 2026; Ukrainian strikes on the Sverdlov plant (Nizhny Novgorod) on 4 December and in Rostov on the 9th.",
+          "src": [
+            "aj_ua_dec26"
+          ],
+          "d": "2026-12-11"
+        },
+        {
+          "fr": "14 décembre 2026 : évaluation quotidienne de l'offensive russe par l'ISW.",
+          "en": "14 December 2026: ISW's daily assessment of the Russian offensive.",
+          "src": [
+            "isw_ua_dec26"
+          ],
+          "d": "2026-12-14"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Frappes massives sur le réseau électrique ukrainien en hiver",
+          "en": "Massive strikes on Ukraine's power grid in winter"
+        },
+        {
+          "fr": "Trêves des fêtes et négociations",
+          "en": "Holiday truces and negotiations"
+        },
+        {
+          "fr": "Offensive sur Zaporijia",
+          "en": "Offensive on Zaporizhzhia"
+        }
+      ],
+      "rupture": {
+        "fr": "Effondrement d'un pan du front ou frappe sur un pays de l'OTAN.",
+        "en": "Collapse of part of the front or strike on a NATO country."
+      },
+      "implications": {
+        "business": {
+          "fr": "Activité possible dans l'ouest et à Kyiv avec des abris ; coupures d'électricité ; sanctions à respecter côté russe.",
+          "en": "Business possible in the west and Kyiv with shelters; power cuts; sanctions to observe on the Russian side."
+        },
+        "travel": {
+          "fr": "Ukraine : déplacements essentiels avec un plan d'abri ; Russie déconseillée.",
+          "en": "Ukraine: essential travel with a shelter plan; Russia advised against."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Plans d'abri, de groupes électrogènes et de continuité pour les sites en Ukraine.",
+            "en": "Shelter, generator and continuity plans for sites in Ukraine."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Application d'alerte aérienne installée ; pas de déplacement près du front.",
+            "en": "Air-raid alert app installed; no travel near the front."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "industry",
+        "logistics",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack",
+        "infrastructure"
+      ],
+      "links": [
+        "eeca-hybrid"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "eeca-hybrid",
+      "family": "security",
+      "also": [
+        "cyber",
+        "infrastructure"
+      ],
+      "title": {
+        "fr": "Guerre irrégulière russe en Europe : sabotages, drones, brouillage",
+        "en": "Russia's irregular war in Europe: sabotage, drones, jamming"
+      },
+      "summary": {
+        "fr": "Les actions attribuées à Moscou se multiplient en Europe : incendies de sites industriels et logistiques, drones au-dessus des aéroports et des bases, sabotage visant l'industrie de défense, menaces sur les câbles sous-marins, fausses alertes à la bombe, brouillage GPS dans le nord-est du continent. Elles visent surtout ceux qui aident l'Ukraine.",
+        "en": "Actions attributed to Moscow are multiplying across Europe: arson at industrial and logistics sites, drones over airports and bases, sabotage targeting the defence industry, threats to undersea cables, bomb hoaxes, GPS jamming in the continent's north-east. They mainly target those helping Ukraine."
+      },
+      "drivers": [
+        "hybrid",
+        "cyber_state",
+        "interference"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 4,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "2026 : tentative d'attaque de drone à l'aéroport de Leipzig (4 août), attribuée à Moscou par Berlin ; incendie chez un fabricant de drones ayant conduit l'Estonie à fermer sa frontière ; « des centaines » d'incidents dans 17 pays européens entre avril et octobre ; brouillage GPS étendu.",
+          "en": "2026: attempted drone attack at Leipzig airport (4 August), attributed to Moscow by Berlin; arson at a drone maker that led Estonia to close its border; \"hundreds\" of incidents in 17 European countries between April and October; widespread GPS jamming.",
+          "src": [
+            "chatham_hybrid_dec26"
+          ],
+          "d": "2026-12-01"
+        },
+        {
+          "fr": "Novembre 2026 : selon l'IISS, la guerre hybride russe en Europe évolue mais échoue à atteindre ses buts.",
+          "en": "November 2026: according to the IISS, Russia's hybrid war on Europe is evolving but failing.",
+          "src": [
+            "aj_hybrid_nov26"
+          ],
+          "d": "2026-11-27"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Incendies inexpliqués de sites industriels, logistiques ou d'entrepôts",
+          "en": "Unexplained fires at industrial, logistics or warehouse sites"
+        },
+        {
+          "fr": "Drones au-dessus d'aéroports et de sites sensibles",
+          "en": "Drones over airports and sensitive sites"
+        },
+        {
+          "fr": "Ruptures de câbles en Baltique et en mer du Nord",
+          "en": "Cable breaks in the Baltic and North Sea"
+        }
+      ],
+      "rupture": {
+        "fr": "Sabotage meurtrier d'une infrastructure critique européenne.",
+        "en": "Deadly sabotage of a European critical infrastructure."
+      },
+      "implications": {
+        "business": {
+          "fr": "Industrie de défense, logistique vers l'Ukraine, énergie et télécoms : sûreté physique et contrôle des accès à renforcer.",
+          "en": "Defence industry, logistics to Ukraine, energy and telecoms: strengthen physical security and access control."
+        },
+        "travel": {
+          "fr": "Retards de vols (drones, alertes) ; brouillage GPS en Baltique et en Finlande.",
+          "en": "Flight delays (drones, alerts); GPS jamming in the Baltics and Finland."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Revoir la détection d'intrusion, la protection incendie et le recrutement d'intérimaires.",
+            "en": "Review intrusion detection, fire protection and temp staff vetting."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Prévoir des retards aériens près des sites sensibles.",
+            "en": "Allow for flight delays near sensitive sites."
+          }
+        ]
+      },
+      "sectors": [
+        "industry",
+        "logistics",
+        "energy",
+        "tech",
+        "all"
+      ],
+      "live": [
+        "attack",
+        "cyber",
+        "infrastructure"
+      ],
+      "links": [
+        "eeca-ukrwar"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "eeca-georgia",
+      "family": "political",
+      "also": [
+        "social"
+      ],
+      "title": {
+        "fr": "Géorgie : un pouvoir qui verrouille",
+        "en": "Georgia: a regime locking down"
+      },
+      "summary": {
+        "fr": "Depuis les législatives contestées de fin 2024 et le gel du processus d'adhésion à l'UE, le Rêve géorgien durcit la répression : lois sur les manifestations, plus de cent prisonniers politiques, poursuites contre l'opposition. Les manifestations quotidiennes à Tbilissi s'essoufflent mais continuent ; l'OSCE parle d'un recul démocratique net.",
+        "en": "Since the disputed elections of late 2024 and the freezing of the EU accession process, Georgian Dream has hardened repression: protest laws, more than a hundred political prisoners, prosecution of the opposition. Daily protests in Tbilisi are fading but continue; the OSCE speaks of clear democratic backsliding."
+      },
+      "drivers": [
+        "polarisation",
+        "mobilisation",
+        "governance"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 2,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Mars 2026 : 478e jour consécutif de manifestation ; plus de 118 prisonniers politiques ; rapport de l'OSCE (12 mars) constatant un net recul démocratique, rejeté par le gouvernement.",
+          "en": "March 2026: 478th consecutive day of protest; more than 118 political prisoners; OSCE report (12 March) finding clear democratic backsliding, rejected by the government.",
+          "src": [
+            "intellinews_ge_mar26"
+          ],
+          "d": "2026-03-20"
+        },
+        {
+          "fr": "Juin 2026 : Amnesty décrit un système coordonné pour écraser la contestation.",
+          "en": "June 2026: Amnesty describes a coordinated system to crush dissent.",
+          "src": [
+            "amnesty_ge_jun26"
+          ],
+          "d": "2026-06-15"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Interdiction de partis d'opposition",
+          "en": "Bans on opposition parties"
+        },
+        {
+          "fr": "Sanctions occidentales contre des responsables géorgiens",
+          "en": "Western sanctions on Georgian officials"
+        }
+      ],
+      "rupture": {
+        "fr": "Répression violente de masse à Tbilissi.",
+        "en": "Violent mass repression in Tbilisi."
+      },
+      "implications": {
+        "business": {
+          "fr": "Économie dynamique mais risques réputationnels et de sanctions.",
+          "en": "Dynamic economy but reputational and sanctions risks."
+        },
+        "travel": {
+          "fr": "Éviter les manifestations sur l'avenue Roustaveli.",
+          "en": "Avoid protests on Rustaveli Avenue."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Diligence raisonnable sur les partenaires proches du pouvoir.",
+            "en": "Due diligence on partners close to the regime."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Ne pas participer ni photographier les manifestations.",
+            "en": "Do not join or photograph protests."
+          }
+        ]
+      },
+      "sectors": [
+        "tourism",
+        "logistics",
+        "all"
+      ],
+      "live": [
+        "unrest",
+        "political"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "eeca-caucasus",
+      "family": "geopolitics",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Arménie et Azerbaïdjan : la paix progresse, Moscou recule",
+        "en": "Armenia and Azerbaijan: peace advances, Moscow retreats"
+      },
+      "summary": {
+        "fr": "Après le traité de paix signé à la Maison-Blanche en août 2025, l'Azerbaïdjan a levé ses restrictions commerciales et la démarcation reprend. Les législatives du 7 juin 2026 ont confirmé la majorité de Nikol Pachinian, tourné vers l'Occident. Reste une condition de Bakou : réviser la Constitution arménienne, ce qui exige un référendum.",
+        "en": "After the peace treaty signed at the White House in August 2025, Azerbaijan has lifted trade restrictions and border demarcation has resumed. The 7 June 2026 elections confirmed the majority of the West-leaning Nikol Pashinyan. One of Baku's conditions remains: amending Armenia's constitution, which requires a referendum."
+      },
+      "drivers": [
+        "gov_stability",
+        "elections"
+      ],
+      "likelihood": 2,
+      "impact": {
+        "business": 2,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": -1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "7 juin 2026 : le Contrat civil de Pachinian obtient 49,8 % des voix et 64 sièges sur 105 ; ingérence russe dénoncée mais sans effet sur le résultat.",
+          "en": "7 June 2026: Pashinyan's Civil Contract wins 49.8% of the vote and 64 of 105 seats; Russian interference alleged but without effect on the result.",
+          "src": [
+            "aj_am_jun26"
+          ],
+          "d": "2026-06-09"
+        },
+        {
+          "fr": "Juin 2026 : analyse des résultats des élections arméniennes.",
+          "en": "June 2026: analysis of Armenia's election results.",
+          "src": [
+            "carnegie_am_jun26"
+          ],
+          "d": "2026-06-10"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Référendum constitutionnel en Arménie",
+          "en": "Constitutional referendum in Armenia"
+        },
+        {
+          "fr": "Incidents à la frontière arméno-azerbaïdjanaise",
+          "en": "Incidents on the Armenia-Azerbaijan border"
+        }
+      ],
+      "rupture": {
+        "fr": "Échec du processus de paix et reprise d'affrontements frontaliers.",
+        "en": "Collapse of the peace process and renewed border clashes."
+      },
+      "implications": {
+        "business": {
+          "fr": "Ouverture progressive des corridors de transit du Caucase.",
+          "en": "Gradual opening of Caucasus transit corridors."
+        },
+        "travel": {
+          "fr": "Risque faible hors zones frontalières.",
+          "en": "Low risk outside border areas."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Suivre l'ouverture des routes de transit pour la logistique régionale.",
+            "en": "Follow the opening of transit routes for regional logistics."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Éviter les zones frontalières non démarquées.",
+            "en": "Avoid non-demarcated border areas."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "energy",
+        "all"
+      ],
+      "live": [
+        "diplomatic"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    }
+  ],
+  "reviewed": "2026-12-17"
 }
