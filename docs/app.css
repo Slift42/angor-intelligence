@@ -1197,3 +1197,10 @@ body.guest .top-right { margin-left: auto; }
 .imp-xy { color: var(--muted); font-family: var(--mono); font-size: 11.5px; }
 .imp-st.choose, .imp-st.check { color: var(--sev3); } .imp-st.error { color: var(--sev4); } .imp-st.dup { color: var(--muted); }
 .imp-acc { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 13px; }
+
+/* v0.105 : bandeau hors ligne */
+#offline-bar { position: fixed; left: 16px; right: 16px; margin: 0 auto; width: fit-content; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 1200;
+  display: flex; gap: 8px; align-items: center; max-width: min(92vw, 560px); padding: 8px 14px; border-radius: 10px;
+  background: #3a2a00; color: #ffe8a3; font-size: 13px; line-height: 1.35; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
+#offline-bar svg { flex: none; width: 16px; height: 16px; }
+@media (max-width: 760px) { #offline-bar { bottom: auto; top: calc(112px + env(safe-area-inset-top, 0px)); left: 12px; right: 12px; } }

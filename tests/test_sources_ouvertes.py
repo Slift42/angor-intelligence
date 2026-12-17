@@ -106,3 +106,29 @@ def test_catalogue():
     assert len(SRC["mastodon"]["accounts"]) >= 12 and len(SRC["youtube"]["channels"]) >= 20
     assert all(c["id"].startswith("UC") and len(c["id"]) == 24 for c in SRC["youtube"]["channels"])
     assert "YOUTUBE_API_KEY" in (ROOT / ".env.example").read_text(encoding="utf-8")
+
+
+def test_wikipedia_lien_nu_sans_parentheses():
+    """v0.105 : 0 fait le 17/12 avec 7 rubriques lues ; on accepte aussi un lien externe sans parenthèses."""
+    from veille.connectors.wikipedia_events import facts
+    w = ("'''Disasters and accidents'''\n"
+         "**A ferry capsizes off the coast of Sumatra, killing at least twelve people. [https://www.reuters.com/x Reuters]\n"
+         "'''Sports'''\n**A team wins the cup after a long final against its rivals. [https://e.com/z ESPN]")
+    out = facts(w)
+    assert len(out) == 1 and out[0][2] == "https://www.reuters.com/x" and "Reuters" not in out[0][1]
+
+
+def test_hors_ligne_v0105():
+    """Service worker : version de cache relevée, pages récentes installées d'avance ; bandeau hors ligne persistant."""
+    import re
+    from pathlib import Path
+    docs = Path(__file__).resolve().parent.parent / "docs"
+    sw = (docs / "sw.js").read_text(encoding="utf-8")
+    assert "const CACHE = 'angor-v15'" in sw
+    shell = re.findall(r"'([^']+)'", re.search(r"const SHELL = \[(.*?)\];", sw, re.S).group(1))
+    generated = {"data/config.js", "data/legal.js", "data/data.js", "data/calendar.js"}   # écrits par la collecte
+    assert {"fiabilite.html", "risques.html", "brief.html", "report.html"} <= set(shell)
+    assert all(f == "./" or f in generated or (docs / f).exists() for f in shell)
+    app = (docs / "app.js").read_text(encoding="utf-8")
+    assert "function offlineBar()" in app and "addEventListener('online', backOnline)" in app and "offlineNotice" not in app
+    assert '"wifi-off"' in (docs / "vendor" / "icons.js").read_text(encoding="utf-8")

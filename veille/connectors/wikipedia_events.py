@@ -19,6 +19,7 @@ API = "https://en.wikipedia.org/w/rest.php/v1/page/{title}"   # texte source de 
 KEEP = re.compile(r"armed conflicts|attacks|disasters|accidents|law and crime|politics|elections|health|international relations", re.I)
 HEADING = re.compile(r"^\s*'''(.+?)'''\s*$")
 SRC = re.compile(r"\(\s*\[(https?://\S+)[^\]]*\](?:\s*\[https?://\S+[^\]]*\])*\s*\)")
+LINK = re.compile(r"\[(https?://[^\s\]|]+)")   # v0.105 : tout lien externe (la forme « ([url Source]) » ne suffisait pas)
 
 
 def _plain(wikitext):
@@ -40,17 +41,17 @@ def facts(wikitext):
             continue
         if not line.lstrip().startswith("*") or not KEEP.search(heading):
             continue
-        m = SRC.search(line)
+        m = SRC.search(line) or LINK.search(line)
         if not m:
             continue
-        text = _plain(line)
+        text = _plain(line if SRC.search(line) else re.sub(r"\(?\s*\[https?://[^\]]*\]\s*\)?", "", line))
         if len(text) >= 30:
             out.append((heading, text, m.group(1)))
     return out
 
 
 def fetch(cfg, ctx):
-    n, pages, missing, kept = 0, 0, [], 0
+    n, pages, missing, kept, sample = 0, 0, [], 0, ""
     for back in range(int(cfg.get("days", 2))):
         d = ctx.now - timedelta(days=back)
         day = f"{d.year}_{d:%B}_{d.day}"
@@ -64,12 +65,15 @@ def fetch(cfg, ctx):
         pages += 1
         src = doc.get("source") or ""
         kept += sum(1 for line in src.splitlines() if HEADING.match(line) and KEEP.search(_plain(HEADING.match(line).group(1))))
+        sample = sample or next((x for x in src.splitlines() if x.lstrip().startswith("**")), "") or src[:200]
         for _heading, text, link in facts(src):
             title = text if len(text) <= 180 else text[:177].rsplit(" ", 1)[0] + "…"
             ctx.press.append({"title": title, "url": link, "outlet": "Wikipédia · Current events", "site": "en.wikipedia.org",
                               "date": d, "country_hint": None, "lang": "en", "feed": "Wikipédia",
                               "snippet": text[:300] if len(text) > 180 else "", "social": False})
             n += 1
+    if pages and not n and sample:   # v0.105 : on montre une ligne de la page pour voir comment elle est écrite
+        ctx.log(f"  Wikipédia : aucune ligne reconnue ; exemple : {sample[:200]!r}")
     # v0.101 : diagnostic (0 fait le 17/12 : page absente, rubriques non reconnues ou sources écrites autrement ?)
     ctx.log(f"  Wikipédia (Current events) : {n} fait(s) sourcé(s) sur {cfg.get('days', 2)} jour(s) – {pages} page(s) lue(s), "
             f"{kept} rubrique(s) retenue(s)" + (f", page(s) introuvable(s) : {', '.join(missing)}" if missing else ""))

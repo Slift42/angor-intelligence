@@ -3,10 +3,16 @@
    - pages, code et données : réseau d'abord, copie locale si pas de réseau ;
    - bibliothèques et icônes : copie locale d'abord ;
    - fonds de carte et API externes : jamais mis en cache ici. */
-const CACHE = 'angor-v14';  // v14 : méthode en anglais (v0.32) ; v13 : avis par zone, sources France (v0.31) ; v12 : tri hors échantillon, aide en anglais (v0.29) ; v11 : tri affiné, sources (v0.28) ; v10 : tendances et alerte précoce fusionnées (v0.27) ; v9 : tendances de risques (v0.26) ; v8 : recoupement, médias (v0.25) ; v7 : contrôle des événements (v0.24)
-const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'gonogo.js', 'foresight.js', 'account.js', 'compte.html', 'aide.html', 'help.html', 'methodologie.html', 'methodology.html', 'legal.html', 'vendor/fonts/fonts.css',
-  'vendor/icons.js', 'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css', 'vendor/markercluster/leaflet.markercluster.js',
-  'vendor/markercluster/MarkerCluster.css', 'data/countries.js', 'vault.js', 'manifest.webmanifest', 'icons/icon-192.png'];
+const CACHE = 'angor-v15';  // v15 : pages et scripts ajoutés depuis la v0.32 (fiabilité, risques, briefing, rapports), données du jour (v0.105) ; v14 : méthode en anglais (v0.32) ; v13 : avis par zone, sources France (v0.31) ; v12 : tri hors échantillon, aide en anglais (v0.29) ; v11 : tri affiné, sources (v0.28) ; v10 : tendances et alerte précoce fusionnées (v0.27) ; v9 : tendances de risques (v0.26) ; v8 : recoupement, médias (v0.25) ; v7 : contrôle des événements (v0.24)
+/* Copie installée d'avance : de quoi ouvrir la carte et les pages de lecture sans réseau. Les fichiers de données
+   (situation du jour, agenda, rapports…) sont aussi recopiés à chaque lecture réussie (réseau d'abord, ci-dessous). */
+const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'gonogo.js', 'foresight.js', 'ew.js', 'account.js', 'vault.js', 'providers-lib.js',
+  'import-sites.js', 'i18n-pages.js', 'compte.html', 'aide.html', 'help.html', 'methodologie.html', 'methodology.html', 'legal.html',
+  'fiabilite.html', 'fiabilite.js', 'risques.html', 'risques.js', 'brief.html', 'brief.js', 'report.html', 'report.js',
+  'rapport-sites.html', 'rapport-sites.js', 'vendor/fonts/fonts.css', 'vendor/icons.js', 'vendor/leaflet/leaflet.js',
+  'vendor/leaflet/leaflet.css', 'vendor/markercluster/leaflet.markercluster.js', 'vendor/markercluster/MarkerCluster.css',
+  'vendor/chartjs/chart.umd.min.js', 'data/countries.js', 'data/config.js', 'data/legal.js', 'data/i18n_en.js', 'data/data.js',
+  'data/calendar.js', 'data/history/index.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 
 self.addEventListener('install', ev => {
   ev.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(SHELL.map(u => c.add(u)))).then(() => self.skipWaiting()));
