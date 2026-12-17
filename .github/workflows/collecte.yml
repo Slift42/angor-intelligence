@@ -25,7 +25,7 @@ concurrency:
 jobs:
   collecte:
     runs-on: ubuntu-24.04   # version figée : « ubuntu-latest » passe à Ubuntu 26 le 19 oct. 2026 (v0.23)
-    timeout-minutes: 20
+    timeout-minutes: 25
     environment:
       name: github-pages
       url: ${{ steps.deploy_try.outputs.page_url || steps.deploy_retry.outputs.page_url }}
