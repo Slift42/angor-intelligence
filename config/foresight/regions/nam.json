@@ -18,6 +18,212 @@
   ],
   "perimeter_fr": "États-Unis, Canada, Groenland, Bermudes et Saint-Pierre-et-Miquelon.",
   "perimeter_en": "United States, Canada, Greenland, Bermuda and Saint Pierre and Miquelon.",
-  "outlook": null,
-  "trends": []
+  "outlook": {
+    "fr": "Fin 2026, l'Amérique du Nord entre dans une période de pouvoir divisé aux États-Unis, après des élections de mi-mandat remportées par les démocrates selon l'AP, sur fond de guerre avec l'Iran et de forte polarisation. La guerre commerciale avec le Canada se poursuit, avec de nouveaux droits sur l'automobile au 1er janvier 2027.",
+    "en": "In late 2026 North America enters a period of divided government in the United States, after midterms won by the Democrats according to the AP, against a backdrop of war with Iran and strong polarisation. The trade war with Canada continues, with new auto tariffs on 1 January 2027."
+  },
+  "trends": [
+    {
+      "id": "nam-divided",
+      "family": "political",
+      "also": [
+        "social"
+      ],
+      "title": {
+        "fr": "États-Unis : un pouvoir divisé à partir de janvier 2027",
+        "en": "United States: divided government from January 2027"
+      },
+      "summary": {
+        "fr": "Selon les premiers résultats de l'AP, les démocrates ont pris aux élections de mi-mandat du 3 novembre 2026 le contrôle de la Chambre et du Sénat, mettant fin au contrôle républicain des trois pouvoirs élus. À partir de janvier 2027, la Maison-Blanche et le Congrès s'opposeront sur le budget, la guerre avec l'Iran et l'immigration : risques de blocage budgétaire, de vetos et de mobilisations de rue dans un pays très polarisé.",
+        "en": "According to early AP results, Democrats won control of both the House and the Senate in the 3 November 2026 midterms, ending Republican control of all three elected branches. From January 2027, the White House and Congress will clash over the budget, the Iran war and immigration: risks of budget stand-offs, vetoes and street mobilisation in a highly polarised country."
+      },
+      "drivers": [
+        "polarisation",
+        "gov_stability",
+        "mobilisation"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 3,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "4 novembre 2026 : les démocrates gagnent la Chambre (228 sièges contre 139 au premier décompte) et le Sénat (54 contre 44, deux sièges non attribués) selon l'AP ; le président rappelle son droit de veto.",
+          "en": "4 November 2026: Democrats win the House (228 seats to 139 in the first count) and the Senate (54 to 44, two seats uncalled) according to the AP; the president points to his veto power.",
+          "src": [
+            "ap_midterms_nov26"
+          ],
+          "d": "2026-11-04"
+        },
+        {
+          "fr": "3 novembre 2026 : le président défend la guerre avec l'Iran au soir des élections de mi-mandat.",
+          "en": "3 November 2026: the president defends the Iran war on midterm election night.",
+          "src": [
+            "aj_midterms_nov26"
+          ],
+          "d": "2026-11-03"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Fermeture partielle de l'administration fédérale (shutdown)",
+          "en": "Partial federal government shutdown"
+        },
+        {
+          "fr": "Votes du Congrès sur la guerre avec l'Iran",
+          "en": "Congressional votes on the Iran war"
+        },
+        {
+          "fr": "Manifestations et contre-manifestations dans les grandes villes",
+          "en": "Protests and counter-protests in major cities"
+        }
+      ],
+      "rupture": {
+        "fr": "Crise institutionnelle et violences politiques.",
+        "en": "Institutional crisis and political violence."
+      },
+      "implications": {
+        "business": {
+          "fr": "Services fédéraux (visas, douanes, contrôles) ralentis en cas de shutdown ; incertitude réglementaire.",
+          "en": "Federal services (visas, customs, inspections) slowed during a shutdown; regulatory uncertainty."
+        },
+        "travel": {
+          "fr": "Éviter les manifestations ; vérifier les services fédéraux (parcs, visas) en cas de shutdown.",
+          "en": "Avoid protests; check federal services (parks, visas) during a shutdown."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Suivre le calendrier budgétaire et ses effets sur les autorisations fédérales.",
+            "en": "Follow the budget calendar and its effect on federal permits."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Se tenir à l'écart des rassemblements politiques.",
+            "en": "Stay away from political rallies."
+          }
+        ]
+      },
+      "sectors": [
+        "public",
+        "finance",
+        "all"
+      ],
+      "live": [
+        "political",
+        "unrest"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "nam-tradewar",
+      "family": "economy",
+      "also": [
+        "geopolitics"
+      ],
+      "title": {
+        "fr": "États-Unis et Canada : la guerre commerciale continue",
+        "en": "United States and Canada: the trade war goes on"
+      },
+      "summary": {
+        "fr": "Après l'échec des négociations en août 2026, Washington a ajouté de nouveaux droits de douane et des interdictions de produits ; Ottawa a riposté. Les discussions ont repris (sommets de l'APEC et du G20) sans accord, et de nouveaux droits sur l'automobile sont annoncés pour le 1er janvier 2027. L'acier, l'aluminium et l'automobile restent les points durs.",
+        "en": "After talks collapsed in August 2026, Washington added new tariffs and product bans; Ottawa retaliated. Talks have resumed (APEC and G20 summits) without a deal, and new auto tariffs are announced for 1 January 2027. Steel, aluminium and cars remain the sticking points."
+      },
+      "drivers": [
+        "geoeconomic",
+        "growth"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 3,
+        "travel": 1
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "14 décembre 2026 : aucun progrès depuis la rencontre de l'APEC en novembre ; nouveaux droits sur l'automobile au 1er janvier ; le représentant américain au Commerce évoque un accord proche.",
+          "en": "14 December 2026: no progress since the APEC meeting in November; new auto tariffs on 1 January; the US Trade Representative says a deal is close.",
+          "src": [
+            "ctv_cauS_dec26"
+          ],
+          "d": "2026-12-14"
+        },
+        {
+          "fr": "22 août 2026 : échec des négociations et nouvelle série de droits de douane.",
+          "en": "22 August 2026: talks collapse, setting off a new round of tariffs.",
+          "src": [
+            "csm_caus_aug26"
+          ],
+          "d": "2026-08-22"
+        },
+        {
+          "fr": "8 septembre 2026 : le Canada durcit sa riposte commerciale.",
+          "en": "8 September 2026: Canada escalates its trade response.",
+          "src": [
+            "npr_caus_sep26"
+          ],
+          "d": "2026-09-08"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Entrée en vigueur des droits sur l'automobile le 1er janvier 2027",
+          "en": "Auto tariffs taking effect on 1 January 2027"
+        },
+        {
+          "fr": "Révision de l'accord Canada–États-Unis–Mexique",
+          "en": "Review of the Canada-US-Mexico agreement"
+        }
+      ],
+      "rupture": {
+        "fr": "Rupture de l'accord commercial nord-américain.",
+        "en": "Collapse of the North American trade agreement."
+      },
+      "implications": {
+        "business": {
+          "fr": "Coûts et délais pour les chaînes d'approvisionnement transfrontalières (automobile, métaux, énergie).",
+          "en": "Costs and delays for cross-border supply chains (cars, metals, energy)."
+        },
+        "travel": {
+          "fr": "Contrôles frontaliers plus longs ; peu d'effet direct sur les voyageurs.",
+          "en": "Longer border checks; little direct effect on travellers."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Recalculer l'exposition douanière et revoir l'origine des composants.",
+            "en": "Recalculate tariff exposure and review component origin."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Prévoir du temps au passage de la frontière.",
+            "en": "Allow extra time at the border."
+          }
+        ]
+      },
+      "sectors": [
+        "industry",
+        "logistics",
+        "energy",
+        "all"
+      ],
+      "live": [
+        "political"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    }
+  ],
+  "reviewed": "2026-12-17"
 }

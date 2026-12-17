@@ -2377,5 +2377,45 @@
     "d": "2026",
     "kind": "report",
     "rel": "B"
+  },
+  "ap_midterms_nov26": {
+    "t": "Election 2026: Democrats capture both chambers of Congress",
+    "pub": "Associated Press (WSB-TV)",
+    "url": "https://www.wsbtv.com/news/trending/election-2026-democrats-capture-both-houses-congress/5ILOWTVABVDPZFYP7VBBCX4EWE/?outputType=amp",
+    "d": "2026-11-04",
+    "kind": "press",
+    "rel": "B"
+  },
+  "aj_midterms_nov26": {
+    "t": "US midterm election results updates: Trump defends Iran war amid losses",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/amp/news/liveblog/2026/11/3/us-midterm-election-results-live-polls-to-start-closing-in-some-states",
+    "d": "2026-11-03",
+    "kind": "press",
+    "rel": "B"
+  },
+  "ctv_cauS_dec26": {
+    "t": "Carney, Trump in Miami for G20 meeting as steeper auto tariffs loom",
+    "pub": "CP24 / CTV News",
+    "url": "https://www.cp24.com/news/world/2026/12/14/carney-trump-in-miami-for-g20-meeting-as-steeper-auto-tariffs-loom-live-updates-here/",
+    "d": "2026-12-14",
+    "kind": "press",
+    "rel": "B"
+  },
+  "npr_caus_sep26": {
+    "t": "Canada escalating trade war with the US",
+    "pub": "NPR",
+    "url": "https://npr.org/2026/09/08/nx-s1-5960990/canada-escalating-trade-war-us",
+    "d": "2026-09-08",
+    "kind": "press",
+    "rel": "B"
+  },
+  "csm_caus_aug26": {
+    "t": "US-Canada trade talks collapse, setting off new round of tariffs",
+    "pub": "The Christian Science Monitor",
+    "url": "https://csmonitor.com/USA/2026/0822/US-Canada-trade-talks-collapse-setting-off-new-round-of-tariffs",
+    "d": "2026-08-22",
+    "kind": "press",
+    "rel": "B"
   }
 }
