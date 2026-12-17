@@ -47,7 +47,7 @@ def test_table_reservee_aux_administrateurs():
 
 def test_file_dans_la_carte():
     assert "function queueItems()" in APP and "function openQueue()" in APP and "AQ_TARGET_H = { 4: 2, 3: 6 }" in APP
-    assert "e.severity >= 3 && e._t >= since" in APP and "!decisionOf(e.id)" in APP
+    assert "(e.severity >= 3 || (e.relu_ia && e.relu_ia.doute)) && e._t >= since" in APP and "!decisionOf(e.id)" in APP
     assert ".sort((a, b) => a.corro - b.corro || b.e.severity - a.e.severity || b.ageH - a.ageH)" in APP   # moins recoupées d'abord
     assert "analyst_verdicts?on_conflict=event_id" in APP and "canSaveOnline()" in APP
     for k in ("aq_title", "aq_btn", "aq_empty", "aq_hint", "aq_stats", "aq_late", "aq_sugg", "aq_remote", "aq_remote_fail"):

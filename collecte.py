@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 
 from veille import (__version__, accounts, agenda, ai, analyste, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, foresight, geoloc, indicators, jeu_test, legal, notify, providers, robots,
                     hotspots, practical, press, profiles, reports, transport,
-                    publish, pulse, quality, risk, risk_history, seuils, alertes_sites, source_watch, triage, vault, webhooks)
+                    publish, pulse, quality, relecture, risk, risk_history, seuils, alertes_sites, source_watch, triage, vault, webhooks)
 from veille.connectors import REGISTRY, Context
 from veille.dedupe import dedupe
 from veille.geo import Countries, distance_to
@@ -318,6 +318,10 @@ def main():
     context_items = [n for n in store["news"].values() if with_context(n).get("context")] + \
         [e for e in stored if (e.get("triage") or {}).get("status") == "context"]
     all_events = corroborate.run(all_events, context_items, log)
+    try:   # v0.101 (P0 n° 11) : seconde lecture par l'IA des fiches graves non recoupées (gravité et lieu corrigés)
+        relecture.run(all_events, store, settings, now, log, verified, press.gazetteer(countries, log))
+    except Exception as exc:   # jamais bloquant
+        log(f"  Seconde lecture : sautée ({type(exc).__name__}: {exc})")
     # validations de l'analyste (config/verified.json) + cotation de l'Amirauté sur chaque incident
     source_quality = quality.learn(store, all_events, verified)  # sources souvent infirmées : lettre abaissée
     # v0.71 : pondération apprise sans l'analyste (recoupements, démentis), poids dans la note de risque des pays
@@ -482,6 +486,7 @@ def main():
                             "source_quality": payload.get("source_quality"),   # v0.82 : page « Fiabilité »
                             "jeu_test": _safe_jeu_test(store, now),   # v0.84 : fiches relues à la main (même page)
                             "geoloc": geo_quality,                    # v0.99 : part des incidents « pays seul »
+                            "relecture": relecture.stats(store["state"].get("relecture") or {}),   # v0.101
                             "indicators": ind})          # v0.63 : prix du PAM (chaîne vie chère)
     try:  # Angor Coordination : faisceaux d'anticipation évalués par le robot (organisations volontaires seulement)
         coordination.run(payload, agenda_events, settings, log)

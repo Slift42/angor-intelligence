@@ -71,7 +71,7 @@
       why_crisis: n => `Crise en cours · ${n} incidents liés`, why_crisis_upd: (n, st, a) => `Crise ${st} · ${n} incidents liés · mise à jour ${a}`, why_crisis_end: n => `Crise terminée · ${n} incidents liés · bilan disponible`,
       cr_upd_title: 'Mises à jour', cr_bilan: 'Bilan', cr_tracked: d => `Suivie depuis le ${d}`, cr_upd_last: a => `Mise à jour ${a}`,
       cr_st: { active: 'en cours', calmed: 'apaisée', ended: 'terminée' }, status_ended: 'Terminée', why_toll: 'Bilan humain signalé', why_multi: n => `Recoupé par ${n} sources`,
-      why_risk: l => `Pays à risque ${l}`, why_official: 'Alerte officielle', why_verified: 'Vérifié par un analyste',
+      why_risk: l => `Pays à risque ${l}`, why_official: 'Alerte officielle', why_verified: 'Vérifié par un analyste', why_doubt_ia: m => `Relu par l’IA : fait douteux, à vérifier${m ? ' · ' + m : ''}`, why_relu: (a, b) => `Relu par l’IA : gravité ${a} → ${b}`,
       sr_countries: 'Pays', sr_cities: 'Villes', sr_events: 'Incidents', sr_reports: 'Rapports', sr_sites: 'Mes sites',
       an_quick_ok: 'Valider', an_quick_false: 'Fausse alerte', sq_title: 'Qualité mesurée des sources', sq_hint: 'Fiches des 60 derniers jours · part recoupée par d’autres sources / part contredite (démenti, capteurs muets), et décisions de l’analyste. Poids : place de la source dans la note de risque des pays. ↓ : lettre de fiabilité abaissée, ↑ : relevée.', sq_row: (n, c, x) => `${n} fiches · ${c} % recoupées · ${x} % contredites`, sq_dec: (n, f) => `${n} décision(s) · ${f} % fausses`, sq_w: 'poids', an_menu: 'Mode analyste', an_save: n => `Enregistrer (${n})`,
       an_saved: 'Décisions enregistrées dans config/verified.json : double-cliquez sur publier.bat pour les appliquer.',
@@ -165,7 +165,7 @@
       brief: 'Brief de mission',
       aq_title: 'File de validation', aq_btn: n => `File (${n})`, aq_empty: 'Rien à valider : toutes les fiches graves récentes ont une décision.',
       aq_hint: 'Fiches graves (élevée ou critique) des 72 dernières heures sans décision. Les moins recoupées d’abord, puis les plus graves et les plus anciennes. Délai cible : 2 h pour une fiche critique, 6 h pour une élevée.',
-      aq_stats: (n, late, today) => `${n} à traiter · ${late} en retard · ${today} décision(s) aujourd’hui`, aq_late: 'en retard',
+      aq_stats: (n, late, today) => `${n} à traiter · ${late} en retard · ${today} décision(s) aujourd’hui`, aq_late: 'en retard', aq_ia: 'Seconde lecture IA :',
       aq_sugg: { ok: 'Pré-tri : probable (source cotée A ou B, ou fiche recoupée), à valider', doubt: 'Pré-tri : douteuse (détection automatique, source peu fiable, seule), à vérifier ou infirmer', check: 'Pré-tri : à vérifier (une seule source)' },
       aq_remote: 'Décision enregistrée : publiée sur angor.fr à la prochaine collecte (30 min au plus).', aq_remote_fail: 'Enregistrement en ligne impossible : décision gardée dans ce navigateur, à exporter.',
       an_mode: 'Mode analyste', an_valid: 'Valider', an_false: 'Infirmer', an_fix: 'Corriger', an_reset: 'Annuler ma décision', an_note: 'Note : source de confirmation, commentaire…',
@@ -309,7 +309,7 @@
       why_crisis: n => `Ongoing crisis · ${n} linked incidents`, why_crisis_upd: (n, st, a) => `Crisis ${st} · ${n} linked incidents · updated ${a}`, why_crisis_end: n => `Crisis ended · ${n} linked incidents · review available`,
       cr_upd_title: 'Updates', cr_bilan: 'Review', cr_tracked: d => `Tracked since ${d}`, cr_upd_last: a => `Updated ${a}`,
       cr_st: { active: 'ongoing', calmed: 'calmed', ended: 'ended' }, status_ended: 'Ended', why_toll: 'Casualties reported', why_multi: n => `Corroborated by ${n} sources`,
-      why_risk: l => `${l} risk country`, why_official: 'Official alert', why_verified: 'Verified by an analyst',
+      why_risk: l => `${l} risk country`, why_official: 'Official alert', why_verified: 'Verified by an analyst', why_doubt_ia: m => `Second AI reading: doubtful, to be checked${m ? ' · ' + m : ''}`, why_relu: (a, b) => `Second AI reading: severity ${a} → ${b}`,
       sr_countries: 'Countries', sr_cities: 'Cities', sr_events: 'Incidents', sr_reports: 'Reports', sr_sites: 'My sites',
       an_quick_ok: 'Confirm', an_quick_false: 'False alarm', sq_title: 'Measured source quality', sq_hint: 'Items from the last 60 days · share corroborated by other sources / share contradicted (denial, silent sensors), and analyst decisions. Weight: the source’s share in country risk scores. ↓: reliability letter lowered, ↑: raised.', sq_row: (n, c, x) => `${n} items · ${c} % corroborated · ${x} % contradicted`, sq_dec: (n, f) => `${n} decision(s) · ${f} % false`, sq_w: 'weight', an_menu: 'Analyst mode', an_save: n => `Save (${n})`,
       an_saved: 'Decisions saved to config/verified.json: double-click publier.bat to apply them.',
@@ -403,7 +403,7 @@
       brief: 'Mission brief',
       aq_title: 'Review queue', aq_btn: n => `Queue (${n})`, aq_empty: 'Nothing to review: every recent serious item has a decision.',
       aq_hint: 'Serious items (high or critical) from the last 72 hours without a decision. Least corroborated first, then most serious and oldest. Target time: 2 h for a critical item, 6 h for a high one.',
-      aq_stats: (n, late, today) => `${n} to review · ${late} overdue · ${today} decision(s) today`, aq_late: 'overdue',
+      aq_stats: (n, late, today) => `${n} to review · ${late} overdue · ${today} decision(s) today`, aq_late: 'overdue', aq_ia: 'Second AI reading:',
       aq_sugg: { ok: 'Pre-sort: likely (source rated A or B, or corroborated item), to validate', doubt: 'Pre-sort: doubtful (auto-detected, low-reliability single source), check or reject', check: 'Pre-sort: to check (single source)' },
       aq_remote: 'Decision saved: published on angor.fr at the next collection (30 min at most).', aq_remote_fail: 'Could not save online: decision kept in this browser, to export.',
       an_mode: 'Analyst mode', an_valid: 'Validate', an_false: 'Reject', an_fix: 'Correct', an_reset: 'Undo my decision', an_note: 'Note: confirming source, comment…',
@@ -1804,6 +1804,9 @@
       return n.site.kind === 'corridor' ? { cls: 'site', icon: 'route', text: t('why_corr', n.site.name, km) } : { cls: 'site', icon: 'building-2', text: t('why_site', n.site.name, km) };
     }
     if (e.verified && e.verified.status !== 'false') return { cls: '', icon: 'badge-check', text: t('why_verified') };
+    const ri = e.relu_ia;   // v0.101 : seconde lecture par l'IA des fiches graves non recoupées
+    if (ri && ri.doute) return { cls: '', icon: 'circle-help', text: t('why_doubt_ia', ri.motif || '') };
+    if (ri && ri.gravite_avant && ri.gravite !== ri.gravite_avant) return { cls: '', icon: 'circle-help', text: t('why_relu', ri.gravite_avant, ri.gravite) };
     const cr = CRISIS_OF[e.id];
     if (cr && (cr.events || []).length >= 3) return { cls: '', icon: 'activity', text: cr.status === 'ended' ? t('why_crisis_end', cr.events.length) : cr.updated ? t('why_crisis_upd', cr.events.length, t('cr_st')[cr.status] || '', ago(cr.updated)) : t('why_crisis', cr.events.length) };
     if (state.watch.has(e.country)) return { cls: 'watch', icon: 'star', text: t('why_watch') + (countryName(e.country) ? ' · ' + countryName(e.country) : '') };
@@ -3256,10 +3259,10 @@
   const AQ_TARGET_H = { 4: 2, 3: 6 };
   function queueItems() {
     const since = Date.now() - 72 * 3600e3;
-    return EVENTS.filter(e => e.severity >= 3 && e._t >= since && !e.hist && !decisionOf(e.id) && !(e.verified && e.verified.status)).map(e => {
+    return EVENTS.filter(e => (e.severity >= 3 || (e.relu_ia && e.relu_ia.doute)) && e._t >= since && !e.hist && !decisionOf(e.id) && !(e.verified && e.verified.status)).map(e => {
       const letter = (e.admiralty || 'F')[0], indep = (e.corroboration || {}).independent || 0;
       const corro = (e.tags || []).includes('multi-source') || indep >= 2;
-      const sugg = corro || 'AB'.includes(letter) ? 'ok' : isAuto(e) && 'DEF'.includes(letter) && e.confidence !== 'high' ? 'doubt' : 'check';
+      const sugg = e.relu_ia && e.relu_ia.doute ? 'doubt' : corro || 'AB'.includes(letter) ? 'ok' : isAuto(e) && 'DEF'.includes(letter) && e.confidence !== 'high' ? 'doubt' : 'check';
       const ageH = (Date.now() - Date.parse(e.first_seen || e.date)) / 3600e3;
       return { e, corro, sugg, ageH, late: ageH > (AQ_TARGET_H[e.severity] || 6) };
     }).sort((a, b) => a.corro - b.corro || b.e.severity - a.e.severity || b.ageH - a.ageH);
@@ -3275,7 +3278,7 @@
       <div class="d-sec">${items.length ? `<ul class="aq-list">${items.slice(0, 80).map(({ e, sugg, ageH, late }) => `<li class="aq-item${late ? ' late' : ''}">
         <button class="aq-t" data-event="${esc(e.id)}"><span class="dot" style="background:${sevColor(e.severity)}"></span>${ttl(e)}</button>
         <div class="aq-m">${esc([sourceLabel(e), e.admiralty, e.place || countryName(e.country), ago(e.first_seen || e.date)].filter(Boolean).join(' · '))}${late ? ` · <strong class="aq-late">${esc(t('aq_late'))}</strong>` : ''}</div>
-        <div class="aq-s ${sugg}">${esc(t('aq_sugg')[sugg])}</div>
+        <div class="aq-s ${sugg}">${esc(t('aq_sugg')[sugg])}${e.relu_ia && e.relu_ia.motif ? ` · ${esc(t('aq_ia'))} <span class="aq-ia" translate="no">${esc(e.relu_ia.motif)}</span>` : ''}</div>
         <div class="aq-b"><button class="btn small primary" data-aq="verified" data-id="${esc(e.id)}">${icon('check', 13)}${esc(t('an_valid'))}</button>
           <button class="btn small danger" data-aq="false" data-id="${esc(e.id)}">${icon('circle-x', 13)}${esc(t('an_false'))}</button>
           <button class="btn small ghost" data-event="${esc(e.id)}">${icon('pencil', 13)}${esc(t('an_fix'))}</button></div></li>`).join('')}</ul>`

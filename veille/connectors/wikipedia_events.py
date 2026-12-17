@@ -50,7 +50,7 @@ def facts(wikitext):
 
 
 def fetch(cfg, ctx):
-    n = 0
+    n, pages, missing, kept = 0, 0, [], 0
     for back in range(int(cfg.get("days", 2))):
         d = ctx.now - timedelta(days=back)
         day = f"{d.year}_{d:%B}_{d.day}"
@@ -58,13 +58,19 @@ def fetch(cfg, ctx):
             doc = http.get(API.format(title=quote(f"Portal:Current_events/{day}", safe=":")), retries=1, timeout=25).json()
         except Exception as exc:
             if getattr(getattr(exc, "response", None), "status_code", None) == 404:   # page du jour pas encore créée
+                missing.append(day)
                 continue
             raise
-        for _heading, text, link in facts(doc.get("source") or ""):
+        pages += 1
+        src = doc.get("source") or ""
+        kept += sum(1 for line in src.splitlines() if HEADING.match(line) and KEEP.search(_plain(HEADING.match(line).group(1))))
+        for _heading, text, link in facts(src):
             title = text if len(text) <= 180 else text[:177].rsplit(" ", 1)[0] + "…"
             ctx.press.append({"title": title, "url": link, "outlet": "Wikipédia · Current events", "site": "en.wikipedia.org",
                               "date": d, "country_hint": None, "lang": "en", "feed": "Wikipédia",
                               "snippet": text[:300] if len(text) > 180 else "", "social": False})
             n += 1
-    ctx.log(f"  Wikipédia (Current events) : {n} fait(s) sourcé(s) sur {cfg.get('days', 2)} jour(s)")
+    # v0.101 : diagnostic (0 fait le 17/12 : page absente, rubriques non reconnues ou sources écrites autrement ?)
+    ctx.log(f"  Wikipédia (Current events) : {n} fait(s) sourcé(s) sur {cfg.get('days', 2)} jour(s) – {pages} page(s) lue(s), "
+            f"{kept} rubrique(s) retenue(s)" + (f", page(s) introuvable(s) : {', '.join(missing)}" if missing else ""))
     return []
