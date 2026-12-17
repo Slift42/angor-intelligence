@@ -1171,3 +1171,8 @@ body.guest .top-right { margin-left: auto; }
 .cr-updates li.k-severity, .cr-updates li.k-start { border-left-color: var(--sev3); }
 .cr-updates li.k-status { border-left-color: var(--accent); }
 .cr-bilan { border-style: solid; }
+
+/* v0.98 – exports CSV / JSON / RSS */
+.exp-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.d-head .exp-row { display: flex; margin-top: 8px; }
+.exp-row .btn.small { padding: 3px 8px; font-size: 11.5px; }

@@ -4,6 +4,20 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.98 – Exports CSV, JSON et RSS ; llms.txt
+
+**Utilisateur.** Les fiches se sortent en un clic, pour un tableur, un autre outil ou une IA :
+- à côté du bouton « PDF » de la liste : **CSV**, **JSON**, **RSS** de la liste telle que filtrée ;
+- dans la fiche d'un pays : **les 7 derniers jours** dans les mêmes formats (mode fiable respecté).
+Champs : date, titre, catégorie, gravité, pays, lieu, coordonnées, cote, décision de l'analyste, détection automatique,
+sources, lien. Les fichiers sont construits dans le navigateur à partir des fiches déjà chargées : rien de plus n'est
+publié, les données restent derrière le compte. Nouveau `llms.txt` à la racine du site : il décrit Angor et le format
+des données pour un assistant IA, sans en contenir. Le CSV du bilan des anticipations pour les plateaux existe depuis
+la v0.90 (onglet « KPI alertes »). Plan qualité P0, ligne 20, adaptée à un outil interne (pas de flux publics).
+
+**Développeur.** `docs/app.js` : `EXP_COLS`, `expRow`, `exportEvents` ; `#btn-export-fmt` dans `docs/index.html` ;
+`docs/llms.txt`. Tests : `tests/test_flux_ouverts.py`.
+
 ## v0.97 – YouTube, Wikipédia, Mastodon ; sourcer au maximum à chaque séance
 
 **Utilisateur.** Trois nouvelles familles de sources gratuites, pour croiser davantage :
