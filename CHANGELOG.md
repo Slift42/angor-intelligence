@@ -4,6 +4,18 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.102 – Export CSV du bilan des anticipations ; noms des faisceaux rétablis
+
+**Utilisateur.** Coordination → onglet **Bilan** : bouton **Exporter le bilan (CSV)**, pour tous les plateaux ou un seul.
+Une ligne par pré-alerte et par plateau : faisceau, période, hausse annoncée, hausse mesurée (pic et valeur habituelle),
+avance, impact, événement constaté et lieux, retour du plateau et impact qu'il a constaté, bilan. Ouvrable dans Excel
+(point-virgule, accents conservés) : de quoi faire le point avec chaque plateau.
+Correctif : depuis la v0.89, l'onglet Bilan affichait le code des faisceaux au lieu de leur nom et se rechargeait à
+chaque affichage (une ligne de code avait été avalée par un commentaire).
+
+**Développeur.** `docs/coordination.js` : `bilanCsv(desk)`, liaison `#bl-csv` / `#bl-desk`. Tests : `tests/test_bilan_csv.py`
+(exécution réelle de la fonction sous Node).
+
 ## v0.101 – Seconde lecture par l'IA des fiches graves non recoupées
 
 **Utilisateur.** Une fiche de gravité 3 ou 4 qu'**une seule source** porte (ni recoupement, ni capteur, ni source

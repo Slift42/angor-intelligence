@@ -164,8 +164,38 @@
       A.rest(`ops_patterns?select=code,name&org_id=eq.${o}`)]);
     let fb = [];
     try { fb = await A.rest(`ops_signal_feedback?select=signal_id,desk_id,verdict,impact,answered_at&org_id=eq.${o}&sent_at=gte.${since}&limit=2000`); } catch (e) { /* table pas encore créée */ }
-    BL.sigs = sigs.filter(s => s.evidence && s.evidence.pattern); BL.fb = fb.filter(f => BL.sigs.some(s => s.id === f.signal_id));   // v0.89 : ni essais ni signaux hors bilan BL.names = Object.fromEntries(pats.map(p => [p.code, p.name])); BL.loaded = S.org.id;
+    BL.sigs = sigs.filter(s => s.evidence && s.evidence.pattern); BL.fb = fb.filter(f => BL.sigs.some(s => s.id === f.signal_id));   // v0.89 : ni essais ni signaux hors bilan
+    BL.names = Object.fromEntries(pats.map(p => [p.code, p.name])); BL.loaded = S.org.id;   // v0.102 : ligne avalée par le commentaire depuis la v0.89
   }
+  /* v0.102 (P0 n° 1, reste) : export CSV du bilan pour les plateaux, une ligne par pré-alerte et par plateau
+     (hausse annoncée, hausse mesurée, avance, événement constaté, retour du plateau). Filtre : un plateau ou tous. */
+  function bilanCsv(desk) {
+    const code = id => (S.desks.find(d => d.id === id) || {}).code || 'liste générale';
+    const q2 = String.fromCharCode(34);
+    const cell = v => { const x = v == null ? '' : String(v); return [q2, ';', '\n'].some(c => x.includes(c)) ? q2 + x.split(q2).join(q2 + q2) + q2 : x; };
+    const day = d => d ? String(d).slice(0, 16).replace('T', ' ') : '';
+    const num = n => n == null || !Number.isFinite(+n) ? '' : String(Math.round(+n * 10) / 10).replace('.', ',');
+    const rows = [['date', 'faisceau', 'debut', 'fin', 'plateau', 'hausse_annoncee_pct', 'hausse_mesuree_pct', 'valeur_pic', 'valeur_habituelle',
+      'avance_h', 'impact', 'evenement', 'lieux', 'retour_plateau', 'impact_selon_plateau', 'bilan']];
+    BL.sigs.forEach(s => {
+      const ev = s.evidence, o = ev.outcome || {}, f = o.facts || {}, name = BL.names[ev.pattern] || ev.pattern;
+      const announced = Object.fromEntries((ev.impacts || []).map(i => [i.desk, i.uplift]));
+      const desks = [...new Set([...Object.keys(announced), ...Object.keys(o.desks || {})])];
+      (desks.length ? desks : ['']).filter(k => !desk || k === desk).forEach(k => {
+        const d = (o.desks || {})[k] || {}, fbk = BL.fb.find(x => x.signal_id === s.id && code(x.desk_id) === k) || {};
+        rows.push([day(s.created_at), name, day(o.from || s.expected_at), day(o.until || ev.until), k, num(announced[k] ?? d.predicted), num(d.observed),
+          num(d.value), num(d.ref), num(d.lead_h), d.verdict ? (VERDICT[d.verdict] || [d.verdict])[0] : '', FACTS[f.status] || f.status || (o.verdict ? '' : 'en attente'),
+          (f.places || []).join(', '), fbk.verdict ? FB[fbk.verdict] : (fbk.signal_id ? 'sans réponse' : ''), fbk.impact ? FBI[fbk.impact] : '',
+          o.verdict ? (VERDICT[o.verdict] || [o.verdict])[0] : 'en attente']);
+      });
+    });
+    const blob = new Blob(['\uFEFF' + rows.map(r => r.map(cell).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = `bilan-anticipations-${desk ? desk + '-' : ''}${new Date().toISOString().slice(0, 10)}.csv`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    return rows.length - 1;
+  }
+
   async function renderBilan() {
     if (BL.loaded !== S.org.id) { $('#body').innerHTML = '<div class="card"><p class="hint">Chargement du bilan…</p></div>'; try { await loadBilan(); } catch (e) { msg(e.message); return; } }
     const code = id => (S.desks.find(d => d.id === id) || {}).code || 'liste générale';
@@ -207,12 +237,17 @@
         <p class="hint">Pour chaque pré-alerte envoyée, le robot vérifie après coup, sans attendre un appel : l'événement annoncé a-t-il eu lieu (incidents constatés par nos sources, pas les vigilances) et quel impact a-t-il eu sur chaque plateau (pic d'appels reçus comparé aux mêmes heures des trois semaines précédentes ; creux de capacité pour une baisse de nos moyens) ? L'impact est « confirmé » quand la hausse mesurée atteint la moitié de la hausse annoncée et au moins 10 %. L'avance compte les heures entre le signal et le pic. Les retours des plateaux (boutons de l'e-mail) complètent la mesure.</p>
         <div class="stats">${stat(BL.sigs.length, 'pré-alertes')}${stat(pctOf(facts.filter(s => s.evidence.outcome.facts.status === 'confirme').length, facts.length), 'événement constaté')}${stat(pctOf(measured.filter(s => s.evidence.outcome.verdict === 'confirme').length, measured.length), 'impact confirmé (KPI)')}${stat(leadTxt(median(done.map(s => s.evidence.outcome.lead_h))), 'avance médiane')}</div>
         <p class="meta" style="margin:8px 0 0">${done.length} bilan(s) écrit(s) · ${wait.length} en attente · retours des plateaux : ${answered.length} réponse(s) sur ${BL.fb.length} e-mail(s) (${pctOf(answered.filter(f => f.verdict === 'acted').length, answered.length)} « utile, on a agi »)</p>
+        ${BL.sigs.length ? `<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap;align-items:center"><label class="meta" for="bl-desk">Export pour</label>
+          <select id="bl-desk"><option value="">tous les plateaux</option>${[...new Set(BL.sigs.flatMap(s => (s.evidence.impacts || []).map(i => i.desk)))].sort().map(k => `<option>${esc(k)}</option>`).join('')}</select>
+          <button class="btn" id="bl-csv">Exporter le bilan (CSV)</button><span class="meta" id="bl-csv-st"></span></div>` : ''}
         ${!settings().auto_anticipation ? '<div class="msg info">Le bilan est écrit par le robot de collecte : activez l\'anticipation automatique (back-office, onglet Organisation).</div>' : ''}</div>
       ${done.length ? `<div class="card"><h2>Par faisceau</h2><div class="scroll"><table class="t"><thead><tr><th>Faisceau</th><th>Bilans</th><th>Événement constaté</th><th>Impact confirmé</th><th>Avance médiane</th><th>Retours</th></tr></thead><tbody>
         ${Object.entries(byPat).sort((a, b) => b[1].length - a[1].length).map(([k, xs]) => `<tr><td>${esc(BL.names[k] || k)}</td>${tally(xs)}</tr>`).join('')}</tbody></table></div></div>
       <div class="card"><h2>Par plateau</h2><div class="scroll"><table class="t"><thead><tr><th>Plateau</th><th>Annonces</th><th>Impact confirmé</th><th>Hausse annoncée (médiane)</th><th>Hausse mesurée (médiane)</th><th>Avance médiane</th><th>Retours</th></tr></thead><tbody>
         ${Object.entries(byDesk).sort((a, b) => b[1].length - a[1].length).map(deskRow).join('')}</tbody></table></div></div>` : ''}
       <div class="card"><h2>Annoncé → arrivé → impact</h2>${BL.sigs.length ? `<div class="scroll"><table class="t"><thead><tr><th>Signal</th><th>Annoncé</th><th>Arrivé</th><th>Impact mesuré</th><th>Retour des plateaux</th><th>Bilan</th></tr></thead><tbody>${BL.sigs.slice(0, 60).map(item).join('')}</tbody></table></div>` : '<p class="empty">Aucune pré-alerte sur 60 jours.</p>'}</div>`;
+    const btn = $('#bl-csv');
+    if (btn) btn.onclick = () => { const n = bilanCsv($('#bl-desk').value); $('#bl-csv-st').textContent = `${n} ligne(s) exportée(s)`; };
   }
 
   /* ------------------------------------------------ v0.90 : tableau de bord « KPI alertes » (rendu : docs/kpi-lib.js)

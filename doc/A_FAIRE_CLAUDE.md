@@ -134,7 +134,7 @@ terminé, sources P1, chaînes P2).
    robot (`veille/coordination_bilan.py`) : événement constaté ou non (registre des chaînes, ou incidents constatés),
    impact mesuré sur les KPI de chaque plateau (pic comparé aux 3 semaines précédentes), avance ; onglet « Bilan » de
    Coordination avec les retours des plateaux, taux par faisceau et par plateau. v0.73 : les hausses mesurées
-   nourrissent l'apprentissage des hausses attendues. Reste : export CSV pour les plateaux.
+   nourrissent l'apprentissage des hausses attendues. ✅ v0.102 : export CSV pour les plateaux (onglet Bilan).
 2. **Sources, recoupement et méthode** : ✅ v0.71 pondération apprise de chaque source (recoupements, démentis ;
    poids dans la note pays, lettre ajustée). Reste : recalage des seuils des chaînes et des faisceaux sur les résultats
    (fausses alertes, alertes manquées) ; ✅ document de méthode « Angor – méthode d'évaluation du risque et de l'impact »
