@@ -4,6 +4,15 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.114 – Tendances régionales : Afrique centrale
+
+**Utilisateur.** Page « Risques » : la région **Afrique centrale** reçoit sa perspective et **4 tendances** sourcées au
+17 décembre 2026 : nouvelle offensive rebelle dans l'est de la RDC (M23 au sein du FRN de Joseph Kabila, Sud-Kivu,
+Burundi en alerte) ; Cameroun (conflit anglophone, Boko Haram à l'Extrême-Nord, succession de Paul Biya) ; Centrafrique
+(troisième mandat de Touadéra, forces russes) ; Angola (vie chère avant les élections de 2027). Pression régionale : 66/100.
+
+**Développeur.** `config/foresight/regions/cafr.json` ; 8 sources ajoutées à `config/foresight/sources.json`.
+
 ## v0.113 – Chaîne de risque « câble sous-marin coupé »
 
 **Utilisateur.** Page « Risques à venir », famille **Infrastructures (électricité, câbles)** : nouvelle chaîne
