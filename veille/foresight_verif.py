@@ -407,6 +407,24 @@ def misses(ledger, chains_by_code, points_by_chain, incidents, now):
     return n
 
 
+def reliability_lines(stats, per_line=10):
+    """Fiabilité de chaque chaîne sur 60 jours, pour le journal de collecte (v0.117) : pré-alertes confirmées / vérifiées,
+    incidents manqués, prévisions non vérifiables. Les chaînes sans aucune donnée sont omises ; les plus actives d'abord.
+    Sert à lire la fiabilité des chaînes en production (le registre lui-même reste dans la mémoire du robot)."""
+    rows = [(c, s) for c, s in stats.items() if s.get("pre") or s.get("manques") or s.get("non_verifiables")]
+    rows.sort(key=lambda x: (-(x[1].get("pre") or 0), -(x[1].get("manques") or 0), x[0]))
+    out = []
+    for i in range(0, len(rows), per_line):
+        part = []
+        for c, s in rows[i:i + per_line]:
+            prec = f" ({round(100 * s['precision'])} %)" if s.get("precision") is not None else ""
+            extra = (f", {s['manques']} manqué(s)" if s.get("manques") else "") + \
+                    (f", {s['non_verifiables']} non vérifiable(s)" if s.get("non_verifiables") else "")
+            part.append(f"{c} {s.get('pre_ok', 0)}/{s.get('pre', 0)}{prec}{extra}")
+        out.append(f"  Fiabilité par chaîne (60 j, pré-alertes confirmées/vérifiées) [{i // per_line + 1}] : " + " ; ".join(part))
+    return out
+
+
 # ------------------------------------------------------------------ 4. fiabilité et 5. ajustement
 def reliability(ledger, now):
     """{code: {verifiees, confirmees, precision, manques, detection, brier, validee}} sur 60 jours."""
@@ -632,6 +650,8 @@ def run(results, chains_list, points_by_chain, events, now, log, data_dir, deliv
             + f"{n_hum} verdict(s) d'analyste ; " + (f"{migrated} ; " if migrated else "") +
             f"sur 60 jours {ok}/{pre} pré-alertes confirmées par les faits"
             + (" ; ajustements : " + " ; ".join(changes) if changes else ""))
+        for line in reliability_lines(stats):   # v0.117 : lisible dans le journal, sans passer par le coffre
+            log(line)
         return stats, changes, b
     except Exception as exc:  # ne fait jamais échouer la collecte
         log(f"  Apprentissage : sauté ({type(exc).__name__}: {exc})")

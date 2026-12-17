@@ -4,6 +4,17 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.117 – Fiabilité de chaque chaîne dans le journal de collecte
+
+**Utilisateur.** Le journal de chaque collecte donne désormais, chaîne par chaîne, la fiabilité sur 60 jours :
+pré-alertes confirmées sur vérifiées (avec le pourcentage), incidents manqués et prévisions non vérifiables (lignes
+« Fiabilité par chaîne »). Ces chiffres n'étaient lisibles que sur la page Fiabilité, derrière le coffre : ils servent
+maintenant à relire en production les chaînes récentes (`PANNE_ELECTRIQUE`, `CYBER_CAMPAGNE`, `CABLE_SOUS_MARIN`…)
+sans toucher au registre du robot.
+
+**Développeur.** `veille/foresight_verif.py` : `reliability_lines(stats)`, appelé à la fin de `run`. Tests :
+`tests/test_fiabilite_journal.py`.
+
 ## v0.116 – Tendances régionales : Asie de l'Est
 
 **Utilisateur.** Page « Risques » : la région **Asie de l'Est** reçoit sa perspective et **4 tendances** sourcées au
