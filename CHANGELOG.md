@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.119 – Tendances régionales : Amérique centrale et Caraïbes
+
+**Utilisateur.** Page « Risques » : la région **Amérique centrale et Caraïbes** reçoit sa perspective et **4 tendances** sourcées au 17 décembre 2026 : guerres de cartels au Mexique après la mort d'« El Mencho » ; offensive internationale contre les gangs d'Haïti ; effondrement énergétique de Cuba sous blocus ; gangs et états d'urgence en Amérique centrale. Pression régionale : 72/100.
+
+**Développeur.** `config/foresight/regions/cam.json` ; 8 sources ajoutées à `config/foresight/sources.json`.
+
 ## v0.118 – Tendances régionales : Europe de l'Est et Asie centrale
 
 **Utilisateur.** Page « Risques » : la région **Europe de l'Est et Asie centrale** reçoit sa perspective et **4 tendances** sourcées au 17 décembre 2026 : guerre en Ukraine (front quasi figé, frappes en profondeur) ; guerre irrégulière russe en Europe (sabotages, drones, brouillage GPS) ; verrouillage politique en Géorgie ; paix en progrès entre l'Arménie et l'Azerbaïdjan. Pression régionale : 57/100.
