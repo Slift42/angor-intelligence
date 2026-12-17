@@ -185,7 +185,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - n° 82 – Chaînes, étape 4 : outil de calibration ONISR en PR n° 5 (séance interactive) ; ensuite proposer les nouvelles
   hausses d'après le rapport, puis CatNat (habitation) et BDIFF (feux).
 - n° 83 – Chaînes, étape 5 : échelle mondiale. **Attend la fusion de la PR de l'étape 2.**
-- n° 21 – Tendances régionales, une région par séance : ✅ `mena` (v0.109, 17/12), ✅ `sas` (v0.111) ; suivante `sea`, puis cafr, safr, eas, eeca, cam, sam,
+- n° 21 – Tendances régionales, une région par séance : ✅ `mena` (v0.109, 17/12), ✅ `sas` (v0.111), ✅ `sea` (v0.112) ; suivante `cafr`, puis safr, eas, eeca, cam, sam,
   nam, bal, ceu, neu, oce.
 - n° 9 – Pays sans flux RSS direct : compléter `config/press_outlets.json` d’après la liste d’État des sources (après publication).
 

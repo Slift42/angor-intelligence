@@ -1913,5 +1913,85 @@
     "d": "2026-03-31",
     "kind": "official",
     "rel": "A"
+  },
+  "asiatimes_mm_dec26": {
+    "t": "Why Myanmar's military comeback is weaker than it looks",
+    "pub": "Asia Times",
+    "url": "https://asiatimes.com/2026/12/why-myanmars-military-comeback-is-weaker-than-it-looks/",
+    "d": "2026-12-11",
+    "kind": "press",
+    "rel": "B"
+  },
+  "aj_mm_aug26": {
+    "t": "Air raids, conscripts and China: How Myanmar's military is regaining ground",
+    "pub": "Al Jazeera",
+    "url": "https://aljazeera.com/news/2026/8/30/air-raids-conscripts-and-china-how-myanmars-military-is-regaining-ground",
+    "d": "2026-08-30",
+    "kind": "press",
+    "rel": "B"
+  },
+  "nation_thkh_dec26": {
+    "t": "Thai army reports Cambodian troop build-up at Preah Vihear",
+    "pub": "The Nation (Thailand)",
+    "url": "https://www.nationthailand.com/news/asean/40074627",
+    "d": "2026-12-14",
+    "kind": "press",
+    "rel": "B"
+  },
+  "ann_thkh_dec26": {
+    "t": "One year after renewed Cambodia-Thailand fighting, questions remain over ceasefire",
+    "pub": "Asia News Network",
+    "url": "https://asianews.network/one-year-after-renewed-cambodia-thailand-fighting-questions-remain-over-ceasefire/",
+    "d": "2026-12",
+    "kind": "press",
+    "rel": "B"
+  },
+  "usni_luzon_dec26": {
+    "t": "Chinese, Philippine Cutters Spar in Luzon Strait Dispute",
+    "pub": "USNI News",
+    "url": "https://news.usni.org/2026/12/08/chinese-philippine-cutters-spar-in-luzon-strait-dispute",
+    "d": "2026-12-08",
+    "kind": "press",
+    "rel": "B"
+  },
+  "cgs_scs_dec26": {
+    "t": "Chinese Tensions With the Philippines and Japan Surge Over Territorial Disputes",
+    "pub": "China Global South Project",
+    "url": "https://chinaglobalsouth.com/2026/12/07/china-maritime-disputes-japan-philippines-indonesia/",
+    "d": "2026-12-07",
+    "kind": "press",
+    "rel": "B"
+  },
+  "cgfoe_id_nov26": {
+    "t": "CGFoE Protest Monitor, November 19, 2026: Indonesia",
+    "pub": "Columbia Global Freedom of Expression",
+    "url": "https://globalfreedomofexpression.columbia.edu/updates/2026/11/cgfoe-protest-monitor-november-19-2026-issue-indonesia/",
+    "d": "2026-11-19",
+    "kind": "report",
+    "rel": "B"
+  },
+  "nst_id_oct26": {
+    "t": "Indonesia deploys 9,500 police as protests mark Prabowo's two years in power",
+    "pub": "New Straits Times",
+    "url": "https://www.nst.com.my/amp/world/region/2026/10/1559646/indonesia-deploys-9500-police-protests-mark-prabowos-two-years-power",
+    "d": "2026-10-20",
+    "kind": "press",
+    "rel": "B"
+  },
+  "scmp_scam_nov26": {
+    "t": "Crackdowns failed to stop Southeast Asia's scam centres. Here's what advocates want next",
+    "pub": "South China Morning Post",
+    "url": "https://www.scmp.com/week-asia/health-environment/article/3375016/crackdowns-failed-stop-southeast-asias-scam-centres-heres-what-advocates-want-next",
+    "d": "2026-11-19",
+    "kind": "press",
+    "rel": "B"
+  },
+  "euronews_kh_aug26": {
+    "t": "Cambodia shuts over 700 cyberscam locations over past year, government says",
+    "pub": "Euronews",
+    "url": "https://euronews.com/2026/08/28/cambodia-shuts-over-700-cyberscam-locations-over-past-year-government-says",
+    "d": "2026-08-28",
+    "kind": "press",
+    "rel": "B"
   }
 }
