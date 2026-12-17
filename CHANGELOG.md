@@ -4,6 +4,19 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.107 – Trace des cyclones pour vérifier les prévisions de tempête
+
+**Utilisateur.** Une fiche de cyclone (JTWC, NOAA, GDACS) est une seule fiche dont la position change à chaque avis.
+Jusqu'ici, la vérification des prévisions `TEMPETE_MONDE` ne voyait que la dernière position : un typhon passé près
+d'une ville puis éloigné ne confirmait plus la prévision faite pour cette ville. Le robot garde désormais chaque
+position (14 jours, 80 points au plus par cyclone) et la vérification en tient compte. Les positions passées ne
+comptent pas dans les « incidents manqués » (un même cyclone n'y est pas compté dix fois) ; GDACS reste exclu de la
+vérification de cette chaîne (il alimente déjà la prévision).
+
+**Développeur.** `veille/foresight_verif.py` : `track(ledger, events, now)` (mémoire `ledger.traces`),
+`track_incidents(ledger, current)` ajoutés aux incidents de `verify` seulement ; ligne au journal « N position(s) de
+cyclone ajoutée(s) ». Tests : `tests/test_trace_cyclones.py`.
+
 ## v0.106 – Langues des preuves : mesurer l'apport de la presse non anglaise et non française
 
 **Utilisateur.** Page « Fiabilité mesurée » : nouvelle carte **Langues des preuves**. Pour les prévisions des chaînes
