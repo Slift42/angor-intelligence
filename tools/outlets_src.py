@@ -596,6 +596,23 @@ for _iso, _items in O.items():
         if _lg:
             _items[_i] = (_o[0], _o[1], _lg) + tuple(_o[3:])
 
+# ---------------------------------------------------------------- ajouts v0.100 (séance autonome du 17/12/2026)
+# Pays d'Afrique qui n'avaient que 3 à 5 médias au catalogue. Publication récente vérifiée par recherche web pour Les Échos,
+# Capital News, Masiwa, The Reporter et La Voix de Djibouti ; les autres figurent dans des annuaires de presse (w3newspapers,
+# Feedspot, juillet 2026), activité à confirmer : le robot signale les « médias muets ». D : agence d'État (ANG), radio en exil
+# proche de l'opposition (La Voix de Djibouti).
+AJOUTS_V100 = {
+ "CG": [("Les Échos du Congo-Brazzaville", "lesechos-congobrazza.com", "fr", "", "C")],
+ "DJ": [("La Voix de Djibouti", "lavoixdedjibouti.info", "fr", "", "D")],
+ "GM": [("The Fatu Network", "fatunetwork.net", "en", "", "C"), ("The Voice", "voicegambia.com", "en", "", "C"), ("Malagen", "malagen.org", "en", "", "C")],
+ "GW": [("Capital News", "capitalnews.gw", "pt", "", "C"), ("Agência de Notícias da Guiné (ANG)", "ang.gw", "pt", "", "D")],
+ "KM": [("La Gazette des Comores", "lagazettedescomores.com", "fr", "", "C"), ("Masiwa", "masiwa-comores.com", "fr", "", "C")],
+ "LS": [("The Reporter", "thereporter.co.ls", "en", "", "C"), ("Informative News", "informativenews.co.ls", "en", "", "C")],
+}
+for _iso, _items in AJOUTS_V100.items():
+    _known = {o[1] for o in O.get(_iso, [])}
+    O.setdefault(_iso, []).extend(o for o in _items if o[1] not in _known)
+
 if __name__ == "__main__":
     out = {"_comment": ("Médias de référence par pays, interrogés via Google News (site:). Généré par "
                         "tools/outlets_src.py – modifiez ce fichier-là puis relancez-le. Chaque entrée : "

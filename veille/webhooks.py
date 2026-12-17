@@ -2,8 +2,9 @@
 
 Chaque utilisateur validé peut coller, dans « Mon compte » → « Teams, Slack, webhook », l'adresse d'un webhook entrant de
 son canal. Le robot y envoie, au choix du compte :
-1. les alertes : nouvel événement de gravité élevée ou critique dans le rayon d'un site, trajet ou point d'intérêt
-   enregistré dans le compte (même règle de proximité que la carte et que la synthèse) ; message court et lien ;
+1. les alertes : nouvel événement dans le rayon d'un site, trajet ou point d'intérêt enregistré dans le compte (même règle
+   de proximité que la carte), selon la gravité minimale et les familles choisies (veille/alertes_sites.py, v0.100 ; par
+   défaut gravité élevée ou critique, toutes les familles) ; message court et lien ;
 2. « Mon briefing », chaque matin ou chaque lundi (mêmes rubriques et mêmes heures que l'e-mail : veille/brief_mail.py).
 Premier passage après l'enregistrement d'une adresse : un message de confirmation, sans rattrapage des événements passés.
 
@@ -29,34 +30,32 @@ from urllib.parse import quote
 
 import requests
 
-from . import brief_mail, http, seuils
+from . import alertes_sites, brief_mail, http, seuils
 from .config import secret
 from .coordination import PARIS, SITE, Base
-from .model import CATEGORIES, SEVERITY, parse_iso
+from .model import parse_iso
 
 PATH = ("webhooks?select=user_id,kind,url,alerts,brief,profiles!inner(id,prefs,sites,corridors)"
         "&profiles.status=eq.approved&order=user_id&limit=1000")
 URL_RE = re.compile(r"https://([a-z0-9-]+(?:\.[a-z0-9-]+)+)(?::443)?(?:[/?][^\s\\<>\"]*)?", re.I)
 HOSTS = {"slack": ("hooks.slack.com", "hooks.slack-gov.com"), "teams": (".api.powerplatform.com", ".logic.azure.com")}
 MAX_ITEMS = 5                      # par message d'alerte et par rubrique de la synthèse ; le reste se lit sur la carte
-FIRST_SEEN = timedelta(hours=6)    # une alerte non partie (canal en panne) est retentée pendant 6 h
-MAX_AGE = timedelta(hours=24)      # fait plus ancien découvert aujourd'hui : dans la synthèse, pas en alerte
 KEEP_IDS = timedelta(days=3)
 MAX_FAILS, RETRY = 5, timedelta(hours=24)   # après 5 échecs de suite, un seul essai par jour
 TIMEOUT, TIME_BUDGET_S = (5, 10), 120
 
 TXT = {
     "fr": {"hello": "Angor Intelligence est relié à ce canal",
-           "hello_alerts": "Vous recevrez ici les événements graves près des sites enregistrés dans le compte.",
+           "hello_alerts": "Vous recevrez ici les alertes près des sites enregistrés dans le compte.",
            "hello_daily": "La synthèse arrivera chaque matin, les jours où il y a du nouveau.",
            "hello_weekly": "La synthèse arrivera chaque lundi matin.", "hello_none": "Aucun envoi n'est activé pour le moment.",
-           "alert1": "Alerte près de {s}", "alertn": "{n} alertes près de vos sites", "more": "+ {n} autre(s) sur la carte",
+           "more": "+ {n} autre(s) sur la carte",
            "open": "Ouvrir la carte", "warn": "Aide à la décision, informations à vérifier. Régler ou arrêter : "},
     "en": {"hello": "Angor Intelligence is connected to this channel",
-           "hello_alerts": "Serious events near the sites saved in the account will be posted here.",
+           "hello_alerts": "Alerts near the sites saved in the account will be posted here.",
            "hello_daily": "The briefing will arrive every morning when there is something new.",
            "hello_weekly": "The briefing will arrive every Monday morning.", "hello_none": "Nothing is switched on yet.",
-           "alert1": "Alert near {s}", "alertn": "{n} alerts near your sites", "more": "+ {n} more on the map",
+           "more": "+ {n} more on the map",
            "open": "Open the map", "warn": "Decision support, to be verified. Change or stop: "}}
 
 
@@ -132,19 +131,7 @@ def hello(hook, lang):
 
 def alert(hits, lang):
     """Message d'alerte : hits = [(événement, (distance, nom du site))], les plus graves et les plus proches d'abord."""
-    tr, items = TXT[lang], []
-    for e, (km, site) in hits[:MAX_ITEMS]:
-        cat = CATEGORIES.get(e.get("category"), {}).get(lang, e.get("category") or "")
-        detail = [brief_mail.TXT[lang]["km"].format(n=round(km), s=site or "?"), SEVERITY[e["severity"]][lang], cat, e.get("place"),
-                  f"{parse_iso(e['date']).astimezone(PARIS):%d/%m %H:%M}"]
-        items.append({"title": " ".join(str(e.get(f"title_{lang}") or e["title"]).split())[:200],
-                      "detail": " · ".join(d for d in detail if d), "url": f"{SITE}/?e={quote(e['id'], safe='')}",
-                      "id": e["id"], "severity": e["severity"], "category": e.get("category"), "country": e.get("country"),
-                      "date": e["date"], "lat": e.get("lat"), "lon": e.get("lon"), "site": site, "distance_km": round(km, 1)})
-    title = tr["alert1"].format(s=hits[0][1][1] or "?") if len(hits) == 1 else tr["alertn"].format(n=len(hits))
-    more = tr["more"].format(n=len(hits) - MAX_ITEMS) if len(hits) > MAX_ITEMS else ""
-    return {"type": "alert", "lang": lang, "title": title, "text": "", "url": items[0]["url"] if len(hits) == 1 else f"{SITE}/",
-            "sections": [{"title": "", "items": items, "more": more}]}
+    return alertes_sites.message(hits, lang, MAX_ITEMS)
 
 
 def briefing(b, freq, lang, now, countries=None):
@@ -162,20 +149,8 @@ def _sig(*parts):
 
 
 def select(profile, events, mem, uid, now):
-    """Nouveaux événements graves près des sites du compte, jamais envoyés, les plus graves et les plus proches d'abord."""
-    sites = brief_mail.places(profile)
-    floor = 4 if str((profile.get("prefs") or {}).get("alert_min_severity")) == "4" else 3
-    start = max(parse_iso(mem["since"]), now - FIRST_SEEN)
-    out = []
-    for e in events if sites else []:
-        if e["severity"] < floor or e.get("confidence") == "low" or (e.get("verified") or {}).get("status") == "false" \
-                or brief_mail.doubtful(e) or parse_iso(e.get("first_seen") or e["date"]) < start \
-                or parse_iso(e["date"]) < now - MAX_AGE or _sig(uid, e["id"]) in mem["ids"]:
-            continue
-        hit = brief_mail.nearest(e, sites)
-        if hit:
-            out.append((e, hit))
-    return sorted(out, key=lambda x: (-x[0]["severity"], x[1][0]))
+    """Nouveaux événements près des sites du compte, jamais envoyés, selon ses réglages (gravité, familles : alertes_sites.rules)."""
+    return alertes_sites.select(profile, events, parse_iso(mem["since"]), lambda i: _sig(uid, i) in mem["ids"], now)
 
 
 # ------------------------------------------------------------------ envoi

@@ -4,6 +4,26 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.100 – Alertes près de mes sites : par e-mail, selon la gravité et les familles choisies
+
+**Utilisateur.** « Mon compte » → Préférences → **Alertes près de mes sites** :
+- **par e-mail**, dès qu'un événement est détecté dans le rayon d'un site, d'un trajet ou d'un point d'intérêt enregistré dans
+  le compte, sans attendre la synthèse ni ouvrir la carte. Désactivé par défaut ;
+- **gravité minimale** (modérée, élevée, critique) et **familles de risque** (sécurité, politique et troubles, météo et nature,
+  santé, infrastructures et cyber, diplomatie), valables aussi pour Teams, Slack et le webhook. Un point d'intérêt garde en plus
+  ses propres catégories et sa propre gravité : la règle la plus stricte l'emporte ;
+- **peu de bruit** : un e-mail regroupe tout ce qui est nouveau, au plus un par heure sauf événement critique, et un événement
+  n'est envoyé qu'une fois. Rien des événements antérieurs à l'activation.
+Sans nouveau réglage, les canaux Teams, Slack et webhook reçoivent la même chose qu'avant. Plan qualité P0, ligne 9.
+
+**Presse** : 11 médias ajoutés dans 6 pays d'Afrique peu couverts (Comores, Congo-Brazzaville, Djibouti, Gambie,
+Guinée-Bissau, Lesotho).
+
+**Développeur.** `veille/alertes_sites.py` (`rules`, `select`, `message`, `run`) ; `webhooks.py` s'appuie dessus pour le choix et
+la mise en forme des alertes. Préférences `site_alerts`, `site_alert_min`, `site_alert_groups` ; mémoire
+`state.site_alerts` (empreintes). Aucun SQL, aucun nouveau secret. Médias : `AJOUTS_V100` dans `tools/outlets_src.py`.
+Tests : `tests/test_alertes_sites.py`.
+
 ## v0.99 – Lieu tiré de l'article ; indicateur « pays seul »
 
 **Utilisateur.** Moins de fiches posées au centre d'un pays :

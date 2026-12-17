@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 
 from veille import (__version__, accounts, agenda, ai, analyste, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, foresight, geoloc, indicators, jeu_test, legal, notify, providers, robots,
                     hotspots, practical, press, profiles, reports, transport,
-                    publish, pulse, quality, risk, risk_history, seuils, source_watch, triage, vault, webhooks)
+                    publish, pulse, quality, risk, risk_history, seuils, alertes_sites, source_watch, triage, vault, webhooks)
 from veille.connectors import REGISTRY, Context
 from veille.dedupe import dedupe
 from veille.geo import Countries, distance_to
@@ -439,6 +439,8 @@ def main():
                      ("synthèse par e-mail", lambda: brief_mail.run(events, country_risk, store, settings, log, now, countries)),
                      # v0.85 : alertes de seuil (niveau ou tendance d'un pays suivi) ; avant les webhooks, qui les relaient
                      ("alertes de seuil", lambda: seuils.run(country_risk, pulse_idx, store, settings, log, now, countries)),
+                     # v0.100 : alertes près des sites par e-mail, selon la gravité et les familles choisies par le compte
+                     ("alertes près des sites", lambda: alertes_sites.run(events, store, settings, log, now)),
                      # v0.83 : mêmes contenus dans Teams, Slack ou un webhook, + alertes graves près des sites
                      ("Teams, Slack, webhook", lambda: webhooks.run(events, country_risk, store, settings, log, now, countries)),
                      ("veille des sources", lambda: source_watch.weekly(store["state"], sources_watch, now, log))):

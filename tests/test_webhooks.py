@@ -156,7 +156,7 @@ def test_confirmation_sans_rattrapage_puis_une_seule_alerte():
     db, net, store = Db(hook()), Net(), {"state": {}}
     old = ev(0, NOW - timedelta(hours=2))
     go(net, db, [old], store=store)
-    assert net.types() == ["test"] and "événements graves" in net.sent[0][1]["text"]
+    assert net.types() == ["test"] and "alertes près des sites" in net.sent[0][1]["text"]
     for k in (1, 2):
         go(net, db, [old, ev(1, NOW + STEP)], NOW + k * STEP, store)
     assert net.types() == ["test", "alert"]

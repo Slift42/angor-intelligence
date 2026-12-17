@@ -1516,6 +1516,13 @@
     "fr",
     "+",
     "B"
+   ],
+   [
+    "Les Échos du Congo-Brazzaville",
+    "lesechos-congobrazza.com",
+    "fr",
+    "",
+    "C"
    ]
   ],
   "CH": [
@@ -2222,6 +2229,13 @@
    [
     "La Nation",
     "lanation.dj",
+    "fr",
+    "",
+    "D"
+   ],
+   [
+    "La Voix de Djibouti",
+    "lavoixdedjibouti.info",
     "fr",
     "",
     "D"
@@ -3334,6 +3348,27 @@
     "en",
     "",
     "C"
+   ],
+   [
+    "The Fatu Network",
+    "fatunetwork.net",
+    "en",
+    "",
+    "C"
+   ],
+   [
+    "The Voice",
+    "voicegambia.com",
+    "en",
+    "",
+    "C"
+   ],
+   [
+    "Malagen",
+    "malagen.org",
+    "en",
+    "",
+    "C"
    ]
   ],
   "GN": [
@@ -3588,6 +3623,20 @@
     "pt",
     "+",
     "B"
+   ],
+   [
+    "Capital News",
+    "capitalnews.gw",
+    "pt",
+    "",
+    "C"
+   ],
+   [
+    "Agência de Notícias da Guiné (ANG)",
+    "ang.gw",
+    "pt",
+    "",
+    "D"
    ]
   ],
   "GY": [
@@ -4774,6 +4823,20 @@
     "Habari za Comores",
     "habarizacomores.com",
     "fr"
+   ],
+   [
+    "La Gazette des Comores",
+    "lagazettedescomores.com",
+    "fr",
+    "",
+    "C"
+   ],
+   [
+    "Masiwa",
+    "masiwa-comores.com",
+    "fr",
+    "",
+    "C"
    ]
   ],
   "KN": [
@@ -5248,6 +5311,20 @@
     "Public Eye",
     "publiceyenews.com",
     "en"
+   ],
+   [
+    "The Reporter",
+    "thereporter.co.ls",
+    "en",
+    "",
+    "C"
+   ],
+   [
+    "Informative News",
+    "informativenews.co.ls",
+    "en",
+    "",
+    "C"
    ]
   ],
   "LT": [
