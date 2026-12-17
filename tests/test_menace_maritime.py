@@ -63,7 +63,7 @@ def test_points_maritimes_mondiaux_et_reserves_a_la_chaine():
         assert pid in ids
     assert len({p["pays"] for p in pts}) >= 20
     chs, all_pts = chains_securite.load()
-    assert "points_maritimes.json" not in {c.get("code") for c in chs} and len(chs) == 12
+    assert "points_maritimes.json" not in {c.get("code") for c in chs} and len(chs) == 13   # v0.113 : + CABLE_SOUS_MARIN
     by = {c["code"]: c for c in chs}
     assert {p["id"] for p in chains.points_for(by["MENACE_MARITIME"], all_pts)} == set(ids)
     # les autres chaînes ne voient pas les ports (aucune n'a « port » dans ses types)

@@ -50,7 +50,7 @@ SECURITY = ["troubles_7j", "troubles_anomalie", "violences_7j", "violences_anoma
             "czib_actif", "avis_maritime", "cyber_pays_7j", "cyber_pays_30j", "cyber_anomalie", "alerte_cert_7j",
             "panne_elec_7j", "panne_elec_30j", "panne_elec_nationale_7j", "prix_alim_12m", "prix_alim_3m",
             "prix_carbu_12m", "prix_carbu_3m", "troubles_pays_7j", "troubles_pays_anomalie", "maritime_30j",
-            "maritime_7j", "maritime_anomalie"]
+            "maritime_7j", "maritime_anomalie", "cable_coupe_7j", "cable_coupe_30j"]
 VARIABLES = sorted(OPEN_METEO) + ["pluie_verglacante"] + QUALITATIVE + WORLD + SECURITY
 
 # vigilance Angor (titre de l'événement Meteoalarm « Vigilance orange vent – France … ») → variable

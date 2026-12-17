@@ -4,6 +4,19 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.113 – Chaîne de risque « câble sous-marin coupé »
+
+**Utilisateur.** Page « Risques à venir », famille **Infrastructures (électricité, câbles)** : nouvelle chaîne
+**Câble sous-marin coupé → internet dégradé, paiements et services en ligne**. Quand un câble sous-marin est coupé dans
+un pays (cause « câble coupé » mesurée par Cloudflare Radar, ou presse qui en parle, en 15 langues), Angor prévoit une
+connexion lente ou intermittente pendant des jours à des semaines (réparation par navire câblier) : paiements, centres
+d'appels, accès au cloud. Pré-alerte au plus si la coupure date de plus d'une semaine. Vérification : un incident du pays
+qui parle de connexion internet, hors Cloudflare Radar (la coupure qui déclenche la prévision ne la confirme pas).
+
+**Développeur.** `config/foresight/chains/securite/cable_sous_marin.json` ; variables `cable_coupe_7j` et
+`cable_coupe_30j` (`veille/chains_securite.py`, `_cable_by_country`, `CABLE_WORDS`) ajoutées à `chains.SECURITY`.
+Tests : `tests/test_cables_sous_marins.py`.
+
 ## v0.112 – Tendances régionales : Asie du Sud-Est
 
 **Utilisateur.** Page « Risques » : la région **Asie du Sud-Est** reçoit sa perspective et **5 tendances** sourcées au

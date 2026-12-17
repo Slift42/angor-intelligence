@@ -46,8 +46,8 @@ def test_configuration_chaine_pannes():
 
 def test_famille_sur_la_page_et_traduite():
     js = (ROOT / "docs" / "risques.js").read_text(encoding="utf-8")
-    assert "['infrastructures', 'Infrastructures (électricité)']" in js
-    assert "Infrastructures (électricité)" in json.loads((ROOT / "tools" / "i18n_en.json").read_text(encoding="utf-8"))
+    assert "['infrastructures', 'Infrastructures (électricité, câbles)']" in js
+    assert "Infrastructures (électricité, câbles)" in json.loads((ROOT / "tools" / "i18n_en.json").read_text(encoding="utf-8"))
 
 
 # ------------------------------------------------------------------ variables

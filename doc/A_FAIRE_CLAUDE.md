@@ -222,8 +222,8 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - Chaîne « infrastructures » : `PANNE_ELECTRIQUE` faite le 08/12 (v0.60). Suite : (1) après 2 semaines de production,
   lire sa fiabilité et ses incidents manqués (les pannes de la presse sont-elles bien classées « infrastructure » ?
   sinon ajouter des mots au tri) ; (2) une source officielle de délestage (Eskom, NEPRA, ENEE…) si un flux public
-  existe — non cherché le 08/12 ; (3) câbles sous-marins coupés (étiquette `cable-cut` de Cloudflare Radar) : chaîne
-  ou variable à part ; (4) lier canicule (chaînes mondiales) et pannes : les chaînes sécurité n'ont pas encore les
+  existe — non cherché le 08/12 ; (3) ✅ v0.113 câbles sous-marins coupés (étiquette `cable-cut` de Cloudflare Radar) :
+  chaîne `CABLE_SOUS_MARIN` ; (4) lier canicule (chaînes mondiales) et pannes : les chaînes sécurité n'ont pas encore les
   variables météo.
 - Maritime, suite : ✅ chaîne `MENACE_MARITIME` faite le 14/12 (v0.64, 29 ports et détroits). Suite : (1) après
   2 semaines, lire sa fiabilité par port ; si Singapour/Batam reste allumé en permanence (nombreux petits vols à bord
