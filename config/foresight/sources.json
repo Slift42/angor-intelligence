@@ -2057,5 +2057,69 @@
     "d": "2026-01",
     "kind": "ngo",
     "rel": "B"
+  },
+  "ap_moz_dec26": {
+    "t": "Attacks by militants in northern Mozambique displace more than 54,000 people, UN says",
+    "pub": "Associated Press (NY1)",
+    "url": "https://ny1.com/nyc/all-boroughs/ap-top-news/2026/12/10/attacks-by-militants-in-northern-mozambique-displace-more-than-54000-people-un-says",
+    "d": "2026-12-10",
+    "kind": "press",
+    "rel": "B"
+  },
+  "aj_moz_aug26": {
+    "t": "Why northern Mozambique's surging violence is worsening displacement crisis",
+    "pub": "Al Jazeera",
+    "url": "https://aljazeera.com/news/2026/8/26/why-northern-mozambiques-surging-violence-is-worsening-displacement-crisis",
+    "d": "2026-08-26",
+    "kind": "press",
+    "rel": "B"
+  },
+  "dm_za_dec25": {
+    "t": "SA at a Rubicon — crime, power and a high-stakes paddle into 2026",
+    "pub": "Daily Maverick",
+    "url": "https://www.dailymaverick.co.za/article/2025-12-28-sa-at-a-rubicon-crime-power-and-a-highstakes-paddle-into-2026",
+    "d": "2025-12-28",
+    "kind": "press",
+    "rel": "B"
+  },
+  "briefly_za_lge26": {
+    "t": "Cabinet condemns killing of 5 councillors ahead of local government elections",
+    "pub": "Briefly News",
+    "url": "https://briefly.co.za/politics/251406-cabinet-condemns-killing-5-councillors-local-government-elections/",
+    "d": "2026-10",
+    "kind": "press",
+    "rel": "C"
+  },
+  "amnesty_mg_nov26": {
+    "t": "A year after the military coup: authoritarian practices dash Gen Z aspirations for a new Madagascar",
+    "pub": "Amnesty International",
+    "url": "https://www.amnesty.org/en/latest/campaigns/2026/11/a-year-after-the-military-coup-authoritarian-practices-dash-gen-z-aspirations-for-a-new-madagascar/",
+    "d": "2026-11-02",
+    "kind": "ngo",
+    "rel": "B"
+  },
+  "africanews_mg_sep26": {
+    "t": "Madagascar's Gen Z 'betrayed' after ushering in military govt",
+    "pub": "Africanews",
+    "url": "https://www.africanews.com/amp/2026/09/26/madagascars-gen-z-betrayed-after-ushering-in-military-govt/",
+    "d": "2026-09-26",
+    "kind": "press",
+    "rel": "B"
+  },
+  "euronews_yt_aug26": {
+    "t": "Lecornu à Mayotte : reconstruction de l'archipel et lutte contre l'immigration clandestine",
+    "pub": "Euronews",
+    "url": "https://fr.euronews.com/2026/08/26/lecornu-a-mayotte-reconstruction-de-larchipel-et-lutte-contre-limmigration-clandestine-au-",
+    "d": "2026-08-26",
+    "kind": "press",
+    "rel": "B"
+  },
+  "rfi_yt_nov26": {
+    "t": "Mayotte : Paris renforce son dispositif sécuritaire",
+    "pub": "RFI (via AllAfrica)",
+    "url": "https://fr.allafrica.com/stories/202611270241.html",
+    "d": "2026-11-27",
+    "kind": "press",
+    "rel": "B"
   }
 }
