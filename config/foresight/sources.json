@@ -2185,5 +2185,69 @@
     "d": "2026-08-04",
     "kind": "report",
     "rel": "B"
+  },
+  "aj_ua_dec26": {
+    "t": "Putin claims Ukraine conquests as CIA chief says 'Russia's not doing well'",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2026/12/11/putin-claims-ukraine-conquests-as-cia-chief-says-russias-not-doing-well",
+    "d": "2026-12-11",
+    "kind": "press",
+    "rel": "B"
+  },
+  "isw_ua_dec26": {
+    "t": "Russian Offensive Campaign Assessment, December 14, 2026",
+    "pub": "Institute for the Study of War / Critical Threats",
+    "url": "https://www.criticalthreats.org/analysis/russian-offensive-campaign-assessment-december-14-2026",
+    "d": "2026-12-14",
+    "kind": "report",
+    "rel": "B"
+  },
+  "chatham_hybrid_dec26": {
+    "t": "Why Russia's 'irregular war' may be escalating – and how to stop it",
+    "pub": "Chatham House",
+    "url": "https://www.chathamhouse.org/publications/the-world-today/2026-12/why-russias-irregular-war-may-be-escalating-and-how-stop-it",
+    "d": "2026-12-01",
+    "kind": "report",
+    "rel": "B"
+  },
+  "aj_hybrid_nov26": {
+    "t": "Russia's hybrid war on Europe evolving, but failing: IISS",
+    "pub": "Al Jazeera",
+    "url": "https://aljazeera.com/news/2026/11/27/russias-hybrid-war-on-europe-evolving-but-failing-iiss",
+    "d": "2026-11-27",
+    "kind": "press",
+    "rel": "B"
+  },
+  "intellinews_ge_mar26": {
+    "t": "Georgians continue fight for democracy after almost 500 days of protest",
+    "pub": "bne IntelliNews",
+    "url": "https://www.intellinews.com/georgians-continue-fight-for-democracy-after-almost-500-days-of-protest-432819/",
+    "d": "2026-03-20",
+    "kind": "press",
+    "rel": "B"
+  },
+  "amnesty_ge_jun26": {
+    "t": "Georgia: Authorities built coordinated system to crush dissent and entrench power",
+    "pub": "Amnesty International",
+    "url": "https://www.amnesty.org/en/latest/news/2026/06/georgia-authorities-built-coordinated-system-to-crush-dissent-and-entrench-power/",
+    "d": "2026-06",
+    "kind": "ngo",
+    "rel": "B"
+  },
+  "aj_am_jun26": {
+    "t": "After Karabakh, Armenians vote for peace over nationalism",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/amp/features/2026/6/9/after-karabakh-armenians-vote-for-peace-over-nationalism",
+    "d": "2026-06-09",
+    "kind": "press",
+    "rel": "B"
+  },
+  "carnegie_am_jun26": {
+    "t": "Armenia election results",
+    "pub": "Carnegie Endowment (Russia Eurasia Politika)",
+    "url": "https://carnegieendowment.org/russia-eurasia/politika/2026/06/armenia-election-results",
+    "d": "2026-06",
+    "kind": "report",
+    "rel": "B"
   }
 }
