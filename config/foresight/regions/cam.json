@@ -46,6 +46,391 @@
   ],
   "perimeter_fr": "Mexique, Amérique centrale et Caraïbes (dont les Antilles françaises pour l'alerte précoce).",
   "perimeter_en": "Mexico, Central America and the Caribbean (including the French West Indies for early warning).",
-  "outlook": null,
-  "trends": []
+  "outlook": {
+    "fr": "Fin 2026, l'Amérique centrale et les Caraïbes sont dominées par le crime organisé : guerres de succession des cartels au Mexique après la mort d'« El Mencho » et sous pression américaine, offensive internationale contre les gangs d'Haïti, état d'urgence au Guatemala. Cuba s'enfonce dans une crise énergétique aggravée par le blocus américain.",
+    "en": "In late 2026 Central America and the Caribbean are dominated by organised crime: cartel succession wars in Mexico after \"El Mencho\"'s death and under US pressure, an international offensive against Haiti's gangs, a state of emergency in Guatemala. Cuba is sinking into an energy crisis worsened by the US blockade."
+  },
+  "trends": [
+    {
+      "id": "cam-mexico",
+      "family": "security",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Mexique : guerres de cartels après la chute des chefs",
+        "en": "Mexico: cartel wars after the fall of the bosses"
+      },
+      "summary": {
+        "fr": "La mort d'« El Mencho », chef du cartel Jalisco Nouvelle Génération, tué le 22 février 2026 par l'armée avec l'aide du renseignement américain, a déclenché incendies de véhicules, barrages et confinements dans plusieurs villes. Le cartel de Sinaloa se déchire depuis 2024. Washington, qui classe ces cartels comme terroristes, accentue la pression ; les disparitions forcées augmentent.",
+        "en": "The death of \"El Mencho\", leader of the Jalisco New Generation Cartel, killed by the army on 22 February 2026 with US intelligence help, triggered vehicle burnings, roadblocks and lockdowns in several cities. The Sinaloa Cartel has been tearing itself apart since 2024. Washington, which lists these cartels as terrorist groups, is stepping up pressure; forced disappearances are rising."
+      },
+      "drivers": [
+        "organised_crime",
+        "gov_stability"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 4,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Novembre 2026 : raid au Sinaloa (un chef capturé, sept membres du cartel et quatre soldats tués), violences dans tout l'État ; le Mexique refuse une demande d'extradition américaine et juge « ingérence » les lignes de signalement ouvertes par la DEA.",
+          "en": "November 2026: raid in Sinaloa (a leader captured, seven cartel members and four soldiers killed), violence across the state; Mexico refuses a US extradition request and calls the DEA's tip lines \"interference\".",
+          "src": [
+            "cfr_mx26"
+          ],
+          "d": "2026-12-05"
+        },
+        {
+          "fr": "Avril 2026 : le Mexique mise sur la « décapitation » des cartels, à un coût élevé.",
+          "en": "April 2026: Mexico leans into the \"kingpin strategy\", at a high cost.",
+          "src": [
+            "aj_mx_apr26"
+          ],
+          "d": "2026-04-23"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Narcobarrages et incendies de véhicules après une arrestation",
+          "en": "Narco-roadblocks and vehicle burnings after an arrest"
+        },
+        {
+          "fr": "Action militaire américaine unilatérale au Mexique",
+          "en": "Unilateral US military action in Mexico"
+        }
+      ],
+      "rupture": {
+        "fr": "Frappes américaines sur le sol mexicain et crise bilatérale.",
+        "en": "US strikes on Mexican soil and bilateral crisis."
+      },
+      "implications": {
+        "business": {
+          "fr": "Extorsion, vols de fret et blocages routiers ; sûreté des usines du nord et des corridors logistiques.",
+          "en": "Extortion, cargo theft and roadblocks; security of northern plants and logistics corridors."
+        },
+        "travel": {
+          "fr": "Respecter les avis par État (Sinaloa, Jalisco, Michoacán, Guerrero, Tamaulipas…).",
+          "en": "Follow state-by-state advice (Sinaloa, Jalisco, Michoacán, Guerrero, Tamaulipas…)."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Plans de confinement des sites et itinéraires routiers de jour.",
+            "en": "Site lockdown plans and daytime road routes."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Pas de route de nuit ; taxis réservés ; vigilance aux enlèvements express.",
+            "en": "No driving at night; booked taxis; beware of express kidnappings."
+          }
+        ]
+      },
+      "sectors": [
+        "industry",
+        "logistics",
+        "retail",
+        "all"
+      ],
+      "live": [
+        "crime",
+        "attack"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "cam-haiti",
+      "family": "security",
+      "also": [
+        "humanitarian"
+      ],
+      "title": {
+        "fr": "Haïti : offensive internationale contre les gangs",
+        "en": "Haiti: international offensive against the gangs"
+      },
+      "summary": {
+        "fr": "Depuis avril 2026, une force internationale de suppression des gangs, appuyée par l'ONU, remplace la mission kényane. Avec la police haïtienne, des soldats salvadoriens, tchadiens et une société militaire privée reprennent des quartiers et des infrastructures, au prix de combats en zone habitée et de nouveaux déplacements. La capitale reste largement aux mains des gangs.",
+        "en": "Since April 2026, a UN-backed international Gang Suppression Force has replaced the Kenyan mission. Alongside Haitian police, Salvadoran and Chadian soldiers and a private military company are retaking neighbourhoods and infrastructure, at the cost of fighting in populated areas and new displacement. The capital remains largely in gang hands."
+      },
+      "drivers": [
+        "organised_crime",
+        "armed_conflict",
+        "displacement"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 3,
+        "travel": 5
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "Décembre 2026 : offensive à Carrefour (environ 500 000 habitants) contre le gang de Ti Bois ; évacuations par bateau vers Léogâne ; plus de 2 800 déplacés du 1er au 9 décembre (OIM) ; plus de 300 000 déplacés dans la capitale.",
+          "en": "December 2026: offensive in Carrefour (about 500,000 people) against the Ti Bois gang; evacuations by boat to Léogâne; more than 2,800 displaced from 1 to 9 December (IOM); more than 300,000 displaced in the capital.",
+          "src": [
+            "aj_ht_dec26"
+          ],
+          "d": "2026-12-13"
+        },
+        {
+          "fr": "Décembre 2026 : la force de suppression des gangs veut ramener une vie normale à Port-au-Prince.",
+          "en": "December 2026: the Gang Suppression Force aims to bring normality back to Port-au-Prince.",
+          "src": [
+            "africanews_ht_dec26"
+          ],
+          "d": "2026-12-09"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Fermetures de l'aéroport de Port-au-Prince",
+          "en": "Closures of Port-au-Prince airport"
+        },
+        {
+          "fr": "Attaques de gangs sur la route nationale 1 et les ports",
+          "en": "Gang attacks on National Road 1 and ports"
+        }
+      ],
+      "rupture": {
+        "fr": "Effondrement de l'État, gangs maîtres de la capitale et de l'aéroport.",
+        "en": "State collapse, gangs in control of the capital and the airport."
+      },
+      "implications": {
+        "business": {
+          "fr": "Activité quasi impossible à Port-au-Prince ; enlèvements contre rançon.",
+          "en": "Business near impossible in Port-au-Prince; kidnapping for ransom."
+        },
+        "travel": {
+          "fr": "Pays à proscrire.",
+          "en": "Country off limits."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Plans d'évacuation et réduction du personnel expatrié.",
+            "en": "Evacuation plans and reduced expatriate staff."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Aucun déplacement.",
+            "en": "No travel."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "public",
+        "all"
+      ],
+      "live": [
+        "crime",
+        "armed_conflict",
+        "attack"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "cam-cuba",
+      "family": "economy",
+      "also": [
+        "infrastructure",
+        "social"
+      ],
+      "title": {
+        "fr": "Cuba : effondrement énergétique sous blocus",
+        "en": "Cuba: energy collapse under blockade"
+      },
+      "summary": {
+        "fr": "Le réseau électrique cubain s'effondre à répétition : au moins six pannes nationales en 2026, douzième depuis fin 2024 en septembre. Le blocus énergétique imposé par les États-Unis en janvier 2026 aggrave la pénurie de carburant ; eau, gaz et électricité manquent.",
+        "en": "Cuba's power grid keeps collapsing: at least six nationwide blackouts in 2026, the twelfth since late 2024 in September. The energy blockade imposed by the US in January 2026 worsens the fuel shortage; water, gas and electricity are scarce."
+      },
+      "drivers": [
+        "power_grid",
+        "cost_of_living",
+        "oil_gas"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 3,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "18-19 septembre 2026 : panne nationale partie des provinces orientales ; au moins la sixième de l'année, la douzième depuis fin 2024 ; blocus énergétique américain depuis janvier.",
+          "en": "18-19 September 2026: nationwide blackout spreading from the eastern provinces; at least the sixth this year, the twelfth since late 2024; US energy blockade since January.",
+          "src": [
+            "aj_cu_sep26"
+          ],
+          "d": "2026-09-19"
+        },
+        {
+          "fr": "16 mars 2026 : panne d'électricité sur toute l'île, la crise énergétique s'aggrave.",
+          "en": "16 March 2026: island-wide blackout as the energy crisis deepens.",
+          "src": [
+            "npr_cu_mar26"
+          ],
+          "d": "2026-03-16"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Nouvelle panne nationale",
+          "en": "New nationwide blackout"
+        },
+        {
+          "fr": "Manifestations contre les coupures (cacerolazos)",
+          "en": "Protests against outages (pot-banging)"
+        }
+      ],
+      "rupture": {
+        "fr": "Explosion sociale et exode massif.",
+        "en": "Social explosion and mass exodus."
+      },
+      "implications": {
+        "business": {
+          "fr": "Activité très contrainte : carburant, électricité et devises ; sanctions américaines.",
+          "en": "Business severely constrained: fuel, power and currency; US sanctions."
+        },
+        "travel": {
+          "fr": "Voyages possibles mais coupures longues ; prévoir autonomie (eau, lampes, liquidités).",
+          "en": "Travel possible but long outages; plan self-sufficiency (water, lights, cash)."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Vérifier l'exposition aux sanctions américaines.",
+            "en": "Check exposure to US sanctions."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Hébergement avec groupe électrogène ; liquidités en devises.",
+            "en": "Lodging with a generator; cash in hard currency."
+          }
+        ]
+      },
+      "sectors": [
+        "tourism",
+        "energy",
+        "all"
+      ],
+      "live": [
+        "infrastructure",
+        "unrest"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "cam-gangs",
+      "family": "security",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Amérique centrale : gangs et états d'urgence à la Bukele",
+        "en": "Central America: gangs and Bukele-style emergencies"
+      },
+      "summary": {
+        "fr": "Le modèle salvadorien d'états d'exception et d'incarcération de masse se diffuse. Au Guatemala, des émeutes dans les prisons et l'assassinat de policiers par les gangs ont conduit à un état d'urgence en janvier 2026. Les gangs (Barrio 18, MS-13) gardent un fort pouvoir d'extorsion.",
+        "en": "El Salvador's model of states of exception and mass incarceration is spreading. In Guatemala, prison riots and the killing of police officers by gangs led to a state of emergency in January 2026. Gangs (Barrio 18, MS-13) retain strong extortion power."
+      },
+      "drivers": [
+        "organised_crime",
+        "governance"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 3,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "19 janvier 2026 : état d'urgence de 30 jours au Guatemala après des émeutes dans les prisons.",
+          "en": "19 January 2026: 30-day state of emergency in Guatemala after prison riots.",
+          "src": [
+            "aj_gt_jan26"
+          ],
+          "d": "2026-01-19"
+        },
+        {
+          "fr": "Janvier 2026 : comment la crise des gangs guatémaltèques a atteint son point d'ébullition.",
+          "en": "January 2026: how Guatemala's gang crisis reached boiling point.",
+          "src": [
+            "insight_gt26"
+          ],
+          "d": "2026-01-25"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Évasions et émeutes de prisons",
+          "en": "Prison breaks and riots"
+        },
+        {
+          "fr": "Attaques contre la police et les transports",
+          "en": "Attacks on police and transport"
+        }
+      ],
+      "rupture": {
+        "fr": "Vague d'attentats des gangs contre l'État guatémaltèque.",
+        "en": "Wave of gang attacks against the Guatemalan state."
+      },
+      "implications": {
+        "business": {
+          "fr": "Extorsion des entreprises et des transporteurs ; contrôles routiers renforcés.",
+          "en": "Extortion of businesses and hauliers; tighter road checks."
+        },
+        "travel": {
+          "fr": "Éviter les zones sous contrôle de gangs ; transferts organisés.",
+          "en": "Avoid gang-controlled areas; organised transfers."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Procédures contre l'extorsion et protection des chauffeurs.",
+            "en": "Anti-extortion procedures and driver protection."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Respecter les consignes des états d'urgence (couvre-feu, contrôles).",
+            "en": "Follow emergency rules (curfews, checks)."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "retail",
+        "all"
+      ],
+      "live": [
+        "crime"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    }
+  ],
+  "reviewed": "2026-12-17"
 }

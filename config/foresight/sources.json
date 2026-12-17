@@ -2249,5 +2249,69 @@
     "d": "2026-06",
     "kind": "report",
     "rel": "B"
+  },
+  "cfr_mx26": {
+    "t": "Criminal Violence in Mexico (Global Conflict Tracker)",
+    "pub": "Council on Foreign Relations",
+    "url": "https://www.cfr.org/global-conflict-tracker/conflict/criminal-violence-mexico",
+    "d": "2026-12-05",
+    "kind": "report",
+    "rel": "B"
+  },
+  "aj_mx_apr26": {
+    "t": "Decapitating cartels? Mexico leans into the 'kingpin strategy'",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/features/longform/2026/4/23/decapitating-cartels-mexico-leans-into-kingpin-strategy-but-at-a-cost",
+    "d": "2026-04-23",
+    "kind": "press",
+    "rel": "B"
+  },
+  "aj_ht_dec26": {
+    "t": "Haiti evacuates thousands from city near capital as forces battle gangs",
+    "pub": "Al Jazeera",
+    "url": "https://aljazeera.com/news/2026/12/13/haiti-evacuates-thousands-from-city-near-capital-as-forces-battle-gangs",
+    "d": "2026-12-13",
+    "kind": "press",
+    "rel": "B"
+  },
+  "africanews_ht_dec26": {
+    "t": "Haiti's gang suppression force aims to bring normality back to Port-au-Prince",
+    "pub": "Africanews",
+    "url": "https://www.africanews.com/2026/12/09/haitis-gang-suppression-force-aims-to-bring-normality-back-to-port-au-prince/",
+    "d": "2026-12-09",
+    "kind": "press",
+    "rel": "B"
+  },
+  "aj_cu_sep26": {
+    "t": "Cuba works to restore power after another major nationwide blackout",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2026/9/19/cuba-works-to-restore-power-after-another-major-nationwide-blackout",
+    "d": "2026-09-19",
+    "kind": "press",
+    "rel": "B"
+  },
+  "npr_cu_mar26": {
+    "t": "Cuba hit by island-wide blackout as energy crisis deepens",
+    "pub": "NPR",
+    "url": "https://www.npr.org/2026/03/16/nx-s1-5749457/cuba-blackout-sanctions-oil",
+    "d": "2026-03-16",
+    "kind": "press",
+    "rel": "B"
+  },
+  "aj_gt_jan26": {
+    "t": "Guatemala's president declares 30-day state of emergency after prison riots",
+    "pub": "Al Jazeera",
+    "url": "https://aljazeera.com/news/2026/1/19/guatemalas-president-declares-30-day-state-of-emergency-after-prison-riots",
+    "d": "2026-01-19",
+    "kind": "press",
+    "rel": "B"
+  },
+  "insight_gt26": {
+    "t": "How Guatemala's gang crisis reached boiling point",
+    "pub": "InSight Crime",
+    "url": "https://insightcrime.org/news/how-guatemalas-gang-crisis-reached-boiling-point/",
+    "d": "2026-01",
+    "kind": "report",
+    "rel": "B"
   }
 }
