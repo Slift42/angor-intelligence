@@ -4,6 +4,23 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.105 – Hors ligne plus fiable ; Wikipédia relu
+
+**Utilisateur.**
+- **Hors ligne** (application installée ou onglet ouvert, en déplacement, sans réseau) : un **bandeau reste affiché**
+  avec l'heure et l'âge de la dernière situation enregistrée (avant : un message de 6 secondes). Au retour du réseau, il
+  disparaît et, si une collecte plus récente a été publiée entre-temps, Angor propose de l'afficher.
+- L'application installée garde d'avance les pages ajoutées depuis la v0.32 (Fiabilité, Risques, briefing, rapports) et
+  la situation du jour ; le fond de carte bascule déjà seul sur le fond « Neutre » dessiné localement. Les fonds de carte
+  Esri et OpenFreeMap ne sont jamais recopiés (conditions des fournisseurs).
+- **Wikipédia (Current events)** : 0 fait remonté alors que les pages et 7 rubriques étaient lues ; les faits dont la
+  source est un lien sans parenthèses sont désormais retenus, et le journal montre une ligne d'exemple s'il n'en
+  reconnaît toujours aucune.
+
+**Développeur.** `docs/sw.js` : cache `angor-v15`, liste `SHELL` étendue. `docs/app.js` : `offlineBar`, `backOnline`
+(événements `offline` / `online`), clé `off_age` ; `docs/app.css` : `#offline-bar` ; icône Lucide `wifi-off`.
+`veille/connectors/wikipedia_events.py` : `LINK`, échantillon au journal. Tests : `tests/test_sources_ouvertes.py`.
+
 ## v0.104 – Import des sites en CSV, avec contrôle et aperçu
 
 **Utilisateur.** Mes analyses → Sites et points d'intérêt → **Importer (CSV)** (P0 n° 10) : une liste de sites tenue dans

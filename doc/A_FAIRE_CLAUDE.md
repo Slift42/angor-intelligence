@@ -123,7 +123,7 @@ Sprint 3 (février)
 
 Mars : vente (👤 CGV, grille de prix, 3 à 5 bêta-testeurs, micro-entreprise) – phase 3 du plan d'affaires.
 
-Gardé pour la suite (après le P0) : PWA hors ligne, IA locale dans le navigateur, interface en plus de langues, NOTAM FAA
+Gardé pour la suite (après le P0) : PWA hors ligne (✅ v0.105 : bandeau, pages installées d'avance), IA locale dans le navigateur, interface en plus de langues, NOTAM FAA
 (demande d'accès par e-mail à la FAA), et tout ce qui suit ci-dessous (P0 précédents terminés, P1 benchmark UX
 terminé, sources P1, chaînes P2).
 

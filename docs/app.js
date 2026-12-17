@@ -46,7 +46,7 @@
       prof_d: { complet: 'Tous les espaces, comme avant.', plateau: 'Briefing, anticipation et pays : pour un plateau d’assistance.',
         sites: 'Vos sites d’abord : alertes de proximité et briefing des sites.', voyageurs: 'Pays, avis officiels et prestataires : préparer et suivre les déplacements.' },
       m_map: 'Carte', m_alerts: 'Alertes', m_ongoing: 'En cours', m_travel: 'Voyage', m_more: 'Plus', m_account: 'Mon compte', m_admin: 'Administration', m_legal: 'Informations légales',
-      m_install: 'Installer l’application', layers_btn: 'Couches', offline: d => `Hors ligne : dernière situation enregistrée (${d}).`,
+      m_install: 'Installer l’application', layers_btn: 'Couches', offline: d => `Hors ligne : dernière situation enregistrée (${d}).`, off_age: a => `Mise à jour ${a} ; elle reprendra au retour du réseau.`,
       sc_title: 'Safety check', sc_safe: 'Je suis en sécurité', sc_help: 'J’ai besoin d’aide', sc_nc: 'Pas concerné', sc_later: 'Plus tard',
       sc_done: 'Réponse envoyée. Merci.', sc_err: 'Réponse non envoyée : vérifiez votre connexion.', sc_launch: 'Lancer un safety check',
       acc_login: 'Se connecter', acc_pending: 'Compte en attente de validation',
@@ -284,7 +284,7 @@
       prof_d: { complet: 'All spaces, as before.', plateau: 'Briefing, anticipation and countries: for an assistance desk.',
         sites: 'Your sites first: proximity alerts and site briefing.', voyageurs: 'Countries, official advisories and providers: prepare and follow trips.' },
       m_map: 'Map', m_alerts: 'Alerts', m_ongoing: 'Ongoing', m_travel: 'Travel', m_more: 'More', m_account: 'My account', m_admin: 'Administration', m_legal: 'Legal information',
-      m_install: 'Install the app', layers_btn: 'Layers', offline: d => `Offline: last saved situation (${d}).`,
+      m_install: 'Install the app', layers_btn: 'Layers', offline: d => `Offline: last saved situation (${d}).`, off_age: a => `Updated ${a}; updates resume when the network is back.`,
       sc_title: 'Safety check', sc_safe: 'I am safe', sc_help: 'I need help', sc_nc: 'Not concerned', sc_later: 'Later',
       sc_done: 'Answer sent. Thank you.', sc_err: 'Answer not sent: check your connection.', sc_launch: 'Launch a safety check',
       acc_login: 'Sign in', acc_pending: 'Account awaiting approval',
@@ -2918,8 +2918,26 @@
   let installEvt = null;
   window.addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); installEvt = ev; renderMobileNav(); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-  function offlineNotice() { if (!navigator.onLine && D) toast(t('offline', fmtDate(D.generated)), 6000); }
-  window.addEventListener('offline', offlineNotice);
+  /* v0.105 : hors ligne, un bandeau reste affiché (pas un simple message) avec l'âge de la situation enregistrée ; au
+     retour du réseau, il disparaît et, si une collecte plus récente a été publiée entre-temps, on propose de l'afficher. */
+  function offlineBar() {
+    let bar = $('#offline-bar');
+    const off = !navigator.onLine && !!D;
+    document.body.classList.toggle('is-offline', off);
+    if (!off) { if (bar) bar.hidden = true; return; }
+    if (!bar) { bar = document.createElement('div'); bar.id = 'offline-bar'; bar.setAttribute('role', 'status'); document.body.appendChild(bar); }
+    bar.hidden = false;
+    bar.innerHTML = `${icon('wifi-off')}<span>${esc(t('offline', fmtDate(D.generated)))} ${esc(t('off_age', ago(D.generated)))}</span>`;
+  }
+  async function backOnline() {
+    offlineBar();
+    if (!D) return;
+    const g = await latestGenerated();
+    if (g && g > (D.generated || '')) toast(t('rf_ready'), 0, { label: t('rf_show'), fn: reloadView });
+  }
+  window.addEventListener('offline', offlineBar);
+  window.addEventListener('online', backOnline);
+  setInterval(() => { if (!navigator.onLine) offlineBar(); }, 60000);   // l'âge affiché avance
 
   /* ------------------------------------------------------------------ compte, préférences, safety check */
   const ACC = { profile: null, ops: null, pendingUsers: 0 };   // ops : {rank, role} si l'utilisateur a accès à Angor Coordination
@@ -3886,7 +3904,7 @@
   if (window.AngorFS) window.AngorFS.init(mapBridge);
   if (state.tab === 'trends' || state.tab === 'reports') renderTabs();
   initAccount();
-  offlineNotice();
+  offlineBar();
   renderAnalystBar();
   const mv = (PARAMS.get('m') || '').split(',').map(Number);
   if (mv.length === 3 && mv.every(isFinite)) map.setView([mv[0], mv[1]], mv[2]);
