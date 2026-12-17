@@ -1,0 +1,152 @@
+{
+  "_comment": "v0.113 (chaîne « infrastructures », suite 3) : câble sous-marin coupé → connexion internet du pays dégradée pendant des semaines (réparation par navire câblier). Échelle du pays, évaluée à la capitale. Variables : veille/chains_securite.py (_cable_by_country : cause « cable cut » de Cloudflare Radar, presse en 15 langues). Vérification : un incident « infrastructure » ou « cyber » du pays qui parle de connexion internet ou de câble, hors Cloudflare Radar (la coupure qui a déclenché la prévision ne la confirme pas).",
+  "code": "CABLE_SOUS_MARIN",
+  "famille": "infrastructures",
+  "nom": {
+    "fr": "Câble sous-marin coupé → internet dégradé, paiements et services en ligne",
+    "en": "Submarine cable cut → degraded internet, payments and online services"
+  },
+  "pays": "MONDE",
+  "points": {
+    "types": [
+      "capitale"
+    ]
+  },
+  "condition": {
+    "op": "OU",
+    "items": [
+      {
+        "op": "ET",
+        "label": {
+          "fr": "Câble sous-marin coupé cette semaine",
+          "en": "Submarine cable cut this week"
+        },
+        "items": [
+          {
+            "var": "cable_coupe_7j",
+            "de": 0,
+            "a": 1,
+            "label": {
+              "fr": "Jours avec un câble coupé sur 7 jours (0 → 1)",
+              "en": "Days with a cable cut over 7 days (0 → 1)"
+            }
+          }
+        ]
+      },
+      {
+        "op": "ET",
+        "plafond": 0.65,
+        "label": {
+          "fr": "Câble coupé ce mois-ci, réparation sans doute en cours (au plus pré-alerte)",
+          "en": "Cable cut this month, repair probably under way (pre-alert at most)"
+        },
+        "items": [
+          {
+            "var": "cable_coupe_30j",
+            "de": 0,
+            "a": 2,
+            "label": {
+              "fr": "Jours avec un câble coupé sur 30 jours (0 → 2)",
+              "en": "Days with a cable cut over 30 days (0 → 2)"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "consequence": {
+    "fr": "Connexion internet du pays lente ou coupée par intermittence pendant des jours à des semaines : services en ligne, paiements par carte et virements, centres d'appels, visioconférences et accès au cloud perturbés ; trafic reporté sur d'autres câbles ou sur satellite.",
+    "en": "The country's internet connection is slow or intermittently down for days to weeks: online services, card payments and transfers, call centres, video calls and cloud access disrupted; traffic rerouted over other cables or satellite."
+  },
+  "impacts": [
+    {
+      "secteur": "sûreté",
+      "plateau": "SUR",
+      "delai_h": 0,
+      "duree_h": 168,
+      "hausse": 5
+    },
+    {
+      "secteur": "voyage",
+      "plateau": "TRAV",
+      "delai_h": 0,
+      "duree_h": 168,
+      "hausse": 3
+    }
+  ],
+  "exposition": {
+    "min_points": 1,
+    "fr": "Un pays suffit.",
+    "en": "One country is enough."
+  },
+  "verification": {
+    "categories": [
+      "infrastructure",
+      "cyber"
+    ],
+    "mots_requis": true,
+    "echelle": "pays",
+    "marge_h": 168,
+    "exclure_sources": [
+      "Cloudflare Radar"
+    ],
+    "mots": [
+      "internet outage",
+      "internet disruption",
+      "internet disruptions",
+      "slow internet",
+      "internet slowdown",
+      "connectivity",
+      "internet connection",
+      "bandwidth",
+      "submarine cable",
+      "undersea cable",
+      "subsea cable",
+      "cable cut",
+      "coupure internet",
+      "perturbation internet",
+      "perturbations internet",
+      "internet lent",
+      "connexion internet",
+      "câble sous-marin",
+      "corte de internet",
+      "internet lento",
+      "conectividad",
+      "cable submarino",
+      "queda de internet",
+      "internet lenta",
+      "cabo submarino",
+      "انقطاع الإنترنت",
+      "بطء الإنترنت",
+      "كابل بحري",
+      "internetausfall",
+      "internetstörung",
+      "gangguan internet",
+      "kabel bawah laut",
+      "internet kesintisi",
+      "сбой интернета",
+      "网络中断",
+      "海底电缆"
+    ],
+    "mots_exclus": [
+      "power outage",
+      "power cut",
+      "coupure de courant",
+      "panne de courant"
+    ]
+  },
+  "cascade": [
+    {
+      "fr": "Paiements électroniques et distributeurs indisponibles",
+      "en": "Electronic payments and cash machines unavailable"
+    },
+    {
+      "fr": "Centres de services et d'appels à l'arrêt",
+      "en": "Service and call centres halted"
+    },
+    {
+      "fr": "Coupures prolongées si un second câble cède",
+      "en": "Prolonged outages if a second cable fails"
+    }
+  ]
+}

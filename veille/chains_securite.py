@@ -14,6 +14,8 @@ météo mais de ce qu'Angor collecte déjà :
 - pannes d'électricité (v0.60) : jours du mois où une panne de courant a été constatée dans le pays (coupure d'internet
   de cause « électricité » mesurée par Cloudflare Radar, ou incident « infrastructure » de la presse dont le titre parle
   de courant, de délestage ou de black-out, en 20 langues), et grande panne nationale récente.
+- câbles sous-marins (v0.113, chaîne CABLE_SOUS_MARIN) : jours du mois où un câble sous-marin a été coupé dans le
+  pays (cause « câble coupé » de Cloudflare Radar, ou presse qui parle de câble sous-marin, en 15 langues).
 - vie chère (v0.63, chaîne VIE_CHERE_TROUBLES) : hausse des prix de détail des céréales et des carburants sur 12 mois
   et sur 3 mois (médiane des marchés du PAM, veille/indicators.py, via HDX HAPI) et troubles civils dans tout le pays
   (toutes précisions, 7 jours et anomalie), parce que la colère contre les prix se répand d'une ville à l'autre.
@@ -48,7 +50,7 @@ VARIABLES = ["troubles_7j", "troubles_anomalie", "violences_7j", "violences_anom
              "czib_actif", "avis_maritime", "cyber_pays_7j", "cyber_pays_30j", "cyber_anomalie", "alerte_cert_7j",
              "panne_elec_7j", "panne_elec_30j", "panne_elec_nationale_7j", "prix_alim_12m", "prix_alim_3m",
              "prix_carbu_12m", "prix_carbu_3m", "troubles_pays_7j", "troubles_pays_anomalie", "maritime_30j",
-             "maritime_7j", "maritime_anomalie"]
+             "maritime_7j", "maritime_anomalie", "cable_coupe_7j", "cable_coupe_30j"]
 DEFAULTS = {"enabled": True, "node_timeout_s": 90, "max_points_out": 60}
 
 
@@ -191,6 +193,38 @@ NATIONWIDE_WORDS = ["nationwide blackout", "nationwide power outage", "national 
                     "panne générale d’électricité"]
 
 
+# v0.113 : câbles sous-marins coupés (chaîne CABLE_SOUS_MARIN). Cloudflare Radar donne la cause « cable cut » (étiquette
+# `cable-cut`) ; la presse en parle dans sa langue. Une coupure de câble se répare en semaines (navire câblier) : la
+# connexion du pays reste dégradée, ce que la chaîne prévoit.
+CABLE_WORDS = ["submarine cable", "undersea cable", "subsea cable", "sea cable", "cable cut", "cable cuts", "damaged cable",
+               "cable damage", "câble sous-marin", "câbles sous-marins", "câble sectionné", "cable submarino",
+               "cables submarinos", "cabo submarino", "cabos submarinos", "cavo sottomarino", "cavi sottomarini",
+               "unterseekabel", "seekabel", "onderzeese kabel", "kabel bawah laut", "denizaltı kablosu",
+               "подводный кабель", "подводного кабеля", "كابل بحري", "الكابلات البحرية", "كابلات بحرية", "海底电缆",
+               "海底光缆", "海底ケーブル", "해저 케이블", "cáp quang biển", "สายเคเบิลใต้น้ำ"]
+
+
+def _cable_by_country(events, now_s):
+    """Câbles sous-marins coupés par pays : {pays: (jours sur 7 j, jours sur 30 j)}. Fiches Cloudflare Radar de cause
+    « câble coupé » et incidents « infrastructure » ou « cyber » de la presse qui parlent de câble sous-marin ; un jour
+    compte une fois."""
+    norm = foresight_verif._norm
+    words = [norm(w) for w in CABLE_WORDS]
+    days = {}
+    for e in events or []:
+        t = _ts(e.get("date"))
+        iso = str(e.get("country") or "").upper()
+        if not iso or t is None or not now_s - 30 * 86400 <= t <= now_s + H:
+            continue
+        radar = e.get("source") == "Cloudflare Radar" and "cable-cut" in (e.get("tags") or [])
+        press = e.get("category") in ("infrastructure", "cyber") and e.get("source") not in ("Cloudflare Radar", "IODA") \
+            and foresight_verif.word_match(norm(f"{e.get('title') or ''} {e.get('summary') or ''}"), words)
+        if radar or press:
+            days.setdefault(iso, set()).add(int(t // 86400))
+    d7 = (now_s - 7 * 86400) // 86400
+    return {iso: (sum(1 for x in d if x >= d7), len(d)) for iso, d in days.items()}
+
+
 def _power_by_country(events, now_s):
     """Pannes de courant constatées par pays sur 30 jours : {pays: (jours sur 7 j, jours sur 30 j, panne nationale sur 7 j)}.
     Fiches Cloudflare Radar de cause « électricité » (étiquette `power`) et incidents « infrastructure » dont le texte
@@ -295,6 +329,7 @@ def series(points, events, agenda, countries, pulse, now, transport=None, news=N
     cyber, cert = _health_by_country(events, now_s, "cyber"), _cert_by_country(news, now_s)
     outages = _outages_by_country(events, now_s)
     power = _power_by_country(events, now_s)
+    cables = _cable_by_country(events, now_s)
     unrest = _health_by_country(events, now_s, "unrest")
     prices = _prices(indicators)
     mgrid = _maritime_grid(events)
@@ -323,6 +358,7 @@ def series(points, events, agenda, countries, pulse, now, transport=None, news=N
         v["alerte_cert_7j"] = cert.get(iso, 0)
         v["coupure_internet_7j"] = outages.get(iso, 0)
         v["panne_elec_7j"], v["panne_elec_30j"], v["panne_elec_nationale_7j"] = power.get(iso, (0, 0, 0))
+        v["cable_coupe_7j"], v["cable_coupe_30j"] = cables.get(iso, (0, 0))
         u7, u23 = unrest.get(iso, (0, 0))
         v["troubles_pays_7j"], v["troubles_pays_anomalie"] = u7, _anomaly(u7, u23)
         v.update(prices.get(iso) or dict.fromkeys(("prix_alim_12m", "prix_alim_3m", "prix_carbu_12m", "prix_carbu_3m")))
