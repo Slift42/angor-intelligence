@@ -22,6 +22,607 @@
   ],
   "perimeter_fr": "Afghanistan, Pakistan, Inde, Népal, Bhoutan, Bangladesh, Sri Lanka et Maldives.",
   "perimeter_en": "Afghanistan, Pakistan, India, Nepal, Bhutan, Bangladesh, Sri Lanka and the Maldives.",
-  "outlook": null,
-  "trends": []
+  "outlook": {
+    "fr": "Fin 2026, l'Asie du Sud est dominée par le Pakistan, pris en tenaille : guerre ouverte avec le gouvernement taliban depuis février, insurrections du TTP et des séparatistes baloutches au plus haut, accusations répétées contre l'Inde. La relation indo-pakistanaise reste gelée depuis 2025 et un attentat majeur au Cachemire suffirait à relancer une crise entre puissances nucléaires. Au Bangladesh, le retour annoncé de Sheikh Hasina ravive les violences politiques ; en Inde, le Manipur reste en conflit. Le Népal tente une transition après la révolte de 2025.",
+    "en": "In late 2026, South Asia is dominated by a squeezed Pakistan: open war with the Taliban government since February, TTP and Baloch separatist insurgencies at their peak, repeated accusations against India. India-Pakistan relations have been frozen since 2025, and a major attack in Kashmir would be enough to revive a crisis between nuclear powers. In Bangladesh, Sheikh Hasina's announced return is rekindling political violence; in India, Manipur remains in conflict. Nepal is attempting a transition after the 2025 revolt."
+  },
+  "trends": [
+    {
+      "id": "sas-afpak",
+      "family": "security",
+      "also": [
+        "geopolitics"
+      ],
+      "title": {
+        "fr": "Pakistan et Afghanistan : une guerre ouverte à la frontière",
+        "en": "Pakistan and Afghanistan: open war on the border"
+      },
+      "summary": {
+        "fr": "Le Pakistan a déclaré fin février 2026 une « guerre ouverte » au gouvernement taliban, qu'il accuse d'abriter le TTP et les séparatistes baloutches. Frappes aériennes, drones talibans et combats frontaliers alternent avec des accalmies (médiation chinoise). Après un attentat-suicide de mi-septembre dans le Khyber Pakhtunkhwa (31 morts), près de deux mois de combats ont suivi ; ils ont repris en décembre.",
+        "en": "In late February 2026 Pakistan declared \"open war\" on the Taliban government, which it accuses of sheltering the TTP and Baloch separatists. Air strikes, Taliban drones and border fighting alternate with lulls (Chinese mediation). A mid-September suicide attack in Khyber Pakhtunkhwa (31 dead) was followed by nearly two months of fighting, which resumed in December."
+      },
+      "drivers": [
+        "armed_conflict",
+        "terrorism",
+        "displacement"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 4,
+        "travel": 5
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "7-8 décembre 2026 : frappes pakistanaises dans la province afghane de Nimroz (plus de 36 militants tués selon Islamabad, trois gardes talibans selon Kaboul) ; riposte de drones talibans sur Noshki, au Baloutchistan.",
+          "en": "7-8 December 2026: Pakistani strikes in Afghanistan's Nimroz province (more than 36 militants killed according to Islamabad, three Taliban guards according to Kabul); Taliban drone retaliation on Noshki, Balochistan.",
+          "src": [
+            "lwj_afpak_dec26"
+          ],
+          "d": "2026-12-10"
+        },
+        {
+          "fr": "Juillet 2026 : affrontements réguliers depuis la « guerre ouverte » déclarée fin février ; la Chine tente une médiation entre les deux capitales.",
+          "en": "July 2026: regular clashes since the \"open war\" declared in late February; China is attempting to mediate between the two capitals.",
+          "src": [
+            "star_afpak_jul26"
+          ],
+          "d": "2026-07-03"
+        },
+        {
+          "fr": "26 février 2026 : l'Afghanistan annonce des attaques contre le Pakistan, qui riposte aussitôt.",
+          "en": "26 February 2026: Afghanistan announces attacks on Pakistan, which responds immediately.",
+          "src": [
+            "aj_afpak_feb26"
+          ],
+          "d": "2026-02-26"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Frappes pakistanaises sur Kaboul ou Kandahar",
+          "en": "Pakistani strikes on Kabul or Kandahar"
+        },
+        {
+          "fr": "Fermeture prolongée des points de passage de Torkham et Chaman",
+          "en": "Prolonged closure of the Torkham and Chaman crossings"
+        }
+      ],
+      "rupture": {
+        "fr": "Offensive terrestre et guerre déclarée entre les deux armées.",
+        "en": "Ground offensive and declared war between the two armies."
+      },
+      "implications": {
+        "business": {
+          "fr": "Commerce et transit vers l'Asie centrale bloqués ; projets miniers et d'infrastructure de l'ouest pakistanais exposés.",
+          "en": "Trade and transit to Central Asia blocked; mining and infrastructure projects in western Pakistan exposed."
+        },
+        "travel": {
+          "fr": "Afghanistan et zones frontalières pakistanaises à proscrire.",
+          "en": "Afghanistan and Pakistani border areas off limits."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Revoir les routes logistiques terrestres vers l'Afghanistan et l'Asie centrale.",
+            "en": "Review overland logistics routes to Afghanistan and Central Asia."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Aucun déplacement près de la frontière ; vols vers Kaboul à éviter.",
+            "en": "No travel near the border; avoid flights to Kabul."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "industry",
+        "aviation",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "attack"
+      ],
+      "links": [
+        "sas-pakmilitancy",
+        "sas-indopak"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "sas-pakmilitancy",
+      "family": "security",
+      "also": [
+        "economy"
+      ],
+      "title": {
+        "fr": "Pakistan : insurrections du TTP et des séparatistes baloutches",
+        "en": "Pakistan: TTP and Baloch separatist insurgencies"
+      },
+      "summary": {
+        "fr": "La violence armée au Pakistan est à son plus haut depuis plus de dix ans : le TTP et ses alliés frappent l'armée et la police dans le Khyber Pakhtunkhwa, les séparatistes baloutches multiplient les attaques complexes (otages, trains, chantiers). Les projets étrangers sont visés : le 5 décembre 2026, l'attaque du camp de Reko Diq (Barrick) a tué huit personnes, dont trois étrangers.",
+        "en": "Armed violence in Pakistan is at its highest in more than a decade: the TTP and its allies hit the army and police in Khyber Pakhtunkhwa, while Baloch separatists stage more complex attacks (hostages, trains, work sites). Foreign projects are targeted: on 5 December 2026, the attack on the Reko Diq camp (Barrick) killed eight people, including three foreigners."
+      },
+      "drivers": [
+        "terrorism",
+        "armed_conflict",
+        "organised_crime"
+      ],
+      "likelihood": 5,
+      "impact": {
+        "business": 4,
+        "travel": 5
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "5 décembre 2026 : attaque revendiquée par le BLF contre le camp de la mine de Reko Diq ; 8 morts dont un Australien et deux Sud-Africains, 23 ouvriers pris en otage, sept assaillants tués par les forces spéciales.",
+          "en": "5 December 2026: BLF-claimed attack on the Reko Diq mine camp; 8 dead including one Australian and two South Africans, 23 workers taken hostage, seven attackers killed by special forces.",
+          "src": [
+            "lwj_afpak_dec26"
+          ],
+          "d": "2026-12-10"
+        },
+        {
+          "fr": "Juillet 2026 : 42 morts dans des attaques de combattants au Baloutchistan, selon l'armée pakistanaise.",
+          "en": "July 2026: 42 killed in fighters' attacks in Balochistan, according to Pakistan's military.",
+          "src": [
+            "aj_baloch_jul26"
+          ],
+          "d": "2026-07-08"
+        },
+        {
+          "fr": "2025 : plus de 4 000 morts dans les provinces frontalières, environ 700 attaques du TTP, engins explosifs baloutches +65 % ; premier attentat-suicide à Islamabad depuis dix ans (novembre).",
+          "en": "2025: more than 4,000 killed in the frontier provinces, about 700 TTP attacks, Baloch IED attacks up 65%; first suicide bombing in Islamabad in a decade (November).",
+          "src": [
+            "acled_pak_dec25"
+          ],
+          "d": "2025-12-11"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Attentat dans une grande ville (Islamabad, Lahore, Karachi)",
+          "en": "Attack in a major city (Islamabad, Lahore, Karachi)"
+        },
+        {
+          "fr": "Attaque contre des ressortissants ou des projets chinois et occidentaux",
+          "en": "Attack on Chinese or Western nationals or projects"
+        }
+      ],
+      "rupture": {
+        "fr": "Campagne d'attentats dans le Pendjab et le Sind, enlèvements d'étrangers.",
+        "en": "Bombing campaign in Punjab and Sindh, kidnapping of foreigners."
+      },
+      "implications": {
+        "business": {
+          "fr": "Chantiers miniers, énergétiques et du corridor sino-pakistanais très exposés ; escorte armée nécessaire.",
+          "en": "Mining, energy and China-Pakistan corridor sites highly exposed; armed escort needed."
+        },
+        "travel": {
+          "fr": "Khyber Pakhtunkhwa et Baloutchistan à proscrire ; vigilance dans les grandes villes.",
+          "en": "Khyber Pakhtunkhwa and Balochistan off limits; vigilance in major cities."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Audit de sûreté des sites, protection des camps et des convois, plans d'extraction.",
+            "en": "Security audit of sites, protection of camps and convoys, extraction plans."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Déplacements à Karachi, Lahore et Islamabad seulement, avec un dispositif de sûreté.",
+            "en": "Travel to Karachi, Lahore and Islamabad only, with security arrangements."
+          }
+        ]
+      },
+      "sectors": [
+        "industry",
+        "energy",
+        "construction",
+        "all"
+      ],
+      "live": [
+        "terrorism",
+        "attack",
+        "crime"
+      ],
+      "links": [
+        "sas-afpak"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "sas-indopak",
+      "family": "geopolitics",
+      "also": [
+        "security"
+      ],
+      "title": {
+        "fr": "Inde et Pakistan : la crise toujours à portée",
+        "en": "India and Pakistan: crisis always within reach"
+      },
+      "summary": {
+        "fr": "Depuis l'attentat de Pahalgam et les frappes indiennes de mai 2025 (opération Sindoor), les relations sont gelées et le traité de l'Indus suspendu. En 2026, les incidents restent isolés (tirs à la frontière en octobre) mais Islamabad accuse New Delhi de soutenir les séparatistes baloutches, notamment après l'attaque de Reko Diq. Un attentat majeur au Cachemire relancerait l'escalade.",
+        "en": "Since the Pahalgam attack and India's May 2025 strikes (Operation Sindoor), relations have been frozen and the Indus treaty suspended. In 2026 incidents remain isolated (border shooting in October), but Islamabad accuses New Delhi of backing Baloch separatists, notably after the Reko Diq attack. A major attack in Kashmir would revive escalation."
+      },
+      "drivers": [
+        "armed_conflict",
+        "terrorism"
+      ],
+      "likelihood": 2,
+      "impact": {
+        "business": 5,
+        "travel": 4
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "7 décembre 2026 : le Pakistan accuse le renseignement indien d'avoir orchestré l'attaque de la mine au Baloutchistan ; 2 octobre : deux civils pakistanais tués par des gardes-frontières indiens (secteur de Bedian).",
+          "en": "7 December 2026: Pakistan accuses Indian intelligence of orchestrating the Balochistan mine attack; 2 October: two Pakistani civilians killed by Indian border guards (Bedian sector).",
+          "src": [
+            "cfr_indopak"
+          ],
+          "d": "2026-12-10"
+        },
+        {
+          "fr": "Décembre 2026 : Islamabad affirme avoir tué trois officiers du renseignement indien lors de frappes en Afghanistan ; New Delhi dément toute implication.",
+          "en": "December 2026: Islamabad claims to have killed three Indian intelligence officers in strikes in Afghanistan; New Delhi denies any involvement.",
+          "src": [
+            "lwj_afpak_dec26"
+          ],
+          "d": "2026-12-10"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Attentat de masse au Cachemire ou dans une grande ville indienne",
+          "en": "Mass-casualty attack in Kashmir or a major Indian city"
+        },
+        {
+          "fr": "Tirs sur la ligne de contrôle, fermeture d'espaces aériens",
+          "en": "Fire along the Line of Control, airspace closures"
+        }
+      ],
+      "rupture": {
+        "fr": "Frappes croisées entre puissances nucléaires, fermeture des espaces aériens des deux pays.",
+        "en": "Cross-strikes between nuclear powers, closure of both countries' airspace."
+      },
+      "implications": {
+        "business": {
+          "fr": "Chaînes d'approvisionnement et vols régionaux perturbés en cas de crise ; échanges bilatéraux quasi nuls.",
+          "en": "Supply chains and regional flights disrupted in a crisis; bilateral trade near zero."
+        },
+        "travel": {
+          "fr": "Cachemire et zones frontalières à éviter ; itinéraires aériens rallongés en cas de crise.",
+          "en": "Avoid Kashmir and border areas; longer flight routes in a crisis."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Prévoir des itinéraires de repli hors des espaces aériens indien et pakistanais.",
+            "en": "Plan fallback routes avoiding Indian and Pakistani airspace."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Suivre les avis officiels après tout attentat au Cachemire.",
+            "en": "Check official advice after any attack in Kashmir."
+          }
+        ]
+      },
+      "sectors": [
+        "aviation",
+        "logistics",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "terrorism"
+      ],
+      "links": [
+        "sas-pakmilitancy",
+        "sas-afpak"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "sas-bangladesh",
+      "family": "political",
+      "also": [
+        "security",
+        "social"
+      ],
+      "title": {
+        "fr": "Bangladesh : violences politiques autour du retour de Sheikh Hasina",
+        "en": "Bangladesh: political violence around Sheikh Hasina's return"
+      },
+      "summary": {
+        "fr": "Le gouvernement du BNP (Premier ministre Tarique Rahman) affronte la Ligue Awami, interdite, dont les partisans multiplient manifestations, bombes artisanales et incendies. L'annonce par Sheikh Hasina, réfugiée en Inde et condamnée à mort par contumace, d'un retour en décembre a mis les forces de sécurité en alerte maximale.",
+        "en": "The BNP government (Prime Minister Tarique Rahman) faces the banned Awami League, whose supporters are stepping up protests, crude bombs and arson. Sheikh Hasina, who fled to India and was sentenced to death in absentia, has announced a return in December, putting security forces on maximum alert."
+      },
+      "drivers": [
+        "mobilisation",
+        "gov_stability",
+        "elections"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 3,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "13 décembre 2026 : deux bombes artisanales explosent dans le Secrétariat, à Dacca ; près de 12 000 cadres et militants de la Ligue Awami arrêtés en novembre ; frontière sud-ouest en alerte maximale.",
+          "en": "13 December 2026: two crude bombs explode inside the Secretariat in Dhaka; nearly 12,000 Awami League leaders and activists arrested in November; south-western border on maximum alert.",
+          "src": [
+            "print_bd_dec26"
+          ],
+          "d": "2026-12-14"
+        },
+        {
+          "fr": "Octobre 2026 : note du ministère britannique de l'Intérieur sur la situation politique du Bangladesh.",
+          "en": "October 2026: UK Home Office note on Bangladesh's political situation.",
+          "src": [
+            "ukho_bd_oct26"
+          ],
+          "d": "2026-10-15"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Retour effectif de Sheikh Hasina et réactions de rue",
+          "en": "Sheikh Hasina's actual return and street reactions"
+        },
+        {
+          "fr": "Grèves générales (hartals) et blocages de routes",
+          "en": "General strikes (hartals) and road blockades"
+        }
+      ],
+      "rupture": {
+        "fr": "Affrontements de masse et couvre-feu national ; coupure d'Internet.",
+        "en": "Mass clashes and nationwide curfew; Internet shutdown."
+      },
+      "implications": {
+        "business": {
+          "fr": "Usines textiles et logistique exposées aux grèves, aux blocages et aux incendies.",
+          "en": "Garment factories and logistics exposed to strikes, blockades and arson."
+        },
+        "travel": {
+          "fr": "Éviter les rassemblements politiques ; déplacements à Dacca à planifier au jour le jour.",
+          "en": "Avoid political rallies; plan Dhaka travel day by day."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Préparer la continuité d'activité en cas de hartal ou de couvre-feu.",
+            "en": "Prepare business continuity for hartals or curfews."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Vérifier chaque matin les appels à la grève et les manifestations.",
+            "en": "Check strike calls and protests every morning."
+          }
+        ]
+      },
+      "sectors": [
+        "industry",
+        "logistics",
+        "all"
+      ],
+      "live": [
+        "unrest",
+        "attack"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "sas-manipur",
+      "family": "security",
+      "also": [
+        "social"
+      ],
+      "title": {
+        "fr": "Inde du Nord-Est : le conflit du Manipur ne retombe pas",
+        "en": "North-East India: the Manipur conflict persists"
+      },
+      "summary": {
+        "fr": "Le conflit entre Meiteis et Kukis, ouvert en mai 2023 (plus de 260 morts, plus de 60 000 déplacés), s'est doublé depuis février 2026 d'affrontements entre Kukis et Nagas (enlèvements, meurtres). New Delhi redéploie au Manipur des unités d'élite libérées par le recul de la guérilla maoïste en Inde centrale.",
+        "en": "The conflict between Meiteis and Kukis, which began in May 2023 (more than 260 dead, more than 60,000 displaced), has since February 2026 been compounded by clashes between Kukis and Nagas (kidnappings, killings). New Delhi is redeploying to Manipur elite units freed up by the decline of the Maoist insurgency in central India."
+      },
+      "drivers": [
+        "armed_conflict",
+        "polarisation",
+        "displacement"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 2,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "Juin 2026 : deux bataillons CoBRA (près de 2 000 hommes) envoyés au Manipur ; au moins 20 otages kukis et nagas enlevés le 13 mai introuvables ; trois Kukis tués le 5 juin dans le district de Kangpokpi.",
+          "en": "June 2026: two CoBRA battalions (nearly 2,000 personnel) sent to Manipur; at least 20 Kuki and Naga hostages taken on 13 May still missing; three Kukis killed on 5 June in Kangpokpi district.",
+          "src": [
+            "dh_manipur_jun26"
+          ],
+          "d": "2026-06-08"
+        },
+        {
+          "fr": "Juin 2026 : le ministère de l'Intérieur détourne des unités de la lutte anti-maoïste vers le Manipur.",
+          "en": "June 2026: the Home Ministry diverts units from anti-Maoist operations to Manipur.",
+          "src": [
+            "print_manipur26"
+          ],
+          "d": "2026-06-10"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Blocus des routes nationales vers Imphal",
+          "en": "Blockades of national highways to Imphal"
+        },
+        {
+          "fr": "Nouvelles prises d'otages entre communautés",
+          "en": "New hostage-taking between communities"
+        }
+      ],
+      "rupture": {
+        "fr": "Embrasement communautaire étendu aux États voisins (Nagaland, Mizoram).",
+        "en": "Communal violence spreading to neighbouring states (Nagaland, Mizoram)."
+      },
+      "implications": {
+        "business": {
+          "fr": "Approvisionnement et projets du Nord-Est perturbés par les blocus.",
+          "en": "Supplies and projects in the North-East disrupted by blockades."
+        },
+        "travel": {
+          "fr": "Manipur déconseillé ; permis spéciaux pour les étrangers.",
+          "en": "Manipur advised against; special permits for foreigners."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Prévoir des stocks et des itinéraires alternatifs pour les sites du Nord-Est.",
+            "en": "Plan stocks and alternative routes for North-East sites."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Éviter le Manipur ; vérifier les blocus routiers avant tout trajet au Nord-Est.",
+            "en": "Avoid Manipur; check road blockades before any North-East trip."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "public",
+        "all"
+      ],
+      "live": [
+        "armed_conflict",
+        "unrest"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "sas-nepal",
+      "family": "political",
+      "also": [
+        "social"
+      ],
+      "title": {
+        "fr": "Népal : un pouvoir neuf issu de la révolte de la jeunesse",
+        "en": "Nepal: new power born of the youth revolt"
+      },
+      "summary": {
+        "fr": "Six mois après la révolte de la « génération Z » (septembre 2025 : 77 morts, Parlement incendié, chute du gouvernement Oli), les élections du 5 mars 2026 ont donné une majorité absolue au RSP de Balendra Shah, ancien maire de Katmandou. Les attentes de la jeunesse (emploi, corruption) restent fortes : une déception pourrait ramener la rue.",
+        "en": "Six months after the \"Gen Z\" revolt (September 2025: 77 dead, parliament burned, Oli government toppled), the 5 March 2026 elections gave an absolute majority to Balendra Shah's RSP; Shah is a former mayor of Kathmandu. Young people's expectations (jobs, corruption) remain high: disappointment could bring protesters back to the streets."
+      },
+      "drivers": [
+        "mobilisation",
+        "gov_stability",
+        "elections"
+      ],
+      "likelihood": 2,
+      "impact": {
+        "business": 2,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": -1,
+      "confidence": "low",
+      "signals": [
+        {
+          "fr": "5 mars 2026 : le RSP remporte 182 sièges sur 275, première majorité d'un seul parti depuis des décennies ; participation de 60 %.",
+          "en": "5 March 2026: the RSP wins 182 of 275 seats, the first single-party majority in decades; 60% turnout.",
+          "src": [
+            "bbc_nepal_mar26"
+          ],
+          "d": "2026-03-07"
+        },
+        {
+          "fr": "Mars 2026 : analyse du Congrès américain sur les élections législatives népalaises.",
+          "en": "March 2026: US Congressional Research Service analysis of Nepal's parliamentary elections.",
+          "src": [
+            "crs_nepal_mar26"
+          ],
+          "d": "2026-03-31"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Manifestations de jeunes à Katmandou",
+          "en": "Youth protests in Kathmandu"
+        },
+        {
+          "fr": "Mesures contre les réseaux sociaux",
+          "en": "Measures against social media"
+        }
+      ],
+      "rupture": {
+        "fr": "Nouvelle révolte urbaine et retour de la violence d'État.",
+        "en": "New urban revolt and return of state violence."
+      },
+      "implications": {
+        "business": {
+          "fr": "Climat d'affaires en amélioration, mais administration en recomposition.",
+          "en": "Business climate improving but administration being reshaped."
+        },
+        "travel": {
+          "fr": "Pays fréquentable ; éviter les manifestations à Katmandou.",
+          "en": "Country accessible; avoid protests in Kathmandu."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Suivre les réformes et les appels à manifester.",
+            "en": "Follow reforms and protest calls."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Éviter les rassemblements ; s'informer avant les déplacements en ville.",
+            "en": "Avoid gatherings; check before city travel."
+          }
+        ]
+      },
+      "sectors": [
+        "tourism",
+        "public",
+        "all"
+      ],
+      "live": [
+        "unrest"
+      ],
+      "links": [],
+      "reviewed": "2026-12-17"
+    }
+  ],
+  "reviewed": "2026-12-17"
 }
