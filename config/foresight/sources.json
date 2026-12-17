@@ -2313,5 +2313,69 @@
     "d": "2026-01",
     "kind": "report",
     "rel": "B"
+  },
+  "crs_ve_dec26": {
+    "t": "Report to Congress on Venezuela's Post-Maduro Political Transition and U.S. Policy",
+    "pub": "USNI News (Congressional Research Service)",
+    "url": "https://news.usni.org/2026/12/01/report-to-congress-on-venezuelas-post-maduro-political-transition-and-u-s-policy",
+    "d": "2026-12-01",
+    "kind": "official",
+    "rel": "A"
+  },
+  "aj_ve_jan26": {
+    "t": "'Remote coercion': What has US approach been since abduction of Maduro?",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2026/1/24/remote-coercion-what-has-us-approach-been-since-abduction-of-maduro",
+    "d": "2026-01-24",
+    "kind": "press",
+    "rel": "B"
+  },
+  "star_co_jun26": {
+    "t": "Colombia presidential vote centers on security, after armed groups expand",
+    "pub": "The Star (Reuters)",
+    "url": "https://www.thestar.com.my/news/world/2026/06/19/colombia-presidential-vote-centers-on-security-after-armed-groups-expand",
+    "d": "2026-06-18",
+    "kind": "press",
+    "rel": "B"
+  },
+  "opb_co_aug26": {
+    "t": "Colombia's new president vows to remake the country — and challenge rebel groups",
+    "pub": "NPR (OPB)",
+    "url": "https://www.opb.org/article/2026/08/08/colombias-political-pendulum-swings-right-as-de-la-espriella-is-sworn-in/",
+    "d": "2026-08-08",
+    "kind": "press",
+    "rel": "B"
+  },
+  "aj_ec_apr26": {
+    "t": "Ecuador claims 28% drop in homicides amid concerns over anti-crime campaign",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2026/4/1/ecuador-claims-28-drop-in-homicides-amid-concerns-over-anti-crime-campaign",
+    "d": "2026-04-01",
+    "kind": "press",
+    "rel": "B"
+  },
+  "acled_ec26": {
+    "t": "Pressure rises on Ecuador's government to rein in escalating gang violence",
+    "pub": "ACLED",
+    "url": "https://acleddata.com/report/pressure-rises-ecuadors-government-rein-escalating-gang-violence",
+    "d": "2026",
+    "kind": "data",
+    "rel": "A"
+  },
+  "aj_br_oct26": {
+    "t": "Lula holds off far right with victory in Brazil presidential election",
+    "pub": "Al Jazeera",
+    "url": "https://aljazeera.com/news/2026/10/26/lula-holds-off-far-right-with-victory-in-brazil-presidential-election",
+    "d": "2026-10-26",
+    "kind": "press",
+    "rel": "B"
+  },
+  "gitoc_br26": {
+    "t": "The perilous fallout from Brazil's deadliest police raid",
+    "pub": "Global Initiative Against Transnational Organized Crime",
+    "url": "https://globalinitiative.net/analysis/the-perilous-fallout-from-brazils-deadliest-police-raid/",
+    "d": "2026",
+    "kind": "report",
+    "rel": "B"
   }
 }
