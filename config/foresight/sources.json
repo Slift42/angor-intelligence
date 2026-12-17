@@ -2121,5 +2121,69 @@
     "d": "2026-11-27",
     "kind": "press",
     "rel": "B"
+  },
+  "md_taiwan_nov26": {
+    "t": "Could China Blockade Taiwan? Naval Drills Raise Fears of a Wider Indo-Pacific Crisis",
+    "pub": "Modern Diplomacy",
+    "url": "https://moderndiplomacy.eu/2026/11/13/could-china-blockade-taiwan-naval-drills-raise-fears-of-a-wider-indo-pacific-crisis/",
+    "d": "2026-11-13",
+    "kind": "press",
+    "rel": "C"
+  },
+  "usni_taiwan_dec25": {
+    "t": "China Launches Blockade Drills Around Taiwan in Protest of U.S. Arms Sales",
+    "pub": "USNI News",
+    "url": "https://news.usni.org/2025/12/29/china-launches-blockade-drills-around-taiwan-in-protest-of-u-s-arms-sales",
+    "d": "2025-12-29",
+    "kind": "press",
+    "rel": "B"
+  },
+  "asiatimes_jpcn_sep26": {
+    "t": "China's pressure campaign against Japan is backfiring badly",
+    "pub": "Asia Times",
+    "url": "https://asiatimes.com/2026/09/chinas-pressure-campaign-against-japan-is-backfiring-badly/",
+    "d": "2026-09-03",
+    "kind": "press",
+    "rel": "B"
+  },
+  "iris_jpcn_nov26": {
+    "t": "Japan at the 2026 APEC summit: diplomatic coldness that reveals the extent of Sino-Japanese tensions",
+    "pub": "IRIS",
+    "url": "https://www.iris-france.org/en/japan-at-the-2026-apec-summit-diplomatic-coldness-that-reveals-the-extent-of-sino-japanese-tensions/",
+    "d": "2026-11",
+    "kind": "report",
+    "rel": "B"
+  },
+  "aj_dprk_dec26": {
+    "t": "North Korea spends second day launching ballistic missiles",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2026/12/10/north-korea-spends-second-day-launching-ballistic-missiles",
+    "d": "2026-12-10",
+    "kind": "press",
+    "rel": "B"
+  },
+  "scmp_dprk_dec26": {
+    "t": "North Korea fires ballistic missiles for second straight day, Seoul says",
+    "pub": "South China Morning Post",
+    "url": "https://www.scmp.com/news/asia/east-asia/article/3377595/north-korea-fires-ballistic-missiles-second-straight-day-seoul",
+    "d": "2026-12-10",
+    "kind": "press",
+    "rel": "B"
+  },
+  "hrw_cn_exit_sep26": {
+    "t": "China: New Border Decree Curtails Right to Leave",
+    "pub": "Human Rights Watch",
+    "url": "https://www.hrw.org/news/2026/09/16/china-new-border-decree-curtails-right-to-leave",
+    "d": "2026-09-16",
+    "kind": "ngo",
+    "rel": "B"
+  },
+  "dla_cn_exit_aug26": {
+    "t": "China's new exit and entry regulation: What multinational companies need to know",
+    "pub": "DLA Piper",
+    "url": "https://www.dlapiper.com/en-ae/insights/publications/2026/08/china-s-new-exit-and-entry-regulation-what-multinational-companies-need-to-know",
+    "d": "2026-08-04",
+    "kind": "report",
+    "rel": "B"
   }
 }
