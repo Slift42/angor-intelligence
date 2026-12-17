@@ -9,7 +9,7 @@ Chaque connecteur est un module qui expose :
 Pour ajouter une source : créer un module ici, l'ajouter à REGISTRY,
 puis déclarer la source dans config/sources.json (avec "enabled": true).
 """
-from . import (acled, au_advisories, bison_fute, bmkg, ca_advisories, cisa_kev, cloudflare_radar, de_advisories, easa_czib,
+from . import (acled, au_advisories, bison_fute, bmkg, ca_advisories, cap_carte, cisa_kev, cloudflare_radar, de_advisories, easa_czib,
                emsc, eonet, faa_restrictions, fr_advisories, gdacs, gdelt_events, geonet, gnews, inmet, ioda, jsonapi, jtwc, marad_msci,
                meteoalarm, nga_asam, nws, official_rss, outlet_feeds, outlets, paho_alerts, recaap_alerts, reliefweb,
                bluesky, mastodon, rss, telegram, tw_cdc, wikipedia_events, youtube, uk_advisories, us_advisories, usgs, vigicrues, who_don)
@@ -53,6 +53,7 @@ REGISTRY = {
     "mastodon": mastodon,  # v0.97 : comptes Mastodon publics (flux RSS de chaque compte)
     "youtube": youtube,    # v0.97 : chaînes d'information YouTube (API officielle, clé gratuite YOUTUBE_API_KEY)
     "wikipedia_events": wikipedia_events,   # v0.97 : Wikipédia « Current events » (faits sourcés du jour)
+    "cap_carte": cap_carte,                 # v0.108 : vigilances CAP du monde (OMM) orange et rouge sur la carte
     "reliefweb": reliefweb,  # ONU OCHA – rapports humanitaires par pays (nom d'application requis)
     "jsonapi": jsonapi,  # générique : API JSON authentifiée (sources payantes)
     "acled": acled,      # exemple de source sous licence (désactivée par défaut)

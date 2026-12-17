@@ -244,7 +244,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   depuis le cloud : à essayer sur le PC (`python -c "import requests;print(requests.get('https://reliefweb.int/disasters/rss.xml').text[:500])"`).
 - Amérique latine, météo (suite de l'INMET, 09/12) : même traitement pour le SMN argentin, le SMN mexicain (CONAGUA),
   le SENAMHI péruvien et la DMC chilienne s'ils publient un flux CAP public ; mieux, un connecteur générique « CAP vers
-  la carte » qui réutilise le registre de `cap_monde.py` (orange et rouge seulement, hors Europe et États-Unis déjà
+  la carte » (✅ v0.108 : `cap_carte`) qui réutilise le registre de `cap_monde.py` (orange et rouge seulement, hors Europe et États-Unis déjà
   couverts), pour respecter l'axe D (pas de source mono-pays sans équivalent mondial).
 - Cyclones (séance du 10/12, JTWC fait en v0.58) : ✅ v0.107 trace des positions d'un cyclone (une preuve par point
   de passage) pour que la vérification de `TEMPETE_MONDE` voie un typhon passé près d'une ville puis éloigné ;
