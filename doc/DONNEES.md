@@ -179,6 +179,14 @@ planter (l'historique se reconstitue en quelques collectes, les référentiels s
 | `provider_requests` | Demandes de devis (message, catégorie, pays, période, statut) | demandeur, prestataire concerné, admin |
 | Stockage | `provider-media` (public, photos 5 Mo), `provider-docs` (privé, 10 Mo) ; dossier = identifiant de la fiche | règles sur `storage.objects` |
 
+### Préférences d'alerte d'un compte (`profiles.prefs`, v0.100)
+
+| Clé | Valeurs | Défaut |
+|---|---|---|
+| `site_alerts` | `email` ou `off` : e-mail dès qu'un événement est détecté près d'un site, trajet ou point d'intérêt du compte | `off` |
+| `site_alert_min` | 2, 3 ou 4 : gravité minimale de ces alertes, e-mail et webhook | 3 (4 si `alert_min_severity` vaut 4) |
+| `site_alert_groups` | liste de clés de `model.GROUPS` (`security`, `political`, `natural`, `health`, `infrastructure`, `diplomatic`) | vide = toutes |
+
 ### Message envoyé à un webhook libre (v0.83, `version: 1`)
 
 `POST` JSON, réponse 2xx attendue en 10 secondes, aucune redirection suivie ; en cas d'échec, nouvel essai au passage suivant

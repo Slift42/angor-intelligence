@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 17/12/2026 | P0 n° 9 | **Alertes près des sites, par compte** : e-mail, gravité minimale et familles de risque, communes à Teams, Slack et au webhook (v0.100). 11 médias africains ajoutés (CG, DJ, GM, GW, KM, LS) ; tableau de couverture non lu (adresse angor.fr refusée à la séance) | « Séance autonome 2026-12-17 : alertes près des sites par e-mail (P0 n° 9) » |
 | 16/12/2026 (12 h) | P0 n° 6 | **Jeu de test de 100 fiches**, partie Claude : tirage varié, classeur Excel à corriger, import contrôlé, mesure par le robot (une ligne par mois), rubrique de la page « Fiabilité mesurée » (v0.84). Reste la relecture par Stef (≈ 1 h). Aucune source ajoutée | « Séance autonome 2026-12-16 : jeu de test de 100 fiches relues à la main (P0 n° 6) » |
 | 16/12/2026 | P0 n° 3 | **Teams, Slack, webhook** : un canal par compte (« Mon compte »), alertes graves près des sites et « Mon briefing », message de confirmation, état du dernier envoi, adresse gardée secrète (v0.83). Aucune source ajoutée | « Séance autonome 2026-12-16 : alertes et synthèse dans Teams, Slack ou un webhook (P0 n° 3) » |
 | 15/12/2026 (12 h) | P0 n° 2 | Synthèse programmée : « Mon briefing » par e-mail, chaque matin ou chaque lundi, réglage par compte, désactivé par défaut (v0.79). Ligne 4 (veille des sources) : PR n° 57, fusionnée (v0.78). Aucune source ajoutée | « Séance autonome 2026-12-15 : synthèse programmée par e-mail » |
@@ -91,7 +92,8 @@ Sprint 1 (16 → 31 décembre)
 8. ✅ v0.81 – 🤖 **Palette Ctrl+K** (idée World Monitor) : une recherche unique pays, villes, événements, sites, chaînes, onglets.
 
 Sprint 2 (janvier)
-9. 🤖 **Alertes par point d'intérêt côté serveur**, par compte (catégories, gravité minimale) ; e-mail et webhook.
+9. ✅ v0.100 (17/12) – 🤖 **Alertes par point d'intérêt côté serveur** (`veille/alertes_sites.py`), par compte (catégories, gravité
+   minimale) ; e-mail et webhook. Suite possible : heures calmes, gravité et familles par site ordinaire (un point d'intérêt les a déjà).
 10. 🤖 **Import des sites en CSV** (nom, adresse ou coordonnées, rayon, type) avec géocodage et aperçu avant import.
 11. 🤖 **Seconde lecture par l'IA** des fiches graves (gravité ≥ 3) non recoupées : relecture du résumé de l'article,
     gravité et lieu corrigés ; plafond de dépense ; mesure de l'effet sur le jeu de test.
@@ -272,6 +274,9 @@ revue/Jeu_de_test_AAAA-MM.xlsx` (nom affiché par la commande), puis `publier.ba
 un canal dans « Mon compte » et vérifier l'arrivée du message de confirmation. Politique de confidentialité : ajouter le
 canal relié (texte proposé dans la PR).
 
+**Alertes près des sites par e-mail (v0.100)** : mêmes secrets que la synthèse, aucun SQL. « Mon compte » → Préférences → Alertes
+près de mes sites → « Dès qu'un événement est détecté », avec au moins un site enregistré dans le compte.
+
 **Synthèse par e-mail (v0.79)** : secrets `SMTP_*` et `SMTP_FROM` (étape 2 ci-dessous) et `SUPABASE_SERVICE_KEY` présents,
 puis choisir « Chaque matin » dans « Mon compte » et vérifier la réception le lendemain. Aucun SQL à exécuter.
 
@@ -331,7 +336,7 @@ succès par d'autres outils ouverts.
 | Région | Sources | Détail |
 |---|---|---|
 | Monde | 6 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12), CIDRAP santé (10/12, 4 flux), JTWC cyclones Asie, océan Indien, hémisphère Sud (10/12), PAM prix des marchés via HDX HAPI (11/12 ; ≈ 90 pays, surtout Afrique, Moyen-Orient, Asie, Amérique latine) |
-| Afrique | 1 | NCDC, Nigeria, bulletins épidémiques (canal Telegram officiel, 14/12) |
+| Afrique | 12 | NCDC, Nigeria, bulletins épidémiques (canal Telegram officiel, 14/12) ; 11 médias au catalogue (17/12) : Comores 2, Congo-Brazzaville 1, Djibouti 1, Gambie 3, Guinée-Bissau 2, Lesotho 2 |
 | Amérique latine | 1 | INMET, Brésil (09/12) |
 | Asie | 4 | HKCERT, Hong Kong (07/12) ; CDC de Taïwan, veille épidémique mondiale et avis aux voyageurs (08/12) ; BMKG, Indonésie (09/12) |
 | Moyen-Orient | 0 | |

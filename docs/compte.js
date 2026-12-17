@@ -17,6 +17,10 @@
   let mode = QS.get('type') === 'provider' || QS.get('mode') === 'signup' ? 'signup' : 'login';
   let accType = QS.get('type') === 'provider' ? 'provider' : 'client';   // type de compte choisi à l'inscription
 
+  // v0.100 : familles de risque des alertes près des sites (clés de GROUPS, veille/model.py)
+  const SITE_GROUPS = [['security', 'Sécurité'], ['political', 'Politique et troubles'], ['natural', 'Météo et nature'], ['health', 'Santé'],
+    ['infrastructure', 'Infrastructures et cyber'], ['diplomatic', 'Diplomatie']];
+
   function msg(el, text, kind) { el.innerHTML = text ? `<div class="msg ${kind || 'err'}">${esc(text)}</div>` : ''; }
   // v0.37 : renvoi de l'e-mail de confirmation (lien expiré, perdu, ou « adresse non confirmée » à la connexion)
   function resendBox(el, email) {
@@ -146,6 +150,11 @@
       <h3 id="seuils" style="scroll-margin-top:72px">Alertes de seuil sur mes pays</h3>
       <label class="f" style="max-width:320px">Me prévenir<select class="i" name="threshold_alerts"><option value="off">Jamais</option><option value="email">Par e-mail</option><option value="webhook">Dans Teams, Slack ou le webhook</option><option value="both">Les deux</option></select></label>
       <p class="hint">Sans attendre la synthèse : quand le niveau de risque d'un pays suivi (ou d'un pays de vos sites) monte ou baisse, ou quand sa tendance passe « en hausse ». Un seul message par passage du robot, regroupant les pays concernés. Pour Teams, Slack ou un webhook, reliez d'abord votre canal ci-dessous.</p>
+      <h3 id="alertes-sites" style="scroll-margin-top:72px">Alertes près de mes sites</h3>
+      <div class="grid2"><label class="f">Par e-mail<select class="i" name="site_alerts"><option value="off">Jamais</option><option value="email">Dès qu'un événement est détecté</option></select></label>
+      <label class="f">À partir de quelle gravité<select class="i" name="site_alert_min"><option value="2">Modérée et plus</option><option value="3">Élevée et plus</option><option value="4">Critique uniquement</option></select></label></div>
+      <div class="row" id="site-groups" role="group" aria-label="Familles de risque">${SITE_GROUPS.map(([k, l]) => `<label class="switch"><input type="checkbox" value="${k}"><span>${l}</span></label>`).join('')}</div>
+      <p class="hint">Événements dans le rayon des sites, trajets et points d'intérêt enregistrés dans votre compte. Un e-mail regroupe les nouveautés : au plus un par heure, sauf événement critique. La gravité et les familles valent aussi pour Teams, Slack et le webhook. Un point d'intérêt garde en plus ses propres réglages. Aucune famille cochée = toutes.</p>
       <button class="btn primary" type="submit">Enregistrer les préférences</button>
       <p class="hint">Vos préférences s'appliquent sur tous vos appareils (téléphone, ordinateur) à la prochaine ouverture de la carte.</p></form>
     <div class="card" id="webhook" style="scroll-margin-top:72px"><h2>Teams, Slack, webhook</h2><div id="m-hook"></div><div id="hook-body" class="hint">Chargement…</div></div>
@@ -170,7 +179,11 @@
     fp.alert_min_severity.value = String(prefs.alert_min_severity || 3);
     fp.brief_email.value = ['daily', 'weekly'].includes(prefs.brief_email) ? prefs.brief_email : 'off';   // v0.79 : jamais activée d'office
     fp.threshold_alerts.value = ['email', 'webhook', 'both'].includes(prefs.threshold_alerts) ? prefs.threshold_alerts : 'off';   // v0.85
-    if (location.hash === '#synthese' || location.hash === '#seuils') $(location.hash).scrollIntoView();   // lien « arrêter » des e-mails
+    fp.site_alerts.value = prefs.site_alerts === 'email' ? 'email' : 'off';   // v0.100 : jamais activées d'office
+    fp.site_alert_min.value = ['2', '3', '4'].includes(String(prefs.site_alert_min)) ? String(prefs.site_alert_min) : String(prefs.alert_min_severity) === '4' ? '4' : '3';
+    const groupBoxes = [...document.querySelectorAll('#site-groups input')], saved = Array.isArray(prefs.site_alert_groups) ? prefs.site_alert_groups : [];
+    groupBoxes.forEach(b => { b.checked = !saved.length || saved.includes(b.value); });
+    if (['#synthese', '#seuils', '#alertes-sites'].includes(location.hash)) $(location.hash).scrollIntoView();   // lien « arrêter » des e-mails
     let watchList = watch.slice(), travel = (prefs.travel_countries || []).slice();
     const redrawChips = () => { $('#watch').innerHTML = chips(watchList, 'w'); $('#travel').innerHTML = chips(travel, 't'); };
     $('#add-watch').addEventListener('change', ev => { if (ev.target.value && !watchList.includes(ev.target.value)) watchList.push(ev.target.value); ev.target.value = ''; redrawChips(); });
@@ -183,7 +196,9 @@
     fp.addEventListener('submit', async ev => {
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(fp).entries());
-      const np = Object.assign({}, prefs, { lang: d.lang, theme: d.theme || null, hours: +d.hours, basemap: d.basemap, base_country: d.base_country || null,
+      const groups = groupBoxes.filter(b => b.checked).map(b => b.value);
+      const np = Object.assign({}, prefs, { site_alerts: d.site_alerts, site_alert_min: +d.site_alert_min,
+        site_alert_groups: groups.length === groupBoxes.length ? [] : groups, lang: d.lang, theme: d.theme || null, hours: +d.hours, basemap: d.basemap, base_country: d.base_country || null,
         alert_min_severity: +d.alert_min_severity, brief_email: d.brief_email, view_profile: d.view_profile, threshold_alerts: d.threshold_alerts, watch: watchList, travel_countries: travel });
       delete np.digest;   // ancienne case « point quotidien », jamais reliée à un envoi
       try {
@@ -191,6 +206,8 @@
         ls.set('vs-lang', np.lang); ls.set('vs-hours', np.hours); ls.set('vs-basemap', np.basemap); ls.set('vs-profile', np.view_profile); ls.set('vs-watch', watchList);
         if (np.theme) { ls.set('vs-theme', np.theme); document.documentElement.dataset.theme = np.theme; }
         const empty = (np.brief_email !== 'off' || np.threshold_alerts !== 'off') && !watchList.length && !(P.sites || []).length && !(P.corridors || []).length;
+        const noSite = np.site_alerts !== 'off' && !(P.sites || []).length && !(P.corridors || []).length;
+        if (noSite) return msg($('#m-prefs'), 'Préférences enregistrées. Aucun site dans votre compte : enregistrez-en pour recevoir des alertes.', 'info');
         msg($('#m-prefs'), empty ? 'Préférences enregistrées. Pour que la synthèse ait un contenu, ajoutez des pays suivis ou enregistrez vos sites dans votre compte.' : 'Préférences enregistrées.', empty ? 'info' : 'ok');
       } catch (e) { msg($('#m-prefs'), e.message); }
     });
@@ -289,8 +306,8 @@
       <label class="f">Mon briefing dans le canal<select class="i" name="brief"><option value="off">Jamais</option><option value="daily">Chaque matin</option><option value="weekly">Chaque lundi matin</option></select></label></div>
       <label class="f">Adresse du webhook<input class="i" name="url" type="url" maxlength="1000" autocomplete="off" spellcheck="false" placeholder="${h ? 'Enregistrée (masquée) : remplir seulement pour la remplacer' : 'https://…'}"></label>
       <p class="hint" id="hook-help"></p>
-      <label class="switch"><input type="checkbox" name="alerts" ${!h || h.alerts ? 'checked' : ''}><span>Événements graves près des sites et trajets enregistrés dans mon compte</span></label>
-      <p class="hint">Gravité élevée ou critique (critique seulement si c'est votre gravité minimale). Les messages citent le nom de vos sites : choisissez un canal réservé aux personnes concernées. L'adresse est gardée secrète : elle ne s'affiche plus après l'enregistrement.</p>
+      <label class="switch"><input type="checkbox" name="alerts" ${!h || h.alerts ? 'checked' : ''}><span>Alertes près des sites et trajets enregistrés dans mon compte</span></label>
+      <p class="hint">Gravité et familles : réglage « Alertes près de mes sites » des préférences. Les messages citent le nom de vos sites : choisissez un canal réservé aux personnes concernées. L'adresse est gardée secrète : elle ne s'affiche plus après l'enregistrement.</p>
       <div class="row"><button class="btn primary" type="submit">Enregistrer le canal</button>${h ? '<button class="btn bad" type="button" id="hook-del">Retirer le canal</button>' : ''}</div></form>`;
     const f = $('#f-hook'), help = () => { $('#hook-help').textContent = HOOK_HELP[f.kind.value]; };
     f.kind.value = h ? h.kind : 'teams'; f.brief.value = h ? h.brief : 'off';
