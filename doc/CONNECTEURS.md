@@ -76,6 +76,7 @@ def fetch(cfg, ctx):
 | `official_rss` | Bulletins officiels (catégorie et gravité fixées ou déduites de mots-clés, géolocalisation GeoRSS / texte). Option `group` (v0.28) : expression à un groupe (nom de la tempête) ; seul le dernier bulletin de chaque groupe est gardé, sous un identifiant stable (NHC : un cyclone = une fiche) |
 | `jsonapi` | API JSON authentifiée (fournisseur payant) : correspondance des champs dans la configuration |
 | `mastodon`, `youtube`, `wikipedia_events` | v0.97 : comptes Mastodon (flux RSS public), chaînes YouTube (API officielle, clé gratuite `YOUTUBE_API_KEY`), Wikipédia « Current events » (faits sourcés du jour). Mécanique commune : `veille/connectors/social.py` |
+| `cap_carte` | v0.108 : vigilances CAP du monde (registre OMM, mémoire `data/cap_monde.json` des chaînes mondiales) orange et rouge sur la carte, une fiche par service, phénomène et niveau ; hors Europe (Meteoalarm), États-Unis (NWS) et Brésil (INMET) ; aucun téléchargement |
 | `telegram`, `bluesky` | Réseaux sociaux publics sans compte (v0.96) : canaux Telegram (aperçu t.me/s/) et comptes Bluesky (API publique) ; rotation (`per_run`, `always`), lectures parallèles, mise en sommeil automatique des canaux ou comptes introuvables (`candidate`) |
 | `gnews`, `outlets` | Presse locale via Google News, en rotation par pays (exemption robots.txt **temporaire**, voir ci-dessous) |
 | `outlet_feeds` | Flux RSS propres des médias de `press_outlets.json` : découverte (page d'accueil, puis `/feed/`, `/rss`…), puis lecture par roulement (v0.28) |
@@ -447,7 +448,7 @@ Famille et vérification : météo (pluie et crue, tempête, chaleur, froid). C'
 preuves de vérification (`foresight_verif.WARNINGS`) et du rattachement de la presse (`dedupe.WARNINGS`). Il sert de
 contexte aux chaînes mondiales « pluie et crue » et « tempête » au Brésil ; les dégâts constatés, eux, viennent de la
 presse brésilienne du catalogue (17 médias, dont g1, Folha, GZH). Les chaînes reçoivent déjà les vigilances CAP du
-monde entier par `cap_monde.py` (registre OMM) : `inmet` ajoute les fiches sur la carte, ce que `cap_monde` ne fait pas.
+monde entier par `cap_monde.py` (registre OMM) : `inmet` ajoute les fiches sur la carte (depuis la v0.108, `cap_carte` le fait pour tous les autres pays hors Europe et États-Unis).
 Format non lu depuis le cloud de développement (accès refusé) : lecture tolérante (tableau HTML ou texte « Libellé :
 valeur », dates « jj/mm/aaaa hh:mm » ou ISO, CAP 1.1 ou 1.2). Vérification en production : voir la PR.
 

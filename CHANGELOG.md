@@ -4,6 +4,22 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.108 – Vigilances officielles du monde entier sur la carte
+
+**Utilisateur.** Les vigilances **orange et rouge** des services météo et de protection civile nationaux du monde
+entier (plus de 100 services, registre de l'OMM au format CAP) apparaissent sur la carte, comme Meteoalarm pour
+l'Europe : Argentine, Mexique, Pérou, Chili, Afrique, Asie, Océanie… Une fiche par service, phénomène (orages, vent,
+pluie et crues, cyclone, chaleur, froid, neige, feux) et niveau, placée au centre des zones visées (au centre du pays si
+la zone est trop vaste), avec les zones, la fin de validité et le service émetteur. Europe, États-Unis et Brésil
+restent couverts par Meteoalarm, NWS et INMET. Ce sont des vigilances : elles ne servent jamais de preuve pour vérifier
+une prévision.
+
+**Développeur.** Nouveau connecteur `cap_carte` (`veille/connectors/cap_carte.py`) : relit la mémoire
+`data/cap_monde.json` tenue par les chaînes mondiales (aucun téléchargement, retard d'un passage au plus) ; pays exclus
+réglables (`exclude` dans `config/sources.json`). Source « Vigilances CAP (OMM) » : officielle et capteur
+(`quality.py`, `corroborate.py`), traitée comme une vigilance par zone (`dedupe.py`, `coordination-anticipation.js`).
+Licence : « à demander » pour un usage commercial (conditions propres à chaque service). Tests : `tests/test_cap_carte.py`.
+
 ## v0.107 – Trace des cyclones pour vérifier les prévisions de tempête
 
 **Utilisateur.** Une fiche de cyclone (JTWC, NOAA, GDACS) est une seule fiche dont la position change à chaque avis.

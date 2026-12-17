@@ -25,7 +25,7 @@
 (function (root) {
   'use strict';
   const H = 3600000;
-  const WARNING_SOURCES = ['Meteoalarm', 'Vigicrues', 'NWS', 'INMET'];
+  const WARNING_SOURCES = ['Meteoalarm', 'Vigicrues', 'NWS', 'INMET', 'Vigilances CAP (OMM)'];
   // mots qui annoncent (titre d'actualité) : sans eux, un article du fil n'est pas une prévision utile
   const ANNOUNCE = ['vigilance', 'alerte', 'prévu', 'prévue', 'prévision', 'attendu', 'attendue', 'annonc', 'menace', 'risque',
     'préavis', 'appel à la grève', 'appelle à', 'mobilisation', 'grève', 'pourrait', 'devrait', 'à partir de', 'demain',

@@ -3,6 +3,7 @@
  "sources": {
   "fr_advisories": {"commercial": "oui", "note": "informations publiques de l'État, réutilisables en citant la source (CRPA, art. L321-1 et suivants)"},
   "gdelt": {"commercial": "oui", "note": "GDELT annonce un usage libre et sans restriction, y compris commercial, en citant le projet"},
+  "cap_carte": {"commercial": "à demander", "note": "vigilances publiées pour diffusion par chaque service national (registre OMM) ; conditions propres à chaque service, à vérifier avant tout usage commercial"},
   "copernicus_ems": {"commercial": "oui", "note": "politique de données Copernicus : accès libre, complet et gratuit, y compris commercial, avec attribution"},
   "cloudflare_radar": {"commercial": "non", "note": "CC BY-NC 4.0 : usage non commercial seulement", "action": "Demander une licence commerciale à Cloudflare, ou retirer la source avant la vente"},
   "telegram": {"commercial": "a_demander", "note": "réseaux sociaux, non vérifiés : titres repris de chaînes publiques", "action": "Garder hors des offres payantes tant que ce n'est pas clarifié"}

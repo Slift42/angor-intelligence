@@ -46,6 +46,9 @@ REFERENCE_EXTRA = {
 # v0.53 : avis météo officiels du Brésil (service national, comme Meteoalarm et NWS)
 OFFICIAL |= {"INMET"}
 SENSORS |= {"INMET"}
+# v0.108 : vigilances officielles des services nationaux (registre CAP de l'OMM), comme Meteoalarm, NWS et INMET
+OFFICIAL |= {"Vigilances CAP (OMM)"}
+SENSORS |= {"Vigilances CAP (OMM)"}
 # bulletins maritimes officiels (signalements de navires recoupés par l'agence) : fiabilité A, mais pas des capteurs
 OFFICIAL |= {"NGA ASAM"}
 # agences de santé publique (v0.51) : messages de veille épidémique d'une autorité sanitaire, comme l'OMS et l'ECDC

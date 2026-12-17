@@ -1273,5 +1273,7 @@
  "Taiwan CDC": "Taiwan CDC",
  "Open Government Data License v{0} (Taïwan, compatible CC BY {1}, usage commercial permis) ; attribution « Taiwan Centers for Disease Control »": "Open Government Data License v{0} (Taiwan, compatible with CC BY {1}, commercial use allowed); attribution \"Taiwan Centers for Disease Control\"",
  "CC BY-SA {0} – titre et lien de la source citée, attribution Wikipédia": "CC BY-SA {0} – title and link to the cited source, attribution Wikipedia",
+ "Vigilances CAP (OMM)": "CAP warnings (WMO)",
+ "Vigilances officielles publiées pour diffusion par chaque service national (registre OMM SWIC {0}) ; attribution au service émetteur": "Official warnings published for dissemination by each national service (WMO SWIC {0} register); attribution to the issuing service",
  "Titre + lien (vidéos publiques, API YouTube Data)": "Title + link (public videos, YouTube Data API)"
 }
