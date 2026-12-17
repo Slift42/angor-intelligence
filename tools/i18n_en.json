@@ -2103,5 +2103,11 @@
  "pré-alerte(s) sur": "early warning(s) out of",
  "retour(s) « pas pertinent » sur": "“not relevant” answer(s) out of",
  "sans impact mesuré": "with no measured impact",
- "seuil adapté": "threshold fits"
+ "seuil adapté": "threshold fits",
+ "Langue des articles qui ont confirmé les prévisions des chaînes sur 14 jours, et combien ont été trouvés grâce à un mot de la langue (la catégorie seule ne suffisait pas). Une langue toujours absente signale une presse qui manque.": "Language of the articles that confirmed chain forecasts over 14 days, and how many were found thanks to a word in that language (the category alone was not enough). A language that is always missing points to missing press coverage.",
+ "Langues des preuves": "Languages of the evidence",
+ "Preuves": "Evidence",
+ "Prévisions confirmées :": "Confirmed forecasts:",
+ "dont par un mot": "of which by a word",
+ "preuves datées d’après la v0.106 :": "evidence recorded since v0.106:"
 }
