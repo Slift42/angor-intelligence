@@ -257,6 +257,54 @@ def _spec(chain):
     return {**{"rayon_km": 75, "marge_h": 24}, **(chain.get("verification") or {})}
 
 
+# v0.107 : trace des cyclones. Une fiche de cyclone (JTWC, NOAA NHC/CPHC, GDACS) est UNE fiche dont la position change
+# à chaque avis : sans mémoire, la vérification ne voit que la dernière position, et un typhon passé près d'une ville
+# puis éloigné ne confirme plus la prévision faite pour cette ville. On garde chaque position (14 jours, 80 points au
+# plus par cyclone) ; elles servent à la vérification (pas aux « manques », pour ne pas compter dix fois un même cyclone).
+TRACK_CATS = {"cyclone"}
+TRACK_DAYS = 14
+TRACK_MAX = 80
+
+
+def track(ledger, events, now):
+    """Ajoute la position du moment de chaque fiche de cyclone ; oublie les traces de plus de 14 jours. → points ajoutés."""
+    traces, added = ledger.setdefault("traces", {}), 0
+    for e in events or []:
+        if e.get("category") not in TRACK_CATS or e.get("precision") not in (None, "exact"):
+            continue
+        t = _ts(e.get("date"))
+        try:
+            la, lo = round(float(e["lat"]), 2), round(float(e["lon"]), 2)
+        except (KeyError, TypeError, ValueError):
+            continue
+        if t is None or not e.get("id"):
+            continue
+        tr = traces.setdefault(e["id"], {"source": e.get("source"), "title": (e.get("title") or "")[:140], "pts": []})
+        tr["title"] = (e.get("title") or tr["title"])[:140]
+        if tr["pts"] and (tr["pts"][-1][0] >= t or tr["pts"][-1][1:3] == [la, lo]):
+            continue
+        tr["pts"] = (tr["pts"] + [[t, la, lo, str(e.get("country") or "").upper()]])[-TRACK_MAX:]
+        added += 1
+    cut = now.timestamp() - TRACK_DAYS * 86400
+    for k in [k for k, v in traces.items() if not v.get("pts") or v["pts"][-1][0] < cut]:
+        del traces[k]
+    return added
+
+
+def track_incidents(ledger, current):
+    """Positions passées des cyclones, en incidents (la dernière, déjà dans `current`, n'est pas répétée)."""
+    have = {(i["id"], i["t"]) for i in current}
+    out = []
+    for cid, tr in (ledger.get("traces") or {}).items():
+        for k, (t, la, lo, pays) in enumerate(tr.get("pts") or []):
+            if (cid, t) in have:
+                continue
+            out.append({"id": f"{cid}@{k}", "cat": "cyclone", "t": t, "lat": la, "lon": lo, "pays_seul": False, "lang": "",
+                        "pays": pays, "txt": _norm(tr.get("title") or ""), "title": tr.get("title") or "",
+                        "source": tr.get("source"), "sev": 0, "routine": False})
+    return out
+
+
 # ------------------------------------------------------------------ 3. vérification
 def verify(ledger, chains_by_code, incidents, now):
     """Clôt les prévisions dont la fenêtre est passée ; renvoie le nombre de prévisions vérifiées."""
@@ -550,7 +598,8 @@ def run(results, chains_list, points_by_chain, events, now, log, data_dir, deliv
         migrated = migrate(ledger, now)
         added = record(ledger, results, now)
         inc = observed(events)
-        n_ver = verify(ledger, by_code, inc, now)
+        n_track = track(ledger, events, now)   # v0.107 : positions successives des cyclones
+        n_ver = verify(ledger, by_code, inc + track_incidents(ledger, inc), now)
         verdicts = {k: v for k, v in (_load(VERDICTS, {}) or {}).items() if not k.startswith("_")}
         n_hum = apply_verdicts(ledger, verdicts, now)
         n_miss = misses(ledger, by_code, points_by_chain, inc, now)
@@ -579,7 +628,8 @@ def run(results, chains_list, points_by_chain, events, now, log, data_dir, deliv
         ok = sum(s["pre_ok"] for s in stats.values())
         pre = sum(s["pre"] for s in stats.values())
         log(f"  Apprentissage : {added} prévision(s) nouvelle(s), {n_ver} vérifiée(s), {n_miss} incident(s) manqué(s), "
-            f"{n_hum} verdict(s) d'analyste ; " + (f"{migrated} ; " if migrated else "") +
+            + (f"{n_track} position(s) de cyclone ajoutée(s) ({len(ledger.get('traces') or {})} trace(s)), " if n_track else "")
+            + f"{n_hum} verdict(s) d'analyste ; " + (f"{migrated} ; " if migrated else "") +
             f"sur 60 jours {ok}/{pre} pré-alertes confirmées par les faits"
             + (" ; ajustements : " + " ; ".join(changes) if changes else ""))
         return stats, changes, b

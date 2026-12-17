@@ -246,7 +246,7 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   le SENAMHI péruvien et la DMC chilienne s'ils publient un flux CAP public ; mieux, un connecteur générique « CAP vers
   la carte » qui réutilise le registre de `cap_monde.py` (orange et rouge seulement, hors Europe et États-Unis déjà
   couverts), pour respecter l'axe D (pas de source mono-pays sans équivalent mondial).
-- Cyclones (séance du 10/12, JTWC fait en v0.58) : garder la trace des positions d'un cyclone (une preuve par point
+- Cyclones (séance du 10/12, JTWC fait en v0.58) : ✅ v0.107 trace des positions d'un cyclone (une preuve par point
   de passage) pour que la vérification de `TEMPETE_MONDE` voie un typhon passé près d'une ville puis éloigné ;
   services nationaux à évaluer ensuite : PAGASA (Philippines), Météo-France La Réunion (CMRS), IMD (Inde), BoM.
   Piste écartée le 10/12 : flux CAP « Sachet » de la NDMA (Inde) : textes libres de faible gravité, conditions
