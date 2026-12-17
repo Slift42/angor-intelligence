@@ -68,11 +68,14 @@ def parse_xml(content):
         text = content.decode("utf-8", "replace") if isinstance(content, bytes) else content
         text = text.lstrip("\ufeff \r\n\t")
         start = text.find("<")
-        if start < 0:
-            raise
-        text = _CTRL.sub("", _BAD_AMP.sub("&amp;", text[start:]))
-        text = re.sub(r"^<\?xml[^>]*\?>", "", text)  # l'encodage déclaré ne s'applique plus à une chaîne
-        root = ET.fromstring(text)
+        if start < 0:   # v0.110 : dire ce qui est arrivé (réponse vide, JSON, texte d'erreur…)
+            raise ValueError(f"réponse sans XML : {http.snippet(text)}") from None
+        fixed = _CTRL.sub("", _BAD_AMP.sub("&amp;", text[start:]))
+        fixed = re.sub(r"^<\?xml[^>]*\?>", "", fixed)  # l'encodage déclaré ne s'applique plus à une chaîne
+        try:
+            root = ET.fromstring(fixed)
+        except ET.ParseError as exc:
+            raise ValueError(f"XML illisible ({exc}) : {http.snippet(text)}") from None
     if _local(root.tag).lower() == "html":
         raise ValueError("page HTML au lieu d'un flux RSS")
     return root

@@ -4,6 +4,17 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.110 – Sources en panne : des messages d'erreur qui disent ce qui est arrivé
+
+**Utilisateur.** Plusieurs sources sont en pause depuis des jours avec des erreurs muettes : Vigicrues (« Expecting
+value: line 1 column 1 », 4 échecs de suite), EASA CZIB (« syntax error: line 1, column 0 »), CIDRAP. Ces messages ne
+disaient pas si le service renvoyait une page de maintenance, une protection anti-robots ou une réponse vide. Désormais
+le journal et « État des sources » l'écrivent : « réponse non JSON (200, text/html) : '<!DOCTYPE html>…' »,
+« réponse sans XML : réponse vide », « XML illisible (…) : … ». Le prochain échec de ces sources dira quoi corriger.
+
+**Développeur.** `veille/http.py` : `snippet()`, `get_json` lève `ValueError` explicite ; `veille/connectors/rss.py` :
+`parse_xml` lève `ValueError` explicite (réparations inchangées). Tests : `tests/test_erreurs_lisibles.py`.
+
 ## v0.109 – Tendances régionales : Moyen-Orient et Afrique du Nord
 
 **Utilisateur.** Page « Risques » (et fiches pays de la région) : la région **Moyen-Orient et Afrique du Nord** reçoit sa
