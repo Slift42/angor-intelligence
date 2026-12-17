@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.122 – Tendances régionales : Balkans
+
+**Utilisateur.** Page « Risques » : la région **Balkans** reçoit sa perspective et **3 tendances** sourcées au 17 décembre 2026 : fin du règne d'Aleksandar Vučić en Serbie et présidentielle du 27 décembre ; séparatisme de Milorad Dodik en Bosnie-Herzégovine ; nouveau gouvernement au Kosovo, nord fragile. Pression régionale : 29/100.
+
+**Développeur.** `config/foresight/regions/bal.json` ; 6 sources ajoutées à `config/foresight/sources.json`.
+
 ## v0.121 – Tendances régionales : Amérique du Nord
 
 **Utilisateur.** Page « Risques » : la région **Amérique du Nord** reçoit sa perspective et **2 tendances** sourcées au 17 décembre 2026 : pouvoir divisé aux États-Unis à partir de janvier 2027 (Congrès démocrate selon l'AP, guerre avec l'Iran, polarisation) ; guerre commerciale entre les États-Unis et le Canada. Pression régionale : 54/100.

@@ -24,6 +24,300 @@
   ],
   "perimeter_fr": "Balkans occidentaux, Grèce, Chypre et Turquie.",
   "perimeter_en": "Western Balkans, Greece, Cyprus and Türkiye.",
-  "outlook": null,
-  "trends": []
+  "outlook": {
+    "fr": "Fin 2026, les Balkans occidentaux vivent un tournant en Serbie : la fin du règne d'Aleksandar Vučić après la victoire de la liste étudiante, avec une présidentielle le 27 décembre. En Bosnie-Herzégovine, le séparatisme de Milorad Dodik continue de peser ; le Kosovo a enfin un gouvernement mais le nord reste fragile.",
+    "en": "In late 2026 the Western Balkans are at a turning point in Serbia: the end of Aleksandar Vučić's rule after the student list's victory, with a presidential election on 27 December. In Bosnia and Herzegovina, Milorad Dodik's separatism still weighs; Kosovo finally has a government but the north remains fragile."
+  },
+  "trends": [
+    {
+      "id": "bal-serbia",
+      "family": "political",
+      "also": [
+        "social"
+      ],
+      "title": {
+        "fr": "Serbie : la fin du règne de Vučić, une transition à risques",
+        "en": "Serbia: the end of Vučić's rule, a risky transition"
+      },
+      "summary": {
+        "fr": "Deux ans de manifestations étudiantes, nées de l'effondrement meurtrier de l'auvent de la gare de Novi Sad (novembre 2024), ont eu raison d'Aleksandar Vučić : la liste étudiante a remporté les législatives anticipées du 25 octobre 2026. Vučić a quitté la présidence ; une présidentielle anticipée est fixée au 27 décembre et le gouvernement sortant expédie les affaires courantes.",
+        "en": "Two years of student protests, sparked by the deadly collapse of the Novi Sad station canopy (November 2024), have brought down Aleksandar Vučić: the student list won the snap parliamentary election of 25 October 2026. Vučić has left the presidency; an early presidential election is set for 27 December and the outgoing government is in caretaker mode."
+      },
+      "drivers": [
+        "elections",
+        "gov_stability",
+        "mobilisation"
+      ],
+      "likelihood": 3,
+      "impact": {
+        "business": 3,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "25 octobre 2026 : la liste étudiante obtiendrait 138 sièges sur 250 contre 104 au SNS (projection préliminaire), participation d'environ 70 % ; Vučić reconnaît la défaite.",
+          "en": "25 October 2026: the student list would win 138 of 250 seats against 104 for the SNS (preliminary projection), turnout about 70%; Vučić concedes defeat.",
+          "src": [
+            "jam_rs_oct26"
+          ],
+          "d": "2026-10-26"
+        },
+        {
+          "fr": "27 novembre 2026 : présidentielle anticipée fixée au 27 décembre ; le gouvernement sortant reste en place jusqu'à la formation du nouveau.",
+          "en": "27 November 2026: early presidential election set for 27 December; the outgoing government stays until a new one is formed.",
+          "src": [
+            "ap_rs_nov26"
+          ],
+          "d": "2026-11-27"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Présidentielle du 27 décembre et formation du gouvernement",
+          "en": "27 December presidential election and government formation"
+        },
+        {
+          "fr": "Résistances de l'appareil d'État et des réseaux de l'ancien pouvoir",
+          "en": "Resistance from the state apparatus and the old regime's networks"
+        }
+      ],
+      "rupture": {
+        "fr": "Blocage de la transition et affrontements entre camps.",
+        "en": "Transition blocked and clashes between camps."
+      },
+      "implications": {
+        "business": {
+          "fr": "Révision possible de contrats publics et de projets liés à l'ancien pouvoir.",
+          "en": "Possible review of public contracts and projects linked to the old regime."
+        },
+        "travel": {
+          "fr": "Risque faible ; éviter les rassemblements politiques.",
+          "en": "Low risk; avoid political rallies."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Suivre la formation du gouvernement et la révision des contrats publics.",
+            "en": "Follow government formation and the review of public contracts."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Se tenir à l'écart des manifestations à Belgrade et Novi Sad.",
+            "en": "Stay away from protests in Belgrade and Novi Sad."
+          }
+        ]
+      },
+      "sectors": [
+        "construction",
+        "energy",
+        "all"
+      ],
+      "live": [
+        "political",
+        "unrest"
+      ],
+      "links": [
+        "bal-bosnia",
+        "bal-kosovo"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "bal-bosnia",
+      "family": "political",
+      "also": [
+        "security"
+      ],
+      "title": {
+        "fr": "Bosnie-Herzégovine : le séparatisme de Dodik pèse toujours",
+        "en": "Bosnia and Herzegovina: Dodik's separatism still weighs"
+      },
+      "summary": {
+        "fr": "Condamné en 2025 pour avoir défié le Haut Représentant et interdit de mandat, Milorad Dodik garde la main sur la Republika Srpska : son camp revendique la victoire aux élections générales du 4 octobre 2026, menées sur un discours séparatiste et prorusse. Le pays sort de sa plus grave crise depuis la guerre, sans progrès vers l'UE.",
+        "en": "Convicted in 2025 of defying the High Representative and banned from office, Milorad Dodik still controls Republika Srpska: his camp claims victory in the 4 October 2026 general election, fought on separatist and pro-Russian rhetoric. The country is emerging from its worst crisis since the war, with no progress towards the EU."
+      },
+      "drivers": [
+        "polarisation",
+        "gov_stability",
+        "interference"
+      ],
+      "likelihood": 3,
+      "impact": {
+        "business": 3,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "4-5 octobre 2026 : élections générales ; Dodik revendique la victoire et un allié obtient un siège à la présidence collégiale.",
+          "en": "4-5 October 2026: general election; Dodik claims victory and an ally wins a seat on the collective presidency.",
+          "src": [
+            "scmp_ba_oct26"
+          ],
+          "d": "2026-10-05"
+        },
+        {
+          "fr": "2025 : la Bosnie-Herzégovine traverse sa plus grave crise depuis la guerre, son chemin européen bloqué.",
+          "en": "2025: Bosnia and Herzegovina goes through its deepest post-war crisis, its European path stalled.",
+          "src": [
+            "bta_ba_dec25"
+          ],
+          "d": "2025-12"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Lois de la Republika Srpska contre les institutions de l'État central",
+          "en": "Republika Srpska laws against central state institutions"
+        },
+        {
+          "fr": "Sanctions occidentales et soutien russe",
+          "en": "Western sanctions and Russian support"
+        }
+      ],
+      "rupture": {
+        "fr": "Proclamation de sécession et violences intercommunautaires.",
+        "en": "Declaration of secession and inter-ethnic violence."
+      },
+      "implications": {
+        "business": {
+          "fr": "Insécurité juridique entre entités ; risque de sanctions sur les partenaires proches du pouvoir serbe de Bosnie.",
+          "en": "Legal uncertainty between entities; sanctions risk for partners close to the Bosnian Serb leadership."
+        },
+        "travel": {
+          "fr": "Risque faible pour les voyageurs.",
+          "en": "Low risk for travellers."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Diligence sur les partenaires en Republika Srpska.",
+            "en": "Due diligence on partners in Republika Srpska."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Éviter les rassemblements nationalistes.",
+            "en": "Avoid nationalist rallies."
+          }
+        ]
+      },
+      "sectors": [
+        "energy",
+        "finance",
+        "all"
+      ],
+      "live": [
+        "political"
+      ],
+      "links": [
+        "bal-serbia"
+      ],
+      "reviewed": "2026-12-17"
+    },
+    {
+      "id": "bal-kosovo",
+      "family": "political",
+      "also": [
+        "security"
+      ],
+      "title": {
+        "fr": "Kosovo : un gouvernement enfin formé, le nord toujours fragile",
+        "en": "Kosovo: a government at last, the north still fragile"
+      },
+      "summary": {
+        "fr": "Après plus d'un an de blocage et deux élections, le Parlement a investi un gouvernement en septembre 2026. Les vieux problèmes demeurent : nord à majorité serbe, dialogue avec Belgrade au point mort, tensions avec l'UE.",
+        "en": "After more than a year of deadlock and two elections, parliament approved a government in September 2026. The old problems remain: the Serb-majority north, stalled dialogue with Belgrade, tensions with the EU."
+      },
+      "drivers": [
+        "polarisation",
+        "gov_stability"
+      ],
+      "likelihood": 2,
+      "impact": {
+        "business": 2,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": -1,
+      "confidence": "low",
+      "signals": [
+        {
+          "fr": "13 septembre 2026 : le Parlement du Kosovo approuve un nouveau gouvernement après des mois de blocage.",
+          "en": "13 September 2026: Kosovo's parliament approves a new government after months of deadlock.",
+          "src": [
+            "aj_xk_sep26"
+          ],
+          "d": "2026-09-13"
+        },
+        {
+          "fr": "Juin 2026 : de vieux problèmes après une nouvelle élection.",
+          "en": "June 2026: old problems following a new election.",
+          "src": [
+            "osw_xk_jun26"
+          ],
+          "d": "2026-06-11"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Incidents dans le nord (Mitrovica, Zvečan)",
+          "en": "Incidents in the north (Mitrovica, Zvečan)"
+        },
+        {
+          "fr": "Relance du dialogue avec la nouvelle Serbie",
+          "en": "Relaunch of dialogue with the new Serbia"
+        }
+      ],
+      "rupture": {
+        "fr": "Affrontements armés dans le nord.",
+        "en": "Armed clashes in the north."
+      },
+      "implications": {
+        "business": {
+          "fr": "Peu d'effet hors du nord.",
+          "en": "Little effect outside the north."
+        },
+        "travel": {
+          "fr": "Nord du Kosovo avec prudence.",
+          "en": "Northern Kosovo with caution."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Suivre l'évolution du dialogue avec Belgrade.",
+            "en": "Follow the dialogue with Belgrade."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Éviter les rassemblements dans le nord.",
+            "en": "Avoid gatherings in the north."
+          }
+        ]
+      },
+      "sectors": [
+        "public",
+        "all"
+      ],
+      "live": [
+        "political",
+        "unrest"
+      ],
+      "links": [
+        "bal-serbia"
+      ],
+      "reviewed": "2026-12-17"
+    }
+  ],
+  "reviewed": "2026-12-17"
 }

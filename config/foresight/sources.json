@@ -2417,5 +2417,53 @@
     "d": "2026-08-22",
     "kind": "press",
     "rel": "B"
+  },
+  "jam_rs_oct26": {
+    "t": "Serbia protests timeline: how students brought Vucic's 12-year rule to end",
+    "pub": "JAMnews",
+    "url": "https://jam-news.net/serbia-protests-timeline-how-students-brought-vucics-12-year-rule-to-end/",
+    "d": "2026-10-26",
+    "kind": "press",
+    "rel": "B"
+  },
+  "ap_rs_nov26": {
+    "t": "Serbia sets presidential election for December after students win parliamentary vote",
+    "pub": "Associated Press (Jamaica Gleaner)",
+    "url": "https://jamaica-gleaner.com/article/world-news/20261127/election-set-december-after-students-win-parliamentary-vote",
+    "d": "2026-11-27",
+    "kind": "press",
+    "rel": "B"
+  },
+  "scmp_ba_oct26": {
+    "t": "Serb separatist Dodik declares victory in Bosnia vote as ethnic tensions, EU hopes collide",
+    "pub": "South China Morning Post",
+    "url": "https://www.scmp.com/news/world/europe/article/3369733/serb-separatist-dodik-declares-victory-bosnia-vote-ethnic-tensions-eu-hopes-collide",
+    "d": "2026-10-05",
+    "kind": "press",
+    "rel": "B"
+  },
+  "bta_ba_dec25": {
+    "t": "Bosnia and Herzegovina in 2025: Deepest Post-War Crisis and Stalled European Path",
+    "pub": "BTA",
+    "url": "https://www.bta.bg/en/news/balkans/1035200-bosnia-and-herzegovina-in-2025-deepest-post-war-crisis-and-stalled-european-pat",
+    "d": "2025-12",
+    "kind": "press",
+    "rel": "B"
+  },
+  "aj_xk_sep26": {
+    "t": "Kosovo approves new government after months of political deadlock",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2026/9/13/kosovo-approves-new-government-after-months-of-political-deadlock",
+    "d": "2026-09-13",
+    "kind": "press",
+    "rel": "B"
+  },
+  "osw_xk_jun26": {
+    "t": "Kosovo: old problems following a new election",
+    "pub": "OSW (Centre for Eastern Studies)",
+    "url": "https://www.osw.waw.pl/en/publikacje/analyses/2026-06-11/kosovo-old-problems-following-a-new-election",
+    "d": "2026-06-11",
+    "kind": "report",
+    "rel": "B"
   }
 }
