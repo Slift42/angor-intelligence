@@ -45,6 +45,7 @@ from urllib.parse import quote
 import requests
 
 from . import coordination_bilan
+from . import model
 from .accounts import headers
 from .config import redact, secret
 
@@ -263,20 +264,52 @@ def region_countries():
     return _REGIONS
 
 
+ANGOR_RISKS = [c for c in model.CATEGORIES if c != "other"]
+
+
+def risk_families(st):
+    """Familles de risques : les 6 familles Angor (« angor:<groupe> ») et celles de l'organisation (settings.risk_families)."""
+    out = {f"angor:{g}": [c for c in ANGOR_RISKS if model.CATEGORIES[c]["group"] == g] for g in model.GROUPS}
+    for f in st.get("risk_families") or []:
+        if isinstance(f, dict) and f.get("id"):
+            out[f["id"]] = [c for c in f.get("risks") or [] if c in ANGOR_RISKS]
+    return out
+
+
+def expand_risks(st, pick):
+    """Risques Angor d'un choix {bundles, families, risks} (v0.134), même règle que AngorRisks.expand sur la page."""
+    fams, out = risk_families(st), set(c for c in pick.get("risks") or [] if c in ANGOR_RISKS)
+    bundles = {b.get("id"): b for b in st.get("risk_bundles") or [] if isinstance(b, dict)}
+    for fid in pick.get("families") or []:
+        out |= set(fams.get(fid, []))
+    for bid in pick.get("bundles") or []:
+        b = bundles.get(bid) or {}
+        out |= {c for c in b.get("risks") or [] if c in ANGOR_RISKS}
+        for fid in b.get("families") or []:
+            out |= set(fams.get(fid, []))
+    return [c for c in ANGOR_RISKS if c in out]
+
+
 def desk_profile(st, desk_id):
-    """Profil d'alerte d'un plateau (v0.127) : {emails, patterns, countries} ; patterns = risques choisis un par un et
-    risques de ses ensembles (v0.131), vide = automatique ; countries = pays de ses régions et pays
-    choisis (vide = partout). Sans profil (avant la v0.126) : adresses de settings.desk_emails, aucun filtre."""
+    """Profil d'alerte d'un plateau : {emails, mode, risks, impact, patterns, countries, events}.
+    v0.134 : mode « auto » (pré-alertes qui annoncent un impact sur lui) ou « pick » : risques Angor de ses bundles, familles
+    et risques choisis, plus (impact, par défaut) les pré-alertes qui l'impactent. patterns = choix par scénario d'avant
+    (v0.126 à v0.133 : codes et ensembles settings.risk_sets), encore lus tant que le plateau n'est pas réenregistré.
+    countries = pays de ses régions et pays choisis (vide = partout). Sans profil (avant la v0.126) : desk_emails."""
     p = (st.get("desk_alerts") or {}).get(desk_id) or {}
     emails = clean_emails(p.get("emails") if p.get("emails") is not None else (st.get("desk_emails") or {}).get(desk_id))
-    # v0.131 : ensembles de risques réutilisables (settings.risk_sets) attribués au plateau, ajoutés à ses risques choisis
     sets = {x.get("id"): x for x in st.get("risk_sets") or [] if isinstance(x, dict)}
     patterns = [str(x) for x in p.get("patterns") or []]
     for sid in p.get("sets") or []:
         patterns += [str(c) for c in (sets.get(sid) or {}).get("patterns") or [] if str(c) not in patterns]
+    risks = expand_risks(st, p)
+    mode = p.get("mode") or ("pick" if risks or patterns else "auto")
     zones = {c for r in p.get("regions") or [] for c in region_countries().get(r, [])}
     zones |= {str(c).upper() for c in p.get("countries") or [] if re.fullmatch(r"[A-Za-z]{2}", str(c))}
-    return {"emails": emails, "patterns": patterns, "countries": sorted(zones)}
+    ev = p.get("events") or {}
+    impact = bool(p["impact"]) if "impact" in p else "mode" in p   # choix d'avant la v0.134 : seulement les scénarios choisis
+    return {"emails": emails, "mode": mode, "risks": risks, "impact": impact, "patterns": patterns,
+            "countries": sorted(zones), "events": {"on": bool(ev.get("on")), "min_sev": int(ev.get("min_sev") or 3)}}
 
 
 def effective_watch(st, desks):
@@ -290,13 +323,16 @@ def effective_watch(st, desks):
 
 
 def desk_wants(prof, r, desk_id):
-    """Le plateau veut-il cette pré-alerte ? Types de risque, puis zones (motif écrit pour le journal sinon)."""
-    if prof["patterns"]:
-        if r.get("code") not in prof["patterns"]:
-            return False
-    elif not any(i.get("desk_id") == desk_id and (i.get("peak") is not None or (i.get("uplift") or 0) > 0)
-                 for i in r.get("impacts") or []):
-        return False   # sans types choisis : seulement les faisceaux qui annoncent un impact sur lui (comme avant)
+    """Le plateau veut-il cette pré-alerte ? Risques suivis (ou impact annoncé sur lui), puis zones."""
+    impacted = any(i.get("desk_id") == desk_id and (i.get("peak") is not None or (i.get("uplift") or 0) > 0)
+                   for i in r.get("impacts") or [])
+    if prof.get("mode", "pick" if prof["patterns"] else "auto") == "auto":
+        ok = impacted   # automatique : seulement les scénarios qui annoncent un impact sur lui (comme avant)
+    else:
+        ok = (prof.get("impact", False) and impacted) or r.get("code") in prof["patterns"] \
+            or bool(set(prof.get("risks") or []) & set(r.get("risks") or []))
+    if not ok:
+        return False
     zones = set(prof["countries"])
     if not zones or r.get("unlocated") or "countries" not in r:
         return True    # partout, indice sans lieu (signal interne, KPI) ou résultat d'avant la v0.127

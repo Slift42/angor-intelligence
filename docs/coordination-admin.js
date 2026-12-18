@@ -18,8 +18,9 @@
     org: 'Nom, numérotation des dossiers, pays suivis, anticipation automatique et liste de diffusion générale.',
     members: 'Qui a accès à la Coordination, avec quel rôle, quelle fonction et quels plateaux.',
     desks: 'Vos plateaux : qui reçoit leurs alertes, quels risques ils suivent, sur quelles zones, avec quels seuils.',
+    risks: 'Les risques de la matrice Angor, regroupés en familles et en bundles réutilisables, à attribuer ensuite à vos plateaux.',
     dispositif: 'Les scénarios qui prévoient les pics d\'appels, les leviers d\'action et qui fait quoi à chaque niveau d\'alerte.' };
-  const TABS = { org: 'Organisation & e-mails', members: 'Équipe & droits', desks: 'Plateaux & destinataires', dispositif: 'Scénarios & plan de réponse' };   // v0.133
+  const TABS = { org: 'Organisation & e-mails', members: 'Équipe & droits', desks: 'Plateaux & destinataires', risks: 'Risques & bundles', dispositif: 'Scénarios & plan de réponse' };   // v0.133
   const OLD_TABS = { levers: 'dispositif', raci: 'dispositif', patterns: 'dispositif' };   // anciens liens (avant v0.125)
   const parseWhen = x => window.AngorKpiImport.parseWhen(x);
   const MAIL = /^[^@\s<>"',;]+@[^@\s<>"',;]+\.[A-Za-z]{2,}$/;
@@ -77,7 +78,7 @@
     main.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; history.replaceState(null, '', '#' + S.tab); render(); } };
     if ($('#org')) $('#org').onchange = async ev => { S.org = S.orgs.find(o => o.id === ev.target.value); store('angor-ops-org', S.org.id); await loadOrg(); render(); };
     if ($('#new-org')) $('#new-org').onclick = () => { S.org = null; renderNoOrg(true); };
-    ({ org: renderOrg, members: renderMembers, desks: renderDesks, dispositif: renderDispositif })[S.tab]();
+    ({ org: renderOrg, members: renderMembers, desks: renderDesks, risks: renderRisks, dispositif: renderDispositif })[S.tab]();
   }
   function renderNoOrg(creating) {
     if (S.me.role !== 'admin') {
@@ -235,113 +236,143 @@
   const Z = () => window.AngorZones || { regions: [], countries: {} };
   const regionName = id => { const r = Z().regions.find(x => x.id === id); return r ? (EN() ? r.en : r.fr) : id; };
   const countryName = c => { const n = Z().countries[c]; return n ? n[EN() ? 1 : 0] : c; };
+  /* v0.134 : les plateaux suivent des risques de la matrice Angor (window.AngorRisks, docs/coordination-risks.js),
+     assemblés en familles de risques (les 6 familles Angor + celles de l'organisation, settings.risk_families) et en
+     bundles réutilisables (settings.risk_bundles = familles + risques un par un). Profil d'un plateau
+     (settings.desk_alerts[id]) : mode « auto » (pré-alertes qui annoncent un impact sur lui, comme avant) ou « pick »
+     (bundles, families, risks, et impact = recevoir aussi les pré-alertes qui l'impactent). Les anciens choix par
+     scénario (patterns, sets, v0.131) restent lus par le robot tant que le plateau n'est pas réenregistré. */
+  const R = () => window.AngorRisks || { RISKS: {}, FAMILIES: [], name: x => x, desc: () => '', families: () => [], expand: () => [] };
   function deskProfile(id) {
     const st = S.org.settings || {}, p = (st.desk_alerts || {})[id] || {};
-    return { emails: p.emails || (st.desk_emails || {})[id] || [], patterns: p.patterns || [], sets: p.sets || [], regions: p.regions || [], countries: p.countries || [], lang: p.lang || '' };
+    const legacy = (p.patterns || []).length + (p.sets || []).length;
+    const pickN = (p.bundles || []).length + (p.families || []).length + (p.risks || []).length;
+    return { emails: p.emails || (st.desk_emails || {})[id] || [], regions: p.regions || [], countries: p.countries || [], lang: p.lang || '',
+      mode: p.mode || (pickN || legacy ? 'pick' : 'auto'), bundles: p.bundles || [], families: p.families || [], risks: p.risks || [],
+      impact: p.impact !== false, legacy, events: Object.assign({ on: false, min_sev: 3 }, p.events || {}) };
   }
-  const riskSets = () => (S.org.settings || {}).risk_sets || [];
-  const patName = c => (S.patterns.find(x => x.code === c) || {}).name || c;
-  // ensembles types proposés au départ (seuls les risques présents dans le catalogue de l'organisation sont gardés)
-  const STARTER_SETS = [
-    { name: 'Météo et climat', note: 'Tempête, crue, neige et verglas, canicule, feux de végétation, et leurs chaînes de risque.', patterns: ['TEMPETE', 'CRUE', 'FROID', 'CHALEUR', 'TEMPETE_HAB', 'VERGLAS_AUTO', 'FEU_HAB', 'CRUE_HAB', 'CANICULE_SANTE'] },
-    { name: 'Mobilité et voyage', note: 'Grands départs, grèves des transports, crise à l\'étranger, aéroport dégradé.', patterns: ['DEPARTS', 'GREVE', 'ETRANGER', 'AEROPORT_TRAV'] },
-    { name: 'Mouvements sociaux', note: 'Grèves des transports et des prestataires.', patterns: ['GREVE', 'CAPA_PRESTA'] },
-    { name: 'Continuité de nos moyens', note: 'Prestataires défaillants, panne téléphonie ou informatique, épidémie chez les agents.', patterns: ['CAPA_PRESTA', 'CAPA_TEL', 'CAPA_SANTE'] }];
-  // catalogue type des risques (scénarios) : même chargement que l'onglet Scénarios & plan de réponse
+  const bundles = () => (S.org.settings || {}).risk_bundles || [];
+  const fams = () => R().families(S.org.settings || {});
+  const famName = id => (fams().find(f => f.id === id) || {}).name || id;
+  const bundleName = id => (bundles().find(b => b.id === id) || {}).name || id;
+  const riskOpts = () => Object.keys(R().RISKS).map(k => [k, R().name(k), '', 'risk:' + k, R().desc(k)]);
+  const famOpts = () => fams().map(f => [f.id, f.name, `${f.risks.length} ${EN() ? 'risk(s)' : 'risque(s)'}${f.angor ? ' · Angor' : ''}`, '', f.risks.map(R().name).join(' ')]);
+  const bundleOpts = () => bundles().map(b => [b.id, b.name, `${R().expand(S.org.settings || {}, { bundles: [b.id] }).length} ${EN() ? 'risk(s)' : 'risque(s)'}`, '', b.note || '']);
+  // bundles types proposés au départ
+  const STARTER_BUNDLES = [
+    { name: 'Météo et climat', note: 'Tempête, inondation, feu de forêt, température extrême, cyclone, glissement de terrain, sécheresse.', families: [], risks: ['storm', 'flood', 'wildfire', 'extreme_temp', 'cyclone', 'landslide', 'drought'] },
+    { name: 'Sûreté des personnes', note: 'Attaques, terrorisme, criminalité, conflits armés et troubles civils.', families: ['angor:security'], risks: ['unrest'] },
+    { name: 'Voyageurs à l\'étranger', note: 'Sûreté, crises politiques, catastrophes majeures et épidémies, pour l\'assistance voyage.', families: ['angor:security', 'angor:political'], risks: ['earthquake', 'cyclone', 'volcano', 'health'] },
+    { name: 'Continuité d\'activité', note: 'Pannes, incendies et accidents d\'infrastructure, cyber, grèves, épidémie, intempéries.', families: ['angor:infrastructure'], risks: ['unrest', 'health', 'storm', 'flood'] }];
+  // catalogue type des scénarios d'anticipation (onglet Scénarios & plan de réponse)
   async function seedCatalog() {
     const D = (window.AngorAnticipation || {}).DEFAULT_PATTERNS || [];
-    const fams = [...new Set([...(((S.org.settings || {}).families) || []), ...D.map(p => p.family)])];
+    const fs = [...new Set([...(((S.org.settings || {}).families) || []), ...D.map(p => p.family)])];
     await A.rest('ops_patterns?on_conflict=org_id,code', { method: 'POST', body: D.map(p => Object.assign({ org_id: S.org.id }, p)), headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' } });
-    await A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { settings: Object.assign({}, S.org.settings || {}, { families: fams }) } });
+    await A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { settings: Object.assign({}, S.org.settings || {}, { families: fs }) } });
   }
   async function saveSettings(st) { await A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { settings: st } }); }
-  const newSetId = () => 'rs_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const PGROUP = p => p.effect === 'capacite' ? 'capa' : (p.indicators || []).some(i => i.source === 'chain') ? 'chain' : 'demande';
-  const PGROUPS = { demande: 'Hausse de la demande', capa: 'Baisse de nos moyens', chain: 'Chaînes de risque (conditions réunies au même lieu)' };
+  const newId = pre => pre + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   function zonesTxt(p) {
     const parts = [...p.regions.map(regionName), ...p.countries.map(countryName)];
     return parts.length ? (parts.length > 4 ? parts.slice(0, 4).join(', ') + ` +${parts.length - 4}` : parts.join(', ')) : 'Partout';
   }
   function risksTxt(p) {
-    if (!p.patterns.length && !p.sets.length) return 'Automatique (impact annoncé)';
-    const sets = p.sets.map(id => (riskSets().find(x => x.id === id) || {}).name).filter(Boolean);
-    const names = [...sets, ...p.patterns.map(patName)];
+    if (p.mode !== 'pick') return 'Automatique (impact annoncé)';
+    const names = [...p.bundles.map(bundleName), ...p.families.map(famName), ...p.risks.map(R().name)];
+    if (!names.length) return p.legacy ? 'Choix d\'avant la v0.134 : à revoir' : 'Aucun risque choisi';
     return names.length > 3 ? names.slice(0, 3).join(', ') + ` +${names.length - 3}` : names.join(', ');
   }
-  // les trois menus de risques (demande, capacité, chaînes), réutilisés par la fenêtre Plateau et la fenêtre Ensemble
-  function riskMenus(prefix, chosen) {
-    const pats = S.patterns.filter(x => x.active !== false);
-    const groups = Object.keys(PGROUPS).map(g => [g, pats.filter(x => PGROUP(x) === g)]).filter(([, xs]) => xs.length);
-    return { groups, html: groups.map(([g, xs]) => multi(prefix + g, PGROUPS[g], xs.map(x => [x.code, x.name, x.code]), chosen, false)).join(''),
-      bind: root => groups.forEach(([g]) => bindMulti(root, prefix + g, 'aucun')), read: root => groups.flatMap(([g]) => checked(root, prefix + g)) };
-  }
-  const EMPTY_CATALOG = `<div class="msg">Le catalogue des risques de l'organisation est vide. <button type="button" class="btn small" data-seed>Charger le catalogue type</button>
-    <span class="hint">16 risques : tempête, crue, neige, canicule, grands départs, grèves, crise à l'étranger, défaillances de nos moyens, chaînes de risque.</span></div>`;
+  const chips = ids => ids.map(r => `<span class="rchip" data-tip-key="risk:${esc(r)}">${esc(R().name(r))}</span>`).join(' ');
   function renderDesks() {
     $('#body').innerHTML = `<div class="card"><div class="orgbar"><h2 style="margin:0">Plateaux et ce qu'ils reçoivent</h2><button class="btn primary" id="d-add">+ Ajouter un plateau</button></div>
-      <p class="hint">Chaque plateau reçoit par e-mail les pré-alertes qui le concernent : vous choisissez ses adresses, ses risques suivis et ses zones dans sa fenêtre de paramétrage. Un plateau n'est jamais supprimé, pour garder son historique : décochez « actif ».</p>
+      <p class="hint">Chaque plateau reçoit par e-mail les alertes qui le concernent : vous choisissez ses adresses, ses risques suivis (bundles, familles ou risques un par un, créés dans l'onglet Risques & bundles) et ses zones dans sa fenêtre de paramétrage. Un plateau n'est jamais supprimé, pour garder son historique : décochez « actif ».</p>
       ${S.desks.length ? `<div class="scroll"><table class="t"><thead><tr><th>Plateau</th><th>E-mails</th><th>Risques suivis</th><th>Zones</th><th>Capacité / 30 min</th><th>État</th><th></th></tr></thead><tbody>
       ${S.desks.map(d => { const p = deskProfile(d.id); return `<tr><td><strong>${esc(d.code)}</strong> · ${esc(d.name)}</td>
         <td>${p.emails.length ? `${p.emails.length} adresse(s)${p.lang === 'en' ? ' · EN' : ''}` : '<span class="hint">aucune</span>'}</td><td>${esc(risksTxt(p))}</td><td>${esc(zonesTxt(p))}</td>
         <td>${esc(d.base_capacity ?? '—')}</td><td>${d.active !== false ? 'actif' : '<span class="hint">inactif</span>'}</td>
         <td><button class="btn small" data-edit="${esc(d.id)}">Paramétrer</button></td></tr>`; }).join('')}</tbody></table></div>`
-      : '<p class="empty">Aucun plateau. Ajoutez-en un, ou chargez le paramétrage type (onglet Organisation & e-mails).</p>'}</div>
-      <div class="card"><div class="orgbar"><h2 style="margin:0">Ensembles de risques réutilisables</h2><div class="row" style="margin:0">
-        ${riskSets().length ? '' : '<button class="btn" id="rs-seed">Créer les ensembles types</button>'}<button class="btn primary" id="rs-add">+ Créer un ensemble</button></div></div>
-      <p class="hint">Un ensemble regroupe plusieurs risques sous un nom (ex. « Météo et climat ») : vous l'attribuez ensuite à autant de plateaux que vous voulez, quelle que soit leur zone. Modifier un ensemble met à jour tous les plateaux qui l'utilisent.</p>
-      ${riskSets().length ? `<div class="scroll"><table class="t"><thead><tr><th>Ensemble</th><th>Risques</th><th>Plateaux</th><th></th></tr></thead><tbody>
-      ${riskSets().map(rs => { const used = S.desks.filter(d => deskProfile(d.id).sets.includes(rs.id)); return `<tr><td><strong>${esc(rs.name)}</strong>${rs.note ? `<div class="hint">${esc(rs.note)}</div>` : ''}</td>
-        <td>${esc(rs.patterns.map(patName).join(', ') || '—')}</td><td>${used.length ? esc(used.map(d => d.code).join(', ')) : '<span class="hint">aucun</span>'}</td>
-        <td><button class="btn small" data-set="${esc(rs.id)}">Modifier</button></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="empty">Aucun ensemble pour l\'instant.</p>'}</div>`;
+      : '<p class="empty">Aucun plateau. Ajoutez-en un, ou chargez le paramétrage type (onglet Organisation & e-mails).</p>'}</div>`;
     $('#d-add').onclick = () => deskDialog(null);
-    $('#rs-add').onclick = () => setDialog(null);
-    $('#body').querySelectorAll('[data-set]').forEach(b => { b.onclick = () => setDialog(riskSets().find(x => x.id === b.dataset.set)); });
-    if ($('#rs-seed')) $('#rs-seed').onclick = ev => act(ev.target, async () => {
-      if (!S.patterns.length) { await seedCatalog(); await loadOrg(); }
-      const have = new Set(S.patterns.map(x => x.code));
-      const sets = STARTER_SETS.map(x => Object.assign({}, x, { id: newSetId(), patterns: x.patterns.filter(c => have.has(c)) })).filter(x => x.patterns.length);
-      await saveSettings(Object.assign({}, S.org.settings || {}, { risk_sets: sets }));
-    }, 'Ensembles types créés : attribuez-les à vos plateaux (bouton « Paramétrer »).');
     $('#body').querySelectorAll('[data-edit]').forEach(b => { b.onclick = () => deskDialog(S.desks.find(d => d.id === b.dataset.edit)); });
   }
+  /* ------------------------------------------------ v0.134 : onglet Risques & bundles */
+  function renderRisks() {
+    const st = S.org.settings || {}, own = (st.risk_families || []), used = (k, id) => S.desks.filter(d => deskProfile(d.id)[k].includes(id)).map(d => d.code);
+    $('#body').innerHTML = `<div class="card"><div class="orgbar"><h2 style="margin:0">Bundles de risques</h2><div class="row" style="margin:0">
+        ${bundles().length ? '' : '<button class="btn" id="b-seed">Créer les bundles types</button>'}<button class="btn primary" id="b-add">+ Créer un bundle</button></div></div>
+      <p class="hint">Un bundle rassemble des familles de risques et des risques choisis un par un sous un nom (ex. « Voyageurs à l'étranger »). Attribuez-le à autant de plateaux que vous voulez, quelle que soit leur zone ; le modifier met à jour tous ces plateaux.</p>
+      ${bundles().length ? `<div class="scroll"><table class="t"><thead><tr><th>Bundle</th><th>Familles</th><th>Risques couverts</th><th>Plateaux</th><th></th></tr></thead><tbody>
+      ${bundles().map(b => { const u = used('bundles', b.id); return `<tr><td><strong>${esc(b.name)}</strong>${b.note ? `<div class="hint">${esc(b.note)}</div>` : ''}</td>
+        <td>${esc((b.families || []).map(famName).join(', ') || '—')}</td><td>${chips(R().expand(st, { bundles: [b.id] }))}</td>
+        <td>${u.length ? esc(u.join(', ')) : '<span class="hint">aucun</span>'}</td><td><button class="btn small" data-bundle="${esc(b.id)}">Modifier</button></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="empty">Aucun bundle pour l\'instant : créez-en un, ou partez des bundles types.</p>'}</div>
+      <div class="card"><div class="orgbar"><h2 style="margin:0">Familles de risques</h2><button class="btn primary" id="f-add">+ Créer une famille</button></div>
+      <p class="hint">Une famille regroupe des risques de même nature. Les 6 familles Angor sont fournies ; créez les vôtres (ex. « Risques industriels » = infrastructure + cyber + troubles civils) pour les réutiliser dans vos bundles et vos plateaux.</p>
+      <div class="scroll"><table class="t"><thead><tr><th>Famille</th><th>Risques</th><th>Origine</th><th></th></tr></thead><tbody>
+      ${fams().map(f => `<tr><td><strong>${esc(f.name)}</strong>${f.note ? `<div class="hint">${esc(f.note)}</div>` : ''}</td><td>${chips(f.risks)}</td>
+        <td>${f.angor ? 'Angor' : 'Votre organisation'}</td><td>${f.angor ? '' : `<button class="btn small" data-fam="${esc(f.id)}">Modifier</button>`}</td></tr>`).join('')}</tbody></table></div></div>
+      <div class="card"><h2>Les ${Object.keys(R().RISKS).length} risques de la matrice Angor</h2>
+      <p class="hint">Ce sont les catégories d'événements de la carte Angor : chaque événement détecté porte l'une d'elles. Un plateau qui suit un risque reçoit les alertes des événements de ce risque dans ses zones et les pré-alertes de pics d'appels qu'il déclenche.</p>
+      <div class="scroll"><table class="t"><thead><tr><th>Risque</th><th>Famille Angor</th><th>Ce que ça couvre</th></tr></thead><tbody>
+      ${R().FAMILIES.flatMap(f => f.risks.map(k => `<tr><td><strong>${esc(R().name(k))}</strong></td><td>${esc(EN() ? f.en : f.fr)}</td><td>${esc(R().desc(k))}</td></tr>`)).join('')}</tbody></table></div></div>`;
+    $('#b-add').onclick = () => bundleDialog(null);
+    $('#f-add').onclick = () => familyDialog(null);
+    $('#body').querySelectorAll('[data-bundle]').forEach(b => { b.onclick = () => bundleDialog(bundles().find(x => x.id === b.dataset.bundle)); });
+    $('#body').querySelectorAll('[data-fam]').forEach(b => { b.onclick = () => familyDialog(own.find(x => x.id === b.dataset.fam)); });
+    if ($('#b-seed')) $('#b-seed').onclick = ev => act(ev.target, () => saveSettings(Object.assign({}, st, { risk_bundles: STARTER_BUNDLES.map(b => Object.assign({ id: newId('rb_') }, b)) })),
+      'Bundles types créés : attribuez-les à vos plateaux (onglet Plateaux & destinataires, bouton « Paramétrer »).');
+  }
   // menu déroulant à choix multiples, avec recherche : <details> natif (clavier, lecteur d'écran)
+  // option : [valeur, libellé, précision, clé d'infobulle, texte de recherche en plus]
   function multi(id, label, options, chosen, search) {
     const sel = new Set(chosen);
     return `<details class="ms" id="${id}"><summary><span class="ms-l">${esc(label)}</span><span class="ms-v" data-sum></span></summary><div class="ms-p">
       ${search ? `<input class="i ms-q" type="search" placeholder="Rechercher…" aria-label="Rechercher">` : ''}
-      <div class="ms-list">${options.map(([v, l, sub]) => `<label data-txt="${esc((l + ' ' + v).toLowerCase())}"><input type="checkbox" value="${esc(v)}" ${sel.has(v) ? 'checked' : ''}> <span>${esc(l)}</span>${sub ? ` <span class="hint">${esc(sub)}</span>` : ''}</label>`).join('')}</div></div></details>`;
+      <div class="ms-list">${options.map(([v, l, sub, tip, more]) => `<label data-name="${esc(l)}" data-txt="${esc((l + ' ' + v + ' ' + (more || '')).toLowerCase())}"><input type="checkbox" value="${esc(v)}" ${sel.has(v) ? 'checked' : ''}> <span${tip ? ` data-tip-key="${esc(tip)}"` : ''}>${esc(l)}</span>${sub ? ` <span class="hint">${esc(sub)}</span>` : ''}</label>`).join('')}</div></div></details>`;
   }
-  function bindMulti(root, id, none) {
+  function bindMulti(root, id, none, onChange) {
     const el = root.querySelector('#' + id); if (!el) return;
-    const sum = () => { const v = [...el.querySelectorAll('input[type=checkbox]:checked')].map(x => x.nextElementSibling.textContent);
+    const sum = () => { const v = [...el.querySelectorAll('input[type=checkbox]:checked')].map(x => x.closest('label').dataset.name);
       el.querySelector('[data-sum]').textContent = v.length ? (v.length > 3 ? v.slice(0, 3).join(', ') + ` +${v.length - 3}` : v.join(', ')) : (window.AngorTr || (x => x))(none); };
-    el.addEventListener('change', sum); sum();
+    el.addEventListener('change', () => { sum(); if (onChange) onChange(); }); sum();
     const qi = el.querySelector('.ms-q');
     if (qi) qi.oninput = () => { const t = qi.value.trim().toLowerCase(); el.querySelectorAll('.ms-list label').forEach(l => { l.hidden = !!t && !(' ' + l.dataset.txt).includes(' ' + t); }); };
   }
   const checked = (root, id) => [...root.querySelectorAll(`#${id} input[type=checkbox]:checked`)].map(x => x.value);
+  // une fenêtre modale commune (plateau, bundle, famille)
+  function openDialog(id, title, body, foot) {
+    const dlg = document.createElement('dialog'); dlg.className = 'dlg'; dlg.setAttribute('aria-labelledby', id + '-t');
+    dlg.innerHTML = `<form method="dialog" id="${id}"><div class="dlg-h"><h2 id="${id}-t">${title}</h2><button type="button" class="btn small" data-close aria-label="Fermer">✕</button></div>
+      <div class="dlg-b">${body}<div data-m></div></div><div class="dlg-f">${foot}</div></form>`;
+    document.body.appendChild(dlg);
+    const close = () => { dlg.close(); dlg.remove(); };
+    dlg.querySelectorAll('[data-close]').forEach(b => { b.onclick = close; });
+    dlg.addEventListener('cancel', ev => { ev.preventDefault(); close(); });
+    return { dlg, close, err: m => { dlg.querySelector('[data-m]').innerHTML = `<div class="msg err">${esc(m)}</div>`; } };
+  }
+  const FOOT = (del) => `${del ? `<button type="button" class="btn bad" data-del style="margin-right:auto">${del}</button>` : ''}<button type="button" class="btn" data-close>Annuler</button><button class="btn primary" data-save>Enregistrer</button>`;
   function deskDialog(d) {
     d = d || { active: true, thresholds: {} };
-    const p = d.id ? deskProfile(d.id) : { emails: [], patterns: [], regions: [], countries: [], lang: '' }, t = d.thresholds || {};
-    const RM = riskMenus('dk-p-', p.patterns), auto = !p.patterns.length && !p.sets.length;
-    const dlg = document.createElement('dialog'); dlg.className = 'dlg'; dlg.setAttribute('aria-labelledby', 'dlg-t');
-    dlg.innerHTML = `<form method="dialog" id="f-desk"><div class="dlg-h"><h2 id="dlg-t">${d.id ? `Plateau ${esc(d.code)}` : 'Nouveau plateau'}</h2><button type="button" class="btn small" data-close aria-label="Fermer">✕</button></div>
-      <div class="dlg-b">
+    const p = d.id ? deskProfile(d.id) : deskProfile('__new__'), t = d.thresholds || {}, auto = p.mode !== 'pick';
+    const { dlg, close, err } = openDialog('f-desk', d.id ? `Plateau ${esc(d.code)}` : 'Nouveau plateau', `
         <div class="grid2"><label class="f">Nom du plateau<input class="i" id="dk-name" required maxlength="80" value="${esc(d.name || '')}" placeholder="Ex. Habitation Sud-Ouest"></label>
           <label class="f">Code (2 à 12 caractères)<input class="i" id="dk-code" required maxlength="12" pattern="[A-Za-z0-9_\\-]{2,12}" value="${esc(d.code || '')}" placeholder="HAB"></label></div>
         <label class="desks"><input type="checkbox" id="dk-active" ${d.active !== false ? 'checked' : ''}> Plateau actif</label>
-        <h3>Qui reçoit les pré-alertes</h3>
+        <h3>Qui reçoit les alertes</h3>
         <div class="dk-mails"><label class="f">Adresses e-mail (une par ligne)<textarea class="i" id="dk-mails" rows="3" placeholder="plateau@exemple.fr">${esc(p.emails.join('\n'))}</textarea></label>
           <label class="f">Langue des e-mails<select class="i" id="dk-lang"><option value="">Comme la liste générale</option><option value="fr" ${p.lang === 'fr' ? 'selected' : ''}>Français</option><option value="en" ${p.lang === 'en' ? 'selected' : ''}>English</option></select></label></div>
         <p class="hint" style="margin:0">Adresses professionnelles uniquement. La liste générale (onglet Organisation & e-mails) reçoit déjà toutes les pré-alertes : une adresse présente dans les deux ne reçoit qu'un e-mail.</p>
         <h3>Risques suivis par ce plateau</h3>
         <div class="dk-mode" role="radiogroup" aria-label="Risques suivis">
-          <label><input type="radio" name="dk-mode" value="auto" ${auto ? 'checked' : ''}> <span><strong>Automatique</strong><br><span class="hint">les risques dont la pré-alerte annonce un impact sur ce plateau</span></span></label>
-          <label><input type="radio" name="dk-mode" value="pick" ${auto ? '' : 'checked'}> <span><strong>Choisis</strong><br><span class="hint">des ensembles de risques et/ou des risques un par un, même sans impact annoncé</span></span></label></div>
+          <label><input type="radio" name="dk-mode" value="auto" ${auto ? 'checked' : ''}> <span><strong>Automatique</strong><br><span class="hint">les pré-alertes de pics d'appels qui annoncent un impact sur ce plateau</span></span></label>
+          <label><input type="radio" name="dk-mode" value="pick" ${auto ? '' : 'checked'}> <span><strong>Choisis</strong><br><span class="hint">des bundles, des familles de risques et/ou des risques Angor un par un</span></span></label></div>
         <div id="dk-pick" ${auto ? 'hidden' : ''}>
-          ${S.patterns.length ? `${multi('dk-sets', 'Ensembles de risques', riskSets().map(rs => [rs.id, rs.name, `${rs.patterns.length} ${EN() ? 'risk(s)' : 'risque(s)'}`]), p.sets, false)}
-            ${riskSets().length ? '' : '<p class="hint" style="margin:0">Aucun ensemble : créez-en dans l\'onglet Plateaux (« Ensembles de risques réutilisables »).</p>'}
-            <p class="ms-sep">et/ou risques choisis un par un :</p>${RM.html}` : EMPTY_CATALOG}</div>
+          ${multi('dk-bun', 'Bundles de risques', bundleOpts(), p.bundles, false)}
+          ${bundles().length ? '' : '<p class="hint" style="margin:0">Aucun bundle : créez-en dans l\'onglet Risques & bundles.</p>'}
+          ${multi('dk-fam', 'Familles de risques', famOpts(), p.families, false)}
+          ${multi('dk-risk', 'Risques un par un', riskOpts(), p.risks, true)}
+          <label class="desks"><input type="checkbox" id="dk-impact" ${p.impact ? 'checked' : ''}> Recevoir aussi les pré-alertes de pics d'appels qui annoncent un impact sur ce plateau</label>
+          <p class="hint" id="dk-sum" style="margin:4px 0 0"></p></div>
         <h3>Zones couvertes</h3>
         <div class="grid2">${multi('dk-reg', 'Régions', Z().regions.map(r => [r.id, EN() ? r.en : r.fr, `${r.countries.length} ${EN() ? 'countries' : 'pays'}`]), p.regions, false)}
           ${multi('dk-cty', 'Pays', Object.keys(Z().countries).map(c => [c, countryName(c), c]), p.countries, true)}</div>
@@ -351,21 +382,16 @@
             <label class="f">Taux de réponse minimal (%)<input class="i" id="dk-ar" type="number" min="0" max="100" value="${esc(t.answer_rate_min ?? 80)}"></label>
             <label class="f">Attente moyenne maximale (s)<input class="i" id="dk-wait" type="number" min="0" value="${esc(t.avg_wait_max_s ?? 120)}"></label>
             <label class="f">Abandon maximal (%)<input class="i" id="dk-ab" type="number" min="0" max="100" value="${esc(t.abandon_max ?? 8)}"></label></div>
-          <p class="hint" style="margin:0">Les seuils déclenchent l'alerte KPI du plateau ; la capacité sert à estimer le manque d'agents face au pic annoncé.</p></details>
-        <div id="dk-m"></div></div>
-      <div class="dlg-f"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary" id="dk-save" value="save">Enregistrer</button></div></form>`;
-    document.body.appendChild(dlg);
-    RM.bind(dlg); bindMulti(dlg, 'dk-sets', 'aucun');
+          <p class="hint" style="margin:0">Les seuils déclenchent l'alerte KPI du plateau ; la capacité sert à estimer le manque d'agents face au pic annoncé.</p></details>`, FOOT(''));
+    const pick = () => ({ bundles: checked(dlg, 'dk-bun'), families: checked(dlg, 'dk-fam'), risks: checked(dlg, 'dk-risk') });
+    const summary = () => { const rs = R().expand(S.org.settings || {}, pick());
+      dlg.querySelector('#dk-sum').textContent = rs.length ? `${rs.length} ${EN() ? 'risk(s) followed' : 'risque(s) suivi(s)'} : ${rs.map(R().name).join(', ')}.` : (EN() ? 'No risk chosen yet.' : 'Aucun risque choisi pour l\'instant.'); };
+    bindMulti(dlg, 'dk-bun', 'aucun', summary); bindMulti(dlg, 'dk-fam', 'aucune', summary); bindMulti(dlg, 'dk-risk', 'aucun', summary); summary();
     bindMulti(dlg, 'dk-reg', 'aucune'); bindMulti(dlg, 'dk-cty', 'aucun');
     dlg.querySelectorAll('[name=dk-mode]').forEach(r => { r.onchange = () => { dlg.querySelector('#dk-pick').hidden = dlg.querySelector('[name=dk-mode]:checked').value !== 'pick'; }; });
-    const sb = dlg.querySelector('[data-seed]');
-    if (sb) sb.onclick = async () => { sb.disabled = true; try { await seedCatalog(); await loadOrg(); close(); deskDialog(d); } catch (e) { sb.disabled = false; dlg.querySelector('#dk-m').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; } };
-    const close = () => { dlg.close(); dlg.remove(); };
-    dlg.querySelectorAll('[data-close]').forEach(b => { b.onclick = close; });
-    dlg.addEventListener('cancel', ev => { ev.preventDefault(); close(); });
-    dlg.querySelector('#f-desk').onsubmit = async ev => {
+    dlg.querySelector('form').onsubmit = async ev => {
       ev.preventDefault();
-      const v = id => dlg.querySelector(id).value.trim(), num = x => x === '' ? null : Number(x), err = m => { dlg.querySelector('#dk-m').innerHTML = `<div class="msg err">${esc(m)}</div>`; };
+      const v = id => dlg.querySelector(id).value.trim(), num = x => x === '' ? null : Number(x);
       const code = v('#dk-code').toUpperCase(), name = v('#dk-name');
       if (!name || !/^[A-Z0-9_-]{2,12}$/.test(code)) return err('Nom et code (2 à 12 lettres ou chiffres) obligatoires.');
       if (S.desks.some(x => x.code.toUpperCase() === code && x.id !== d.id)) return err(`Le code ${code} est déjà pris par un autre plateau.`);
@@ -373,11 +399,13 @@
       if (bad.length) return err(`Adresse(s) non valable(s) : ${bad.slice(0, 3).join(', ')}.`);
       const body = { code, name, active: dlg.querySelector('#dk-active').checked, base_capacity: num(v('#dk-cap')),
         thresholds: Object.assign({}, t, { answer_rate_min: num(v('#dk-ar')), avg_wait_max_s: num(v('#dk-wait')), abandon_max: num(v('#dk-ab')) }) };
-      const pick = dlg.querySelector('[name=dk-mode]:checked').value === 'pick';
-      const prof = { emails: list, patterns: pick ? RM.read(dlg) : [], sets: pick ? checked(dlg, 'dk-sets') : [], regions: checked(dlg, 'dk-reg'), countries: checked(dlg, 'dk-cty') };
-      if (pick && !prof.patterns.length && !prof.sets.length) return err('Choisissez au moins un ensemble ou un risque, ou revenez à « Automatique ».');
-      if (dlg.querySelector('#dk-lang').value) prof.lang = dlg.querySelector('#dk-lang').value;   // v0.129 : langue des e-mails
-      const btn = dlg.querySelector('#dk-save'); btn.disabled = true;
+      const mode = dlg.querySelector('[name=dk-mode]:checked').value, pk = mode === 'pick' ? pick() : { bundles: [], families: [], risks: [] };
+      if (mode === 'pick' && !R().expand(S.org.settings || {}, pk).length && !dlg.querySelector('#dk-impact').checked) return err('Choisissez au moins un bundle, une famille ou un risque, ou revenez à « Automatique ».');
+      const old = ((S.org.settings || {}).desk_alerts || {})[d.id] || {};
+      const prof = Object.assign({}, old, pk, { emails: list, mode, impact: mode === 'pick' ? dlg.querySelector('#dk-impact').checked : true,
+        regions: checked(dlg, 'dk-reg'), countries: checked(dlg, 'dk-cty'), patterns: [], sets: [] });   // anciens choix par scénario remplacés
+      delete prof.lang; if (dlg.querySelector('#dk-lang').value) prof.lang = dlg.querySelector('#dk-lang').value;
+      const btn = dlg.querySelector('[data-save]'); btn.disabled = true;
       try {
         let id = d.id;
         if (id) await A.rest(`ops_desks?id=eq.${q(id)}`, { method: 'PATCH', body });
@@ -387,67 +415,94 @@
         st.desk_alerts = Object.assign({}, st.desk_alerts || {}, { [id]: prof });
         st.desk_emails = Object.assign({}, st.desk_emails || {});
         if (list.length) st.desk_emails[id] = list; else delete st.desk_emails[id];   // miroir pour le robot d'avant la v0.127
-        await A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { settings: st } });
+        await saveSettings(st);
         close(); await loadOrg(); render(); msg(`Plateau ${code} enregistré.`, 'ok');
       } catch (e) { btn.disabled = false; err(e.message); }
     };
     dlg.showModal();
     if (!d.id) dlg.querySelector('#dk-name').focus();
   }
-
-  // v0.131 : fenêtre d'un ensemble de risques (nom, description, risques, plateaux qui l'utilisent)
-  function setDialog(rs) {
-    rs = rs || { name: '', note: '', patterns: [] };
-    const RM = riskMenus('rs-p-', rs.patterns);
-    const users = S.desks.filter(d => rs.id && deskProfile(d.id).sets.includes(rs.id)).map(d => d.id);
-    const dlg = document.createElement('dialog'); dlg.className = 'dlg'; dlg.setAttribute('aria-labelledby', 'rs-t');
-    dlg.innerHTML = `<form method="dialog" id="f-set"><div class="dlg-h"><h2 id="rs-t">${rs.id ? 'Ensemble de risques' : 'Nouvel ensemble de risques'}</h2><button type="button" class="btn small" data-close aria-label="Fermer">✕</button></div>
-      <div class="dlg-b">
-        <label class="f">Nom de l'ensemble<input class="i" id="rs-name" required maxlength="60" value="${esc(rs.name)}" placeholder="Ex. Météo et climat"></label>
-        <label class="f">Description (facultative)<input class="i" id="rs-note" maxlength="200" value="${esc(rs.note || '')}" placeholder="Ce que couvre l'ensemble, pour qui"></label>
-        <h3>Risques de l'ensemble</h3>
-        ${S.patterns.length ? RM.html : EMPTY_CATALOG}
+  // attribue (ou retire) un bundle ou une famille aux plateaux cochés dans sa fenêtre
+  function assign(st, key, id, want) {
+    const da = Object.assign({}, st.desk_alerts || {});
+    S.desks.forEach(d => {
+      const cur = Object.assign({}, da[d.id] || {}), list = cur[key] || [], has = list.includes(id);
+      if (want.has(d.id) && !has) da[d.id] = Object.assign(cur, { mode: 'pick', impact: cur.impact !== false, [key]: [...list, id], emails: cur.emails || deskProfile(d.id).emails });
+      if (!want.has(d.id) && has) da[d.id] = Object.assign(cur, { [key]: list.filter(x => x !== id) });
+    });
+    st.desk_alerts = da;
+  }
+  function bundleDialog(b) {
+    b = b || { name: '', note: '', families: [], risks: [] };
+    const users = new Set(S.desks.filter(d => b.id && deskProfile(d.id).bundles.includes(b.id)).map(d => d.id));
+    const { dlg, close, err } = openDialog('f-bun', b.id ? 'Bundle de risques' : 'Nouveau bundle de risques', `
+        <label class="f">Nom du bundle<input class="i" id="bu-name" required maxlength="60" value="${esc(b.name)}" placeholder="Ex. Voyageurs à l'étranger"></label>
+        <label class="f">Description (facultative)<input class="i" id="bu-note" maxlength="200" value="${esc(b.note || '')}" placeholder="Ce que couvre le bundle, pour qui"></label>
+        <h3>Contenu du bundle</h3>
+        ${multi('bu-fam', 'Familles de risques', famOpts(), b.families || [], false)}
+        ${multi('bu-risk', 'Risques un par un', riskOpts(), b.risks || [], true)}
+        <p class="hint" id="bu-sum" style="margin:4px 0 0"></p>
         <h3>Plateaux qui l'utilisent</h3>
-        ${S.desks.length ? multi('rs-desks', 'Plateaux', S.desks.map(d => [d.id, `${d.code} · ${d.name}`, d.active !== false ? '' : 'inactif']), users, false) : '<p class="hint">Aucun plateau.</p>'}
-        <p class="hint" style="margin:4px 0 0">Un plateau coché passe en mode « Choisis » et garde ses autres ensembles et risques ; ses zones restent les siennes.</p>
-        <div id="rs-m"></div></div>
-      <div class="dlg-f">${rs.id ? '<button type="button" class="btn bad" id="rs-del" style="margin-right:auto">Supprimer</button>' : ''}<button type="button" class="btn" data-close>Annuler</button><button class="btn primary" id="rs-save">Enregistrer</button></div></form>`;
-    document.body.appendChild(dlg);
-    RM.bind(dlg); bindMulti(dlg, 'rs-desks', 'aucun');
-    const close = () => { dlg.close(); dlg.remove(); }, err = m => { dlg.querySelector('#rs-m').innerHTML = `<div class="msg err">${esc(m)}</div>`; };
-    dlg.querySelectorAll('[data-close]').forEach(b => { b.onclick = close; });
-    dlg.addEventListener('cancel', ev => { ev.preventDefault(); close(); });
-    const sb = dlg.querySelector('[data-seed]');
-    if (sb) sb.onclick = async () => { sb.disabled = true; try { await seedCatalog(); await loadOrg(); close(); setDialog(rs.id ? rs : null); } catch (e) { sb.disabled = false; err(e.message); } };
+        ${S.desks.length ? multi('bu-desks', 'Plateaux', S.desks.map(d => [d.id, `${d.code} · ${d.name}`, d.active !== false ? '' : 'inactif']), [...users], false) : '<p class="hint">Aucun plateau.</p>'}
+        <p class="hint" style="margin:4px 0 0">Un plateau coché passe en mode « Choisis » et garde ses autres choix ; ses zones restent les siennes.</p>`, FOOT(b.id ? 'Supprimer' : ''));
+    const pk = () => ({ families: checked(dlg, 'bu-fam'), risks: checked(dlg, 'bu-risk') });
+    const summary = () => { const rs = R().expand(S.org.settings || {}, pk()); dlg.querySelector('#bu-sum').textContent = rs.length ? `${rs.length} ${EN() ? 'risk(s)' : 'risque(s)'} : ${rs.map(R().name).join(', ')}.` : ''; };
+    bindMulti(dlg, 'bu-fam', 'aucune', summary); bindMulti(dlg, 'bu-risk', 'aucun', summary); bindMulti(dlg, 'bu-desks', 'aucun'); summary();
     const finish = async (st, ok) => { await saveSettings(st); close(); await loadOrg(); render(); msg(ok, 'ok'); };
-    const del = dlg.querySelector('#rs-del');
+    const del = dlg.querySelector('[data-del]');
     if (del) del.onclick = async () => {
-      if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = users.length ? `Confirmer (retiré de ${users.length} plateau(x))` : 'Confirmer'; return; }
-      const st = Object.assign({}, S.org.settings || {}), da = Object.assign({}, st.desk_alerts || {});
-      Object.keys(da).forEach(k => { if ((da[k].sets || []).includes(rs.id)) da[k] = Object.assign({}, da[k], { sets: da[k].sets.filter(x => x !== rs.id) }); });
-      st.risk_sets = riskSets().filter(x => x.id !== rs.id); st.desk_alerts = da;
-      try { await finish(st, 'Ensemble supprimé.'); } catch (e) { err(e.message); }
+      if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = users.size ? `Confirmer (retiré de ${users.size} plateau(x))` : 'Confirmer'; return; }
+      const st = Object.assign({}, S.org.settings || {}); assign(st, 'bundles', b.id, new Set()); st.risk_bundles = bundles().filter(x => x.id !== b.id);
+      try { await finish(st, 'Bundle supprimé.'); } catch (e) { err(e.message); }
     };
-    dlg.querySelector('#f-set').onsubmit = async ev => {
+    dlg.querySelector('form').onsubmit = async ev => {
       ev.preventDefault();
-      const name = dlg.querySelector('#rs-name').value.trim(), pats = RM.read(dlg);
-      if (!name) return err('Donnez un nom à l\'ensemble.');
-      if (!pats.length) return err('Cochez au moins un risque.');
-      if (riskSets().some(x => x.name.toLowerCase() === name.toLowerCase() && x.id !== rs.id)) return err('Un autre ensemble porte déjà ce nom.');
-      const id = rs.id || newSetId(), item = { id, name, note: dlg.querySelector('#rs-note').value.trim(), patterns: pats };
-      const st = Object.assign({}, S.org.settings || {}), da = Object.assign({}, st.desk_alerts || {});
-      const want = new Set(S.desks.length ? checked(dlg, 'rs-desks') : []);
-      S.desks.forEach(d => {
-        const cur = Object.assign({}, deskProfile(d.id), da[d.id] || {}), has = (cur.sets || []).includes(id);
-        if (want.has(d.id) && !has) da[d.id] = Object.assign({}, da[d.id] || { emails: cur.emails }, { sets: [...(cur.sets || []), id] });
-        if (!want.has(d.id) && has) da[d.id] = Object.assign({}, da[d.id], { sets: cur.sets.filter(x => x !== id) });
-      });
-      st.risk_sets = rs.id ? riskSets().map(x => x.id === id ? item : x) : [...riskSets(), item]; st.desk_alerts = da;
-      dlg.querySelector('#rs-save').disabled = true;
-      try { await finish(st, `Ensemble « ${name} » enregistré.`); } catch (e) { dlg.querySelector('#rs-save').disabled = false; err(e.message); }
+      const name = dlg.querySelector('#bu-name').value.trim(), c = pk();
+      if (!name) return err('Donnez un nom au bundle.');
+      if (!c.families.length && !c.risks.length) return err('Choisissez au moins une famille ou un risque.');
+      if (bundles().some(x => x.name.toLowerCase() === name.toLowerCase() && x.id !== b.id)) return err('Un autre bundle porte déjà ce nom.');
+      const id = b.id || newId('rb_'), item = Object.assign({ id, name, note: dlg.querySelector('#bu-note').value.trim() }, c);
+      const st = Object.assign({}, S.org.settings || {});
+      st.risk_bundles = b.id ? bundles().map(x => x.id === id ? item : x) : [...bundles(), item];
+      if (S.desks.length) assign(st, 'bundles', id, new Set(checked(dlg, 'bu-desks')));
+      dlg.querySelector('[data-save]').disabled = true;
+      try { await finish(st, `Bundle « ${name} » enregistré.`); } catch (e) { dlg.querySelector('[data-save]').disabled = false; err(e.message); }
     };
     dlg.showModal();
-    if (!rs.id) dlg.querySelector('#rs-name').focus();
+    if (!b.id) dlg.querySelector('#bu-name').focus();
+  }
+  function familyDialog(f) {
+    f = f || { name: '', note: '', risks: [] };
+    const { dlg, close, err } = openDialog('f-fam', f.id ? 'Famille de risques' : 'Nouvelle famille de risques', `
+        <label class="f">Nom de la famille<input class="i" id="fa-name" required maxlength="60" value="${esc(f.name)}" placeholder="Ex. Risques industriels"></label>
+        <label class="f">Description (facultative)<input class="i" id="fa-note" maxlength="200" value="${esc(f.note || '')}" placeholder="Ce que regroupe la famille"></label>
+        ${multi('fa-risk', 'Risques de la famille', riskOpts(), f.risks || [], true)}
+        <p class="hint" style="margin:4px 0 0">Une famille modifiée met à jour les bundles et les plateaux qui l'utilisent.</p>`, FOOT(f.id ? 'Supprimer' : ''));
+    bindMulti(dlg, 'fa-risk', 'aucun');
+    const finish = async (st, ok) => { await saveSettings(st); close(); await loadOrg(); render(); msg(ok, 'ok'); };
+    const own = () => (S.org.settings || {}).risk_families || [];
+    const del = dlg.querySelector('[data-del]');
+    if (del) del.onclick = async () => {
+      if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = 'Confirmer'; return; }
+      const st = Object.assign({}, S.org.settings || {}); assign(st, 'families', f.id, new Set());
+      st.risk_families = own().filter(x => x.id !== f.id);
+      st.risk_bundles = bundles().map(b => Object.assign({}, b, { families: (b.families || []).filter(x => x !== f.id) }));
+      try { await finish(st, 'Famille supprimée.'); } catch (e) { err(e.message); }
+    };
+    dlg.querySelector('form').onsubmit = async ev => {
+      ev.preventDefault();
+      const name = dlg.querySelector('#fa-name').value.trim(), risks = checked(dlg, 'fa-risk');
+      if (!name) return err('Donnez un nom à la famille.');
+      if (!risks.length) return err('Cochez au moins un risque.');
+      if (fams().some(x => x.name.toLowerCase() === name.toLowerCase() && x.id !== f.id)) return err('Une autre famille porte déjà ce nom.');
+      const id = f.id || newId('rf_'), item = { id, name, note: dlg.querySelector('#fa-note').value.trim(), risks };
+      const st = Object.assign({}, S.org.settings || {});
+      st.risk_families = f.id ? own().map(x => x.id === id ? item : x) : [...own(), item];
+      dlg.querySelector('[data-save]').disabled = true;
+      try { await finish(st, `Famille « ${name} » enregistrée.`); } catch (e) { dlg.querySelector('[data-save]').disabled = false; err(e.message); }
+    };
+    dlg.showModal();
+    if (!f.id) dlg.querySelector('#fa-name').focus();
   }
 
   /* ------------------------------------------------ v0.125 : leviers, RACI et scénarios sur un seul onglet */
