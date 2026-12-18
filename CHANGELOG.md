@@ -4,6 +4,25 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.140 – 15 médias pour 11 territoires sans presse et 4 petits pays ; maladies reconnues en 8 langues de plus
+
+**Utilisateur.** Onze territoires habités n'avaient **aucun** média suivi ; ils en ont désormais au moins un :
+îles Mariannes du Nord (Marianas Variety), Samoa américaines (Samoa News), îles Vierges des États-Unis (St. Thomas
+Source et communiqués de la police VIPD), Curaçao (Curaçao Chronicle), Aruba (Aruba Today), Sint Maarten (The Daily
+Herald), Saint-Martin (Faxinfo, The Daily Herald, Outremers360), Wallis-et-Futuna (Wallis et Futuna la 1ère,
+Outremers360), Saint-Pierre-et-Miquelon (SPM la 1ère, Outremers360), îles Cook (communiqués du Premier ministre, RNZ
+Pacific), Niue (RNZ Pacific). Quatre pays qui n'avaient que 3 médias en gagnent un : Grenade et Saint-Vincent
+(services d'information du gouvernement), Micronésie et îles Marshall (Pacific Islands Report).
+Épidémies mieux regroupées : deux fiches d'une même épidémie lues dans des presses de langues différentes (arabe,
+russe, chinois simplifié, japonais, hindi, allemand, indonésien, turc) sont maintenant reconnues comme la même maladie,
+et deux maladies différentes restent séparées. Corrigé : un titre indonésien « la dengue augmente » (« Demam berdarah
+meningkat ») était aussi lu comme une méningite.
+
+**Développeur.** `tools/outlets_src.py` : `AJOUTS_V140` (21 entrées) → `config/press_outlets.json` (217 pays, 1 585
+médias). `veille/dedupe.py` : `DISEASES` en 8 langues de plus, motif méningite resserré. doc/CONNECTEURS.md mis à jour.
+Tests : `tests/test_sources.py::test_catalogue_medias_pays_connus_et_territoires_v0140` (chaque code du catalogue est
+un pays connu), `tests/test_tw_cdc.py::test_maladies_autres_langues_v0140` (dont 6 faux sens à ne pas reconnaître).
+
 ## v0.139 – Tendances régionales : Océanie et Pacifique
 
 **Utilisateur.** Page « Risques » : la région **Océanie et Pacifique** reçoit sa perspective et **4 tendances** sourcées au 18 décembre 2026 : menace terroriste en Australie un an après Bondi, Nouvelle-Calédonie suspendue à 2027, Bougainville et violences en Papouasie-Nouvelle-Guinée, El Niño très fort et saison cyclonique. Pression régionale : 33/100.

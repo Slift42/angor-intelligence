@@ -48,19 +48,43 @@ def _words(e):
 # Taïwan). Deux fiches « santé » de sources différentes dans le même pays ne sont fusionnées que si elles parlent de
 # la même maladie : 300 km × 3 (précision pays) et 10 jours collaient « choléra au Soudan » (OMS) et « dengue au
 # Soudan » (presse) en une seule fiche, ce qui effaçait une épidémie et faussait le recoupement.
+# v0.140 : noms en arabe, russe, chinois simplifié, japonais, hindi, allemand, portugais, indonésien et turc, pour que
+# deux fiches d'une même épidémie venues de presses différentes se rejoignent (et que deux maladies restent séparées).
+# « méning » seul prenait l'indonésien « meningkat » (augmente) : méningite, meningitis, méningocoque seulement.
+# Écartés exprès (trop de faux sens) : « pest » (allemand), « raiva » (portugais : colère), « тиф » seul (typhus).
 DISEASES = {
-    "cholera": r"chol[eé]ra|c[oó]lera|霍亂", "dengue": r"dengue|登革", "mpox": r"mpox|monkeypox|variole du singe|M痘|猴痘",
-    "ebola": r"[eé]bola|伊波拉", "marburg": r"marburg|馬堡", "measles": r"measles|rougeole|sarampi[oó]n|sarampo|麻疹",
-    "yellow_fever": r"yellow fever|fi[eè]vre jaune|fiebre amarilla|febre amarela|黃熱",
-    "avian_flu": r"avian|bird flu|h5n1|h5n\d|h7n9|grippe aviaire|gripe aviar|禽流感",
-    "chikungunya": r"chikungunya|屈公", "zika": r"zika|茲卡", "oropouche": r"oropouche|奧羅普切",
-    "malaria": r"malaria|paludisme|瘧疾", "polio": r"polio|小兒麻痺", "lassa": r"lassa|拉薩",
-    "plague": r"\bplague\b|\bpeste\b|鼠疫", "anthrax": r"anthrax|[aá]ntrax|炭疽", "mers": r"(?-i:\bMERS\b)|middle east respiratory|中東呼吸",
-    "nipah": r"nipah|立百", "diphtheria": r"diphth[eé]ri|difteria|白喉", "meningitis": r"m[eé]ning|腦膜炎",
-    "hantavirus": r"hanta|漢他", "rabies": r"rabies|\brabia\b|狂犬", "typhoid": r"typho[iï]d|tifoidea|傷寒",
-    "pertussis": r"pertussis|whooping cough|coqueluche|tos ferina|百日咳", "covid": r"covid|sars-cov|新冠",
-    "cchf": r"crimean|congo (haemorrhagic|hemorrhagic) fever|克里米亞", "rift_valley": r"rift valley|裂谷熱",
-    "influenza": r"influenza|\bflu\b|grippe|gripe|流感",
+    "cholera": r"chol[eé]ra|c[oó]lera|kolera|霍亂|霍乱|コレラ|كوليرا|холер|हैजा",
+    "dengue": r"dengue|demam berdarah|登革|デング|الضنك|денге|डेंगू",
+    "mpox": r"mpox|monkeypox|variole du singe|viruela (del mono|s[ií]mica)|var[ií]ola dos macacos|affenpocken|cacar monyet|"
+            r"maymun [çc]i[çc]e[ğg]i|M痘|猴痘|エムポックス|サル痘|جدري القرود|جدري القردة|إمبوكس|осп\w* обезьян",
+    "ebola": r"[eé]bola|伊波拉|埃博拉|エボラ|إيبولا|эбол",
+    "marburg": r"marburg|馬堡|马尔堡|マールブルグ|ماربورغ|марбург",
+    "measles": r"measles|rougeole|sarampi[oó]n|sarampo|masern|campak|k[ıi]zam[ıi]k|麻疹|はしか|الحصبة|\bкор(ь|и|ью)\b|खसरा",
+    "yellow_fever": r"yellow fever|fi[eè]vre jaune|fiebre amarilla|febre amarela|gelbfieber|demam kuning|黃熱|黄热|黄熱|"
+                    r"الحمى الصفراء|ж[её]лт\w* лихорадк",
+    "avian_flu": r"avian|bird flu|h5n1|h5n\d|h7n9|grippe aviaire|gripe avi[aá]r(ia)?|vogelgrippe|flu burung|ku[şs] gribi|"
+                 r"禽流感|鳥インフルエンザ|إنفلونزا الطيور|انفلونزا الطيور|птичь\w* грипп",
+    "chikungunya": r"chikungunya|屈公|基孔肯雅|チクングニア|شيكونغونيا|чикунгунь",
+    "zika": r"zika|茲卡|寨卡|ジカ熱|ジカウイルス|زيكا|\bзик(а|и)\b",
+    "oropouche": r"oropouche|奧羅普切|奥罗普切",
+    "malaria": r"malaria|mal[aá]ria|paludisme|paludismo|瘧疾|疟疾|マラリア|الملاريا|маляри|मलेरिया",
+    "polio": r"polio|kinderl[äa]hmung|小兒麻痺|脊髓灰质炎|ポリオ|شلل الأطفال|полиомиелит|पोलियो",
+    "lassa": r"lassa|拉薩|拉沙|ラッサ|لاسا|\bласса\b",
+    "plague": r"\bplague\b|\bpeste\b|鼠疫|ペスト|الطاعون|\bчум(а|ы|у|е|ой)\b",
+    "anthrax": r"anthrax|[aá]ntrax|milzbrand|炭疽|الجمرة الخبيثة|сибирск\w* язв",
+    "mers": r"(?-i:\bMERS\b)|middle east respiratory|中東呼吸|中东呼吸|متلازمة الشرق الأوسط التنفسية|ближневосточн\w* респиратор",
+    "nipah": r"nipah|立百|尼帕|ニパウイルス|نيباه|нипах|निपाह",
+    "diphtheria": r"diphth[eé]ri|difteri|白喉|ジフテリア|الدفتيريا|الخناق|дифтери",
+    "meningitis": r"m[eé]ning(it|o)|menenjit|脑膜炎|腦膜炎|髄膜炎|التهاب السحايا|менингит",
+    "hantavirus": r"hanta|漢他|汉坦|ハンタ|هانتا|хантавирус",
+    "rabies": r"rabies|\brabia\b|tollwut|kuduz|狂犬|داء الكلب|бешенств|रेबीज",
+    "typhoid": r"typho[iï]d|tifoidea|febre tifoide|typhus abdominalis|傷寒|伤寒|腸チフス|التيفوئيد|التيفود|брюшн\w* тиф",
+    "pertussis": r"pertussis|whooping cough|coqueluche|tos ferina|tosse convulsa|keuchhusten|batuk rejan|bo[ğg]maca|百日咳|"
+                 r"السعال الديكي|коклюш",
+    "covid": r"covid|sars-cov|新冠|新型コロナ|كوفيد|ковид",
+    "cchf": r"crimean|congo (haemorrhagic|hemorrhagic) fever|k[ıi]r[ıi]m-kongo|克里米亞|克里米亚|クリミア|حمى القرم|крымск\w* геморраги",
+    "rift_valley": r"rift valley|裂谷熱|裂谷热|リフトバレー|الوادي المتصدع|долин\w* рифт",
+    "influenza": r"influenza|\bflu\b|grippe|gripe|流感|インフルエンザ|إنفلونزا|انفلونزا|\bгрипп",
 }
 _DISEASE_RX = {k: re.compile(v, re.I) for k, v in DISEASES.items()}
 

@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 18/12/2026 (12 h 36) | axe B/C | P0 du 15/12 : toujours aucune ligne 🤖 ouverte. 15 médias ajoutés (21 entrées) : **11 territoires habités qui n'en avaient aucun** (MP, AS, VI 2, CW, AW, SX, MF 3, WF 2, PM 2, CK 2, NU) et GD, VC, FM, MH (3 médias chacun) ; test « chaque code du catalogue est un pays connu ». **Maladies reconnues en 8 langues de plus** (`dedupe.DISEASES` : arabe, russe, chinois simplifié, japonais, hindi, allemand, indonésien, turc) et faux sens corrigé (« meningkat » lu comme méningite) (v0.140). Tableau de couverture non lu (adresse angor.fr refusée à la séance) : pays choisis d'après le nombre de médias du catalogue | « Séance autonome 2026-12-18 : 15 médias pour 15 territoires et petits pays, maladies en 8 langues » |
 | 18/12/2026 | n° 86 (suite) | P0 du 15/12 : plus aucune ligne 🤖 ouverte (n° 19 « plateau pilote » attend Stef). **Date du fait pour GDELT** (`SQLDATE` → `date`, `reported`, `dating` « gdelt ») (v0.130). 10 médias ajoutés (14 entrées : BB, BS 2, BT, DM 2, KN 2, SC ; Asia Pacific Report pour KI, NR, PW, TV, VU) ; tableau de couverture non lu (adresse angor.fr refusée à la séance) : pays choisis parmi ceux qui n'avaient que 3 médias | « Séance autonome 2026-12-18 : date du fait pour GDELT et 10 médias pour 11 petits pays » |
 | 17/12/2026 (12 h) | P0 n° 10 | **Import des sites en CSV** : contrôle, aperçu, homonymes, doublons, centre-ville hors ligne (monde), adresses françaises par l'IGN une fois déclaré (v0.104). 11 médias ajoutés (AG, CV, GU, KY, MU, SB, ST, SZ, TL, WS) ; tableau de couverture non lu (adresse angor.fr refusée à la séance) | « Séance autonome 2026-12-17 : import des sites en CSV (P0 n° 10) » |
 | 17/12/2026 | P0 n° 9 | **Alertes près des sites, par compte** : e-mail, gravité minimale et familles de risque, communes à Teams, Slack et au webhook (v0.100). 11 médias africains ajoutés (CG, DJ, GM, GW, KM, LS) ; tableau de couverture non lu (adresse angor.fr refusée à la séance) | « Séance autonome 2026-12-17 : alertes près des sites par e-mail (P0 n° 9) » |
@@ -201,6 +202,10 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   hausses d'après le rapport, puis CatNat (habitation) et BDIFF (feux).
 - n° 83 – Chaînes, étape 5 : échelle mondiale. **Attend la fusion de la PR de l'étape 2.**
 - n° 21 – Tendances régionales, une région par séance : ✅ `mena` (v0.109, 17/12), ✅ `sas` (v0.111), ✅ `sea` (v0.112), ✅ `cafr` (v0.114), ✅ `safr` (v0.115), ✅ `eas` (v0.116), ✅ `eeca` (v0.118), ✅ `cam` (v0.119), ✅ `sam` (v0.120), ✅ `nam` (v0.121), ✅ `bal` (v0.122), ✅ `ceu` (v0.137), ✅ `neu` (v0.138), ✅ `oce` (v0.139) ; toutes les régions sont faites.
+- Catalogue des médias, suite (v0.140) : territoires encore sans média : Saint-Barthélemy, Anguilla, Montserrat,
+  îles Vierges britanniques, îles Turques-et-Caïques, îles Malouines, Sainte-Hélène, Norfolk, Jersey, Guernesey, île de
+  Man, îles Féroé, Åland, Sahara occidental, Somaliland (médias indépendants à vérifier), Chypre du Nord. Pays à
+  3 médias restants : Sainte-Lucie, Brunei, Bermudes, Groenland (hors Europe d'abord).
 - n° 9 – Pays sans flux RSS direct : compléter `config/press_outlets.json` d’après la liste d’État des sources (après publication).
 
 **P1 – sources (axe C, hors d'Europe d'abord)**, d'après `doc/FORESIGHT_APPRENTISSAGE.md` :
