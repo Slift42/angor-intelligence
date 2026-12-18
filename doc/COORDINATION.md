@@ -113,7 +113,7 @@ est arrivé, avec quel impact »). Journal : « … signal(aux) créé(s) · N e
 `tests/test_coordination_emails.py`.
 
 **Calibrage sur l'historique** : back-office → Faisceaux → « Calibrer sur votre historique ». 1) importer l'historique
-des KPI (onglet KPI, plusieurs mois) ; 2) coller les épisodes passés `debut;fin;famille;plateaux;titre`. Chaque épisode
+des KPI (Coordination, onglet KPI alertes, plusieurs mois ; v0.125) ; 2) coller les épisodes passés `debut;fin;famille;plateaux;titre`. Chaque épisode
 devient un dossier `HIST-AAAAMMJJ-xxxx` clos (`ops_import_episode`, back-office seulement ; dates passées, 30 jours au plus,
 plateaux reconnus ; réimport sans doublon ; deux lignes de journal, rien dans le fil). `ops_learned_impacts` mesure alors
 la hausse réelle de chaque épisode (référence : 7 jours avant).

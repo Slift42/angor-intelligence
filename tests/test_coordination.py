@@ -51,7 +51,11 @@ def test_back_office_des_operations():
         assert re.search(rf"revoke execute on function [^;]*public\.{f}\(", SQL), f
     assert SQL.count("if private.ops_rank(p_org) < 5 then raise exception 'droits insuffisants'") >= 3
     assert "dernier administrateur des opérations" in SQL                      # l'organisation garde un ops_admin
-    assert "on_conflict=desk_id,at" in js and "resolution=merge-duplicates" in js   # tranche réimportée = remplacée
+    # v0.125 : l'import des KPI est passé dans la Coordination (docs/coordination-kpi-import.js)
+    imp = (root / "docs" / "coordination-kpi-import.js").read_text(encoding="utf-8")
+    assert "on_conflict=desk_id,at" in imp and "resolution=merge-duplicates" in imp   # tranche réimportée = remplacée
+    assert "Leviers, RACI et faisceaux" in js and "renderKpi" not in js
+    assert "coordination-kpi-import.js?v=" in (root / "docs" / "coordination.html").read_text(encoding="utf-8")
     html = (root / "docs" / "coordination-admin.html").read_text(encoding="utf-8")
     assert 'name="robots" content="noindex"' in html and "coordination-admin.js?v=" in html
     assert "coordination-admin.html" in (root / "docs" / "admin.html").read_text(encoding="utf-8")

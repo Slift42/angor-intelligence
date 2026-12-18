@@ -2109,5 +2109,14 @@
  "Preuves": "Evidence",
  "Prévisions confirmées :": "Confirmed forecasts:",
  "dont par un mot": "of which by a word",
- "preuves datées d’après la v0.106 :": "evidence recorded since v0.106:"
+ "preuves datées d’après la v0.106 :": "evidence recorded since v0.106:",
+ "Aucun indicateur reçu depuis 6 h avant l'ouverture du dossier. Import CSV : onglet KPI alertes (administrateurs).": "No indicator received since 6 h before the case was opened. CSV import: Alert KPIs tab (administrators).",
+ "Créez d'abord les plateaux (back-office, onglet Plateaux).": "Create the desks first (back-office, Desks tab).",
+ "Importer les indicateurs des plateaux (CSV)": "Import desk indicators (CSV)",
+ "Indicateurs des plateaux : derniers reçus (48 h)": "Desk indicators: latest received (48 h)",
+ "Leviers, RACI et faisceaux": "Levers, RACI and bundles",
+ "Matrice RACI": "RACI matrix",
+ "Pour que les hausses soient apprises dès le premier jour : 1) importez l'historique des KPI des plateaux (Coordination, onglet KPI alertes, plusieurs mois si possible) ; 2) listez ci-dessous les épisodes passés que vous connaissez. Chacun devient un dossier historique clos, sans message dans le fil ; la hausse réellement observée est alors mesurée (tableau ci-dessus, 3 épisodes par famille et par plateau).": "To learn the increases from day one: 1) import the desks' KPI history (Coordination, Alert KPIs tab, several months if possible); 2) list below the past episodes you know of. Each becomes a closed historical case, with no message in the thread; the increase actually observed is then measured (table above, 3 episodes per family and per desk).",
+ "Toutes les 30 minutes, le robot d'Angor évalue les faisceaux (onglet Leviers, RACI et faisceaux). En cas de pré-alerte, il crée un signal d'anticipation (état B, une seule fois par faisceau et par horizon) et l'envoie par e-mail aux listes ci-dessous. Rien n'est créé tant que la case n'est pas cochée.": "Every 30 minutes, Angor's robot evaluates the bundles (Levers, RACI and bundles tab). On a pre-alert, it creates an anticipation signal (state B, only once per bundle and per horizon) and emails it to the lists below. Nothing is created until the box is ticked.",
+ "Une ligne par plateau et par demi-heure, chiffres agrégés uniquement (jamais de données d'agent ou de bénéficiaire). Séparateur « ; » ou « , », décimales avec virgule ou point. Heure de début de tranche à h00 ou h30, heure de votre ordinateur si aucun fuseau n'est donné. Une tranche déjà importée est remplacée. Plusieurs mois d'historique permettent d'apprendre les hausses dès le premier jour.": "One line per desk and per half-hour, aggregated figures only (never agent or beneficiary data). Separator “;” or “,”, decimals with comma or point. Slot start time on the hour or half-hour, your computer's time if no time zone is given. A slot already imported is replaced. Several months of history let the increases be learned from day one."
 }
