@@ -148,8 +148,8 @@
       <div class="card" style="background:var(--bg);margin:8px 0"><label class="desks" style="font-weight:600"><input type="checkbox" id="o-auto" ${st.auto_anticipation ? 'checked' : ''}> Anticipation automatique</label>
         <p class="hint" style="margin:4px 0">Toutes les 30 minutes, le robot d'Angor évalue les faisceaux (onglet Leviers, RACI et faisceaux). En cas de pré-alerte, il crée un signal d'anticipation (état B, une seule fois par faisceau et par horizon) et l'envoie par e-mail aux listes ci-dessous. Rien n'est créé tant que la case n'est pas cochée.</p>
         <label class="f" style="margin:0">Liste de diffusion générale (une adresse par ligne)<textarea class="i" id="o-mails" rows="3" placeholder="cellule.crise@exemple.fr">${esc((st.alert_emails || []).join('\n'))}</textarea></label>
-        <p class="hint" style="margin:4px 0">Reçoit toutes les pré-alertes. Chaque plateau peut avoir sa propre liste : elle ne reçoit que les pré-alertes qui le touchent.</p>
-        ${S.desks.length ? S.desks.map(d => `<label class="f" style="margin:6px 0 0">${esc(d.code)} · ${esc(d.name)}<textarea class="i" data-desk-mails="${esc(d.id)}" rows="2" placeholder="plateau@exemple.fr">${esc(((st.desk_emails || {})[d.id] || []).join('\n'))}</textarea></label>`).join('') : '<p class="hint">Créez d\'abord vos plateaux (onglet Plateaux) pour leur donner une liste.</p>'}
+        <p class="hint" style="margin:4px 0">Reçoit toutes les pré-alertes. Chaque plateau peut avoir sa propre liste, limitée à ses types de risque et à ses zones.</p>
+        <p class="hint" style="margin:4px 0">Les listes, types de risque et zones de chaque plateau se règlent dans l'onglet Plateaux (bouton « Paramétrer »).</p>
         <p class="hint" style="margin:6px 0 0">Chaque e-mail porte trois boutons de retour (« Utile, on a agi », « Déjà su », « Pas pertinent ») et l'impact constaté, sans connexion. Les retours sont enregistrés par plateau, jamais par personne, et alimentent le bilan des anticipations. Adresses professionnelles uniquement ; elles ne servent qu'à ces envois.</p>
         <p class="hint" id="o-mails-msg" style="margin:4px 0 0"></p>
         <div class="row" style="margin-top:8px;align-items:center"><button type="button" class="btn" id="o-test">Envoyer un e-mail d'essai</button>
@@ -169,9 +169,8 @@
       const fam = $('#o-fam').value.split('\n').map(s => s.trim()).filter(Boolean);
       const countries = $('#o-countries').value.toUpperCase().split(/[\s,;]+/).filter(c => /^[A-Z]{2}$/.test(c));
       const settings = Object.assign({}, st, { families: fam, chat_notice: $('#o-notice').value.trim(), watch_countries: countries.length ? countries : ['FR'], watch_min_severity: +$('#o-sev').value,
-        auto_anticipation: $('#o-auto').checked, alert_emails: emails($('#o-mails').value),
-        desk_emails: Object.fromEntries([...document.querySelectorAll('[data-desk-mails]')].map(t => [t.dataset.deskMails, emails(t.value)]).filter(([, l]) => l.length)) });
-      const bad = [...document.querySelectorAll('#o-mails, [data-desk-mails]')].reduce((n, t) => n + t.value.split(/[\s,;]+/).filter(x => x && !MAIL.test(x)).length, 0);
+        auto_anticipation: $('#o-auto').checked, alert_emails: emails($('#o-mails').value) });   // listes des plateaux : fenêtre Plateau (v0.126)
+      const bad = [...document.querySelectorAll('#o-mails')].reduce((n, t) => n + t.value.split(/[\s,;]+/).filter(x => x && !MAIL.test(x)).length, 0);
       $('#o-mails-msg').textContent = bad ? `${bad} adresse(s) non valable(s) ignorée(s).` : '';
       act(ev.submitter, () => A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { name: $('#o-name').value.trim(), case_prefix: $('#o-prefix').value.trim().toUpperCase(), settings } }), 'Enregistré.');
     };
@@ -217,30 +216,121 @@
     });
   }
 
-  /* ------------------------------------------------ plateaux */
+  /* ------------------------------------------------ plateaux (v0.126) : liste + fenêtre de paramétrage
+     Chaque plateau a son profil d'alerte, rangé dans les réglages de l'organisation (settings.desk_alerts, par id du
+     plateau) : adresses e-mail, types de risque retenus (faisceaux ; aucun coché = ceux qui annoncent un impact sur ce
+     plateau), régions et pays couverts (aucun = partout). settings.desk_emails reste écrit en miroir (robot d'avant la
+     v0.127). Le robot n'envoie à un plateau que les pré-alertes qui correspondent à son profil (veille/coordination.py). */
+  const EN = () => window.AngorLang === 'en';
+  const Z = () => window.AngorZones || { regions: [], countries: {} };
+  const regionName = id => { const r = Z().regions.find(x => x.id === id); return r ? (EN() ? r.en : r.fr) : id; };
+  const countryName = c => { const n = Z().countries[c]; return n ? n[EN() ? 1 : 0] : c; };
+  function deskProfile(id) {
+    const st = S.org.settings || {}, p = (st.desk_alerts || {})[id] || {};
+    return { emails: p.emails || (st.desk_emails || {})[id] || [], patterns: p.patterns || [], regions: p.regions || [], countries: p.countries || [] };
+  }
+  const PGROUP = p => p.effect === 'capacite' ? 'capa' : (p.indicators || []).some(i => i.source === 'chain') ? 'chain' : 'demande';
+  const PGROUPS = { demande: 'Hausse de la demande', capa: 'Baisse de nos moyens', chain: 'Chaînes de risque (conditions réunies au même lieu)' };
+  function zonesTxt(p) {
+    const parts = [...p.regions.map(regionName), ...p.countries.map(countryName)];
+    return parts.length ? (parts.length > 4 ? parts.slice(0, 4).join(', ') + ` +${parts.length - 4}` : parts.join(', ')) : 'Partout';
+  }
+  function risksTxt(p) {
+    if (!p.patterns.length) return 'Faisceaux qui le touchent';
+    const names = p.patterns.map(c => (S.patterns.find(x => x.code === c) || {}).name || c);
+    return names.length > 3 ? names.slice(0, 3).join(', ') + ` +${names.length - 3}` : names.join(', ');
+  }
   function renderDesks() {
-    const row = d => { const t = d.thresholds || {}; return `<tr data-id="${esc(d.id || '')}">
-      <td><input class="i code" data-f="code" required maxlength="12" value="${esc(d.code || '')}" aria-label="Code"></td>
-      <td><input class="i" data-f="name" required maxlength="80" value="${esc(d.name || '')}" aria-label="Nom"></td>
-      <td><input class="i num" data-f="base_capacity" type="number" min="0" step="1" value="${esc(d.base_capacity ?? '')}" aria-label="Capacité normale"></td>
-      <td><input class="i num" data-t="answer_rate_min" type="number" min="0" max="100" value="${esc(t.answer_rate_min ?? 80)}" aria-label="Taux de réponse minimal"></td>
-      <td><input class="i num" data-t="avg_wait_max_s" type="number" min="0" value="${esc(t.avg_wait_max_s ?? 120)}" aria-label="Attente moyenne maximale"></td>
-      <td><input class="i num" data-t="abandon_max" type="number" min="0" max="100" value="${esc(t.abandon_max ?? 8)}" aria-label="Abandon maximal"></td>
-      <td><label class="desks"><input type="checkbox" data-f="active" ${d.active !== false ? 'checked' : ''}> actif</label></td>
-      <td><button class="btn small ok" data-save>${d.id ? 'Enregistrer' : 'Ajouter'}</button></td></tr>`; };
-    $('#body').innerHTML = `<div class="card"><h2>Plateaux et seuils d'alerte</h2>
-      <p class="hint">Capacité normale : appels traités par demi-heure en régime habituel. Les seuils déclenchent l'alerte KPI du plateau (taux de réponse en %, attente moyenne en secondes, abandon en %). Un plateau n'est jamais supprimé, pour garder son historique : décochez « actif ».</p>
-      <div class="scroll"><table class="t ed"><thead><tr><th>Code</th><th>Nom</th><th>Capacité / 30 min</th><th>Réponse min. %</th><th>Attente max. s</th><th>Abandon max. %</th><th></th><th></th></tr></thead>
-      <tbody>${S.desks.map(row).join('')}${row({})}</tbody></table></div></div>`;
-    $('#body').querySelector('tbody').onclick = ev => {
-      const b = ev.target.closest('[data-save]'); if (!b) return;
-      const tr = b.closest('tr'), v = f => tr.querySelector(`[data-f=${f}]`), num = x => x === '' ? null : Number(x);
-      const body = { code: v('code').value.trim().toUpperCase(), name: v('name').value.trim(), base_capacity: num(v('base_capacity').value), active: v('active').checked,
-        thresholds: Object.fromEntries([...tr.querySelectorAll('[data-t]')].map(x => [x.dataset.t, num(x.value)])) };
-      if (!body.code || !body.name) return msg('Code et nom obligatoires.');
-      act(b, () => tr.dataset.id ? A.rest(`ops_desks?id=eq.${q(tr.dataset.id)}`, { method: 'PATCH', body })
-        : A.rest('ops_desks', { method: 'POST', body: Object.assign({ org_id: S.org.id }, body) }), 'Plateau enregistré.');
+    $('#body').innerHTML = `<div class="card"><div class="orgbar"><h2 style="margin:0">Plateaux et alertes automatiques</h2><button class="btn primary" id="d-add">+ Ajouter un plateau</button></div>
+      <p class="hint">Chaque plateau reçoit par e-mail les pré-alertes qui le concernent : vous choisissez ses adresses, ses types de risque et ses zones dans sa fenêtre de paramétrage. Un plateau n'est jamais supprimé, pour garder son historique : décochez « actif ».</p>
+      ${S.desks.length ? `<div class="scroll"><table class="t"><thead><tr><th>Plateau</th><th>E-mails</th><th>Types de risque</th><th>Zones</th><th>Capacité / 30 min</th><th>État</th><th></th></tr></thead><tbody>
+      ${S.desks.map(d => { const p = deskProfile(d.id); return `<tr><td><strong>${esc(d.code)}</strong> · ${esc(d.name)}</td>
+        <td>${p.emails.length ? `${p.emails.length} adresse(s)` : '<span class="hint">aucune</span>'}</td><td>${esc(risksTxt(p))}</td><td>${esc(zonesTxt(p))}</td>
+        <td>${esc(d.base_capacity ?? '—')}</td><td>${d.active !== false ? 'actif' : '<span class="hint">inactif</span>'}</td>
+        <td><button class="btn small" data-edit="${esc(d.id)}">Paramétrer</button></td></tr>`; }).join('')}</tbody></table></div>`
+      : '<p class="empty">Aucun plateau. Ajoutez-en un, ou chargez le paramétrage type (onglet Organisation).</p>'}</div>`;
+    $('#d-add').onclick = () => deskDialog(null);
+    $('#body').querySelectorAll('[data-edit]').forEach(b => { b.onclick = () => deskDialog(S.desks.find(d => d.id === b.dataset.edit)); });
+  }
+  // menu déroulant à choix multiples, avec recherche : <details> natif (clavier, lecteur d'écran)
+  function multi(id, label, options, chosen, search) {
+    const sel = new Set(chosen);
+    return `<details class="ms" id="${id}"><summary><span class="ms-l">${esc(label)}</span><span class="ms-v" data-sum></span></summary><div class="ms-p">
+      ${search ? `<input class="i ms-q" type="search" placeholder="Rechercher…" aria-label="Rechercher">` : ''}
+      <div class="ms-list">${options.map(([v, l, sub]) => `<label data-txt="${esc((l + ' ' + v).toLowerCase())}"><input type="checkbox" value="${esc(v)}" ${sel.has(v) ? 'checked' : ''}> <span>${esc(l)}</span>${sub ? ` <span class="hint">${esc(sub)}</span>` : ''}</label>`).join('')}</div></div></details>`;
+  }
+  function bindMulti(root, id, none) {
+    const el = root.querySelector('#' + id); if (!el) return;
+    const sum = () => { const v = [...el.querySelectorAll('input[type=checkbox]:checked')].map(x => x.nextElementSibling.textContent);
+      el.querySelector('[data-sum]').textContent = v.length ? (v.length > 3 ? v.slice(0, 3).join(', ') + ` +${v.length - 3}` : v.join(', ')) : (window.AngorTr || (x => x))(none); };
+    el.addEventListener('change', sum); sum();
+    const qi = el.querySelector('.ms-q');
+    if (qi) qi.oninput = () => { const t = qi.value.trim().toLowerCase(); el.querySelectorAll('.ms-list label').forEach(l => { l.hidden = !!t && !(' ' + l.dataset.txt).includes(' ' + t); }); };
+  }
+  const checked = (root, id) => [...root.querySelectorAll(`#${id} input[type=checkbox]:checked`)].map(x => x.value);
+  function deskDialog(d) {
+    d = d || { active: true, thresholds: {} };
+    const p = d.id ? deskProfile(d.id) : { emails: [], patterns: [], regions: [], countries: [] }, t = d.thresholds || {};
+    const pats = S.patterns.filter(x => x.active !== false);
+    const groups = Object.keys(PGROUPS).map(g => [g, pats.filter(x => PGROUP(x) === g)]).filter(([, xs]) => xs.length);
+    const dlg = document.createElement('dialog'); dlg.className = 'dlg'; dlg.setAttribute('aria-labelledby', 'dlg-t');
+    dlg.innerHTML = `<form method="dialog" id="f-desk"><div class="dlg-h"><h2 id="dlg-t">${d.id ? `Plateau ${esc(d.code)}` : 'Nouveau plateau'}</h2><button type="button" class="btn small" data-close aria-label="Fermer">✕</button></div>
+      <div class="dlg-b">
+        <div class="grid2"><label class="f">Nom du plateau<input class="i" id="dk-name" required maxlength="80" value="${esc(d.name || '')}" placeholder="Ex. Habitation Sud-Ouest"></label>
+          <label class="f">Code (2 à 12 caractères)<input class="i" id="dk-code" required maxlength="12" pattern="[A-Za-z0-9_\\-]{2,12}" value="${esc(d.code || '')}" placeholder="HAB"></label></div>
+        <label class="desks"><input type="checkbox" id="dk-active" ${d.active !== false ? 'checked' : ''}> Plateau actif</label>
+        <h3>Qui reçoit les pré-alertes</h3>
+        <label class="f">Adresses e-mail (une par ligne)<textarea class="i" id="dk-mails" rows="3" placeholder="plateau@exemple.fr">${esc(p.emails.join('\n'))}</textarea></label>
+        <p class="hint" style="margin:0">Adresses professionnelles uniquement. La liste générale (onglet Organisation) reçoit déjà toutes les pré-alertes : une adresse présente dans les deux ne reçoit qu'un e-mail.</p>
+        <h3>Types de risque retenus</h3>
+        ${pats.length ? `${groups.map(([g, xs]) => multi('dk-p-' + g, PGROUPS[g], xs.map(x => [x.code, x.name, x.code]), p.patterns, false)).join('')}
+          <p class="hint" style="margin:4px 0 0">Aucun type coché : le plateau reçoit les pré-alertes des faisceaux qui annoncent un impact sur lui. Des types cochés : il reçoit ceux-là, même sans impact annoncé sur lui (ex. un plateau sûreté qui veut toutes les grèves).</p>`
+          : '<p class="hint">Aucun faisceau actif : chargez les faisceaux types (onglet Leviers, RACI et faisceaux).</p>'}
+        <h3>Zones couvertes</h3>
+        <div class="grid2">${multi('dk-reg', 'Régions', Z().regions.map(r => [r.id, EN() ? r.en : r.fr, `${r.countries.length} pays`]), p.regions, false)}
+          ${multi('dk-cty', 'Pays', Object.keys(Z().countries).map(c => [c, countryName(c), c]), p.countries, true)}</div>
+        <p class="hint" style="margin:4px 0 0">Aucune zone : partout. Sinon, le plateau ne reçoit que les pré-alertes dont au moins un indice est situé dans ses zones (les indices sans lieu, comme une hausse de ses propres appels, comptent toujours). Les pays choisis ici s'ajoutent aux pays suivis de l'organisation pour l'évaluation des faisceaux.</p>
+        <details class="dlg-adv"${d.id ? '' : ' open'}><summary><strong>Capacité et seuils KPI du plateau</strong></summary>
+          <div class="grid2"><label class="f">Capacité normale (appels traités / 30 min)<input class="i" id="dk-cap" type="number" min="0" step="1" value="${esc(d.base_capacity ?? '')}"></label>
+            <label class="f">Taux de réponse minimal (%)<input class="i" id="dk-ar" type="number" min="0" max="100" value="${esc(t.answer_rate_min ?? 80)}"></label>
+            <label class="f">Attente moyenne maximale (s)<input class="i" id="dk-wait" type="number" min="0" value="${esc(t.avg_wait_max_s ?? 120)}"></label>
+            <label class="f">Abandon maximal (%)<input class="i" id="dk-ab" type="number" min="0" max="100" value="${esc(t.abandon_max ?? 8)}"></label></div>
+          <p class="hint" style="margin:0">Les seuils déclenchent l'alerte KPI du plateau ; la capacité sert à estimer le manque d'agents face au pic annoncé.</p></details>
+        <div id="dk-m"></div></div>
+      <div class="dlg-f"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary" id="dk-save" value="save">Enregistrer</button></div></form>`;
+    document.body.appendChild(dlg);
+    groups.forEach(([g]) => bindMulti(dlg, 'dk-p-' + g, 'aucun'));
+    bindMulti(dlg, 'dk-reg', 'aucune'); bindMulti(dlg, 'dk-cty', 'aucun');
+    const close = () => { dlg.close(); dlg.remove(); };
+    dlg.querySelectorAll('[data-close]').forEach(b => { b.onclick = close; });
+    dlg.addEventListener('cancel', ev => { ev.preventDefault(); close(); });
+    dlg.querySelector('#f-desk').onsubmit = async ev => {
+      ev.preventDefault();
+      const v = id => dlg.querySelector(id).value.trim(), num = x => x === '' ? null : Number(x), err = m => { dlg.querySelector('#dk-m').innerHTML = `<div class="msg err">${esc(m)}</div>`; };
+      const code = v('#dk-code').toUpperCase(), name = v('#dk-name');
+      if (!name || !/^[A-Z0-9_-]{2,12}$/.test(code)) return err('Nom et code (2 à 12 lettres ou chiffres) obligatoires.');
+      if (S.desks.some(x => x.code.toUpperCase() === code && x.id !== d.id)) return err(`Le code ${code} est déjà pris par un autre plateau.`);
+      const raw = dlg.querySelector('#dk-mails').value, list = emails(raw), bad = raw.split(/[\s,;]+/).filter(x => x && !MAIL.test(x));
+      if (bad.length) return err(`Adresse(s) non valable(s) : ${bad.slice(0, 3).join(', ')}.`);
+      const body = { code, name, active: dlg.querySelector('#dk-active').checked, base_capacity: num(v('#dk-cap')),
+        thresholds: Object.assign({}, t, { answer_rate_min: num(v('#dk-ar')), avg_wait_max_s: num(v('#dk-wait')), abandon_max: num(v('#dk-ab')) }) };
+      const prof = { emails: list, patterns: groups.flatMap(([g]) => checked(dlg, 'dk-p-' + g)), regions: checked(dlg, 'dk-reg'), countries: checked(dlg, 'dk-cty') };
+      const btn = dlg.querySelector('#dk-save'); btn.disabled = true;
+      try {
+        let id = d.id;
+        if (id) await A.rest(`ops_desks?id=eq.${q(id)}`, { method: 'PATCH', body });
+        else { const [row] = await A.rest('ops_desks', { method: 'POST', body: Object.assign({ org_id: S.org.id }, body) }); id = row && row.id; }
+        if (!id) throw new Error('Plateau non créé.');
+        const st = Object.assign({}, S.org.settings || {});
+        st.desk_alerts = Object.assign({}, st.desk_alerts || {}, { [id]: prof });
+        st.desk_emails = Object.assign({}, st.desk_emails || {});
+        if (list.length) st.desk_emails[id] = list; else delete st.desk_emails[id];   // miroir pour le robot d'avant la v0.127
+        await A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { settings: st } });
+        close(); await loadOrg(); render(); msg(`Plateau ${code} enregistré.`, 'ok');
+      } catch (e) { btn.disabled = false; err(e.message); }
     };
+    dlg.showModal();
+    if (!d.id) dlg.querySelector('#dk-name').focus();
   }
 
   /* ------------------------------------------------ v0.125 : leviers, RACI et faisceaux sur un seul onglet */

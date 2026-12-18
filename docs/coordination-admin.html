@@ -22,6 +22,27 @@
   .desks { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 13px; }
   .desks label { display: inline-flex; gap: 4px; align-items: center; }
   #body, #body section { display: grid; gap: 14px; min-width: 0; } #body section { scroll-margin-top: 76px; }   /* v0.125 */
+  /* v0.126 : fenêtre de paramétrage d'un plateau et menus à choix multiples */
+  dialog.dlg { width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); }
+  dialog.dlg::backdrop { background: rgba(8, 14, 22, .55); }
+  dialog.dlg form { display: flex; flex-direction: column; max-height: calc(100dvh - 26px); }
+  .dlg-h, .dlg-f { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .dlg-h h2 { flex: 1; margin: 0; font-size: 19px; } .dlg-f { border-bottom: 0; border-top: 1px solid var(--line); justify-content: flex-end; }
+  .dlg-b { padding: 4px 18px 14px; overflow-y: auto; min-height: 0; }
+  .dlg-b h3 { font-size: 15px; margin: 16px 0 6px; }
+  .dlg-adv { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; } .dlg-adv summary { cursor: pointer; }
+  .ms { position: relative; margin: 6px 0; min-width: 0; }
+  .ms > summary { list-style: none; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 34px 8px 12px; cursor: pointer; min-height: 44px; background: var(--surface); position: relative; }
+  .ms > summary::-webkit-details-marker { display: none; }
+  .ms > summary::after { content: '▾'; position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+  .ms[open] > summary::after { content: '▴'; }
+  .ms-l { font-size: 12px; font-weight: 700; color: var(--ink-2); } .ms-v { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ms-p { border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; padding: 8px; background: var(--bg); }
+  .ms-q { min-height: 36px; margin-bottom: 6px; }
+  .ms-list { max-height: 220px; overflow-y: auto; display: grid; gap: 2px; }
+  .ms-list label { display: flex; gap: 8px; align-items: baseline; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 14px; }
+  .ms-list label:hover { background: var(--soft); }
+  .ms-list label[hidden] { display: none; }
   .kpi-prev { font-size: 13px; }
   .kpi-prev .bad td { color: var(--bad); }
 </style>
@@ -35,7 +56,8 @@
 <script src="data/legal.js" onerror="window.VS_LEGAL=null"></script>
 <script src="account.js?v=62aee198"></script>
 <script src="coordination-anticipation.js?v=25a46b00"></script>
+<script src="coordination-zones.js?v=6e831fb7"></script>
 <script src="coordination-kpi-import.js?v=2c6fb699"></script>
-<script src="coordination-admin.js?v=280eced9"></script>
+<script src="coordination-admin.js?v=5344a12e"></script>
 </body>
 </html>
