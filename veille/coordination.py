@@ -151,31 +151,86 @@ def signal_body(org_id, r):
                                      for i in r["impacts"]]}}
 
 
-def message(org, r):
-    """Texte Telegram : court, sans donnée personnelle, avec le lien vers l'onglet Anticipation."""
+# v0.129 : langue des e-mails par liste (settings.alert_lang pour la liste générale, desk_alerts[id].lang par plateau).
+# Les textes fixes sont traduits ici ; noms de faisceaux et libellés d'indicateurs par le dictionnaire des pages
+# (tools/i18n_en.json, le même que le site) ; titres d'articles, noms de plateaux et de leviers : tels quels (données).
+TXT = {
+    "fr": {"pre": "⚠️ Pré-alerte · {org}", "capa": " (baisse de nos moyens)",
+           "from": "À partir du {d:%d/%m à %H:%M} (heure de Paris) · indices {s:g} / {t:g}", "clues": "Indices :",
+           "why": "Pourquoi :", "impact": "Impact estimé :", "gap": ", manque ≈ {g} appels / 30 min", "covered": ", couvert",
+           "imp": "• {desk} {sign}{up} % : {what} ≈ {peak} pour {cap}{gap}{lev}", "demand": "demande", "peak": "pic",
+           "subject": "[Angor] Pré-alerte · {name}", "t_subject": "[Angor] ESSAI · e-mail de test des pré-alertes",
+           "test": ["🧪 ESSAI · {org}", "Ceci est un e-mail d'essai demandé depuis le back-office d'Angor Coordination : aucune pré-alerte réelle.",
+                    "Liste : {lst}.", "", "À vérifier :", "• cet e-mail est bien arrivé, et pas dans les indésirables ;",
+                    "• les boutons de retour ci-dessous ouvrent la page de retour et enregistrent votre réponse.",
+                    "Les retours d'essai ne comptent pas dans le bilan des anticipations."],
+           "fb_text": "Votre retour ({lst}, 10 secondes, sans connexion) :", "fb_html": "<b>Votre retour</b> ({lst}, 10 secondes, sans connexion) :",
+           "fb_note": "Le lien ouvre une page où vous confirmez et indiquez l'impact constaté. Il reste valable 30 jours.",
+           "legal": "Outil d'aide à la décision – informations non exhaustives, à vérifier.",
+           "verdicts": {"acted": "Utile, on a agi", "known": "Déjà su", "irrelevant": "Pas pertinent"}, "general": "liste générale"},
+    "en": {"pre": "⚠️ Pre-alert · {org}", "capa": " (drop in our capacity)",
+           "from": "From {d:%d/%m at %H:%M} (Paris time) · clues {s:g} / {t:g}", "clues": "Clues:",
+           "why": "Why:", "impact": "Estimated impact:", "gap": ", shortfall ≈ {g} calls / 30 min", "covered": ", covered",
+           "imp": "• {desk} {sign}{up} %: {what} ≈ {peak} for {cap}{gap}{lev}", "demand": "demand", "peak": "peak",
+           "subject": "[Angor] Pre-alert · {name}", "t_subject": "[Angor] TEST · pre-alert test email",
+           "test": ["🧪 TEST · {org}", "This is a test email requested from the Angor Coordination back-office: no real pre-alert.",
+                    "List: {lst}.", "", "To check:", "• this email arrived, and not in the spam folder;",
+                    "• the feedback buttons below open the feedback page and record your answer.",
+                    "Test feedback does not count in the anticipation review."],
+           "fb_text": "Your feedback ({lst}, 10 seconds, no login):", "fb_html": "<b>Your feedback</b> ({lst}, 10 seconds, no login):",
+           "fb_note": "The link opens a page where you confirm and give the impact observed. It stays valid for 30 days.",
+           "legal": "Decision-support tool – information not exhaustive, to be checked.",
+           "verdicts": {"acted": "Useful, we acted", "known": "Already knew", "irrelevant": "Not relevant"}, "general": "general list"},
+}
+_EN = None
+
+
+def to_en(text):
+    """Traduction anglaise d'un texte de l'interface (nom de faisceau, libellé d'indicateur), sinon le texte tel quel."""
+    global _EN
+    if _EN is None:
+        try:
+            _EN = {k: v for k, v in json.loads((ROOT / "tools" / "i18n_en.json").read_text(encoding="utf-8")).items()
+                   if isinstance(v, str) and not k.startswith("_")}
+        except (OSError, ValueError):
+            _EN = {}
+    t = " ".join(str(text or "").split())
+    return _EN.get(t) or text
+
+
+def list_lang(st, desk_id):
+    """Langue des e-mails d'une liste : celle du plateau, sinon celle de la liste générale, sinon le français."""
+    lang = ((st.get("desk_alerts") or {}).get(desk_id) or {}).get("lang") if desk_id else None
+    lang = lang or st.get("alert_lang")
+    return "en" if lang == "en" else "fr"
+
+
+def message(org, r, lang="fr"):
+    """Texte de la pré-alerte (e-mail, Telegram) : court, sans donnée personnelle, avec le lien vers l'onglet Anticipation."""
+    T, tr = TXT[lang], (to_en if lang == "en" else (lambda x: x))
     start = datetime.fromisoformat(r["from"].replace("Z", "+00:00")).astimezone(PARIS)
     capa = r["effect"] == "capacite"
-    lines = [f"⚠️ Pré-alerte · {org['name']}", f"{r['name']}" + (" (baisse de nos moyens)" if capa else ""),
-             f"À partir du {start:%d/%m à %H:%M} (heure de Paris) · indices {r['score']:g} / {r['threshold']:g}", "", "Indices :"]
-    lines += [f"• {h['label']}" for h in r["hits"][:5]]
+    lines = [T["pre"].format(org=org["name"]), f"{tr(r['name'])}" + (T["capa"] if capa else ""),
+             T["from"].format(d=start, s=r["score"], t=r["threshold"]), "", T["clues"]]
+    lines += [f"• {tr(h['label'])}" for h in r["hits"][:5]]
     why = (r.get("chain") or {}).get("why") or []
     if why:   # faisceau composé : critère par critère, aux points les plus touchés (lieux publics, jamais de personne)
-        lines += ["", "Pourquoi :"] + [f"• {w}" for w in why[:3]]
+        lines += ["", T["why"]] + [f"• {w}" for w in why[:3]]
     imp = [i for i in r["impacts"] if i.get("peak") is not None]
     if imp:
-        lines += ["", "Impact estimé :"]
+        lines += ["", T["impact"]]
         for i in imp:
-            gap = f", manque ≈ {i['gap']} appels / 30 min" if (i.get("gap") or 0) > 0 else ", couvert"
+            gap = T["gap"].format(g=i["gap"]) if (i.get("gap") or 0) > 0 else T["covered"]
             lev = f" → {', '.join(l['name'] for l in i['levers'])}" if i.get("levers") else ""
-            lines.append(f"• {i['desk_name']} {'−' if capa else '+'}{round(i['uplift'])} % : "
-                         f"{'demande' if capa else 'pic'} ≈ {i['peak']} pour {i['capacity']}{gap}{lev}")
+            lines.append(T["imp"].format(desk=i["desk_name"], sign="−" if capa else "+", up=round(i["uplift"]),
+                                         what=T["demand"] if capa else T["peak"], peak=i["peak"], cap=i["capacity"], gap=gap, lev=lev))
     lines += ["", f"{SITE}/coordination.html#antic"]
     return "\n".join(lines)
 
 
 EMAIL_RE = re.compile(r"^[^@\s<>\"',;]+@[^@\s<>\"',;]+\.[A-Za-z]{2,}$")
 MAX_PER_LIST = 50
-VERDICTS = (("acted", "Utile, on a agi"), ("known", "Déjà su"), ("irrelevant", "Pas pertinent"))
+VERDICTS = tuple(TXT["fr"]["verdicts"].items())
 
 
 def clean_emails(values):
@@ -262,36 +317,32 @@ def new_token():
     return token, hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 
-def test_message(org, list_name):
+def test_message(org, list_name, lang="fr"):
     """Texte de l'e-mail d'essai (v0.89) : aucune pré-alerte réelle, ce qu'il faut vérifier."""
-    return "\n".join([f"🧪 ESSAI · {org['name']}",
-                      "Ceci est un e-mail d'essai demandé depuis le back-office d'Angor Coordination : aucune pré-alerte réelle.",
-                      f"Liste : {list_name}.", "", "À vérifier :",
-                      "• cet e-mail est bien arrivé, et pas dans les indésirables ;",
-                      "• les boutons de retour ci-dessous ouvrent la page de retour et enregistrent votre réponse.",
-                      "Les retours d'essai ne comptent pas dans le bilan des anticipations.", "",
-                      f"{SITE}/coordination.html#antic"])
+    return "\n".join([x.format(org=org["name"], lst=list_name) for x in TXT[lang]["test"]] + ["", f"{SITE}/coordination.html#antic"])
 
 
-def email_content(org, r, list_name, token, test=False):
-    """(objet, texte, html) d'une pré-alerte (ou de l'e-mail d'essai) ; liens de retour si un jeton est fourni."""
-    text = test_message(org, list_name) if test else message(org, r)
-    subject = "[Angor] ESSAI · e-mail de test des pré-alertes" if test else f"[Angor] Pré-alerte · {r['name']}"[:180]
-    links = [(v, label, f"{SITE}/retour.html?t={token}&v={v}") for v, label in VERDICTS] if token else []
+def email_content(org, r, list_name, token, test=False, lang="fr"):
+    """(objet, texte, html) d'une pré-alerte (ou de l'e-mail d'essai) ; liens de retour si un jeton est fourni.
+    v0.129 : lang = langue de la liste (fr par défaut) ; la page de retour s'ouvre dans la même langue."""
+    T = TXT["en" if lang == "en" else "fr"]
+    lang = "en" if lang == "en" else "fr"
+    main = test_message(org, list_name, lang) if test else message(org, r, lang)
+    subject = T["t_subject"] if test else T["subject"].format(name=to_en(r["name"]) if lang == "en" else r["name"])[:180]
+    suffix = "&lang=en" if lang == "en" else ""
+    links = [(v, T["verdicts"][v], f"{SITE}/retour.html?t={token}&v={v}{suffix}") for v, _ in VERDICTS] if token else []
+    text = main
     if links:
-        text += ("\n\nVotre retour (" + list_name + ", 10 secondes, sans connexion) :\n"
-                 + "\n".join(f"• {label} : {url}" for _, label, url in links))
-    text += "\n\nOutil d'aide à la décision – informations non exhaustives, à vérifier."
-    body = "<br>".join(escape(line) for line in (test_message(org, list_name) if test else message(org, r)).split("\n"))
+        text += "\n\n" + T["fb_text"].format(lst=list_name) + "\n" + "\n".join(f"• {label} : {url}" for _, label, url in links)
+    text += "\n\n" + T["legal"]
+    body = "<br>".join(escape(line) for line in main.split("\n"))
     buttons = "".join(f'<a href="{escape(url)}" style="display:inline-block;margin:4px 6px 4px 0;padding:9px 14px;'
                       f'border-radius:6px;background:{"#1f6f43" if v == "acted" else "#455a75" if v == "known" else "#8a3b3b"};'
                       f'color:#fff;text-decoration:none;font-weight:600">{escape(label)}</a>' for v, label, url in links)
     html_doc = (f'<div style="font:15px/1.5 Arial,sans-serif;color:#1d2433;max-width:640px">{body}'
-                + (f'<p style="margin:18px 0 6px"><b>Votre retour</b> ({escape(list_name)}, 10 secondes, sans connexion) :</p>'
-                   f'<p>{buttons}</p><p style="color:#5b6478;font-size:13px">Le lien ouvre une page où vous confirmez '
-                   f"et indiquez l'impact constaté. Il reste valable 30 jours.</p>" if links else "")
-                + '<p style="color:#5b6478;font-size:12px">Outil d\'aide à la décision – informations non exhaustives, '
-                  "à vérifier.</p></div>")
+                + (f'<p style="margin:18px 0 6px">{T["fb_html"].format(lst=escape(list_name))}</p>'
+                   f'<p>{buttons}</p><p style="color:#5b6478;font-size:13px">{escape(T["fb_note"])}</p>' if links else "")
+                + f'<p style="color:#5b6478;font-size:12px">{escape(T["legal"])}</p></div>')
     return subject, text, html_doc
 
 
@@ -332,7 +383,8 @@ def notify_lists(db, org, st, r, signal_id, desks, log, smtp=None):
                 token = tok
             except Exception as exc:   # table absente (coordination.sql pas relancé) : l'alerte part quand même
                 log(f"  Coordination : lien de retour non créé ({type(exc).__name__})")
-        if send_email(emails, *email_content(org, r, name, token), log, smtp=smtp):
+        lang = list_lang(st, desk_id)
+        if send_email(emails, *email_content(org, r, TXT[lang]["general"] if desk_id is None else name, token, lang=lang), log, smtp=smtp):
             sent += 1
     return sent
 
@@ -396,7 +448,9 @@ def send_test(db, org, now, log, smtp=None):
                         token = tok
                     except Exception as exc:   # coordination.sql pas relancé : l'essai part sans boutons
                         log(f"  Coordination : lien de retour d'essai non créé ({type(exc).__name__})")
-                if send_email(emails, *email_content(org, None, name, token, test=True), log, smtp=smtp):
+                lang = list_lang(st, desk_id)
+                if send_email(emails, *email_content(org, None, TXT[lang]["general"] if desk_id is None else name, token, test=True,
+                                                     lang=lang), log, smtp=smtp):
                     sent += 1
             result = f"{sent} liste(s) sur {len(lists)} envoyée(s)" + ("" if signal_id else ", sans boutons de retour")
     except Exception as exc:

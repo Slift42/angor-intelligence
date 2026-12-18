@@ -117,3 +117,33 @@ def test_page_et_robot_meme_regle_des_pays_suivis():
     js = (ROOT / "docs" / "coordination.js").read_text(encoding="utf-8")
     assert "watch: effectiveWatch(st)" in js and "coordination-zones.js?v=" in (ROOT / "docs" / "coordination.html").read_text(encoding="utf-8")
     assert '"watch": effective_watch(st, desks)' in (ROOT / "veille" / "coordination.py").read_text(encoding="utf-8")
+
+
+# ------------------------------------------------------------------ v0.129 : langue des e-mails par liste
+RES = {"code": "TEMPETE", "name": "Tempête, vent violent, orages", "effect": "demande", "from": "2026-12-02T05:00:00Z",
+       "score": 4, "threshold": 4, "hits": [{"label": "Vigilance orange ou rouge vent / orages", "items": []}], "impacts": [
+           {"desk_name": "Habitation", "uplift": 60, "peak": 96, "capacity": 60, "gap": 36, "levers": [{"name": "Renfort"}]}]}
+ORG = {"id": "o1", "name": "Centre pilote"}
+
+
+def test_langue_de_chaque_liste():
+    st = {"alert_lang": "en", "desk_alerts": {"d1": {"lang": "fr"}, "d2": {}}}
+    assert coordination.list_lang(st, None) == "en" and coordination.list_lang(st, "d1") == "fr"
+    assert coordination.list_lang(st, "d2") == "en" and coordination.list_lang({}, "d2") == "fr"
+
+
+def test_email_en_anglais():
+    subj, text, html = coordination.email_content(ORG, RES, "general list", "tok" * 10, lang="en")
+    assert subj == "[Angor] Pre-alert · Storm, high winds, thunderstorms"
+    assert "Clues:" in text and "Estimated impact:" in text and "shortfall ≈ 36 calls / 30 min" in text
+    assert "retour.html?t=" in text and "&lang=en" in text and "Useful, we acted" in html
+    assert "Pré-alerte" not in text and "Decision-support tool" in text
+
+
+def test_email_francais_inchange():
+    subj, text, html = coordination.email_content(ORG, RES, "liste générale", "tok" * 10)
+    assert subj == "[Angor] Pré-alerte · Tempête, vent violent, orages"
+    assert "Indices :" in text and "manque ≈ 36 appels / 30 min" in text and "&lang=en" not in text
+    assert "Votre retour (liste générale, 10 secondes, sans connexion) :" in text and "Utile, on a agi" in html
+    s2, t2, _ = coordination.email_content(ORG, None, "HAB", None, test=True, lang="en")
+    assert s2.startswith("[Angor] TEST") and "no real pre-alert" in t2

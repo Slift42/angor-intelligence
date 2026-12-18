@@ -186,6 +186,13 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   corriger le lexique de `veille/datation.py` ; vérifier si les fiches GDELT ont le même défaut (date d'article) et,
   si oui, leur appliquer `datation.decide`.
 
+- n° 87 – Anticipation par plateau (demande de Stef, 18/12) : ✅ v0.124 pages en anglais en ligne, ✅ v0.125 onglets du
+  back-office regroupés et import des KPI dans la Coordination, ✅ v0.126 fenêtre « Plateau » (adresses, types de risque,
+  zones), ✅ v0.127 envoi du robot selon le profil, ✅ v0.128 Rapports & Analytics par plateau, ✅ v0.129 langue des
+  e-mails par liste. Suite proposée à Stef (attend son avis) : niveau « à surveiller » envoyé en option à un plateau ;
+  récapitulatif hebdomadaire par plateau ; rappel automatique d'une pré-alerte restée sans retour ; régions françaises
+  dans les zones.
+
 **P2**
 - n° 82 – Chaînes, étape 4 : outil de calibration ONISR en PR n° 5 (séance interactive) ; ensuite proposer les nouvelles
   hausses d'après le rapport, puis CatNat (habitation) et BDIFF (feux).
