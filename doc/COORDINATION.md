@@ -135,7 +135,8 @@ pour les administrateurs des opérations (v0.125).
 
 **Profil d'alerte d'un plateau (v0.126–v0.127).** Rangé dans `ops_orgs.settings.desk_alerts[id du plateau] =
 {emails, patterns, regions, countries}` (`desk_emails` reste écrit en miroir). Le robot (`veille/coordination.py`) envoie
-une pré-alerte à la liste d'un plateau si : (1) types de risque : le code du faisceau est coché, ou, aucun n'étant coché,
+une pré-alerte à la liste d'un plateau si : (1) risques suivis : le code du faisceau est choisi, un par un ou dans un
+ensemble de risques réutilisable (`settings.risk_sets`, `desk_alerts[id].sets`, v0.131), ou, en mode automatique,
 le faisceau annonce un impact sur ce plateau ; (2) zones : aucune zone, ou un indice situé dans ses pays (pays de ses
 régions + pays choisis), ou un indice sans lieu (signal interne, KPI). Les pays des zones s'ajoutent aux pays suivis de
 l'organisation pour évaluer les faisceaux (même règle sur la page : `effectiveWatch`). Le signal garde les pays de ses
