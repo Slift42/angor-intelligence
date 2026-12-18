@@ -618,6 +618,13 @@
     "Barbados Advocate",
     "barbadosadvocate.com",
     "en"
+   ],
+   [
+    "CBC Barbados",
+    "cbc.bb",
+    "en",
+    "",
+    "C"
    ]
   ],
   "BD": [
@@ -1183,6 +1190,20 @@
     "EyeWitness News",
     "ewnews.com",
     "en"
+   ],
+   [
+    "ZNS Bahamas",
+    "znsbahamas.com",
+    "en",
+    "",
+    "C"
+   ],
+   [
+    "Magnetic Media",
+    "magneticmediatv.com",
+    "en",
+    "",
+    "C"
    ]
   ],
   "BT": [
@@ -1200,6 +1221,13 @@
     "BBS",
     "bbs.bt",
     "en"
+   ],
+   [
+    "Business Bhutan",
+    "businessbhutan.bt",
+    "en",
+    "",
+    "C"
    ]
   ],
   "BW": [
@@ -2337,6 +2365,20 @@
     "loopnews.com",
     "en",
     "+"
+   ],
+   [
+    "DBC Radio",
+    "dbcradio.net",
+    "en",
+    "",
+    "C"
+   ],
+   [
+    "GIS Dominica",
+    "news.gov.dm",
+    "en",
+    "",
+    "C"
    ]
   ],
   "DO": [
@@ -4834,6 +4876,13 @@
     "islandsbusiness.com",
     "en",
     "+"
+   ],
+   [
+    "Asia Pacific Report",
+    "asiapacificreport.nz",
+    "en",
+    "+",
+    "C"
    ]
   ],
   "KM": [
@@ -4882,6 +4931,20 @@
     "WINN FM",
     "winnfm.com",
     "en"
+   ],
+   [
+    "ZIZ",
+    "zizonline.com",
+    "en",
+    "",
+    "C"
+   ],
+   [
+    "SKNIS",
+    "sknis.gov.kn",
+    "en",
+    "",
+    "C"
    ]
   ],
   "KP": [
@@ -7026,6 +7089,13 @@
     "islandsbusiness.com",
     "en",
     "+"
+   ],
+   [
+    "Asia Pacific Report",
+    "asiapacificreport.nz",
+    "en",
+    "+",
+    "C"
    ]
   ],
   "NZ": [
@@ -7644,6 +7714,13 @@
     "islandsbusiness.com",
     "en",
     "+"
+   ],
+   [
+    "Asia Pacific Report",
+    "asiapacificreport.nz",
+    "en",
+    "+",
+    "C"
    ]
   ],
   "PY": [
@@ -8098,6 +8175,13 @@
     "Today in Seychelles",
     "todayinseychelles.com",
     "en"
+   ],
+   [
+    "SBC Seychelles",
+    "sbc.sc",
+    "en",
+    "",
+    "C"
    ]
   ],
   "SD": [
@@ -9249,6 +9333,13 @@
     "islandsbusiness.com",
     "en",
     "+"
+   ],
+   [
+    "Asia Pacific Report",
+    "asiapacificreport.nz",
+    "en",
+    "+",
+    "C"
    ]
   ],
   "TW": [
@@ -9865,6 +9956,13 @@
     "abc.net.au",
     "en",
     "+"
+   ],
+   [
+    "Asia Pacific Report",
+    "asiapacificreport.nz",
+    "en",
+    "+",
+    "C"
    ]
   ],
   "WS": [

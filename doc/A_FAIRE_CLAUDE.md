@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 18/12/2026 | n° 86 (suite) | P0 du 15/12 : plus aucune ligne 🤖 ouverte (n° 19 « plateau pilote » attend Stef). **Date du fait pour GDELT** (`SQLDATE` → `date`, `reported`, `dating` « gdelt ») (v0.130). 10 médias ajoutés (14 entrées : BB, BS 2, BT, DM 2, KN 2, SC ; Asia Pacific Report pour KI, NR, PW, TV, VU) ; tableau de couverture non lu (adresse angor.fr refusée à la séance) : pays choisis parmi ceux qui n'avaient que 3 médias | « Séance autonome 2026-12-18 : date du fait pour GDELT et 10 médias pour 11 petits pays » |
 | 17/12/2026 (12 h) | P0 n° 10 | **Import des sites en CSV** : contrôle, aperçu, homonymes, doublons, centre-ville hors ligne (monde), adresses françaises par l'IGN une fois déclaré (v0.104). 11 médias ajoutés (AG, CV, GU, KY, MU, SB, ST, SZ, TL, WS) ; tableau de couverture non lu (adresse angor.fr refusée à la séance) | « Séance autonome 2026-12-17 : import des sites en CSV (P0 n° 10) » |
 | 17/12/2026 | P0 n° 9 | **Alertes près des sites, par compte** : e-mail, gravité minimale et familles de risque, communes à Teams, Slack et au webhook (v0.100). 11 médias africains ajoutés (CG, DJ, GM, GW, KM, LS) ; tableau de couverture non lu (adresse angor.fr refusée à la séance) | « Séance autonome 2026-12-17 : alertes près des sites par e-mail (P0 n° 9) » |
 | 16/12/2026 (12 h) | P0 n° 6 | **Jeu de test de 100 fiches**, partie Claude : tirage varié, classeur Excel à corriger, import contrôlé, mesure par le robot (une ligne par mois), rubrique de la page « Fiabilité mesurée » (v0.84). Reste la relecture par Stef (≈ 1 h). Aucune source ajoutée | « Séance autonome 2026-12-16 : jeu de test de 100 fiches relues à la main (P0 n° 6) » |
@@ -183,8 +184,10 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 
 - n° 86 – Datation des incidents : ✅ v0.123 (17/12, demande de Stef). Suite : après une semaine de production, lire
   la ligne « Datation » du journal ; si les désaccords texte/IA dépassent 10 % des articles redatés, relire 20 cas et
-  corriger le lexique de `veille/datation.py` ; vérifier si les fiches GDELT ont le même défaut (date d'article) et,
-  si oui, leur appliquer `datation.decide`.
+  corriger le lexique de `veille/datation.py`. ✅ v0.130 : les fiches GDELT avaient le même défaut (date de lecture de
+  l'article) ; elles prennent désormais le jour `SQLDATE`. Suite : après une semaine, compter les fiches GDELT
+  redatées (`dating.basis == "gdelt"`) ; si la part dépasse 30 %, vérifier sur 10 cas que `SQLDATE` n'est pas
+  lui-même la date d'un article ancien repris.
 
 - n° 87 – Anticipation par plateau (demande de Stef, 18/12) : ✅ v0.124 pages en anglais en ligne, ✅ v0.125 onglets du
   back-office regroupés et import des KPI dans la Coordination, ✅ v0.126 fenêtre « Plateau » (adresses, types de risque,
@@ -353,8 +356,8 @@ succès par d'autres outils ouverts.
 | Région | Sources | Détail |
 |---|---|---|
 | Monde | 6 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12), CIDRAP santé (10/12, 4 flux), JTWC cyclones Asie, océan Indien, hémisphère Sud (10/12), PAM prix des marchés via HDX HAPI (11/12 ; ≈ 90 pays, surtout Afrique, Moyen-Orient, Asie, Amérique latine) |
-| Afrique | 17 | NCDC, Nigeria, bulletins épidémiques (canal Telegram officiel, 14/12) ; 11 médias au catalogue (17/12) : Comores 2, Congo-Brazzaville 1, Djibouti 1, Gambie 3, Guinée-Bissau 2, Lesotho 2 ; 5 médias (17/12, 12 h) : Cap-Vert 2, Eswatini, Maurice, São Tomé-et-Príncipe |
-| Amérique latine et Caraïbes | 3 | INMET, Brésil (09/12) ; 2 médias (17/12) : Antigua-et-Barbuda, îles Caïmans |
-| Asie | 5 | HKCERT, Hong Kong (07/12) ; CDC de Taïwan, veille épidémique mondiale et avis aux voyageurs (08/12) ; BMKG, Indonésie (09/12) ; Diligente, Timor oriental (17/12) |
+| Afrique | 18 | NCDC, Nigeria, bulletins épidémiques (canal Telegram officiel, 14/12) ; 11 médias au catalogue (17/12) : Comores 2, Congo-Brazzaville 1, Djibouti 1, Gambie 3, Guinée-Bissau 2, Lesotho 2 ; 5 médias (17/12, 12 h) : Cap-Vert 2, Eswatini, Maurice, São Tomé-et-Príncipe ; SBC, Seychelles (18/12) |
+| Amérique latine et Caraïbes | 10 | INMET, Brésil (09/12) ; 2 médias (17/12) : Antigua-et-Barbuda, îles Caïmans ; 7 médias (18/12) : Bahamas 2, Barbade, Dominique 2, Saint-Christophe-et-Niévès 2 |
+| Asie | 6 | HKCERT, Hong Kong (07/12) ; CDC de Taïwan, veille épidémique mondiale et avis aux voyageurs (08/12) ; BMKG, Indonésie (09/12) ; Diligente, Timor oriental (17/12) ; Business Bhutan, Bhoutan (18/12) |
 | Moyen-Orient | 0 | |
-| Océanie | 7 | Smartraveller (04/12), ACSC, Australie (07/12), NOAA CPHC, cyclones du Pacifique central (07/12), GeoNet, Nouvelle-Zélande (09/12) ; 3 médias (17/12) : Guam, îles Salomon, Samoa |
+| Océanie | 8 | Smartraveller (04/12), ACSC, Australie (07/12), NOAA CPHC, cyclones du Pacifique central (07/12), GeoNet, Nouvelle-Zélande (09/12) ; 3 médias (17/12) : Guam, îles Salomon, Samoa ; Asia Pacific Report (18/12, 5 pays : Kiribati, Nauru, Palaos, Tuvalu, Vanuatu) |

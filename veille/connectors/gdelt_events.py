@@ -11,7 +11,7 @@ import zipfile
 from urllib.parse import urlparse
 from datetime import datetime, timedelta, timezone
 
-from .. import geo, http
+from .. import datation, geo, http
 from ..model import make_event, to_iso
 
 KIND = "events"
@@ -46,6 +46,25 @@ CAPITAL_RADIUS_KM = 30
 
 def _stamp(dt):
     return dt.strftime("%Y%m%d%H%M%S")
+
+
+def _redate(ev, a, row, now):
+    """v0.130 : date de l'incident, pas de l'ajout dans GDELT (même défaut que la presse corrigé en v0.123). La colonne
+    SQLDATE donne le jour du fait codé ; DATEADDED, le moment où GDELT a lu l'article. Fait d'un jour antérieur (au plus
+    `max_event_age_days`, filtré plus haut) → « date » et « start » à midi UTC de ce jour, « reported » = dernier ajout,
+    « dating » = base « gdelt ». Même jour : rien ne change (l'heure d'ajout reste la meilleure estimation)."""
+    try:
+        day = datetime.strptime(row[C["sqldate"]], "%Y%m%d").date()
+    except ValueError:
+        return
+    first = min(a["first"], now)
+    if day >= first.date():
+        return
+    when = min(datation.incident_dt(first, day), first)
+    ev["date"] = ev["start"] = to_iso(when)
+    ev["reported"] = to_iso(min(a["added"], now))
+    late = (first.date() - day).days > datation.LATE_DAYS
+    ev["dating"] = {"basis": "gdelt", **({"late": True} if late else {})}
 
 
 def _intervals(last_done, latest, max_files):
@@ -205,6 +224,7 @@ def fetch(cfg, ctx):
             country=country, confidence=confidence, tags=["auto-detected", "unverified"],
         )
         ev["sources"] = [{"name": "Press (via GDELT)", "url": u} for u in a["urls"]]
+        _redate(ev, a, row, ctx.now)
         out.append(ev)
     ctx.log(f"  GDELT : {len(out)} retenus, {dropped['seuil']} sous les seuils, "
             f"{dropped['lieu']} lieux douteux écartés")

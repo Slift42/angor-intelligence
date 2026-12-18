@@ -4,6 +4,23 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.130 – Date du fait pour GDELT ; 10 médias pour 11 petits pays
+
+**Utilisateur.** Les incidents détectés par GDELT portent désormais la date du **fait** et non celle où GDELT a lu
+l'article, comme les fiches de presse depuis la v0.123. Exemple : une frappe du 21 lue le 23 affiche « 21 oct. · signalé
+il y a … » au lieu de « il y a 1 h ». Le panneau de détail indique « Datation : jour du fait codé par GDELT ». Un fait du
+jour même ne change pas. Effet de bord voulu : un fait de l'avant-veille découvert aujourd'hui ne déclenche plus d'alerte
+de site ni d'entrée « nouveau » dans la synthèse. Les fiches déjà publiées gardent leur date.
+
+**Sources.** 10 médias au catalogue (14 entrées), 11 pays qui n'en avaient que 3 : Bahamas (ZNS, Magnetic Media),
+Barbade (CBC), Bhoutan (Business Bhutan), Dominique (DBC Radio, service d'information du gouvernement), Saint-Christophe-
+et-Niévès (ZIZ, SKNIS), Seychelles (SBC) ; Asia Pacific Report (média régional du Pacifique) pour Kiribati, Nauru,
+Palaos, Tuvalu et Vanuatu.
+
+**Développeur.** `veille/connectors/gdelt_events.py` : `_redate` (SQLDATE → `date`, `start`, `reported`, `dating`
+`{basis: "gdelt"}`), `datation.incident_dt` réutilisé ; libellé `dating_b.gdelt` (fr, en) dans `docs/app.js` ;
+`tools/outlets_src.py` : `AJOUTS_V130`. doc/CONNECTEURS.md mis à jour. Tests : `tests/test_connectors.py`.
+
 ## v0.129 – Langue des e-mails de pré-alerte par liste
 
 **Utilisateur.** Langue des e-mails de pré-alerte, liste par liste : français ou anglais pour la liste générale (onglet Organisation), et pour chaque plateau dans sa fenêtre (« Comme la liste générale » par défaut). En anglais, l'objet, le texte, les boutons de retour et la mention d'aide à la décision sont traduits, ainsi que les noms des faisceaux et des indicateurs (même dictionnaire que le site) ; les titres d'articles et les noms des plateaux restent tels quels. Le lien de retour ouvre la page de retour dans la même langue. L'e-mail d'essai suit la langue de chaque liste. La liste des plateaux signale « EN » à côté des adresses.

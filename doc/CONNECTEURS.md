@@ -135,6 +135,14 @@ Les capitales viennent du dictionnaire GeoNames (`geo.capitals()`, code `PPLC`) 
 s'applique pas. `FILTER_VERSION` de GDELT n'a pas été incrémenté : l'historique n'est pas reconstruit, les anciens
 événements « occupation » sont écartés par le tri (`triage`, motif « situation, pas un fait daté »).
 
+**Date d'un fait GDELT (v0.130).** Comme la presse depuis la v0.123, une fiche GDELT porte la date du **fait** et non
+celle de la lecture de l'article. La colonne `SQLDATE` donne le jour du fait codé, `DATEADDED` le moment où GDELT a lu
+l'article. Si le jour du fait est antérieur au premier ajout, `date` et `start` passent à midi UTC de ce jour,
+`reported` garde le dernier ajout et `dating.basis` vaut `gdelt` (libellé « jour du fait codé par GDELT » dans le panneau
+de détail). Un fait du jour même ne change pas. Les faits de plus de `max_event_age_days` (3 jours) restent écartés.
+Effet voulu : une frappe de l'avant-veille lue aujourd'hui ne déclenche plus d'alerte de site ni d'entrée « nouveau »
+dans la synthèse. `FILTER_VERSION` inchangé : les fiches déjà publiées gardent leur ancienne date.
+
 ## Flux propres des médias et sortie de Google News (v0.28)
 
 Le connecteur `outlet_feeds` examine 40 médias du catalogue par collecte (environ 1 400 hors médias internationaux
