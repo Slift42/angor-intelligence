@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.139 – Tendances régionales : Océanie et Pacifique
+
+**Utilisateur.** Page « Risques » : la région **Océanie et Pacifique** reçoit sa perspective et **4 tendances** sourcées au 18 décembre 2026 : menace terroriste en Australie un an après Bondi, Nouvelle-Calédonie suspendue à 2027, Bougainville et violences en Papouasie-Nouvelle-Guinée, El Niño très fort et saison cyclonique. Pression régionale : 33/100.
+
+**Développeur.** `config/foresight/regions/oce.json` ; 8 sources ajoutées à `config/foresight/sources.json`.
+
 ## v0.138 – Tendances régionales : Europe du Nord et Baltes
 
 **Utilisateur.** Page « Risques » : la région **Europe du Nord et Baltes** reçoit sa perspective et **3 tendances** sourcées au 18 décembre 2026 : câbles sous-marins et flotte fantôme en Baltique, aéroports perturbés par les ballons de Biélorussie et les drones, majorités fragiles au Danemark et en Suède. Pression régionale : 36/100.
