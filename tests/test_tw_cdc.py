@@ -162,3 +162,25 @@ def test_maladies_reconnues_multilingues():
     assert d("Seasonal flu season peaks in Japan") == {"influenza"}
     assert d("MERS case in Saudi Arabia") == {"mers"} and d("Tempête sur les mers du Nord") == set()
     assert d("西非霍亂疫情") == {"cholera"} and d("Variole du singe : nouveaux cas") == {"mpox"}
+
+
+def test_maladies_autres_langues_v0140():
+    """v0.140 : arabe, russe, chinois simplifié, japonais, hindi, allemand, portugais, indonésien, turc ;
+    pas de faux sens sur des mots courants (classe, musique, pont de Crimée, colère, parasites)."""
+    def d(t):
+        return dedupe.diseases({"title": t})
+    assert d("تفشي الكوليرا في السودان") == {"cholera"} and d("Вспышка холеры в Йемене") == {"cholera"}
+    assert d("刚果（金）霍乱疫情") == {"cholera"} and d("コレラの流行") == {"cholera"} and d("बिहार में हैजा") == {"cholera"}
+    assert d("Masern-Ausbruch in Berlin") == {"measles"} and d("Wabah campak di Jawa") == {"measles"}
+    assert d("Вспышка кори в Казахстане") == {"measles"} and d("الحصبة في اليمن") == {"measles"}
+    assert d("Surto de varíola dos macacos") == {"mpox"} and d("Случаи оспы обезьян") == {"mpox"}
+    assert d("Vogelgrippe in Niedersachsen") == {"avian_flu"} and d("Вспышка птичьего гриппа") == {"avian_flu"}
+    assert d("鳥インフルエンザ 養鶏場で確認") == {"avian_flu"} and d("Kuş gribi alarmı") == {"avian_flu"}
+    assert d("Demam berdarah meningkat di Bali") == {"dengue"} and d("Лихорадка денге во Вьетнаме") == {"dengue"}
+    assert d("埃博拉疫情") == {"ebola"} and d("Крымская геморрагическая лихорадка") == {"cchf"}
+    assert d("Kırım-Kongo kanamalı ateşi vakası") == {"cchf"}
+    # mots courants : aucune maladie
+    for t in ("Новые правила для первого класса", "Українська музика на фестивалі", "Движение по Крымскому мосту закрыто",
+              "Pest control in Kenya", "Raiva e protestos em Lisboa", "Сыпной тиф в лагере"):
+        assert d(t) == set(), t
+    assert d("Méningite à méningocoque au Niger") == {"meningitis"} and d("Kasus meningitis naik") == {"meningitis"}

@@ -268,6 +268,11 @@ plus fusionnées que si elles nomment la même maladie (lexique de 30 maladies e
 portugais et chinois). Avant, 300 km × 3 (précision pays) et 10 jours suffisaient : « choléra au Soudan » (OMS) et
 « dengue au Soudan » (presse) devenaient une seule fiche, ce qui effaçait une épidémie et faisait passer deux sources
 pour une confirmation. Une fiche sans maladie reconnue garde l'ancien comportement.
+v0.140 : 28 maladies, noms ajoutés en arabe, russe, chinois simplifié, japonais, hindi, allemand, indonésien et turc
+(« Вспышка холеры », « الكوليرا », « 霍乱 », « Masern », « demam berdarah »…). Correction : « méning » seul reconnaissait
+l'indonésien « meningkat » (« augmente »), si bien que « Demam berdarah meningkat » (la dengue augmente) était lu comme
+dengue ET méningite ; seuls méningite, meningitis, méningocoque et « menenjit » comptent désormais. Mots écartés exprès
+(faux sens) : « Pest » (allemand), « raiva » (portugais), « тиф » seul (typhus), « рифт » ou « крымск » seuls.
 **À vérifier sur le PC** : `python collecte.py --only tw_cdc_epidemic` puis `--only tw_cdc_travel`.
 
 ## Santé, presse spécialisée : CIDRAP (v0.62)

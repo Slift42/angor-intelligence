@@ -362,6 +362,13 @@
     "B"
    ]
   ],
+  "AS": [
+   [
+    "Samoa News",
+    "samoanews.com",
+    "en"
+   ]
+  ],
   "AT": [
    [
     "Der Standard",
@@ -487,6 +494,13 @@
     "en",
     "",
     "B"
+   ]
+  ],
+  "AW": [
+   [
+    "Aruba Today",
+    "arubatoday.com",
+    "en"
    ]
   ],
   "AZ": [
@@ -1641,6 +1655,21 @@
     "C"
    ]
   ],
+  "CK": [
+   [
+    "Cook Islands PM Office",
+    "pmoffice.gov.ck",
+    "en",
+    "",
+    "C"
+   ],
+   [
+    "RNZ Pacific",
+    "rnz.co.nz",
+    "en",
+    "+"
+   ]
+  ],
   "CL": [
    [
     "La Tercera",
@@ -2079,6 +2108,13 @@
     "pt",
     "",
     "C"
+   ]
+  ],
+  "CW": [
+   [
+    "Curaçao Chronicle",
+    "curacaochronicle.com",
+    "en"
    ]
   ],
   "CY": [
@@ -2981,6 +3017,12 @@
     "islandsbusiness.com",
     "en",
     "+"
+   ],
+   [
+    "Pacific Islands Report",
+    "pireport.org",
+    "en",
+    "+"
    ]
   ],
   "FR": [
@@ -3257,6 +3299,13 @@
     "GBN",
     "grenadabroadcast.com",
     "en"
+   ],
+   [
+    "GIS Grenada",
+    "gov.gd",
+    "en",
+    "",
+    "C"
    ]
   ],
   "GE": [
@@ -5775,6 +5824,25 @@
     "C"
    ]
   ],
+  "MF": [
+   [
+    "Faxinfo",
+    "sxm-talks.com",
+    "en"
+   ],
+   [
+    "The Daily Herald",
+    "thedailyherald.sx",
+    "en",
+    "+"
+   ],
+   [
+    "Outremers360",
+    "outremers360.com",
+    "fr",
+    "+"
+   ]
+  ],
   "MG": [
    [
     "L'Express de Madagascar",
@@ -5828,6 +5896,12 @@
    [
     "Islands Business",
     "islandsbusiness.com",
+    "en",
+    "+"
+   ],
+   [
+    "Pacific Islands Report",
+    "pireport.org",
     "en",
     "+"
    ]
@@ -6112,6 +6186,13 @@
     "zh",
     "",
     "B"
+   ]
+  ],
+  "MP": [
+   [
+    "Marianas Variety",
+    "mvariety.com",
+    "en"
    ]
   ],
   "MR": [
@@ -7098,6 +7179,14 @@
     "C"
    ]
   ],
+  "NU": [
+   [
+    "RNZ Pacific",
+    "rnz.co.nz",
+    "en",
+    "+"
+   ]
+  ],
   "NZ": [
    [
     "RNZ",
@@ -7560,6 +7649,19 @@
     "pl",
     "",
     "C"
+   ]
+  ],
+  "PM": [
+   [
+    "SPM la 1ère",
+    "la1ere.franceinfo.fr/saintpierremiquelon",
+    "fr"
+   ],
+   [
+    "Outremers360",
+    "outremers360.com",
+    "fr",
+    "+"
    ]
   ],
   "PR": [
@@ -8769,6 +8871,13 @@
     "C"
    ]
   ],
+  "SX": [
+   [
+    "The Daily Herald",
+    "thedailyherald.sx",
+    "en"
+   ]
+  ],
   "SY": [
    [
     "Enab Baladi",
@@ -9800,6 +9909,13 @@
     "St Vincent Times",
     "stvincenttimes.com",
     "en"
+   ],
+   [
+    "Government of SVG",
+    "gov.vc",
+    "en",
+    "",
+    "C"
    ]
   ],
   "VE": [
@@ -9878,6 +9994,20 @@
     "es",
     "",
     "D"
+   ]
+  ],
+  "VI": [
+   [
+    "St. Thomas Source",
+    "stthomassource.com",
+    "en"
+   ],
+   [
+    "VIPD",
+    "vipd.vi.gov",
+    "en",
+    "",
+    "C"
    ]
   ],
   "VN": [
@@ -9963,6 +10093,19 @@
     "en",
     "+",
     "C"
+   ]
+  ],
+  "WF": [
+   [
+    "Wallis et Futuna la 1ère",
+    "la1ere.franceinfo.fr/wallisfutuna",
+    "fr"
+   ],
+   [
+    "Outremers360",
+    "outremers360.com",
+    "fr",
+    "+"
    ]
   ],
   "WS": [

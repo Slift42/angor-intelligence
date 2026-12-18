@@ -657,6 +657,38 @@ for _iso, _items in AJOUTS_V130.items():
     _known = {o[1] for o in O.get(_iso, [])}
     O.setdefault(_iso, []).extend(o for o in _items if o[1] not in _known)
 
+# ---------------------------------------------------------------- ajouts v0.140 (séance autonome du 18/12/2026, 12 h 36)
+# Territoires habités qui n'avaient AUCUN média (Pacifique américain et néo-zélandais, Caraïbes néerlandaises,
+# îles Vierges américaines, outre-mer français du Nord et du Pacifique) et pays à 3 médias (Grenade, Saint-Vincent,
+# Micronésie, Marshall). Pages de 2026 vues par recherche web : Marianas Variety (actualités locales), Samoa News
+# (archives janvier et avril 2026), St. Thomas Source (« Homicides 2026 »), VIPD (communiqués de la police),
+# Curaçao Chronicle, Aruba Today (éditions 2026), The Daily Herald (faits divers 2026), Faxinfo (vœux 2026),
+# Wallis-et-Futuna la 1ère et SPM la 1ère (France Télévisions, adresse la1ere.franceinfo.fr/…), bureau du Premier
+# ministre des îles Cook (communiqués 2026), GIS Grenade (gov.gd, communiqués), gouvernement de Saint-Vincent
+# (gov.vc, centre de presse 2026), Pacific Islands Report (revues de presse 2026, East-West Center).
+# Services d'information gouvernementaux et police : C (comme SKNIS, GIS Dominica). Médias régionaux : « + ».
+AJOUTS_V140 = {
+ "MP": [("Marianas Variety", "mvariety.com", "en")],
+ "AS": [("Samoa News", "samoanews.com", "en")],
+ "VI": [("St. Thomas Source", "stthomassource.com", "en"), ("VIPD", "vipd.vi.gov", "en", "", "C")],
+ "CW": [("Curaçao Chronicle", "curacaochronicle.com", "en")],
+ "AW": [("Aruba Today", "arubatoday.com", "en")],
+ "SX": [("The Daily Herald", "thedailyherald.sx", "en")],
+ "MF": [("Faxinfo", "sxm-talks.com", "en"), ("The Daily Herald", "thedailyherald.sx", "en", "+"),
+        ("Outremers360", "outremers360.com", "fr", "+")],
+ "WF": [("Wallis et Futuna la 1ère", "la1ere.franceinfo.fr/wallisfutuna", "fr"), ("Outremers360", "outremers360.com", "fr", "+")],
+ "PM": [("SPM la 1ère", "la1ere.franceinfo.fr/saintpierremiquelon", "fr"), ("Outremers360", "outremers360.com", "fr", "+")],
+ "CK": [("Cook Islands PM Office", "pmoffice.gov.ck", "en", "", "C"), ("RNZ Pacific", "rnz.co.nz", "en", "+")],
+ "NU": [("RNZ Pacific", "rnz.co.nz", "en", "+")],
+ "GD": [("GIS Grenada", "gov.gd", "en", "", "C")],
+ "VC": [("Government of SVG", "gov.vc", "en", "", "C")],
+ "FM": [("Pacific Islands Report", "pireport.org", "en", "+")],
+ "MH": [("Pacific Islands Report", "pireport.org", "en", "+")],
+}
+for _iso, _items in AJOUTS_V140.items():
+    _known = {o[1] for o in O.get(_iso, [])}
+    O.setdefault(_iso, []).extend(o for o in _items if o[1] not in _known)
+
 if __name__ == "__main__":
     out = {"_comment": ("Médias de référence par pays, interrogés via Google News (site:). Généré par "
                         "tools/outlets_src.py – modifiez ce fichier-là puis relancez-le. Chaque entrée : "

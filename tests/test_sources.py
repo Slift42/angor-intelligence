@@ -81,3 +81,21 @@ def test_catalogue_des_medias():
     for iso, lst in cat.items():
         doms = [o[1] for o in lst]
         assert len(doms) == len(set(doms)), iso
+
+
+def test_catalogue_medias_pays_connus_et_territoires_v0140():
+    """v0.140 : chaque code du catalogue est un pays ou territoire connu (nom pour les requêtes « + ») ;
+    les territoires habités qui n'avaient aucun média en ont au moins un."""
+    import json
+
+    from conftest import ROOT
+
+    from veille.geo import Countries
+    cat = json.loads((ROOT / "config" / "press_outlets.json").read_text(encoding="utf-8"))["countries"]
+    known = Countries().by_iso2
+    assert not [iso for iso in cat if iso not in known]
+    for iso in ("MP", "AS", "VI", "CW", "AW", "SX", "MF", "WF", "PM", "CK", "NU"):
+        assert cat.get(iso), iso
+    locaux = {iso: [o for o in cat[iso] if not (len(o) > 3 and o[3] == "+")] for iso in ("MP", "AS", "VI", "CW", "AW", "SX", "WF", "PM")}
+    assert all(locaux.values()), locaux
+    assert ["Wallis et Futuna la 1ère", "la1ere.franceinfo.fr/wallisfutuna", "fr"] in cat["WF"]
