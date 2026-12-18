@@ -6,6 +6,8 @@
 const path = require('path');
 const A = require(path.join(__dirname, '..', 'docs', 'coordination-anticipation.js'));
 
+// indices qui ont un lieu : les signaux internes et les KPI d'un plateau n'en ont pas (pays par défaut de l'organisation)
+const LOCATED = new Set(['event', 'news', 'calendar', 'chain']);
 let raw = '';
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', c => { raw += c; });
@@ -19,11 +21,16 @@ process.stdin.on('end', () => {
   const opts = { desks: inp.desks || [], kpi: inp.kpi || [], learned, levers: inp.levers || [] };
   const out = (inp.patterns || []).map(p => {
     const r = A.evaluate(p, xs, opts, now);
+    // v0.127 : pays des indices situés (événements, actualités, agenda, chaînes), pour l'envoi aux plateaux selon leurs zones
+    const items = r.hits.flatMap(h => h.items);
+    const countries = [...new Set(items.filter(x => LOCATED.has(x.origin) && x.country).map(x => x.country))].sort();
     return { code: p.code, name: p.name, family: p.family || null, effect: p.effect || 'demande', window_h: p.window_h || 48, composed: r.composed,
+      countries, unlocated: items.some(x => !LOCATED.has(x.origin) || !x.country),
       chain: r.chain ? { code: r.chain.chain, level: r.chain.chain_level, why: r.chain.why, exposition: r.chain.exposition } : null,
       level: r.level, score: r.score, threshold: r.threshold, from: new Date(r.from).toISOString(), until: new Date(r.until).toISOString(),
       hits: r.hits.map(h => ({ label: h.label, weight: h.weight,
-        items: h.items.map(x => Object.assign({ kind: x.kind, source: x.source, label: String(x.label).slice(0, 200), at: new Date(x.at).toISOString() },
+        items: h.items.map(x => Object.assign({ kind: x.kind, source: x.source, label: String(x.label).slice(0, 200), at: new Date(x.at).toISOString(),
+          origin: x.origin, country: LOCATED.has(x.origin) && x.country ? x.country : null },
           x.why ? { why: x.why.map(w => String(w).slice(0, 240)) } : {})) })),
       impacts: r.impacts.map(i => ({ desk_id: i.desk.id, desk: i.desk.code, desk_name: i.desk.name, effect: i.effect, uplift: i.uplift,
         learned: i.learned, from_chain: i.from_chain, base: i.base, peak: i.peak, capacity: i.capacity, normal_capacity: i.normal_capacity, gap: i.gap,

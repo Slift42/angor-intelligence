@@ -95,9 +95,21 @@
   }
   const when = t => { const h = Math.round((t - Date.now()) / 3600000); return h > 1 ? `dans ${h} h (${hm(t)})` : h < -1 ? `il y a ${-h} h` : 'maintenant'; };
   const kindBadge = x => x.kind === 'prevision' ? '<span class="st watch">prévision</span>' : '<span class="st ignored">fait</span>';
+  // v0.127 : pays suivis de l'organisation + pays des zones de ses plateaux actifs (même règle que le robot :
+  // veille/coordination.py, effective_watch)
+  function effectiveWatch(st) {
+    const out = [...(st.watch_countries && st.watch_countries.length ? st.watch_countries : ['FR'])];
+    const regs = (window.AngorZones || {}).regions || [], add = c => { if (/^[A-Z]{2}$/.test(c) && !out.includes(c)) out.push(c); };
+    for (const d of S.desks.filter(x => x.active !== false)) {
+      const p = (st.desk_alerts || {})[d.id] || {};
+      (p.regions || []).forEach(r => ((regs.find(x => x.id === r) || {}).countries || []).forEach(add));
+      (p.countries || []).map(c => String(c).toUpperCase()).forEach(add);
+    }
+    return out;
+  }
   function anticIndices() {
     const st = settings();
-    return window.AngorAnticipation.indices({ data: window.VS_DATA || {}, calendar: window.VS_CALENDAR || {}, watch: st.watch_countries || ['FR'],
+    return window.AngorAnticipation.indices({ data: window.VS_DATA || {}, calendar: window.VS_CALENDAR || {}, watch: effectiveWatch(st),
       signals: S.signals, desks: S.desks.filter(d => d.active), kpi: AN.kpi, chains: window.VS_CHAINS || null });
   }
   async function renderAntic() {

@@ -16,6 +16,10 @@ back-office (onglet Organisation → « Anticipation automatique », réglage se
    Chaque e-mail porte un lien de retour à usage simple (page retour.html, sans connexion) : « utile, on a agi »,
    « déjà su », « pas pertinent » et l'impact constaté, enregistrés par plateau dans ops_signal_feedback (seule
    l'empreinte du jeton est stockée). Telegram reste possible (settings.telegram_chat_id, bot TELEGRAM_BOT_TOKEN).
+   v0.127 : profil d'alerte de chaque plateau (fenêtre « Plateau » du back-office, settings.desk_alerts) : adresses,
+   types de risque retenus (codes de faisceaux ; aucun = ceux qui annoncent un impact sur le plateau, comme avant) et
+   zones couvertes (régions Angor et pays ; aucune = partout). Une liste de plateau ne reçoit une pré-alerte que si
+   elle correspond à son profil ; les pays de ses zones s'ajoutent aux pays suivis pour l'évaluation des faisceaux.
 5. v0.70 : écrit le bilan des signaux d'anticipation dont la période est passée (veille/coordination_bilan.py) :
    événement constaté ou non, impact mesuré sur les KPI de chaque plateau, avance ; lu par l'onglet « Bilan ».
 6. v0.89 : e-mail d'essai demandé par le bouton du back-office (settings.test_email_at) : envoyé une fois à chaque liste,
@@ -141,6 +145,7 @@ def signal_body(org_id, r):
             "expected_at": r["from"], "family": r.get("family"), "dimension": "capacite" if capa else "demande",
             "desk_id": top["desk_id"] if top else None, "title": title[:300],
             "evidence": {"pattern": r["code"], "until": r.get("until"), "window_h": r.get("window_h"), "score": r["score"], "threshold": r["threshold"], "level": r["level"], "auto": True,
+                         "countries": r.get("countries") or [],
                          "effect": r["effect"], "indicators": r["hits"], "chain": r.get("chain"),
                          "impacts": [{k: i.get(k) for k in ("desk", "uplift", "learned", "from_chain", "peak", "capacity", "gap")}
                                      for i in r["impacts"]]}}
@@ -185,21 +190,69 @@ def clean_emails(values):
     return out[:MAX_PER_LIST]
 
 
+REGIONS_DIR = ROOT / "config" / "foresight" / "regions"
+_REGIONS = None
+
+
+def region_countries():
+    """{id de région: [codes pays]} des 17 régions Angor (mêmes régions que la fenêtre « Plateau »)."""
+    global _REGIONS
+    if _REGIONS is None:
+        _REGIONS = {}
+        for p in sorted(REGIONS_DIR.glob("*.json")):
+            try:
+                d = json.loads(p.read_text(encoding="utf-8"))
+                _REGIONS[d["id"]] = [c for c in d.get("countries") or [] if re.fullmatch(r"[A-Z]{2}", str(c))]
+            except (OSError, ValueError, KeyError):
+                continue
+    return _REGIONS
+
+
+def desk_profile(st, desk_id):
+    """Profil d'alerte d'un plateau (v0.127) : {emails, patterns, countries} ; countries = pays de ses régions et pays
+    choisis (vide = partout). Sans profil (avant la v0.126) : adresses de settings.desk_emails, aucun filtre."""
+    p = (st.get("desk_alerts") or {}).get(desk_id) or {}
+    emails = clean_emails(p.get("emails") if p.get("emails") is not None else (st.get("desk_emails") or {}).get(desk_id))
+    zones = {c for r in p.get("regions") or [] for c in region_countries().get(r, [])}
+    zones |= {str(c).upper() for c in p.get("countries") or [] if re.fullmatch(r"[A-Za-z]{2}", str(c))}
+    return {"emails": emails, "patterns": [str(x) for x in p.get("patterns") or []], "countries": sorted(zones)}
+
+
+def effective_watch(st, desks):
+    """Pays suivis pour l'évaluation : ceux de l'organisation et ceux des zones de ses plateaux actifs (v0.127)."""
+    out = list(st.get("watch_countries") or ["FR"])
+    for d in desks or []:
+        for c in desk_profile(st, d["id"])["countries"]:
+            if c not in out:
+                out.append(c)
+    return out
+
+
+def desk_wants(prof, r, desk_id):
+    """Le plateau veut-il cette pré-alerte ? Types de risque, puis zones (motif écrit pour le journal sinon)."""
+    if prof["patterns"]:
+        if r.get("code") not in prof["patterns"]:
+            return False
+    elif not any(i.get("desk_id") == desk_id and (i.get("peak") is not None or (i.get("uplift") or 0) > 0)
+                 for i in r.get("impacts") or []):
+        return False   # sans types choisis : seulement les faisceaux qui annoncent un impact sur lui (comme avant)
+    zones = set(prof["countries"])
+    if not zones or r.get("unlocated") or "countries" not in r:
+        return True    # partout, indice sans lieu (signal interne, KPI) ou résultat d'avant la v0.127
+    return bool(zones & set(r.get("countries") or []))
+
+
 def mailing_lists(st, r, desks):
-    """[(id du plateau ou None, nom de la liste, adresses)] : la liste générale, puis celle de chaque plateau touché."""
-    names = {d["id"]: d.get("name") or d.get("code") or "plateau" for d in desks or []}
+    """[(id du plateau ou None, nom de la liste, adresses)] : la liste générale, puis celle de chaque plateau dont le
+    profil (types de risque, zones) retient la pré-alerte."""
     out, general = [], clean_emails(st.get("alert_emails"))
     if general:
         out.append((None, "liste générale", general))
-    per_desk = st.get("desk_emails") or {}
-    touched = []
-    for i in r.get("impacts") or []:
-        if i.get("desk_id") and i["desk_id"] not in touched and (i.get("peak") is not None or (i.get("uplift") or 0) > 0):
-            touched.append(i["desk_id"])
-    for d in touched:
-        emails = [e for e in clean_emails(per_desk.get(d)) if e not in general]   # déjà prévenu par la liste générale
-        if emails:
-            out.append((d, names.get(d, "plateau"), emails))
+    for d in desks or []:
+        prof = desk_profile(st, d["id"])
+        emails = [e for e in prof["emails"] if e not in general]   # déjà prévenu par la liste générale
+        if emails and desk_wants(prof, r, d["id"]):
+            out.append((d["id"], d.get("name") or d.get("code") or "plateau", emails))
     return out
 
 
@@ -307,11 +360,10 @@ def all_lists(st, desks):
     out, general = [], clean_emails(st.get("alert_emails"))
     if general:
         out.append((None, "liste générale", general))
-    names = {d["id"]: d.get("name") or d.get("code") or "plateau" for d in desks or []}
-    for d, emails in (st.get("desk_emails") or {}).items():
-        emails = [e for e in clean_emails(emails) if e not in general]
-        if emails and d in names:
-            out.append((d, names[d], emails))
+    for d in desks or []:
+        emails = [e for e in desk_profile(st, d["id"])["emails"] if e not in general]
+        if emails:
+            out.append((d["id"], d.get("name") or d.get("code") or "plateau", emails))
     return out
 
 
@@ -426,7 +478,7 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
                                   f"&source=like.Anticipation*&created_at=gte.{since90}&limit=500")
             except Exception:
                 measured = []
-            results = evaluate({"now": _iso(now), "data": data, "calendar": cal, "watch": st.get("watch_countries") or ["FR"],
+            results = evaluate({"now": _iso(now), "data": data, "calendar": cal, "watch": effective_watch(st, desks),
                                 "signals": signals, "desks": desks, "kpi": kpi, "patterns": patterns, "learned": learned, "measured": measured,
                                 "levers": levers, "chains": chains}, node=node)
         except Exception as exc:

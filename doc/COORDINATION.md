@@ -126,11 +126,20 @@ les indices et les impacts dans `evidence` ; il se qualifie comme les autres (do
 |---|---|
 | Organisation | nom, préfixe des dossiers, familles de perturbations, rappel affiché en tête du fil ; paramétrage type |
 | Membres | ajout par e-mail (`ops_add_member`), rôle, fonction (utilisée par la RACI), plateaux suivis ; retrait |
-| Plateaux | code, nom, capacité normale par demi-heure, seuils (réponse min. %, attente max. s, abandon max. %), actif |
-| Leviers | code, libellé, gain de capacité, fonction qui l'active, état minimal ; suppression refusée s'il a servi |
-| RACI | R, A, C, I par état (B à E) et par étape du workflow |
-| Faisceaux | scénarios d'anticipation et leurs indicateurs faibles ; faisceaux types ; hausses apprises sur les dossiers |
-| KPI | derniers points reçus (48 h) ; import CSV `plateau;debut;recus;traites;capacite;taux_reponse;attente_moy_s;taux_abandon;file`, une ligne par plateau et par demi-heure, vérifié avant envoi, tranche existante remplacée |
+| Plateaux | liste des plateaux ; fenêtre « Paramétrer » / « + Ajouter un plateau » (v0.126) : nom, code, actif, adresses e-mail, types de risque retenus, zones couvertes (régions et pays), capacité normale par demi-heure, seuils (réponse min. %, attente max. s, abandon max. %) |
+| Leviers, RACI et faisceaux (v0.125) | catalogue des leviers (suppression refusée s'il a servi) ; RACI par état (B à E) et par étape ; scénarios d'anticipation et leurs indicateurs faibles, faisceaux types, hausses apprises, épisodes historiques |
+
+L'import CSV des KPI des plateaux (`plateau;debut;recus;traites;capacite;taux_reponse;attente_moy_s;taux_abandon;file`,
+une ligne par plateau et par demi-heure, tranche existante remplacée) est dans la Coordination, onglet KPI alertes,
+pour les administrateurs des opérations (v0.125).
+
+**Profil d'alerte d'un plateau (v0.126–v0.127).** Rangé dans `ops_orgs.settings.desk_alerts[id du plateau] =
+{emails, patterns, regions, countries}` (`desk_emails` reste écrit en miroir). Le robot (`veille/coordination.py`) envoie
+une pré-alerte à la liste d'un plateau si : (1) types de risque : le code du faisceau est coché, ou, aucun n'étant coché,
+le faisceau annonce un impact sur ce plateau ; (2) zones : aucune zone, ou un indice situé dans ses pays (pays de ses
+régions + pays choisis), ou un indice sans lieu (signal interne, KPI). Les pays des zones s'ajoutent aux pays suivis de
+l'organisation pour évaluer les faisceaux (même règle sur la page : `effectiveWatch`). Le signal garde les pays de ses
+indices (`evidence.countries`). Régions et noms de pays : `docs/coordination-zones.js` (`tools/coord_zones_build.py`).
 
 L'administrateur des opérations ne lit pas la table des comptes : `ops_member_list` ne lui donne que le nom, l'e-mail
 et le statut des membres de son organisation. Le dernier `ops_admin` ne peut être ni retiré ni rétrogradé (sauf par un
