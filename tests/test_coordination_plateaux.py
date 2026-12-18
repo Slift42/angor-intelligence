@@ -37,3 +37,83 @@ def test_fenetre_plateau():
     assert "st.desk_emails[id] = list" in ADMIN            # miroir pour le robot
     assert "data-desk-mails" not in ADMIN                 # plus de listes par plateau dans l'onglet Organisation
     assert "est déjà pris par un autre plateau" in ADMIN  # code unique
+
+
+# ------------------------------------------------------------------ v0.127 : le robot suit le profil de chaque plateau
+from veille import coordination  # noqa: E402
+
+DESKS = [{"id": "d1", "code": "HAB", "name": "Habitation"}, {"id": "d2", "code": "TRAV", "name": "Travel"},
+         {"id": "d3", "code": "SUR", "name": "Sûreté"}]
+R = {"code": "TEMPETE", "countries": ["FR"], "unlocated": False,
+     "impacts": [{"desk_id": "d1", "peak": 90, "uplift": 60}, {"desk_id": "d2", "peak": None, "uplift": 0}]}
+
+
+def _st(**alerts):
+    return {"alert_emails": ["cellule@exemple.fr"], "desk_alerts": alerts}
+
+
+def test_profil_par_defaut_et_ancien_reglage():
+    st = {"desk_emails": {"d1": ["hab@exemple.fr", "pasbon"]}}
+    assert coordination.desk_profile(st, "d1") == {"emails": ["hab@exemple.fr"], "patterns": [], "countries": []}
+    p = coordination.desk_profile(_st(d1={"emails": ["a@x.fr"], "regions": ["bal"], "countries": ["ma", "XXX"]}), "d1")
+    assert "MA" in p["countries"] and "RS" in p["countries"] and "XXX" not in p["countries"]
+
+
+def test_sans_types_choisis_seuls_les_plateaux_touches():
+    st = _st(d1={"emails": ["hab@exemple.fr"]}, d2={"emails": ["trav@exemple.fr"]})
+    assert [x[0] for x in coordination.mailing_lists(st, R, DESKS)] == [None, "d1"]
+
+
+def test_types_choisis_meme_sans_impact():
+    st = _st(d3={"emails": ["surete@exemple.fr"], "patterns": ["TEMPETE", "GREVE"]},
+             d1={"emails": ["hab@exemple.fr"], "patterns": ["CRUE"]})
+    assert [x[0] for x in coordination.mailing_lists(st, R, DESKS)] == [None, "d3"]   # HAB n'a pas retenu TEMPETE
+
+
+def test_zones():
+    st = _st(d1={"emails": ["hab@exemple.fr"], "countries": ["BE"]}, d3={"emails": ["s@exemple.fr"], "patterns": ["TEMPETE"],
+                                                                         "regions": ["weu"]})
+    assert [x[0] for x in coordination.mailing_lists(st, R, DESKS)] == [None, "d3"]   # FR hors zone de HAB, dans weu
+    sans_lieu = dict(R, unlocated=True)
+    assert [x[0] for x in coordination.mailing_lists(st, sans_lieu, DESKS)] == [None, "d1", "d3"]
+    ancien = {k: v for k, v in R.items() if k not in ("countries", "unlocated")}   # résultat d'avant la v0.127
+    assert "d1" in [x[0] for x in coordination.mailing_lists(st, ancien, DESKS)]
+
+
+def test_adresse_deja_dans_la_liste_generale():
+    st = _st(d1={"emails": ["cellule@exemple.fr", "hab@exemple.fr"]})
+    assert coordination.mailing_lists(st, R, DESKS)[1][2] == ["hab@exemple.fr"]
+
+
+def test_pays_suivis_elargis_aux_zones():
+    st = {"watch_countries": ["FR"], "desk_alerts": {"d1": {"countries": ["MA"]}, "d2": {"regions": ["bal"]}}}
+    w = coordination.effective_watch(st, DESKS)
+    assert w[0] == "FR" and "MA" in w and "RS" in w and len(w) == len(set(w))
+
+
+def test_essai_toutes_les_listes():
+    st = _st(d1={"emails": ["hab@exemple.fr"], "patterns": ["CRUE"]}, d2={"emails": []})
+    assert [x[0] for x in coordination.all_lists(st, DESKS)] == [None, "d1"]
+
+
+def test_moteur_donne_les_pays_des_indices():
+    import shutil
+    import subprocess
+    node = shutil.which("node")
+    if not node:
+        return
+    pats = json.loads(subprocess.run([node, "-e", "process.stdout.write(JSON.stringify(require(process.argv[1]).DEFAULT_PATTERNS))",
+                                      str(ROOT / "docs" / "coordination-anticipation.js")], capture_output=True, text=True,
+                                     check=True).stdout)
+    inp = {"now": "2026-12-01T21:00:00Z", "watch": ["FR", "BE"], "patterns": [p for p in pats if p["code"] == "TEMPETE"],
+           "data": {"events": [{"id": "m1", "source": "Meteoalarm", "title": "Vigilance orange vent", "category": "storm",
+                                "severity": 3, "date": "2026-12-02T05:00:00Z", "country": "BE"}], "news": []}}
+    (r,) = coordination.evaluate(inp, node=node)
+    assert r["countries"] == ["BE"] and r["unlocated"] is False
+    assert r["hits"][0]["items"][0]["country"] == "BE" and r["hits"][0]["items"][0]["origin"] == "event"
+
+
+def test_page_et_robot_meme_regle_des_pays_suivis():
+    js = (ROOT / "docs" / "coordination.js").read_text(encoding="utf-8")
+    assert "watch: effectiveWatch(st)" in js and "coordination-zones.js?v=" in (ROOT / "docs" / "coordination.html").read_text(encoding="utf-8")
+    assert '"watch": effective_watch(st, desks)' in (ROOT / "veille" / "coordination.py").read_text(encoding="utf-8")
