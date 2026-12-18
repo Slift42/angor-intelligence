@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.124 – Pages en anglais en ligne
+
+**Utilisateur.** Les pages hors carte (Angor Coordination, back-office des opérations, Mon compte, Risques à venir, rapports…) passent bien en anglais avec le bouton EN. Elles restaient en français en ligne : le dictionnaire anglais était rangé avec les données réservées et retiré du site publié, si bien que le traducteur ne trouvait rien. Ce dictionnaire ne contient que les textes de l'interface, aucune donnée : il est désormais public.
+
+**Développeur.** `i18n_en.js` ajouté à `vault.PUBLIC` (veille/vault.py) et à la liste miroir de `docs/vault.js`. Test : `tests/test_pages_en.py`.
+
 ## v0.123 – Date de l'incident, pas de l'article
 
 **Utilisateur.** Une fiche de presse porte désormais la date de l'**incident**, plus celle de l'article qui en parle.
