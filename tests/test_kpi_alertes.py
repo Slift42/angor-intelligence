@@ -31,7 +31,7 @@ def test_noms_uniques_dans_la_page():
 def test_donnees_en_direct_et_essais_exclus():
     b = _block()
     assert "source=like.Anticipation*" in b and "nature=eq.prevision" in b      # pré-alertes du robot seulement
-    assert "KP.fb = fb.filter(f => ids.has(f.signal_id))" in b                  # e-mails d'essai (v0.89) exclus
+    assert "KP.fbAll = fb.filter(f => ids.has(f.signal_id))" in b               # e-mails d'essai (v0.89) exclus
     assert "ops_signal_feedback?select=signal_id,desk_id,verdict,impact,comment,sent_at,answered_at" in b   # aucune adresse lue
 
 

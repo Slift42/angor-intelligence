@@ -62,6 +62,8 @@
     "Risques de la famille": "Cochez les risques Angor qui forment cette famille. Un risque peut appartenir à plusieurs familles.",
     "Contenu du bundle": "Des familles entières et/ou des risques choisis un par un : le bundle couvre leur union, sans doublon.",
     "Qui reçoit les alertes": "Les adresses du plateau ne reçoivent que les alertes qui correspondent à ses risques suivis et à ses zones. La liste générale, elle, reçoit toutes les pré-alertes.",
+    'Gravité minimale des alertes événements': "Seuls les événements au moins aussi graves déclenchent un e-mail au plateau. « Élevée et plus » évite le bruit ; « Modérée et plus » convient à un plateau qui couvre une petite zone.",
+    'Alertes événements': "Coché, le plateau reçoit un e-mail à chaque nouvel événement de la carte Angor d'un risque qu'il suit, dans ses zones, au-dessus du seuil de gravité. Il apparaît aussi dans les signaux à trier.",
     "Plateaux qui l'utilisent": "Les plateaux cochés suivent cet ensemble (en plus de leurs autres choix). Décocher un plateau le lui retire.",
     // ---------------------------------------------------------------- leviers, RACI, scénarios
     "Leviers d'action": "Les actions possibles face à un pic : renfort d'agents, débordement vers un autre plateau, message d'attente, report des rappels… Elles sont proposées dans les dossiers selon l'état.",

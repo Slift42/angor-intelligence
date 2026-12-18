@@ -59,12 +59,13 @@
     const step = (label, n, of, hint) => { const r = of == null ? 1 : (of ? n / of : null);
       return `<div class="fn-row"><div class="fn-l"><strong>${esc(label)}</strong><span class="meta">${esc(hint)}</span></div><div class="fn-bar"><i style="width:${r == null ? 0 : Math.max(2, Math.round(r * 100))}%"></i></div>
         <div class="fn-n"><strong>${fmtN(n)}</strong><span class="meta">${of == null ? '' : pctTxt(n, of)}</span></div></div>`; };
-    const funnel = `<div class="fn">${step('Pré-alertes émises par le robot', T.n, null, 'scénarios passés en pré-alerte')}
+    const EVK = ctx.kind === 'events';   // v0.135 : alertes événements (pas de bilan « constaté / impact KPI »)
+    const funnel = `<div class="fn">${EVK ? step('Alertes événements émises', T.n, null, 'événements Angor d\'un risque suivi, dans les zones d\'un plateau') : step('Pré-alertes émises par le robot', T.n, null, 'scénarios passés en pré-alerte')}
       ${step('Envoyées par e-mail', T.sent, T.n, 'au moins une liste de diffusion servie')}
       ${step('Retours des plateaux', T.answered, T.mails, `réponses sur ${fmtN(T.mails)} e-mail(s) envoyé(s)`)}
       ${step('« Utile, on a agi »', T.acted, T.answered, `et ${fmtN(T.known)} « déjà su », ${fmtN(T.irrelevant)} « pas pertinent »`)}
-      ${step('Événement constaté', T.factsOk, T.facts, 'par nos sources, après coup (hors vigilances)')}
-      ${step('Impact confirmé sur les KPI', T.impOk, T.imp, 'pic d’appels ou creux de capacité mesuré')}</div>`;
+      ${EVK ? '' : step('Événement constaté', T.factsOk, T.facts, 'par nos sources, après coup (hors vigilances)')}
+      ${EVK ? '' : step('Impact confirmé sur les KPI', T.impOk, T.imp, 'pic d’appels ou creux de capacité mesuré')}</div>`;
     const stat = (n, l) => `<div class="stat"><div class="n">${n}</div><div class="meta">${esc(l)}</div></div>`;
     const cells = t => `<td>${t.n}</td><td>${pctTxt(t.qualified, t.decided)} <span class="meta">(${t.decided})</span></td><td>${pctTxt(t.answered, t.mails)}</td>
         <td>${pctTxt(t.acted, t.answered)}</td><td>${pctTxt(t.known, t.answered)}</td><td>${pctTxt(t.irrelevant, t.answered)}</td>
@@ -99,26 +100,28 @@
     const delays = fb.map(delay).filter(x => x != null && x >= 0);
     const T2 = { noans: T.mails - T.answered, delay: median(delays) };
     el.innerHTML = `<div class="card"><div class="orgbar"><div><h2 style="margin:0">Rapports & Analytics</h2><span class="hint">${esc(sc.label)} · ${days} derniers jours</span></div>
-        <div class="row" style="margin:0"><label class="kp-pick"><span class="hint">Plateau</span><select class="i" id="kp-desk" aria-label="Plateau affiché">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === (ctx.desk || '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+        <div class="row" style="margin:0">${ctx.onKind ? `<label class="kp-pick"><span class="hint">Type d'alerte</span><select class="i" id="kp-kind" aria-label="Type d'alerte affiché"><option value="prealert" ${EVK ? '' : 'selected'}>Pré-alertes de pics d'appels</option><option value="events" ${EVK ? 'selected' : ''}>Alertes événements Angor</option></select></label>` : ''}<label class="kp-pick"><span class="hint">Plateau</span><select class="i" id="kp-desk" aria-label="Plateau affiché">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === (ctx.desk || '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
         <div class="seg" id="kp-days">${[30, 90, 365].map(d => `<button data-d="${d}" aria-pressed="${days === d}">${d} j</button>`).join('')}</div>
         <button class="btn small" id="kp-csv">Exporter (CSV)</button></div></div>
         <p class="hint">${ctx.note ? esc(ctx.note) + ' ' : ''}Chaque pré-alerte du robot, de l'émission à l'impact mesuré, en direct depuis la base : ce tableau se met à jour tout seul. Les e-mails d'essai n'y entrent pas.</p>
-        <div class="stats">${stat(fmtN(T.n), 'pré-alertes')}${stat(pctTxt(T.answered, T.mails), 'taux de réponse des plateaux')}${stat(pctTxt(T.acted, T.answered), '« utile, on a agi »')}${stat(pctTxt(T.impOk, T.imp), 'impact confirmé (KPI)')}</div>
-        <div class="stats" style="margin-top:8px">${stat(pctTxt(T.qualified, T.decided), 'qualifiées en dossier (sur les signaux traités)')}${stat(pctTxt(T.ignored, T.decided), 'écartées par l’équipe')}${stat(pctTxt(T.factsOk, T.facts), 'événement constaté')}${stat(leadTxt(T.lead), 'avance médiane')}</div>
+        <div class="stats">${stat(fmtN(T.n), EVK ? 'alertes événements' : 'pré-alertes')}${stat(pctTxt(T.answered, T.mails), 'taux de réponse des plateaux')}${stat(pctTxt(T.acted, T.answered), '« utile, on a agi »')}${EVK ? stat(pctTxt(T.irrelevant, T.answered), '« pas pertinent »') : stat(pctTxt(T.impOk, T.imp), 'impact confirmé (KPI)')}</div>
+        <div class="stats" style="margin-top:8px">${stat(pctTxt(T.qualified, T.decided), 'qualifiées en dossier (sur les signaux traités)')}${stat(pctTxt(T.ignored, T.decided), 'écartées par l’équipe')}${EVK ? '' : stat(pctTxt(T.factsOk, T.facts), 'événement constaté') + stat(leadTxt(T.lead), 'avance médiane')}</div>
         <div class="stats" style="margin-top:8px">${stat(fmtN(T.mails), 'e-mails envoyés')}${stat(fmtN(T2.noans), 'e-mails sans réponse')}${stat(pctTxt(T.known, T.answered), '« déjà su »')}${stat(hoursTxt(T2.delay), 'délai médian de réponse')}</div></div>
       ${T.n ? `<div class="card"><h2>Entonnoir de conversion</h2><p class="hint">Chaque barre rapporte l'étape à celle qui la précède (retours : sur les e-mails envoyés ; utiles : sur les retours ; constaté et confirmé : sur les pré-alertes dont le bilan est écrit).</p>${funnel}</div>
       <div class="card"><h2>Semaine par semaine</h2><div class="kp-charts"><div><h3>Pré-alertes émises</h3><div class="kp-c"><canvas id="kp-ch-n" aria-label="Pré-alertes émises par semaine"></canvas></div></div>
         <div><h3>Taux, en %</h3><div class="kp-c"><canvas id="kp-ch-r" aria-label="Taux de réponse, d'utilité et d'événement constaté par semaine"></canvas></div></div></div></div>
-      <div class="card"><h2>Par scénario</h2><div class="scroll"><table class="t">${head}<tbody>${Object.entries(byPat).sort((a, b) => b[1].length - a[1].length).map(([k, xs]) => `<tr><td>${esc(names[k] || k)}</td>${cells(tally(xs, fbOf(xs)))}</tr>`).join('')}</tbody></table></div></div>
+      <div class="card"><h2>${EVK ? 'Par risque' : 'Par scénario'}</h2><div class="scroll"><table class="t">${head}<tbody>${Object.entries(byPat).sort((a, b) => b[1].length - a[1].length).map(([k, xs]) => `<tr><td>${esc(names[k] || k)}</td>${cells(tally(xs, fbOf(xs)))}</tr>`).join('')}</tbody></table></div></div>
       ${deskRows && !ctx.desk ? `<div class="card"><h2>Par plateau</h2><p class="hint">Pré-alertes qui annonçaient un impact sur le plateau, et retours de sa propre liste de diffusion.</p><div class="scroll"><table class="t">${head}<tbody>${deskRows}</tbody></table></div></div>` : ''}
       ${lists.length ? `<div class="card"><h2>${ctx.desk ? 'Retours de cette liste' : 'Retours par liste de diffusion'}</h2><p class="hint">Chaque e-mail envoyé, selon la réponse de la liste : utile, on a agi · déjà su · pas pertinent · sans réponse.</p>
         <div class="kp-c" style="height:${Math.max(110, 46 * lists.length + 50)}px"><canvas id="kp-ch-l" aria-label="Retours par liste de diffusion"></canvas></div></div>` : ''}
       <div class="card"><h2>Journal des pré-alertes</h2><p class="hint"><span>${ctx.desk ? 'Pré-alertes reçues par cette liste ou qui annonçaient un impact sur ce plateau, de la plus récente à la plus ancienne.' : 'Toutes les pré-alertes, de la plus récente à la plus ancienne.'}</span>${ctx.shared ? '' : ' <span>Les commentaires sont ceux laissés par les plateaux sur la page de retour.</span>'}</p>
         <div class="scroll"><table class="t kp-j"><thead><tr><th>Date</th><th>Type de risque</th><th>Pays</th><th>Envoyée à</th><th>Retour</th><th>Impact déclaré</th>${ctx.shared ? '' : '<th>Délai</th>'}<th>Bilan</th></tr></thead><tbody>${journal}</tbody></table></div>
         ${sigs.length > JMAX ? `<p class="hint">… ${sigs.length - JMAX} pré-alerte(s) plus ancienne(s) : export CSV pour tout voir.</p>` : ''}</div>`
+      : EVK ? `<div class="card"><p class="empty">Aucune alerte événement sur ${days} jours. Activez « Alertes événements » dans la fenêtre d'un plateau (Réglages → Plateaux & destinataires).</p></div>`
       : `<div class="card"><p class="empty">Aucune pré-alerte ${ctx.desk ? 'pour ce périmètre ' : 'du robot '}sur ${days} jours.${ctx.auto === false ? ' Activez l\'anticipation automatique (Réglages, onglet Organisation & e-mails).' : ''}</p></div>`}`;
     el.querySelector('#kp-days').onclick = ev => { const b = ev.target.closest('[data-d]'); if (b && ctx.onDays) ctx.onDays(+b.dataset.d); };
     el.querySelector('#kp-csv').onclick = () => csv(Object.assign({}, ctx, { sigs, fb }));
+    if (el.querySelector('#kp-kind')) el.querySelector('#kp-kind').onchange = ev => ctx.onKind(ev.target.value);
     el.querySelector('#kp-desk').onchange = ev => { if (ctx.onDesk) ctx.onDesk(ev.target.value); else render(el, Object.assign({}, ctx, all, { desk: ev.target.value })); };
     if (T.n && window.Chart) {
       const css = getComputedStyle(document.documentElement), col = v => css.getPropertyValue(v).trim();

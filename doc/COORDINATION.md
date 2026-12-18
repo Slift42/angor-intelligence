@@ -133,6 +133,15 @@ L'import CSV des KPI des plateaux (`plateau;debut;recus;traites;capacite;taux_re
 une ligne par plateau et par demi-heure, tranche existante remplacée) est dans la Coordination, onglet Rapports & Analytics (v0.128),
 pour les administrateurs des opérations (v0.125).
 
+**Risques suivis et alertes événements (v0.134–v0.135).** Les plateaux suivent les risques de la matrice Angor (catégories
+de la carte, `docs/coordination-risks.js`), regroupés en familles (6 familles Angor + `settings.risk_families`) et en
+bundles (`settings.risk_bundles` = familles + risques), dans l'onglet des Réglages « Risques & bundles ». En mode
+« Choisis », un plateau reçoit (1) les pré-alertes dont les risques en jeu (`patternRisks`) croisent ses risques, plus
+celles qui annoncent un impact sur lui si la case est cochée ; (2) s'il active « Alertes événements », un e-mail par
+nouvel événement Angor d'un de ses risques, dans ses zones (à défaut : pays suivis de l'organisation), au-dessus de sa
+gravité minimale (`veille/coordination_events.py`, signal « Alerte Angor », mêmes boutons de retour, 15 au plus par
+organisation et par passage). Rapports & Analytics : menu « Type d'alerte ».
+
 **Profil d'alerte d'un plateau (v0.126–v0.127).** Rangé dans `ops_orgs.settings.desk_alerts[id du plateau] =
 {emails, patterns, regions, countries}` (`desk_emails` reste écrit en miroir). Le robot (`veille/coordination.py`) envoie
 une pré-alerte à la liste d'un plateau si : (1) risques suivis : le code du faisceau est choisi, un par un ou dans un
