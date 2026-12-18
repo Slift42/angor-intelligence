@@ -110,3 +110,11 @@ footer.foot-legal a { color: var(--muted); }
 .kp-pick { display: grid; gap: 2px; } .kp-pick select { min-height: 34px; padding: 4px 10px; width: auto; max-width: 260px; }
 .vchip { display: inline-block; margin: 1px 0; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; background: var(--c, #7A8694); white-space: nowrap; }
 .vchip.none { color: #111B27; } .kp-j td { vertical-align: top; font-size: 13px; } .nowrap { white-space: nowrap; }
+
+/* v0.132 : infobulles « i » à côté des champs (docs/coordination-tips.js) */
+.tip { display: inline-grid; place-items: center; width: 17px; height: 17px; margin: 0 0 0 6px; border: 1.5px solid var(--muted); border-radius: 50%;
+  color: var(--muted); font: italic 700 11px/1 Georgia, serif; text-transform: none; letter-spacing: 0; cursor: help; vertical-align: 1px; flex: none; }
+.tip-l { display: inline-flex; align-items: center; gap: 0; }
+.tip:hover, .tip:focus-visible, .tip[aria-describedby] { border-color: var(--accent); color: var(--accent); outline: none; }
+.tip-b { position: fixed; z-index: 10000; padding: 10px 12px; border-radius: 10px; background: var(--ink); color: var(--surface);
+  font: 400 13px/1.45 inherit; text-transform: none; letter-spacing: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); pointer-events: none; }
