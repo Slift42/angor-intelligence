@@ -2601,5 +2601,69 @@
     "d": "2026-09-19",
     "kind": "official",
     "rel": "A"
+  },
+  "toi_au_dec26": {
+    "t": "Australian security service warns of risks of attack on anniversary of Bondi massacre",
+    "pub": "Times of Israel",
+    "url": "https://www.timesofisrael.com/australian-security-service-warns-of-risks-of-attack-on-anniversary-of-bondi-massacre/",
+    "d": "2026-12-03",
+    "kind": "press",
+    "rel": "B"
+  },
+  "ctc_au_mar26": {
+    "t": "The Bondi attack: the Islamic State's strategic shifts and jihadi tactics in Australia",
+    "pub": "CTC Sentinel (West Point)",
+    "url": "https://ctc.westpoint.edu/the-bondi-attack-the-islamic-states-strategic-shifts-and-jihadi-tactics-in-australia/",
+    "d": "2026-03",
+    "kind": "report",
+    "rel": "B"
+  },
+  "lowy_nc_dec26": {
+    "t": "New Caledonia: the Pacific territory waits on a French election",
+    "pub": "Lowy Institute (The Interpreter)",
+    "url": "https://lowyinstitute.org/the-interpreter/new-caledonia-the-pacific-territory-waits-on-a-french-election",
+    "d": "2026-12-15",
+    "kind": "report",
+    "rel": "B"
+  },
+  "dev_nc_may26": {
+    "t": "After Bougival: New Caledonia's failed constitutional reform",
+    "pub": "Devpolicy Blog (ANU)",
+    "url": "https://devpolicy.org/after-bougival-new-caledonias-failed-constitutional-reform-20260504/",
+    "d": "2026-05-04",
+    "kind": "report",
+    "rel": "B"
+  },
+  "aj_pg_dec26": {
+    "t": "Papua New Guinea rejects Bougainville's bid for independence",
+    "pub": "Al Jazeera",
+    "url": "https://aljazeera.com/news/2026/12/2/papua-new-guinea-rejects-bougainvilles-bid-for-independence",
+    "d": "2026-12-02",
+    "kind": "press",
+    "rel": "B"
+  },
+  "star_pg_sep26": {
+    "t": "Attack hits Panguna camp as Bougainville backs copper mine restart",
+    "pub": "The Star (Reuters)",
+    "url": "https://www.thestar.com.my/news/world/2026/09/14/attack-hits-panguna-camp-as-bougainville-backs-copper-mine-restart",
+    "d": "2026-09-14",
+    "kind": "press",
+    "rel": "B"
+  },
+  "nw_tc_oct26": {
+    "t": "Pacific cyclone outlook 2026-27: El Niño, New Zealand risk normal",
+    "pub": "Newswire (Earth Sciences New Zealand outlook)",
+    "url": "https://newswire.co.nz/2026/10/pacific-cyclone-outlook-2026-27-el-nino-new-zealand-risk-normal/",
+    "d": "2026-10-15",
+    "kind": "press",
+    "rel": "B"
+  },
+  "wmo_pac_nov26": {
+    "t": "Western Pacific faces drier months as El Niño strengthens",
+    "pub": "WMO",
+    "url": "https://wmo.int/media/news/western-pacific-faces-drier-months-el-nino-strengthens",
+    "d": "2026-11-05",
+    "kind": "official",
+    "rel": "A"
   }
 }

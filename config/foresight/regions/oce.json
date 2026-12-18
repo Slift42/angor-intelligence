@@ -37,6 +37,389 @@
   ],
   "perimeter_fr": "Australie, Nouvelle-Zélande et États et territoires du Pacifique.",
   "perimeter_en": "Australia, New Zealand and Pacific states and territories.",
-  "outlook": null,
-  "trends": []
+  "outlook": {
+    "fr": "Fin 2026, l'Océanie combine trois risques : une menace terroriste élevée en Australie un an après l'attentat de Bondi, des tensions politiques durables en Nouvelle-Calédonie et en Papouasie-Nouvelle-Guinée (refus de l'indépendance de Bougainville le 2 décembre), et un El Niño très fort qui apporte sécheresses et une saison cyclonique active jusqu'en avril 2027.",
+    "en": "In late 2026 Oceania combines three risks: a high terrorist threat in Australia a year after the Bondi attack, lasting political tension in New Caledonia and Papua New Guinea (Bougainville's independence refused on 2 December), and a very strong El Niño bringing droughts and an active cyclone season until April 2027."
+  },
+  "trends": [
+    {
+      "id": "oce-australia-terror",
+      "family": "security",
+      "also": [
+        "social"
+      ],
+      "title": {
+        "fr": "Australie : menace terroriste élevée un an après Bondi",
+        "en": "Australia: high terrorist threat a year after Bondi"
+      },
+      "summary": {
+        "fr": "L'attentat de Bondi Beach (14 décembre 2025), commis par deux hommes inspirés par l'État islamique contre une fête de Hanoukka, a fait 16 morts. Le niveau de menace reste « probable » ; le service de renseignement (ASIO) avertit que l'anniversaire et Hanoukka renforcent le risque d'imitation contre des cibles juives et des lieux peu protégés, par des individus isolés ou de petits groupes.",
+        "en": "The Bondi Beach attack (14 December 2025), carried out by two men inspired by the Islamic State against a Hanukkah celebration, killed 16. The threat level remains \"probable\"; the intelligence service (ASIO) warns that the anniversary and Hanukkah increase the risk of copycat attacks on Jewish targets and soft targets, by lone actors or small groups."
+      },
+      "drivers": [
+        "terrorism",
+        "polarisation"
+      ],
+      "likelihood": 3,
+      "impact": {
+        "business": 2,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "3 décembre 2026 : l'ASIO avertit les organisations juives d'un risque accru d'attaque d'imitation à l'anniversaire de Bondi.",
+          "en": "3 December 2026: ASIO warns Jewish organisations of a heightened risk of a copycat attack on the Bondi anniversary.",
+          "src": [
+            "toi_au_dec26"
+          ],
+          "d": "2026-12-03"
+        },
+        {
+          "fr": "Mars 2026 : l'attaque de Bondi illustre l'évolution de la stratégie de l'État islamique et des modes d'action djihadistes en Australie.",
+          "en": "March 2026: the Bondi attack illustrates the Islamic State's strategic shifts and jihadi methods in Australia.",
+          "src": [
+            "ctc_au_mar26"
+          ],
+          "d": "2026-03"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Niveau de menace national (« probable »)",
+          "en": "National threat level (\"probable\")"
+        },
+        {
+          "fr": "Rassemblements religieux et grands événements de fin d'année",
+          "en": "Religious gatherings and major year-end events"
+        }
+      ],
+      "rupture": {
+        "fr": "Attentat de masse lors d'un grand rassemblement.",
+        "en": "Mass-casualty attack at a large gathering."
+      },
+      "implications": {
+        "business": {
+          "fr": "Sûreté renforcée des sites recevant du public et des événements.",
+          "en": "Tighter security at public-facing sites and events."
+        },
+        "travel": {
+          "fr": "Vigilance dans les lieux très fréquentés des grandes villes.",
+          "en": "Vigilance in crowded places in big cities."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Revoir les plans de sûreté des événements d'entreprise de décembre et janvier.",
+            "en": "Review security plans for corporate events in December and January."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Suivre les consignes des autorités lors des grands rassemblements.",
+            "en": "Follow official instructions at large gatherings."
+          }
+        ]
+      },
+      "sectors": [
+        "tourism",
+        "retail",
+        "all"
+      ],
+      "live": [
+        "terrorism",
+        "attack"
+      ],
+      "links": [],
+      "reviewed": "2026-12-18"
+    },
+    {
+      "id": "oce-new-caledonia",
+      "family": "political",
+      "also": [
+        "social"
+      ],
+      "title": {
+        "fr": "Nouvelle-Calédonie : avenir institutionnel suspendu à 2027",
+        "en": "New Caledonia: institutional future on hold until 2027"
+      },
+      "summary": {
+        "fr": "L'accord de Bougival est mort en avril 2026 faute de soutien des indépendantistes et de majorité à Paris. Les élections provinciales de juillet 2026 se sont déroulées dans le calme, avec 2 600 membres des forces de l'ordre déployés, mais le Congrès reste partagé (26 indépendantistes, 24 loyalistes, 4 Éveil océanien) et tout est suspendu à la présidentielle française du printemps 2027. Les émeutes de 2024 restent dans les mémoires.",
+        "en": "The Bougival Accord died in April 2026 for lack of support from pro-independence parties and of a majority in Paris. The July 2026 provincial elections were calm, with 2,600 security personnel deployed, but Congress remains split (26 pro-independence, 24 loyalist, 4 Éveil Océanien) and everything awaits the French presidential election in spring 2027. The 2024 riots are still fresh in memory."
+      },
+      "drivers": [
+        "gov_stability",
+        "polarisation",
+        "mobilisation"
+      ],
+      "likelihood": 3,
+      "impact": {
+        "business": 2,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "2 avril 2026 : l'Assemblée nationale rejette sans débat la réforme constitutionnelle issue de Bougival (190 voix contre 107).",
+          "en": "2 April 2026: the National Assembly rejects the Bougival constitutional reform without debate (190 votes to 107).",
+          "src": [
+            "dev_nc_may26"
+          ],
+          "d": "2026-05-04"
+        },
+        {
+          "fr": "Juillet 2026 : élections provinciales calmes ; Congrès de 54 sièges sans majorité claire sur l'avenir du territoire.",
+          "en": "July 2026: calm provincial elections; 54-seat Congress with no clear majority on the territory's future.",
+          "src": [
+            "lowy_nc_dec26"
+          ],
+          "d": "2026-12-15"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Corps électoral et tensions autour du dégel",
+          "en": "Electoral roll and tensions over its opening"
+        },
+        {
+          "fr": "Accord sur le nickel avec l'UE, contesté par les indépendantistes",
+          "en": "Nickel agreement with the EU, opposed by pro-independence parties"
+        }
+      ],
+      "rupture": {
+        "fr": "Retour des émeutes de 2024 (barrages, incendies, couvre-feu).",
+        "en": "Return of the 2024 riots (roadblocks, arson, curfew)."
+      },
+      "implications": {
+        "business": {
+          "fr": "Économie fragile (nickel), investissements en attente.",
+          "en": "Fragile economy (nickel), investment on hold."
+        },
+        "travel": {
+          "fr": "Risque de barrages routiers et de fermeture de l'aéroport de La Tontouta en cas de troubles.",
+          "en": "Risk of roadblocks and closure of La Tontouta airport in case of unrest."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Garder des stocks et un plan de continuité pour Nouméa.",
+            "en": "Keep stocks and a continuity plan for Nouméa."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Vérifier la situation à Nouméa avant le départ ; prévoir de la flexibilité sur les vols.",
+            "en": "Check the situation in Nouméa before departure; keep flight flexibility."
+          }
+        ]
+      },
+      "sectors": [
+        "industry",
+        "tourism",
+        "logistics"
+      ],
+      "live": [
+        "political",
+        "unrest"
+      ],
+      "links": [],
+      "reviewed": "2026-12-18"
+    },
+    {
+      "id": "oce-png",
+      "family": "security",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Papouasie-Nouvelle-Guinée : Bougainville et violences armées",
+        "en": "Papua New Guinea: Bougainville and armed violence"
+      },
+      "summary": {
+        "fr": "Le Parlement de Papouasie-Nouvelle-Guinée a refusé le 2 décembre 2026 de reconnaître le référendum de 2019 (97,7 % pour l'indépendance de Bougainville) et propose quinze ans d'autonomie. La relance de la mine de cuivre de Panguna, à l'origine de la guerre civile des années 1990, attise les tensions (attaque du camp minier en septembre 2026), tandis que les violences tribales armées persistent dans les Hautes-Terres (Enga).",
+        "en": "Papua New Guinea's parliament refused on 2 December 2026 to recognise the 2019 referendum (97.7% for Bougainville's independence) and offers fifteen years of autonomy. Restarting the Panguna copper mine, at the root of the 1990s civil war, is fuelling tension (attack on the mine camp in September 2026), while armed tribal violence persists in the Highlands (Enga)."
+      },
+      "drivers": [
+        "armed_conflict",
+        "organised_crime",
+        "gov_stability"
+      ],
+      "likelihood": 3,
+      "impact": {
+        "business": 3,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "2 décembre 2026 : 81 voix contre 25 contre la reconnaissance du référendum ; le Premier ministre James Marape parle de « moment décisif ».",
+          "en": "2 December 2026: 81 votes to 25 against recognising the referendum; Prime Minister James Marape calls it a \"defining moment\".",
+          "src": [
+            "aj_pg_dec26"
+          ],
+          "d": "2026-12-02"
+        },
+        {
+          "fr": "14 septembre 2026 : attaque contre le camp de la mine fermée de Panguna, alors que Bougainville soutient sa réouverture.",
+          "en": "14 September 2026: attack on the closed Panguna mine camp as Bougainville backs its reopening.",
+          "src": [
+            "star_pg_sep26"
+          ],
+          "d": "2026-09-14"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Réaction à Bougainville après le vote du 2 décembre",
+          "en": "Reaction in Bougainville after the 2 December vote"
+        },
+        {
+          "fr": "Affrontements tribaux dans les Hautes-Terres",
+          "en": "Tribal clashes in the Highlands"
+        }
+      ],
+      "rupture": {
+        "fr": "Déclaration unilatérale d'indépendance ou reprise du conflit armé.",
+        "en": "Unilateral declaration of independence or renewed armed conflict."
+      },
+      "implications": {
+        "business": {
+          "fr": "Sites miniers et énergétiques exposés aux attaques et aux blocages.",
+          "en": "Mining and energy sites exposed to attacks and blockades."
+        },
+        "travel": {
+          "fr": "Criminalité élevée à Port Moresby et Lae ; déplacements à encadrer.",
+          "en": "High crime in Port Moresby and Lae; travel must be supervised."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Renforcer la sûreté des sites miniers et des convois.",
+            "en": "Strengthen security at mining sites and for convoys."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Déplacements accompagnés ; éviter les Hautes-Terres et Bougainville sans autorisation de sûreté.",
+            "en": "Escorted travel; avoid the Highlands and Bougainville without security clearance."
+          }
+        ]
+      },
+      "sectors": [
+        "industry",
+        "energy",
+        "construction"
+      ],
+      "live": [
+        "armed_conflict",
+        "crime",
+        "unrest"
+      ],
+      "links": [],
+      "reviewed": "2026-12-18"
+    },
+    {
+      "id": "oce-climate",
+      "family": "climate",
+      "also": [],
+      "title": {
+        "fr": "Pacifique : El Niño très fort, sécheresses et cyclones",
+        "en": "Pacific: very strong El Niño, droughts and cyclones"
+      },
+      "summary": {
+        "fr": "Un El Niño qui pourrait être le plus fort depuis 1950 s'installe jusqu'au printemps 2027 : pénuries d'eau déjà signalées en Papouasie-Nouvelle-Guinée, aux Salomon, au Vanuatu, aux Fidji et aux Tonga, saison sèche attendue de Palau aux îles Marshall. Pour la saison des cyclones (novembre-avril), 7 à 11 cyclones nommés sont prévus dans le Pacifique sud-ouest, dont au moins quatre de catégorie 3 ou plus ; Samoa, Tokelau et une partie de Kiribati sont les plus exposés.",
+        "en": "An El Niño that could be the strongest since 1950 is setting in until spring 2027: water shortages already reported in Papua New Guinea, Solomon Islands, Vanuatu, Fiji and Tonga, a dry season expected from Palau to the Marshall Islands. For the cyclone season (November-April), 7 to 11 named cyclones are forecast in the Southwest Pacific, at least four of category 3 or higher; Samoa, Tokelau and parts of Kiribati are the most exposed."
+      },
+      "drivers": [
+        "flood_storm",
+        "food_insecurity"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 2,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "14 octobre 2026 : prévision saisonnière, 7 à 11 cyclones nommés de novembre à avril, risque élevé pour Samoa, Tokelau et une partie de Kiribati.",
+          "en": "14 October 2026: seasonal outlook, 7 to 11 named cyclones from November to April, elevated risk for Samoa, Tokelau and parts of Kiribati.",
+          "src": [
+            "nw_tc_oct26"
+          ],
+          "d": "2026-10-15"
+        },
+        {
+          "fr": "5 novembre 2026 : l'OMM annonce des mois plus secs dans le Pacifique occidental, un El Niño possiblement le plus fort depuis 1950.",
+          "en": "5 November 2026: WMO forecasts drier months in the Western Pacific, an El Niño possibly the strongest since 1950.",
+          "src": [
+            "wmo_pac_nov26"
+          ],
+          "d": "2026-11-05"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Alertes cycloniques des services météo (Fidji, Nouvelle-Calédonie, Australie)",
+          "en": "Cyclone warnings from weather services (Fiji, New Caledonia, Australia)"
+        },
+        {
+          "fr": "Restrictions d'eau et feux de brousse en Australie",
+          "en": "Water restrictions and bushfires in Australia"
+        }
+      ],
+      "rupture": {
+        "fr": "Cyclone majeur sur une capitale insulaire (Apia, Nuku'alofa, Suva).",
+        "en": "Major cyclone hitting an island capital (Apia, Nuku'alofa, Suva)."
+      },
+      "implications": {
+        "business": {
+          "fr": "Ruptures d'approvisionnement des îles, ports et aéroports fermés pendant les cyclones.",
+          "en": "Supply disruptions to islands, ports and airports closed during cyclones."
+        },
+        "travel": {
+          "fr": "Vols annulés et liaisons maritimes suspendues pendant les alertes.",
+          "en": "Flights cancelled and sea links suspended during warnings."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Constituer des stocks pour les sites insulaires avant février.",
+            "en": "Build stocks for island sites before February."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Souscrire une assurance annulation et suivre les alertes cycloniques.",
+            "en": "Take cancellation insurance and follow cyclone warnings."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "tourism",
+        "agri"
+      ],
+      "live": [
+        "cyclone",
+        "drought",
+        "wildfire"
+      ],
+      "links": [],
+      "reviewed": "2026-12-18"
+    }
+  ],
+  "reviewed": "2026-12-18"
 }
