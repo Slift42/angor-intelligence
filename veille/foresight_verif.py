@@ -73,7 +73,7 @@ MISS_LOOKBACK_D = 10
 MISS_MIN_SEV = 3          # v0.68 : un incident « manqué » est au moins de gravité élevée
 # v0.68 : flux de trafic routier (fermetures, véhicules en panne) : jamais preuve par leur seule catégorie
 ROUTINE = re.compile(r"bison\s*fut|\bdir\s+(?:nord|est|ouest|sud|centre|med|atl|massif)|traffic england|511\b", re.I)
-LEDGER_VERSION = 68
+LEDGER_VERSION = 136      # v0.136 : prévisions « non confirmées » faute de preuves dans nos sources revérifiées
 REVERIFY_DAYS = 25
 COVER_DAYS = 30
 TIME_BUDGET_S = 90      # v0.95 : par étape (vérification, manques) ; le reste attend le passage suivant
@@ -329,9 +329,21 @@ def verify(ledger, chains_by_code, incidents, now):
         rate = sum(1 for i in near if nows - COVER_DAYS * 86400 <= i["t"] and not t0 <= i["t"] <= t1) / COVER_DAYS
         p["base"] = round(1 - math.exp(-rate * max(1 / 24, (t1 - t0) / 86400)), 3)
         pays = p.get("pays") or "FR"
-        covered = any(i["pays"] == pays for i in fam if nows - COVER_DAYS * 86400 <= i["t"]) or \
-            sum(1 for i in incidents if i["pays"] == pays and nows - COVER_DAYS * 86400 <= i["t"]) >= COVER_TOTAL
+        # v0.136 : un pays très suivi (≥ 30 incidents en 30 j) n'est « couvert » que si nos sources y ont déjà publié au
+        # moins un fait de la famille de la chaîne (toute la période gardée). Sinon (ex. verglas en France : la presse
+        # suivie ne publie presque jamais ces faits), l'absence de preuve ne dit rien : la prévision est « non vérifiable »
+        # (motif famille_absente), pas une fausse alerte, et elle ne fait pas monter le seuil de la chaîne.
+        seen_here = fams.setdefault(p["chain"] + "#pays", {})
+        if not seen_here and fam:
+            for i in fam:
+                seen_here[i["pays"]] = seen_here.get(i["pays"], 0) + 1
+        covered = any(i["pays"] == pays and nows - COVER_DAYS * 86400 <= i["t"] for i in fam) or (seen_here.get(pays, 0) > 0 and sum(
+            1 for i in incidents if i["pays"] == pays and nows - COVER_DAYS * 86400 <= i["t"]) >= COVER_TOTAL)
         p["issue"] = "confirmee" if hits else "non_confirmee" if covered else "non_verifiable"
+        if not hits and not seen_here.get(pays):
+            p["motif"] = "famille_absente"
+        else:
+            p.pop("motif", None)
         # v0.106 : langue de l'article et ce qui l'a rattaché à la chaîne (catégorie ou mot), pour mesurer l'apport des
         # mots non anglais et non français (P1 du 03/12)
         p["preuves"] = [{"titre": i["title"], "source": i["source"], "id": i["id"], "lang": i.get("lang") or "",
@@ -419,7 +431,8 @@ def reliability_lines(stats, per_line=10):
         for c, s in rows[i:i + per_line]:
             prec = f" ({round(100 * s['precision'])} %)" if s.get("precision") is not None else ""
             extra = (f", {s['manques']} manqué(s)" if s.get("manques") else "") + \
-                    (f", {s['non_verifiables']} non vérifiable(s)" if s.get("non_verifiables") else "")
+                    (f", {s['non_verifiables']} non vérifiable(s)" if s.get("non_verifiables") else "") + \
+                    (f" dont {s['sans_preuve']} faute de faits de cette famille dans nos sources" if s.get("sans_preuve") else "")
             part.append(f"{c} {s.get('pre_ok', 0)}/{s.get('pre', 0)}{prec}{extra}")
         out.append(f"  Fiabilité par chaîne (60 j, pré-alertes confirmées/vérifiées) [{i // per_line + 1}] : " + " ; ".join(part))
     return out
@@ -437,6 +450,7 @@ def reliability(ledger, now):
                                          "manques": 0, "non_verifiables": 0, "base_sum": 0.0, "base_n": 0})
         if p["issue"] == "non_verifiable":
             s["non_verifiables"] += 1
+            s["sans_preuve"] = s.get("sans_preuve", 0) + (p.get("motif") == "famille_absente")
             continue
         ok = p["issue"] == "confirmee"
         w = 2 if p.get("humain") else 1          # un verdict d'analyste compte double
@@ -593,9 +607,18 @@ def weekly(state, b, changes_7d, now, log, deliver=None):
 def migrate(ledger, now):
     """v0.68 : règles de vérification assainies → manques effacés et prévisions automatiques récentes revérifiées.
     Renvoie une phrase pour le journal, ou "" si le registre est déjà à jour."""
-    if int(ledger.get("version") or 0) >= LEDGER_VERSION:
+    version = int(ledger.get("version") or 0)
+    if version >= LEDGER_VERSION:
         return ""
     since, n = now.timestamp() - REVERIFY_DAYS * 86400, 0
+    if version >= 68:   # v0.136 : seules les « non confirmées » automatiques récentes sont revérifiées ; manques gardés
+        for p in ledger.get("predictions") or []:
+            if p.get("issue") == "non_confirmee" and not p.get("humain") and p["fin"] >= since:
+                for k in ("issue", "preuves", "verifie", "base", "motif"):
+                    p.pop(k, None)
+                n += 1
+        ledger["version"] = LEDGER_VERSION
+        return f"registre mis à jour (v0.136) : {n} prévision(s) non confirmée(s) revérifiée(s) (famille absente de nos sources ?)"
     for p in ledger.get("predictions") or []:
         if p.get("issue") is not None and not p.get("humain") and p["fin"] >= since:
             for k in ("issue", "preuves", "verifie", "base"):

@@ -315,3 +315,31 @@ def test_reprise_du_registre_une_seule_fois():
     assert "issue" not in led["predictions"][0] and led["predictions"][1]["issue"] == "non_confirmee"
     assert led["predictions"][2]["issue"] == "confirmee" and led["manques"] == []
     assert fv.migrate(led, NOW) == ""
+
+
+# ------------------------------------------------------------------ v0.136 : famille absente de nos sources
+def test_famille_absente_non_verifiable_pas_fausse_alerte():
+    autres = [ev("crime", 12.7 + k / 100, -8.1, 3 + k / 10, eid=f"c{k}") for k in range(35)]     # pays très suivi (ML)
+    led = {}
+    fv.record(led, result(), NOW)
+    fv.verify(led, {"ESCALADE_VIOLENCE": CH}, fv.observed(autres), NOW)
+    p = led["predictions"][0]
+    assert p["issue"] == "non_verifiable" and p["motif"] == "famille_absente"     # jamais vu d'attaque au Mali chez nous
+    st = fv.reliability(led, NOW)["ESCALADE_VIOLENCE"]
+    assert st["pre"] == 0 and st["sans_preuve"] == 1
+    assert "faute de faits de cette famille" in fv.reliability_lines({"ESCALADE_VIOLENCE": st})[0]
+    led2 = {}
+    fv.record(led2, result(), NOW)
+    fv.verify(led2, {"ESCALADE_VIOLENCE": CH}, fv.observed(autres + [ev("attack", 14.5, -4.2, 40, eid="old")]), NOW)
+    assert led2["predictions"][0]["issue"] == "non_confirmee" and "motif" not in led2["predictions"][0]   # famille déjà vue ici
+
+
+def test_migration_v0136_revérifie_les_non_confirmees_seulement():
+    led = {"version": 68, "manques": [{"chain": "X", "t": NOW.timestamp()}], "predictions": [
+        {"chain": "X", "issue": "non_confirmee", "fin": NOW.timestamp() - 86400, "base": 0.1},
+        {"chain": "X", "issue": "confirmee", "fin": NOW.timestamp() - 86400},
+        {"chain": "X", "issue": "non_confirmee", "fin": NOW.timestamp() - 40 * 86400}]}
+    msg = fv.migrate(led, NOW)
+    assert "1 prévision(s) non confirmée(s) revérifiée(s)" in msg and led["version"] == fv.LEDGER_VERSION
+    assert [p.get("issue") for p in led["predictions"]] == [None, "confirmee", "non_confirmee"] and len(led["manques"]) == 1
+    assert fv.migrate(led, NOW) == ""
