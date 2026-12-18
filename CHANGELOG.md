@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.125 – Back-office : leviers, RACI et faisceaux réunis ; import des KPI dans la Coordination
+
+**Utilisateur.** Back-office des opérations : les onglets Leviers, RACI et Faisceaux sont réunis dans un seul onglet « Leviers, RACI et faisceaux » (trois sections, avec des raccourcis en tête). Il reste quatre onglets : Organisation, Membres, Plateaux, Leviers, RACI et faisceaux. L'import des KPI des plateaux (CSV) quitte le back-office pour la Coordination, onglet KPI alertes, sous les indicateurs qu'il alimente ; il reste réservé aux administrateurs des opérations. Les anciens liens (#levers, #raci, #patterns) ouvrent le nouvel onglet, et #kpi renvoie vers la Coordination. La position de la page est gardée après un enregistrement.
+
+**Développeur.** Nouveau `docs/coordination-kpi-import.js` (`AngorKpiImport` : render, parseCsv, parseWhen), chargé par coordination.html (onglet KPI alertes, rang 5) et par coordination-admin.html (parseWhen des épisodes historiques) ; ajouté à `EXTRA_JS` de tools/i18n_build.py. `coordination-admin.js` : onglet `dispositif` (renderPatterns, renderLevers, renderRaci rendent dans leur section) ; plus de chargement des KPI. Test mis à jour : `tests/test_coordination.py`.
+
 ## v0.124 – Pages en anglais en ligne
 
 **Utilisateur.** Les pages hors carte (Angor Coordination, back-office des opérations, Mon compte, Risques à venir, rapports…) passent bien en anglais avec le bouton EN. Elles restaient en français en ligne : le dictionnaire anglais était rangé avec les données réservées et retiré du site publié, si bien que le traducteur ne trouvait rien. Ce dictionnaire ne contient que les textes de l'interface, aucune donnée : il est désormais public.

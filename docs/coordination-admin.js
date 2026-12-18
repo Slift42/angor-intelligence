@@ -1,5 +1,7 @@
 /* Angor Coordination – back-office des opérations (v0.33) : organisation, membres et rôles, plateaux et seuils,
-   catalogue de leviers, RACI par état, faisceaux d'indicateurs faibles (anticipation), import des KPI par plateau. Tables et droits : supabase/coordination.sql.
+   catalogue de leviers, RACI par état, faisceaux d'indicateurs faibles (anticipation). Tables et droits : supabase/coordination.sql.
+   v0.125 : leviers, RACI et faisceaux réunis dans un seul onglet ; l'import des KPI des plateaux est passé dans la
+   Coordination (onglet KPI alertes, docs/coordination-kpi-import.js).
    Accès : administrateur des opérations (ops_admin) de l'organisation, ou administrateur Angor. */
 (function () {
   'use strict';
@@ -12,18 +14,20 @@
   const ROLES = { ops_admin: 'Administrateur des opérations', coordinator: 'Coordinateur', supervisor: 'Superviseur', agent: 'Agent', viewer: 'Lecteur' };
   const STATES = { B: 'Surveillance', C: 'Perturbation', D: 'Incident', E: 'Crise' };
   const STEPS = ['Détecter et qualifier', 'Répondre', 'Communiquer', 'Suivre', 'Clore et améliorer'];
-  const TABS = { org: 'Organisation', members: 'Membres', desks: 'Plateaux', levers: 'Leviers', raci: 'RACI', patterns: 'Faisceaux', kpi: 'KPI' };
-  const KPI_COLS = ['plateau', 'debut', 'recus', 'traites', 'capacite', 'taux_reponse', 'attente_moy_s', 'taux_abandon', 'file'];
+  const TABS = { org: 'Organisation', members: 'Membres', desks: 'Plateaux', dispositif: 'Leviers, RACI et faisceaux' };
+  const OLD_TABS = { levers: 'dispositif', raci: 'dispositif', patterns: 'dispositif' };   // anciens liens (avant v0.125)
+  const parseWhen = x => window.AngorKpiImport.parseWhen(x);
   const MAIL = /^[^@\s<>"',;]+@[^@\s<>"',;]+\.[A-Za-z]{2,}$/;
   const emails = txt => [...new Set(String(txt || '').split(/[\s,;]+/).map(x => x.trim().toLowerCase()).filter(x => MAIL.test(x)))].slice(0, 50);
-  const S = { me: null, orgs: [], org: null, tab: 'org', members: [], desks: [], levers: [], raci: [], kpi: [], patterns: [], learned: [], raciState: 'C', kpiRows: null };
+  const S = { me: null, orgs: [], org: null, tab: 'org', members: [], desks: [], levers: [], raci: [], patterns: [], learned: [], raciState: 'C' };
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
   const q = (v) => encodeURIComponent(v);
 
   function msg(text, kind) { const el = $('#m'); if (el) el.innerHTML = text ? `<div class="msg ${kind || 'err'}">${esc(text)}</div>` : ''; }
   async function act(btn, fn, ok) {
     if (btn) btn.disabled = true;
-    try { await fn(); await loadOrg(); render(); if (ok) msg(ok, 'ok'); }
+    const y = window.scrollY;   // v0.125 : onglets plus longs, on garde la position après l'enregistrement
+    try { await fn(); await loadOrg(); render(); window.scrollTo(0, y); if (ok) msg(ok, 'ok'); }
     catch (e) { msg(e.message); if (btn) btn.disabled = false; }
   }
 
@@ -39,13 +43,11 @@
   async function loadOrg() {
     if (!S.org) return;
     const o = q(S.org.id);
-    const since = new Date(Date.now() - 2 * 86400000).toISOString();
-    [S.members, S.desks, S.levers, S.raci, S.kpi, S.orgs] = await Promise.all([
+    [S.members, S.desks, S.levers, S.raci, S.orgs] = await Promise.all([
       A.rpc('ops_member_list', { p_org: S.org.id }),
       A.rest(`ops_desks?select=*&org_id=eq.${o}&order=code`),
       A.rest(`ops_lever_catalog?select=*&org_id=eq.${o}&order=min_state,code`),
       A.rest(`ops_raci?select=*&org_id=eq.${o}`),
-      A.rest(`ops_kpi_points?select=desk_id,at,incoming,handled,answer_rate,source&org_id=eq.${o}&at=gte.${q(since)}&order=at.desc&limit=2000`),
       A.rest('ops_orgs?select=*&order=name').then(all => all.filter(x => S.orgs.some(y => y.id === x.id)))]);
     const since90 = new Date(Date.now() - 90 * 86400000).toISOString();
     let measured;
@@ -69,7 +71,7 @@
     main.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; history.replaceState(null, '', '#' + S.tab); render(); } };
     if ($('#org')) $('#org').onchange = async ev => { S.org = S.orgs.find(o => o.id === ev.target.value); store('angor-ops-org', S.org.id); await loadOrg(); render(); };
     if ($('#new-org')) $('#new-org').onclick = () => { S.org = null; renderNoOrg(true); };
-    ({ org: renderOrg, members: renderMembers, desks: renderDesks, levers: renderLevers, raci: renderRaci, patterns: renderPatterns, kpi: renderKpi })[S.tab]();
+    ({ org: renderOrg, members: renderMembers, desks: renderDesks, dispositif: renderDispositif })[S.tab]();
   }
   function renderNoOrg(creating) {
     if (S.me.role !== 'admin') {
@@ -144,7 +146,7 @@
       <div class="grid2"><label class="f">Pays suivis dans la veille Angor (codes ISO séparés par des espaces)<input class="i" id="o-countries" maxlength="200" value="${esc((st.watch_countries || ['FR']).join(' '))}" placeholder="FR BE CH"></label>
       <label class="f">Gravité minimale des événements proposés<select class="i" id="o-sev">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === (st.watch_min_severity || 2) ? 'selected' : ''}>${n} · ${(window.AngorTr || (x => x))(['faible', 'modérée', 'élevée', 'critique'][n - 1])} ${(window.AngorTr || (x => x))('et plus')}</option>`).join('')}</select></label></div>
       <div class="card" style="background:var(--bg);margin:8px 0"><label class="desks" style="font-weight:600"><input type="checkbox" id="o-auto" ${st.auto_anticipation ? 'checked' : ''}> Anticipation automatique</label>
-        <p class="hint" style="margin:4px 0">Toutes les 30 minutes, le robot d'Angor évalue les faisceaux (onglet Faisceaux). En cas de pré-alerte, il crée un signal d'anticipation (état B, une seule fois par faisceau et par horizon) et l'envoie par e-mail aux listes ci-dessous. Rien n'est créé tant que la case n'est pas cochée.</p>
+        <p class="hint" style="margin:4px 0">Toutes les 30 minutes, le robot d'Angor évalue les faisceaux (onglet Leviers, RACI et faisceaux). En cas de pré-alerte, il crée un signal d'anticipation (état B, une seule fois par faisceau et par horizon) et l'envoie par e-mail aux listes ci-dessous. Rien n'est créé tant que la case n'est pas cochée.</p>
         <label class="f" style="margin:0">Liste de diffusion générale (une adresse par ligne)<textarea class="i" id="o-mails" rows="3" placeholder="cellule.crise@exemple.fr">${esc((st.alert_emails || []).join('\n'))}</textarea></label>
         <p class="hint" style="margin:4px 0">Reçoit toutes les pré-alertes. Chaque plateau peut avoir sa propre liste : elle ne reçoit que les pré-alertes qui le touchent.</p>
         ${S.desks.length ? S.desks.map(d => `<label class="f" style="margin:6px 0 0">${esc(d.code)} · ${esc(d.name)}<textarea class="i" data-desk-mails="${esc(d.id)}" rows="2" placeholder="plateau@exemple.fr">${esc(((st.desk_emails || {})[d.id] || []).join('\n'))}</textarea></label>`).join('') : '<p class="hint">Créez d\'abord vos plateaux (onglet Plateaux) pour leur donner une liste.</p>'}
@@ -241,8 +243,16 @@
     };
   }
 
+  /* ------------------------------------------------ v0.125 : leviers, RACI et faisceaux sur un seul onglet */
+  function renderDispositif() {
+    $('#body').innerHTML = `<div class="seg" id="dsp-nav" style="margin:0 0 12px;flex-wrap:wrap"><a class="btn small" href="#sec-patterns">Faisceaux d'indicateurs faibles</a><a class="btn small" href="#sec-levers">Catalogue des leviers</a><a class="btn small" href="#sec-raci">Matrice RACI</a></div>
+      <section id="sec-patterns"></section><section id="sec-levers"></section><section id="sec-raci"></section>`;
+    $('#dsp-nav').onclick = ev => { const a = ev.target.closest('a'); if (!a) return; ev.preventDefault(); const t = $(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    renderPatterns($('#sec-patterns')); renderLevers($('#sec-levers')); renderRaci($('#sec-raci'));
+  }
+
   /* ------------------------------------------------ leviers */
-  function renderLevers() {
+  function renderLevers(el) {
     const row = l => `<tr data-id="${esc(l.id || '')}">
       <td><input class="i code" data-f="code" required maxlength="12" value="${esc(l.code || '')}" aria-label="Code"></td>
       <td><input class="i" data-f="name" required maxlength="120" value="${esc(l.name || '')}" aria-label="Levier"></td>
@@ -250,11 +260,11 @@
       <td><input class="i" data-f="owner_function" maxlength="80" value="${esc(l.owner_function || '')}" aria-label="Fonction qui l'active"></td>
       <td><select class="i" data-f="min_state" aria-label="État minimal">${Object.entries(STATES).map(([k, n]) => `<option value="${k}" ${k === (l.min_state || 'C') ? 'selected' : ''}>${k} · ${n}</option>`).join('')}</select></td>
       <td><div class="row"><button class="btn small ok" data-save>${l.id ? 'Enregistrer' : 'Ajouter'}</button>${l.id ? '<button class="btn small" data-del>Supprimer</button>' : ''}</div></td></tr>`;
-    $('#body').innerHTML = `<div class="card"><h2>Catalogue des leviers</h2>
+    el.innerHTML = `<div class="card"><h2>Catalogue des leviers</h2>
       <p class="hint">Gain de capacité : appels traités en plus par demi-heure, indicatif (il alimente la projection du KPI). État minimal : le levier n'est proposé qu'à partir de cet état. Un levier déjà utilisé dans un dossier ne peut pas être supprimé.</p>
       <div class="scroll"><table class="t ed"><thead><tr><th>Code</th><th>Levier</th><th>Gain / 30 min</th><th>Activé par</th><th>À partir de</th><th></th></tr></thead>
       <tbody>${S.levers.map(row).join('')}${row({})}</tbody></table></div></div>`;
-    $('#body').querySelector('tbody').onclick = async ev => {
+    el.querySelector('tbody').onclick = async ev => {
       const b = ev.target.closest('button'); if (!b) return;
       const tr = b.closest('tr'), id = tr.dataset.id, v = f => tr.querySelector(`[data-f=${f}]`).value.trim();
       if (b.hasAttribute('data-del')) {
@@ -278,7 +288,7 @@
   const KIND = { prevision: 'Prévision', fait: 'Fait', any: 'Les deux' };
   const SCOPE = { watch: 'Pays suivis', abroad: 'Étranger', all: 'Partout' };
   const list = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
-  function renderPatterns() {
+  function renderPatterns(el) {
     const learnedRows = S.learned.map(l => `<tr><td>${esc(l.family)}</td><td>${esc((S.desks.find(d => d.id === l.desk_id) || {}).code || '?')}</td><td>${esc(l.cases ?? l.n)}</td><td>${esc(l.measured || 0)}</td><td>${l.median_uplift >= 0 ? '+' : ''}${esc(l.median_uplift)} %</td><td class="hint">${l.n >= 3 ? 'utilisé' : 'pas encore (3 cas)'}</td></tr>`).join('');
     const indRow = (x, j) => `<tr data-j="${j}"><td><input class="i" data-k="label" maxlength="120" value="${esc(x.label || '')}" aria-label="Indicateur"></td>
       <td><select class="i" data-k="source" aria-label="Source">${Object.entries(SRC).map(([k, l]) => `<option value="${k}" ${k === (x.source || 'event') ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
@@ -304,14 +314,14 @@
       <tbody>${(p.indicators || []).map(indRow).join('')}</tbody></table></div>
       <div class="row" style="margin-top:8px"><button type="button" class="btn small" data-add-ind>+ Indicateur</button><span class="sp" style="flex:1"></span>
         <button type="button" class="btn small ok" data-save-p>${p.id ? 'Enregistrer' : 'Créer le faisceau'}</button>${p.id ? '<button type="button" class="btn small" data-del-p>Supprimer</button>' : ''}</div></div>`;
-    $('#body').innerHTML = `<div class="card"><h2>Faisceaux d'indicateurs faibles</h2>
+    el.innerHTML = `<div class="card"><h2>Faisceaux d'indicateurs faibles</h2>
         <p>Un faisceau décrit un scénario de pic d'activité. Il additionne le poids des indicateurs présents : à la moitié du seuil, « à surveiller » ; au seuil, « pré-alerte ». Les prévisions sont retenues jusqu'à l'horizon, les faits sur les 24 dernières heures.</p>
         <p class="hint">Catégories Angor : storm, flood, extreme_temp, wildfire, earthquake, cyclone, volcano, landslide, unrest, attack, terrorism, armed_conflict, crime, infrastructure, cyber, health, political, diplomatic. Agenda : holiday, strike, election, religious, summit. Chaîne de risque : code de la chaîne (TEMPETE_HAB, VERGLAS_AUTO, FEU_HAB, CRUE_HAB, CANICULE_SANTE, AEROPORT_TRAV) ; gravité 1 = à surveiller, 3 = pré-alerte, 4 = alerte. Une catégorie ou un mot de la liste suffit ; laisser vide = tous. Gravité : 1 faible (vigilance jaune = 2), 3 élevée (orange), 4 critique (rouge).</p>
         <div class="row"><button class="btn" id="seed-p">Charger les faisceaux types</button><span class="hint">Demande : tempête, crue, neige, canicule, grands départs, grèves, crise à l'étranger. Capacité : prestataires, panne téléphonie, épidémie chez les agents. Composés (chaînes de risque, conditions prévues réunies au même lieu) : tempête, verglas, feu de végétation, crue, canicule, aéroport dégradé. Un faisceau existant (même code) n'est pas remplacé.</span></div></div>
       <div class="card"><h2>Ce que vos dossiers et vos bilans ont appris</h2><p class="hint">Hausse médiane observée par famille et par plateau : sur vos dossiers clos (pic face à une demi-heure chargée habituelle) et sur les bilans des pré-alertes dont l'événement a eu lieu (pic face aux mêmes heures des trois semaines précédentes, onglet Bilan de la coordination). Elle remplace la hausse paramétrée dès 3 cas.</p>
         ${learnedRows ? `<div class="scroll"><table class="t"><thead><tr><th>Famille</th><th>Plateau</th><th>Dossiers</th><th>Bilans</th><th>Hausse médiane</th><th></th></tr></thead><tbody>${learnedRows}</tbody></table></div>` : '<p class="empty">Rien encore : il faut des dossiers clos ou des bilans de pré-alertes, avec une famille, un plateau et des KPI importés.</p>'}</div>
       <div class="card"><h2>Calibrer sur votre historique</h2>
-        <p>Pour que les hausses soient apprises dès le premier jour : 1) importez l'historique des KPI des plateaux (onglet KPI, plusieurs mois si possible) ; 2) listez ci-dessous les épisodes passés que vous connaissez. Chacun devient un dossier historique clos, sans message dans le fil ; la hausse réellement observée est alors mesurée (tableau ci-dessus, 3 épisodes par famille et par plateau).</p>
+        <p>Pour que les hausses soient apprises dès le premier jour : 1) importez l'historique des KPI des plateaux (Coordination, onglet KPI alertes, plusieurs mois si possible) ; 2) listez ci-dessous les épisodes passés que vous connaissez. Chacun devient un dossier historique clos, sans message dans le fil ; la hausse réellement observée est alors mesurée (tableau ci-dessus, 3 épisodes par famille et par plateau).</p>
         <label class="f">Une ligne par épisode : debut;fin;famille;plateaux;titre<textarea class="i" id="h-txt" rows="5" spellcheck="false" placeholder="debut;fin;famille;plateaux;titre&#10;15/01/2026 06:00;16/01/2026 20:00;Demande · tempête;HAB AUTO;Tempête Ingrid&#10;03/03/2026 05:00;04/03/2026 22:00;Demande · grève;TRAV;Grève SNCF"></textarea></label>
         <div class="row"><button type="button" class="btn" id="h-check">Vérifier</button><span class="hint">Familles : celles des faisceaux (ex. « Demande · tempête »). Plateaux : codes séparés par des espaces.</span></div>
         <div id="h-prev"></div></div>
@@ -343,7 +353,7 @@
         await A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { settings: Object.assign({}, S.org.settings || {}, { families: fams }) } });
       }, 'Faisceaux types chargés ; leurs familles sont ajoutées à la liste des familles de dossiers.');
     };
-    $('#body').onclick = ev => {
+    el.onclick = ev => {
       const b = ev.target.closest('button'); if (!b) return;
       const box = b.closest('[data-p]'); if (!box) return;
       if (b.hasAttribute('data-add-ind')) { box.querySelector('tbody').insertAdjacentHTML('beforeend', indRow({ source: 'event', kind: 'prevision', weight: 1 }, Date.now())); return; }
@@ -373,10 +383,10 @@
   }
 
   /* ------------------------------------------------ RACI */
-  function renderRaci() {
+  function renderRaci(el) {
     const st = S.raciState, get = (step) => S.raci.find(r => r.state === st && r.step === step) || {};
     const funcs = [...new Set(S.members.map(m => m.function).filter(Boolean))];
-    $('#body').innerHTML = `<div class="card"><h2>Matrice de responsabilités</h2>
+    el.innerHTML = `<div class="card"><h2>Matrice de responsabilités</h2>
       <p class="hint">Qui exécute (R), qui valide (A), qui est consulté (C) et qui est informé (I), à chaque étape du workflow et pour chaque état : les autorités changent avec la gravité. Saisir des fonctions, pas des noms de personnes.</p>
       <div class="seg" id="raci-st" style="margin-bottom:10px">${Object.entries(STATES).map(([k, n]) => `<button data-st="${k}" aria-pressed="${k === st}">${k} · ${n}</button>`).join('')}</div>
       <datalist id="funcs">${funcs.map(f => `<option value="${esc(f)}">`).join('')}</datalist>
@@ -384,7 +394,7 @@
       ${STEPS.map((n, i) => { const r = get(i + 1); return `<tr data-step="${i + 1}"><td><strong>${i + 1}. ${esc(n)}</strong></td>${['r', 'a', 'c', 'i'].map(k => `<td><input class="i" list="funcs" data-k="${k}" maxlength="160" value="${esc(r[k] || '')}" aria-label="${k.toUpperCase()} étape ${i + 1}"></td>`).join('')}</tr>`; }).join('')}
       </tbody></table></div><div class="row" style="margin-top:10px"><button class="btn primary" id="raci-save">Enregistrer l'état ${st}</button>
       <button class="btn small" id="raci-fill">Recopier la ligne 1 sur les étapes vides</button></div></div>`;
-    $('#raci-st').onclick = ev => { const b = ev.target.closest('[data-st]'); if (b) { S.raciState = b.dataset.st; renderRaci(); } };
+    $('#raci-st').onclick = ev => { const b = ev.target.closest('[data-st]'); if (b) { S.raciState = b.dataset.st; renderRaci(el); } };
     $('#raci-fill').onclick = () => {
       const first = [...document.querySelectorAll('tr[data-step="1"] [data-k]')];
       document.querySelectorAll('tr[data-step] [data-k]').forEach(x => { if (!x.value) x.value = first.find(f => f.dataset.k === x.dataset.k).value; });
@@ -396,73 +406,15 @@
     };
   }
 
-  /* ------------------------------------------------ KPI */
-  function parseNum(x) { if (x == null || String(x).trim() === '') return null; const n = Number(String(x).replace('%', '').replace(/\s/g, '').replace(',', '.')); return Number.isFinite(n) ? n : NaN; }
-  function parseWhen(x) {
-    const s = String(x || '').trim();
-    let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})[ T](\d{1,2})[:h](\d{2})$/);
-    if (m) return new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]);
-    m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::\d{2})?$/);
-    if (m) return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);   // heure locale du navigateur
-    const d = new Date(s); return isNaN(d) ? null : d;                 // ISO avec fuseau (Z, +01:00)
-  }
-  function parseCsv(text) {
-    const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim());
-    if (!lines.length) return { rows: [], errors: ['Fichier vide.'] };
-    const sep = (lines[0].match(/;/g) || []).length >= (lines[0].match(/,/g) || []).length ? ';' : ',';
-    const head = lines[0].split(sep).map(h => h.trim().toLowerCase());
-    const missing = ['plateau', 'debut'].filter(c => !head.includes(c));
-    if (missing.length) return { rows: [], errors: [`Colonnes obligatoires absentes : ${missing.join(', ')}. En-tête attendu : ${KPI_COLS.join(sep)}`] };
-    const byCode = Object.fromEntries(S.desks.map(d => [d.code.toUpperCase(), d]));
-    const rows = lines.slice(1).map((l, i) => {
-      const c = Object.fromEntries(l.split(sep).map((v, j) => [head[j], v.trim()]));
-      const desk = byCode[(c.plateau || '').toUpperCase()], at = parseWhen(c.debut), err = [];
-      if (!desk) err.push(`plateau « ${c.plateau || ''} » inconnu`);
-      if (!at) err.push('date illisible'); else if (at.getMinutes() % 30) err.push('la tranche doit commencer à h00 ou h30');
-      const MAP = { incoming: 'recus', handled: 'traites', capacity: 'capacite', answer_rate: 'taux_reponse', avg_wait_s: 'attente_moy_s', abandon_rate: 'taux_abandon', backlog: 'file' };
-      const rec = Object.fromEntries(Object.entries(MAP).map(([k, col]) => [k, parseNum(c[col])]));
-      Object.entries(rec).forEach(([k, v]) => { if (Number.isNaN(v)) { err.push(`${MAP[k]} : « ${c[MAP[k]]} » n'est pas un nombre`); rec[k] = null; } });
-      ['incoming', 'handled', 'capacity', 'avg_wait_s', 'backlog'].forEach(k => { if (rec[k] != null && !Number.isNaN(rec[k])) rec[k] = Math.round(rec[k]); });
-      return { line: i + 2, desk, at, err, rec: desk && at ? Object.assign({ org_id: S.org.id, desk_id: desk.id, at: at.toISOString(), source: 'import CSV' }, rec) : null };
-    });
-    return { rows, errors: [] };
-  }
-  function renderKpi() {
-    const last = S.desks.map(d => { const pts = S.kpi.filter(p => p.desk_id === d.id); return { d, n: pts.length, p: pts[0] }; });
-    const sep = ';', sample = [KPI_COLS.join(sep), `${(S.desks[0] || { code: 'HAB' }).code};01/12/2026 08:00;52;47;50;90,4;95;4,1;6`, `${(S.desks[0] || { code: 'HAB' }).code};01/12/2026 08:30;61;49;50;80,3;140;7,9;14`].join('\n');
-    const P = S.kpiRows;
-    $('#body').innerHTML = `<div class="card"><h2>Derniers indicateurs reçus (48 h)</h2>
-      ${S.desks.length ? `<div class="scroll"><table class="t"><thead><tr><th>Plateau</th><th>Tranches</th><th>Dernière tranche</th><th>Reçus</th><th>Traités</th><th>Réponse</th><th>Source</th></tr></thead><tbody>
-      ${last.map(({ d, n, p }) => `<tr><td><strong>${esc(d.code)}</strong> ${esc(d.name)}</td><td>${n}</td><td>${p ? fmt(p.at) : '—'}</td><td>${p ? esc(p.incoming ?? '—') : '—'}</td><td>${p ? esc(p.handled ?? '—') : '—'}</td><td>${p && p.answer_rate != null ? esc(p.answer_rate) + ' %' : '—'}</td><td class="hint">${p ? esc(p.source || '') : ''}</td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Créez d\'abord les plateaux.</p>'}</div>
-      <div class="card"><h2>Importer un fichier CSV</h2>
-      <p>Une ligne par plateau et par demi-heure, chiffres agrégés uniquement (jamais de données d'agent ou de bénéficiaire). Séparateur « ; » ou « , », décimales avec virgule ou point. Heure de début de tranche à h00 ou h30, heure de votre ordinateur si aucun fuseau n'est donné. Une tranche déjà importée est remplacée.</p>
-      <label class="f">Colonnes (plateau et debut obligatoires)<textarea class="i" id="k-txt" rows="5" spellcheck="false" placeholder="${esc(sample)}"></textarea></label>
-      <div class="row"><input type="file" id="k-file" accept=".csv,text/csv"><button class="btn" id="k-check">Vérifier</button>
-      <a class="btn small" id="k-model" download="modele_kpi_angor.csv" href="data:text/csv;charset=utf-8,${encodeURIComponent('﻿' + sample)}">Modèle CSV</a></div>
-      ${P ? `<h3>Vérification : ${P.rows.filter(r => !r.err.length).length} ligne(s) valide(s), ${P.rows.filter(r => r.err.length).length} en erreur</h3>
-        ${P.errors.map(e => `<div class="msg err">${esc(e)}</div>`).join('')}
-        ${P.rows.length ? `<div class="scroll"><table class="t kpi-prev"><thead><tr><th>Ligne</th><th>Plateau</th><th>Tranche</th><th>Reçus</th><th>Traités</th><th>Réponse %</th><th>Attente s</th><th>Abandon %</th><th>Contrôle</th></tr></thead><tbody>
-        ${P.rows.slice(0, 50).map(r => `<tr class="${r.err.length ? 'bad' : ''}"><td>${r.line}</td><td>${esc(r.desk ? r.desk.code : '?')}</td><td>${r.at ? fmt(r.at) : '?'}</td><td>${esc(r.rec ? r.rec.incoming ?? '' : '')}</td><td>${esc(r.rec ? r.rec.handled ?? '' : '')}</td><td>${esc(r.rec ? r.rec.answer_rate ?? '' : '')}</td><td>${esc(r.rec ? r.rec.avg_wait_s ?? '' : '')}</td><td>${esc(r.rec ? r.rec.abandon_rate ?? '' : '')}</td><td>${r.err.length ? esc(r.err.join(' ; ')) : 'ok'}</td></tr>`).join('')}</tbody></table></div>${P.rows.length > 50 ? `<p class="hint">… ${P.rows.length - 50} ligne(s) de plus.</p>` : ''}` : ''}
-        <div class="row" style="margin-top:10px"><button class="btn primary" id="k-go" ${P.rows.some(r => !r.err.length) ? '' : 'disabled'}>Importer les lignes valides</button></div>` : ''}</div>`;
-    $('#k-file').onchange = async ev => { const f = ev.target.files[0]; if (f) { $('#k-txt').value = await f.text(); $('#k-check').click(); } };
-    $('#k-check').onclick = () => { const t = $('#k-txt').value; S.kpiRows = parseCsv(t); renderKpi(); $('#k-txt').value = t; };
-    if ($('#k-go')) $('#k-go').onclick = ev => {
-      const recs = S.kpiRows.rows.filter(r => !r.err.length).map(r => r.rec);
-      act(ev.target, async () => {
-        for (let i = 0; i < recs.length; i += 500)
-          await A.rest('ops_kpi_points?on_conflict=desk_id,at', { method: 'POST', body: recs.slice(i, i + 500), headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } });
-        S.kpiRows = null;
-      }, `${recs.length} tranche(s) importée(s).`);
-    };
-  }
-
   /* ------------------------------------------------ démarrage */
   async function start() {
     if (!A || !A.enabled) { main.innerHTML = '<div class="card"><h2>Comptes pas encore activés</h2><p>Voir le guide de mise en ligne, partie H, puis doc/COORDINATION.md.</p></div>'; return; }
     if (!A.session) { location.href = 'compte.html'; return; }
     try { S.me = await A.profile(); } catch (e) { S.me = null; }
     if (!S.me || S.me.status !== 'approved') { main.innerHTML = '<div class="card"><h2>Accès réservé</h2><p>Votre compte doit être validé.</p><a class="btn" href="compte.html">Mon compte</a></div>'; return; }
-    const h = location.hash.slice(1); if (TABS[h]) S.tab = h;
+    const h = location.hash.slice(1);
+    if (h === 'kpi') { location.replace('coordination.html#kpi'); return; }   // v0.125 : l'import des KPI est dans la Coordination
+    if (TABS[h]) S.tab = h; else if (OLD_TABS[h]) S.tab = OLD_TABS[h];
     try { await loadOrgs(); await loadOrg(); render(); }
     catch (e) {
       const notInstalled = /ops_|relation|schema cache|function/i.test(e.raw || e.message);

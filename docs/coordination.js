@@ -296,6 +296,11 @@
     window.AngorKpi.render($('#body'), { sigs: KP.sigs, fb: KP.fb, names: KP.names, desks: S.desks, days: KP.days, auto: !!settings().auto_anticipation,
       note: 'Visible par tous les membres de l\'organisation, lecteurs compris (lien : coordination.html#kpi).' + (S.rank >= 5 ? ' Pour le montrer hors Angor : back-office → Organisation → lien de partage.' : ''),
       onDays: d => { KP.days = d; renderAlertKpi(); } });
+    // v0.125 : import des KPI des plateaux, venu du back-office (écriture réservée aux administrateurs, rang 5)
+    if (S.rank >= 5 && window.AngorKpiImport) {
+      const box = document.createElement('div'); box.id = 'kpi-import'; $('#body').appendChild(box);
+      window.AngorKpiImport.render(box, { A, org: S.org, desks: S.desks.filter(d => d.active !== false), onDone: () => { KP.loaded = null; } });
+    }
   }
 
   /* ------------------------------------------------ registre des signaux */
@@ -467,7 +472,7 @@
     const gain = C.levers.filter(l => l.status === 'active').reduce((a, l) => a + (+((C.catalog.find(x => x.id === l.lever_id) || {}).capacity_gain) || 0), 0);
     const cap = d.base_capacity != null ? +d.base_capacity : null;
     const pick = ds.length > 1 ? `<div class="seg" id="kpi-desk" style="margin-bottom:8px">${ds.map(x => `<button data-d="${esc(x.id)}" aria-pressed="${x.id === d.id}">${esc(x.code)}</button>`).join('')}</div>` : '';
-    if (!last) { box.innerHTML = `<h2>Performance du plateau · ${esc(d.name)}</h2>${pick}<p class="empty">Aucun indicateur reçu depuis 6 h avant l'ouverture du dossier. Import CSV : back-office, onglet KPI.</p>`; bindKpi(); return; }
+    if (!last) { box.innerHTML = `<h2>Performance du plateau · ${esc(d.name)}</h2>${pick}<p class="empty">Aucun indicateur reçu depuis 6 h avant l'ouverture du dossier. Import CSV : onglet KPI alertes (administrateurs).</p>`; bindKpi(); return; }
     const br = breaches(last, t), prev = pts[pts.length - 2], br2 = prev ? breaches(prev, t) : [];
     const short = cap != null && last.incoming != null ? +last.incoming - (cap + gain) : null;
     const tile = (n, l, bad) => `<div class="stat"${bad ? ' style="border-color:var(--bad)"' : ''}><div class="n"${bad ? ' style="color:var(--bad)"' : ''}>${n}</div><div class="l">${bad ? '⚠ ' : ''}${l}</div></div>`;
