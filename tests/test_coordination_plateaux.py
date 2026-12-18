@@ -32,7 +32,7 @@ def test_zones_publiques_et_chargees():
 def test_fenetre_plateau():
     assert "function deskDialog(" in ADMIN and "dlg.showModal()" in ADMIN
     assert "st.desk_alerts = Object.assign({}, st.desk_alerts || {}, { [id]: prof })" in ADMIN
-    for k in ("emails: list", "patterns: pick ? RM.read(dlg) : []", "regions: checked(dlg, 'dk-reg')", "countries: checked(dlg, 'dk-cty')"):
+    for k in ("emails: list", "regions: checked(dlg, 'dk-reg')", "countries: checked(dlg, 'dk-cty')", "patterns: [], sets: []"):
         assert k in ADMIN, k
     assert "st.desk_emails[id] = list" in ADMIN            # miroir pour le robot
     assert "data-desk-mails" not in ADMIN                 # plus de listes par plateau dans l'onglet Organisation
@@ -54,7 +54,8 @@ def _st(**alerts):
 
 def test_profil_par_defaut_et_ancien_reglage():
     st = {"desk_emails": {"d1": ["hab@exemple.fr", "pasbon"]}}
-    assert coordination.desk_profile(st, "d1") == {"emails": ["hab@exemple.fr"], "patterns": [], "countries": []}
+    assert coordination.desk_profile(st, "d1") == {"emails": ["hab@exemple.fr"], "mode": "auto", "risks": [], "impact": False,
+                                                    "patterns": [], "countries": [], "events": {"on": False, "min_sev": 3}}
     p = coordination.desk_profile(_st(d1={"emails": ["a@x.fr"], "regions": ["bal"], "countries": ["ma", "XXX"]}), "d1")
     assert "MA" in p["countries"] and "RS" in p["countries"] and "XXX" not in p["countries"]
 
@@ -163,10 +164,9 @@ def test_ensembles_de_risques_dans_le_profil():
 
 
 def test_ensembles_dans_le_back_office():
-    for k in ("function setDialog(", "st.risk_sets =", "sets: pick ? checked(dlg, 'dk-sets') : []", "STARTER_SETS", "[data-seed]",
-              "name=\"dk-mode\" value=\"auto\"", "Ensembles de risques réutilisables"):
+    # v0.134 : les ensembles de scénarios (v0.131) laissent la place aux bundles de risques Angor
+    for k in ("function bundleDialog(", "function familyDialog(", "st.risk_bundles =", "st.risk_families =", "STARTER_BUNDLES",
+              "name=\"dk-mode\" value=\"auto\"", "Bundles de risques", "renderRisks", "'Risques & bundles'"):
         assert k in ADMIN, k
-    # le mot « bundle » est réservé aux ensembles de risques ; les faisceaux s'appellent « scenarios » en anglais
     en = json.loads((ROOT / "tools" / "i18n_en.json").read_text(encoding="utf-8"))
-    assert en["Faisceaux"] == "Scenarios" and en["Ensembles de risques"] == "Risk bundles"
-    assert not [v for k, v in en.items() if isinstance(v, str) and "undle" in v and "nsemble" not in k]
+    assert en["Faisceaux"] == "Scenarios"

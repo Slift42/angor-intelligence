@@ -36,7 +36,7 @@
     'Plateau actif': "Décoché, le plateau ne reçoit plus rien et disparaît des choix, mais son historique est gardé.",
     'Qui reçoit les pré-alertes': "Les adresses du plateau ne reçoivent que les pré-alertes qui correspondent à ses risques suivis et à ses zones. La liste générale, elle, reçoit tout.",
     'Adresses e-mail (une par ligne)': "Adresses professionnelles qui recevront les pré-alertes de ce plateau, avec des boutons de retour (utile, déjà su, pas pertinent) qui alimentent les rapports.",
-    'Risques suivis par ce plateau': "Automatique : le plateau reçoit les pré-alertes qui annoncent un impact sur lui. Choisis : il reçoit celles des ensembles et des risques que vous cochez, même sans impact annoncé (utile pour un plateau sûreté ou voyage).",
+    'Risques suivis par ce plateau': "Automatique : le plateau reçoit les pré-alertes de pics d'appels qui annoncent un impact sur lui. Choisis : il suit des bundles, des familles et/ou des risques Angor (attaque, feu de forêt, inondation…) et reçoit les pré-alertes et, si vous l'activez, les alertes événements qui s'y rapportent.",
     'Ensembles de risques': "Des groupes de risques nommés et réutilisables (ex. « Météo et climat »), créés dans l'onglet Plateaux & destinataires. Modifier un ensemble met à jour tous les plateaux qui l'utilisent.",
     'Hausse de la demande': "Risques qui font monter le nombre d'appels : tempête, crue, neige, canicule, grands départs, grèves, crise à l'étranger…",
     'Baisse de nos moyens': "Risques qui réduisent notre capacité à répondre : prestataires défaillants, panne téléphonie ou informatique, épidémie chez les agents.",
@@ -54,6 +54,14 @@
     'Description (facultative)': "Ce que couvre l'ensemble et pour qui, pour que vos collègues choisissent le bon.",
     "Risques de l'ensemble": "Cochez les risques du catalogue de l'organisation qui font partie de cet ensemble.",
     'Plateaux': "Les plateaux concernés : cochez-en autant que nécessaire.",
+    "Bundles de risques": "Des groupes réutilisables de familles et de risques (ex. « Voyageurs à l'étranger »), créés dans l'onglet Risques & bundles. Modifier un bundle met à jour tous les plateaux qui l'utilisent.",
+    "Familles de risques": "Des risques de même nature regroupés : les 6 familles Angor (Sécurité & conflits, Catastrophes naturelles…) et celles que votre organisation a créées.",
+    "Risques un par un": "Les risques de la matrice Angor, à cocher individuellement. Passez la souris sur le « i » d'un risque pour voir ce qu'il couvre ; la recherche trouve aussi les mots de la description (ex. « incendie »).",
+    "Nom du bundle": "Un nom court et parlant, visible dans la fenêtre des plateaux (ex. « Continuité d'activité »).",
+    "Nom de la famille": "Un nom qui dit ce que la famille regroupe (ex. « Risques industriels »).",
+    "Risques de la famille": "Cochez les risques Angor qui forment cette famille. Un risque peut appartenir à plusieurs familles.",
+    "Contenu du bundle": "Des familles entières et/ou des risques choisis un par un : le bundle couvre leur union, sans doublon.",
+    "Qui reçoit les alertes": "Les adresses du plateau ne reçoivent que les alertes qui correspondent à ses risques suivis et à ses zones. La liste générale, elle, reçoit toutes les pré-alertes.",
     "Plateaux qui l'utilisent": "Les plateaux cochés suivent cet ensemble (en plus de leurs autres choix). Décocher un plateau le lui retire.",
     // ---------------------------------------------------------------- leviers, RACI, scénarios
     "Leviers d'action": "Les actions possibles face à un pic : renfort d'agents, débordement vers un autre plateau, message d'attente, report des rappels… Elles sont proposées dans les dossiers selon l'état.",
@@ -113,14 +121,14 @@
     return REV[t] || null;
   }
   const ownText = el => { for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) return n; return null; };
-  const SEL = 'label.f, .ms-l, h2, h3, label.desks, summary > strong, th';
+  const SEL = 'label.f, .ms-l, h2, h3, label.desks, summary > strong, th, [data-tip-key]';   // [data-tip-key] : bulle désignée (ex. risk:storm)
   let seq = 0;
   function decorate(root) {
     (root.querySelectorAll ? root : document).querySelectorAll(SEL).forEach(el => {
       if (el.dataset.tipDone) return;
       if (el.tagName === 'TH') { const tb = el.closest('table'); if (!tb || !tb.querySelector('tbody input, tbody select, tbody textarea')) return; }
       const n = ownText(el); if (!n) return;
-      const k = keyFor(n.textContent); if (!k) return;
+      const k = el.dataset.tipKey || keyFor(n.textContent); if (!k) return;
       el.dataset.tipDone = '1';
       const b = document.createElement('span');
       b.className = 'tip'; b.tabIndex = 0; b.setAttribute('role', 'button'); b.dataset.tip = k; b.id = 'tip' + (++seq);
@@ -136,7 +144,8 @@
     hide();
     const host = b.closest('dialog') || document.body;
     bubble = document.createElement('div'); bubble.className = 'tip-b'; bubble.setAttribute('role', 'tooltip'); bubble.id = b.id + '-b';
-    bubble.textContent = tr(TIPS[b.dataset.tip] || ''); host.appendChild(bubble);
+    const key = b.dataset.tip;   // v0.134 : « risk:<id> » = description du risque Angor, déjà dans la langue choisie
+    bubble.textContent = key.startsWith('risk:') && window.AngorRisks ? window.AngorRisks.desc(key.slice(5)) : tr(TIPS[key] || ''); host.appendChild(bubble);
     b.setAttribute('aria-describedby', bubble.id); owner = b;
     const r = b.getBoundingClientRect(), w = Math.min(320, window.innerWidth - 24);
     bubble.style.width = w + 'px';

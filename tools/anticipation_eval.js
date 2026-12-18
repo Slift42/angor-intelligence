@@ -26,6 +26,7 @@ process.stdin.on('end', () => {
     const countries = [...new Set(items.filter(x => LOCATED.has(x.origin) && x.country).map(x => x.country))].sort();
     return { code: p.code, name: p.name, family: p.family || null, effect: p.effect || 'demande', window_h: p.window_h || 48, composed: r.composed,
       countries, unlocated: items.some(x => !LOCATED.has(x.origin) || !x.country),
+      risks: A.patternRisks(p, r.hits),   // v0.134 : risques Angor en jeu, pour les plateaux qui suivent ces risques
       chain: r.chain ? { code: r.chain.chain, level: r.chain.chain_level, why: r.chain.why, exposition: r.chain.exposition } : null,
       level: r.level, score: r.score, threshold: r.threshold, from: new Date(r.from).toISOString(), until: new Date(r.until).toISOString(),
       hits: r.hits.map(h => ({ label: h.label, weight: h.weight,

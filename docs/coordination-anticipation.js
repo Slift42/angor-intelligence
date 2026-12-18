@@ -333,7 +333,28 @@
     return out.sort((a, b) => (b.proposed != null) - (a.proposed != null) || b.measured - a.measured);
   }
 
+  /* v0.134 : risques de la matrice Angor (catégories de la carte) que met en jeu un scénario, pour l'envoi aux plateaux
+     qui suivent ces risques : catégories filtrées par ses indicateurs, agenda des grèves → troubles civils, chaînes de
+     risque → leur aléa, et catégories des événements et actualités qui l'ont réellement déclenché. */
+  const ANGOR = ['armed_conflict', 'attack', 'terrorism', 'crime', 'unrest', 'political', 'earthquake', 'cyclone', 'storm', 'flood', 'wildfire',
+    'volcano', 'drought', 'landslide', 'extreme_temp', 'health', 'cyber', 'infrastructure', 'diplomatic'];
+  const CAL_RISK = { strike: 'unrest' };
+  const CHAIN_RISK = { TEMPETE_HAB: ['storm'], VERGLAS_AUTO: ['extreme_temp', 'storm'], FEU_HAB: ['wildfire'], CRUE_HAB: ['flood'],
+    CANICULE_SANTE: ['extreme_temp', 'health'], AEROPORT_TRAV: ['infrastructure'] };
+  function patternRisks(p, hits) {
+    const out = new Set();
+    (p.indicators || []).forEach(i => {
+      (i.categories || []).forEach(c => { if (ANGOR.includes(c)) out.add(c); if (CAL_RISK[c]) out.add(CAL_RISK[c]); });
+      if (i.source === 'chain') (CHAIN_RISK[(i.categories || [])[0]] || CHAIN_RISK[p.code] || []).forEach(c => out.add(c));
+    });
+    (hits || []).flatMap(h => h.items || []).forEach(x => {
+      if ((x.origin === 'event' || x.origin === 'news') && ANGOR.includes(x.category)) out.add(x.category);
+      if (x.origin === 'chain') (CHAIN_RISK[x.chain] || []).forEach(c => out.add(c));
+    });
+    return ANGOR.filter(c => out.has(c));
+  }
+
   root.AngorAnticipation = { indices, evaluate, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy,
-    isComposed, CHAINS_FR, CHAIN_FAMILIES, mergeLearned, measuredSamples, recalage, RECAL_MIN };
+    isComposed, CHAINS_FR, CHAIN_FAMILIES, mergeLearned, measuredSamples, recalage, RECAL_MIN, patternRisks, ANGOR_RISKS: ANGOR };
   if (typeof module !== 'undefined') module.exports = root.AngorAnticipation;
 })(typeof window !== 'undefined' ? window : globalThis);
