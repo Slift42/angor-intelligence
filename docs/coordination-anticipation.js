@@ -1,4 +1,4 @@
-/* Angor Coordination – anticipation (lot 6, v0.33) : des alertes aux faisceaux d'indicateurs faibles.
+/* Angor Coordination – anticipation (lot 6, v0.33) : des alertes aux scénarios d'indicateurs faibles.
 
    1. INDICES : tout ce qui est connu est ramené à une forme commune {kind, at, label, source, category, severity,
       country, origin}, en séparant
@@ -111,7 +111,7 @@
     return xs[lo] + (xs[Math.min(lo + 1, xs.length - 1)] - xs[lo]) * (i - lo);
   }
 
-  /* ------------------------------------------------ 2. faisceaux */
+  /* ------------------------------------------------ 2. scénarios */
   function matches(ind, x, desks) {
     const src = ind.source || 'event';
     if (src !== 'any' && src !== x.origin) return false;
@@ -140,7 +140,7 @@
     // fenêtre du pic attendu : de la première prévision retenue (ou maintenant) à + horizon
     const prev = hits.flatMap(h => h.items).filter(x => x.kind === 'prevision' && x.at > now);
     const from = prev.length ? Math.min(...prev.map(x => x.at)) : now;
-    // faisceau composé : la chaîne la plus grave retenue donne la fin de la période d'impact et la hausse estimée
+    // scénario composé : la chaîne la plus grave retenue donne la fin de la période d'impact et la hausse estimée
     const chain = hits.flatMap(h => h.items).filter(x => x.origin === 'chain').sort((a, b) => b.severity - a.severity)[0] || null;
     const fins = chain ? chain.impacts.map(i => i.fin).filter(x => x != null && x > from) : [];
     return { pattern, score, threshold: thr, level, hits, from, until: fins.length ? Math.max(...fins) : from + win, chain,
@@ -150,7 +150,7 @@
     const out = [];
     for (const [code, pct] of Object.entries(pattern.impacts || {})) {
       const d = (opts.desks || []).find(x => x.code === code); if (!d) continue;
-      const capa = pattern.effect === 'capacite';   // faisceau « capacité » : la demande reste habituelle, nos moyens baissent
+      const capa = pattern.effect === 'capacite';   // scénario « capacité » : la demande reste habituelle, nos moyens baissent
       const l = capa ? null : (opts.learned || []).find(x => x.family === pattern.family && x.desk_id === d.id && x.n >= 3);
       // hausse de la chaîne pondérée par son intensité (pré-alerte seulement), sinon hausse paramétrée
       const est = !capa && chain ? (chain.impacts || []).find(i => i.plateau === code && i.hausse_estimee > 0) : null;
@@ -205,7 +205,7 @@
     return out;
   }
 
-  /* ------------------------------------------------ chaînes de risque composées → faisceaux « composés » (suivi n° 80) */
+  /* ------------------------------------------------ chaînes de risque composées → scénarios « composés » (suivi n° 80) */
   const CHAIN_SEV = { surveiller: 1, prealerte: 3, alerte: 4 };
   const CHAIN_LEVEL_FR = { surveiller: 'à surveiller', prealerte: 'pré-alerte', alerte: 'alerte' };
   const CHAIN_MAX_AGE_H = 12;   // prévisions relues toutes les 3 h : au-delà de 12 h, le résultat est périmé
@@ -220,11 +220,11 @@
     });
   }
   const isComposed = p => !!p && (p.indicators || []).some(i => i.source === 'chain');
-  // Les familles reprennent celles des faisceaux types quand le scénario est le même : une tempête = un seul signal
+  // Les familles reprennent celles des scénarios types quand le scénario est le même : une tempête = un seul signal
   // d'anticipation (voir le robot), et les hausses apprises sur les dossiers « tempête » servent aux deux.
   const CHAIN_FAMILIES = { TEMPETE_HAB: 'Demande · tempête', VERGLAS_AUTO: 'Demande · neige et verglas', CRUE_HAB: 'Demande · crue',
     CANICULE_SANTE: 'Demande · canicule', FEU_HAB: 'Demande · feux de végétation', AEROPORT_TRAV: 'Demande · aérien' };
-  // Une chaîne (définition config/foresight/chains/*.json ou résultat du moteur) → faisceau « composé » enregistrable
+  // Une chaîne (définition config/foresight/chains/*.json ou résultat du moteur) → scénario « composé » enregistrable
   // tel quel dans ops_patterns (aucune colonne nouvelle : la source « chain » des indicateurs le distingue).
   function chainPattern(c) {
     const name = chainName(c), impacts = {};
@@ -245,7 +245,7 @@
     { code: 'CANICULE_SANTE', nom: { fr: 'Canicule → santé' }, impacts: [{ plateau: 'SANTE', hausse: 30 }, { plateau: 'AUTO', hausse: 15 }] },
     { code: 'AEROPORT_TRAV', nom: { fr: 'Aéroport dégradé → assistance voyage' }, impacts: [{ plateau: 'TRAV', hausse: 40 }] }];
 
-  /* ------------------------------------------------ faisceaux types (centre d'assistance : habitation, auto, travel) */
+  /* ------------------------------------------------ scénarios types (centre d'assistance : habitation, auto, travel) */
   const I = (label, source, kind, o, weight) => Object.assign({ label, source, kind, weight }, o);
   // Familles distinctes par scénario : l'apprentissage (hausse observée sur les dossiers passés) ne mélange pas tempête et canicule.
   // Seuils : un indice seul met « à surveiller » ; la pré-alerte demande au moins deux indices qui convergent.
@@ -284,7 +284,7 @@
       I('Événement grave à l\'étranger', 'event', 'any', { scope: 'abroad', categories: ['terrorism', 'armed_conflict', 'attack', 'earthquake', 'cyclone', 'volcano', 'unrest'], min_severity: 3 }, 3),
       I('Fermetures d\'aéroports, vols annulés, évacuations', 'news', 'any', { scope: 'all', words: ['aéroport fermé', 'vols annulés', 'évacuation', 'rapatriement', 'airport closed', 'flights cancelled', 'evacuation', 'airspace'] }, 2),
       I('Hausse naissante sur le plateau Travel', 'kpi', 'any', { desk: 'TRAV' }, 1)] },
-    // Faisceaux « capacité » : impacts = baisse de capacité en % (pas de hausse de la demande)
+    // Scénarios « capacité » : impacts = baisse de capacité en % (pas de hausse de la demande)
     { code: 'CAPA_PRESTA', name: 'Grève ou défaillance des prestataires (dépanneurs, artisans)', family: 'Capacité · prestataires', effect: 'capacite', window_h: 72, threshold: 4, impacts: { AUTO: 40, HAB: 20 }, indicators: [
       I('Signal interne : préavis ou défaillance d\'un prestataire', 'signal', 'any', { scope: 'all', words: ['grève', 'préavis', 'dépanneur', 'remorqu', 'prestataire', 'artisan', 'réseau'] }, 3),
       I('Grève des dépanneurs ou artisans dans l\'actualité', 'news', 'any', { words: ['dépanneurs', 'remorqueurs', 'garagistes', 'artisans', 'tow truck'] }, 1),
@@ -297,11 +297,11 @@
       I('Signal interne : absentéisme en hausse', 'signal', 'any', { scope: 'all', words: ['absentéisme', 'absences', 'malades', 'arrêts maladie', 'épidémie'] }, 3),
       I('Épidémie saisonnière annoncée', 'news', 'any', { words: ['grippe', 'épidémie', 'gastro', 'bronchiolite', 'covid', 'santé publique france'] }, 2),
       I('Alerte sanitaire dans les pays suivis', 'event', 'any', { categories: ['health'] }, 1)] },
-    // Faisceaux « composés » : un par chaîne de risque (conditions physiques prévues au même lieu, dans la même fenêtre)
+    // Scénarios « composés » : un par chaîne de risque (conditions physiques prévues au même lieu, dans la même fenêtre)
     ...CHAINS_FR.map(chainPattern)];
 
-  /* v0.103 (P0 n° 2, reste) : recalage des seuils des faisceaux sur leurs bilans. Rien n'est changé d'office : une
-     proposition par faisceau, que l'administrateur applique ou non (onglet Bilan). Mesure : bilans dont l'impact a pu
+  /* v0.103 (P0 n° 2, reste) : recalage des seuils des scénarios sur leurs bilans. Rien n'est changé d'office : une
+     proposition par scénario, que l'administrateur applique ou non (onglet Bilan). Mesure : bilans dont l'impact a pu
      être mesuré sur les KPI (confirmé, faible, non) et retours des plateaux.
      - seuil + 1 : au moins la moitié des pré-alertes mesurées sans impact, ou la moitié des retours « pas pertinent » ;
      - seuil − 1 (jamais sous 2) : 70 % d'impacts confirmés mais une avance médiane sous 12 h (on prévient trop tard).

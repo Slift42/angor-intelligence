@@ -1,6 +1,6 @@
 /* Angor Coordination – back-office des opérations (v0.33) : organisation, membres et rôles, plateaux et seuils,
-   catalogue de leviers, RACI par état, faisceaux d'indicateurs faibles (anticipation). Tables et droits : supabase/coordination.sql.
-   v0.125 : leviers, RACI et faisceaux réunis dans un seul onglet ; l'import des KPI des plateaux est passé dans la
+   catalogue de leviers, RACI par état, scénarios d'indicateurs faibles (anticipation). Tables et droits : supabase/coordination.sql.
+   v0.125 : leviers, RACI et scénarios réunis dans un seul onglet ; l'import des KPI des plateaux est passé dans la
    Coordination (onglet Rapports & Analytics, docs/coordination-kpi-import.js).
    Accès : administrateur des opérations (ops_admin) de l'organisation, ou administrateur Angor. */
 (function () {
@@ -14,7 +14,12 @@
   const ROLES = { ops_admin: 'Administrateur des opérations', coordinator: 'Coordinateur', supervisor: 'Superviseur', agent: 'Agent', viewer: 'Lecteur' };
   const STATES = { B: 'Surveillance', C: 'Perturbation', D: 'Incident', E: 'Crise' };
   const STEPS = ['Détecter et qualifier', 'Répondre', 'Communiquer', 'Suivre', 'Clore et améliorer'];
-  const TABS = { org: 'Organisation', members: 'Membres', desks: 'Plateaux', dispositif: 'Leviers, RACI et faisceaux' };
+  const TAB_HELP = {   // v0.133
+    org: 'Nom, numérotation des dossiers, pays suivis, anticipation automatique et liste de diffusion générale.',
+    members: 'Qui a accès à la Coordination, avec quel rôle, quelle fonction et quels plateaux.',
+    desks: 'Vos plateaux : qui reçoit leurs alertes, quels risques ils suivent, sur quelles zones, avec quels seuils.',
+    dispositif: 'Les scénarios qui prévoient les pics d\'appels, les leviers d\'action et qui fait quoi à chaque niveau d\'alerte.' };
+  const TABS = { org: 'Organisation & e-mails', members: 'Équipe & droits', desks: 'Plateaux & destinataires', dispositif: 'Scénarios & plan de réponse' };   // v0.133
   const OLD_TABS = { levers: 'dispositif', raci: 'dispositif', patterns: 'dispositif' };   // anciens liens (avant v0.125)
   const parseWhen = x => window.AngorKpiImport.parseWhen(x);
   const MAIL = /^[^@\s<>"',;]+@[^@\s<>"',;]+\.[A-Za-z]{2,}$/;
@@ -67,6 +72,7 @@
         <div class="row">${S.orgs.length > 1 ? `<select class="i" id="org" aria-label="Organisation" style="width:auto">${S.orgs.map(o => `<option value="${esc(o.id)}" ${o.id === S.org.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select>` : ''}
         ${S.me.role === 'admin' ? '<button class="btn small" id="new-org">Nouvelle organisation</button>' : ''}</div></div></div>
       <div class="tabs" role="tablist">${Object.entries(TABS).map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${l}</button>`).join('')}</div>
+      <p class="tab-help">${esc(TAB_HELP[S.tab] || '')}</p>
       <div id="m"></div><div id="body"></div>`;
     main.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; history.replaceState(null, '', '#' + S.tab); render(); } };
     if ($('#org')) $('#org').onchange = async ev => { S.org = S.orgs.find(o => o.id === ev.target.value); store('angor-ops-org', S.org.id); await loadOrg(); render(); };
@@ -75,7 +81,7 @@
   }
   function renderNoOrg(creating) {
     if (S.me.role !== 'admin') {
-      main.innerHTML = '<div class="card"><h2>Accès réservé</h2><p>Ce back-office est réservé aux administrateurs des opérations d\'une organisation. Demandez à votre administrateur de vous nommer.</p><a class="btn" href="compte.html">Mon compte</a></div>';
+      main.innerHTML = '<div class="card"><h2>Accès réservé</h2><p>Ces réglages sont réservés aux administrateurs des opérations d\'une organisation. Demandez à votre administrateur de vous nommer.</p><a class="btn" href="compte.html">Mon compte</a></div>';
       return;
     }
     main.innerHTML = `<div class="card"><h2>${creating ? 'Nouvelle organisation' : 'Aucune organisation pour l\'instant'}</h2>
@@ -146,11 +152,11 @@
       <div class="grid2"><label class="f">Pays suivis dans la veille Angor (codes ISO séparés par des espaces)<input class="i" id="o-countries" maxlength="200" value="${esc((st.watch_countries || ['FR']).join(' '))}" placeholder="FR BE CH"></label>
       <label class="f">Gravité minimale des événements proposés<select class="i" id="o-sev">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === (st.watch_min_severity || 2) ? 'selected' : ''}>${n} · ${(window.AngorTr || (x => x))(['faible', 'modérée', 'élevée', 'critique'][n - 1])} ${(window.AngorTr || (x => x))('et plus')}</option>`).join('')}</select></label></div>
       <div class="card" style="background:var(--bg);margin:8px 0"><label class="desks" style="font-weight:600"><input type="checkbox" id="o-auto" ${st.auto_anticipation ? 'checked' : ''}> Anticipation automatique</label>
-        <p class="hint" style="margin:4px 0">Toutes les 30 minutes, le robot d'Angor évalue les faisceaux (onglet Leviers, RACI et faisceaux). En cas de pré-alerte, il crée un signal d'anticipation (état B, une seule fois par faisceau et par horizon) et l'envoie par e-mail aux listes ci-dessous. Rien n'est créé tant que la case n'est pas cochée.</p>
+        <p class="hint" style="margin:4px 0">Toutes les 30 minutes, le robot d'Angor évalue les scénarios (Réglages, onglet Scénarios & plan de réponse). En cas de pré-alerte, il crée un signal d'anticipation (état B, une seule fois par scénario et par horizon) et l'envoie par e-mail aux listes ci-dessous. Rien n'est créé tant que la case n'est pas cochée.</p>
         <label class="f" style="margin:0">Liste de diffusion générale (une adresse par ligne)<textarea class="i" id="o-mails" rows="3" placeholder="cellule.crise@exemple.fr">${esc((st.alert_emails || []).join('\n'))}</textarea></label>
         <label class="f" style="max-width:320px">Langue des e-mails<select class="i" id="o-lang"><option value="fr" ${st.alert_lang !== 'en' ? 'selected' : ''}>Français</option><option value="en" ${st.alert_lang === 'en' ? 'selected' : ''}>English</option></select></label>
         <p class="hint" style="margin:4px 0">Reçoit toutes les pré-alertes. Chaque plateau peut avoir sa propre liste, limitée à ses types de risque et à ses zones.</p>
-        <p class="hint" style="margin:4px 0">Les listes, types de risque et zones de chaque plateau se règlent dans l'onglet Plateaux (bouton « Paramétrer »).</p>
+        <p class="hint" style="margin:4px 0">Les listes, types de risque et zones de chaque plateau se règlent dans l'onglet Plateaux & destinataires (bouton « Paramétrer »).</p>
         <p class="hint" style="margin:6px 0 0">Chaque e-mail porte trois boutons de retour (« Utile, on a agi », « Déjà su », « Pas pertinent ») et l'impact constaté, sans connexion. Les retours sont enregistrés par plateau, jamais par personne, et alimentent le bilan des anticipations. Adresses professionnelles uniquement ; elles ne servent qu'à ces envois.</p>
         <p class="hint" id="o-mails-msg" style="margin:4px 0 0"></p>
         <div class="row" style="margin-top:8px;align-items:center"><button type="button" class="btn" id="o-test">Envoyer un e-mail d'essai</button>
@@ -219,7 +225,7 @@
 
   /* ------------------------------------------------ plateaux (v0.126) : liste + fenêtre de paramétrage
      Chaque plateau a son profil d'alerte, rangé dans les réglages de l'organisation (settings.desk_alerts, par id du
-     plateau) : adresses e-mail, types de risque retenus (faisceaux ; aucun coché = ceux qui annoncent un impact sur ce
+     plateau) : adresses e-mail, types de risque retenus (scénarios ; aucun coché = ceux qui annoncent un impact sur ce
      plateau), régions et pays couverts (aucun = partout). settings.desk_emails reste écrit en miroir (robot d'avant la
      v0.127). Le robot n'envoie à un plateau que les pré-alertes qui correspondent à son profil (veille/coordination.py).
      v0.131 : ensembles de risques réutilisables (settings.risk_sets = [{id, name, note, patterns}]) ; un plateau suit
@@ -241,7 +247,7 @@
     { name: 'Mobilité et voyage', note: 'Grands départs, grèves des transports, crise à l\'étranger, aéroport dégradé.', patterns: ['DEPARTS', 'GREVE', 'ETRANGER', 'AEROPORT_TRAV'] },
     { name: 'Mouvements sociaux', note: 'Grèves des transports et des prestataires.', patterns: ['GREVE', 'CAPA_PRESTA'] },
     { name: 'Continuité de nos moyens', note: 'Prestataires défaillants, panne téléphonie ou informatique, épidémie chez les agents.', patterns: ['CAPA_PRESTA', 'CAPA_TEL', 'CAPA_SANTE'] }];
-  // catalogue type des risques (faisceaux) : même chargement que l'onglet Leviers, RACI et faisceaux
+  // catalogue type des risques (scénarios) : même chargement que l'onglet Scénarios & plan de réponse
   async function seedCatalog() {
     const D = (window.AngorAnticipation || {}).DEFAULT_PATTERNS || [];
     const fams = [...new Set([...(((S.org.settings || {}).families) || []), ...D.map(p => p.family)])];
@@ -272,14 +278,14 @@
   const EMPTY_CATALOG = `<div class="msg">Le catalogue des risques de l'organisation est vide. <button type="button" class="btn small" data-seed>Charger le catalogue type</button>
     <span class="hint">16 risques : tempête, crue, neige, canicule, grands départs, grèves, crise à l'étranger, défaillances de nos moyens, chaînes de risque.</span></div>`;
   function renderDesks() {
-    $('#body').innerHTML = `<div class="card"><div class="orgbar"><h2 style="margin:0">Plateaux et alertes automatiques</h2><button class="btn primary" id="d-add">+ Ajouter un plateau</button></div>
+    $('#body').innerHTML = `<div class="card"><div class="orgbar"><h2 style="margin:0">Plateaux et ce qu'ils reçoivent</h2><button class="btn primary" id="d-add">+ Ajouter un plateau</button></div>
       <p class="hint">Chaque plateau reçoit par e-mail les pré-alertes qui le concernent : vous choisissez ses adresses, ses risques suivis et ses zones dans sa fenêtre de paramétrage. Un plateau n'est jamais supprimé, pour garder son historique : décochez « actif ».</p>
       ${S.desks.length ? `<div class="scroll"><table class="t"><thead><tr><th>Plateau</th><th>E-mails</th><th>Risques suivis</th><th>Zones</th><th>Capacité / 30 min</th><th>État</th><th></th></tr></thead><tbody>
       ${S.desks.map(d => { const p = deskProfile(d.id); return `<tr><td><strong>${esc(d.code)}</strong> · ${esc(d.name)}</td>
         <td>${p.emails.length ? `${p.emails.length} adresse(s)${p.lang === 'en' ? ' · EN' : ''}` : '<span class="hint">aucune</span>'}</td><td>${esc(risksTxt(p))}</td><td>${esc(zonesTxt(p))}</td>
         <td>${esc(d.base_capacity ?? '—')}</td><td>${d.active !== false ? 'actif' : '<span class="hint">inactif</span>'}</td>
         <td><button class="btn small" data-edit="${esc(d.id)}">Paramétrer</button></td></tr>`; }).join('')}</tbody></table></div>`
-      : '<p class="empty">Aucun plateau. Ajoutez-en un, ou chargez le paramétrage type (onglet Organisation).</p>'}</div>
+      : '<p class="empty">Aucun plateau. Ajoutez-en un, ou chargez le paramétrage type (onglet Organisation & e-mails).</p>'}</div>
       <div class="card"><div class="orgbar"><h2 style="margin:0">Ensembles de risques réutilisables</h2><div class="row" style="margin:0">
         ${riskSets().length ? '' : '<button class="btn" id="rs-seed">Créer les ensembles types</button>'}<button class="btn primary" id="rs-add">+ Créer un ensemble</button></div></div>
       <p class="hint">Un ensemble regroupe plusieurs risques sous un nom (ex. « Météo et climat ») : vous l'attribuez ensuite à autant de plateaux que vous voulez, quelle que soit leur zone. Modifier un ensemble met à jour tous les plateaux qui l'utilisent.</p>
@@ -327,7 +333,7 @@
         <h3>Qui reçoit les pré-alertes</h3>
         <div class="dk-mails"><label class="f">Adresses e-mail (une par ligne)<textarea class="i" id="dk-mails" rows="3" placeholder="plateau@exemple.fr">${esc(p.emails.join('\n'))}</textarea></label>
           <label class="f">Langue des e-mails<select class="i" id="dk-lang"><option value="">Comme la liste générale</option><option value="fr" ${p.lang === 'fr' ? 'selected' : ''}>Français</option><option value="en" ${p.lang === 'en' ? 'selected' : ''}>English</option></select></label></div>
-        <p class="hint" style="margin:0">Adresses professionnelles uniquement. La liste générale (onglet Organisation) reçoit déjà toutes les pré-alertes : une adresse présente dans les deux ne reçoit qu'un e-mail.</p>
+        <p class="hint" style="margin:0">Adresses professionnelles uniquement. La liste générale (onglet Organisation & e-mails) reçoit déjà toutes les pré-alertes : une adresse présente dans les deux ne reçoit qu'un e-mail.</p>
         <h3>Risques suivis par ce plateau</h3>
         <div class="dk-mode" role="radiogroup" aria-label="Risques suivis">
           <label><input type="radio" name="dk-mode" value="auto" ${auto ? 'checked' : ''}> <span><strong>Automatique</strong><br><span class="hint">les risques dont la pré-alerte annonce un impact sur ce plateau</span></span></label>
@@ -339,7 +345,7 @@
         <h3>Zones couvertes</h3>
         <div class="grid2">${multi('dk-reg', 'Régions', Z().regions.map(r => [r.id, EN() ? r.en : r.fr, `${r.countries.length} ${EN() ? 'countries' : 'pays'}`]), p.regions, false)}
           ${multi('dk-cty', 'Pays', Object.keys(Z().countries).map(c => [c, countryName(c), c]), p.countries, true)}</div>
-        <p class="hint" style="margin:4px 0 0">Aucune zone : partout. Sinon, le plateau ne reçoit que les pré-alertes dont au moins un indice est situé dans ses zones (les indices sans lieu, comme une hausse de ses propres appels, comptent toujours). Les pays choisis ici s'ajoutent aux pays suivis de l'organisation pour l'évaluation des faisceaux.</p>
+        <p class="hint" style="margin:4px 0 0">Aucune zone : partout. Sinon, le plateau ne reçoit que les pré-alertes dont au moins un indice est situé dans ses zones (les indices sans lieu, comme une hausse de ses propres appels, comptent toujours). Les pays choisis ici s'ajoutent aux pays suivis de l'organisation pour l'évaluation des scénarios.</p>
         <details class="dlg-adv"${d.id ? '' : ' open'}><summary><strong>Capacité et seuils KPI du plateau</strong></summary>
           <div class="grid2"><label class="f">Capacité normale (appels traités / 30 min)<input class="i" id="dk-cap" type="number" min="0" step="1" value="${esc(d.base_capacity ?? '')}"></label>
             <label class="f">Taux de réponse minimal (%)<input class="i" id="dk-ar" type="number" min="0" max="100" value="${esc(t.answer_rate_min ?? 80)}"></label>
@@ -444,9 +450,9 @@
     if (!rs.id) dlg.querySelector('#rs-name').focus();
   }
 
-  /* ------------------------------------------------ v0.125 : leviers, RACI et faisceaux sur un seul onglet */
+  /* ------------------------------------------------ v0.125 : leviers, RACI et scénarios sur un seul onglet */
   function renderDispositif() {
-    $('#body').innerHTML = `<div class="seg" id="dsp-nav" style="margin:0 0 12px;flex-wrap:wrap"><a class="btn small" href="#sec-patterns">Faisceaux d'indicateurs faibles</a><a class="btn small" href="#sec-levers">Catalogue des leviers</a><a class="btn small" href="#sec-raci">Matrice RACI</a></div>
+    $('#body').innerHTML = `<div class="seg" id="dsp-nav" style="margin:0 0 12px;flex-wrap:wrap"><a class="btn small" href="#sec-patterns">Scénarios d'anticipation (pics d'appels)</a><a class="btn small" href="#sec-levers">Leviers d'action</a><a class="btn small" href="#sec-raci">Qui fait quoi (RACI)</a></div>
       <section id="sec-patterns"></section><section id="sec-levers"></section><section id="sec-raci"></section>`;
     $('#dsp-nav').onclick = ev => { const a = ev.target.closest('a'); if (!a) return; ev.preventDefault(); const t = $(a.getAttribute('href')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     renderPatterns($('#sec-patterns')); renderLevers($('#sec-levers')); renderRaci($('#sec-raci'));
@@ -461,7 +467,7 @@
       <td><input class="i" data-f="owner_function" maxlength="80" value="${esc(l.owner_function || '')}" aria-label="Fonction qui l'active"></td>
       <td><select class="i" data-f="min_state" aria-label="État minimal">${Object.entries(STATES).map(([k, n]) => `<option value="${k}" ${k === (l.min_state || 'C') ? 'selected' : ''}>${k} · ${n}</option>`).join('')}</select></td>
       <td><div class="row"><button class="btn small ok" data-save>${l.id ? 'Enregistrer' : 'Ajouter'}</button>${l.id ? '<button class="btn small" data-del>Supprimer</button>' : ''}</div></td></tr>`;
-    el.innerHTML = `<div class="card"><h2>Catalogue des leviers</h2>
+    el.innerHTML = `<div class="card"><h2>Leviers d'action</h2>
       <p class="hint">Gain de capacité : appels traités en plus par demi-heure, indicatif (il alimente la projection du KPI). État minimal : le levier n'est proposé qu'à partir de cet état. Un levier déjà utilisé dans un dossier ne peut pas être supprimé.</p>
       <div class="scroll"><table class="t ed"><thead><tr><th>Code</th><th>Levier</th><th>Gain / 30 min</th><th>Activé par</th><th>À partir de</th><th></th></tr></thead>
       <tbody>${S.levers.map(row).join('')}${row({})}</tbody></table></div></div>`;
@@ -484,7 +490,7 @@
     };
   }
 
-  /* ------------------------------------------------ faisceaux d'indicateurs faibles (lot 6) */
+  /* ------------------------------------------------ scénarios d'indicateurs faibles (lot 6) */
   const SRC = { event: 'Événement Angor', news: 'Actualité Angor', calendar: 'Agenda', signal: 'Signal interne', kpi: 'Hausse d\'un plateau', chain: 'Chaîne de risque', any: 'Toute source' };
   const KIND = { prevision: 'Prévision', fait: 'Fait', any: 'Les deux' };
   const SCOPE = { watch: 'Pays suivis', abroad: 'Étranger', all: 'Partout' };
@@ -514,17 +520,17 @@
       <h3>Indicateurs faibles</h3><div class="scroll"><table class="t ed"><thead><tr><th>Indicateur</th><th>Source</th><th>Nature</th><th>Catégories</th><th>Mots</th><th>Grav. min.</th><th>Grav. max.</th><th>Zone</th><th>Plateau</th><th>Poids</th><th></th></tr></thead>
       <tbody>${(p.indicators || []).map(indRow).join('')}</tbody></table></div>
       <div class="row" style="margin-top:8px"><button type="button" class="btn small" data-add-ind>+ Indicateur</button><span class="sp" style="flex:1"></span>
-        <button type="button" class="btn small ok" data-save-p>${p.id ? 'Enregistrer' : 'Créer le faisceau'}</button>${p.id ? '<button type="button" class="btn small" data-del-p>Supprimer</button>' : ''}</div></div>`;
-    el.innerHTML = `<div class="card"><h2>Faisceaux d'indicateurs faibles</h2>
-        <p>Un faisceau décrit un scénario de pic d'activité. Il additionne le poids des indicateurs présents : à la moitié du seuil, « à surveiller » ; au seuil, « pré-alerte ». Les prévisions sont retenues jusqu'à l'horizon, les faits sur les 24 dernières heures.</p>
+        <button type="button" class="btn small ok" data-save-p>${p.id ? 'Enregistrer' : 'Créer le scénario'}</button>${p.id ? '<button type="button" class="btn small" data-del-p>Supprimer</button>' : ''}</div></div>`;
+    el.innerHTML = `<div class="card"><h2>Scénarios d'anticipation (pics d'appels)</h2>
+        <p>Un scénario décrit un pic d'activité possible. Il additionne le poids des indicateurs présents : à la moitié du seuil, « à surveiller » ; au seuil, « pré-alerte ». Les prévisions sont retenues jusqu'à l'horizon, les faits sur les 24 dernières heures.</p>
         <p class="hint">Catégories Angor : storm, flood, extreme_temp, wildfire, earthquake, cyclone, volcano, landslide, unrest, attack, terrorism, armed_conflict, crime, infrastructure, cyber, health, political, diplomatic. Agenda : holiday, strike, election, religious, summit. Chaîne de risque : code de la chaîne (TEMPETE_HAB, VERGLAS_AUTO, FEU_HAB, CRUE_HAB, CANICULE_SANTE, AEROPORT_TRAV) ; gravité 1 = à surveiller, 3 = pré-alerte, 4 = alerte. Une catégorie ou un mot de la liste suffit ; laisser vide = tous. Gravité : 1 faible (vigilance jaune = 2), 3 élevée (orange), 4 critique (rouge).</p>
-        <div class="row"><button class="btn" id="seed-p">Charger les faisceaux types</button><span class="hint">Demande : tempête, crue, neige, canicule, grands départs, grèves, crise à l'étranger. Capacité : prestataires, panne téléphonie, épidémie chez les agents. Composés (chaînes de risque, conditions prévues réunies au même lieu) : tempête, verglas, feu de végétation, crue, canicule, aéroport dégradé. Un faisceau existant (même code) n'est pas remplacé.</span></div></div>
+        <div class="row"><button class="btn" id="seed-p">Charger les scénarios types</button><span class="hint">Demande : tempête, crue, neige, canicule, grands départs, grèves, crise à l'étranger. Capacité : prestataires, panne téléphonie, épidémie chez les agents. Composés (chaînes de risque, conditions prévues réunies au même lieu) : tempête, verglas, feu de végétation, crue, canicule, aéroport dégradé. Un scénario existant (même code) n'est pas remplacé.</span></div></div>
       <div class="card"><h2>Ce que vos dossiers et vos bilans ont appris</h2><p class="hint">Hausse médiane observée par famille et par plateau : sur vos dossiers clos (pic face à une demi-heure chargée habituelle) et sur les bilans des pré-alertes dont l'événement a eu lieu (pic face aux mêmes heures des trois semaines précédentes, onglet Bilan de la coordination). Elle remplace la hausse paramétrée dès 3 cas.</p>
         ${learnedRows ? `<div class="scroll"><table class="t"><thead><tr><th>Famille</th><th>Plateau</th><th>Dossiers</th><th>Bilans</th><th>Hausse médiane</th><th></th></tr></thead><tbody>${learnedRows}</tbody></table></div>` : '<p class="empty">Rien encore : il faut des dossiers clos ou des bilans de pré-alertes, avec une famille, un plateau et des KPI importés.</p>'}</div>
       <div class="card"><h2>Calibrer sur votre historique</h2>
         <p>Pour que les hausses soient apprises dès le premier jour : 1) importez l'historique des KPI des plateaux (Coordination, onglet Rapports & Analytics, plusieurs mois si possible) ; 2) listez ci-dessous les épisodes passés que vous connaissez. Chacun devient un dossier historique clos, sans message dans le fil ; la hausse réellement observée est alors mesurée (tableau ci-dessus, 3 épisodes par famille et par plateau).</p>
         <label class="f">Une ligne par épisode : debut;fin;famille;plateaux;titre<textarea class="i" id="h-txt" rows="5" spellcheck="false" placeholder="debut;fin;famille;plateaux;titre&#10;15/01/2026 06:00;16/01/2026 20:00;Demande · tempête;HAB AUTO;Tempête Ingrid&#10;03/03/2026 05:00;04/03/2026 22:00;Demande · grève;TRAV;Grève SNCF"></textarea></label>
-        <div class="row"><button type="button" class="btn" id="h-check">Vérifier</button><span class="hint">Familles : celles des faisceaux (ex. « Demande · tempête »). Plateaux : codes séparés par des espaces.</span></div>
+        <div class="row"><button type="button" class="btn" id="h-check">Vérifier</button><span class="hint">Familles : celles des scénarios (ex. « Demande · tempête »). Plateaux : codes séparés par des espaces.</span></div>
         <div id="h-prev"></div></div>
       <datalist id="fam-dl">${((S.org.settings || {}).families || []).map(f => `<option value="${esc(f)}">`).join('')}</datalist>
       ${S.patterns.map(card).join('')}${card({ indicators: [{ label: '', source: 'event', kind: 'prevision', weight: 1 }] })}`;
@@ -534,7 +540,7 @@
         const c = l.split(l.includes(';') ? ';' : ','), a = parseWhen(c[0]), b = parseWhen(c[1]), fam = (c[2] || '').trim(), desks = (c[3] || '').toUpperCase().split(/[\s|,+]+/).filter(Boolean), title = (c.slice(4).join(' ') || '').trim() || fam;
         const err = [];
         if (!a || !b) err.push('date illisible'); else if (b <= a) err.push('fin avant début'); else if (b > new Date()) err.push('épisode pas terminé');
-        if (fam.length < 3) err.push('famille manquante'); else if (fams.size && !fams.has(fam)) err.push('famille inconnue des faisceaux (acceptée, mais rien ne l\'utilisera)');
+        if (fam.length < 3) err.push('famille manquante'); else if (fams.size && !fams.has(fam)) err.push('famille inconnue des scénarios (acceptée, mais rien ne l\'utilisera)');
         if (!desks.some(d => codes.has(d))) err.push('aucun plateau reconnu');
         return { n: i + 1, a, b, fam, desks: desks.filter(d => codes.has(d)), title, err, block: err.some(e => !e.startsWith('famille inconnue')) };
       });
@@ -546,7 +552,7 @@
         for (const r of ok) await A.rpc('ops_import_episode', { p_org: S.org.id, p_title: r.title, p_family: r.fam, p_desks: r.desks, p_start: r.a.toISOString(), p_end: r.b.toISOString() });
       }, `${ok.length} épisode(s) historique(s) importé(s) : les hausses apprises sont recalculées.`);
     };
-    $('#seed-p').onclick = ev => act(ev.target, seedCatalog, 'Faisceaux types chargés ; leurs familles sont ajoutées à la liste des familles de dossiers.');
+    $('#seed-p').onclick = ev => act(ev.target, seedCatalog, 'Scénarios types chargés ; leurs familles sont ajoutées à la liste des familles de dossiers.');
     el.onclick = ev => {
       const b = ev.target.closest('button'); if (!b) return;
       const box = b.closest('[data-p]'); if (!box) return;
@@ -555,7 +561,7 @@
       const id = box.dataset.p;
       if (b.hasAttribute('data-del-p')) {
         if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Confirmer'; b.classList.add('bad'); return; }
-        return act(b, () => A.rest(`ops_patterns?id=eq.${q(id)}`, { method: 'DELETE' }), 'Faisceau supprimé.');
+        return act(b, () => A.rest(`ops_patterns?id=eq.${q(id)}`, { method: 'DELETE' }), 'Scénario supprimé.');
       }
       if (!b.hasAttribute('data-save-p')) return;
       const f = k => box.querySelector(`[data-f="${k}"]`), num = (v, d) => v === '' || v == null ? d : Number(v);
@@ -572,7 +578,7 @@
         window_h: num(f('window_h').value, 48), threshold: num(f('threshold').value, 4), indicators, impacts, updated_at: new Date().toISOString() };
       if (!body.name || !body.code) return msg('Nom et code obligatoires.');
       if (!indicators.length) return msg('Au moins un indicateur.');
-      act(b, () => id ? A.rest(`ops_patterns?id=eq.${q(id)}`, { method: 'PATCH', body }) : A.rest('ops_patterns', { method: 'POST', body: Object.assign({ org_id: S.org.id }, body) }), 'Faisceau enregistré.');
+      act(b, () => id ? A.rest(`ops_patterns?id=eq.${q(id)}`, { method: 'PATCH', body }) : A.rest('ops_patterns', { method: 'POST', body: Object.assign({ org_id: S.org.id }, body) }), 'Scénario enregistré.');
     };
   }
 
@@ -580,7 +586,7 @@
   function renderRaci(el) {
     const st = S.raciState, get = (step) => S.raci.find(r => r.state === st && r.step === step) || {};
     const funcs = [...new Set(S.members.map(m => m.function).filter(Boolean))];
-    el.innerHTML = `<div class="card"><h2>Matrice de responsabilités</h2>
+    el.innerHTML = `<div class="card"><h2>Qui fait quoi (matrice RACI)</h2>
       <p class="hint">Qui exécute (R), qui valide (A), qui est consulté (C) et qui est informé (I), à chaque étape du workflow et pour chaque état : les autorités changent avec la gravité. Saisir des fonctions, pas des noms de personnes.</p>
       <div class="seg" id="raci-st" style="margin-bottom:10px">${Object.entries(STATES).map(([k, n]) => `<button data-st="${k}" aria-pressed="${k === st}">${k} · ${n}</button>`).join('')}</div>
       <datalist id="funcs">${funcs.map(f => `<option value="${esc(f)}">`).join('')}</datalist>

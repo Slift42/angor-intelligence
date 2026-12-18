@@ -16,7 +16,16 @@
   const STATUS = { new: 'nouveau', watch: 'surveillé', qualified: 'dossier', ignored: 'écarté' };
   const DIMS = { demande: 'Demande (afflux d\'appels)', capacite: 'Capacité (moyens réduits)', combinee: 'Combinée' };
   const SOURCES = ['Indicateur interne', 'Superviseur de plateau', 'Prestataire', 'Client ou partenaire', 'Autorités', 'Autre'];
-  const TABS = { signals: 'Signaux', antic: 'Anticipation', bilan: 'Bilan', kpi: 'Rapports & Analytics', angor: 'Veille Angor', manual: 'Saisie manuelle', cases: 'Dossiers ouverts' };
+  // v0.133 : une phrase sous les onglets dit ce qu'on fait dans l'onglet ouvert
+  const TAB_HELP = {
+    signals: 'Tout ce qui vient d\'être signalé ou détecté et attend une décision : l\'ignorer, le surveiller ou ouvrir un dossier.',
+    cases: 'Les perturbations prises en charge : état (B à E), responsable, leviers activés, fil de discussion et bilan à la clôture.',
+    antic: 'Les hausses d\'appels que vos scénarios prévoient pour les prochains jours, plateau par plateau, à partir des indices faibles.',
+    manual: 'Notez un fait observé ou annoncé (appel d\'un client, alerte d\'un prestataire…) : il rejoint les signaux à trier.',
+    angor: 'Les événements de la carte Angor dans vos pays suivis : choisissez ceux à transformer en signaux.',
+    bilan: 'Ce que les pré-alertes passées annonçaient, ce qui est vraiment arrivé et l\'impact mesuré sur vos plateaux.',
+    kpi: 'Alertes envoyées et retours des plateaux, plateau par plateau : choisissez le plateau dans le menu.' };
+  const TABS = { signals: 'Signaux à trier', cases: 'Dossiers en cours', antic: 'Pics d\'appels prévus', manual: 'Signaler un fait', angor: 'Événements Angor à importer', bilan: 'Bilan des prévisions', kpi: 'Rapports & Analytics' };   // v0.133 : intitulés explicites
   const S = { me: null, rank: 0, orgs: [], roles: {}, org: null, desks: [], signals: [], cases: [], tab: 'signals', filter: 'open', sel: null, timer: null };
 
   function msg(text, kind) { const el = $('#m'); if (el) el.innerHTML = text ? `<div class="msg ${kind || 'err'}">${esc(text)}</div>` : ''; }
@@ -70,13 +79,14 @@
         <span class="hint">${S.cases.length} dossier(s) ouvert(s) · ${n} signal(aux) nouveau(x) · votre rôle : ${esc(({ 5: 'administrateur', 4: 'coordinateur', 3: 'superviseur', 2: 'agent', 1: 'lecteur' })[S.rank] || '—')}</span></div>
         ${S.orgs.length > 1 ? `<select class="i" id="org" aria-label="Organisation" style="width:auto">${S.orgs.map(o => `<option value="${esc(o.id)}" ${o.id === S.org.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select>` : ''}</div></div>
       <div class="tabs" role="tablist">${Object.entries(TABS).map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${l}${k === 'signals' && n ? `<span class="badge">${n}</span>` : ''}${k === 'cases' && S.cases.length ? `<span class="badge">${S.cases.length}</span>` : ''}</button>`).join('')}</div>
+      <p class="tab-help">${esc(TAB_HELP[S.tab] || '')}</p>
       <div id="m"></div><div id="body"></div>`;
     main.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; history.replaceState(null, '', '#' + S.tab); render(); } };
     if ($('#org')) $('#org').onchange = async ev => { S.org = S.orgs.find(o => o.id === ev.target.value); store('angor-ops-org', S.org.id); S.sel = null; AN.loaded = null; BL.loaded = null; await loadOrg(); render(); };
     ({ signals: renderSignals, antic: renderAntic, bilan: renderBilan, kpi: renderAlertKpi, angor: renderAngor, manual: renderManual, cases: renderCases })[S.tab]();
   }
 
-  /* ------------------------------------------------ anticipation (lot 6) : faisceaux d'indicateurs faibles */
+  /* ------------------------------------------------ anticipation (lot 6) : scénarios d'indicateurs faibles */
   const LEVEL = { alert: ['Pré-alerte', 'E'], watch: ['À surveiller', 'C'], calm: ['Calme', 'A'] };
   const AN = { loaded: null, patterns: [], learned: [], kpi: [], levers: [], open: {} };
   async function loadAntic() {
@@ -114,10 +124,10 @@
   }
   async function renderAntic() {
     if (!window.AngorAnticipation) { $('#body').innerHTML = '<div class="card"><p>Module d\'anticipation absent.</p></div>'; return; }
-    if (AN.loaded !== S.org.id) { $('#body').innerHTML = '<div class="card"><p class="hint">Calcul des faisceaux…</p></div>'; try { await loadAntic(); } catch (e) { msg(e.message); } }
+    if (AN.loaded !== S.org.id) { $('#body').innerHTML = '<div class="card"><p class="hint">Calcul des scénarios…</p></div>'; try { await loadAntic(); } catch (e) { msg(e.message); } }
     const xs = anticIndices(), opts = { desks: S.desks.filter(d => d.active), kpi: AN.kpi, learned: AN.learned, levers: AN.levers };
     const res = AN.patterns.map(p => window.AngorAnticipation.evaluate(p, xs, opts)).sort((a, b) => (b.score / b.threshold) - (a.score / a.threshold));
-    // un seul signal d'anticipation par faisceau, ou par famille (même scénario : faisceau type et faisceau composé)
+    // un seul signal d'anticipation par scénario, ou par famille (même scénario : scénario type et scénario composé)
     const taken = p => S.signals.find(s => (s.source === 'Anticipation · ' + p.code || (p.family && String(s.source || '').startsWith('Anticipation · ') && s.family === p.family))
       && ['new', 'watch', 'qualified'].includes(s.status) && Date.now() - new Date(s.created_at) < (p.window_h || 48) * 3600000);
     const whyList = w => w && w.length ? `<div class="meta" style="margin-left:10px">Pourquoi : ${w.map(esc).join('<br>')}</div>` : '';
@@ -137,10 +147,10 @@
     };
     const row = x => `<div class="ev"><div><div class="meta">${kindBadge(x)} ${esc(x.source)}${x.country ? ' · ' + esc(x.country) : ''}${x.place ? ' · ' + esc(x.place) : ''}</div><div style="font-size:14px">${esc(x.label)}</div></div><span class="meta">${x.kind === 'prevision' ? when(x.at) : hm(x.at)}</span></div>`;
     $('#body').innerHTML = `<div class="card"><h2>Anticipation des pics d'activité</h2>
-        <p class="hint">Chaque faisceau additionne des indicateurs faibles (vigilances, annonces, agenda, signaux internes, hausse naissante d'un plateau). Les faisceaux « composés » suivent une chaîne de risque : conditions prévues réunies au même lieu, dans la même fenêtre (rafales, pluie puis gel, brouillard…), avec le pourquoi critère par critère (carte : <a href="risques.html">Risques à venir</a>). Un indice seul met « à surveiller » ; plusieurs indices qui convergent déclenchent la pré-alerte. La hausse attendue est apprise dès 3 cas sur vos dossiers passés et sur les hausses mesurées après chaque pré-alerte (onglet Bilan), sinon elle vient du paramétrage (back-office, onglet Faisceaux).</p>
+        <p class="hint">Chaque scénario additionne des indicateurs faibles (vigilances, annonces, agenda, signaux internes, hausse naissante d'un plateau). Les scénarios « composés » suivent une chaîne de risque : conditions prévues réunies au même lieu, dans la même fenêtre (rafales, pluie puis gel, brouillard…), avec le pourquoi critère par critère (carte : <a href="risques.html">Risques à venir</a>). Un indice seul met « à surveiller » ; plusieurs indices qui convergent déclenchent la pré-alerte. La hausse attendue est apprise dès 3 cas sur vos dossiers passés et sur les hausses mesurées après chaque pré-alerte (onglet Bilan), sinon elle vient du paramétrage (back-office, onglet Scénarios).</p>
         ${settings().auto_anticipation ? '<div class="msg info">Anticipation automatique active : le robot crée les signaux de pré-alerte toutes les 30 minutes' + (((settings().alert_emails || []).length || Object.keys(settings().desk_emails || {}).length) ? ' et les envoie par e-mail aux listes de diffusion' : '') + '.</div>' : ''}
         ${limited ? '<div class="msg warn">Données détaillées indisponibles : seuls les événements publics sont lus (pas le fil ni l\'agenda).</div>' : ''}
-        ${!AN.patterns.length ? '<div class="msg info">Aucun faisceau paramétré : back-office → Faisceaux → « Charger les faisceaux types ».</div>' : ''}</div>
+        ${!AN.patterns.length ? '<div class="msg info">Aucun scénario paramétré : Réglages → Scénarios & plan de réponse → « Charger les scénarios types ».</div>' : ''}</div>
       <div style="display:grid;gap:14px">${res.map(card).join('')}</div>
       <div class="split"><div class="card"><h2>Ce qui pourrait arriver (${prev.length})</h2>${prev.slice(0, 60).map(row).join('') || '<p class="empty">Aucune prévision.</p>'}</div>
         <div class="card"><h2>Ce qui est arrivé, 24 h (${done.length})</h2>${done.slice(0, 60).map(row).join('') || '<p class="empty">Aucun fait récent.</p>'}</div></div>`;
@@ -188,7 +198,7 @@
     const cell = v => { const x = v == null ? '' : String(v); return [q2, ';', '\n'].some(c => x.includes(c)) ? q2 + x.split(q2).join(q2 + q2) + q2 : x; };
     const day = d => d ? String(d).slice(0, 16).replace('T', ' ') : '';
     const num = n => n == null || !Number.isFinite(+n) ? '' : String(Math.round(+n * 10) / 10).replace('.', ',');
-    const rows = [['date', 'faisceau', 'debut', 'fin', 'plateau', 'hausse_annoncee_pct', 'hausse_mesuree_pct', 'valeur_pic', 'valeur_habituelle',
+    const rows = [['date', 'scenario', 'debut', 'fin', 'plateau', 'hausse_annoncee_pct', 'hausse_mesuree_pct', 'valeur_pic', 'valeur_habituelle',
       'avance_h', 'impact', 'evenement', 'lieux', 'retour_plateau', 'impact_selon_plateau', 'bilan']];
     BL.sigs.forEach(s => {
       const ev = s.evidence, o = ev.outcome || {}, f = o.facts || {}, name = BL.names[ev.pattern] || ev.pattern;
@@ -214,8 +224,8 @@
     if (!rows.length) return '';
     const admin = S.rank >= 5;
     return `<div class="card"><h2>Recalage des seuils</h2>
-      <p class="hint">Proposé à partir des bilans mesurés sur les KPI et des retours des plateaux (au moins ${window.AngorAnticipation.RECAL_MIN} bilans mesurés par faisceau). Rien n'est changé sans votre accord ; un seuil plus haut = moins de pré-alertes, plus bas = plus tôt.</p>
-      <div class="scroll"><table class="t"><thead><tr><th>Faisceau</th><th>Bilans mesurés</th><th>Impact confirmé</th><th>Seuil</th><th>Proposition</th><th></th></tr></thead><tbody>
+      <p class="hint">Proposé à partir des bilans mesurés sur les KPI et des retours des plateaux (au moins ${window.AngorAnticipation.RECAL_MIN} bilans mesurés par scénario). Rien n'est changé sans votre accord ; un seuil plus haut = moins de pré-alertes, plus bas = plus tôt.</p>
+      <div class="scroll"><table class="t"><thead><tr><th>Scénario</th><th>Bilans mesurés</th><th>Impact confirmé</th><th>Seuil</th><th>Proposition</th><th></th></tr></thead><tbody>
       ${rows.map(r => `<tr><td>${esc(r.name)}</td><td>${r.measured}</td><td>${pctOf(r.confirmed, r.measured)}</td><td>${fmtN(r.threshold)}</td>
         <td>${r.proposed != null ? `<strong>${fmtN(r.threshold)} → ${fmtN(r.proposed)}</strong> <span class="meta">${esc(r.reason)}</span>` : `<span class="meta">${esc(r.reason)}</span>`}</td>
         <td>${r.proposed != null && admin && r.id ? `<button class="btn small" data-recal="${esc(r.id)}" data-thr="${r.proposed}">Appliquer</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
@@ -266,9 +276,9 @@
         ${BL.sigs.length ? `<div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap;align-items:center"><label class="meta" for="bl-desk">Export pour</label>
           <select id="bl-desk"><option value="">tous les plateaux</option>${[...new Set(BL.sigs.flatMap(s => (s.evidence.impacts || []).map(i => i.desk)))].sort().map(k => `<option>${esc(k)}</option>`).join('')}</select>
           <button class="btn" id="bl-csv">Exporter le bilan (CSV)</button><span class="meta" id="bl-csv-st"></span></div>` : ''}
-        ${!settings().auto_anticipation ? '<div class="msg info">Le bilan est écrit par le robot de collecte : activez l\'anticipation automatique (back-office, onglet Organisation).</div>' : ''}</div>
+        ${!settings().auto_anticipation ? '<div class="msg info">Le bilan est écrit par le robot de collecte : activez l\'anticipation automatique (Réglages, onglet Organisation & e-mails).</div>' : ''}</div>
       ${recalCard()}
-      ${done.length ? `<div class="card"><h2>Par faisceau</h2><div class="scroll"><table class="t"><thead><tr><th>Faisceau</th><th>Bilans</th><th>Événement constaté</th><th>Impact confirmé</th><th>Avance médiane</th><th>Retours</th></tr></thead><tbody>
+      ${done.length ? `<div class="card"><h2>Par scénario</h2><div class="scroll"><table class="t"><thead><tr><th>Scénario</th><th>Bilans</th><th>Événement constaté</th><th>Impact confirmé</th><th>Avance médiane</th><th>Retours</th></tr></thead><tbody>
         ${Object.entries(byPat).sort((a, b) => b[1].length - a[1].length).map(([k, xs]) => `<tr><td>${esc(BL.names[k] || k)}</td>${tally(xs)}</tr>`).join('')}</tbody></table></div></div>
       <div class="card"><h2>Par plateau</h2><div class="scroll"><table class="t"><thead><tr><th>Plateau</th><th>Annonces</th><th>Impact confirmé</th><th>Hausse annoncée (médiane)</th><th>Hausse mesurée (médiane)</th><th>Avance médiane</th><th>Retours</th></tr></thead><tbody>
         ${Object.entries(byDesk).sort((a, b) => b[1].length - a[1].length).map(deskRow).join('')}</tbody></table></div></div>` : ''}
@@ -287,7 +297,7 @@
 
   /* ------------------------------------------------ v0.90 : tableau de bord « KPI alertes » (rendu : docs/kpi-lib.js)
      Lu en direct avec le compte du membre (tout membre, lecteur compris : lien coordination.html#kpi). v0.91 : la même
-     vue est partageable hors Angor par un lien de lecture seule secret (back-office → Organisation → partage). */
+     vue est partageable hors Angor par un lien de lecture seule secret (Réglages → Organisation & e-mails → partage). */
   const KP = { loaded: null, days: 90, sigs: [], fb: [], names: {}, desk: '' };   // v0.128 : desk = périmètre du menu
   async function loadAlertKpi() {
     const o = q(S.org.id), since = q(new Date(Date.now() - KP.days * 86400000).toISOString());
@@ -308,7 +318,7 @@
     try { const k = localStorage.getItem('angor-kpi-desk'); if (k != null && KP.desk === '' && (k === 'general' || S.desks.some(d => d.id === k))) KP.desk = k; } catch (e) { /* */ }
     window.AngorKpi.render($('#body'), { sigs: KP.sigs, fb: KP.fb, names: KP.names, desks: S.desks, days: KP.days, auto: !!settings().auto_anticipation, desk: KP.desk,
       onDesk: v => { KP.desk = v; try { localStorage.setItem('angor-kpi-desk', v); } catch (e) { /* */ } renderAlertKpi(); },
-      note: 'Visible par tous les membres de l\'organisation, lecteurs compris (lien : coordination.html#kpi).' + (S.rank >= 5 ? ' Pour le montrer hors Angor : back-office → Organisation → lien de partage.' : ''),
+      note: 'Visible par tous les membres de l\'organisation, lecteurs compris (lien : coordination.html#kpi).' + (S.rank >= 5 ? ' Pour le montrer hors Angor : Réglages → Organisation & e-mails → lien de partage.' : ''),
       onDays: d => { KP.days = d; renderAlertKpi(); } });
     // v0.125 : import des KPI des plateaux, venu du back-office (écriture réservée aux administrateurs, rang 5)
     if (S.rank >= 5 && window.AngorKpiImport) {
@@ -336,7 +346,7 @@
     const c = s.case_id && S.cases.find(x => x.id === s.case_id);
     const head = `<div class="meta">${hm(s.created_at)} · ${esc(s.source)}${s.angor_event ? ' · événement Angor' : ''}</div><h2 style="margin:4px 0 6px"><span translate="no">${esc(s.title)}</span></h2>
       <p class="hint">${[s.nature === 'prevision' ? 'prévision' + (s.expected_at ? ', attendue ' + hm(s.expected_at) : '') : 'fait survenu', s.place, s.desk_id && 'plateau ' + deskName(s.desk_id), s.dimension && DIMS[s.dimension], s.family].filter(Boolean).map(esc).join(' · ')}</p>
-      ${s.evidence && s.evidence.indicators ? `<details><summary class="hint">Indices du faisceau (${esc(s.evidence.score)} / ${esc(s.evidence.threshold)})${s.evidence.auto ? ' · créé automatiquement par le robot' : ''}</summary><ul style="margin:4px 0;padding-left:18px">${s.evidence.indicators.map(i => `<li>${esc(i.label)}<div class="meta">${(i.items || []).map(x => esc(x.source + ' · ' + x.label) + (x.why && x.why.length ? '<br>Pourquoi : ' + x.why.map(esc).join('<br>') : '')).join('<br>')}</div></li>`).join('')}</ul>
+      ${s.evidence && s.evidence.indicators ? `<details><summary class="hint">Indices du scénario (${esc(s.evidence.score)} / ${esc(s.evidence.threshold)})${s.evidence.auto ? ' · créé automatiquement par le robot' : ''}</summary><ul style="margin:4px 0;padding-left:18px">${s.evidence.indicators.map(i => `<li>${esc(i.label)}<div class="meta">${(i.items || []).map(x => esc(x.source + ' · ' + x.label) + (x.why && x.why.length ? '<br>Pourquoi : ' + x.why.map(esc).join('<br>') : '')).join('<br>')}</div></li>`).join('')}</ul>
         <div class="meta">${(s.evidence.impacts || []).map(i => `${esc(i.desk)} : +${esc(i.uplift)} %${i.gap > 0 ? ', manque ≈ ' + esc(i.gap) + ' appels / 30 min' : ''}`).join(' · ')}</div></details>` : ''}`;
     if (s.status === 'qualified') return head + `<div class="msg info">Rattaché au dossier ${c ? `<strong>${esc(c.ref)}</strong>, état <span class="state ${esc(c.state)}">${esc(c.state)}</span> ${esc(STATES[c.state])}` : '(clos)'}. </div>${c ? `<button class="btn primary" data-open-case="${esc(c.id)}">Suivre le dossier</button>` : ''}`;
     if (S.rank < 3) return head + '<p class="hint">La qualification est réservée aux superviseurs, coordinateurs et administrateurs.</p>';
@@ -374,7 +384,7 @@
     const V = window.AngorVault, st = settings(), evs = angorEvents();
     const limited = V && V.mode === 'guest';
     $('#body').innerHTML = `<div class="card"><h2>Événements Angor à transformer en signaux</h2>
-      <p class="hint">Pays suivis : ${esc((st.watch_countries || ['FR']).join(', '))} · gravité ${st.watch_min_severity || 2} et plus · 72 dernières heures. Réglages dans le back-office (onglet Organisation). Un événement déjà importé n'est plus proposé.</p>
+      <p class="hint">Pays suivis : ${esc((st.watch_countries || ['FR']).join(', '))} · gravité ${st.watch_min_severity || 2} et plus · 72 dernières heures. Réglages dans le back-office (onglet Organisation & e-mails). Un événement déjà importé n'est plus proposé.</p>
       ${limited ? '<div class="msg warn">Données détaillées indisponibles (compte non validé ou données pas encore publiées) : liste réduite aux événements publics.</div>' : ''}
       ${S.rank < 3 ? '<div class="msg info">La création de signaux est réservée aux superviseurs, coordinateurs et administrateurs.</div>' : ''}
       ${evs.length ? evs.map(e => `<div class="ev"><div><div class="meta">${hm(e.date)} · ${esc(catLabel(e.category))} · <span class="sev s${+e.severity || 0}">gravité ${+e.severity || '?'}</span>${e.source ? ' · ' + esc(e.source) : ''}</div>
@@ -455,7 +465,7 @@
     if (C.c) await loadKpi();
   }
   /* KPI du plateau (lot 4) : dernière demi-heure face aux seuils, courbe reçus / traités face à la capacité normale et à
-     la capacité attendue avec les leviers activés. Données : ops_kpi_points (import CSV du back-office, puis connecteur). */
+     la capacité attendue avec les leviers activés. Données : ops_kpi_points (import CSV, puis connecteur). */
   function caseDesks() { const ids = (C.c.desk_ids || []).length ? C.c.desk_ids : S.desks.filter(d => d.active).map(d => d.id); return S.desks.filter(d => ids.includes(d.id)); }
   async function loadKpi() {
     const ds = caseDesks(); if (!ds.length) { C.kpi = []; return; }
@@ -561,7 +571,7 @@
       return `<div class="ev"><div><div style="font-weight:600">${esc(l.name)}</div><div class="meta">${l.capacity_gain != null ? `+${esc(l.capacity_gain)} appels / 30 min · ` : ''}${esc((cl && cl.owner_function) || l.owner_function || '')}${early ? ` · prévu à partir de l'état ${esc(l.min_state)}` : ''}</div></div>
         <div class="row">${s ? `<span class="st ${s === 'active' ? 'qualified' : s === 'proposed' ? 'watch' : 'ignored'}">${LEV[s]}</span>` : ''}
         ${can ? (s === 'active' ? `<button class="btn small" data-lev="${esc(l.id)}" data-to="released">Lever</button>` : `${s !== 'proposed' ? `<button class="btn small" data-lev="${esc(l.id)}" data-to="proposed">Proposer</button>` : ''}<button class="btn small ${s === 'proposed' ? 'ok' : ''}" data-lev="${esc(l.id)}" data-to="active">Activer</button>`) : ''}</div></div>`; }).join('')
-      : '<p class="empty">Aucun levier au catalogue (back-office → Leviers).</p>'}`);
+      : '<p class="empty">Aucun levier au catalogue (Réglages → Scénarios & plan de réponse).</p>'}`);
     const r = s => C.raci.find(x => x.state === c.state && x.step === s);
     paint('#c-raci', `<h2>Qui fait quoi · état ${esc(c.state)}</h2>${C.raci.some(x => x.state === c.state) ? `<div class="scroll"><table class="t"><thead><tr><th>Étape</th><th>R · exécute</th><th>A · valide</th><th>C · consulté</th><th>I · informé</th></tr></thead><tbody>
       ${STEPS.map(([n], i) => { const x = r(i + 1) || {}; return `<tr><td><strong>${i + 1}. ${esc(n)}</strong></td>${['r', 'a', 'c', 'i'].map(k => `<td>${esc(x[k] || '—')}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`

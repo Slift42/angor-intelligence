@@ -54,7 +54,7 @@ def test_back_office_des_operations():
     # v0.125 : l'import des KPI est passé dans la Coordination (docs/coordination-kpi-import.js)
     imp = (root / "docs" / "coordination-kpi-import.js").read_text(encoding="utf-8")
     assert "on_conflict=desk_id,at" in imp and "resolution=merge-duplicates" in imp   # tranche réimportée = remplacée
-    assert "Leviers, RACI et faisceaux" in js and "renderKpi" not in js
+    assert "Scénarios & plan de réponse" in js and "renderKpi" not in js   # v0.133 : intitulés explicites
     assert "coordination-kpi-import.js?v=" in (root / "docs" / "coordination.html").read_text(encoding="utf-8")
     html = (root / "docs" / "coordination-admin.html").read_text(encoding="utf-8")
     assert 'name="robots" content="noindex"' in html and "coordination-admin.js?v=" in html
@@ -230,3 +230,18 @@ console.log(JSON.stringify({ level: r.level, composed: r.composed, other: A.isCo
     assert "chains: window.VS_CHAINS" in js and "s.family === p.family" in js
     assert "chains.js" in (root / "docs" / "coordination.html").read_text(encoding="utf-8")
     assert "chain: 'Chaîne de risque'" in (root / "docs" / "coordination-admin.js").read_text(encoding="utf-8")
+
+
+def test_intitules_explicites_v0133():
+    root = Path(__file__).resolve().parents[1]
+    co = (root / "docs" / "coordination.js").read_text(encoding="utf-8")
+    ad = (root / "docs" / "coordination-admin.js").read_text(encoding="utf-8")
+    for t in ("'Signaux à trier'", "'Dossiers en cours'", "'Pics d\\'appels prévus'", "'Signaler un fait'", "'Événements Angor à importer'",
+              "'Bilan des prévisions'", "'Rapports & Analytics'"):
+        assert t in co, t
+    for t in ("'Organisation & e-mails'", "'Équipe & droits'", "'Plateaux & destinataires'", "'Scénarios & plan de réponse'"):
+        assert t in ad, t
+    assert "TAB_HELP[S.tab]" in co and "TAB_HELP[S.tab]" in ad          # une phrase d'aide sous chaque onglet
+    for f in ("coordination.js", "coordination-admin.js", "coordination-tips.js", "kpi-lib.js"):
+        s = (root / "docs" / f).read_text(encoding="utf-8")
+        assert "faisceau" not in s.lower(), f                           # jargon retiré de l'interface
