@@ -298,25 +298,33 @@
   /* ------------------------------------------------ v0.90 : tableau de bord « KPI alertes » (rendu : docs/kpi-lib.js)
      Lu en direct avec le compte du membre (tout membre, lecteur compris : lien coordination.html#kpi). v0.91 : la même
      vue est partageable hors Angor par un lien de lecture seule secret (Réglages → Organisation & e-mails → partage). */
-  const KP = { loaded: null, days: 90, sigs: [], fb: [], names: {}, desk: '' };   // v0.128 : desk = périmètre du menu
+  const KP = { loaded: null, days: 90, sigs: [], fb: [], names: {}, desk: '', kind: 'prealert', sigsE: [], fbAll: [] };   // v0.128 : desk ; v0.135 : kind
   async function loadAlertKpi() {
     const o = q(S.org.id), since = q(new Date(Date.now() - KP.days * 86400000).toISOString());
     const [sigs, pats] = await Promise.all([
       A.rest(`ops_signals?select=id,source,title,created_at,expected_at,evidence,status,family&org_id=eq.${o}&nature=eq.prevision&source=like.Anticipation*&created_at=gte.${since}&order=created_at.asc&limit=3000`),
       A.rest(`ops_patterns?select=code,name&org_id=eq.${o}`)]);
-    let fb = [];
+    let fb = [], evs = [];
     try { fb = await A.rest(`ops_signal_feedback?select=signal_id,desk_id,verdict,impact,comment,sent_at,answered_at&org_id=eq.${o}&sent_at=gte.${since}&limit=5000`); } catch (e) { /* table pas encore créée */ }
+    try {   // v0.135 : alertes événements des plateaux (veille/coordination_events.py), groupées par risque
+      evs = await A.rest(`ops_signals?select=id,source,title,created_at,evidence,status,family&org_id=eq.${o}&source=eq.${q('Alerte Angor')}&created_at=gte.${since}&order=created_at.asc&limit=3000`);
+    } catch (e) { evs = []; }
     KP.sigs = sigs.filter(s => s.evidence && s.evidence.pattern);
-    const ids = new Set(KP.sigs.map(s => s.id));
-    KP.fb = fb.filter(f => ids.has(f.signal_id));   // e-mails d'essai (v0.89) exclus
+    KP.sigsE = evs.filter(s => s.evidence && s.evidence.category).map(s => Object.assign(s, { evidence: Object.assign({}, s.evidence, { pattern: 'risk:' + s.evidence.category }) }));
+    const ids = new Set([...KP.sigs, ...KP.sigsE].map(s => s.id));
+    KP.fbAll = fb.filter(f => ids.has(f.signal_id));   // e-mails d'essai (v0.89) exclus
     KP.names = Object.fromEntries(pats.map(p => [p.code, p.name]));
+    const R = window.AngorRisks; if (R) Object.keys(R.RISKS).forEach(k => { KP.names['risk:' + k] = R.name(k); });
     KP.loaded = S.org.id + ':' + KP.days;
   }
   async function renderAlertKpi() {
     if (!window.AngorKpi) { $('#body').innerHTML = '<div class="card"><p>Module des KPI absent.</p></div>'; return; }
     if (KP.loaded !== S.org.id + ':' + KP.days) { $('#body').innerHTML = '<div class="card"><p class="hint">Chargement des indicateurs…</p></div>'; try { await loadAlertKpi(); } catch (e) { msg(e.message); return; } }
     try { const k = localStorage.getItem('angor-kpi-desk'); if (k != null && KP.desk === '' && (k === 'general' || S.desks.some(d => d.id === k))) KP.desk = k; } catch (e) { /* */ }
-    window.AngorKpi.render($('#body'), { sigs: KP.sigs, fb: KP.fb, names: KP.names, desks: S.desks, days: KP.days, auto: !!settings().auto_anticipation, desk: KP.desk,
+    try { const k = localStorage.getItem('angor-kpi-kind'); if (k === 'events' || k === 'prealert') KP.kind = k; } catch (e) { /* */ }
+    const list = KP.kind === 'events' ? KP.sigsE : KP.sigs, lid = new Set(list.map(s => s.id));
+    window.AngorKpi.render($('#body'), { sigs: list, fb: KP.fbAll.filter(f => lid.has(f.signal_id)), names: KP.names, desks: S.desks, days: KP.days, auto: !!settings().auto_anticipation, desk: KP.desk, kind: KP.kind,
+      onKind: v => { KP.kind = v; try { localStorage.setItem('angor-kpi-kind', v); } catch (e) { /* */ } renderAlertKpi(); },
       onDesk: v => { KP.desk = v; try { localStorage.setItem('angor-kpi-desk', v); } catch (e) { /* */ } renderAlertKpi(); },
       note: 'Visible par tous les membres de l\'organisation, lecteurs compris (lien : coordination.html#kpi).' + (S.rank >= 5 ? ' Pour le montrer hors Angor : Réglages → Organisation & e-mails → lien de partage.' : ''),
       onDays: d => { KP.days = d; renderAlertKpi(); } });

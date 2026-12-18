@@ -44,7 +44,7 @@ from urllib.parse import quote
 
 import requests
 
-from . import coordination_bilan
+from . import coordination_bilan, coordination_events
 from . import model
 from .accounts import headers
 from .config import redact, secret
@@ -536,14 +536,23 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
     for org in every:   # v0.89 : e-mail d'essai demandé depuis le back-office (avec ou sans anticipation automatique)
         if test_due(org.get("settings") or {}, now):
             send_test(db, org, now, log)
+    ev_created = ev_sent = 0
+    for org in every:   # v0.135 : alertes événements des plateaux (avec ou sans anticipation automatique)
+        try:
+            c, n = coordination_events.run_org(db, org, payload.get("events"), now, log, profile=desk_profile, lang_of=list_lang,
+                                               send=send_email, new_token=new_token, site=SITE,
+                                               verdicts={k: TXT[k]["verdicts"] for k in TXT})
+            ev_created, ev_sent = ev_created + c, ev_sent + n
+        except Exception as exc:
+            log(f"  Coordination « {org.get('name')} » : alertes événements impossibles ({type(exc).__name__}: {redact(str(exc))[:120]})")
     orgs = [o for o in every if (o.get("settings") or {}).get("auto_anticipation")]
     if not orgs:
-        return {"orgs": 0, "alerts": 0, "created": 0, "notified": 0, "emails": 0, "bilans": 0}
+        return {"orgs": 0, "alerts": 0, "created": 0, "notified": 0, "emails": 0, "bilans": 0, "event_alerts": ev_created, "event_emails": ev_sent}
     if not ENGINE.exists() or not (node or shutil.which("node")):
         log("  Coordination : node absent, anticipation automatique sautée")
         return None
     data, cal = _data(payload), _calendar(agenda_events)
-    out = {"orgs": len(orgs), "alerts": 0, "created": 0, "notified": 0, "emails": 0, "bilans": 0}
+    out = {"orgs": len(orgs), "alerts": 0, "created": 0, "notified": 0, "emails": 0, "bilans": 0, "event_alerts": ev_created, "event_emails": ev_sent}
     chains = _chains(chains_path or CHAINS)
     incidents = None
     for org in orgs:

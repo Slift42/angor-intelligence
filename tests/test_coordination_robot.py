@@ -106,7 +106,7 @@ def test_pre_alerte_cree_un_signal_et_previent_une_fois(monkeypatch):
 def test_sans_organisation_volontaire_rien_ne_se_passe():
     db = FakeBase(auto=False)
     out = coordination.run(PAYLOAD, [], {}, lambda *_: None, now=NOW, base=db)
-    assert out == {"orgs": 0, "alerts": 0, "created": 0, "notified": 0, "emails": 0, "bilans": 0} and not db.posted
+    assert out == {"orgs": 0, "alerts": 0, "created": 0, "notified": 0, "emails": 0, "bilans": 0, "event_alerts": 0, "event_emails": 0} and not db.posted
 
 
 def test_base_absente_ne_bloque_pas_la_collecte():

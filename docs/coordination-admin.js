@@ -281,7 +281,8 @@
     if (p.mode !== 'pick') return 'Automatique (impact annoncé)';
     const names = [...p.bundles.map(bundleName), ...p.families.map(famName), ...p.risks.map(R().name)];
     if (!names.length) return p.legacy ? 'Choix d\'avant la v0.134 : à revoir' : 'Aucun risque choisi';
-    return names.length > 3 ? names.slice(0, 3).join(', ') + ` +${names.length - 3}` : names.join(', ');
+    const txt = names.length > 3 ? names.slice(0, 3).join(', ') + ` +${names.length - 3}` : names.join(', ');
+    return p.events.on ? `${txt} · ${EN() ? 'event alerts' : 'alertes événements'} ≥ ${p.events.min_sev}` : txt;
   }
   const chips = ids => ids.map(r => `<span class="rchip" data-tip-key="risk:${esc(r)}">${esc(R().name(r))}</span>`).join(' ');
   function renderDesks() {
@@ -372,7 +373,10 @@
           ${multi('dk-fam', 'Familles de risques', famOpts(), p.families, false)}
           ${multi('dk-risk', 'Risques un par un', riskOpts(), p.risks, true)}
           <label class="desks"><input type="checkbox" id="dk-impact" ${p.impact ? 'checked' : ''}> Recevoir aussi les pré-alertes de pics d'appels qui annoncent un impact sur ce plateau</label>
-          <p class="hint" id="dk-sum" style="margin:4px 0 0"></p></div>
+          <p class="hint" id="dk-sum" style="margin:4px 0 0"></p>
+          <div class="evbox"><label class="desks"><input type="checkbox" id="dk-ev" ${p.events.on ? 'checked' : ''}> Alertes événements</label>
+            <p class="hint" style="margin:0 0 6px">Un e-mail à chaque nouvel événement de la carte Angor d'un de ces risques, dans les zones du plateau (sans zone choisie : les pays suivis de l'organisation). Avec les mêmes boutons de retour que les pré-alertes.</p>
+            <label class="f" style="max-width:340px">Gravité minimale des alertes événements<select class="i" id="dk-evsev">${[[2, 'Modérée et plus'], [3, 'Élevée et plus'], [4, 'Critique seulement']].map(([v, l]) => `<option value="${v}" ${+p.events.min_sev === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div></div>
         <h3>Zones couvertes</h3>
         <div class="grid2">${multi('dk-reg', 'Régions', Z().regions.map(r => [r.id, EN() ? r.en : r.fr, `${r.countries.length} ${EN() ? 'countries' : 'pays'}`]), p.regions, false)}
           ${multi('dk-cty', 'Pays', Object.keys(Z().countries).map(c => [c, countryName(c), c]), p.countries, true)}</div>
@@ -403,6 +407,7 @@
       if (mode === 'pick' && !R().expand(S.org.settings || {}, pk).length && !dlg.querySelector('#dk-impact').checked) return err('Choisissez au moins un bundle, une famille ou un risque, ou revenez à « Automatique ».');
       const old = ((S.org.settings || {}).desk_alerts || {})[d.id] || {};
       const prof = Object.assign({}, old, pk, { emails: list, mode, impact: mode === 'pick' ? dlg.querySelector('#dk-impact').checked : true,
+        events: { on: mode === 'pick' && dlg.querySelector('#dk-ev').checked, min_sev: +dlg.querySelector('#dk-evsev').value },   // v0.135
         regions: checked(dlg, 'dk-reg'), countries: checked(dlg, 'dk-cty'), patterns: [], sets: [] });   // anciens choix par scénario remplacés
       delete prof.lang; if (dlg.querySelector('#dk-lang').value) prof.lang = dlg.querySelector('#dk-lang').value;
       const btn = dlg.querySelector('[data-save]'); btn.disabled = true;

@@ -2536,5 +2536,22 @@
  "Cochez les risques Angor qui forment cette famille. Un risque peut appartenir à plusieurs familles.": "Tick the Angor risks that make up this family. A risk can belong to several families.",
  "Des familles entières et/ou des risques choisis un par un : le bundle couvre leur union, sans doublon.": "Whole families and/or risks chosen one by one: the bundle covers their union, without duplicates.",
  "Les adresses du plateau ne reçoivent que les alertes qui correspondent à ses risques suivis et à ses zones. La liste générale, elle, reçoit toutes les pré-alertes.": "The desk's addresses only receive the alerts matching its risks followed and its zones. The general list receives every pre-alert.",
- "Automatique : le plateau reçoit les pré-alertes de pics d'appels qui annoncent un impact sur lui. Choisis : il suit des bundles, des familles et/ou des risques Angor (attaque, feu de forêt, inondation…) et reçoit les pré-alertes et, si vous l'activez, les alertes événements qui s'y rapportent.": "Automatic: the desk receives the call-peak pre-alerts that forecast an impact on it. Chosen: it follows bundles, families and/or Angor risks (attack, wildfire, flood…) and receives the related pre-alerts and, if you turn them on, the event alerts."
+ "Automatique : le plateau reçoit les pré-alertes de pics d'appels qui annoncent un impact sur lui. Choisis : il suit des bundles, des familles et/ou des risques Angor (attaque, feu de forêt, inondation…) et reçoit les pré-alertes et, si vous l'activez, les alertes événements qui s'y rapportent.": "Automatic: the desk receives the call-peak pre-alerts that forecast an impact on it. Chosen: it follows bundles, families and/or Angor risks (attack, wildfire, flood…) and receives the related pre-alerts and, if you turn them on, the event alerts.",
+ "Alertes événements": "Event alerts",
+ "Alertes événements Angor": "Angor event alerts",
+ "Alertes événements émises": "Event alerts issued",
+ "Aucune alerte événement sur": "No event alert over",
+ "Critique seulement": "Critical only",
+ "Gravité minimale des alertes événements": "Minimum severity of event alerts",
+ "Par risque": "By risk",
+ "Pré-alertes de pics d'appels": "Call-peak pre-alerts",
+ "Type d'alerte": "Alert type",
+ "Type d'alerte affiché": "Alert type shown",
+ "Un e-mail à chaque nouvel événement de la carte Angor d'un de ces risques, dans les zones du plateau (sans zone choisie : les pays suivis de l'organisation). Avec les mêmes boutons de retour que les pré-alertes.": "An email for every new Angor map event of one of these risks, in the desk's zones (with no zone chosen: the organisation's followed countries). With the same feedback buttons as pre-alerts.",
+ "alertes événements": "event alerts",
+ "event alerts": "event alerts",
+ "jours. Activez « Alertes événements » dans la fenêtre d'un plateau (Réglages → Plateaux & destinataires).": "days. Turn on “Event alerts” in a desk's window (Settings → Desks & recipients).",
+ "événements Angor d'un risque suivi, dans les zones d'un plateau": "Angor events of a followed risk, in a desk's zones",
+ "Seuls les événements au moins aussi graves déclenchent un e-mail au plateau. « Élevée et plus » évite le bruit ; « Modérée et plus » convient à un plateau qui couvre une petite zone.": "Only events at least this severe trigger an email to the desk. “High and above” avoids noise; “Moderate and above” suits a desk covering a small area.",
+ "Coché, le plateau reçoit un e-mail à chaque nouvel événement de la carte Angor d'un risque qu'il suit, dans ses zones, au-dessus du seuil de gravité. Il apparaît aussi dans les signaux à trier.": "Ticked, the desk receives an email for every new Angor map event of a risk it follows, in its zones, above the severity threshold. It also appears in the signals to sort."
 }
