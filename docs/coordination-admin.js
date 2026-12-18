@@ -1,7 +1,7 @@
 /* Angor Coordination – back-office des opérations (v0.33) : organisation, membres et rôles, plateaux et seuils,
    catalogue de leviers, RACI par état, faisceaux d'indicateurs faibles (anticipation). Tables et droits : supabase/coordination.sql.
    v0.125 : leviers, RACI et faisceaux réunis dans un seul onglet ; l'import des KPI des plateaux est passé dans la
-   Coordination (onglet KPI alertes, docs/coordination-kpi-import.js).
+   Coordination (onglet Rapports & Analytics, docs/coordination-kpi-import.js).
    Accès : administrateur des opérations (ops_admin) de l'organisation, ou administrateur Angor. */
 (function () {
   'use strict';
@@ -157,8 +157,8 @@
         <p class="hint" style="margin:4px 0 0">Le robot envoie au prochain passage (30 minutes au plus) un e-mail marqué ESSAI à chaque liste enregistrée, avec de vrais boutons de retour. Les retours d'essai ne comptent pas dans le bilan. Enregistrez d'abord vos listes.</p></div>
       <label class="f">Rappel affiché en tête du fil de discussion<input class="i" id="o-notice" maxlength="300" value="${esc(st.chat_notice || 'Pas de données personnelles de bénéficiaires dans le fil : seulement des faits opérationnels.')}"></label>
       <div class="row"><button class="btn primary">Enregistrer</button></div></form></div>
-      <div class="card" id="kpi-share"><h2>Partager les KPI alertes hors Angor</h2>
-        <p class="hint">Un lien de lecture seule vers le tableau « KPI alertes », pour une personne sans compte Angor (direction, client, partenaire). Il montre seulement les compteurs : pas de titre de signal, de commentaire, d'adresse ni de nom. Le lien n'apparaît qu'une fois, à sa création : copiez-le aussitôt. Vous pouvez le révoquer à tout moment.</p>
+      <div class="card" id="kpi-share"><h2>Partager les rapports hors Angor</h2>
+        <p class="hint">Un lien de lecture seule vers les « Rapports & Analytics », pour une personne sans compte Angor (direction, client, partenaire). Il montre seulement les compteurs : pas de titre de signal, de commentaire, d'adresse ni de nom. Le lien n'apparaît qu'une fois, à sa création : copiez-le aussitôt. Vous pouvez le révoquer à tout moment.</p>
         <form id="f-share" class="row" style="align-items:flex-end"><label class="f" style="margin:0;flex:1 1 220px">Nom du lien (pour vous y retrouver)<input class="i" id="sh-label" maxlength="80" required placeholder="Ex. Direction, Client X"></label>
           <button class="btn primary">Créer un lien</button></form>
         <div id="sh-new"></div><div id="sh-list" class="hint" style="margin-top:8px">Chargement des liens…</div></div>
@@ -411,7 +411,7 @@
       <div class="card"><h2>Ce que vos dossiers et vos bilans ont appris</h2><p class="hint">Hausse médiane observée par famille et par plateau : sur vos dossiers clos (pic face à une demi-heure chargée habituelle) et sur les bilans des pré-alertes dont l'événement a eu lieu (pic face aux mêmes heures des trois semaines précédentes, onglet Bilan de la coordination). Elle remplace la hausse paramétrée dès 3 cas.</p>
         ${learnedRows ? `<div class="scroll"><table class="t"><thead><tr><th>Famille</th><th>Plateau</th><th>Dossiers</th><th>Bilans</th><th>Hausse médiane</th><th></th></tr></thead><tbody>${learnedRows}</tbody></table></div>` : '<p class="empty">Rien encore : il faut des dossiers clos ou des bilans de pré-alertes, avec une famille, un plateau et des KPI importés.</p>'}</div>
       <div class="card"><h2>Calibrer sur votre historique</h2>
-        <p>Pour que les hausses soient apprises dès le premier jour : 1) importez l'historique des KPI des plateaux (Coordination, onglet KPI alertes, plusieurs mois si possible) ; 2) listez ci-dessous les épisodes passés que vous connaissez. Chacun devient un dossier historique clos, sans message dans le fil ; la hausse réellement observée est alors mesurée (tableau ci-dessus, 3 épisodes par famille et par plateau).</p>
+        <p>Pour que les hausses soient apprises dès le premier jour : 1) importez l'historique des KPI des plateaux (Coordination, onglet Rapports & Analytics, plusieurs mois si possible) ; 2) listez ci-dessous les épisodes passés que vous connaissez. Chacun devient un dossier historique clos, sans message dans le fil ; la hausse réellement observée est alors mesurée (tableau ci-dessus, 3 épisodes par famille et par plateau).</p>
         <label class="f">Une ligne par épisode : debut;fin;famille;plateaux;titre<textarea class="i" id="h-txt" rows="5" spellcheck="false" placeholder="debut;fin;famille;plateaux;titre&#10;15/01/2026 06:00;16/01/2026 20:00;Demande · tempête;HAB AUTO;Tempête Ingrid&#10;03/03/2026 05:00;04/03/2026 22:00;Demande · grève;TRAV;Grève SNCF"></textarea></label>
         <div class="row"><button type="button" class="btn" id="h-check">Vérifier</button><span class="hint">Familles : celles des faisceaux (ex. « Demande · tempête »). Plateaux : codes séparés par des espaces.</span></div>
         <div id="h-prev"></div></div>

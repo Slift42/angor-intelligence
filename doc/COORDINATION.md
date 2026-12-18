@@ -113,7 +113,7 @@ est arrivé, avec quel impact »). Journal : « … signal(aux) créé(s) · N e
 `tests/test_coordination_emails.py`.
 
 **Calibrage sur l'historique** : back-office → Faisceaux → « Calibrer sur votre historique ». 1) importer l'historique
-des KPI (Coordination, onglet KPI alertes, plusieurs mois ; v0.125) ; 2) coller les épisodes passés `debut;fin;famille;plateaux;titre`. Chaque épisode
+des KPI (Coordination, onglet Rapports & Analytics, plusieurs mois ; v0.125) ; 2) coller les épisodes passés `debut;fin;famille;plateaux;titre`. Chaque épisode
 devient un dossier `HIST-AAAAMMJJ-xxxx` clos (`ops_import_episode`, back-office seulement ; dates passées, 30 jours au plus,
 plateaux reconnus ; réimport sans doublon ; deux lignes de journal, rien dans le fil). `ops_learned_impacts` mesure alors
 la hausse réelle de chaque épisode (référence : 7 jours avant).
@@ -130,7 +130,7 @@ les indices et les impacts dans `evidence` ; il se qualifie comme les autres (do
 | Leviers, RACI et faisceaux (v0.125) | catalogue des leviers (suppression refusée s'il a servi) ; RACI par état (B à E) et par étape ; scénarios d'anticipation et leurs indicateurs faibles, faisceaux types, hausses apprises, épisodes historiques |
 
 L'import CSV des KPI des plateaux (`plateau;debut;recus;traites;capacite;taux_reponse;attente_moy_s;taux_abandon;file`,
-une ligne par plateau et par demi-heure, tranche existante remplacée) est dans la Coordination, onglet KPI alertes,
+une ligne par plateau et par demi-heure, tranche existante remplacée) est dans la Coordination, onglet Rapports & Analytics (v0.128),
 pour les administrateurs des opérations (v0.125).
 
 **Profil d'alerte d'un plateau (v0.126–v0.127).** Rangé dans `ops_orgs.settings.desk_alerts[id du plateau] =

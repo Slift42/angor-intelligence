@@ -106,3 +106,7 @@ footer.foot-legal a { color: var(--muted); }
 @media (max-width: 600px) { .fn-row { grid-template-columns: minmax(0, 1fr) 4.5rem; } .fn-bar { grid-column: 1 / -1; grid-row: 2; } }
 .kp-charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; } .kp-charts > * { min-width: 0; }
 .kp-charts h3 { font-size: 14px; margin: 0 0 6px; } .kp-c { position: relative; height: 230px; }
+/* v0.128 : Rapports & Analytics (menu du plateau, journal des pré-alertes) */
+.kp-pick { display: grid; gap: 2px; } .kp-pick select { min-height: 34px; padding: 4px 10px; width: auto; max-width: 260px; }
+.vchip { display: inline-block; margin: 1px 0; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; background: var(--c, #7A8694); white-space: nowrap; }
+.vchip.none { color: #111B27; } .kp-j td { vertical-align: top; font-size: 13px; } .nowrap { white-space: nowrap; }

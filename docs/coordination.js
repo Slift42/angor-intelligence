@@ -16,7 +16,7 @@
   const STATUS = { new: 'nouveau', watch: 'surveillé', qualified: 'dossier', ignored: 'écarté' };
   const DIMS = { demande: 'Demande (afflux d\'appels)', capacite: 'Capacité (moyens réduits)', combinee: 'Combinée' };
   const SOURCES = ['Indicateur interne', 'Superviseur de plateau', 'Prestataire', 'Client ou partenaire', 'Autorités', 'Autre'];
-  const TABS = { signals: 'Signaux', antic: 'Anticipation', bilan: 'Bilan', kpi: 'KPI alertes', angor: 'Veille Angor', manual: 'Saisie manuelle', cases: 'Dossiers ouverts' };
+  const TABS = { signals: 'Signaux', antic: 'Anticipation', bilan: 'Bilan', kpi: 'Rapports & Analytics', angor: 'Veille Angor', manual: 'Saisie manuelle', cases: 'Dossiers ouverts' };
   const S = { me: null, rank: 0, orgs: [], roles: {}, org: null, desks: [], signals: [], cases: [], tab: 'signals', filter: 'open', sel: null, timer: null };
 
   function msg(text, kind) { const el = $('#m'); if (el) el.innerHTML = text ? `<div class="msg ${kind || 'err'}">${esc(text)}</div>` : ''; }
@@ -288,14 +288,14 @@
   /* ------------------------------------------------ v0.90 : tableau de bord « KPI alertes » (rendu : docs/kpi-lib.js)
      Lu en direct avec le compte du membre (tout membre, lecteur compris : lien coordination.html#kpi). v0.91 : la même
      vue est partageable hors Angor par un lien de lecture seule secret (back-office → Organisation → partage). */
-  const KP = { loaded: null, days: 90, sigs: [], fb: [], names: {} };
+  const KP = { loaded: null, days: 90, sigs: [], fb: [], names: {}, desk: '' };   // v0.128 : desk = périmètre du menu
   async function loadAlertKpi() {
     const o = q(S.org.id), since = q(new Date(Date.now() - KP.days * 86400000).toISOString());
     const [sigs, pats] = await Promise.all([
       A.rest(`ops_signals?select=id,source,title,created_at,expected_at,evidence,status,family&org_id=eq.${o}&nature=eq.prevision&source=like.Anticipation*&created_at=gte.${since}&order=created_at.asc&limit=3000`),
       A.rest(`ops_patterns?select=code,name&org_id=eq.${o}`)]);
     let fb = [];
-    try { fb = await A.rest(`ops_signal_feedback?select=signal_id,desk_id,verdict,impact,sent_at,answered_at&org_id=eq.${o}&sent_at=gte.${since}&limit=5000`); } catch (e) { /* table pas encore créée */ }
+    try { fb = await A.rest(`ops_signal_feedback?select=signal_id,desk_id,verdict,impact,comment,sent_at,answered_at&org_id=eq.${o}&sent_at=gte.${since}&limit=5000`); } catch (e) { /* table pas encore créée */ }
     KP.sigs = sigs.filter(s => s.evidence && s.evidence.pattern);
     const ids = new Set(KP.sigs.map(s => s.id));
     KP.fb = fb.filter(f => ids.has(f.signal_id));   // e-mails d'essai (v0.89) exclus
@@ -305,7 +305,9 @@
   async function renderAlertKpi() {
     if (!window.AngorKpi) { $('#body').innerHTML = '<div class="card"><p>Module des KPI absent.</p></div>'; return; }
     if (KP.loaded !== S.org.id + ':' + KP.days) { $('#body').innerHTML = '<div class="card"><p class="hint">Chargement des indicateurs…</p></div>'; try { await loadAlertKpi(); } catch (e) { msg(e.message); return; } }
-    window.AngorKpi.render($('#body'), { sigs: KP.sigs, fb: KP.fb, names: KP.names, desks: S.desks, days: KP.days, auto: !!settings().auto_anticipation,
+    try { const k = localStorage.getItem('angor-kpi-desk'); if (k != null && KP.desk === '' && (k === 'general' || S.desks.some(d => d.id === k))) KP.desk = k; } catch (e) { /* */ }
+    window.AngorKpi.render($('#body'), { sigs: KP.sigs, fb: KP.fb, names: KP.names, desks: S.desks, days: KP.days, auto: !!settings().auto_anticipation, desk: KP.desk,
+      onDesk: v => { KP.desk = v; try { localStorage.setItem('angor-kpi-desk', v); } catch (e) { /* */ } renderAlertKpi(); },
       note: 'Visible par tous les membres de l\'organisation, lecteurs compris (lien : coordination.html#kpi).' + (S.rank >= 5 ? ' Pour le montrer hors Angor : back-office → Organisation → lien de partage.' : ''),
       onDays: d => { KP.days = d; renderAlertKpi(); } });
     // v0.125 : import des KPI des plateaux, venu du back-office (écriture réservée aux administrateurs, rang 5)
@@ -484,7 +486,7 @@
     const gain = C.levers.filter(l => l.status === 'active').reduce((a, l) => a + (+((C.catalog.find(x => x.id === l.lever_id) || {}).capacity_gain) || 0), 0);
     const cap = d.base_capacity != null ? +d.base_capacity : null;
     const pick = ds.length > 1 ? `<div class="seg" id="kpi-desk" style="margin-bottom:8px">${ds.map(x => `<button data-d="${esc(x.id)}" aria-pressed="${x.id === d.id}">${esc(x.code)}</button>`).join('')}</div>` : '';
-    if (!last) { box.innerHTML = `<h2>Performance du plateau · ${esc(d.name)}</h2>${pick}<p class="empty">Aucun indicateur reçu depuis 6 h avant l'ouverture du dossier. Import CSV : onglet KPI alertes (administrateurs).</p>`; bindKpi(); return; }
+    if (!last) { box.innerHTML = `<h2>Performance du plateau · ${esc(d.name)}</h2>${pick}<p class="empty">Aucun indicateur reçu depuis 6 h avant l'ouverture du dossier. Import CSV : onglet Rapports & Analytics (administrateurs).</p>`; bindKpi(); return; }
     const br = breaches(last, t), prev = pts[pts.length - 2], br2 = prev ? breaches(prev, t) : [];
     const short = cap != null && last.incoming != null ? +last.incoming - (cap + gain) : null;
     const tile = (n, l, bad) => `<div class="stat"${bad ? ' style="border-color:var(--bad)"' : ''}><div class="n"${bad ? ' style="color:var(--bad)"' : ''}>${n}</div><div class="l">${bad ? '⚠ ' : ''}${l}</div></div>`;
@@ -742,7 +744,7 @@
     if (!A.session) { location.href = 'compte.html'; return; }
     try { S.me = await A.profile(); } catch (e) { S.me = null; }
     if (!S.me || S.me.status !== 'approved') { main.innerHTML = '<div class="card"><h2>Accès réservé</h2><p>Votre compte doit être validé.</p><a class="btn" href="compte.html">Mon compte</a></div>'; return; }
-    const h = location.hash.slice(1); if (TABS[h]) S.tab = h;
+    const h = location.hash.slice(1); if (TABS[h]) S.tab = h; else if (h === 'analytics') S.tab = 'kpi';   // v0.128
     try {
       await loadOrgs(); await loadOrg();
       const m = h.match(/^case-([0-9a-f-]{36})$/i); if (m && S.org) { openCase(m[1]); } else render();
