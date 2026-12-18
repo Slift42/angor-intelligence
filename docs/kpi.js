@@ -27,7 +27,7 @@
     const when = new Date(d.generated).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
     main.innerHTML = `<div class="card shared-head"><h1>${esc(d.org)}</h1><p class="hint" style="margin:0">Lien de lecture seule « ${esc(d.label)} » · données au ${esc(when)}</p></div><div id="kp"></div>`;
     window.AngorKpi.render($('#kp'), { sigs: d.sigs || [], fb: d.fb || [], names: d.names || {}, desks: d.desks || [], days: d.days || days,
-      note: 'Lecture seule, sans compte.', onDays: n => { days = n; show(); } });
+      note: 'Lecture seule, sans compte.', shared: true, onDays: n => { days = n; show(); } });
   }
   if (!URL0 || !KEY) fail('Le service n’est pas configuré sur ce site.');
   else if (token.length < 40) fail('Lien incomplet : copiez-le en entier depuis le message reçu.');
