@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.137 – Tendances régionales : Europe centrale et orientale
+
+**Utilisateur.** Page « Risques » : la région **Europe centrale et orientale** reçoit sa perspective et **4 tendances** sourcées au 18 décembre 2026 : guerre hybride russe contre la Pologne, après-Orbán en Hongrie, gouvernements Babiš et Fico contestés, instabilité en Roumanie et en Bulgarie. Pression régionale : 32/100.
+
+**Développeur.** `config/foresight/regions/ceu.json` ; 9 sources ajoutées à `config/foresight/sources.json`.
+
 ## v0.136 – Chaînes : une prévision sans preuve possible n'est plus une fausse alerte
 
 **Utilisateur.** Fiabilité des chaînes de risque mieux mesurée. Le journal de production montrait des chaînes à 0 ou 2 % de pré-alertes confirmées (verglas automobile 0/281, verglas et neige dans le monde 3/139, aéroports 6/338). Une partie de ces « fausses alertes » n'en est sans doute pas : la vérification comptait un pays très suivi comme « couvert » même si nos sources n'y avaient jamais publié un seul fait de la famille (la presse suivie parle rarement des accidents dus au verglas). Désormais, une prévision sans preuve est « non vérifiable » (et non plus « non confirmée ») quand aucun fait de cette famille n'a jamais été vu dans ce pays : elle ne compte plus comme fausse alerte et ne fait plus monter automatiquement le seuil de la chaîne. Les prévisions « non confirmées » des 25 derniers jours sont revérifiées une fois avec cette règle. Le journal précise « dont N faute de faits de cette famille dans nos sources », pour distinguer une chaîne qui se trompe d'une chaîne que nos sources ne savent pas vérifier.

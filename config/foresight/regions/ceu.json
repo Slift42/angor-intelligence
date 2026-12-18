@@ -20,6 +20,405 @@
   ],
   "perimeter_fr": "Pays d'Europe centrale membres de l'UE, de la Pologne à la Bulgarie.",
   "perimeter_en": "Central European EU members, from Poland to Bulgaria.",
-  "outlook": null,
-  "trends": []
+  "outlook": {
+    "fr": "Fin 2026, l'Europe centrale et orientale est en recomposition : la Hongrie tourne la page Orbán, tandis que les gouvernements Babiš et Fico affrontent la rue et que la Roumanie et la Bulgarie cherchent leur stabilité. Le risque majeur reste la guerre hybride russe contre la Pologne : sabotages et incursions aériennes, la dernière le 20 novembre.",
+    "en": "In late 2026 Central and Eastern Europe is being reshaped: Hungary is turning the page on Orbán, while the Babiš and Fico governments face the streets and Romania and Bulgaria seek stability. The main risk remains Russian hybrid warfare against Poland: sabotage and air incursions, the latest on 20 November."
+  },
+  "trends": [
+    {
+      "id": "ceu-hybrid",
+      "family": "security",
+      "also": [
+        "political"
+      ],
+      "title": {
+        "fr": "Flanc oriental : incursions et sabotages russes en Pologne",
+        "en": "Eastern flank: Russian incursions and sabotage in Poland"
+      },
+      "summary": {
+        "fr": "La Pologne est devenue le premier terrain de la guerre hybride russe en Europe : sabotages (dont l'explosion d'une voie ferrée servant à l'aide à l'Ukraine en novembre 2025), cyberattaques, incendies et violations répétées de l'espace aérien. Le 20 novembre 2026, deux missiles probables et un drone ont pénétré le territoire polonais près de la frontière ukrainienne pendant des exercices alliés.",
+        "en": "Poland has become the main testing ground for Russian hybrid warfare in Europe: sabotage (including the blast on a railway line used for aid to Ukraine in November 2025), cyberattacks, arson and repeated airspace violations. On 20 November 2026, two probable missiles and a drone entered Polish territory near the Ukrainian border during allied exercises."
+      },
+      "drivers": [
+        "hybrid",
+        "armed_conflict",
+        "cyber_state"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 3,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "20 novembre 2026 : trois violations de l'espace aérien en une nuit (Nowy Lipowiec, Molodycz, Rudnik nad Sanem) ; Varsovie dénonce une « provocation » et demande plus de soutien à l'OTAN.",
+          "en": "20 November 2026: three airspace violations in one night (Nowy Lipowiec, Molodycz, Rudnik nad Sanem); Warsaw denounces a \"provocation\" and seeks more NATO support.",
+          "src": [
+            "aj_pl_nov26"
+          ],
+          "d": "2026-11-20"
+        },
+        {
+          "fr": "Février 2026 : la guerre hybride russe (sabotages, incendies, cyberattaques) inquiète la Pologne et l'OTAN.",
+          "en": "February 2026: Russian hybrid warfare (sabotage, arson, cyberattacks) alarms Poland and NATO.",
+          "src": [
+            "npr_pl_feb26"
+          ],
+          "d": "2026-02-18"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Nouvelles incursions de drones ou de missiles près de la frontière",
+          "en": "New drone or missile incursions near the border"
+        },
+        {
+          "fr": "Sabotages de voies ferrées, d'entrepôts et de réseaux",
+          "en": "Sabotage of railways, warehouses and networks"
+        }
+      ],
+      "rupture": {
+        "fr": "Victimes civiles ou frappe sur une infrastructure en territoire de l'OTAN.",
+        "en": "Civilian casualties or a strike on infrastructure on NATO territory."
+      },
+      "implications": {
+        "business": {
+          "fr": "Retards logistiques vers l'Ukraine, sûreté renforcée des sites et des entrepôts.",
+          "en": "Logistics delays towards Ukraine, stronger security at sites and warehouses."
+        },
+        "travel": {
+          "fr": "Fermetures ponctuelles d'aéroports et d'espace aérien dans l'est du pays.",
+          "en": "Occasional airport and airspace closures in the east."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Revoir la protection des sites logistiques et la cybersécurité des filiales polonaises.",
+            "en": "Review protection of logistics sites and cybersecurity of Polish subsidiaries."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Prévoir des retards aériens dans l'est (Rzeszów, Lublin).",
+            "en": "Plan for air delays in the east (Rzeszów, Lublin)."
+          }
+        ]
+      },
+      "sectors": [
+        "logistics",
+        "industry",
+        "aviation"
+      ],
+      "live": [
+        "armed_conflict",
+        "infrastructure",
+        "cyber"
+      ],
+      "links": [
+        "ceu-populists"
+      ],
+      "reviewed": "2026-12-18"
+    },
+    {
+      "id": "ceu-hungary",
+      "family": "political",
+      "also": [],
+      "title": {
+        "fr": "Hongrie : l'après-Orbán et le retour vers l'UE",
+        "en": "Hungary: life after Orbán and the return towards the EU"
+      },
+      "summary": {
+        "fr": "Le 12 avril 2026, le parti Tisza de Péter Magyar a remporté une majorité des deux tiers, mettant fin à seize ans de pouvoir de Viktor Orbán. Le nouveau gouvernement promet l'État de droit, la liberté des médias et le déblocage des fonds européens gelés ; le démantèlement des réseaux de l'ancien pouvoir crée des incertitudes pour les contrats publics.",
+        "en": "On 12 April 2026, Péter Magyar's Tisza party won a two-thirds majority, ending Viktor Orbán's sixteen years in power. The new government promises rule of law, media freedom and the release of frozen EU funds; dismantling the old regime's networks creates uncertainty for public contracts."
+      },
+      "drivers": [
+        "elections",
+        "governance",
+        "geoeconomic"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 2,
+        "travel": 1
+      },
+      "horizon": "12m",
+      "momentum": -1,
+      "confidence": "high",
+      "signals": [
+        {
+          "fr": "12 avril 2026 : Tisza obtiendrait 138 sièges sur 199, le Fidesz 55 ; participation record.",
+          "en": "12 April 2026: Tisza projected to win 138 of 199 seats, Fidesz 55; record turnout.",
+          "src": [
+            "ceps_hu_apr26"
+          ],
+          "d": "2026-04-13"
+        },
+        {
+          "fr": "12 avril 2026 : Viktor Orbán reconnaît sa défaite face à Péter Magyar après seize ans au pouvoir.",
+          "en": "12 April 2026: Viktor Orbán concedes defeat to Péter Magyar after sixteen years in power.",
+          "src": [
+            "aj_hu_apr26"
+          ],
+          "d": "2026-04-12"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Déblocage des fonds européens gelés",
+          "en": "Release of frozen EU funds"
+        },
+        {
+          "fr": "Révision des contrats et des concessions de l'ère Orbán",
+          "en": "Review of Orbán-era contracts and concessions"
+        }
+      ],
+      "rupture": {
+        "fr": "Blocage institutionnel par des fidèles de l'ancien pouvoir.",
+        "en": "Institutional obstruction by loyalists of the old regime."
+      },
+      "implications": {
+        "business": {
+          "fr": "Climat des affaires plus prévisible à moyen terme ; contrats publics révisés.",
+          "en": "More predictable business climate in the medium term; public contracts reviewed."
+        },
+        "travel": {
+          "fr": "Aucun effet notable sur les déplacements.",
+          "en": "No notable effect on travel."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Vérifier l'exposition aux contrats et concessions de l'ancien pouvoir.",
+            "en": "Check exposure to the old regime's contracts and concessions."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Aucune mesure particulière.",
+            "en": "No specific measure."
+          }
+        ]
+      },
+      "sectors": [
+        "public",
+        "construction",
+        "energy"
+      ],
+      "live": [
+        "political"
+      ],
+      "links": [
+        "ceu-populists"
+      ],
+      "reviewed": "2026-12-18"
+    },
+    {
+      "id": "ceu-populists",
+      "family": "political",
+      "also": [
+        "social"
+      ],
+      "title": {
+        "fr": "Tchéquie et Slovaquie : gouvernements contestés, rues mobilisées",
+        "en": "Czechia and Slovakia: contested governments, streets mobilised"
+      },
+      "summary": {
+        "fr": "À Prague, le gouvernement d'Andrej Babiš fait face à de grandes manifestations (projet de loi sur les « agents de l'étranger », contrôle de l'audiovisuel public, fin de l'aide à l'Ukraine). À Bratislava, la coalition de Robert Fico a perdu sa majorité en novembre 2026 et des dizaines de milliers de personnes réclament des élections anticipées.",
+        "en": "In Prague, Andrej Babiš's government faces large protests (a \"foreign agents\" bill, control of public broadcasting, an end to aid for Ukraine). In Bratislava, Robert Fico's coalition lost its majority in November 2026 and tens of thousands are calling for a snap election."
+      },
+      "drivers": [
+        "polarisation",
+        "mobilisation",
+        "gov_stability"
+      ],
+      "likelihood": 3,
+      "impact": {
+        "business": 2,
+        "travel": 2
+      },
+      "horizon": "12m",
+      "momentum": 1,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "21 mars 2026 : des dizaines de milliers de manifestants à Prague (200 000 selon les organisateurs) contre le gouvernement Babiš.",
+          "en": "21 March 2026: tens of thousands rally in Prague (200,000 according to organisers) against the Babiš government.",
+          "src": [
+            "ap_cz_mar26"
+          ],
+          "d": "2026-03-21"
+        },
+        {
+          "fr": "17 novembre 2026 : environ 25 000 manifestants à Bratislava, d'autres à Košice et Banská Bystrica ; la coalition de Fico avait perdu un vote clé une semaine plus tôt.",
+          "en": "17 November 2026: about 25,000 protesters in Bratislava, more in Košice and Banská Bystrica; Fico's coalition had lost a key vote a week earlier.",
+          "src": [
+            "eun_sk_nov26"
+          ],
+          "d": "2026-11-18"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Élections anticipées en Slovaquie",
+          "en": "Snap election in Slovakia"
+        },
+        {
+          "fr": "Adoption de la loi tchèque sur les « agents de l'étranger »",
+          "en": "Passage of the Czech \"foreign agents\" law"
+        }
+      ],
+      "rupture": {
+        "fr": "Crise institutionnelle ou heurts lors des manifestations.",
+        "en": "Institutional crisis or clashes at protests."
+      },
+      "implications": {
+        "business": {
+          "fr": "Débats sur les aides publiques et l'audiovisuel ; ONG et médias sous pression.",
+          "en": "Disputes over public subsidies and broadcasting; NGOs and media under pressure."
+        },
+        "travel": {
+          "fr": "Grands rassemblements à Prague et Bratislava, surtout les week-ends et dates anniversaires.",
+          "en": "Large rallies in Prague and Bratislava, especially at weekends and on anniversaries."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Suivre le calendrier électoral slovaque et les lois tchèques sur les ONG.",
+            "en": "Follow the Slovak election calendar and Czech NGO laws."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Éviter les places des manifestations (Letná, place de la Liberté à Bratislava).",
+            "en": "Avoid protest squares (Letná, Freedom Square in Bratislava)."
+          }
+        ]
+      },
+      "sectors": [
+        "public",
+        "all"
+      ],
+      "live": [
+        "political",
+        "unrest"
+      ],
+      "links": [
+        "ceu-hungary",
+        "ceu-hybrid"
+      ],
+      "reviewed": "2026-12-18"
+    },
+    {
+      "id": "ceu-southeast",
+      "family": "political",
+      "also": [
+        "social"
+      ],
+      "title": {
+        "fr": "Roumanie et Bulgarie : instabilité gouvernementale et austérité",
+        "en": "Romania and Bulgaria: government instability and austerity"
+      },
+      "summary": {
+        "fr": "En Roumanie, le gouvernement pro-européen d'Ilie Bolojan est tombé le 5 mai 2026 sur sa politique d'austérité (hausses d'impôts, coupes, privatisations), sous la pression d'un lourd déficit ; Adrian Veștea a été proposé en juin. En Bulgarie, l'ancien président Roumen Radev, critique de l'UE et partisan du dialogue avec Moscou, gouverne depuis mai avec la première majorité absolue depuis 1997.",
+        "en": "In Romania, Ilie Bolojan's pro-European government fell on 5 May 2026 over its austerity policy (tax rises, cuts, privatisations), under pressure from a heavy deficit; Adrian Veștea was nominated in June. In Bulgaria, former president Rumen Radev, an EU critic favouring dialogue with Moscow, has governed since May with the first outright majority since 1997."
+      },
+      "drivers": [
+        "gov_stability",
+        "cost_of_living",
+        "mobilisation"
+      ],
+      "likelihood": 3,
+      "impact": {
+        "business": 2,
+        "travel": 1
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "23 avril 2026 : les sociaux-démocrates quittent la coalition roumaine en protestation contre l'austérité.",
+          "en": "23 April 2026: the Social Democrats leave Romania's coalition in protest at austerity.",
+          "src": [
+            "blue_ro_apr26"
+          ],
+          "d": "2026-04-23"
+        },
+        {
+          "fr": "14 juin 2026 : le président Nicușor Dan propose Adrian Veștea (PNL) comme Premier ministre.",
+          "en": "14 June 2026: President Nicușor Dan nominates Adrian Veștea (PNL) as prime minister.",
+          "src": [
+            "eun_ro_jun26"
+          ],
+          "d": "2026-06-14"
+        },
+        {
+          "fr": "7 mai 2026 : Roumen Radev nommé Premier ministre de Bulgarie après la première majorité absolue d'un seul parti depuis 1997.",
+          "en": "7 May 2026: Rumen Radev named Bulgaria's prime minister after the first single-party outright majority since 1997.",
+          "src": [
+            "eun_bg_may26"
+          ],
+          "d": "2026-05-07"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Grèves de la fonction publique en Roumanie (enseignants, santé)",
+          "en": "Public-sector strikes in Romania (teachers, health)"
+        },
+        {
+          "fr": "Réformes anticorruption bulgares exigées pour les fonds européens",
+          "en": "Bulgarian anti-corruption reforms required for EU funds"
+        }
+      ],
+      "rupture": {
+        "fr": "Dégradation de la note souveraine roumaine ou crise budgétaire.",
+        "en": "Downgrade of Romania's sovereign rating or a budget crisis."
+      },
+      "implications": {
+        "business": {
+          "fr": "Hausse d'impôts et de taxes en Roumanie ; retards de paiement publics.",
+          "en": "Tax rises in Romania; late public payments."
+        },
+        "travel": {
+          "fr": "Grèves possibles dans les transports et les services publics.",
+          "en": "Possible strikes in transport and public services."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Suivre la fiscalité roumaine et les conditions des fonds européens en Bulgarie.",
+            "en": "Follow Romanian taxation and EU-fund conditions in Bulgaria."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Vérifier les préavis de grève avant un déplacement.",
+            "en": "Check strike notices before travelling."
+          }
+        ]
+      },
+      "sectors": [
+        "public",
+        "finance",
+        "construction"
+      ],
+      "live": [
+        "political",
+        "unrest"
+      ],
+      "links": [
+        "ceu-populists"
+      ],
+      "reviewed": "2026-12-18"
+    }
+  ],
+  "reviewed": "2026-12-18"
 }

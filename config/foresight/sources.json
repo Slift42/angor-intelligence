@@ -2465,5 +2465,77 @@
     "d": "2026-06-11",
     "kind": "report",
     "rel": "B"
+  },
+  "aj_pl_nov26": {
+    "t": "Poland condemns Russian 'provocation' after airspace violations",
+    "pub": "Al Jazeera",
+    "url": "https://aljazeera.com/news/2026/11/20/poland-condemns-russian-provocation-after-airspace-violations",
+    "d": "2026-11-20",
+    "kind": "press",
+    "rel": "B"
+  },
+  "npr_pl_feb26": {
+    "t": "Russia's hybrid warfare rattles Poland and NATO",
+    "pub": "NPR",
+    "url": "https://www.npr.org/2026/02/18/nx-s1-5702706/russia-hybrid-warfare-poland",
+    "d": "2026-02-18",
+    "kind": "press",
+    "rel": "B"
+  },
+  "ceps_hu_apr26": {
+    "t": "Orbán's out, Magyar's in: after 16 years, change in Hungary arrived by a landslide",
+    "pub": "CEPS",
+    "url": "https://www.ceps.eu/orbans-out-magyars-in-after-16-years-change-in-hungary-arrived-by-a-landslide/",
+    "d": "2026-04-13",
+    "kind": "report",
+    "rel": "B"
+  },
+  "aj_hu_apr26": {
+    "t": "Peter Magyar wins Hungary election, unseating Viktor Orban after 16 years",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2026/4/12/hungary-election-early-results-show-magyars-tisza-ahead-of-orbans-fidesz",
+    "d": "2026-04-12",
+    "kind": "press",
+    "rel": "B"
+  },
+  "ap_cz_mar26": {
+    "t": "Tens of thousands of protesters rally in Prague against new government of Czech prime minister Babiš",
+    "pub": "Associated Press (KSAT)",
+    "url": "https://www.ksat.com/business/2026/03/21/tens-of-thousands-of-protesters-rally-in-prague-against-new-government-of-czech-prime-minister-babis/",
+    "d": "2026-03-21",
+    "kind": "press",
+    "rel": "B"
+  },
+  "eun_sk_nov26": {
+    "t": "Thousands rally in Slovakia against PM Robert Fico, perceived as too pro-Russia",
+    "pub": "Euronews",
+    "url": "https://www.euronews.com/2026/11/18/thousands-rally-in-slovakia-against-pm-robert-fico-perceived-as-too-pro-russia",
+    "d": "2026-11-18",
+    "kind": "press",
+    "rel": "B"
+  },
+  "blue_ro_apr26": {
+    "t": "Dispute over austerity policy: coalition in Romania collapses",
+    "pub": "blue News (dpa)",
+    "url": "https://www.bluewin.ch/en/news/international/dispute-over-austerity-policy-coalition-in-romania-collapses-li.3202999",
+    "d": "2026-04-23",
+    "kind": "press",
+    "rel": "B"
+  },
+  "eun_ro_jun26": {
+    "t": "Romanian president nominates Adrian Veștea as prime minister",
+    "pub": "Euronews",
+    "url": "https://www.euronews.com/2026/06/14/romanian-president-nominates-adrian-vestea-as-prime-minister",
+    "d": "2026-06-14",
+    "kind": "press",
+    "rel": "B"
+  },
+  "eun_bg_may26": {
+    "t": "EU critic Rumen Radev named new Bulgarian prime minister",
+    "pub": "Euronews",
+    "url": "https://www.euronews.com/my-europe/2026/05/07/eu-critic-rumen-radev-named-new-bulgarian-prime-minister",
+    "d": "2026-05-07",
+    "kind": "press",
+    "rel": "B"
   }
 }
