@@ -32,7 +32,7 @@ def test_zones_publiques_et_chargees():
 def test_fenetre_plateau():
     assert "function deskDialog(" in ADMIN and "dlg.showModal()" in ADMIN
     assert "st.desk_alerts = Object.assign({}, st.desk_alerts || {}, { [id]: prof })" in ADMIN
-    for k in ("emails: list", "patterns: groups.flatMap", "regions: checked(dlg, 'dk-reg')", "countries: checked(dlg, 'dk-cty')"):
+    for k in ("emails: list", "patterns: pick ? RM.read(dlg) : []", "regions: checked(dlg, 'dk-reg')", "countries: checked(dlg, 'dk-cty')"):
         assert k in ADMIN, k
     assert "st.desk_emails[id] = list" in ADMIN            # miroir pour le robot
     assert "data-desk-mails" not in ADMIN                 # plus de listes par plateau dans l'onglet Organisation
@@ -147,3 +147,26 @@ def test_email_francais_inchange():
     assert "Votre retour (liste générale, 10 secondes, sans connexion) :" in text and "Utile, on a agi" in html
     s2, t2, _ = coordination.email_content(ORG, None, "HAB", None, test=True, lang="en")
     assert s2.startswith("[Angor] TEST") and "no real pre-alert" in t2
+
+
+# ------------------------------------------------------------------ v0.131 : ensembles de risques réutilisables
+def test_ensembles_de_risques_dans_le_profil():
+    st = {"risk_sets": [{"id": "rs1", "name": "Météo", "patterns": ["TEMPETE", "CRUE"]}, {"id": "rs2", "name": "Social", "patterns": ["GREVE"]}],
+          "desk_alerts": {"d1": {"emails": ["hab@exemple.fr"], "sets": ["rs1", "rs2", "inconnu"], "patterns": ["CRUE", "FROID"]},
+                          "d2": {"emails": ["trav@exemple.fr"], "sets": ["rs2"]}}}
+    assert coordination.desk_profile(st, "d1")["patterns"] == ["CRUE", "FROID", "TEMPETE", "GREVE"]
+    assert coordination.desk_profile(st, "d2")["patterns"] == ["GREVE"]
+    st["alert_emails"] = []
+    assert [x[0] for x in coordination.mailing_lists(st, R, DESKS)] == ["d1"]           # TEMPETE via l'ensemble Météo
+    greve = dict(R, code="GREVE", impacts=[])
+    assert [x[0] for x in coordination.mailing_lists(st, greve, DESKS)] == ["d1", "d2"]
+
+
+def test_ensembles_dans_le_back_office():
+    for k in ("function setDialog(", "st.risk_sets =", "sets: pick ? checked(dlg, 'dk-sets') : []", "STARTER_SETS", "[data-seed]",
+              "name=\"dk-mode\" value=\"auto\"", "Ensembles de risques réutilisables"):
+        assert k in ADMIN, k
+    # le mot « bundle » est réservé aux ensembles de risques ; les faisceaux s'appellent « scenarios » en anglais
+    en = json.loads((ROOT / "tools" / "i18n_en.json").read_text(encoding="utf-8"))
+    assert en["Faisceaux"] == "Scenarios" and en["Ensembles de risques"] == "Risk bundles"
+    assert not [v for k, v in en.items() if isinstance(v, str) and "undle" in v and "nsemble" not in k]

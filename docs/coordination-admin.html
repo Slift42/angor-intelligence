@@ -32,6 +32,10 @@
   .dlg-b h3 { font-size: 15px; margin: 16px 0 6px; }
   .dlg-adv { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; } .dlg-adv summary { cursor: pointer; }
   .dk-mails { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 0 14px; align-items: start; } @media (max-width: 600px) { .dk-mails { grid-template-columns: 1fr; } }
+  .dk-mode { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 8px; } @media (max-width: 600px) { .dk-mode { grid-template-columns: 1fr; } }   /* v0.131 */
+  .dk-mode label { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+  .dk-mode label:has(input:checked) { border-color: var(--accent); background: var(--soft); }
+  .dk-mode input { margin-top: 3px; } .ms-sep { margin: 10px 0 2px; font-size: 13px; color: var(--ink-2); }
   .ms { position: relative; margin: 6px 0; min-width: 0; }
   .ms > summary { list-style: none; display: grid; gap: 2px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 34px 8px 12px; cursor: pointer; min-height: 44px; background: var(--surface); position: relative; }
   .ms > summary::-webkit-details-marker { display: none; }
@@ -59,6 +63,6 @@
 <script src="coordination-anticipation.js?v=25a46b00"></script>
 <script src="coordination-zones.js?v=6e831fb7"></script>
 <script src="coordination-kpi-import.js?v=2c6fb699"></script>
-<script src="coordination-admin.js?v=c9a62ebc"></script>
+<script src="coordination-admin.js?v=5cf4933d"></script>
 </body>
 </html>

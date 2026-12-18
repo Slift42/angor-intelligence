@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.131 – Ensembles de risques réutilisables par plateau
+
+**Utilisateur.** Ensembles de risques réutilisables (« risk bundles » en anglais). Back-office, onglet Plateaux, nouvelle carte « Ensembles de risques réutilisables » : « + Créer un ensemble » ouvre une fenêtre (nom, description, risques de l'ensemble en choix multiples, plateaux qui l'utilisent) ; « Créer les ensembles types » propose Météo et climat, Mobilité et voyage, Mouvements sociaux, Continuité de nos moyens. Un ensemble s'attribue à autant de plateaux qu'on veut, quelle que soit leur zone ; le modifier met à jour tous ses plateaux ; le supprimer le retire des plateaux. Dans la fenêtre d'un plateau, « Risques suivis par ce plateau » propose deux modes clairs : « Automatique » (les risques dont la pré-alerte annonce un impact sur le plateau, comme avant) ou « Choisis » (des ensembles et/ou des risques un par un). Si le catalogue des risques de l'organisation est vide, un bouton « Charger le catalogue type » le remplit sans quitter la fenêtre. En anglais, les « faisceaux » s'appellent désormais « scenarios » : le mot « bundle » est réservé aux ensembles de risques.
+
+**Développeur.** `settings.risk_sets = [{id, name, note, patterns}]`, `settings.desk_alerts[id].sets = [ids]` (aucune modification de la base). `veille/coordination.py` : `desk_profile` fait l'union des risques choisis et de ceux des ensembles. `docs/coordination-admin.js` : `riskMenus`, `setDialog`, `seedCatalog` (partagé avec l'onglet des faisceaux), `STARTER_SETS`, choix du mode (`dk-mode`). Dictionnaire anglais : « bundle(s) » → « scenario(s) » pour les faisceaux. Tests : `tests/test_coordination_plateaux.py`.
+
 ## v0.130 – Date du fait pour GDELT ; 10 médias pour 11 petits pays
 
 **Utilisateur.** Les incidents détectés par GDELT portent désormais la date du **fait** et non celle où GDELT a lu

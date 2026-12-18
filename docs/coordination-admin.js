@@ -221,15 +221,35 @@
      Chaque plateau a son profil d'alerte, rangé dans les réglages de l'organisation (settings.desk_alerts, par id du
      plateau) : adresses e-mail, types de risque retenus (faisceaux ; aucun coché = ceux qui annoncent un impact sur ce
      plateau), régions et pays couverts (aucun = partout). settings.desk_emails reste écrit en miroir (robot d'avant la
-     v0.127). Le robot n'envoie à un plateau que les pré-alertes qui correspondent à son profil (veille/coordination.py). */
+     v0.127). Le robot n'envoie à un plateau que les pré-alertes qui correspondent à son profil (veille/coordination.py).
+     v0.131 : ensembles de risques réutilisables (settings.risk_sets = [{id, name, note, patterns}]) ; un plateau suit
+     soit automatiquement les risques qui annoncent un impact sur lui, soit des ensembles (desk_alerts[id].sets) et/ou des
+     risques choisis un par un (desk_alerts[id].patterns) ; le robot prend l'union des deux. */
   const EN = () => window.AngorLang === 'en';
   const Z = () => window.AngorZones || { regions: [], countries: {} };
   const regionName = id => { const r = Z().regions.find(x => x.id === id); return r ? (EN() ? r.en : r.fr) : id; };
   const countryName = c => { const n = Z().countries[c]; return n ? n[EN() ? 1 : 0] : c; };
   function deskProfile(id) {
     const st = S.org.settings || {}, p = (st.desk_alerts || {})[id] || {};
-    return { emails: p.emails || (st.desk_emails || {})[id] || [], patterns: p.patterns || [], regions: p.regions || [], countries: p.countries || [], lang: p.lang || '' };
+    return { emails: p.emails || (st.desk_emails || {})[id] || [], patterns: p.patterns || [], sets: p.sets || [], regions: p.regions || [], countries: p.countries || [], lang: p.lang || '' };
   }
+  const riskSets = () => (S.org.settings || {}).risk_sets || [];
+  const patName = c => (S.patterns.find(x => x.code === c) || {}).name || c;
+  // ensembles types proposés au départ (seuls les risques présents dans le catalogue de l'organisation sont gardés)
+  const STARTER_SETS = [
+    { name: 'Météo et climat', note: 'Tempête, crue, neige et verglas, canicule, feux de végétation, et leurs chaînes de risque.', patterns: ['TEMPETE', 'CRUE', 'FROID', 'CHALEUR', 'TEMPETE_HAB', 'VERGLAS_AUTO', 'FEU_HAB', 'CRUE_HAB', 'CANICULE_SANTE'] },
+    { name: 'Mobilité et voyage', note: 'Grands départs, grèves des transports, crise à l\'étranger, aéroport dégradé.', patterns: ['DEPARTS', 'GREVE', 'ETRANGER', 'AEROPORT_TRAV'] },
+    { name: 'Mouvements sociaux', note: 'Grèves des transports et des prestataires.', patterns: ['GREVE', 'CAPA_PRESTA'] },
+    { name: 'Continuité de nos moyens', note: 'Prestataires défaillants, panne téléphonie ou informatique, épidémie chez les agents.', patterns: ['CAPA_PRESTA', 'CAPA_TEL', 'CAPA_SANTE'] }];
+  // catalogue type des risques (faisceaux) : même chargement que l'onglet Leviers, RACI et faisceaux
+  async function seedCatalog() {
+    const D = (window.AngorAnticipation || {}).DEFAULT_PATTERNS || [];
+    const fams = [...new Set([...(((S.org.settings || {}).families) || []), ...D.map(p => p.family)])];
+    await A.rest('ops_patterns?on_conflict=org_id,code', { method: 'POST', body: D.map(p => Object.assign({ org_id: S.org.id }, p)), headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' } });
+    await A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { settings: Object.assign({}, S.org.settings || {}, { families: fams }) } });
+  }
+  async function saveSettings(st) { await A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { settings: st } }); }
+  const newSetId = () => 'rs_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const PGROUP = p => p.effect === 'capacite' ? 'capa' : (p.indicators || []).some(i => i.source === 'chain') ? 'chain' : 'demande';
   const PGROUPS = { demande: 'Hausse de la demande', capa: 'Baisse de nos moyens', chain: 'Chaînes de risque (conditions réunies au même lieu)' };
   function zonesTxt(p) {
@@ -237,20 +257,45 @@
     return parts.length ? (parts.length > 4 ? parts.slice(0, 4).join(', ') + ` +${parts.length - 4}` : parts.join(', ')) : 'Partout';
   }
   function risksTxt(p) {
-    if (!p.patterns.length) return 'Faisceaux qui le touchent';
-    const names = p.patterns.map(c => (S.patterns.find(x => x.code === c) || {}).name || c);
+    if (!p.patterns.length && !p.sets.length) return 'Automatique (impact annoncé)';
+    const sets = p.sets.map(id => (riskSets().find(x => x.id === id) || {}).name).filter(Boolean);
+    const names = [...sets, ...p.patterns.map(patName)];
     return names.length > 3 ? names.slice(0, 3).join(', ') + ` +${names.length - 3}` : names.join(', ');
   }
+  // les trois menus de risques (demande, capacité, chaînes), réutilisés par la fenêtre Plateau et la fenêtre Ensemble
+  function riskMenus(prefix, chosen) {
+    const pats = S.patterns.filter(x => x.active !== false);
+    const groups = Object.keys(PGROUPS).map(g => [g, pats.filter(x => PGROUP(x) === g)]).filter(([, xs]) => xs.length);
+    return { groups, html: groups.map(([g, xs]) => multi(prefix + g, PGROUPS[g], xs.map(x => [x.code, x.name, x.code]), chosen, false)).join(''),
+      bind: root => groups.forEach(([g]) => bindMulti(root, prefix + g, 'aucun')), read: root => groups.flatMap(([g]) => checked(root, prefix + g)) };
+  }
+  const EMPTY_CATALOG = `<div class="msg">Le catalogue des risques de l'organisation est vide. <button type="button" class="btn small" data-seed>Charger le catalogue type</button>
+    <span class="hint">16 risques : tempête, crue, neige, canicule, grands départs, grèves, crise à l'étranger, défaillances de nos moyens, chaînes de risque.</span></div>`;
   function renderDesks() {
     $('#body').innerHTML = `<div class="card"><div class="orgbar"><h2 style="margin:0">Plateaux et alertes automatiques</h2><button class="btn primary" id="d-add">+ Ajouter un plateau</button></div>
-      <p class="hint">Chaque plateau reçoit par e-mail les pré-alertes qui le concernent : vous choisissez ses adresses, ses types de risque et ses zones dans sa fenêtre de paramétrage. Un plateau n'est jamais supprimé, pour garder son historique : décochez « actif ».</p>
-      ${S.desks.length ? `<div class="scroll"><table class="t"><thead><tr><th>Plateau</th><th>E-mails</th><th>Types de risque</th><th>Zones</th><th>Capacité / 30 min</th><th>État</th><th></th></tr></thead><tbody>
+      <p class="hint">Chaque plateau reçoit par e-mail les pré-alertes qui le concernent : vous choisissez ses adresses, ses risques suivis et ses zones dans sa fenêtre de paramétrage. Un plateau n'est jamais supprimé, pour garder son historique : décochez « actif ».</p>
+      ${S.desks.length ? `<div class="scroll"><table class="t"><thead><tr><th>Plateau</th><th>E-mails</th><th>Risques suivis</th><th>Zones</th><th>Capacité / 30 min</th><th>État</th><th></th></tr></thead><tbody>
       ${S.desks.map(d => { const p = deskProfile(d.id); return `<tr><td><strong>${esc(d.code)}</strong> · ${esc(d.name)}</td>
         <td>${p.emails.length ? `${p.emails.length} adresse(s)${p.lang === 'en' ? ' · EN' : ''}` : '<span class="hint">aucune</span>'}</td><td>${esc(risksTxt(p))}</td><td>${esc(zonesTxt(p))}</td>
         <td>${esc(d.base_capacity ?? '—')}</td><td>${d.active !== false ? 'actif' : '<span class="hint">inactif</span>'}</td>
         <td><button class="btn small" data-edit="${esc(d.id)}">Paramétrer</button></td></tr>`; }).join('')}</tbody></table></div>`
-      : '<p class="empty">Aucun plateau. Ajoutez-en un, ou chargez le paramétrage type (onglet Organisation).</p>'}</div>`;
+      : '<p class="empty">Aucun plateau. Ajoutez-en un, ou chargez le paramétrage type (onglet Organisation).</p>'}</div>
+      <div class="card"><div class="orgbar"><h2 style="margin:0">Ensembles de risques réutilisables</h2><div class="row" style="margin:0">
+        ${riskSets().length ? '' : '<button class="btn" id="rs-seed">Créer les ensembles types</button>'}<button class="btn primary" id="rs-add">+ Créer un ensemble</button></div></div>
+      <p class="hint">Un ensemble regroupe plusieurs risques sous un nom (ex. « Météo et climat ») : vous l'attribuez ensuite à autant de plateaux que vous voulez, quelle que soit leur zone. Modifier un ensemble met à jour tous les plateaux qui l'utilisent.</p>
+      ${riskSets().length ? `<div class="scroll"><table class="t"><thead><tr><th>Ensemble</th><th>Risques</th><th>Plateaux</th><th></th></tr></thead><tbody>
+      ${riskSets().map(rs => { const used = S.desks.filter(d => deskProfile(d.id).sets.includes(rs.id)); return `<tr><td><strong>${esc(rs.name)}</strong>${rs.note ? `<div class="hint">${esc(rs.note)}</div>` : ''}</td>
+        <td>${esc(rs.patterns.map(patName).join(', ') || '—')}</td><td>${used.length ? esc(used.map(d => d.code).join(', ')) : '<span class="hint">aucun</span>'}</td>
+        <td><button class="btn small" data-set="${esc(rs.id)}">Modifier</button></td></tr>`; }).join('')}</tbody></table></div>` : '<p class="empty">Aucun ensemble pour l\'instant.</p>'}</div>`;
     $('#d-add').onclick = () => deskDialog(null);
+    $('#rs-add').onclick = () => setDialog(null);
+    $('#body').querySelectorAll('[data-set]').forEach(b => { b.onclick = () => setDialog(riskSets().find(x => x.id === b.dataset.set)); });
+    if ($('#rs-seed')) $('#rs-seed').onclick = ev => act(ev.target, async () => {
+      if (!S.patterns.length) { await seedCatalog(); await loadOrg(); }
+      const have = new Set(S.patterns.map(x => x.code));
+      const sets = STARTER_SETS.map(x => Object.assign({}, x, { id: newSetId(), patterns: x.patterns.filter(c => have.has(c)) })).filter(x => x.patterns.length);
+      await saveSettings(Object.assign({}, S.org.settings || {}, { risk_sets: sets }));
+    }, 'Ensembles types créés : attribuez-les à vos plateaux (bouton « Paramétrer »).');
     $('#body').querySelectorAll('[data-edit]').forEach(b => { b.onclick = () => deskDialog(S.desks.find(d => d.id === b.dataset.edit)); });
   }
   // menu déroulant à choix multiples, avec recherche : <details> natif (clavier, lecteur d'écran)
@@ -272,8 +317,7 @@
   function deskDialog(d) {
     d = d || { active: true, thresholds: {} };
     const p = d.id ? deskProfile(d.id) : { emails: [], patterns: [], regions: [], countries: [], lang: '' }, t = d.thresholds || {};
-    const pats = S.patterns.filter(x => x.active !== false);
-    const groups = Object.keys(PGROUPS).map(g => [g, pats.filter(x => PGROUP(x) === g)]).filter(([, xs]) => xs.length);
+    const RM = riskMenus('dk-p-', p.patterns), auto = !p.patterns.length && !p.sets.length;
     const dlg = document.createElement('dialog'); dlg.className = 'dlg'; dlg.setAttribute('aria-labelledby', 'dlg-t');
     dlg.innerHTML = `<form method="dialog" id="f-desk"><div class="dlg-h"><h2 id="dlg-t">${d.id ? `Plateau ${esc(d.code)}` : 'Nouveau plateau'}</h2><button type="button" class="btn small" data-close aria-label="Fermer">✕</button></div>
       <div class="dlg-b">
@@ -284,12 +328,16 @@
         <div class="dk-mails"><label class="f">Adresses e-mail (une par ligne)<textarea class="i" id="dk-mails" rows="3" placeholder="plateau@exemple.fr">${esc(p.emails.join('\n'))}</textarea></label>
           <label class="f">Langue des e-mails<select class="i" id="dk-lang"><option value="">Comme la liste générale</option><option value="fr" ${p.lang === 'fr' ? 'selected' : ''}>Français</option><option value="en" ${p.lang === 'en' ? 'selected' : ''}>English</option></select></label></div>
         <p class="hint" style="margin:0">Adresses professionnelles uniquement. La liste générale (onglet Organisation) reçoit déjà toutes les pré-alertes : une adresse présente dans les deux ne reçoit qu'un e-mail.</p>
-        <h3>Types de risque retenus</h3>
-        ${pats.length ? `${groups.map(([g, xs]) => multi('dk-p-' + g, PGROUPS[g], xs.map(x => [x.code, x.name, x.code]), p.patterns, false)).join('')}
-          <p class="hint" style="margin:4px 0 0">Aucun type coché : le plateau reçoit les pré-alertes des faisceaux qui annoncent un impact sur lui. Des types cochés : il reçoit ceux-là, même sans impact annoncé sur lui (ex. un plateau sûreté qui veut toutes les grèves).</p>`
-          : '<p class="hint">Aucun faisceau actif : chargez les faisceaux types (onglet Leviers, RACI et faisceaux).</p>'}
+        <h3>Risques suivis par ce plateau</h3>
+        <div class="dk-mode" role="radiogroup" aria-label="Risques suivis">
+          <label><input type="radio" name="dk-mode" value="auto" ${auto ? 'checked' : ''}> <span><strong>Automatique</strong><br><span class="hint">les risques dont la pré-alerte annonce un impact sur ce plateau</span></span></label>
+          <label><input type="radio" name="dk-mode" value="pick" ${auto ? '' : 'checked'}> <span><strong>Choisis</strong><br><span class="hint">des ensembles de risques et/ou des risques un par un, même sans impact annoncé</span></span></label></div>
+        <div id="dk-pick" ${auto ? 'hidden' : ''}>
+          ${S.patterns.length ? `${multi('dk-sets', 'Ensembles de risques', riskSets().map(rs => [rs.id, rs.name, `${rs.patterns.length} ${EN() ? 'risk(s)' : 'risque(s)'}`]), p.sets, false)}
+            ${riskSets().length ? '' : '<p class="hint" style="margin:0">Aucun ensemble : créez-en dans l\'onglet Plateaux (« Ensembles de risques réutilisables »).</p>'}
+            <p class="ms-sep">et/ou risques choisis un par un :</p>${RM.html}` : EMPTY_CATALOG}</div>
         <h3>Zones couvertes</h3>
-        <div class="grid2">${multi('dk-reg', 'Régions', Z().regions.map(r => [r.id, EN() ? r.en : r.fr, `${r.countries.length} pays`]), p.regions, false)}
+        <div class="grid2">${multi('dk-reg', 'Régions', Z().regions.map(r => [r.id, EN() ? r.en : r.fr, `${r.countries.length} ${EN() ? 'countries' : 'pays'}`]), p.regions, false)}
           ${multi('dk-cty', 'Pays', Object.keys(Z().countries).map(c => [c, countryName(c), c]), p.countries, true)}</div>
         <p class="hint" style="margin:4px 0 0">Aucune zone : partout. Sinon, le plateau ne reçoit que les pré-alertes dont au moins un indice est situé dans ses zones (les indices sans lieu, comme une hausse de ses propres appels, comptent toujours). Les pays choisis ici s'ajoutent aux pays suivis de l'organisation pour l'évaluation des faisceaux.</p>
         <details class="dlg-adv"${d.id ? '' : ' open'}><summary><strong>Capacité et seuils KPI du plateau</strong></summary>
@@ -301,8 +349,11 @@
         <div id="dk-m"></div></div>
       <div class="dlg-f"><button type="button" class="btn" data-close>Annuler</button><button class="btn primary" id="dk-save" value="save">Enregistrer</button></div></form>`;
     document.body.appendChild(dlg);
-    groups.forEach(([g]) => bindMulti(dlg, 'dk-p-' + g, 'aucun'));
+    RM.bind(dlg); bindMulti(dlg, 'dk-sets', 'aucun');
     bindMulti(dlg, 'dk-reg', 'aucune'); bindMulti(dlg, 'dk-cty', 'aucun');
+    dlg.querySelectorAll('[name=dk-mode]').forEach(r => { r.onchange = () => { dlg.querySelector('#dk-pick').hidden = dlg.querySelector('[name=dk-mode]:checked').value !== 'pick'; }; });
+    const sb = dlg.querySelector('[data-seed]');
+    if (sb) sb.onclick = async () => { sb.disabled = true; try { await seedCatalog(); await loadOrg(); close(); deskDialog(d); } catch (e) { sb.disabled = false; dlg.querySelector('#dk-m').innerHTML = `<div class="msg err">${esc(e.message)}</div>`; } };
     const close = () => { dlg.close(); dlg.remove(); };
     dlg.querySelectorAll('[data-close]').forEach(b => { b.onclick = close; });
     dlg.addEventListener('cancel', ev => { ev.preventDefault(); close(); });
@@ -316,7 +367,9 @@
       if (bad.length) return err(`Adresse(s) non valable(s) : ${bad.slice(0, 3).join(', ')}.`);
       const body = { code, name, active: dlg.querySelector('#dk-active').checked, base_capacity: num(v('#dk-cap')),
         thresholds: Object.assign({}, t, { answer_rate_min: num(v('#dk-ar')), avg_wait_max_s: num(v('#dk-wait')), abandon_max: num(v('#dk-ab')) }) };
-      const prof = { emails: list, patterns: groups.flatMap(([g]) => checked(dlg, 'dk-p-' + g)), regions: checked(dlg, 'dk-reg'), countries: checked(dlg, 'dk-cty') };
+      const pick = dlg.querySelector('[name=dk-mode]:checked').value === 'pick';
+      const prof = { emails: list, patterns: pick ? RM.read(dlg) : [], sets: pick ? checked(dlg, 'dk-sets') : [], regions: checked(dlg, 'dk-reg'), countries: checked(dlg, 'dk-cty') };
+      if (pick && !prof.patterns.length && !prof.sets.length) return err('Choisissez au moins un ensemble ou un risque, ou revenez à « Automatique ».');
       if (dlg.querySelector('#dk-lang').value) prof.lang = dlg.querySelector('#dk-lang').value;   // v0.129 : langue des e-mails
       const btn = dlg.querySelector('#dk-save'); btn.disabled = true;
       try {
@@ -334,6 +387,61 @@
     };
     dlg.showModal();
     if (!d.id) dlg.querySelector('#dk-name').focus();
+  }
+
+  // v0.131 : fenêtre d'un ensemble de risques (nom, description, risques, plateaux qui l'utilisent)
+  function setDialog(rs) {
+    rs = rs || { name: '', note: '', patterns: [] };
+    const RM = riskMenus('rs-p-', rs.patterns);
+    const users = S.desks.filter(d => rs.id && deskProfile(d.id).sets.includes(rs.id)).map(d => d.id);
+    const dlg = document.createElement('dialog'); dlg.className = 'dlg'; dlg.setAttribute('aria-labelledby', 'rs-t');
+    dlg.innerHTML = `<form method="dialog" id="f-set"><div class="dlg-h"><h2 id="rs-t">${rs.id ? 'Ensemble de risques' : 'Nouvel ensemble de risques'}</h2><button type="button" class="btn small" data-close aria-label="Fermer">✕</button></div>
+      <div class="dlg-b">
+        <label class="f">Nom de l'ensemble<input class="i" id="rs-name" required maxlength="60" value="${esc(rs.name)}" placeholder="Ex. Météo et climat"></label>
+        <label class="f">Description (facultative)<input class="i" id="rs-note" maxlength="200" value="${esc(rs.note || '')}" placeholder="Ce que couvre l'ensemble, pour qui"></label>
+        <h3>Risques de l'ensemble</h3>
+        ${S.patterns.length ? RM.html : EMPTY_CATALOG}
+        <h3>Plateaux qui l'utilisent</h3>
+        ${S.desks.length ? multi('rs-desks', 'Plateaux', S.desks.map(d => [d.id, `${d.code} · ${d.name}`, d.active !== false ? '' : 'inactif']), users, false) : '<p class="hint">Aucun plateau.</p>'}
+        <p class="hint" style="margin:4px 0 0">Un plateau coché passe en mode « Choisis » et garde ses autres ensembles et risques ; ses zones restent les siennes.</p>
+        <div id="rs-m"></div></div>
+      <div class="dlg-f">${rs.id ? '<button type="button" class="btn bad" id="rs-del" style="margin-right:auto">Supprimer</button>' : ''}<button type="button" class="btn" data-close>Annuler</button><button class="btn primary" id="rs-save">Enregistrer</button></div></form>`;
+    document.body.appendChild(dlg);
+    RM.bind(dlg); bindMulti(dlg, 'rs-desks', 'aucun');
+    const close = () => { dlg.close(); dlg.remove(); }, err = m => { dlg.querySelector('#rs-m').innerHTML = `<div class="msg err">${esc(m)}</div>`; };
+    dlg.querySelectorAll('[data-close]').forEach(b => { b.onclick = close; });
+    dlg.addEventListener('cancel', ev => { ev.preventDefault(); close(); });
+    const sb = dlg.querySelector('[data-seed]');
+    if (sb) sb.onclick = async () => { sb.disabled = true; try { await seedCatalog(); await loadOrg(); close(); setDialog(rs.id ? rs : null); } catch (e) { sb.disabled = false; err(e.message); } };
+    const finish = async (st, ok) => { await saveSettings(st); close(); await loadOrg(); render(); msg(ok, 'ok'); };
+    const del = dlg.querySelector('#rs-del');
+    if (del) del.onclick = async () => {
+      if (del.dataset.confirm !== '1') { del.dataset.confirm = '1'; del.textContent = users.length ? `Confirmer (retiré de ${users.length} plateau(x))` : 'Confirmer'; return; }
+      const st = Object.assign({}, S.org.settings || {}), da = Object.assign({}, st.desk_alerts || {});
+      Object.keys(da).forEach(k => { if ((da[k].sets || []).includes(rs.id)) da[k] = Object.assign({}, da[k], { sets: da[k].sets.filter(x => x !== rs.id) }); });
+      st.risk_sets = riskSets().filter(x => x.id !== rs.id); st.desk_alerts = da;
+      try { await finish(st, 'Ensemble supprimé.'); } catch (e) { err(e.message); }
+    };
+    dlg.querySelector('#f-set').onsubmit = async ev => {
+      ev.preventDefault();
+      const name = dlg.querySelector('#rs-name').value.trim(), pats = RM.read(dlg);
+      if (!name) return err('Donnez un nom à l\'ensemble.');
+      if (!pats.length) return err('Cochez au moins un risque.');
+      if (riskSets().some(x => x.name.toLowerCase() === name.toLowerCase() && x.id !== rs.id)) return err('Un autre ensemble porte déjà ce nom.');
+      const id = rs.id || newSetId(), item = { id, name, note: dlg.querySelector('#rs-note').value.trim(), patterns: pats };
+      const st = Object.assign({}, S.org.settings || {}), da = Object.assign({}, st.desk_alerts || {});
+      const want = new Set(S.desks.length ? checked(dlg, 'rs-desks') : []);
+      S.desks.forEach(d => {
+        const cur = Object.assign({}, deskProfile(d.id), da[d.id] || {}), has = (cur.sets || []).includes(id);
+        if (want.has(d.id) && !has) da[d.id] = Object.assign({}, da[d.id] || { emails: cur.emails }, { sets: [...(cur.sets || []), id] });
+        if (!want.has(d.id) && has) da[d.id] = Object.assign({}, da[d.id], { sets: cur.sets.filter(x => x !== id) });
+      });
+      st.risk_sets = rs.id ? riskSets().map(x => x.id === id ? item : x) : [...riskSets(), item]; st.desk_alerts = da;
+      dlg.querySelector('#rs-save').disabled = true;
+      try { await finish(st, `Ensemble « ${name} » enregistré.`); } catch (e) { dlg.querySelector('#rs-save').disabled = false; err(e.message); }
+    };
+    dlg.showModal();
+    if (!rs.id) dlg.querySelector('#rs-name').focus();
   }
 
   /* ------------------------------------------------ v0.125 : leviers, RACI et faisceaux sur un seul onglet */
@@ -438,14 +546,7 @@
         for (const r of ok) await A.rpc('ops_import_episode', { p_org: S.org.id, p_title: r.title, p_family: r.fam, p_desks: r.desks, p_start: r.a.toISOString(), p_end: r.b.toISOString() });
       }, `${ok.length} épisode(s) historique(s) importé(s) : les hausses apprises sont recalculées.`);
     };
-    $('#seed-p').onclick = ev => {
-      const D = (window.AngorAnticipation || {}).DEFAULT_PATTERNS || [];
-      const fams = [...new Set([...(((S.org.settings || {}).families) || []), ...D.map(p => p.family)])];
-      act(ev.target, async () => {
-        await A.rest('ops_patterns?on_conflict=org_id,code', { method: 'POST', body: D.map(p => Object.assign({ org_id: S.org.id }, p)), headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' } });
-        await A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { settings: Object.assign({}, S.org.settings || {}, { families: fams }) } });
-      }, 'Faisceaux types chargés ; leurs familles sont ajoutées à la liste des familles de dossiers.');
-    };
+    $('#seed-p').onclick = ev => act(ev.target, seedCatalog, 'Faisceaux types chargés ; leurs familles sont ajoutées à la liste des familles de dossiers.');
     el.onclick = ev => {
       const b = ev.target.closest('button'); if (!b) return;
       const box = b.closest('[data-p]'); if (!box) return;

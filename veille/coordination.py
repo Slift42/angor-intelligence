@@ -264,13 +264,19 @@ def region_countries():
 
 
 def desk_profile(st, desk_id):
-    """Profil d'alerte d'un plateau (v0.127) : {emails, patterns, countries} ; countries = pays de ses régions et pays
+    """Profil d'alerte d'un plateau (v0.127) : {emails, patterns, countries} ; patterns = risques choisis un par un et
+    risques de ses ensembles (v0.131), vide = automatique ; countries = pays de ses régions et pays
     choisis (vide = partout). Sans profil (avant la v0.126) : adresses de settings.desk_emails, aucun filtre."""
     p = (st.get("desk_alerts") or {}).get(desk_id) or {}
     emails = clean_emails(p.get("emails") if p.get("emails") is not None else (st.get("desk_emails") or {}).get(desk_id))
+    # v0.131 : ensembles de risques réutilisables (settings.risk_sets) attribués au plateau, ajoutés à ses risques choisis
+    sets = {x.get("id"): x for x in st.get("risk_sets") or [] if isinstance(x, dict)}
+    patterns = [str(x) for x in p.get("patterns") or []]
+    for sid in p.get("sets") or []:
+        patterns += [str(c) for c in (sets.get(sid) or {}).get("patterns") or [] if str(c) not in patterns]
     zones = {c for r in p.get("regions") or [] for c in region_countries().get(r, [])}
     zones |= {str(c).upper() for c in p.get("countries") or [] if re.fullmatch(r"[A-Za-z]{2}", str(c))}
-    return {"emails": emails, "patterns": [str(x) for x in p.get("patterns") or []], "countries": sorted(zones)}
+    return {"emails": emails, "patterns": patterns, "countries": sorted(zones)}
 
 
 def effective_watch(st, desks):
