@@ -148,6 +148,7 @@
       <div class="card" style="background:var(--bg);margin:8px 0"><label class="desks" style="font-weight:600"><input type="checkbox" id="o-auto" ${st.auto_anticipation ? 'checked' : ''}> Anticipation automatique</label>
         <p class="hint" style="margin:4px 0">Toutes les 30 minutes, le robot d'Angor évalue les faisceaux (onglet Leviers, RACI et faisceaux). En cas de pré-alerte, il crée un signal d'anticipation (état B, une seule fois par faisceau et par horizon) et l'envoie par e-mail aux listes ci-dessous. Rien n'est créé tant que la case n'est pas cochée.</p>
         <label class="f" style="margin:0">Liste de diffusion générale (une adresse par ligne)<textarea class="i" id="o-mails" rows="3" placeholder="cellule.crise@exemple.fr">${esc((st.alert_emails || []).join('\n'))}</textarea></label>
+        <label class="f" style="max-width:320px">Langue des e-mails<select class="i" id="o-lang"><option value="fr" ${st.alert_lang !== 'en' ? 'selected' : ''}>Français</option><option value="en" ${st.alert_lang === 'en' ? 'selected' : ''}>English</option></select></label>
         <p class="hint" style="margin:4px 0">Reçoit toutes les pré-alertes. Chaque plateau peut avoir sa propre liste, limitée à ses types de risque et à ses zones.</p>
         <p class="hint" style="margin:4px 0">Les listes, types de risque et zones de chaque plateau se règlent dans l'onglet Plateaux (bouton « Paramétrer »).</p>
         <p class="hint" style="margin:6px 0 0">Chaque e-mail porte trois boutons de retour (« Utile, on a agi », « Déjà su », « Pas pertinent ») et l'impact constaté, sans connexion. Les retours sont enregistrés par plateau, jamais par personne, et alimentent le bilan des anticipations. Adresses professionnelles uniquement ; elles ne servent qu'à ces envois.</p>
@@ -169,7 +170,7 @@
       const fam = $('#o-fam').value.split('\n').map(s => s.trim()).filter(Boolean);
       const countries = $('#o-countries').value.toUpperCase().split(/[\s,;]+/).filter(c => /^[A-Z]{2}$/.test(c));
       const settings = Object.assign({}, st, { families: fam, chat_notice: $('#o-notice').value.trim(), watch_countries: countries.length ? countries : ['FR'], watch_min_severity: +$('#o-sev').value,
-        auto_anticipation: $('#o-auto').checked, alert_emails: emails($('#o-mails').value) });   // listes des plateaux : fenêtre Plateau (v0.126)
+        auto_anticipation: $('#o-auto').checked, alert_emails: emails($('#o-mails').value), alert_lang: $('#o-lang').value });   // listes des plateaux : fenêtre Plateau (v0.126)
       const bad = [...document.querySelectorAll('#o-mails')].reduce((n, t) => n + t.value.split(/[\s,;]+/).filter(x => x && !MAIL.test(x)).length, 0);
       $('#o-mails-msg').textContent = bad ? `${bad} adresse(s) non valable(s) ignorée(s).` : '';
       act(ev.submitter, () => A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { name: $('#o-name').value.trim(), case_prefix: $('#o-prefix').value.trim().toUpperCase(), settings } }), 'Enregistré.');
@@ -227,7 +228,7 @@
   const countryName = c => { const n = Z().countries[c]; return n ? n[EN() ? 1 : 0] : c; };
   function deskProfile(id) {
     const st = S.org.settings || {}, p = (st.desk_alerts || {})[id] || {};
-    return { emails: p.emails || (st.desk_emails || {})[id] || [], patterns: p.patterns || [], regions: p.regions || [], countries: p.countries || [] };
+    return { emails: p.emails || (st.desk_emails || {})[id] || [], patterns: p.patterns || [], regions: p.regions || [], countries: p.countries || [], lang: p.lang || '' };
   }
   const PGROUP = p => p.effect === 'capacite' ? 'capa' : (p.indicators || []).some(i => i.source === 'chain') ? 'chain' : 'demande';
   const PGROUPS = { demande: 'Hausse de la demande', capa: 'Baisse de nos moyens', chain: 'Chaînes de risque (conditions réunies au même lieu)' };
@@ -245,7 +246,7 @@
       <p class="hint">Chaque plateau reçoit par e-mail les pré-alertes qui le concernent : vous choisissez ses adresses, ses types de risque et ses zones dans sa fenêtre de paramétrage. Un plateau n'est jamais supprimé, pour garder son historique : décochez « actif ».</p>
       ${S.desks.length ? `<div class="scroll"><table class="t"><thead><tr><th>Plateau</th><th>E-mails</th><th>Types de risque</th><th>Zones</th><th>Capacité / 30 min</th><th>État</th><th></th></tr></thead><tbody>
       ${S.desks.map(d => { const p = deskProfile(d.id); return `<tr><td><strong>${esc(d.code)}</strong> · ${esc(d.name)}</td>
-        <td>${p.emails.length ? `${p.emails.length} adresse(s)` : '<span class="hint">aucune</span>'}</td><td>${esc(risksTxt(p))}</td><td>${esc(zonesTxt(p))}</td>
+        <td>${p.emails.length ? `${p.emails.length} adresse(s)${p.lang === 'en' ? ' · EN' : ''}` : '<span class="hint">aucune</span>'}</td><td>${esc(risksTxt(p))}</td><td>${esc(zonesTxt(p))}</td>
         <td>${esc(d.base_capacity ?? '—')}</td><td>${d.active !== false ? 'actif' : '<span class="hint">inactif</span>'}</td>
         <td><button class="btn small" data-edit="${esc(d.id)}">Paramétrer</button></td></tr>`; }).join('')}</tbody></table></div>`
       : '<p class="empty">Aucun plateau. Ajoutez-en un, ou chargez le paramétrage type (onglet Organisation).</p>'}</div>`;
@@ -270,7 +271,7 @@
   const checked = (root, id) => [...root.querySelectorAll(`#${id} input[type=checkbox]:checked`)].map(x => x.value);
   function deskDialog(d) {
     d = d || { active: true, thresholds: {} };
-    const p = d.id ? deskProfile(d.id) : { emails: [], patterns: [], regions: [], countries: [] }, t = d.thresholds || {};
+    const p = d.id ? deskProfile(d.id) : { emails: [], patterns: [], regions: [], countries: [], lang: '' }, t = d.thresholds || {};
     const pats = S.patterns.filter(x => x.active !== false);
     const groups = Object.keys(PGROUPS).map(g => [g, pats.filter(x => PGROUP(x) === g)]).filter(([, xs]) => xs.length);
     const dlg = document.createElement('dialog'); dlg.className = 'dlg'; dlg.setAttribute('aria-labelledby', 'dlg-t');
@@ -280,7 +281,8 @@
           <label class="f">Code (2 à 12 caractères)<input class="i" id="dk-code" required maxlength="12" pattern="[A-Za-z0-9_\\-]{2,12}" value="${esc(d.code || '')}" placeholder="HAB"></label></div>
         <label class="desks"><input type="checkbox" id="dk-active" ${d.active !== false ? 'checked' : ''}> Plateau actif</label>
         <h3>Qui reçoit les pré-alertes</h3>
-        <label class="f">Adresses e-mail (une par ligne)<textarea class="i" id="dk-mails" rows="3" placeholder="plateau@exemple.fr">${esc(p.emails.join('\n'))}</textarea></label>
+        <div class="dk-mails"><label class="f">Adresses e-mail (une par ligne)<textarea class="i" id="dk-mails" rows="3" placeholder="plateau@exemple.fr">${esc(p.emails.join('\n'))}</textarea></label>
+          <label class="f">Langue des e-mails<select class="i" id="dk-lang"><option value="">Comme la liste générale</option><option value="fr" ${p.lang === 'fr' ? 'selected' : ''}>Français</option><option value="en" ${p.lang === 'en' ? 'selected' : ''}>English</option></select></label></div>
         <p class="hint" style="margin:0">Adresses professionnelles uniquement. La liste générale (onglet Organisation) reçoit déjà toutes les pré-alertes : une adresse présente dans les deux ne reçoit qu'un e-mail.</p>
         <h3>Types de risque retenus</h3>
         ${pats.length ? `${groups.map(([g, xs]) => multi('dk-p-' + g, PGROUPS[g], xs.map(x => [x.code, x.name, x.code]), p.patterns, false)).join('')}
@@ -315,6 +317,7 @@
       const body = { code, name, active: dlg.querySelector('#dk-active').checked, base_capacity: num(v('#dk-cap')),
         thresholds: Object.assign({}, t, { answer_rate_min: num(v('#dk-ar')), avg_wait_max_s: num(v('#dk-wait')), abandon_max: num(v('#dk-ab')) }) };
       const prof = { emails: list, patterns: groups.flatMap(([g]) => checked(dlg, 'dk-p-' + g)), regions: checked(dlg, 'dk-reg'), countries: checked(dlg, 'dk-cty') };
+      if (dlg.querySelector('#dk-lang').value) prof.lang = dlg.querySelector('#dk-lang').value;   // v0.129 : langue des e-mails
       const btn = dlg.querySelector('#dk-save'); btn.disabled = true;
       try {
         let id = d.id;
