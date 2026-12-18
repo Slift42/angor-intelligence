@@ -634,6 +634,29 @@ for _iso, _items in AJOUTS_V104.items():
     _known = {o[1] for o in O.get(_iso, [])}
     O.setdefault(_iso, []).extend(o for o in _items if o[1] not in _known)
 
+# ---------------------------------------------------------------- ajouts v0.130 (séance autonome du 18/12/2026)
+# Pays qui n'avaient que 3 médias (Caraïbes, Asie du Sud, océan Indien, Pacifique). Pages de 2026 vues par recherche web :
+# Business Bhutan, ZNS (plan du site d'actualités), ZIZ et SKNIS (archives 2026), CBC Barbados, DBC Radio et GIS Dominica
+# (actualités), SBC (Seychelles), Asia Pacific Report (rubriques Kiribati et Palau, 2026).
+# Audiovisuel public et services d'information gouvernementaux de pays démocratiques : C (comme BOPA, Agencia IP).
+# Asia Pacific Report (Pacific Media Centre, Auckland) : média régional, « + » (nom du pays ajouté à la requête).
+AJOUTS_V130 = {
+ "BT": [("Business Bhutan", "businessbhutan.bt", "en", "", "C")],
+ "BS": [("ZNS Bahamas", "znsbahamas.com", "en", "", "C"), ("Magnetic Media", "magneticmediatv.com", "en", "", "C")],
+ "BB": [("CBC Barbados", "cbc.bb", "en", "", "C")],
+ "DM": [("DBC Radio", "dbcradio.net", "en", "", "C"), ("GIS Dominica", "news.gov.dm", "en", "", "C")],
+ "KN": [("ZIZ", "zizonline.com", "en", "", "C"), ("SKNIS", "sknis.gov.kn", "en", "", "C")],
+ "SC": [("SBC Seychelles", "sbc.sc", "en", "", "C")],
+ "KI": [("Asia Pacific Report", "asiapacificreport.nz", "en", "+", "C")],
+ "NR": [("Asia Pacific Report", "asiapacificreport.nz", "en", "+", "C")],
+ "PW": [("Asia Pacific Report", "asiapacificreport.nz", "en", "+", "C")],
+ "TV": [("Asia Pacific Report", "asiapacificreport.nz", "en", "+", "C")],
+ "VU": [("Asia Pacific Report", "asiapacificreport.nz", "en", "+", "C")],
+}
+for _iso, _items in AJOUTS_V130.items():
+    _known = {o[1] for o in O.get(_iso, [])}
+    O.setdefault(_iso, []).extend(o for o in _items if o[1] not in _known)
+
 if __name__ == "__main__":
     out = {"_comment": ("Médias de référence par pays, interrogés via Google News (site:). Généré par "
                         "tools/outlets_src.py – modifiez ce fichier-là puis relancez-le. Chaque entrée : "

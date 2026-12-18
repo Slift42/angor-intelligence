@@ -103,10 +103,11 @@ def test_nhc_un_seul_bulletin_par_tempete(countries):
 
 
 # ------------------------------------------------------------------ GDELT
-def _row(code, lat, lon, geo_name, actor_cc=("", ""), feature="F1", articles=30, url="https://a.example/x"):
+def _row(code, lat, lon, geo_name, actor_cc=("", ""), feature="F1", articles=30, url="https://a.example/x",
+         sqldate="20261023"):
     r = [""] * 61
     c = gdelt_events.C
-    r[c["id"]], r[c["sqldate"]], r[c["is_root"]], r[c["code"]], r[c["root"]] = "1", "20261023", "1", code, code[:2]
+    r[c["id"]], r[c["sqldate"]], r[c["is_root"]], r[c["code"]], r[c["root"]] = "1", sqldate, "1", code, code[:2]
     r[c["actor1_cc"]], r[c["actor2_cc"]] = actor_cc
     r[c["articles"]], r[c["geo_type"]], r[c["geo_name"]] = str(articles), "4", geo_name
     r[c["lat"]], r[c["lon"]], r[c["feature"]] = str(lat), str(lon), feature
@@ -138,6 +139,28 @@ def test_gdelt_capitale_en_tete_de_depeche(monkeypatch, countries):
              for i in range(3)]
     out = _gdelt(monkeypatch, countries, dateline + local)
     assert [e["place"] for e in out] == ["Najran, Saudi Arabia"]
+
+
+def test_gdelt_date_du_fait_et_non_de_l_ajout(monkeypatch, countries):
+    """v0.130 : une frappe du 21 lue par GDELT le 23 porte la date du 21 (comme la presse depuis la v0.123) ; le jour
+    de l'ajout reste dans « reported ». Un fait du jour même garde l'heure d'ajout, sans « reported »."""
+    old = [_row("195", 17.49, 44.13, "Najran, Saudi Arabia", ("SAU", "YEM"), "N1", url=f"https://n{i}.example/a",
+                sqldate="20261021") for i in range(3)]
+    [e] = _gdelt(monkeypatch, countries, old)
+    assert e["date"] == e["start"] == "2026-10-21T12:00:00+00:00"
+    assert e["reported"] == "2026-10-23T11:45:00+00:00"
+    assert e["dating"] == {"basis": "gdelt"}
+    today = [_row("195", 17.49, 44.13, "Najran, Saudi Arabia", ("SAU", "YEM"), "N1", url=f"https://n{i}.example/a")
+             for i in range(3)]
+    [e] = _gdelt(monkeypatch, countries, today)
+    assert e["date"] == "2026-10-23T11:45:00+00:00" and "reported" not in e and "dating" not in e
+
+
+def test_gdelt_fait_ancien_toujours_ecarte(monkeypatch, countries):
+    """Au-delà de max_event_age_days (3 j par défaut), le fait reste écarté : le redatage ne le fait pas revenir."""
+    rows = [_row("195", 17.49, 44.13, "Najran, Saudi Arabia", ("SAU", "YEM"), "N1", url=f"https://n{i}.example/a",
+                 sqldate="20261019") for i in range(3)]
+    assert _gdelt(monkeypatch, countries, rows) == []
 
 
 def test_gdelt_occupation_de_territoire_au_tri():
