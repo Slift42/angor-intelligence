@@ -2537,5 +2537,69 @@
     "d": "2026-05-07",
     "kind": "press",
     "rel": "B"
+  },
+  "eun_fi_jan26": {
+    "t": "Finland steps up undersea monitoring to prevent cable damage after string of sabotage incidents",
+    "pub": "Euronews",
+    "url": "https://www.euronews.com/2026/01/26/finland-steps-up-undersea-monitoring-to-prevent-cable-damage-after-string-of-sabotage-inci",
+    "d": "2026-01-26",
+    "kind": "press",
+    "rel": "B"
+  },
+  "aj_fi_dec25": {
+    "t": "Finland seizes ship sailing from Russia after suspected cable sabotage",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2025/12/31/police-investigating-damage-to-undersea-telecom-cable-in-gulf-of-finland",
+    "d": "2025-12-31",
+    "kind": "press",
+    "rel": "B"
+  },
+  "lrt_lt_nov26": {
+    "t": "Airspace restrictions disrupt three flights carrying 465 passengers at Vilnius airport",
+    "pub": "LRT",
+    "url": "https://lrt.lt/en/news-in-english/19/3111061/airspace-restrictions-disrupt-three-flights-carrying-465-passengers-at-vilnius-airport",
+    "d": "2026-11-11",
+    "kind": "press",
+    "rel": "B"
+  },
+  "npr_lt_dec25": {
+    "t": "Belarus weather balloons force repeated closures of Lithuania's main airport",
+    "pub": "NPR",
+    "url": "https://www.npr.org/2025/12/03/nx-s1-5630000/belarus-weather-balloons-lithuania-airport",
+    "d": "2025-12-03",
+    "kind": "press",
+    "rel": "B"
+  },
+  "rtr_dk_sep25": {
+    "t": "Drones disrupt flights at second Danish airport in a week",
+    "pub": "Reuters (bdnews24)",
+    "url": "https://bdnews24.com/world/europe/e0548fd07c22",
+    "d": "2025-09-25",
+    "kind": "press",
+    "rel": "B"
+  },
+  "aj_se_sep26": {
+    "t": "Sweden prime minister to resign as left-wing bloc seals narrow election win",
+    "pub": "Al Jazeera",
+    "url": "https://www.aljazeera.com/news/2026/9/17/sweden-prime-minister-to-resign-as-left-wing-bloc-seals-narrow-election-win",
+    "d": "2026-09-17",
+    "kind": "press",
+    "rel": "B"
+  },
+  "aj_dk_mar26": {
+    "t": "Denmark's PM resigns after failing to secure majority in general election",
+    "pub": "Al Jazeera",
+    "url": "https://aljazeera.com/news/2026/3/25/denmarks-pm-resigns-after-failing-to-secure-majority-in-general-election",
+    "d": "2026-03-25",
+    "kind": "press",
+    "rel": "B"
+  },
+  "riks_se_sep26": {
+    "t": "The new Riksdag after the elections",
+    "pub": "Riksdagen",
+    "url": "https://www.riksdagen.se/en/news/articles/2026/sep/19/the-new-riksdag-after-the-elections_cmsad780a37-f1ae-4d47-a4a7-b6ea2a69a21een/",
+    "d": "2026-09-19",
+    "kind": "official",
+    "rel": "A"
   }
 }

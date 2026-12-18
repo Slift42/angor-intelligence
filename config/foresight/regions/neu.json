@@ -23,6 +23,302 @@
   ],
   "perimeter_fr": "Pays nordiques, États baltes, Islande et îles Féroé.",
   "perimeter_en": "Nordic countries, Baltic states, Iceland and the Faroe Islands.",
-  "outlook": null,
-  "trends": []
+  "outlook": {
+    "fr": "Fin 2026, l'Europe du Nord et les pays baltes vivent sous une pression hybride russe et biélorusse constante : câbles sous-marins endommagés en Baltique, ballons de contrebande qui ferment l'aéroport de Vilnius (encore le 10 novembre), drones au-dessus des aéroports. La politique intérieure reste stable mais les majorités sont fragiles au Danemark et en Suède.",
+    "en": "In late 2026 Northern Europe and the Baltic states live under constant Russian and Belarusian hybrid pressure: damaged undersea cables in the Baltic, smuggler balloons closing Vilnius airport (again on 10 November), drones over airports. Domestic politics remain stable but majorities are fragile in Denmark and Sweden."
+  },
+  "trends": [
+    {
+      "id": "neu-baltic-sea",
+      "family": "security",
+      "also": [
+        "infrastructure"
+      ],
+      "title": {
+        "fr": "Mer Baltique : câbles sous-marins et « flotte fantôme »",
+        "en": "Baltic Sea: undersea cables and the \"shadow fleet\""
+      },
+      "summary": {
+        "fr": "Les dégâts sur les câbles de télécommunications et d'électricité de la Baltique se répètent, souvent après le passage de navires venant de Russie (ancre traînée). La Finlande a saisi le cargo Fitburg le 31 décembre 2025 après la rupture d'un câble Helsinki-Tallinn et crée avec ses voisins une surveillance maritime commune ; environ 45 navires par semaine, dont beaucoup de la flotte fantôme russe, traversent le golfe de Finlande.",
+        "en": "Damage to Baltic telecom and power cables keeps recurring, often after ships coming from Russia pass by (dragged anchors). Finland seized the cargo ship Fitburg on 31 December 2025 after a Helsinki-Tallinn cable was cut and is setting up joint maritime surveillance with its neighbours; about 45 ships a week, many from Russia's shadow fleet, cross the Gulf of Finland."
+      },
+      "drivers": [
+        "hybrid",
+        "maritime",
+        "power_grid"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 3,
+        "travel": 1
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "31 décembre 2025 : la Finlande saisit un navire venant de Russie, soupçonné d'avoir endommagé un câble de télécommunications dans le golfe de Finlande.",
+          "en": "31 December 2025: Finland seizes a ship sailing from Russia, suspected of damaging a telecom cable in the Gulf of Finland.",
+          "src": [
+            "aj_fi_dec25"
+          ],
+          "d": "2025-12-31"
+        },
+        {
+          "fr": "26 janvier 2026 : la Finlande renforce la surveillance sous-marine avec les autres États riverains ; « nombre inhabituel » de dégâts sur les infrastructures sous-marines.",
+          "en": "26 January 2026: Finland steps up undersea monitoring with other Baltic states; an \"unusually large amount\" of damage to subsea infrastructure.",
+          "src": [
+            "eun_fi_jan26"
+          ],
+          "d": "2026-01-26"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Nouvelles ruptures de câbles ou de gazoducs",
+          "en": "New cable or pipeline breaks"
+        },
+        {
+          "fr": "Saisies de pétroliers de la flotte fantôme",
+          "en": "Seizures of shadow-fleet tankers"
+        }
+      ],
+      "rupture": {
+        "fr": "Coupure simultanée de plusieurs liaisons électriques ou numériques.",
+        "en": "Simultaneous cut of several power or data links."
+      },
+      "implications": {
+        "business": {
+          "fr": "Coupures de télécoms et hausses ponctuelles du prix de l'électricité ; assurance maritime plus chère.",
+          "en": "Telecom outages and occasional electricity price spikes; costlier marine insurance."
+        },
+        "travel": {
+          "fr": "Peu d'effet direct ; contrôles renforcés dans les ports.",
+          "en": "Little direct effect; tighter checks in ports."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Prévoir des liaisons de secours (télécoms, données) pour les sites baltes et finlandais.",
+            "en": "Plan backup links (telecoms, data) for Baltic and Finnish sites."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Aucune mesure particulière.",
+            "en": "No specific measure."
+          }
+        ]
+      },
+      "sectors": [
+        "tech",
+        "energy",
+        "logistics"
+      ],
+      "live": [
+        "infrastructure",
+        "cyber"
+      ],
+      "links": [
+        "neu-airspace"
+      ],
+      "reviewed": "2026-12-18"
+    },
+    {
+      "id": "neu-airspace",
+      "family": "security",
+      "also": [
+        "infrastructure"
+      ],
+      "title": {
+        "fr": "Aéroports perturbés : ballons de Biélorussie, drones non identifiés",
+        "en": "Disrupted airports: balloons from Belarus, unidentified drones"
+      },
+      "summary": {
+        "fr": "L'aéroport de Vilnius, à 30 km de la Biélorussie, ferme régulièrement son espace aérien à cause de ballons de contrebande de cigarettes lancés depuis la Biélorussie ; Vilnius parle d'attaque hybride. Les survols de drones non identifiés ont aussi fermé Copenhague, Oslo et plusieurs aéroports danois en septembre 2025.",
+        "en": "Vilnius airport, 30 km from Belarus, regularly closes its airspace because of cigarette-smuggling balloons launched from Belarus; Vilnius calls it a hybrid attack. Unidentified drone flyovers also closed Copenhagen, Oslo and several Danish airports in September 2025."
+      },
+      "drivers": [
+        "hybrid",
+        "transport"
+      ],
+      "likelihood": 4,
+      "impact": {
+        "business": 2,
+        "travel": 3
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "10 novembre 2026 : ballons de contrebande puis alerte aérienne, trois vols et 465 passagers touchés à Vilnius ; Kaunas suspend deux fois ses opérations.",
+          "en": "10 November 2026: smuggler balloons then an air alert, three flights and 465 passengers affected at Vilnius; Kaunas suspends operations twice.",
+          "src": [
+            "lrt_lt_nov26"
+          ],
+          "d": "2026-11-11"
+        },
+        {
+          "fr": "Décembre 2025 : les ballons venus de Biélorussie forcent des fermetures répétées de l'aéroport de Vilnius.",
+          "en": "December 2025: balloons from Belarus force repeated closures of Vilnius airport.",
+          "src": [
+            "npr_lt_dec25"
+          ],
+          "d": "2025-12-03"
+        },
+        {
+          "fr": "25 septembre 2025 : drones au-dessus d'Aalborg, deuxième aéroport danois fermé en une semaine après Copenhague.",
+          "en": "25 September 2025: drones over Aalborg, the second Danish airport closed in a week after Copenhagen.",
+          "src": [
+            "rtr_dk_sep25"
+          ],
+          "d": "2025-09-25"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Fermetures de l'aéroport de Vilnius",
+          "en": "Vilnius airport closures"
+        },
+        {
+          "fr": "Survols de drones près des aéroports et des bases",
+          "en": "Drone flyovers near airports and bases"
+        }
+      ],
+      "rupture": {
+        "fr": "Collision d'un aéronef avec un drone ou un ballon.",
+        "en": "An aircraft colliding with a drone or balloon."
+      },
+      "implications": {
+        "business": {
+          "fr": "Retards de fret aérien ; fermetures ponctuelles de la frontière lituano-biélorusse.",
+          "en": "Air freight delays; occasional closures of the Lithuania-Belarus border."
+        },
+        "travel": {
+          "fr": "Vols retardés ou détournés vers Kaunas, surtout le soir et la nuit.",
+          "en": "Flights delayed or diverted to Kaunas, especially in the evening and at night."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Prévoir des marges dans la logistique aérienne vers Vilnius.",
+            "en": "Build margins into air logistics to Vilnius."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Éviter les dernières correspondances du soir via Vilnius ; prévoir Kaunas en solution de repli.",
+            "en": "Avoid the last evening connections via Vilnius; plan Kaunas as a fallback."
+          }
+        ]
+      },
+      "sectors": [
+        "aviation",
+        "logistics",
+        "tourism"
+      ],
+      "live": [
+        "infrastructure"
+      ],
+      "links": [
+        "neu-baltic-sea"
+      ],
+      "reviewed": "2026-12-18"
+    },
+    {
+      "id": "neu-politics",
+      "family": "political",
+      "also": [],
+      "title": {
+        "fr": "Danemark et Suède : majorités fragiles",
+        "en": "Denmark and Sweden: fragile majorities"
+      },
+      "summary": {
+        "fr": "Au Danemark, les élections anticipées du 24 mars 2026 ont laissé les sociaux-démocrates de Mette Frederiksen à leur plus bas niveau depuis 1903, sans majorité, sur fond de pressions américaines sur le Groenland. En Suède, le bloc de gauche l'a emporté de trois sièges aux législatives de septembre 2026 ; Ulf Kristersson a démissionné et la formation d'un gouvernement s'annonce difficile.",
+        "en": "In Denmark, the snap election of 24 March 2026 left Mette Frederiksen's Social Democrats at their lowest since 1903, without a majority, against a backdrop of US pressure over Greenland. In Sweden, the left bloc won by three seats in the September 2026 election; Ulf Kristersson resigned and forming a government looks difficult."
+      },
+      "drivers": [
+        "gov_stability",
+        "elections",
+        "geoeconomic"
+      ],
+      "likelihood": 3,
+      "impact": {
+        "business": 1,
+        "travel": 1
+      },
+      "horizon": "12m",
+      "momentum": 0,
+      "confidence": "medium",
+      "signals": [
+        {
+          "fr": "24 mars 2026 : 38 sièges sur 179 pour les sociaux-démocrates ; aucun bloc n'atteint les 90 sièges.",
+          "en": "24 March 2026: 38 of 179 seats for the Social Democrats; neither bloc reaches 90 seats.",
+          "src": [
+            "aj_dk_mar26"
+          ],
+          "d": "2026-03-25"
+        },
+        {
+          "fr": "Septembre 2026 : 176 sièges sur 349 pour la gauche suédoise contre 173 ; les Démocrates de Suède reculent à 17,5 %.",
+          "en": "September 2026: 176 of 349 seats for the Swedish left against 173; the Sweden Democrats fall to 17.5%.",
+          "src": [
+            "aj_se_sep26",
+            "riks_se_sep26"
+          ],
+          "d": "2026-09-17"
+        }
+      ],
+      "watch": [
+        {
+          "fr": "Formation et solidité des gouvernements à Stockholm et Copenhague",
+          "en": "Formation and stability of governments in Stockholm and Copenhagen"
+        },
+        {
+          "fr": "Pressions américaines sur le Groenland",
+          "en": "US pressure over Greenland"
+        }
+      ],
+      "rupture": {
+        "fr": "Crise diplomatique majeure entre le Danemark et les États-Unis sur le Groenland.",
+        "en": "Major diplomatic crisis between Denmark and the United States over Greenland."
+      },
+      "implications": {
+        "business": {
+          "fr": "Effet limité ; débats sur la fiscalité et l'immigration de travail.",
+          "en": "Limited effect; debates on taxation and labour migration."
+        },
+        "travel": {
+          "fr": "Aucun effet sur les déplacements.",
+          "en": "No effect on travel."
+        }
+      },
+      "actions": {
+        "business": [
+          {
+            "fr": "Suivre la politique fiscale du futur gouvernement suédois.",
+            "en": "Follow the incoming Swedish government's tax policy."
+          }
+        ],
+        "travel": [
+          {
+            "fr": "Aucune mesure particulière.",
+            "en": "No specific measure."
+          }
+        ]
+      },
+      "sectors": [
+        "all"
+      ],
+      "live": [
+        "political"
+      ],
+      "links": [],
+      "reviewed": "2026-12-18"
+    }
+  ],
+  "reviewed": "2026-12-18"
 }
