@@ -2,7 +2,7 @@
    - l'onglet « KPI alertes » de coordination.html (membres de l'organisation, données lues avec leur compte) ;
    - la page kpi.html (lien de lecture seule secret, sans connexion : fonction publique ops_kpi_public).
    Taux de conversion des pré-alertes du robot : émise → envoyée par e-mail → retour des plateaux (utile, déjà su,
-   pas pertinent) → événement constaté par nos sources → impact confirmé sur les KPI ; par faisceau, par plateau, par
+   pas pertinent) → événement constaté par nos sources → impact confirmé sur les KPI ; par scénario, par plateau, par
    semaine ; export CSV. Ni nom ni adresse : des comptes. Les e-mails d'essai (v0.89) n'y entrent jamais.
    Entrée de render : { sigs, fb, names: {code: nom}, desks: [{id, code, name}], days, auto, shared, note,
    onDays(d) }. Chaque signal : { id, created_at, status, family, evidence: { pattern, impacts, outcome } }.
@@ -21,7 +21,7 @@
   const FBI = { none: 'aucun', low: 'faible', medium: 'moyen', high: 'fort' };
   const charts = [];
 
-  /** Compteurs d'une liste de pré-alertes : le même calcul sert au total, aux faisceaux, aux plateaux et aux semaines. */
+  /** Compteurs d'une liste de pré-alertes : le même calcul sert au total, aux scénarios, aux plateaux et aux semaines. */
   function tally(sigs, fbs) {
     const sent = new Set(fbs.map(f => f.signal_id));
     const ans = fbs.filter(f => f.verdict);
@@ -59,7 +59,7 @@
     const step = (label, n, of, hint) => { const r = of == null ? 1 : (of ? n / of : null);
       return `<div class="fn-row"><div class="fn-l"><strong>${esc(label)}</strong><span class="meta">${esc(hint)}</span></div><div class="fn-bar"><i style="width:${r == null ? 0 : Math.max(2, Math.round(r * 100))}%"></i></div>
         <div class="fn-n"><strong>${fmtN(n)}</strong><span class="meta">${of == null ? '' : pctTxt(n, of)}</span></div></div>`; };
-    const funnel = `<div class="fn">${step('Pré-alertes émises par le robot', T.n, null, 'faisceaux passés en pré-alerte')}
+    const funnel = `<div class="fn">${step('Pré-alertes émises par le robot', T.n, null, 'scénarios passés en pré-alerte')}
       ${step('Envoyées par e-mail', T.sent, T.n, 'au moins une liste de diffusion servie')}
       ${step('Retours des plateaux', T.answered, T.mails, `réponses sur ${fmtN(T.mails)} e-mail(s) envoyé(s)`)}
       ${step('« Utile, on a agi »', T.acted, T.answered, `et ${fmtN(T.known)} « déjà su », ${fmtN(T.irrelevant)} « pas pertinent »`)}
@@ -109,14 +109,14 @@
       ${T.n ? `<div class="card"><h2>Entonnoir de conversion</h2><p class="hint">Chaque barre rapporte l'étape à celle qui la précède (retours : sur les e-mails envoyés ; utiles : sur les retours ; constaté et confirmé : sur les pré-alertes dont le bilan est écrit).</p>${funnel}</div>
       <div class="card"><h2>Semaine par semaine</h2><div class="kp-charts"><div><h3>Pré-alertes émises</h3><div class="kp-c"><canvas id="kp-ch-n" aria-label="Pré-alertes émises par semaine"></canvas></div></div>
         <div><h3>Taux, en %</h3><div class="kp-c"><canvas id="kp-ch-r" aria-label="Taux de réponse, d'utilité et d'événement constaté par semaine"></canvas></div></div></div></div>
-      <div class="card"><h2>Par faisceau</h2><div class="scroll"><table class="t">${head}<tbody>${Object.entries(byPat).sort((a, b) => b[1].length - a[1].length).map(([k, xs]) => `<tr><td>${esc(names[k] || k)}</td>${cells(tally(xs, fbOf(xs)))}</tr>`).join('')}</tbody></table></div></div>
+      <div class="card"><h2>Par scénario</h2><div class="scroll"><table class="t">${head}<tbody>${Object.entries(byPat).sort((a, b) => b[1].length - a[1].length).map(([k, xs]) => `<tr><td>${esc(names[k] || k)}</td>${cells(tally(xs, fbOf(xs)))}</tr>`).join('')}</tbody></table></div></div>
       ${deskRows && !ctx.desk ? `<div class="card"><h2>Par plateau</h2><p class="hint">Pré-alertes qui annonçaient un impact sur le plateau, et retours de sa propre liste de diffusion.</p><div class="scroll"><table class="t">${head}<tbody>${deskRows}</tbody></table></div></div>` : ''}
       ${lists.length ? `<div class="card"><h2>${ctx.desk ? 'Retours de cette liste' : 'Retours par liste de diffusion'}</h2><p class="hint">Chaque e-mail envoyé, selon la réponse de la liste : utile, on a agi · déjà su · pas pertinent · sans réponse.</p>
         <div class="kp-c" style="height:${Math.max(110, 46 * lists.length + 50)}px"><canvas id="kp-ch-l" aria-label="Retours par liste de diffusion"></canvas></div></div>` : ''}
       <div class="card"><h2>Journal des pré-alertes</h2><p class="hint"><span>${ctx.desk ? 'Pré-alertes reçues par cette liste ou qui annonçaient un impact sur ce plateau, de la plus récente à la plus ancienne.' : 'Toutes les pré-alertes, de la plus récente à la plus ancienne.'}</span>${ctx.shared ? '' : ' <span>Les commentaires sont ceux laissés par les plateaux sur la page de retour.</span>'}</p>
         <div class="scroll"><table class="t kp-j"><thead><tr><th>Date</th><th>Type de risque</th><th>Pays</th><th>Envoyée à</th><th>Retour</th><th>Impact déclaré</th>${ctx.shared ? '' : '<th>Délai</th>'}<th>Bilan</th></tr></thead><tbody>${journal}</tbody></table></div>
         ${sigs.length > JMAX ? `<p class="hint">… ${sigs.length - JMAX} pré-alerte(s) plus ancienne(s) : export CSV pour tout voir.</p>` : ''}</div>`
-      : `<div class="card"><p class="empty">Aucune pré-alerte ${ctx.desk ? 'pour ce périmètre ' : 'du robot '}sur ${days} jours.${ctx.auto === false ? ' Activez l\'anticipation automatique (back-office, onglet Organisation).' : ''}</p></div>`}`;
+      : `<div class="card"><p class="empty">Aucune pré-alerte ${ctx.desk ? 'pour ce périmètre ' : 'du robot '}sur ${days} jours.${ctx.auto === false ? ' Activez l\'anticipation automatique (Réglages, onglet Organisation & e-mails).' : ''}</p></div>`}`;
     el.querySelector('#kp-days').onclick = ev => { const b = ev.target.closest('[data-d]'); if (b && ctx.onDays) ctx.onDays(+b.dataset.d); };
     el.querySelector('#kp-csv').onclick = () => csv(Object.assign({}, ctx, { sigs, fb }));
     el.querySelector('#kp-desk').onchange = ev => { if (ctx.onDesk) ctx.onDesk(ev.target.value); else render(el, Object.assign({}, ctx, all, { desk: ev.target.value })); };
@@ -152,7 +152,7 @@
     const deskCode = id => (desks.find(d => d.id === id) || {}).code || 'Liste générale';
     const q2 = String.fromCharCode(34);
     const cell = v => { const x = v == null ? '' : String(v); return [q2, ';', '\n'].some(c => x.includes(c)) ? q2 + x.split(q2).join(q2 + q2) + q2 : x; };
-    const rows = [['date', 'faisceau', 'famille', 'statut', 'listes_envoyees', 'reponses', 'utile_on_a_agi', 'deja_su', 'pas_pertinent', 'retours_par_liste', 'evenement_constate', 'impact_kpi', 'avance_h']];
+    const rows = [['date', 'scenario', 'famille', 'statut', 'listes_envoyees', 'reponses', 'utile_on_a_agi', 'deja_su', 'pas_pertinent', 'retours_par_liste', 'evenement_constate', 'impact_kpi', 'avance_h']];
     sigs.forEach(s => { const fbs = fb.filter(f => f.signal_id === s.id), o = s.evidence.outcome || {};
       rows.push([String(s.created_at).slice(0, 16).replace('T', ' '), names[s.evidence.pattern] || s.evidence.pattern, s.family, s.status, fbs.length, fbs.filter(f => f.verdict).length,
         fbs.filter(f => f.verdict === 'acted').length, fbs.filter(f => f.verdict === 'known').length, fbs.filter(f => f.verdict === 'irrelevant').length,

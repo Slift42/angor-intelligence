@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.133 – Intitulés explicites dans la Coordination et ses réglages
+
+**Utilisateur.** Intitulés revus pour qu'on ne se perde plus. Centre de coordination (ex-« Angor Coordination ») : Signaux à trier · Dossiers en cours · Pics d'appels prévus · Signaler un fait · Événements Angor à importer · Bilan des prévisions · Rapports & Analytics (anciens noms : Signaux, Dossiers ouverts, Anticipation, Saisie manuelle, Veille Angor, Bilan). Le back-office devient « Réglages de la Coordination » : Organisation & e-mails · Équipe & droits · Plateaux & destinataires · Scénarios & plan de réponse. Sous chaque onglet, une phrase dit ce qu'on y fait. Le jargon « faisceau » disparaît de l'interface : on parle de « scénarios » (d'anticipation des pics d'appels) ; « Catalogue des leviers » devient « Leviers d'action », « Matrice de responsabilités » devient « Qui fait quoi (matrice RACI) ». Le menu de la carte suit (Centre de coordination, Réglages de la Coordination). Les adresses des onglets (#signals, #kpi…) ne changent pas.
+
+**Développeur.** `TABS` et nouveau `TAB_HELP` dans docs/coordination.js et docs/coordination-admin.js ; « faisceau(x) » → « scénario(s) » dans les textes de docs/coordination*.js et docs/kpi-lib.js ; colonne CSV `scenario` (sans accent) ; en-têtes des pages, menu de la carte (`am_center`, `am_bo`, `am_bo_sub`) ; dictionnaire anglais complété. Test : `tests/test_coordination.py::test_intitules_explicites_v0133`.
+
 ## v0.132 – Infobulles sur chaque champ du back-office et de la Coordination
 
 **Utilisateur.** Une infobulle « i » à côté de chaque champ à remplir du back-office et de la Coordination (étiquettes, menus à choix multiples, titres de section, colonnes des tableaux à remplir) : à quoi sert le champ, quoi y mettre, avec un exemple. Survol à la souris, focus au clavier ou appui sur téléphone ; Échap ferme. Les bulles sont traduites en anglais. Exemples : capacité normale (« le nombre d'appels que le plateau traite en une demi-heure quand tout va bien… »), seuils KPI, risques suivis, zones, rôles, RACI, poids d'un indice, seuil de pré-alerte, colonnes de l'import CSV.

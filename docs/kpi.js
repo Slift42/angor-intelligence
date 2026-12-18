@@ -1,5 +1,5 @@
 /* Angor Coordination – « KPI alertes » en lecture seule par un lien secret (v0.91), pour une personne sans compte Angor.
-   Le lien (kpi.html?t=…) est créé et révoqué par l'administrateur des opérations (back-office → Organisation). La page
+   Le lien (kpi.html?t=…) est créé et révoqué par l'administrateur des opérations (Réglages → Organisation & e-mails). La page
    appelle la fonction publique ops_kpi_public (supabase/coordination.sql), qui ne renvoie que les compteurs du tableau de
    bord : jamais de titre libre, de commentaire, d'adresse ni de nom. Rendu commun avec l'onglet de coordination.html
    (docs/kpi-lib.js). Le jeton ne quitte pas cette page : ni journal, ni stockage local, ni lien sortant (no-referrer). */

@@ -55,7 +55,7 @@ console.log(JSON.stringify({ n, n75, csv: out }));
     out = json.loads(res.stdout)
     assert out["n"] == 3 and out["n75"] == 1          # s1 × 2 plateaux + s2 sans plateau ; filtre P75 : 1 ligne
     lines = out["csv"].lstrip("\ufeff").split("\r\n")
-    assert lines[0].startswith("date;faisceau;debut;fin;plateau;hausse_annoncee_pct;hausse_mesuree_pct")
+    assert lines[0].startswith("date;scenario;debut;fin;plateau;hausse_annoncee_pct;hausse_mesuree_pct")
     row = lines[1].split(";")
     assert row[1] == "Grève transports" and row[4] == "P75" and row[5] == "20" and row[6] == "31,5"
     assert "Événement constaté" in lines[1] and "utile, on a agi" in lines[1] and "fort" in lines[1]

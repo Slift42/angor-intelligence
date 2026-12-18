@@ -118,3 +118,6 @@ footer.foot-legal a { color: var(--muted); }
 .tip:hover, .tip:focus-visible, .tip[aria-describedby] { border-color: var(--accent); color: var(--accent); outline: none; }
 .tip-b { position: fixed; z-index: 10000; padding: 10px 12px; border-radius: 10px; background: var(--ink); color: var(--surface);
   font: 400 13px/1.45 inherit; text-transform: none; letter-spacing: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, .25); pointer-events: none; }
+
+/* v0.133 : phrase d'aide sous les onglets */
+.tab-help { margin: -4px 0 14px; color: var(--ink-2); font-size: 14px; }
