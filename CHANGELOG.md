@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.143 – Réglages en étapes de mise en place, onglets de la Coordination regroupés
+
+**Utilisateur.** Réglages : les cinq onglets deviennent les **étapes de la mise en place** (numérotées, coche verte quand l'étape est faite, état en une ligne : « 3 plateaux · 1 avec e-mails », « 16 scénarios · 1 levier »…) avec une barre de progression ; sur téléphone, les étapes défilent de côté. Centre de coordination : les onglets suivent l'ordre du circuit, en trois groupes séparés (au quotidien : signaux et dossiers · alimenter : événements Angor, pics prévus, faits signalés · apprendre : bilan et rapports). Le rôle affiché est traduit en anglais ; la liste des pays suivis est abrégée au-delà de 10. Anglais : les renvois aux anciens noms d'onglets (« back office », « Organisation tab », « Levers, RACI and scenarios tab »…) sont corrigés.
+
+**Développeur.** `docs/coord-ui.js` : `AngorFlow.stepper(steps, current, heading)` (onglets `role=tab` avec `data-tab`, compatibles avec l'ancien gestionnaire de clics). `docs/coordination-admin.js` : `setupSteps()` (critères : anticipation active avec liste générale, plus d'un membre, chaque plateau actif avec e-mails, au moins un bundle ou un plateau en risques choisis, scénarios et leviers). `docs/coordination.js` : ordre de `TABS`, `TAB_GROUP_START`. Test : `test_reglages_en_etapes_et_onglets_groupes_v0143`.
+
 ## v0.142 – Logigramme du circuit en bannière de la Coordination
 
 **Utilisateur.** Centre de coordination : un **logigramme en bannière** montre le circuit en 5 étapes, chacune cliquable vers son onglet : **Alimenter** (événements Angor, pics d'appels prévus, faits signalés), **Trier** (signaux à qualifier, avec leur nombre), **Piloter** (dossiers, échelle d'états B à E), **Tirer le bilan**, **Rendre compte**, et la **boucle d'apprentissage** qui recale les scénarios. L'étape de l'onglet ouvert est mise en avant. Le schéma se replie en une barre d'étapes (replié d'office sur téléphone) ; le choix est gardé dans le navigateur.
