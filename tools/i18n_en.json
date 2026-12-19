@@ -2563,5 +2563,22 @@
  "Régions puis pays": "Regions, then countries",
  "Tout décocher": "Clear all",
  "countries covered": "countries covered",
- "pays couverts": "countries covered"
+ "pays couverts": "countries covered",
+ "Afficher le schéma": "Show the diagram",
+ "Alertes envoyées, retours et tendances, plateau par plateau.": "Alerts sent, feedback and trends, desk by desk.",
+ "Alimenter": "Feed",
+ "Boucle d'apprentissage : les hausses mesurées et les retours des plateaux recalent les scénarios et leurs seuils.": "Learning loop: measured increases and desk feedback recalibrate the scenarios and their thresholds.",
+ "Ce que la pré-alerte annonçait, ce qui est arrivé, l'impact mesuré sur les plateaux.": "What the pre-alert announced, what actually happened, the impact measured on the desks.",
+ "Chaque signal est qualifié : ignoré, surveillé (état B) ou transformé en dossier.": "Each signal is qualified: dismissed, watched (state B) or turned into a case.",
+ "Cliquez une étape pour ouvrir son onglet.": "Click a step to open its tab.",
+ "Le circuit de la coordination": "How coordination works",
+ "Le dossier monte ou descend d'état ; leviers et RACI s'appliquent, le fil garde la trace.": "The case moves up or down a state; levers and RACI apply, the feed keeps the record.",
+ "Les indices arrivent : événements de la carte, pics d'appels prévus par vos scénarios, faits signalés.": "Clues come in: map events, call peaks forecast by your scenarios, reported facts.",
+ "Pics prévus": "Forecast peaks",
+ "Piloter": "Manage",
+ "Rendre compte": "Report",
+ "Replier": "Collapse",
+ "Tirer le bilan": "Review",
+ "Trier": "Sort",
+ "Événements Angor": "Angor events"
 }

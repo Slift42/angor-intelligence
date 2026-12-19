@@ -67,6 +67,23 @@
   }
   const catLabel = c => { const t = ((window.VS_DATA || {}).taxonomy || {}).categories || {}; return (t[c] && (window.AngorPick || (o => o && o.fr))(t[c])) || c || ''; };
 
+  /* ------------------------------------------------ v0.142 : logigramme du circuit, en bannière (docs/coord-ui.js) */
+  const FLOW = { id: 'flow', key: 'angor-coord-flow', heading: 'Le circuit de la coordination', sub: 'Cliquez une étape pour ouvrir son onglet.',
+    loop: 'Boucle d\'apprentissage : les hausses mesurées et les retours des plateaux recalent les scénarios et leurs seuils.' };
+  function flowBanner(n) {
+    if (!window.AngorFlow) return '';
+    const ladder = `<span class="fl-ladder" aria-hidden="true">${['B', 'C', 'D', 'E'].map(x => `<span class="state ${x}">${x}</span>`).join('<i>›</i>')}</span>`;
+    let nAngor = 0; try { nAngor = angorEvents().length; } catch (e) { /* données de la carte absentes */ }
+    return window.AngorFlow.banner([
+      { icon: 'in', title: 'Alimenter', desc: 'Les indices arrivent : événements de la carte, pics d\'appels prévus par vos scénarios, faits signalés.',
+        chips: [{ tab: 'angor', label: 'Événements Angor', count: nAngor }, { tab: 'antic', label: 'Pics prévus' }, { tab: 'manual', label: 'Signaler un fait' }] },
+      { icon: 'sort', title: 'Trier', desc: 'Chaque signal est qualifié : ignoré, surveillé (état B) ou transformé en dossier.', tab: 'signals', count: n },
+      { icon: 'case', title: 'Piloter', desc: 'Le dossier monte ou descend d\'état ; leviers et RACI s\'appliquent, le fil garde la trace.', tab: 'cases', count: S.cases.length, extra: ladder },
+      { icon: 'learn', title: 'Tirer le bilan', desc: 'Ce que la pré-alerte annonçait, ce qui est arrivé, l\'impact mesuré sur les plateaux.', tab: 'bilan' },
+      { icon: 'report', title: 'Rendre compte', desc: 'Alertes envoyées, retours et tendances, plateau par plateau.', tab: 'kpi' }],
+      Object.assign({ current: S.tab }, FLOW));
+  }
+
   /* ------------------------------------------------ cadre */
   function render() {
     if (C.id) return renderCase();
@@ -78,10 +95,12 @@
     main.innerHTML = `<div class="card"><div class="orgbar"><div><h1>${esc(S.org.name)}</h1>
         <span class="hint">${S.cases.length} dossier(s) ouvert(s) · ${n} signal(aux) nouveau(x) · votre rôle : ${esc(({ 5: 'administrateur', 4: 'coordinateur', 3: 'superviseur', 2: 'agent', 1: 'lecteur' })[S.rank] || '—')}</span></div>
         ${S.orgs.length > 1 ? `<select class="i" id="org" aria-label="Organisation" style="width:auto">${S.orgs.map(o => `<option value="${esc(o.id)}" ${o.id === S.org.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select>` : ''}</div></div>
+      ${flowBanner(n)}
       <div class="tabs" role="tablist">${Object.entries(TABS).map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${l}${k === 'signals' && n ? `<span class="badge">${n}</span>` : ''}${k === 'cases' && S.cases.length ? `<span class="badge">${S.cases.length}</span>` : ''}</button>`).join('')}</div>
       <p class="tab-help">${esc(TAB_HELP[S.tab] || '')}</p>
       <div id="m"></div><div id="body"></div>`;
     main.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; history.replaceState(null, '', '#' + S.tab); render(); } };
+    if (window.AngorFlow) window.AngorFlow.bind(main, FLOW, t => { S.tab = t; history.replaceState(null, '', '#' + t); render(); });
     if ($('#org')) $('#org').onchange = async ev => { S.org = S.orgs.find(o => o.id === ev.target.value); store('angor-ops-org', S.org.id); S.sel = null; AN.loaded = null; BL.loaded = null; await loadOrg(); render(); };
     ({ signals: renderSignals, antic: renderAntic, bilan: renderBilan, kpi: renderAlertKpi, angor: renderAngor, manual: renderManual, cases: renderCases })[S.tab]();
   }

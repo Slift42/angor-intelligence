@@ -245,3 +245,16 @@ def test_intitules_explicites_v0133():
     for f in ("coordination.js", "coordination-admin.js", "coordination-tips.js", "kpi-lib.js"):
         s = (root / "docs" / f).read_text(encoding="utf-8")
         assert "faisceau" not in s.lower(), f                           # jargon retiré de l'interface
+
+
+def test_logigramme_coordination_v0142():
+    root = Path(__file__).resolve().parents[1]
+    co = (root / "docs" / "coordination.js").read_text(encoding="utf-8")
+    ui = (root / "docs" / "coord-ui.js").read_text(encoding="utf-8")
+    assert "${flowBanner(n)}" in co and "window.AngorFlow.bind(main, FLOW" in co
+    for tab in ("'angor'", "'antic'", "'manual'", "'signals'", "'cases'", "'bilan'", "'kpi'"):
+        assert f"tab: {tab}" in co, tab
+    assert "function banner(" in ui and "aria-current=\"step\"" in ui and "localStorage" in ui
+    assert "coord-ui.js?v=" in (root / "docs" / "coordination.html").read_text(encoding="utf-8")
+    css = (root / "docs" / "account.css").read_text(encoding="utf-8")
+    assert ".flow {" in css and "prefers-reduced-motion" in css
