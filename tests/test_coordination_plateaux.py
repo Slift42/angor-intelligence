@@ -32,7 +32,7 @@ def test_zones_publiques_et_chargees():
 def test_fenetre_plateau():
     assert "function deskDialog(" in ADMIN and "dlg.showModal()" in ADMIN
     assert "st.desk_alerts = Object.assign({}, st.desk_alerts || {}, { [id]: prof })" in ADMIN
-    for k in ("emails: list", "regions: checked(dlg, 'dk-reg')", "countries: checked(dlg, 'dk-cty')", "patterns: [], sets: []"):
+    for k in ("emails: list", "regions: zonesChecked(dlg, 'dk-zones').regions", "countries: zonesChecked(dlg, 'dk-zones').countries", "patterns: [], sets: []"):
         assert k in ADMIN, k
     assert "st.desk_emails[id] = list" in ADMIN            # miroir pour le robot
     assert "data-desk-mails" not in ADMIN                 # plus de listes par plateau dans l'onglet Organisation
@@ -170,3 +170,17 @@ def test_ensembles_dans_le_back_office():
         assert k in ADMIN, k
     en = json.loads((ROOT / "tools" / "i18n_en.json").read_text(encoding="utf-8"))
     assert en["Faisceaux"] == "Scenarios"
+
+
+def test_zones_et_plateaux_suivis_en_menus_v0141():
+    from veille import coordination
+    reg = coordination.region_countries()
+    rid = next(iter(reg))
+    got = coordination.org_watch({"watch_countries": ["fr"], "watch_regions": [rid]})
+    assert got[0] == "FR" and set(reg[rid]) <= set(got) and len(got) == len(set(got))
+    assert coordination.org_watch({}) == ["FR"] and coordination.org_watch({"watch_countries": ["X1"]}) == ["FR"]
+    assert set(reg[rid]) <= set(coordination.effective_watch({"watch_regions": [rid]}, []))
+    # un seul menu « régions puis pays » (Organisation et fenêtre Plateau), plateaux suivis en menu déroulant
+    assert "multiZones('o-zones', 'Pays suivis dans la veille Angor'" in ADMIN and "multiZones('dk-zones'" in ADMIN
+    assert "watch_regions: zr.regions, watch_countries_pick: zr.countries" in ADMIN and 'id="o-countries"' not in ADMIN
+    assert "multi('m-dk-' + i, 'Plateaux suivis'" in ADMIN and "data-desk=" not in ADMIN

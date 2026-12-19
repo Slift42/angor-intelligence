@@ -312,9 +312,18 @@ def desk_profile(st, desk_id):
             "countries": sorted(zones), "events": {"on": bool(ev.get("on")), "min_sev": int(ev.get("min_sev") or 3)}}
 
 
+def org_watch(st):
+    """Pays suivis par l'organisation (v0.141) : pays cochés et pays des régions cochées. La page écrit déjà la liste
+    développée dans watch_countries ; les régions sont redéveloppées ici, pour suivre un changement de leur liste."""
+    out = [str(c).upper() for c in st.get("watch_countries") or [] if re.fullmatch(r"[A-Za-z]{2}", str(c))]
+    for r in st.get("watch_regions") or []:
+        out += [c for c in region_countries().get(r, []) if c not in out]
+    return out or ["FR"]
+
+
 def effective_watch(st, desks):
     """Pays suivis pour l'évaluation : ceux de l'organisation et ceux des zones de ses plateaux actifs (v0.127)."""
-    out = list(st.get("watch_countries") or ["FR"])
+    out = org_watch(st)
     for d in desks or []:
         for c in desk_profile(st, d["id"])["countries"]:
             if c not in out:

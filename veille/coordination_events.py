@@ -64,7 +64,8 @@ def fresh(events, now):
 
 def desks_for(e, st, desks, profile):
     """Plateaux qui veulent cet événement : [(plateau, profil)]."""
-    watch = set(st.get("watch_countries") or ["FR"])
+    from .coordination import org_watch   # import local, comme brief_mail (pas d'import circulaire)
+    watch = set(org_watch(st))
     out = []
     for d in desks or []:
         p = profile(st, d["id"])

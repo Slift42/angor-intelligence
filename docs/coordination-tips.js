@@ -12,7 +12,8 @@
     'Préfixe des dossiers': "Début du numéro de chaque dossier ouvert dans la Coordination (ex. PERT → PERT-2026-001). 2 à 8 lettres, sans espace.",
     'Préfixe des dossiers (2 à 8 lettres)': "Début du numéro de chaque dossier ouvert dans la Coordination (ex. PERT → PERT-2026-001). 2 à 8 lettres, sans espace.",
     'Familles de perturbations (une par ligne)': "Les grandes catégories de perturbations de votre activité (ex. « Demande · météo », « Capacité · panne téléphonie »). Chaque dossier en porte une : c'est ce qui permet à Angor d'apprendre, famille par famille, la hausse réelle d'activité.",
-    'Pays suivis dans la veille Angor (codes ISO séparés par des espaces)': "Les pays dont les événements de la carte Angor vous sont proposés comme signaux et comptent comme indices pour l'anticipation (ex. FR BE). Les pays des zones de vos plateaux s'y ajoutent automatiquement.",
+    'Pays suivis dans la veille Angor': "Les régions et pays dont les événements de la carte Angor vous sont proposés comme signaux et comptent comme indices pour l'anticipation. Cocher une région couvre tous ses pays. Les pays des zones de vos plateaux s'y ajoutent automatiquement.",
+    'Régions puis pays': "Cochez des régions Angor entières et/ou des pays un par un ; la recherche trouve les deux. Aucune case cochée : partout pour un plateau, la France seule pour l'organisation.",
     'Gravité minimale des événements proposés': "Seuls les événements de la carte au moins aussi graves sont proposés comme signaux (1 faible à 4 critique). Plus le seuil est haut, moins il y a de bruit.",
     'Rappel affiché en tête du fil de discussion': "Un court message permanent en haut du fil de chaque dossier : règle de conduite, numéro d'astreinte, consigne de confidentialité…",
     'Anticipation automatique': "Coché, le robot d'Angor évalue vos scénarios toutes les 30 minutes et, en cas de pré-alerte, crée un signal et prévient les listes de diffusion. Décoché, rien n'est créé ni envoyé : vous consultez l'onglet Anticipation vous-même.",
@@ -27,7 +28,7 @@
     'Rôle': "Ce que la personne peut faire : Lecteur (consulter), Agent (écrire dans le fil), Superviseur (qualifier les signaux, changer l'état de son plateau), Coordinateur (tous les plateaux), Administrateur des opérations (back-office).",
     'Fonction': "Son poste réel (ex. « Superviseur Habitation »). C'est cette fonction que la matrice RACI désigne, pas la personne : la RACI reste juste quand quelqu'un change de poste.",
     'Fonction affichée (utilisée par la RACI)': "Son poste réel (ex. « Superviseur Habitation »). C'est cette fonction que la matrice RACI désigne, pas la personne : la RACI reste juste quand quelqu'un change de poste.",
-    'Plateaux suivis': "Les plateaux dont la personne s'occupe : un superviseur ne peut agir que sur ceux-là.",
+    'Plateaux suivis': "Les plateaux dont la personne s'occupe : un superviseur ne peut agir que sur ceux-là. Aucun coché : tous les plateaux.",
     // ---------------------------------------------------------------- plateaux
     "Plateaux et ce qu'ils reçoivent": "Vos équipes (plateaux d'appels, cellules). Chacune a ses adresses, ses risques suivis, ses zones et ses seuils, réglés dans sa fenêtre « Paramétrer ».",
     'Nom du plateau': "Le nom lisible de l'équipe, utilisé dans les e-mails et les rapports (ex. « Habitation Sud-Ouest »).",
