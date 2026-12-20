@@ -16,7 +16,8 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmtN = n => n == null ? '—' : Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 1 });
   const median = xs => { const v = xs.filter(x => x != null && Number.isFinite(+x)).map(Number).sort((a, b) => a - b); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
-  const leadTxt = h => h == null ? '—' : h >= 0 ? `${fmtN(Math.round(h))} h avant` : `${fmtN(Math.round(-h))} h après`;
+  // v0.164 : nombre et sens dans deux nœuds de texte, pour que la version anglaise traduise « avant » / « après »
+  const leadTxt = h => h == null ? '—' : `${fmtN(Math.round(Math.abs(h)))} h <span>${h >= 0 ? 'avant' : 'après'}</span>`;
   const FB = { acted: 'utile, on a agi', known: 'déjà su', irrelevant: 'pas pertinent' };
   const FBI = { none: 'aucun', low: 'faible', medium: 'moyen', high: 'fort' };
   const charts = [];
@@ -66,7 +67,7 @@
       ${step('« Utile, on a agi »', T.acted, T.answered, `et ${fmtN(T.known)} « déjà su », ${fmtN(T.irrelevant)} « pas pertinent »`)}
       ${EVK ? '' : step('Événement constaté', T.factsOk, T.facts, 'par nos sources, après coup (hors vigilances)')}
       ${EVK ? '' : step('Impact confirmé sur les KPI', T.impOk, T.imp, 'pic d’appels ou creux de capacité mesuré')}</div>`;
-    const stat = (n, l) => `<div class="stat"><div class="n">${n}</div><div class="meta">${esc(l)}</div></div>`;
+    const stat = (n, l, x) => `<div class="stat"><div class="n">${n}</div><div class="meta"><span>${esc(l)}</span>${x ? `<span translate="no">${esc(x)}</span>` : ''}</div></div>`;
     const cells = t => `<td>${t.n}</td><td>${pctTxt(t.qualified, t.decided)} <span class="meta">(${t.decided})</span></td><td>${pctTxt(t.answered, t.mails)}</td>
         <td>${pctTxt(t.acted, t.answered)}</td><td>${pctTxt(t.known, t.answered)}</td><td>${pctTxt(t.irrelevant, t.answered)}</td>
         <td>${pctTxt(t.factsOk, t.facts)} <span class="meta">(${t.facts})</span></td><td>${pctTxt(t.impOk, t.imp)} <span class="meta">(${t.imp})</span></td>`;
@@ -104,7 +105,7 @@
         <div class="seg" id="kp-days">${[30, 90, 365].map(d => `<button data-d="${d}" aria-pressed="${days === d}">${d} j</button>`).join('')}</div>
         <button class="btn small" id="kp-csv">Exporter (CSV)</button></div></div>
         <p class="hint">${ctx.note ? esc(ctx.note) + ' ' : ''}Chaque pré-alerte du robot, de l'émission à l'impact mesuré, en direct depuis la base : ce tableau se met à jour tout seul. Les e-mails d'essai n'y entrent pas.</p>
-        <div class="stats">${stat(fmtN(T.n), EVK ? 'alertes événements' : 'pré-alertes')}${stat(pctTxt(T.answered, T.mails), 'taux de réponse des plateaux')}${stat(pctTxt(T.acted, T.answered), '« utile, on a agi »')}${(() => { const rs = fb.map(x => +x.relevance).filter(n => n >= 1 && n <= 10); return rs.length ? stat((rs.reduce((x, y) => x + y, 0) / rs.length).toFixed(1).replace('.', ',') + ' / 10', 'pertinence moyenne (' + rs.length + ' notes)') : ''; })()}${EVK ? stat(pctTxt(T.irrelevant, T.answered), '« pas pertinent »') : stat(pctTxt(T.impOk, T.imp), 'impact confirmé (KPI)')}</div>
+        <div class="stats">${stat(fmtN(T.n), EVK ? 'alertes événements' : 'pré-alertes')}${stat(pctTxt(T.answered, T.mails), 'taux de réponse des plateaux')}${stat(pctTxt(T.acted, T.answered), '« utile, on a agi »')}${(() => { const rs = fb.map(x => +x.relevance).filter(n => n >= 1 && n <= 10); return rs.length ? stat((rs.reduce((x, y) => x + y, 0) / rs.length).toFixed(1).replace('.', ',') + ' / 10', 'pertinence moyenne', ' (' + rs.length + ' notes)') : ''; })()}${EVK ? stat(pctTxt(T.irrelevant, T.answered), '« pas pertinent »') : stat(pctTxt(T.impOk, T.imp), 'impact confirmé (KPI)')}</div>
         <div class="stats" style="margin-top:8px">${stat(pctTxt(T.qualified, T.decided), 'qualifiées en dossier (sur les signaux traités)')}${stat(pctTxt(T.ignored, T.decided), 'écartées par l’équipe')}${EVK ? '' : stat(pctTxt(T.factsOk, T.facts), 'événement constaté') + stat(leadTxt(T.lead), 'avance médiane')}</div>
         <div class="stats" style="margin-top:8px">${stat(fmtN(T.mails), 'e-mails envoyés')}${stat(fmtN(T2.noans), 'e-mails sans réponse')}${stat(pctTxt(T.known, T.answered), '« déjà su »')}${stat(hoursTxt(T2.delay), 'délai médian de réponse')}</div></div>
       ${T.n ? `<div class="card"><h2>Entonnoir de conversion</h2><p class="hint">Chaque barre rapporte l'étape à celle qui la précède (retours : sur les e-mails envoyés ; utiles : sur les retours ; constaté et confirmé : sur les pré-alertes dont le bilan est écrit).</p>${funnel}</div>

@@ -212,7 +212,7 @@
   const median = xs => { const v = xs.filter(x => x != null && Number.isFinite(+x)).map(Number).sort((a, b) => a - b); if (!v.length) return null; const m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2; };
   const pctOf = (a, b) => b ? Math.round(a / b * 100) + ' %' : '—';
   const sgn = n => n == null ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '') + fmtN(Math.abs(n));
-  const leadTxt = h => h == null ? '—' : h >= 0 ? `${fmtN(Math.round(h))} h avant` : `${fmtN(Math.round(-h))} h après`;
+  const leadTxt = h => h == null ? '—' : `${fmtN(Math.round(Math.abs(h)))} h <span>${h >= 0 ? 'avant' : 'après'}</span>`;   // v0.164 : « avant » traduisible
   async function loadBilan() {
     const o = q(S.org.id), since = q(new Date(Date.now() - 60 * 86400000).toISOString());
     const [sigs, pats] = await Promise.all([

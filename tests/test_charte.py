@@ -97,3 +97,14 @@ def test_demo_et_bouton_notifications_v0164():
     app = (DOCS / "app.js").read_text(encoding="utf-8")
     assert "sp === 'veille' || SPACES[sp].some(k => tabBadge(k))" in app and "notif_none:" in app and "'p:' + e.id" in app
     assert "position: sticky; right: 0" in (DOCS / "app.css").read_text(encoding="utf-8")
+
+
+def test_kpi_anglais_et_bouton_icone_v0164():
+    """v0.164 : libellés KPI traduisibles (nœuds séparés) et bouton « Effacer » en icône seule."""
+    import json
+    kl = (DOCS / "kpi-lib.js").read_text(encoding="utf-8")
+    assert "'pertinence moyenne', ' (' + rs.length" in kl and "<span>${h >= 0 ? 'avant' : 'après'}</span>" in kl
+    assert "<span>${h >= 0 ? 'avant' : 'après'}</span>" in (DOCS / "coordination.js").read_text(encoding="utf-8")
+    en = json.loads((DOCS.parent / "tools" / "i18n_en.json").read_text(encoding="utf-8"))
+    assert en["« utile, on a agi »"] == "“useful, we acted”" and en["pertinence moyenne"] == "average relevance" and en["avant"] == "ahead"
+    assert ".subtabs .sub-clear span { display: none; }" in (DOCS / "app.css").read_text(encoding="utf-8")
