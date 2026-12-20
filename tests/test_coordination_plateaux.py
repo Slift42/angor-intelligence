@@ -184,3 +184,17 @@ def test_zones_et_plateaux_suivis_en_menus_v0141():
     assert "multiZones('o-zones', 'Pays suivis dans la veille Angor'" in ADMIN and "multiZones('dk-zones'" in ADMIN
     assert "watch_regions: zr.regions, watch_countries_pick: zr.countries" in ADMIN and 'id="o-countries"' not in ADMIN
     assert "multi('m-dk-' + i, 'Plateaux suivis'" in ADMIN and "data-desk=" not in ADMIN
+
+
+def test_jeu_de_demonstration_4_plateaux_v0156():
+    import re as _re
+    js = (ROOT / "docs" / "coordination-demo.js").read_text(encoding="utf-8")
+    from veille import coordination
+    risks = set(coordination.ANGOR_RISKS)
+    for code in ("HAB", "AUTO", "TRAV", "SUR"):
+        block = _re.search(code + r": \{ name: 'Démo[^}]*risks: \[([^\]]*)\]", js)
+        assert block, code
+        used = set(_re.findall(r"'(\w+)'", block.group(1)))
+        assert used and used <= risks, (code, used - risks)
+    assert "events: { on: true, min_sev: 3 }" in js and "auto_anticipation: true" in js and "@" not in js.split("*/", 1)[1]
+    assert "window.AngorDemo.run(" in ADMIN and "coordination-demo.js?v=" in (ROOT / "docs" / "coordination-admin.html").read_text(encoding="utf-8")

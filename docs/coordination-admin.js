@@ -201,7 +201,13 @@
           <button class="btn primary">Créer un lien</button></form>
         <div id="sh-new"></div><div id="sh-list" class="hint" style="margin-top:8px">Chargement des liens…</div></div>
       <div class="card"><h2>Paramétrage type</h2><p>Charge les plateaux (Habitation, Dépannage automobile, Travel management), les 6 leviers et la RACI des états C, D et E de la maquette validée. Rien n'est remplacé : seules les rubriques encore vides sont remplies.</p>
-      <button class="btn" id="seed">Charger le paramétrage type</button></div>`;
+      <button class="btn" id="seed">Charger le paramétrage type</button></div>
+      <div class="card" id="demo4"><h2>Jeu de démonstration : 4 plateaux</h2>
+        <p>Prépare tout le circuit d'alerte pour quatre métiers de l'assistance : <b>Habitation</b> (tempêtes, inondations, coupures d'électricité), <b>Automobile</b> (intempéries, routes coupées, travaux, blocages), <b>Travel</b> (vols perturbés par tempêtes et volcans, aéroports touchés par un incident sécuritaire ou géopolitique) et <b>Sûreté</b> (expatriés, voyageurs d'affaires et sites : guerre, terrorisme, crise politique, couvre-feu, criminalité, jusqu'à la mise à l'abri ou l'évacuation).</p>
+        <p class="hint">Pour chaque plateau : un bundle de risques, des scénarios d'anticipation (catalogue type et 4 scénarios mondiaux), les alertes événements à partir de la gravité « élevée » (3 sur 4, l'équivalent de 4/5) et les pré-alertes. Habitation et Automobile suivent l'Europe de l'Ouest, Travel et Sûreté le monde entier : modifiable ensuite dans chaque plateau. Conseil : créez d'abord une organisation de test (« Nouvelle organisation ») pour ne pas toucher à la vôtre.</p>
+        <form id="f-demo" class="row" style="align-items:flex-end"><label class="f" style="margin:0;flex:1 1 260px">Adresse qui recevra les alertes des 4 plateaux<input class="i" id="demo-mail" type="email" required value="${esc((S.me && S.me.email) || (A.session && A.session.user && A.session.user.email) || '')}" placeholder="prenom.nom@exemple.fr"></label>
+          <label class="f" style="margin:0">Langue des e-mails<select class="i" id="demo-lang"><option value="fr">Français</option><option value="en">English</option></select></label>
+          <button class="btn primary">Charger le jeu de démonstration</button></form></div>`;
     $('#f-o').onsubmit = ev => {
       ev.preventDefault();
       const fam = $('#o-fam').value.split('\n').map(s => s.trim()).filter(Boolean);
@@ -219,6 +225,13 @@
     if (window.AngorFlow) window.AngorFlow.savebar($('#f-o'), () => render());   // v0.145
     bindShares();
     $('#seed').onclick = ev => { let r; act(ev.target, async () => { r = await A.rpc('ops_seed_org', { p_org: S.org.id }); }).then(() => r && msg(r, 'ok')); };
+    $('#f-demo').onsubmit = ev => {   // v0.156 : jeu de démonstration 4 plateaux (docs/coordination-demo.js)
+      ev.preventDefault();
+      const to = $('#demo-mail').value.trim();
+      if (!MAIL.test(to) || !window.AngorDemo) return msg('Adresse non valable.', 'err');
+      act(ev.submitter, () => window.AngorDemo.run({ A, org: S.org, desks: S.desks, recipient: to, lang: $('#demo-lang').value }),
+        'Jeu de démonstration chargé : 4 plateaux, leurs bundles, scénarios et alertes. Vérifiez-les dans « Plateaux & destinataires », puis envoyez un e-mail d\'essai.');
+    };
   }
 
   /* ------------------------------------------------ membres */

@@ -2636,5 +2636,18 @@
  "Retour sur une alerte": "Feedback on an alert",
  "Utile – actions engagées en conséquence": "Useful – Actions have been taken accordingly",
  "noté": "graded",
- "pertinence moyenne (": "average relevance ("
+ "pertinence moyenne (": "average relevance (",
+ "(expatriés, voyageurs d'affaires et sites : guerre, terrorisme, crise politique, couvre-feu, criminalité, jusqu'à la mise à l'abri ou l'évacuation).": "(expatriates, business travellers and sites: war, terrorism, political crisis, curfew, crime, up to shelter-in-place or evacuation).",
+ "(intempéries, routes coupées, travaux, blocages),": "(severe weather, closed roads, roadworks, blockades),",
+ "(tempêtes, inondations, coupures d'électricité),": "(storms, floods, power cuts),",
+ "(vols perturbés par tempêtes et volcans, aéroports touchés par un incident sécuritaire ou géopolitique) et": "(flights disrupted by storms and volcanoes, airports hit by a security or geopolitical incident) and",
+ "Adresse non valable.": "Invalid address.",
+ "Adresse qui recevra les alertes des 4 plateaux": "Address that will receive the alerts of the 4 desks",
+ "Charger le jeu de démonstration": "Load the demo set",
+ "Jeu de démonstration : 4 plateaux": "Demo set: 4 desks",
+ "Jeu de démonstration chargé : 4 plateaux, leurs bundles, scénarios et alertes. Vérifiez-les dans « Plateaux & destinataires », puis envoyez un e-mail d'essai.": "Demo set loaded: 4 desks, their bundles, scenarios and alerts. Check them in “Desks & recipients”, then send a test email.",
+ "Pour chaque plateau : un bundle de risques, des scénarios d'anticipation (catalogue type et 4 scénarios mondiaux), les alertes événements à partir de la gravité « élevée » (3 sur 4, l'équivalent de 4/5) et les pré-alertes. Habitation et Automobile suivent l'Europe de l'Ouest, Travel et Sûreté le monde entier : modifiable ensuite dans chaque plateau. Conseil : créez d'abord une organisation de test (« Nouvelle organisation ») pour ne pas toucher à la vôtre.": "For each desk: a risk bundle, foresight scenarios (standard catalogue and 4 worldwide scenarios), event alerts from “high” severity (3 out of 4, the equivalent of 4/5) and pre-alerts. Home and Motor follow Western Europe, Travel and Security the whole world: editable afterwards in each desk. Tip: first create a test organisation (“New organisation”) so as not to touch yours.",
+ "Prépare tout le circuit d'alerte pour quatre métiers de l'assistance :": "Sets up the whole alert flow for four assistance lines of business:",
+ "Travel": "Travel",
+ "Une seule adresse pour les quatre plateaux de démonstration (pré-alertes et alertes événements). Vous pourrez ensuite donner à chaque plateau ses propres adresses dans sa fenêtre « Paramétrer ».": "One address for the four demo desks (pre-alerts and event alerts). You can then give each desk its own addresses in its “Set up” window."
 }
