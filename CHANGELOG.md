@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.145 – Finitions : en-tête de l'organisation, barre d'enregistrement, états vides
+
+**Utilisateur.** Finitions graphiques des deux pages d'administration : **en-tête de l'organisation** avec ses initiales et ses chiffres clés en pastilles (dossiers ouverts, signaux nouveaux en rouge, plateaux actifs ; membres et anticipation dans les Réglages). Onglet Organisation & e-mails : dès qu'un champ change, une **barre « Modifications non enregistrées »** glisse en bas de l'écran (Annuler · Enregistrer) et le navigateur prévient avant de quitter la page. Équipe & droits : une ligne modifiée est teintée et son bouton Enregistrer pulse. **États vides** encadrés avec une icône ; en-tête compact sur téléphone (titre abrégé, boutons sur une ligne). Pluriels justes en anglais (« 0 open cases », « 1 country »).
+
+**Développeur.** `docs/coord-ui.js` : `AngorFlow.hero(nom, chiffres, sous-titre)`, `AngorFlow.savebar(form, annuler)`. `PL(n)` (pluriel selon la langue) dans `coordination.js` et `coordination-admin.js`. Styles `.hero`, `.kp`, `.savebar`, `tr.dirty`, `.empty` dans `docs/account.css`. Test : `test_finitions_v0145`.
+
 ## v0.144 – Animations légères : onglets, fenêtres, menus et cases
 
 **Utilisateur.** Animations légères, pensées pour ne rien ralentir : au **changement d'onglet**, le trait sous l'onglet actif glisse vers le nouvel onglet et les cartes montent en fondu l'une après l'autre (Coordination et Réglages) ; les panneaux de la carte apparaissent en fondu ; les **fenêtres** s'ouvrent avec un léger zoom, les **menus déroulants** descendent, leur flèche pivote ; les **cases cochées** et boutons radio font un petit rebond, les options cochées sont surlignées ; boutons enfoncés, champs avec halo au focus, messages et infobulles en fondu, pastilles de compteur qui pulsent deux fois. Tout est coupé pour qui a désactivé les animations dans son système.

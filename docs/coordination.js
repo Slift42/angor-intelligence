@@ -69,6 +69,7 @@
   }
   const catLabel = c => { const t = ((window.VS_DATA || {}).taxonomy || {}).categories || {}; return (t[c] && (window.AngorPick || (o => o && o.fr))(t[c])) || c || ''; };
 
+  const PL = k => window.AngorLang === 'en' ? k !== 1 : k > 1;   // v0.145 : pluriel selon la langue (0 case / 0 dossier)
   /* ------------------------------------------------ v0.142 : logigramme du circuit, en bannière (docs/coord-ui.js) */
   const FLOW = { id: 'flow', key: 'angor-coord-flow', heading: 'Le circuit de la coordination', sub: 'Cliquez une étape pour ouvrir son onglet.',
     loop: 'Boucle d\'apprentissage : les hausses mesurées et les retours des plateaux recalent les scénarios et leurs seuils.' };
@@ -94,8 +95,12 @@
       return;
     }
     const n = S.signals.filter(s => s.status === 'new').length;
-    main.innerHTML = `<div class="card"><div class="orgbar"><div><h1>${esc(S.org.name)}</h1>
-        <span class="hint">${S.cases.length} dossier(s) ouvert(s) · ${n} signal(aux) nouveau(x) · votre rôle : <span>${esc(({ 5: 'administrateur', 4: 'coordinateur', 3: 'superviseur', 2: 'agent', 1: 'lecteur' })[S.rank] || '—')}</span></span></div>
+    const role = ({ 5: 'administrateur', 4: 'coordinateur', 3: 'superviseur', 2: 'agent', 1: 'lecteur' })[S.rank] || '—';
+    main.innerHTML = `<div class="card"><div class="orgbar">${window.AngorFlow ? window.AngorFlow.hero(S.org.name, [   // v0.145
+          { n: S.cases.length, label: PL(S.cases.length) ? 'dossiers ouverts' : 'dossier ouvert' },
+          { n, label: PL(n) ? 'signaux nouveaux' : 'signal nouveau', tone: n ? 'hot' : '' },
+          { n: S.desks.filter(d => d.active !== false).length, label: 'plateaux actifs' }], `${esc((window.AngorTr || (x => x))('votre rôle'))}${window.AngorLang === 'en' ? ':' : ' :'} <span>${esc(role)}</span>`)
+        : `<div><h1>${esc(S.org.name)}</h1><span class="hint">${S.cases.length} dossier(s) ouvert(s) · ${n} signal(aux) nouveau(x) · votre rôle : <span>${esc(role)}</span></span></div>`}
         ${S.orgs.length > 1 ? `<select class="i" id="org" aria-label="Organisation" style="width:auto">${S.orgs.map(o => `<option value="${esc(o.id)}" ${o.id === S.org.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select>` : ''}</div></div>
       ${flowBanner(n)}
       <div class="tabs grouped" role="tablist">${Object.entries(TABS).map(([k, l]) => `${TAB_GROUP_START[k] ? '<span class="tab-sep" aria-hidden="true"></span>' : ''}<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${l}${k === 'signals' && n ? `<span class="badge">${n}</span>` : ''}${k === 'cases' && S.cases.length ? `<span class="badge">${S.cases.length}</span>` : ''}</button>`).join('')}</div>

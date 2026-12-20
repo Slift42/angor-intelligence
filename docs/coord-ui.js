@@ -56,7 +56,7 @@
   function stepper(steps, current, heading) {
     const n = steps.filter(s => s.done).length, pct = Math.round(100 * n / steps.length);
     return `<section class="stp-w" aria-label="${esc(tr(heading))}"><div class="stp-h"><strong>${esc(tr(heading))}</strong>
-        <span class="hint">${n} / ${steps.length} ${esc(tr(n > 1 ? 'étapes terminées' : 'étape terminée'))}</span>
+        <span class="hint">${n} / ${steps.length} ${esc(tr((window.AngorLang === 'en' ? n !== 1 : n > 1) ? 'étapes terminées' : 'étape terminée'))}</span>
         <span class="stp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span></div>
       <div class="stp tabs" role="tablist">${steps.map((s, i) => `<button role="tab" data-tab="${esc(s.tab)}" aria-selected="${s.tab === current}" class="stp-s${s.done ? ' done' : ''}">
         <span class="fl-k">${s.done ? icon('check') : i + 1}</span><span class="stp-t"><span class="stp-n">${esc(tr(s.title))}</span><span class="stp-st">${esc(tr(s.status))}</span></span></button>`).join('')}</div></section>`;
@@ -83,5 +83,24 @@
     }
     if (prev && prev.enter) ['#body', '.tab-help'].forEach(s => { const el = root.querySelector(s); if (el) el.classList.add('enter'); });
   }
-  window.AngorFlow = { banner, bind, icon, stepper, mark, settle };
+  /* v0.145 : en-tête de l'organisation (initiales, nom, chiffres clés en pastilles) */
+  function hero(name, kpis, sub) {
+    const ini = String(name || '?').split(/[\s'’-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+    return `<div class="hero"><span class="ava" aria-hidden="true">${esc(ini)}</span><div class="hero-t"><h1>${esc(name)}</h1>
+      <div class="kps">${kpis.map(k => `<span class="kp${k.tone ? ' ' + k.tone : ''}"><b>${esc(k.n)}</b> <span>${esc(tr(k.label))}</span></span>`).join('')}${sub ? `<span class="hint">${sub}</span>` : ''}</div></div></div>`;
+  }
+  /* v0.145 : barre « modifications non enregistrées » sous un formulaire (glisse du bas de l'écran) */
+  function savebar(form, onCancel) {
+    if (!form) return;
+    const bar = document.createElement('div'); bar.className = 'savebar'; bar.hidden = true; bar.setAttribute('role', 'status');
+    bar.innerHTML = `<span class="sb-dot" aria-hidden="true"></span><span>${esc(tr('Modifications non enregistrées'))}</span><span class="sp"></span>
+      <button type="button" class="btn small" data-sb="cancel">${esc(tr('Annuler'))}</button><button type="button" class="btn small primary" data-sb="save">${esc(tr('Enregistrer'))}</button>`;
+    form.after(bar);
+    const on = () => { if (bar.hidden) { bar.hidden = false; window.onbeforeunload = () => true; } };
+    form.addEventListener('input', on); form.addEventListener('change', on);
+    form.addEventListener('submit', () => { bar.hidden = true; window.onbeforeunload = null; });
+    bar.querySelector('[data-sb=save]').onclick = () => form.requestSubmit();
+    bar.querySelector('[data-sb=cancel]').onclick = () => { window.onbeforeunload = null; bar.hidden = true; onCancel(); };
+  }
+  window.AngorFlow = { banner, bind, icon, stepper, mark, settle, hero, savebar };
 })();
