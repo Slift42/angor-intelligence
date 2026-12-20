@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.147 – Onglet « Ajouter un signal »
+
+**Utilisateur.** Centre de coordination : « Signaler un fait » et « Événements Angor à importer » deviennent un seul onglet **Ajouter un signal**, avec deux modes en tête : **Depuis la carte Angor** (avec le nombre d'événements à importer) et **Saisir un fait**. S'il y a des événements à importer, l'onglet s'ouvre sur la carte ; sinon sur la saisie. Les anciens liens (#angor, #manual) et les pastilles du logigramme ouvrent le bon mode. La barre d'onglets passe de 7 à 6 onglets.
+
+**Développeur.** `docs/coordination.js` : `TABS.add`, `ADD_MODES`, `renderAdd()`, `renderAngor(box)` et `renderManual(box)` écrivent dans le conteneur reçu ; `goTab` et la lecture du lien convertissent #angor/#manual ; `curTab()` pour le logigramme. Test : `test_ajouter_un_signal_v0147` (et ordre des onglets mis à jour).
+
 ## v0.146 – Onglet Organisation en quatre sections, interrupteur d'anticipation
 
 **Utilisateur.** Réglages, onglet Organisation & e-mails : le long formulaire est rangé en **quatre sections** titrées avec une icône : Identité · Veille Angor · Anticipation automatique et e-mails · Dossiers et fil de discussion. L'anticipation automatique devient un **interrupteur** ; liste générale et langue des e-mails sont côte à côte ; les explications détaillées sur les e-mails passent sous « En savoir plus sur les e-mails ». Rien ne change dans ce qui est enregistré.

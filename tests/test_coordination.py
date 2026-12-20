@@ -236,7 +236,7 @@ def test_intitules_explicites_v0133():
     root = Path(__file__).resolve().parents[1]
     co = (root / "docs" / "coordination.js").read_text(encoding="utf-8")
     ad = (root / "docs" / "coordination-admin.js").read_text(encoding="utf-8")
-    for t in ("'Signaux à trier'", "'Dossiers en cours'", "'Pics d\\'appels prévus'", "'Signaler un fait'", "'Événements Angor à importer'",
+    for t in ("'Signaux à trier'", "'Dossiers en cours'", "'Pics d\\'appels prévus'", "'Ajouter un signal'",
               "'Bilan des prévisions'", "'Rapports & Analytics'"):
         assert t in co, t
     for t in ("'Organisation & e-mails'", "'Équipe & droits'", "'Plateaux & destinataires'", "'Scénarios & plan de réponse'"):
@@ -269,7 +269,7 @@ def test_reglages_en_etapes_et_onglets_groupes_v0143():
         assert k in ad, k
     assert "coord-ui.js?v=" in (root / "docs" / "coordination-admin.html").read_text(encoding="utf-8")
     order = re.search(r"const TABS = \{([^}]*)\}", co).group(1)
-    assert [k for k in re.findall(r"(\w+):", order)] == ["signals", "cases", "angor", "antic", "manual", "bilan", "kpi"]
+    assert [k for k in re.findall(r"(\w+):", order)] == ["signals", "cases", "add", "antic", "bilan", "kpi"]   # v0.147
     assert "TAB_GROUP_START[k]" in co and "votre rôle : <span>" in co
 
 
@@ -307,3 +307,12 @@ def test_organisation_en_sections_v0146():
     for i in ("o-name", "o-prefix", "o-zones", "o-sev", "o-auto", "o-mails", "o-lang", "o-test", "o-fam", "o-notice"):
         assert f"'{i}'" in ad or f'id="{i}"' in ad, i
     assert "label.sw input[type=\"checkbox\"]" in (root / "docs" / "account.css").read_text(encoding="utf-8")
+
+
+def test_ajouter_un_signal_v0147():
+    root = Path(__file__).resolve().parents[1]
+    co = (root / "docs" / "coordination.js").read_text(encoding="utf-8")
+    assert "add: 'Ajouter un signal'" in co and "const ADD_MODES = { angor:" in co and "function renderAdd()" in co
+    assert "manual: 'Signaler un fait'" not in co and "angor: 'Événements Angor à importer'" not in co
+    assert "else if (ADD_MODES[h]) { S.tab = 'add'; S.addMode = h; }" in co   # anciens liens
+    assert "function renderAngor(box)" in co and "function renderManual(box)" in co

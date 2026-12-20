@@ -268,3 +268,8 @@ label.sw input[type="checkbox"]:checked { background: var(--ok); } label.sw inpu
 label.sw input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 details.more { margin-top: 10px; } details.more > summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--accent); width: fit-content; }
 form.secs .grid2 { align-items: start; }
+
+/* v0.147 : « Ajouter un signal », choix du mode */
+.add-modes { margin-bottom: 12px; } .add-modes .seg { flex-wrap: wrap; } .add-modes .seg button { display: inline-flex; align-items: center; gap: 6px; transition: background .2s, color .2s, box-shadow .2s; }
+.add-modes .badge { margin-left: 2px; }
+#addb > * { animation: ui-rise .28s cubic-bezier(.2, .8, .2, 1) both; }
