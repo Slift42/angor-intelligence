@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.162 – Sources : presse des pays les moins dotés
+
+**Utilisateur.** Presse des pays les moins dotés : 58 médias ajoutés dans 24 pays qui en avaient 5 ou moins, d'abord là où le risque compte (Burundi, Congo, Gabon, Liberia, Sierra Leone, Togo, Mauritanie, Malawi, Zambie, Rwanda, Botswana, Namibie, Sao Tomé, Maurice, Bahreïn, Oman, Maldives, Bhoutan, Fidji, Salomon, Vanuatu), puis Malte, l'Islande et le Luxembourg. 1 887 médias surveillés au total.
+
+**Développeur.** tools/outlets_src.py : AJOUTS_V162 ; press_outlets.json et registre des licences régénérés. Test test_presse_petits_pays_v0162.
+
 ## v0.161 – Sources : presse voisine et comptes Bluesky pour les zones peu couvertes
 
 **Utilisateur.** Zones peu couvertes, suite : Google News interroge aussi la presse voisine (Afrique de l'Ouest pour le Mali, le Burkina Faso, le Niger et le Cameroun ; Nigeria pour le Cameroun anglophone ; Kenya pour l'Éthiopie ; Pakistan pour l'Afghanistan ; édition chinoise pour la Chine), et 9 comptes Bluesky d'information (Afghanistan, Pakistan, Hong Kong, Irlande, Australie, Canada) sont mis à l'essai.

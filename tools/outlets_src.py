@@ -886,6 +886,45 @@ for _iso, _items in AJOUTS_V160.items():
     _known = {o[1] for o in O.get(_iso, [])}
     O.setdefault(_iso, []).extend(o for o in _items if o[1] not in _known)
 
+# v0.162 (20/12) : pays à 5 médias ou moins dans le catalogue, d'abord ceux où le risque compte (Afrique centrale, de
+# l'Ouest et australe, Golfe, Asie du Sud, Pacifique), puis petits pays européens. Même règle : flux trouvé et actif.
+AJOUTS_V162 = {
+ "BI": [("Radio Isanganiro", "isanganiro.org", "fr", "", "C"), ("RTNB", "rtnb.bi", "fr", "", "D"), ("Ikiriho", "ikiriho.org", "fr", "", "D")],
+ "CG": [("La Semaine Africaine", "lasemaineafricaine.net", "fr", "", "C"), ("Brazzanews", "brazzanews.fr", "fr", "", "C"),
+        ("Congopage", "congopage.com", "fr", "", "C"), ("Mwinda", "mwinda.org", "fr", "", "C")],
+ "GA": [("Info241", "info241.com", "fr", "", "C"), ("Direct Infos Gabon", "directinfosgabon.com", "fr", "", "C"),
+        ("Gabon 24", "gabon24.ga", "fr", "", "D"), ("AGP Gabon", "agpgabon.ga", "fr", "", "D")],
+ "LR": [("New Republic Liberia", "newrepublicliberia.com", "en", "", "C"), ("The Liberian Investigator", "liberianinvestigator.com", "en"),
+        ("Local Voices Liberia", "localvoicesliberia.com", "en", "+", "C")],
+ "SL": [("Standard Times", "standardtimespress.org", "en", "", "C"), ("Concord Times", "slconcordtimes.com", "en", "", "C"),
+        ("AYV News", "ayvnews.com", "en", "", "C")],
+ "TG": [("Togo First", "togofirst.com", "fr"), ("Lomé Infos", "lomeinfos.com", "fr", "", "C"),
+        ("Togo Actualité", "togoactualite.com", "fr", "", "C"), ("ATOP", "atop.tg", "fr", "", "D")],
+ "MR": [("Kassataya", "kassataya.com", "fr", "", "C"), ("Mauriweb", "mauriweb.info", "fr", "", "C")],
+ "MW": [("Face of Malawi", "faceofmalawi.com", "en", "", "C"), ("Malawi News Agency", "manaonline.gov.mw", "en", "", "D"),
+        ("Platform for Investigative Journalism", "pijmalawi.org", "en")],
+ "ZM": [("Zambia Daily Mail", "daily-mail.co.zm", "en", "", "D"), ("Times of Zambia", "times.co.zm", "en", "", "D"),
+        ("Zambian Observer", "zambianobserver.com", "en", "", "C")],
+ "RW": [("Kigali Today", "kigalitoday.com", "en", "", "C"), ("Umuseke", "umuseke.rw", "en", "", "C"), ("RBA", "rba.co.rw", "en", "", "D")],
+ "BW": [("The Patriot on Sunday", "thepatriot.co.bw", "en", "", "C"), ("The Botswana Gazette", "thegazette.news", "en", "", "C")],
+ "NA": [("Allgemeine Zeitung", "az.com.na", "de", "", "C"), ("NBC Namibia", "nbc.na", "en", "", "D")],
+ "ST": [("STP-Press", "stp-press.st", "pt", "", "D"), ("Jornal Tropical", "jornaltropical.st", "pt", "", "C")],
+ "MU": [("Le Matinal", "lematinal.media", "fr", "", "C"), ("News Moris", "newsmoris.com", "fr", "", "C"), ("Business Mag", "businessmag.mu", "fr")],
+ "BH": [("Bahrain Mirror (opposition)", "bahrainmirror.com", "ar", "", "C")],
+ "OM": [("Oman Daily", "omandaily.om", "ar", "", "C"), ("Al Watan (Oman)", "alwatan.com", "ar", "", "C"), ("Oman News Agency", "omannews.gov.om", "ar", "", "D")],
+ "MV": [("Corporate Maldives", "corporatemaldives.com", "en", "", "C")],
+ "BT": [("Bhutan Live", "bhutanlive.com", "en", "", "C")],
+ "FJ": [("Fiji Sun", "fijisun.com.fj", "en", "", "C")],
+ "SB": [("Solomon Times", "solomontimes.com", "en", "", "C"), ("In-depth Solomons", "indepthsolomons.com.sb", "en")],
+ "VU": [("VBTC", "vbtc.vu", "en", "", "C")],
+ "MT": [("TVM News", "tvmnews.mt", "en", "", "C"), ("Lovin Malta", "lovinmalta.com", "en", "", "C"), ("The Shift News (enquête)", "theshiftnews.com", "en")],
+ "IS": [("Iceland Monitor (Morgunblaðið)", "icelandmonitor.mbl.is", "en", "", "C")],
+ "LU": [("Chronicle.lu", "chronicle.lu", "en", "", "C"), ("Le Quotidien (Luxembourg)", "lequotidien.lu", "fr"), ("Reporter.lu (enquête)", "reporter.lu", "fr")],
+}
+for _iso, _items in AJOUTS_V162.items():
+    _known = {o[1] for o in O.get(_iso, [])}
+    O.setdefault(_iso, []).extend(o for o in _items if o[1] not in _known)
+
 if __name__ == "__main__":
     out = {"_comment": ("Médias de référence par pays, interrogés via Google News (site:). Généré par "
                         "tools/outlets_src.py – modifiez ce fichier-là puis relancez-le. Chaque entrée : "
