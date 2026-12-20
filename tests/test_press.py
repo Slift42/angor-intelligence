@@ -488,3 +488,15 @@ def test_zones_peu_couvertes_editions_et_bluesky_v0161():
     for h in ("zantimes.bsky.social", "thekhorasandiary.bsky.social", "irishtimes.com", "smh.com.au", "theglobeandmail.com"):
         assert acc[h]["candidate"] is True, h
     assert len(acc) == sum(len(s["accounts"]) for s in src if s["type"] == "bluesky")   # aucun doublon
+
+
+def test_presse_petits_pays_v0162():
+    """v0.162 : pays à 5 médias ou moins – Afrique, Golfe, Asie du Sud, Pacifique, petits pays d'Europe."""
+    import json
+    from pathlib import Path
+    c = json.loads((Path(__file__).resolve().parents[1] / "config" / "press_outlets.json").read_text(encoding="utf-8"))["countries"]
+    for iso in "BI CG GA LR SL TG MW ZM RW MU OM MT LU".split():
+        assert len(c[iso]) >= 7, (iso, len(c[iso]))
+    for iso in "MR BW NA ST SB IS".split():
+        assert len(c[iso]) >= 4, (iso, len(c[iso]))
+    assert sum(len(v) for v in c.values()) >= 1880
