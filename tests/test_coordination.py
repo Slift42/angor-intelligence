@@ -271,3 +271,17 @@ def test_reglages_en_etapes_et_onglets_groupes_v0143():
     order = re.search(r"const TABS = \{([^}]*)\}", co).group(1)
     assert [k for k in re.findall(r"(\w+):", order)] == ["signals", "cases", "angor", "antic", "manual", "bilan", "kpi"]
     assert "TAB_GROUP_START[k]" in co and "votre rôle : <span>" in co
+
+
+def test_animations_legeres_v0144():
+    root = Path(__file__).resolve().parents[1]
+    ui = (root / "docs" / "coord-ui.js").read_text(encoding="utf-8")
+    assert "function mark(" in ui and "function settle(" in ui and "prefers-reduced-motion" in ui
+    for f in ("coordination.js", "coordination-admin.js"):
+        assert "window.AngorFlow.settle(main, S.ink)" in (root / "docs" / f).read_text(encoding="utf-8"), f
+    acc = (root / "docs" / "account.css").read_text(encoding="utf-8")
+    app = (root / "docs" / "app.css").read_text(encoding="utf-8")
+    assert "#body.enter > *" in acc and "dialog[open]" in acc and ".tab-ink" in acc
+    assert ".tab-body:not([hidden]) { animation: vs-rise" in app
+    # chaque feuille coupe ses animations pour qui les a désactivées dans son système
+    assert acc.rstrip().endswith("}") and acc.count("prefers-reduced-motion") >= 2 and app.count("prefers-reduced-motion") >= 2

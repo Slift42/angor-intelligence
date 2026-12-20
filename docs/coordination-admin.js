@@ -93,10 +93,11 @@
       ${setupSteps()}
       <p class="tab-help">${esc(TAB_HELP[S.tab] || '')}</p>
       <div id="m"></div><div id="body"></div>`;
-    main.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; history.replaceState(null, '', '#' + S.tab); render(); } };
+    main.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b && b.dataset.tab !== S.tab) { S.ink = window.AngorFlow ? window.AngorFlow.mark(main) : null; S.tab = b.dataset.tab; history.replaceState(null, '', '#' + S.tab); render(); } };
     if ($('#org')) $('#org').onchange = async ev => { S.org = S.orgs.find(o => o.id === ev.target.value); store('angor-ops-org', S.org.id); await loadOrg(); render(); };
     if ($('#new-org')) $('#new-org').onclick = () => { S.org = null; renderNoOrg(true); };
     ({ org: renderOrg, members: renderMembers, desks: renderDesks, risks: renderRisks, dispositif: renderDispositif })[S.tab]();
+    if (window.AngorFlow) window.AngorFlow.settle(main, S.ink); S.ink = null;   // v0.144 : transition d'onglet
   }
   function renderNoOrg(creating) {
     if (S.me.role !== 'admin') {
