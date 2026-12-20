@@ -102,5 +102,19 @@
     bar.querySelector('[data-sb=save]').onclick = () => form.requestSubmit();
     bar.querySelector('[data-sb=cancel]').onclick = () => { window.onbeforeunload = null; bar.hidden = true; onCancel(); };
   }
-  window.AngorFlow = { banner, bind, icon, stepper, mark, settle, hero, savebar };
+  /* v0.148 : sur téléphone, chaque tableau devient une pile de cartes. Chaque cellule reçoit l'intitulé de sa colonne
+     (data-label, affiché en petit à gauche) ; la première cellule sert de titre de carte. Les tableaux ajoutés plus tard
+     (onglets chargés en différé) sont traités au fil de l'eau. Exclure un tableau : classe no-cards. */
+  function cardify(root) {
+    (root || document).querySelectorAll('table.t:not(.cardy):not(.no-cards):not(.resp)').forEach(t => {
+      const hs = [...(t.tHead && t.tHead.rows[0] ? t.tHead.rows[0].cells : [])].map(th => { const c = th.cloneNode(true); c.querySelectorAll('button, .tip').forEach(x => x.remove()); return tr(c.textContent.trim()); });
+      if (!hs.length) return;
+      t.classList.add('cardy');
+      t.querySelectorAll('tbody > tr').forEach(r => { let i = 0; [...r.children].forEach(td => { if (hs[i]) td.setAttribute('data-label', hs[i]); i += +td.colSpan || 1; }); });
+    });
+  }
+  let cq = 0;
+  const watch = () => { new MutationObserver(() => { if (!cq) cq = requestAnimationFrame(() => { cq = 0; cardify(document); }); }).observe(document.body, { childList: true, subtree: true }); cardify(document); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();
+  window.AngorFlow = { banner, bind, icon, stepper, mark, settle, hero, savebar, cardify };
 })();
