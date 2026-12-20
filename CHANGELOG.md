@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.161 – Sources : presse voisine et comptes Bluesky pour les zones peu couvertes
+
+**Utilisateur.** Zones peu couvertes, suite : Google News interroge aussi la presse voisine (Afrique de l'Ouest pour le Mali, le Burkina Faso, le Niger et le Cameroun ; Nigeria pour le Cameroun anglophone ; Kenya pour l'Éthiopie ; Pakistan pour l'Afghanistan ; édition chinoise pour la Chine), et 9 comptes Bluesky d'information (Afghanistan, Pakistan, Hong Kong, Irlande, Australie, Canada) sont mis à l'essai.
+
+**Développeur.** gnews.COUNTRIES : 8 entrées (318 requêtes en rotation) ; bluesky.accounts : 9 comptes "candidate" confirmés ou mis en sommeil par le robot. Test test_zones_peu_couvertes_editions_et_bluesky_v0161.
+
 ## v0.160 – Sources : presse locale des 13 pays les moins couverts
 
 **Utilisateur.** Couverture pilotée : les 13 pays suivis les moins couverts (Iran, Mali, Burkina Faso, Cameroun, Chine, Afghanistan, Éthiopie, Australie, Irlande, Niger, Pakistan, Royaume-Uni, Canada) gagnent 100 médias locaux, régionaux et d'enquête, dans leurs langues (persan, pachto, ourdou, chinois, amharique, français, anglais). 1 829 médias surveillés au total.

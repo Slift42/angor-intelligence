@@ -134,6 +134,11 @@ COUNTRIES = [
     ("TJ", "ru-RU", "Таджикистан"), ("TM", "ru-RU", "Туркменистан"), ("MN", "en-US", "Mongolia"),
     ("KH", "en-US", "Cambodia"), ("LA", "en-US", "Laos"), ("TL", "en-US", '"Timor-Leste"'), ("BN", "en-US", "Brunei"),
     ("MY", "en-SG", "Malaysia"), ("MM", "th-TH", "เมียนมา"),
+    # v0.161 couverture pilotée : éditions régionales voisines pour les pays suivis les moins couverts (presse
+    # d'Afrique de l'Ouest pour le Sahel, d'Afrique de l'Est pour l'Éthiopie, du Nigeria pour le Cameroun anglophone,
+    # du Pakistan pour l'Afghanistan, édition chinoise pour la Chine)
+    ("ML", "fr-SN", "Mali"), ("BF", "fr-SN", '"Burkina Faso"'), ("NE", "fr-SN", "Niger"), ("CM", "fr-SN", "Cameroun"),
+    ("CM", "en-NG", "Cameroon"), ("ET", "en-KE", "Ethiopia"), ("AF", "en-PK", "Afghanistan"), ("CN", "zh-CN", None),
 ]
 TITLE_SOURCE = re.compile(r"^(.*)\s+-\s+([^-]{2,60})$")
 
