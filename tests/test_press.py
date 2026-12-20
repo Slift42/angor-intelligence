@@ -500,3 +500,15 @@ def test_presse_petits_pays_v0162():
     for iso in "MR BW NA ST SB IS".split():
         assert len(c[iso]) >= 4, (iso, len(c[iso]))
     assert sum(len(v) for v in c.values()) >= 1880
+
+
+def test_reseaux_zones_peu_couvertes_v0163():
+    """v0.163 : chaînes YouTube (Pakistan, Afghanistan, Burkina Faso) et canal Telegram d'Addis Standard corrigé."""
+    import json
+    from pathlib import Path
+    src = json.loads((Path(__file__).resolve().parents[1] / "config" / "sources.json").read_text(encoding="utf-8"))["sources"]
+    yt = {c["id"]: c for s in src if s["type"] == "youtube" for c in s["channels"]}
+    for cid, iso in [("UCqKix1hYCZBTgDZBqljyiwA", "PK"), ("UCknKEREcKsqhB9DFvT61LZQ", "AF"), ("UCpf_uZB_T3RQT6gKhKMegOw", "BF")]:
+        assert yt[cid]["country"] == iso and yt[cid]["candidate"] is True
+    tg = {c["name"] for s in src if s["type"] == "telegram" for c in s["channels"]}
+    assert "AddisstandardEng" in tg and "addisstandard" not in tg

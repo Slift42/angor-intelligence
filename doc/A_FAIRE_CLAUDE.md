@@ -244,7 +244,11 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   « latest » figée en 2018), MOFA Japon (flux de 5 éléments en japonais, noms de pays japonais absents de
   `country_names.json`) ; (3) à faire : ReliefWeb (nom d'application gratuit à demander par Stef, voir sources.json),
   Splash247 / Safety4Sea (maritime), BleepingComputer (cyber), Outbreak News Today (santé) si leurs flux répondent aux
-  robots depuis GitHub.
+  robots depuis GitHub. Couverture pilotée du 20/12 au soir (v0.160 à v0.163) : 13 pays de `couverture.js` (+100 médias),
+  24 pays à 5 médias ou moins (+58), éditions Google News voisines (Sahel, Éthiopie, Cameroun, Afghanistan, Chine),
+  9 comptes Bluesky et 3 chaînes YouTube candidats. Piste à proposer à Stef : jeton gratuit de l'API UCDP (en-tête
+  `x-ucdp-access-token`, à demander aux mainteneurs) pour les événements « candidats » mensuels géolocalisés (Sahel,
+  Éthiopie, Afghanistan, Pakistan) ; vérifier d'abord que l'API sert bien ces versions et la licence de UCDP.
 - Cyber, suite (séance du 07/12) : la chaîne `CYBER_CAMPAGNE` ne voit que les CERT qui nomment leur pays ; donner un
   pays aux lignes CISA KEV (US) et CERT-FR (FR) : **décision de Stef le 20/12 : pas de rattachement pays** (une faille
   ou une alerte CERT vaut pour tous les pays ; la rattacher au pays de l'émetteur serait contre-intuitif) – ne pas y revenir ;

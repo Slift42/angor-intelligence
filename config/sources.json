@@ -1395,12 +1395,12 @@
           "candidate": true
         },
         {
-          "name": "addisstandard",
+          "name": "AddisstandardEng",
           "country": "ET",
           "lang": "en",
           "label": "Addis Standard",
           "reliability": "C",
-          "candidate": true
+          "note": "Canal anglais d'Addis Standard (adresse vérifiée le 20/12/2026 : t.me/s/AddisstandardEng actif ; l'ancien nom « addisstandard » ne répondait pas)"
         },
         {
           "name": "ethiopiainsider",
@@ -2295,6 +2295,30 @@
           "lang": "fa",
           "reliability": "C",
           "country": "IR",
+          "candidate": true
+        },
+        {
+          "id": "UCqKix1hYCZBTgDZBqljyiwA",
+          "label": "Dawn News (Pakistan)",
+          "lang": "ur",
+          "reliability": "B",
+          "country": "PK",
+          "candidate": true
+        },
+        {
+          "id": "UCknKEREcKsqhB9DFvT61LZQ",
+          "label": "TOLOnews (Afghanistan)",
+          "lang": "fa",
+          "reliability": "C",
+          "country": "AF",
+          "candidate": true
+        },
+        {
+          "id": "UCpf_uZB_T3RQT6gKhKMegOw",
+          "label": "Burkina Info",
+          "lang": "fr",
+          "reliability": "C",
+          "country": "BF",
           "candidate": true
         }
       ]
