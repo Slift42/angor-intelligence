@@ -6,9 +6,9 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 
 ## v0.164 – Correctifs : jeu de démonstration et bouton « Effacer les notifications »
 
-**Utilisateur.** Correctifs : le jeu de démonstration « 4 plateaux » (et le bouton « Charger le catalogue type » des scénarios) n'échoue plus sur « All object keys must match » ; le bouton « Effacer les notifications » est désormais toujours visible dans la Veille (grisé s'il n'y a rien à effacer), reste visible quand la barre d'onglets défile, et remet aussi à zéro la pastille de « Mes analyses ».
+**Utilisateur.** Correctifs : le jeu de démonstration « 4 plateaux » (et le bouton « Charger le catalogue type » des scénarios) n'échoue plus sur « All object keys must match » ; le bouton « Effacer les notifications » est désormais toujours visible dans la Veille (grisé s'il n'y a rien à effacer), reste visible quand la barre d'onglets défile, et remet aussi à zéro la pastille de « Mes analyses ». Le bouton est une icône (✓✓, infobulle « Effacer les notifications ») collée à droite des onglets, pour ne plus cacher « En cours » et « Fil » dans le panneau étroit. Version anglaise des KPI d'alertes : « useful, we acted », « average relevance », « 12 h ahead » ne restent plus en français.
 
-**Développeur.** AngorAnticipation.patternRows : mêmes colonnes pour chaque ligne envoyée à ops_patterns (effect par défaut « demande ») ; coordination-demo.js et seedCatalog l'utilisent. app.js : clés « p: » pour les événements près des sites, bouton toujours rendu dans la Veille, position sticky. Test test_demo_et_bouton_notifications_v0164.
+**Développeur.** AngorAnticipation.patternRows : mêmes colonnes pour chaque ligne envoyée à ops_patterns (effect par défaut « demande ») ; coordination-demo.js et seedCatalog l'utilisent. app.js : clés « p: » pour les événements près des sites, bouton toujours rendu dans la Veille, position sticky. Test test_demo_et_bouton_notifications_v0164. kpi-lib.js et coordination.js : libellés dynamiques découpés en nœuds traduisibles (stat(n, libellé, suffixe), leadTxt) ; 5 entrées ajoutées à tools/i18n_en.json.
 
 ## v0.163 – Sources : chaînes YouTube et Telegram pour les zones peu couvertes
 

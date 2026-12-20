@@ -1238,4 +1238,7 @@ input[type="checkbox"]:checked, input[type="radio"]:checked { animation: vs-tick
 .subtabs .sub-clear:disabled { opacity: .45; cursor: default; } .subtabs .sub-clear:disabled:hover { border-color: var(--line); color: var(--ink-2); }
 /* v0.164 : le bouton reste visible même quand la barre d'onglets défile (petits écrans) */
 .subtabs .sub-clear { position: sticky; right: 0; z-index: 1; box-shadow: -8px 0 8px -4px var(--surface); }
-@media (max-width: 700px) { .subtabs .sub-clear span { display: none; } }
+/* v0.164 : le panneau de gauche est étroit (≈ 430 px) : bouton en icône seule (infobulle « Effacer les notifications »),
+   collé à droite, pour ne jamais cacher les onglets */
+.subtabs .sub-clear span { display: none; }
+.subtabs .sub-clear { padding: 6px 8px; border-color: var(--accent); color: var(--accent); }
