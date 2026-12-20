@@ -235,7 +235,8 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 - Compteur des sources ajoutées par les séances autonomes, par région : Monde/migrations (tous pays, d'abord Afrique,
   Moyen-Orient, Amérique latine, Asie du Sud) : **+1, HCR (11/12, v0.59)** ; Monde/prix : +1 PAM (11/12, v0.57).
 - Cyber, suite (séance du 07/12) : la chaîne `CYBER_CAMPAGNE` ne voit que les CERT qui nomment leur pays ; donner un
-  pays aux lignes CISA KEV (US) et CERT-FR (FR) demanderait de vérifier l'effet sur le filtre pays du Fil (pas fait) ;
+  pays aux lignes CISA KEV (US) et CERT-FR (FR) : **décision de Stef le 20/12 : pas de rattachement pays** (une faille
+  ou une alerte CERT vaut pour tous les pays ; la rattacher au pays de l'émetteur serait contre-intuitif) – ne pas y revenir ;
   ajouter des CERT d'Afrique et d'Amérique latine (CERT.br, CSIRT Chili, ngCERT…) si des flux publics existent ;
   après 2 semaines, lire la fiabilité de la chaîne (la catégorie `cyber` de la presse est-elle assez fournie ?).
 - Chaîne « infrastructures » : `PANNE_ELECTRIQUE` faite le 08/12 (v0.60). Suite : (1) après 2 semaines de production,

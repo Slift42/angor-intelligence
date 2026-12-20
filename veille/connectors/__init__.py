@@ -9,7 +9,7 @@ Chaque connecteur est un module qui expose :
 Pour ajouter une source : créer un module ici, l'ajouter à REGISTRY,
 puis déclarer la source dans config/sources.json (avec "enabled": true).
 """
-from . import (acled, au_advisories, bison_fute, bmkg, ca_advisories, cap_carte, cisa_kev, cloudflare_radar, de_advisories, easa_czib,
+from . import (acled, au_advisories, bison_fute, bmkg, ca_advisories, cap_carte, cisa_kev, cloudflare_radar, de_advisories, easa_czib, embassy_alerts,
                emsc, eonet, faa_restrictions, fr_advisories, gdacs, gdelt_events, geonet, gnews, inmet, ioda, jsonapi, jtwc, marad_msci,
                meteoalarm, nga_asam, nws, official_rss, outlet_feeds, outlets, paho_alerts, recaap_alerts, reliefweb,
                bluesky, mastodon, rss, telegram, tw_cdc, wikipedia_events, youtube, uk_advisories, us_advisories, usgs, vigicrues, who_don)
@@ -43,6 +43,7 @@ REGISTRY = {
     "uk_advisories": uk_advisories,  # FCDO – Foreign travel advice (Royaume-Uni)
     "de_advisories": de_advisories,  # Auswärtiges Amt – Reise- und Sicherheitshinweise (Allemagne)
     "au_advisories": au_advisories,  # DFAT Smartraveller (Australie), v0.41
+    "embassy_alerts": embassy_alerts,  # v0.159 : alertes de sécurité des ambassades des États-Unis, pays par pays
     "official_rss": official_rss,    # bulletins officiels RSS/Atom (NOAA NHC, GVP, Copernicus EMS, tsunamis…)
     "gnews": gnews,      # presse locale de ~110 pays via Google News (rotation)
     "outlets": outlets,  # médias de référence par pays (≈ 200 pays), via Google News

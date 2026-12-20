@@ -2,7 +2,7 @@
 
 Fichier régénéré par `python -m veille.licences` ; ne pas le modifier à la main. Décisions et services : `config/licences.json`. Aide à la décision, pas un avis juridique.
 
-- Sources actives : oui : 29 · à demander : 103 · non : 1
+- Sources actives : oui : 30 · à demander : 110 · non : 1
 - Services : oui : 12 · à demander : 4 · non : 1
 
 Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coupe rien ; `true` coupe les sources « non » ; `"strict"` coupe aussi les « à demander ».
@@ -69,6 +69,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **à demander** | Enab Baladi (Syrie, EN) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Etilaatroz (Afghanistan, persan) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Euronews | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
+| **à demander** | FDD's Long War Journal – djihadisme et insurrections | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Flux des médias de référence (RSS propres, robots.txt respecté) | Titre + lien + chapeau publié par le média | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | France 24 (EN) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | France 24 (FR) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
@@ -78,6 +79,8 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **à demander** | Hürriyet Daily News (Turquie) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | INMET – avis météo orange et rouge (Brésil) | Données publiques et gratuites de l'INMET (Instituto Nacional de Meteorologia, Brésil), citées avec attribution ; titre, résumé et lien seulement | conditions muettes ou floues pour un usage payant : demander à l'éditeur ou à un juriste |  |
 | **à demander** | IODA – coupures d'internet (Georgia Tech) | Données publiques de recherche, attribution (IODA, Georgia Tech Internet Intelligence Lab) | conditions muettes ou floues pour un usage payant : demander à l'éditeur ou à un juriste |  |
+| **à demander** | InSight Crime – crime organisé (Amérique latine, EN) | Titre + lien (InSight Crime, cité avec attribution) | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
+| **à demander** | InSight Crime – crimen organizado (ES) | Titre + lien (InSight Crime, cité avec attribution) | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Infobae | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Inquirer (Philippines) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Interfax (Russie) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
@@ -123,11 +126,14 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **à demander** | Studio Tamani (Mali) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Sudan War Monitor | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Telegram – canaux publics | Titre + lien (réseaux sociaux, non vérifié) | réseaux sociaux, non vérifiés : titres repris de chaînes publiques | Garder hors des offres payantes tant que ce n'est pas clarifié |
+| **à demander** | The Defense Post – conflits et terrorisme | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | The Economist – International | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | The Hindu (Inde) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
+| **à demander** | The Maritime Executive – actualité maritime | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | The Moscow Times | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | The National (Émirats) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | The New Humanitarian | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
+| **à demander** | The Record (Recorded Future News) – cyberattaques | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Ukrainska Pravda (EN) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Ukrinform (EN) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Vigilances CAP du monde (registre OMM) – orange et rouge | Vigilances officielles publiées pour diffusion par chaque service national (registre OMM SWIC 3.0) ; attribution au service émetteur | conditions muettes ou floues pour un usage payant : demander à l'éditeur ou à un juriste |  |
@@ -137,6 +143,8 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **à demander** | YouTube – chaînes d'information | Titre + lien (vidéos publiques, API YouTube Data) | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Zitamar News (Mozambique) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | allAfrica – dernières dépêches | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
+| **à demander** | gCaptain – sûreté et accidents maritimes | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
+| **oui** | Ambassades des États-Unis – alertes de sécurité (manifestations, menaces, couvre-feux) | Domaine public (gouvernement des États-Unis) ; titre, lien et résumé court | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | Auswärtiges Amt (DE) | Données ouvertes du gouvernement fédéral allemand | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | BMKG (Indonésie) – séismes ressentis | Données ouvertes BMKG : citer « BMKG » comme source et afficher ce crédit (data.bmkg.go.id) | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | Bison Futé – événements graves sur le réseau routier national | Licence Ouverte / Open Licence (Etalab) – attribuer « Bison Futé » | licence ouverte ou domaine public (attribution à respecter) |  |

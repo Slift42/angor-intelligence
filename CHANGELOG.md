@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.159 – Sources : alertes des ambassades et médias spécialisés (crime, conflits, maritime, cyber)
+
+**Utilisateur.** Nouvelles sources de sûreté, au-delà de la météo : les alertes de sécurité des ambassades des États-Unis dans 86 pays (manifestations annoncées, menaces, couvre-feux, épidémies), placées sur le pays concerné, et sept médias spécialisés : InSight Crime en anglais et en espagnol (crime organisé, Amériques), The Defense Post et Long War Journal (conflits, groupes armés), gCaptain et The Maritime Executive (sûreté maritime), The Record (cyberattaques). Les alertes cyber nationales (CISA, CERT-FR) restent sans pays, comme décidé.
+
+**Développeur.** Connecteur embassy_alerts (rotation 15 ambassades par collecte, mise de côté 7 jours après 3 échecs) ; official_rss : options country (pays fixe) et category_words ; « US Embassy » coté A (quality.OFFICIAL) et exclu de la vérification du foresight (avis, pas incident) ; 7 flux rss vérifiés le 20/12 (robots.txt) ; aide, help.html, classeur et registre des licences à jour. Tests test_sources_surete_v0159.
+
 ## v0.158 – Sources : Google News étendu aux Amériques et à l'Asie
 
 **Utilisateur.** La veille Google News couvre 22 pays de plus dans les Amériques et en Asie (Costa Rica, Porto Rico, Jamaïque, Trinité-et-Tobago, Belize, Guyana, Suriname, Bahamas, Barbade, Mongolie, Cambodge, Laos, Timor oriental, Brunei…), le Québec en français et l'Asie centrale en russe, langue de sa presse locale. Les chiffres de couverture de l'aide sont mis à jour (≈ 140 pays, ≈ 1 700 médias).

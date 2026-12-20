@@ -19,6 +19,10 @@ Options (config/sources.json) :
   "max_age_days": ancienneté maximale (défaut 10)
   "country_anywhere": true – le pays au nom complet le plus long cité n'importe où dans le titre est retenu, avant la
                  recherche en fin de titre (« Ethiopia Declares Marburg Outbreak », v0.40 : Africa CDC)
+  "country"    : pays fixe du flux (ISO2), utilisé si aucun pays n'est trouvé dans le titre (v0.159 : alertes d'une
+                 ambassade, toujours pour le pays où elle se trouve)
+  "category_words": [[catégorie, expression régulière], …] (v0.159) – la première qui correspond au titre ou au résumé
+                 l'emporte, avant "category" (ex. « Demonstration Alert » → unrest, « Health Alert » → health)
   "group"      : expression régulière à un groupe (ex. nom de la tempête) : seul le bulletin le plus récent de chaque
                  groupe est gardé, sous un identifiant stable (v0.28 : « Hurricane Vance Advisory 7, 8, 9 » = une fiche)
 Titre, lien et résumé court uniquement."""
@@ -72,6 +76,9 @@ def _entries(root):
 
 
 def _category(cfg, text):
+    for c, rx in cfg.get("category_words") or []:
+        if re.search(rx, text, re.I):
+            return c
     cat = cfg.get("category", "auto")
     if cat != "auto":
         return cat
@@ -109,7 +116,12 @@ def fetch(cfg, ctx):
         raise r
     if r is None:
         r = http.get(cfg["url"], retries=1, timeout=30, robots=True)
-    root = parse_xml(r.content)
+    return events_from(cfg, ctx, r.content)
+
+
+def events_from(cfg, ctx, content):
+    """Fiches d'un flux déjà téléchargé (v0.159 : partagé avec les alertes des ambassades)."""
+    root = parse_xml(content)
     keep = re.compile(cfg["keep"], re.I) if cfg.get("keep") else None
     drop = re.compile(cfg["drop"], re.I) if cfg.get("drop") else None
     max_age = timedelta(days=int(cfg.get("max_age_days", 10)))
@@ -147,6 +159,8 @@ def fetch(cfg, ctx):
             # country_anywhere : nom complet le plus long d'abord (« Democratic Republic of the Congo », pas « Congo »)
             item = next(iter(countries_in(title, ctx.countries)), None) if cfg.get("country_anywhere") else None
             item = item or _country(ctx, title)
+            if not item and cfg.get("country"):
+                item = ctx.countries.get(cfg["country"])
             if not item:
                 continue
             lat, lon = item["label"][1], item["label"][0]
