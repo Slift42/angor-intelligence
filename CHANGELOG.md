@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.151 – Carte, gravités et graphiques aux couleurs de la charte
+
+**Utilisateur.** La carte et les graphiques passent aux couleurs Cartographe. **Fond de carte** : en clair, teintes papier (terres crème, eaux sarcelle pâle, frontières et noms à l'encre) sur les fonds « Détaillé » et « Épuré » ; en sombre, le fond « Angor Night » passe du bleu marine à l'encre (gris chauds, noms couleur papier). **Gravités** : lavis sarcelle, ocre, rouille, rouge sang, éclaircis en mode sombre pour rester lisibles. Indice Pulse, niveaux du MEAE, familles d'événements, types de rapports, séries des graphiques (KPI, Coordination, Fiabilité, Risques à venir), états des dossiers (A à E) et étiquettes de statut : mêmes teintes partout.
+
+**Développeur.** `docs/app.js` : `PAPER` + `paperStyle(gl)` (fond vectoriel clair, sauf « Contrasté »), `NIGHT` / `NIGHT_PLACES` recolorés, palettes `GROUP_COLORS`, `pulseColor`, `MIN_COLORS`, `REP_TYPE_COLORS`, `OVL`. `docs/app.css` : gravités du mode sombre (`--sev1` à `--sev4`) et couleurs en dur remplacées ; idem `account.css`, styles des pages (`coordination.html`, `risques.html`, `rapport-sites.html`, `fiabilite.html`…), `kpi-lib.js`, `fiabilite.js`, `risques.js`, `carte-risques.js`, séries de `coordination.js`.
+
 ## v0.150 – Charte Cartographe : couleurs, logo, typographies
 
 **Utilisateur.** Tout le site passe à la charte **Cartographe** retenue : clair = papier (#F3EFE6) et encre (#14171C), sombre = fond encre et texte papier, comme la maquette ; vermillon (#C8452C, #E0613F en sombre) pour le logo, sarcelle (#2F5D62, #8FBFC0 en sombre) pour les liens et actions, ocre pour les avertissements. **Nouveau logo** (le A en courbes de niveau, barre et point géodésique vermillon) dans l'en-tête de chaque page, devant le titre ; nouvelles icônes d'application et favicon. **Typographies** : Newsreader pour les titres et le nom de chaque page, Inter pour le texte, JetBrains Mono pour les données ; toujours hébergées sur angor.fr (aucun appel à Google Fonts). Couleurs de la barre du navigateur et de l'application installée mises à jour.

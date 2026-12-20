@@ -16,7 +16,7 @@
   const A = window.AngorAccount, main = $('#main'), DAY = 86400000;
   const W = 1680, H = 1188;                       // A3 paysage (420 × 297 mm) à 4 px/mm
   const LV = { 1: '#CFE0D6', 2: '#93B8A8', 3: '#E8B45A', 4: '#D0663A', 5: '#7A1D2D' };
-  const NODATA = '#E4E1D9', INK = '#13263D', MUTED = '#5E6B78', PAPER = '#FBFAF7', ACCENT = '#C2522B';
+  const NODATA = '#E4E1D9', INK = '#13263D', MUTED = '#5E6B78', PAPER = '#FBFAF7', ACCENT = '#C66A28';
   const SANS = "'Inter', Arial, Helvetica, sans-serif", SERIF = "'Newsreader', Georgia, serif";   // v0.150 : charte Cartographe
   const SEC = new Set(['armed_conflict', 'terrorism', 'attack']);
   // zones de vigilance maritime : sélection éditoriale Angor (centre, demi-axes en degrés)
@@ -169,7 +169,7 @@
     const L = T[S.lang], now = Date.now(), mkt = S.version === 'marketing';
     const title = S.title || L.title(monthY(now, S.lang));
     let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(title)}">
-      <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#2F6FA8" stroke-width="2" opacity=".55"/></pattern></defs>
+      <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#2F5D62" stroke-width="2" opacity=".55"/></pattern></defs>
       <rect width="${W}" height="${H}" fill="${PAPER}"/>
       <rect x="30" y="34" width="56" height="5" fill="${ACCENT}"/>`;
     svg += txt(30, 64, L.kicker, { size: 15, w: 700, fill: ACCENT, ls: 2.5 }) + txt(30, 112, title, { size: 46, serif: true }) +
@@ -186,7 +186,7 @@
     // zones maritimes
     for (const z of SEA) {
       const [cx, cy] = P(z.lon, z.lat), [ex] = P(z.lon + z.rx, z.lat), [, ey] = P(z.lon, z.lat + z.ry);
-      svg += `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${Math.abs(ex - cx).toFixed(1)}" ry="${Math.abs(cy - ey).toFixed(1)}" fill="url(#hatch)" stroke="#2F6FA8" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+      svg += `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${Math.abs(ex - cx).toFixed(1)}" ry="${Math.abs(cy - ey).toFixed(1)}" fill="url(#hatch)" stroke="#2F5D62" stroke-width="1.2" stroke-dasharray="4 3"/>`;
     }
     // libellés des pays critiques et foyers de conflit
     const hot = hotspots(now);
@@ -216,7 +216,7 @@
     [5, 4, 3, 2, 1].forEach((lv, i) => { svg += `<rect x="${lx + 18}" y="${ly + 46 + i * 27}" width="20" height="18" rx="3" fill="${LV[lv]}"/>` + txt(lx + 48, ly + 60 + i * 27, `${lv} · ${L.lv[lv]}`, { size: 15 }); });
     let yy = ly + 46 + 5 * 27 + 14;
     svg += `<g transform="translate(${lx + 28} ${yy})"><circle r="10" fill="#fff" stroke="${INK}" stroke-width="2"/><path d="M-4.5 -4.5L4.5 4.5M4.5 -4.5L-4.5 4.5" stroke="${INK}" stroke-width="2" stroke-linecap="round"/></g>` + txt(lx + 48, yy + 5, L.hot, { size: 14 });
-    yy += 28; svg += `<ellipse cx="${lx + 28}" cy="${yy}" rx="11" ry="8" fill="url(#hatch)" stroke="#2F6FA8" stroke-dasharray="4 3"/>` + txt(lx + 48, yy + 5, L.sea, { size: 14 });
+    yy += 28; svg += `<ellipse cx="${lx + 28}" cy="${yy}" rx="11" ry="8" fill="url(#hatch)" stroke="#2F5D62" stroke-dasharray="4 3"/>` + txt(lx + 48, yy + 5, L.sea, { size: 14 });
     if (!mkt) { yy += 26; svg += `<rect x="${lx + 23}" y="${yy - 5}" width="10" height="10" fill="${INK}" transform="rotate(45 ${lx + 28} ${yy})"/>` + txt(lx + 48, yy + 5, L.site, { size: 14 }); }
     // bandeau du bas : évolutions, élections, sites ou méthode
     const by = 850, ch = changes(now), cols = mkt ? 3 : 4, cw = (W - 60 - (cols - 1) * 30) / cols;

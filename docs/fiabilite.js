@@ -11,13 +11,13 @@
   const main = $('#main');
   const pct = v => v == null ? '—' : Math.round(v * 100) + ' %';
   const day = d => d ? new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '';
-  const color = v => v == null ? 'var(--line)' : v >= 0.6 ? '#2F7D4F' : v >= 0.4 ? '#B7791F' : '#A3192E';
+  const color = v => v == null ? 'var(--line)' : v >= 0.6 ? '#3C7A57' : v >= 0.4 ? '#B8862F' : '#A8322A';
   const bar = v => `<span class="bar"><i style="width:${v == null ? 0 : Math.round(Math.max(0, Math.min(1, v)) * 100)}%;background:${color(v)}"></i></span>${esc(pct(v))}`;
   const kpi = (n, l) => `<div class="kpi"><div class="n">${esc(n)}</div><div class="l">${esc(T(l))}</div></div>`;
 
   // jeu de test relu à la main (veille/jeu_test.py) : taux avec leur marge, règles du jour, derniers écarts
   const GAP = { tri: 'tri', categorie: 'catégorie', gravite: 'gravité', pays: 'pays', lieu: 'lieu' };
-  const shade = v => v >= 0.85 ? '#2F7D4F' : v >= 0.7 ? '#B7791F' : '#A3192E';   // plus exigeant que pour une prévision
+  const shade = v => v >= 0.85 ? '#3C7A57' : v >= 0.7 ? '#B8862F' : '#A8322A';   // plus exigeant que pour une prévision
   const SORT = { true: 'à publier', false: 'à écarter' };
   function rate(label, m, inverse) {
     if (!m || m.taux == null) return `<tr><td>${esc(T(label))}</td><td>—</td><td></td><td></td></tr>`;

@@ -36,7 +36,7 @@
       lead: median(sigs.map(s => out(s).lead_h)) };
   }
   const pctTxt = (a, b) => (b ? `${Math.round(a / b * 100)} %` : '—');
-  const VC = { acted: '#2F7D4F', known: '#455A75', irrelevant: '#A3192E', none: '#9AA5B1' };   // mêmes couleurs que les boutons de l'e-mail
+  const VC = { acted: '#3C7A57', known: '#4E5D7A', irrelevant: '#A8322A', none: '#9C9586' };   // mêmes couleurs que les boutons de l'e-mail
   const hoursTxt = h => h == null ? '—' : h < 1 ? `${Math.max(1, Math.round(h * 60))} min` : `${fmtN(Math.round(h * 10) / 10)} h`;
   const delay = f => f.answered_at && f.sent_at ? (Date.parse(f.answered_at) - Date.parse(f.sent_at)) / 3600000 : null;
   /** Périmètre choisi dans le menu : signaux et retours de ce périmètre. */
@@ -128,14 +128,14 @@
       const labels = wk.map(k => new Date(k).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }));
       const base = { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
         scales: { x: { grid: { display: false }, ticks: { color: col('--muted') } }, y: { beginAtZero: true, grid: { color: col('--line') }, ticks: { color: col('--muted'), precision: 0 } } } };
-      charts.push(new window.Chart(el.querySelector('#kp-ch-n'), { type: 'bar', data: { labels, datasets: [{ label: 'Pré-alertes', data: wt.map(t => t.n), backgroundColor: col('--accent') || '#1F5FD1', borderRadius: 4, maxBarThickness: 28 }] },
+      charts.push(new window.Chart(el.querySelector('#kp-ch-n'), { type: 'bar', data: { labels, datasets: [{ label: 'Pré-alertes', data: wt.map(t => t.n), backgroundColor: col('--accent') || '#2F5D62', borderRadius: 4, maxBarThickness: 28 }] },
         options: { ...base, plugins: { legend: { display: false } } } }));
       const pct = (a, b) => (b ? Math.round(a / b * 100) : null);
       const line = (label, data, c) => ({ label, data, borderColor: c, backgroundColor: c, borderWidth: 2, pointRadius: 3, spanGaps: true });
       charts.push(new window.Chart(el.querySelector('#kp-ch-r'), { type: 'line', data: { labels, datasets: [
-        line('Taux de réponse', wt.map(t => pct(t.answered, t.mails)), '#1F5FD1'),
-        line('« Utile, on a agi »', wt.map(t => pct(t.acted, t.answered)), '#2F7D4F'),
-        line('Événement constaté', wt.map(t => pct(t.factsOk, t.facts)), '#B7791F')] },
+        line('Taux de réponse', wt.map(t => pct(t.answered, t.mails)), '#2F5D62'),
+        line('« Utile, on a agi »', wt.map(t => pct(t.acted, t.answered)), '#3C7A57'),
+        line('Événement constaté', wt.map(t => pct(t.factsOk, t.facts)), '#B8862F')] },
         options: { ...base, scales: { ...base.scales, y: { ...base.scales.y, max: 100 } }, plugins: { legend: { position: 'bottom', labels: { color: col('--ink'), boxWidth: 12 } } } } }));
       const cl = el.querySelector('#kp-ch-l');
       if (cl) {

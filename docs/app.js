@@ -514,7 +514,7 @@
   const HIST = [];
   const histYears = new Set();
   const HTAGS = [[], ['auto-detected'], ['multi-source'], ['auto-detected', 'multi-source']];
-  const GROUP_COLORS = { security: '#B0182E', political: '#E0A21B', natural: '#3F86C6', health: '#7D5BA6', infrastructure: '#5E6B78', diplomatic: '#4B6BAF' };
+  const GROUP_COLORS = { security: '#A8322A', political: '#B8862F', natural: '#2F5D62', health: '#7A4E6E', infrastructure: '#5E5A52', diplomatic: '#4E5D7A' };   // v0.151 : charte
 
   const BASEMAPS = ['detail', 'bright', 'clean', 'realistic', 'satellite', 'topo', 'esri', 'plain'];
   /* ------------------------------------------------------------------ état */
@@ -598,8 +598,8 @@
   const countryProps = {};
   COUNTRIES.features.forEach(f => { countryProps[f.properties.iso2] = f.properties; });
   const countryName = iso => iso && countryProps[iso] ? countryProps[iso]['name_' + state.lang] : '';
-  const pulseColor = v => state.theme === 'dark' ? (v < 25 ? '#FF4D6A' : v < 45 ? '#FF8C42' : v < 65 ? '#FFC93C' : v < 80 ? '#B8E04A' : '#2FD08F')
-    : (v < 25 ? '#9E1B32' : v < 45 ? '#E0592A' : v < 65 ? '#E3B505' : v < 80 ? '#8DBF4E' : '#2E9E5B');
+  const pulseColor = v => state.theme === 'dark' ? (v < 25 ? '#E5544A' : v < 45 ? '#E8813C' : v < 65 ? '#E6B84E' : v < 80 ? '#B9BE5A' : '#5FAE8C')
+    : (v < 25 ? '#8E1F1F' : v < 45 ? '#C66A28' : v < 65 ? '#B8862F' : v < 80 ? '#7E8C3A' : '#3C7A57');   // v0.151 : charte
   const pulseLabel = v => t('pulse_scale')[v < 25 ? 0 : v < 45 ? 1 : v < 65 ? 2 : v < 80 ? 3 : 4];
   const flagImg = (iso, w = 20) => iso && iso.length === 2 ? `<img class="flag" src="vendor/flags/${iso.toLowerCase()}.svg" width="${w}" alt="" loading="lazy" onerror="this.remove()">` : '';
   /* Couverture des sources : incidents sûreté des 30 derniers jours comparés à la moyenne mensuelle
@@ -775,7 +775,7 @@
         const gl = baseLayer.getMaplibreMap && baseLayer.getMaplibreMap();
         if (gl) {
           gl.on('error', ev => { if (!gl.isStyleLoaded || !gl.isStyleLoaded()) fallbackBasemap(); });
-          const styled = () => { if (dark && OFM_STYLES[mode][1] === 'dark') nightStyle(gl); tuneLabels(gl); };
+          const styled = () => { if (dark && OFM_STYLES[mode][1] === 'dark') nightStyle(gl); else if (!dark && mode !== 'bright') paperStyle(gl); tuneLabels(gl); };
           if (gl.isStyleLoaded && gl.isStyleLoaded()) styled(); else gl.once('load', styled);
         }
         refreshRiskStyle();
@@ -813,25 +813,42 @@
      (mers plus profondes que les terres, frontières lisibles), avec un léger relief coloré (Natural Earth) aux petits
      zooms pour redonner du volume et de la couleur aux pays. */
   const NIGHT = {
-    background: { 'background-color': '#1A2536' },
-    water: { 'fill-color': '#0B1828' }, waterway: { 'line-color': '#0F2238' },
-    landcover_ice_shelf: { 'fill-color': '#26364A' }, landcover_glacier: { 'fill-color': '#26364A' },
-    landuse_residential: { 'fill-color': '#1E2A3C' }, landcover_wood: { 'fill-color': '#1B2B30' }, landuse_park: { 'fill-color': '#1B2D2E' },
-    building: { 'fill-color': '#223046', 'fill-outline-color': '#2B3A52' },
-    'aeroway-area': { 'fill-color': '#202D40' }, 'aeroway-runway': { 'line-color': '#34445C' }, 'aeroway-taxiway': { 'line-color': '#2A384C' }, 'aeroway-runway-casing': { 'line-color': 'rgba(70,88,112,0.6)' },
-    road_area_pier: { 'fill-color': '#1A2536' }, road_pier: { 'line-color': '#1A2536' },
-    highway_path: { 'line-color': '#26334A' }, highway_minor: { 'line-color': '#26334A' },
-    highway_major_casing: { 'line-color': 'rgba(64,82,106,0.85)' }, highway_major_inner: { 'line-color': '#2D3C52' }, highway_major_subtle: { 'line-color': '#2C3A50' },
-    highway_motorway_casing: { 'line-color': 'rgba(88,108,136,0.9)' }, highway_motorway_subtle: { 'line-color': '#34465E' },
-    highway_motorway_inner: { 'line-color': ['interpolate', ['linear'], ['zoom'], 5.8, 'hsla(213,35%,62%,0.45)', 6, '#3A4D67'] },
-    railway: { 'line-color': '#304055' }, railway_minor: { 'line-color': '#304055' }, railway_transit: { 'line-color': '#304055' },
-    railway_dashline: { 'line-color': '#1A2536' }, railway_minor_dashline: { 'line-color': '#1A2536' }, railway_transit_dashline: { 'line-color': '#1A2536' },
-    boundary_state: { 'line-color': '#3A4C64' }, 'boundary_country_z0-4': { 'line-color': '#7189A8' }, 'boundary_country_z5-': { 'line-color': '#7189A8' },
+    background: { 'background-color': '#20242A' },
+    water: { 'fill-color': '#101317' }, waterway: { 'line-color': '#14191E' },
+    landcover_ice_shelf: { 'fill-color': '#2A2F36' }, landcover_glacier: { 'fill-color': '#2A2F36' },
+    landuse_residential: { 'fill-color': '#24282E' }, landcover_wood: { 'fill-color': '#1F2622' }, landuse_park: { 'fill-color': '#1F2724' },
+    building: { 'fill-color': '#2A2E35', 'fill-outline-color': '#33383F' },
+    'aeroway-area': { 'fill-color': '#262A30' }, 'aeroway-runway': { 'line-color': '#3A4048' }, 'aeroway-taxiway': { 'line-color': '#30353C' }, 'aeroway-runway-casing': { 'line-color': 'rgba(80,84,90,0.6)' },
+    road_area_pier: { 'fill-color': '#20242A' }, road_pier: { 'line-color': '#20242A' },
+    highway_path: { 'line-color': '#2C3036' }, highway_minor: { 'line-color': '#2C3036' },
+    highway_major_casing: { 'line-color': 'rgba(70,74,80,0.85)' }, highway_major_inner: { 'line-color': '#353A41' }, highway_major_subtle: { 'line-color': '#33383F' },
+    highway_motorway_casing: { 'line-color': 'rgba(96,100,106,0.9)' }, highway_motorway_subtle: { 'line-color': '#3B4047' },
+    highway_motorway_inner: { 'line-color': ['interpolate', ['linear'], ['zoom'], 5.8, 'hsla(40,10%,60%,0.4)', 6, '#444950'] },
+    railway: { 'line-color': '#363B42' }, railway_minor: { 'line-color': '#363B42' }, railway_transit: { 'line-color': '#363B42' },
+    railway_dashline: { 'line-color': '#20242A' }, railway_minor_dashline: { 'line-color': '#20242A' }, railway_transit_dashline: { 'line-color': '#20242A' },
+    boundary_state: { 'line-color': '#3A4048' }, 'boundary_country_z0-4': { 'line-color': '#8A8476' }, 'boundary_country_z5-': { 'line-color': '#8A8476' },
     water_name: { 'text-color': '#56779C', 'text-halo-color': 'rgba(11,24,40,0.7)' },
     highway_name_other: { 'text-color': '#7D8CA2', 'text-halo-color': '#152031' }, highway_name_motorway: { 'text-color': '#8A9AB0' },
   };
-  const NIGHT_PLACES = { country: ['#D3DDE9', 'rgba(10,18,30,0.9)'], city_large: ['#C3CEDC', 'rgba(10,18,30,0.85)'], city: ['#AEBACA', 'rgba(10,18,30,0.85)'],
-    state: ['#7486A0', 'rgba(10,18,30,0.8)'], other: ['#8795A9', 'rgba(10,18,30,0.8)'] };
+  const NIGHT_PLACES = { country: ['#E6E0D2', 'rgba(16,19,23,0.9)'], city_large: ['#D6CFBF', 'rgba(16,19,23,0.85)'], city: ['#BDB6A6', 'rgba(16,19,23,0.85)'],
+    state: ['#8A8476', 'rgba(16,19,23,0.8)'], other: ['#9C9586', 'rgba(16,19,23,0.8)'] };
+  /* v0.151 : charte Cartographe en clair – le fond vectoriel prend les teintes papier (terres crème, eaux sarcelle pâle,
+     frontières et noms à l'encre). Calques absents d'un style : ignorés. */
+  const PAPER = {
+    background: { 'background-color': '#F1EADC' }, water: { 'fill-color': '#C9D9D6' }, waterway: { 'line-color': '#B5CCC8' },
+    landuse_residential: { 'fill-color': '#ECE3D2' }, landcover_wood: { 'fill-color': '#DDE2CC' }, landuse_park: { 'fill-color': '#DCE4CF' }, park: { 'fill-color': '#DCE4CF' },
+    building: { 'fill-color': '#E3DACA' }, 'boundary_country_z0-4': { 'line-color': '#8A8476' }, 'boundary_country_z5-': { 'line-color': '#8A8476' }, boundary_state: { 'line-color': '#C9BFA9' } };
+  const PAPER_PLACES = { country: ['#14171C', 'rgba(243,239,230,0.9)'], city_large: ['#3B3A36', 'rgba(243,239,230,0.85)'], city: ['#4E4B44', 'rgba(243,239,230,0.85)'],
+    state: ['#8A8476', 'rgba(243,239,230,0.8)'], other: ['#6A655B', 'rgba(243,239,230,0.8)'] };
+  function paperStyle(gl) {
+    try {
+      Object.entries(PAPER).forEach(([id, paint]) => { if (gl.getLayer(id)) Object.entries(paint).forEach(([k, v]) => gl.setPaintProperty(id, k, v)); });
+      gl.getStyle().layers.filter(l => l.type === 'symbol' && l['source-layer'] === 'place').forEach(l => {
+        const k = /country/.test(l.id) ? 'country' : /city_large/.test(l.id) ? 'city_large' : /city/.test(l.id) ? 'city' : /state/.test(l.id) ? 'state' : 'other';
+        gl.setPaintProperty(l.id, 'text-color', PAPER_PLACES[k][0]); gl.setPaintProperty(l.id, 'text-halo-color', PAPER_PLACES[k][1]);
+      });
+    } catch (e) { /* style inattendu : on garde le style d'origine */ }
+  }
   function nightStyle(gl) {
     try {
       Object.entries(NIGHT).forEach(([id, paint]) => { if (gl.getLayer(id)) Object.entries(paint).forEach(([k, v]) => gl.setPaintProperty(id, k, v)); });
@@ -884,7 +901,7 @@
   });
   /* Calques des ministères des affaires étrangères (niveaux par pays, couleurs de la carte MEAE) */
   const MIN_SOURCES = { meae: 'MEAE (France)', fcdo: 'FCDO (UK)', us: 'US State Dept', de: 'Auswärtiges Amt (DE)' };
-  const MIN_COLORS = { 1: '#2E9E5B', 2: '#E3B505', 3: '#EE7D22', 4: '#D7263D' };
+  const MIN_COLORS = { 1: '#3C7A57', 2: '#C9A03A', 3: '#C66A28', 4: '#A8322A' };   // v0.151 : charte
   function advisoryOf(iso, mode) {
     const r = RISK[iso];
     return r && r.advisories ? r.advisories[MIN_SOURCES[mode]] || null : null;
@@ -1461,7 +1478,7 @@
     if (window.VS_REPORTS || ensureReports.failed) return done();
     loadScript('data/reports.js').then(() => { if (!window.VS_REPORTS) ensureReports.failed = true; done(); });
   }
-  const REP_TYPE_COLORS = { think_tank: '#1F5FD1', io: '#0E8A7E', ngo: '#B0182E', gov: '#6B4FB3', consultancy: '#B7791F', media: '#4A5A6B' };
+  const REP_TYPE_COLORS = { think_tank: '#2F5D62', io: '#6F9F98', ngo: '#A8322A', gov: '#7A4E6E', consultancy: '#B8862F', media: '#5E5A52' };   // v0.151 : charte
   const repOrg = r => ((window.VS_REPORTS || {}).orgs || {})[r.o] || { n: r.o, type: 'think_tank' };
   function reportRow(r) {
     const o = repOrg(r), geo = (r.c || []).slice(0, 4).map(iso => `<button class="rep-geo" data-rep-geo="${iso}" title="${esc(countryName(iso) || iso)}">${flagImg(iso)}${esc(countryName(iso) || iso)}</button>`).join('');
@@ -2308,7 +2325,7 @@
     win.forEach(e => { const i = Math.min(nb - 1, Math.floor((e._t - a0) / step)); if (i >= 0) series[cat(e.category).group][i]++; });
     // plusieurs catégories choisies : une courbe par sélection, superposées (non empilées) pour comparer
     const overlay = state.aGroups.length > 0;
-    const OVL = ['#1F5FD1', '#D7263D', '#E0A21B', '#0E8A7E', '#7B4FB3', '#E0622B', '#3F86C6', '#5C8A2E', '#B7791F', '#C2185B'];
+    const OVL = ['#2F5D62', '#C8452C', '#B8862F', '#6F9F98', '#7A4E6E', '#C66A28', '#4E5D7A', '#6E7F3A', '#5E5A52', '#A8556A'];   // v0.151 : charte
     const datasets = overlay ? state.aGroups.map((sel, i) => {
       const v = new Array(nb).fill(0);
       win.forEach(e => { if (!matchSel(sel, e)) return; const k = Math.min(nb - 1, Math.floor((e._t - a0) / step)); if (k >= 0) v[k]++; });
