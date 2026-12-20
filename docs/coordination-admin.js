@@ -387,7 +387,7 @@
       .map(c => `<label data-name="${esc(countryName(c))}" data-c="${esc(c)}" data-txt="${esc((countryName(c) + ' ' + c).toLowerCase())}"><input type="checkbox" data-kind="c" value="${esc(c)}" ${sc.has(c) ? 'checked' : ''}> <span>${esc(countryName(c))}</span> <span class="hint">${esc(c)}</span><span class="ms-via"></span></label>`).join('');
     return `<details class="ms ms-zones" id="${id}"><summary><span class="ms-l">${esc(label)}</span><span class="ms-v" data-sum></span></summary><div class="ms-p">
       <input class="i ms-q" type="search" placeholder="${esc(tr('Rechercher une région ou un pays…'))}" aria-label="Rechercher">
-      <div class="ms-list"><div class="ms-g" data-g="r">${esc(tr('Régions'))}</div>${reg}<div class="ms-g" data-g="c">${esc(tr('Pays'))}</div>${cty}</div>
+      <div class="ms-list"><div class="ms-g" data-g="r">${esc(tr('Régions'))}</div>${reg}<div class="ms-g" data-g="c">${esc(tr('Tous les pays'))}</div>${cty}</div>
       <div class="ms-foot"><button type="button" class="btn small" data-clear>${esc(tr('Tout décocher'))}</button><span class="hint" data-count></span></div></div></details>`;
   }
   function zonesChecked(root, id) {
