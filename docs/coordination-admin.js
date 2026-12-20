@@ -170,24 +170,30 @@
   }
   function renderOrg() {
     const st = S.org.settings || {};
-    $('#body').innerHTML = `<div class="card"><h2>Organisation</h2><form id="f-o">
+    const ic = k => (window.AngorFlow ? window.AngorFlow.icon(k) : '');   // v0.146 : formulaire en quatre sections
+    $('#body').innerHTML = `<div class="card"><h2>Organisation</h2><form id="f-o" class="secs">
+      <fieldset class="sec"><legend>${ic('org')}<span>Identité</span></legend>
       <div class="grid2"><label class="f">Nom<input class="i" id="o-name" required maxlength="120" value="${esc(S.org.name)}"></label>
-      <label class="f">Préfixe des dossiers<input class="i" id="o-prefix" required pattern="[A-Z]{2,8}" value="${esc(S.org.case_prefix)}"><span class="hint">Les dossiers seront numérotés ${esc(S.org.case_prefix)}-${new Date().getFullYear()}-001, -002…</span></label></div>
-      <label class="f">Familles de perturbations (une par ligne)<textarea class="i" id="o-fam" rows="5" placeholder="Demande · météo&#10;Capacité · panne téléphonie">${esc((st.families || []).join('\n'))}</textarea></label>
+      <label class="f">Préfixe des dossiers<input class="i" id="o-prefix" required pattern="[A-Z]{2,8}" value="${esc(S.org.case_prefix)}"><span class="hint">Les dossiers seront numérotés ${esc(S.org.case_prefix)}-${new Date().getFullYear()}-001, -002…</span></label></div></fieldset>
+      <fieldset class="sec"><legend>${ic('risk')}<span>Veille Angor</span></legend>
       <div class="grid2"><div class="fz">${multiZones('o-zones', 'Pays suivis dans la veille Angor', watchPick(st).regions, watchPick(st).countries)}</div>
-      <label class="f">Gravité minimale des événements proposés<select class="i" id="o-sev">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === (st.watch_min_severity || 2) ? 'selected' : ''}>${n} · ${(window.AngorTr || (x => x))(['faible', 'modérée', 'élevée', 'critique'][n - 1])} ${(window.AngorTr || (x => x))('et plus')}</option>`).join('')}</select></label></div>
-      <div class="card" style="background:var(--bg);margin:8px 0"><label class="desks" style="font-weight:600"><input type="checkbox" id="o-auto" ${st.auto_anticipation ? 'checked' : ''}> Anticipation automatique</label>
+      <label class="f">Gravité minimale des événements proposés<select class="i" id="o-sev">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === (st.watch_min_severity || 2) ? 'selected' : ''}>${n} · ${(window.AngorTr || (x => x))(['faible', 'modérée', 'élevée', 'critique'][n - 1])} ${(window.AngorTr || (x => x))('et plus')}</option>`).join('')}</select></label></div></fieldset>
+      <fieldset class="sec"><legend>${ic('plan')}<span>Anticipation automatique et e-mails</span></legend>
+        <label class="desks sw"><input type="checkbox" role="switch" id="o-auto" ${st.auto_anticipation ? 'checked' : ''}> Anticipation automatique</label>
         <p class="hint" style="margin:4px 0">Toutes les 30 minutes, le robot d'Angor évalue les scénarios (Réglages, onglet Scénarios & plan de réponse). En cas de pré-alerte, il crée un signal d'anticipation (état B, une seule fois par scénario et par horizon) et l'envoie par e-mail aux listes ci-dessous. Rien n'est créé tant que la case n'est pas cochée.</p>
-        <label class="f" style="margin:0">Liste de diffusion générale (une adresse par ligne)<textarea class="i" id="o-mails" rows="3" placeholder="cellule.crise@exemple.fr">${esc((st.alert_emails || []).join('\n'))}</textarea></label>
-        <label class="f" style="max-width:320px">Langue des e-mails<select class="i" id="o-lang"><option value="fr" ${st.alert_lang !== 'en' ? 'selected' : ''}>Français</option><option value="en" ${st.alert_lang === 'en' ? 'selected' : ''}>English</option></select></label>
-        <p class="hint" style="margin:4px 0">Reçoit toutes les pré-alertes. Chaque plateau peut avoir sa propre liste, limitée à ses types de risque et à ses zones.</p>
-        <p class="hint" style="margin:4px 0">Les listes, types de risque et zones de chaque plateau se règlent dans l'onglet Plateaux & destinataires (bouton « Paramétrer »).</p>
-        <p class="hint" style="margin:6px 0 0">Chaque e-mail porte trois boutons de retour (« Utile, on a agi », « Déjà su », « Pas pertinent ») et l'impact constaté, sans connexion. Les retours sont enregistrés par plateau, jamais par personne, et alimentent le bilan des anticipations. Adresses professionnelles uniquement ; elles ne servent qu'à ces envois.</p>
+        <div class="dk-mails"><label class="f" style="margin:0">Liste de diffusion générale (une adresse par ligne)<textarea class="i" id="o-mails" rows="3" placeholder="cellule.crise@exemple.fr">${esc((st.alert_emails || []).join('\n'))}</textarea></label>
+        <label class="f" style="margin:0">Langue des e-mails<select class="i" id="o-lang"><option value="fr" ${st.alert_lang !== 'en' ? 'selected' : ''}>Français</option><option value="en" ${st.alert_lang === 'en' ? 'selected' : ''}>English</option></select></label></div>
         <p class="hint" id="o-mails-msg" style="margin:4px 0 0"></p>
         <div class="row" style="margin-top:8px;align-items:center"><button type="button" class="btn" id="o-test">Envoyer un e-mail d'essai</button>
           <span class="hint" id="o-test-st">${esc(testStatus(st))}</span></div>
-        <p class="hint" style="margin:4px 0 0">Le robot envoie au prochain passage (30 minutes au plus) un e-mail marqué ESSAI à chaque liste enregistrée, avec de vrais boutons de retour. Les retours d'essai ne comptent pas dans le bilan. Enregistrez d'abord vos listes.</p></div>
-      <label class="f">Rappel affiché en tête du fil de discussion<input class="i" id="o-notice" maxlength="300" value="${esc(st.chat_notice || 'Pas de données personnelles de bénéficiaires dans le fil : seulement des faits opérationnels.')}"></label>
+        <details class="more"><summary>En savoir plus sur les e-mails</summary>
+        <p class="hint" style="margin:4px 0">Reçoit toutes les pré-alertes. Chaque plateau peut avoir sa propre liste, limitée à ses types de risque et à ses zones.</p>
+        <p class="hint" style="margin:4px 0">Les listes, types de risque et zones de chaque plateau se règlent dans l'onglet Plateaux & destinataires (bouton « Paramétrer »).</p>
+        <p class="hint" style="margin:6px 0 0">Chaque e-mail porte trois boutons de retour (« Utile, on a agi », « Déjà su », « Pas pertinent ») et l'impact constaté, sans connexion. Les retours sont enregistrés par plateau, jamais par personne, et alimentent le bilan des anticipations. Adresses professionnelles uniquement ; elles ne servent qu'à ces envois.</p>
+        <p class="hint" style="margin:4px 0 0">Le robot envoie au prochain passage (30 minutes au plus) un e-mail marqué ESSAI à chaque liste enregistrée, avec de vrais boutons de retour. Les retours d'essai ne comptent pas dans le bilan. Enregistrez d'abord vos listes.</p></details></fieldset>
+      <fieldset class="sec"><legend>${ic('case')}<span>Dossiers et fil de discussion</span></legend>
+      <label class="f">Familles de perturbations (une par ligne)<textarea class="i" id="o-fam" rows="4" placeholder="Demande · météo&#10;Capacité · panne téléphonie">${esc((st.families || []).join('\n'))}</textarea></label>
+      <label class="f">Rappel affiché en tête du fil de discussion<input class="i" id="o-notice" maxlength="300" value="${esc(st.chat_notice || 'Pas de données personnelles de bénéficiaires dans le fil : seulement des faits opérationnels.')}"></label></fieldset>
       <div class="row"><button class="btn primary">Enregistrer</button></div></form></div>
       <div class="card" id="kpi-share"><h2>Partager les rapports hors Angor</h2>
         <p class="hint">Un lien de lecture seule vers les « Rapports & Analytics », pour une personne sans compte Angor (direction, client, partenaire). Il montre seulement les compteurs : pas de titre de signal, de commentaire, d'adresse ni de nom. Le lien n'apparaît qu'une fois, à sa création : copiez-le aussitôt. Vous pouvez le révoquer à tout moment.</p>
@@ -381,7 +387,7 @@
       .map(c => `<label data-name="${esc(countryName(c))}" data-c="${esc(c)}" data-txt="${esc((countryName(c) + ' ' + c).toLowerCase())}"><input type="checkbox" data-kind="c" value="${esc(c)}" ${sc.has(c) ? 'checked' : ''}> <span>${esc(countryName(c))}</span> <span class="hint">${esc(c)}</span><span class="ms-via"></span></label>`).join('');
     return `<details class="ms ms-zones" id="${id}"><summary><span class="ms-l">${esc(label)}</span><span class="ms-v" data-sum></span></summary><div class="ms-p">
       <input class="i ms-q" type="search" placeholder="${esc(tr('Rechercher une région ou un pays…'))}" aria-label="Rechercher">
-      <div class="ms-list"><div class="ms-g" data-g="r">${esc(tr('Régions'))}</div>${reg}<div class="ms-g" data-g="c">${esc(tr('Pays'))}</div>${cty}</div>
+      <div class="ms-list"><div class="ms-g" data-g="r">${esc(tr('Régions'))}</div>${reg}<div class="ms-g" data-g="c">${esc(tr('Tous les pays'))}</div>${cty}</div>
       <div class="ms-foot"><button type="button" class="btn small" data-clear>${esc(tr('Tout décocher'))}</button><span class="hint" data-count></span></div></div></details>`;
   }
   function zonesChecked(root, id) {

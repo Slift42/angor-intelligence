@@ -298,3 +298,12 @@ def test_finitions_v0145():
         assert "window.AngorFlow.hero(S.org.name" in js and "const PL = k =>" in js, f
     css = (root / "docs" / "account.css").read_text(encoding="utf-8")
     assert ".savebar {" in css and ".hero {" in css and ".empty::before" in css
+
+
+def test_organisation_en_sections_v0146():
+    root = Path(__file__).resolve().parents[1]
+    ad = (root / "docs" / "coordination-admin.js").read_text(encoding="utf-8")
+    assert ad.count('<fieldset class="sec">') == 4 and 'role="switch" id="o-auto"' in ad
+    for i in ("o-name", "o-prefix", "o-zones", "o-sev", "o-auto", "o-mails", "o-lang", "o-test", "o-fam", "o-notice"):
+        assert f"'{i}'" in ad or f'id="{i}"' in ad, i
+    assert "label.sw input[type=\"checkbox\"]" in (root / "docs" / "account.css").read_text(encoding="utf-8")
