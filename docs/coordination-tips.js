@@ -133,6 +133,9 @@
       const n = ownText(el); if (!n) return;
       const k = el.dataset.tipKey || keyFor(n.textContent); if (!k) return;
       el.dataset.tipDone = '1';
+      // v0.149 : une seule bulle par intitulé dans l'onglet (ou la fenêtre) : les 17 scénarios répétaient les mêmes 15 bulles
+      const scope = el.closest('dialog') || el.closest('#body') || document;
+      if (scope.querySelector(`.tip[data-tip="${CSS.escape(k)}"]`)) return;
       const b = document.createElement('span');
       b.className = 'tip'; b.tabIndex = 0; b.setAttribute('role', 'button'); b.dataset.tip = k; b.id = 'tip' + (++seq);
       b.setAttribute('aria-label', tr('Aide') + ' : ' + norm(n.textContent)); b.textContent = 'i';
