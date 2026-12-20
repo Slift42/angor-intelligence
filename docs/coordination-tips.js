@@ -28,6 +28,7 @@
     'Rôle': "Ce que la personne peut faire : Lecteur (consulter), Agent (écrire dans le fil), Superviseur (qualifier les signaux, changer l'état de son plateau), Coordinateur (tous les plateaux), Administrateur des opérations (back-office).",
     'Fonction': "Son poste réel (ex. « Superviseur Habitation »). C'est cette fonction que la matrice RACI désigne, pas la personne : la RACI reste juste quand quelqu'un change de poste.",
     'Fonction affichée (utilisée par la RACI)': "Son poste réel (ex. « Superviseur Habitation »). C'est cette fonction que la matrice RACI désigne, pas la personne : la RACI reste juste quand quelqu'un change de poste.",
+    'Adresse qui recevra les alertes des 4 plateaux': "Une seule adresse pour les quatre plateaux de démonstration (pré-alertes et alertes événements). Vous pourrez ensuite donner à chaque plateau ses propres adresses dans sa fenêtre « Paramétrer ».",
     'Plateaux suivis': "Les plateaux dont la personne s'occupe : un superviseur ne peut agir que sur ceux-là. Aucun coché : tous les plateaux.",
     // ---------------------------------------------------------------- plateaux
     "Plateaux et ce qu'ils reçoivent": "Vos équipes (plateaux d'appels, cellules). Chacune a ses adresses, ses risques suivis, ses zones et ses seuils, réglés dans sa fenêtre « Paramétrer ».",
