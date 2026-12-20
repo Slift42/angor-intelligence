@@ -25,10 +25,10 @@
   const L = (fr, en) => lang === 'fr' ? fr : en;
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, ' ').trim();
   const flag = (iso, w = 40) => iso && iso.length === 2 ? `<img class="flag" src="vendor/flags/${iso.toLowerCase()}.svg" alt="" onerror="this.remove()">` : '';
-  const RISK_COLORS = { 0: '#C9D1D9', 1: '#5FA37C', 2: '#B3C75A', 3: '#F0BE4A', 4: '#EA8639', 5: '#C73E4D' };
-  const SEV_COLORS = { 1: '#3F86C6', 2: '#E0A21B', 3: '#E0622B', 4: '#B0182E' };
-  const MIN_COLORS = { 1: '#2E9E5B', 2: '#E3B505', 3: '#EE7D22', 4: '#D7263D' };
-  const pulseColor = v => v < 25 ? '#9E1B32' : v < 45 ? '#E0592A' : v < 65 ? '#E3B505' : v < 80 ? '#8DBF4E' : '#2E9E5B';
+  const RISK_COLORS = { 0: '#D6CFBF', 1: '#5FA37C', 2: '#B3C75A', 3: '#D9A441', 4: '#C66A28', 5: '#C73E4D' };
+  const SEV_COLORS = { 1: '#6F9F98', 2: '#C9A03A', 3: '#C66A28', 4: '#8E1F1F' };
+  const MIN_COLORS = { 1: '#3C7A57', 2: '#C9A03A', 3: '#C66A28', 4: '#A8322A' };
+  const pulseColor = v => v < 25 ? '#8E1F1F' : v < 45 ? '#E0592A' : v < 65 ? '#C9A03A' : v < 80 ? '#8DBF4E' : '#3C7A57';
   const riskName = l => (TAX.risk_levels[l] || {})[lang] || '—';
   const sevName = s => (TAX.severity[s] || {})[lang] || s;
   const catName = c => (TAX.categories[c] || {})[lang] || c;
@@ -91,7 +91,7 @@
     const label = { go: L('Mission possible – mesures standard', 'Go – standard measures'), conditions: L('Mission possible sous conditions', 'Go with conditions'),
       restricted: L('Déconseillée sauf raison impérative – validation de la direction', 'Advised against unless essential – executive approval'),
       nogo: L('Non – sauf mission vitale, sur décision de la direction', 'No-go – vital missions only, on executive decision') }[code];
-    const color = { go: '#2E9E5B', conditions: '#E3B505', restricted: '#EE7D22', nogo: '#D7263D' }[code];
+    const color = { go: '#3C7A57', conditions: '#C9A03A', restricted: '#C66A28', nogo: '#A8322A' }[code];
     return { code, label, color, why };
   }
   function measures(lvl, profile, cats, days) {
@@ -212,7 +212,7 @@
 
     $('#report').innerHTML = `
     <section class="page cover brief">
-      <div class="brief-head"><div class="brand">Angor Intelligence · ${L('Brief de mission', 'Mission brief')}</div><div class="ref mono">${esc(ref)}</div></div>
+      <div class="brief-head"><div class="brand"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true"><path class="lm-i" d="M32 8.5 L56.5 55 H7.5 Z" stroke-width="4.4"/><path class="lm-i" d="M32 25 L45.5 50.5 H18.5 Z" stroke-width="2.6"/><path class="lm-r" d="M16 42.5 H48" stroke-width="4.4"/><circle class="lm-d" cx="32" cy="8" r="4.6"/></svg>Angor Intelligence · ${L('Brief de mission', 'Mission brief')}</div><div class="ref mono">${esc(ref)}</div></div>
       <div class="title-row">
         <div><h1>${flag(iso, 80)}${esc(name)}${f.city ? ` <span class="city">· ${esc(f.city)}</span>` : ''}</h1>
           <div class="sub">${f.from ? `${fmtDate(f.from)} → ${fmtDate(f.to)} · ${days} ${L('jour(s)', 'day(s)')}` : L('Dates à préciser', 'Dates to be confirmed')} · ${esc(L(...PROFILES[f.profile]))} · ${f.pax} ${L('voyageur(s)', 'traveller(s)')}</div></div>
@@ -224,7 +224,7 @@
       ${f.purpose || f.lodging ? `<div class="kv2">${f.purpose ? `<div><span>${L('Objet', 'Purpose')}</span>${esc(f.purpose)}</div>` : ''}${f.lodging ? `<div><span>${L('Hébergement', 'Accommodation')}</span>${esc(f.lodging)}</div>` : ''}</div>` : ''}
       <div class="facts">
         <div class="fact"><div class="fv"><span class="lvl" style="background:${RISK_COLORS[r ? r.level : 0]}">${r ? r.level : '–'}</span></div><div class="fk">${L('Risque pays', 'Country risk')} · ${esc(riskName(r && r.level))}</div></div>
-        <div class="fact"><div class="fv">${p && p.d7 != null ? (p.d7 <= -3 ? `<span style="color:#9E1B32">↗ ${L('en hausse', 'rising')}</span>` : p.d7 >= 3 ? `<span style="color:#2E9E5B">↘ ${L('en baisse', 'easing')}</span>` : `→ ${L('stable', 'stable')}`) : '—'}</div><div class="fk">${L('Tendance du risque (7 j)', 'Risk trend (7 d)')}</div></div>
+        <div class="fact"><div class="fv">${p && p.d7 != null ? (p.d7 <= -3 ? `<span style="color:#8E1F1F">↗ ${L('en hausse', 'rising')}</span>` : p.d7 >= 3 ? `<span style="color:#3C7A57">↘ ${L('en baisse', 'easing')}</span>` : `→ ${L('stable', 'stable')}`) : '—'}</div><div class="fk">${L('Tendance du risque (7 j)', 'Risk trend (7 d)')}</div></div>
         <div class="fact"><div class="fv">${inCountry.length}</div><div class="fk">${L('Incidents 30 j (pays)', 'Incidents 30 d (country)')}</div></div>
         <div class="fact"><div class="fv">${pt ? near.length : '—'}</div><div class="fk">${pt ? L(`À moins de ${radius} km de ${pt.name}`, `Within ${radius} km of ${pt.name}`) : L('Ville non reconnue', 'City not recognised')}</div></div>
         <div class="fact"><div class="fv">${inCountry.filter(e => e.severity >= 3).length}</div><div class="fk">${L('Graves / critiques 30 j', 'High / critical 30 d')}</div></div>

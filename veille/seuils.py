@@ -24,6 +24,7 @@ from urllib.parse import quote
 
 from . import brief_mail
 from .config import secret
+from . import mail_style as M
 from .coordination import EMAIL_RE, SITE, Base
 from .model import RISK_LEVELS, parse_iso
 
@@ -143,23 +144,21 @@ def email(msg):
     tr, stop = TXT[msg["lang"]], f"{SITE}/compte.html#seuils"
     items = msg["sections"][0]["items"]
     text = [f"Angor Intelligence – {msg['title']}", ""] + [f"• {i['title']}\n  {i['detail']}\n  {i['url']}" for i in items]
-    html = [f'<h1 style="font-size:19px;margin:0 0 14px">{escape(msg["title"])}</h1>']
+    html = [f'<h1 style="{M.H1};margin-bottom:14px">{escape(msg["title"])}</h1>']
     for i in items:
         worse = i["kind"] == "trend" or (i["to"] or 0) > (i["from"] or 0)
-        html.append(f'<p style="margin:0 0 10px;padding-left:10px;border-left:4px solid {"#a3201f" if worse else "#5b7a99"}">'
-                    f'<a href="{escape(i["url"])}" style="color:#13263d;font-weight:600;text-decoration:none">{escape(i["title"])}</a><br>'
-                    f'<span style="color:#5b6478;font-size:13px">{escape(i["detail"])}</span></p>')
+        html.append(f'<p style="{M.item(M.WORSE if worse else M.BETTER)}">'
+                    f'<a href="{escape(i["url"])}" style="{M.LINK}">{escape(i["title"])}</a><br>'
+                    f'<span style="{M.NOTE}">{escape(i["detail"])}</span></p>')
     more = msg["sections"][0]["more"]
     if more:
         text.append(more)
-        html.append(f'<p style="color:#5b6478;font-size:13px">{escape(more)}</p>')
+        html.append(f'<p style="{M.NOTE}">{escape(more)}</p>')
     text += ["", f"{tr['open']} : {msg['url']}", "", f"{tr['stop']} {stop}", tr["warn"]]
-    html.append(f'<p style="margin:20px 0"><a href="{escape(msg["url"])}" style="display:inline-block;padding:10px 16px;border-radius:6px;'
-                f'background:#13263d;color:#fff;text-decoration:none;font-weight:600">{escape(tr["open"])}</a></p>'
-                f'<p style="color:#5b6478;font-size:12px">{escape(tr["stop"])} <a href="{stop}" style="color:#5b6478">{stop}</a><br>'
+    html.append(f'<p style="margin:20px 0"><a href="{escape(msg["url"])}" style="{M.BUTTON}">{escape(tr["open"])}</a></p>'
+                f'<p style="{M.SMALL}">{escape(tr["stop"])} <a href="{stop}" style="color:{M.MUTED}">{stop}</a><br>'
                 f'{escape(tr["warn"])}</p>')
-    doc = (f'<!doctype html><html lang="{msg["lang"]}"><body style="margin:0;background:#fff"><div style="font:15px/1.5 Arial,sans-serif;'
-           f'color:#1d2433;max-width:640px;padding:16px">{"".join(html)}</div></body></html>')
+    doc = M.shell("".join(html), msg["lang"], "Évolution" if msg["lang"] == "fr" else "Change")   # v0.153 : charte
     return f"[Angor] {msg['title']}", "\n".join(text), doc
 
 

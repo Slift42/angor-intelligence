@@ -29,6 +29,7 @@ from html import escape
 from urllib.parse import quote
 
 from .config import secret
+from . import mail_style as M
 from .coordination import EMAIL_RE, PARIS, SITE, Base
 from .geo import distance_to
 from .model import CATEGORIES, RISK_LEVELS, SEVERITY, parse_iso
@@ -255,31 +256,29 @@ def content(b, freq, lang, since, now, countries=None):
     title, count = heading(b, freq, lang, now)
     since_txt = tr["since"].format(d=f"{since.astimezone(PARIS):%d/%m %H:%M}")
     text = [f"Angor Intelligence – {title}", since_txt]
-    html = [f'<h1 style="font-size:20px;margin:0 0 4px">{escape(title)}</h1><p style="color:#5b6478;margin:0 0 18px">{escape(since_txt)}</p>']
-    colors = {1: "#5b7a99", 2: "#b98900", 3: "#c8560b", 4: "#a3201f", 5: "#6d1414"}
+    html = [f'<h1 style="{M.H1}">{escape(title)}</h1><p style="color:{M.MUTED};margin:0 0 18px">{escape(since_txt)}</p>']
+    colors = M.SEV   # v0.153 : gravités de la charte
     for head, lines, empty in rows(b, lang, countries):
         text += ["", head.upper()]
-        html.append(f'<h2 style="font-size:16px;margin:20px 0 8px;border-bottom:1px solid #d9dee7;padding-bottom:4px">{escape(head)}</h2>')
+        html.append(f'<h2 style="{M.H2}">{escape(head)}</h2>')
         if not lines:
             text.append(empty)
-            html.append(f'<p style="color:#5b6478;margin:0">{escape(empty)}</p>')
+            html.append(f'<p style="color:{M.MUTED};margin:0">{escape(empty)}</p>')
         for t, meta, url, level in lines[:MAX_ITEMS]:
             text += [f"• {t}", f"  {meta}", f"  {url}"]
-            html.append(f'<p style="margin:0 0 10px;padding-left:10px;border-left:4px solid {colors.get(level, colors[1])}">'
-                        f'<a href="{escape(url)}" style="color:#13263d;font-weight:600;text-decoration:none">{escape(t)}</a><br>'
-                        f'<span style="color:#5b6478;font-size:13px">{escape(meta)}</span></p>')
+            html.append(f'<p style="{M.item(colors.get(level, colors[1]))}">'
+                        f'<a href="{escape(url)}" style="{M.LINK}">{escape(t)}</a><br>'
+                        f'<span style="{M.NOTE}">{escape(meta)}</span></p>')
         if len(lines) > MAX_ITEMS:
             more = tr["more"].format(n=len(lines) - MAX_ITEMS)
             text.append(more)
-            html.append(f'<p style="color:#5b6478;font-size:13px;margin:0">{escape(more)}</p>')
+            html.append(f'<p style="{M.NOTE};margin:0">{escape(more)}</p>')
     brief, stop = f"{SITE}/?tab=brief", f"{SITE}/compte.html#synthese"
     text += ["", f"{tr['open']} : {brief}", "", f"{tr['stop']} {stop}", tr["warn"]]
-    html.append(f'<p style="margin:22px 0"><a href="{brief}" style="display:inline-block;padding:10px 16px;border-radius:6px;'
-                f'background:#13263d;color:#fff;text-decoration:none;font-weight:600">{escape(tr["open"])}</a></p>'
-                f'<p style="color:#5b6478;font-size:12px">{escape(tr["stop"])} <a href="{stop}" style="color:#5b6478">{stop}</a><br>'
+    html.append(f'<p style="margin:22px 0"><a href="{brief}" style="{M.BUTTON}">{escape(tr["open"])}</a></p>'
+                f'<p style="{M.SMALL}">{escape(tr["stop"])} <a href="{stop}" style="color:{M.MUTED}">{stop}</a><br>'
                 f'{escape(tr["warn"])}</p>')
-    doc = (f'<!doctype html><html lang="{lang}"><body style="margin:0;background:#fff"><div style="font:15px/1.5 Arial,sans-serif;'
-           f'color:#1d2433;max-width:640px;padding:16px">{"".join(html)}</div></body></html>')
+    doc = M.shell("".join(html), lang, "Synthèse" if lang == "fr" else "Digest")   # v0.153 : charte
     return f"[Angor] {title} – {count}", "\n".join(text), doc
 
 

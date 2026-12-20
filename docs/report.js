@@ -31,9 +31,9 @@
   const icon = (n, s = 16) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ICONS['circle-alert'] || ''}</svg>`;
   const L = (fr, en) => lang === 'fr' ? fr : en;
   const flag = (iso, w = 40) => iso && iso.length === 2 ? `<img class="flag" src="vendor/flags/${iso.toLowerCase()}.svg" alt="" loading="lazy" onerror="this.remove()">` : '';
-  const RC = { 0: '#AEB8C2', 1: '#3E9B6B', 2: '#95B443', 3: '#E3A92B', 4: '#E0722C', 5: '#C23347' };
-  const SEV = { 1: '#3F86C6', 2: '#E0A21B', 3: '#E0622B', 4: '#B0182E' };
-  const MIN_COLORS = { 1: '#2E9E5B', 2: '#E3B505', 3: '#EE7D22', 4: '#D7263D' };
+  const RC = { 0: '#C9C1B1', 1: '#6E9F86', 2: '#B5B35A', 3: '#D9A441', 4: '#C66A28', 5: '#A93A2E' };
+  const SEV = { 1: '#6F9F98', 2: '#C9A03A', 3: '#C66A28', 4: '#8E1F1F' };
+  const MIN_COLORS = { 1: '#3C7A57', 2: '#C9A03A', 3: '#C66A28', 4: '#A8322A' };
   const riskName = l => (TAX.risk_levels[l] || {})[lang] || '—';
   const riskDesc = l => (TAX.risk_levels[l] || {})['desc_' + lang] || '';
   const catName = c => (TAX.categories[c] || {})[lang] || c;
@@ -208,7 +208,7 @@
 
   /* ------------------------------------------------ villes */
   const ACT_LBL = () => [L('aucun incident', 'no incident'), L('faible', 'low'), L('modérée', 'moderate'), L('élevée', 'high'), L('très élevée', 'very high')];
-  const ACT_COL = ['#AEB8C2', '#95B443', '#E3A92B', '#E0722C', '#C23347'];
+  const ACT_COL = ['#C9C1B1', '#B5B35A', '#D9A441', '#C66A28', '#A93A2E'];
   const actBars = l => `<span class="act" title="${esc(L('Activité incidents 90 j', 'Incident activity 90 d'))} : ${esc(ACT_LBL()[l])}">${[1, 2, 3, 4].map(i => `<span style="${i <= l ? `background:${ACT_COL[l]};height:${4 + i * 3}px` : `height:${4 + i * 3}px`}"></span>`).join('')}</span>`;
   const cityName = c => lang === 'fr' ? (c.name_fr || c.name) : c.name;
   const evTitle = e => lang === 'fr' ? (e.tf || e.t) : (e.te || e.t);
@@ -342,7 +342,7 @@
       [L('Fuseau horaire', 'Time zone'), cap.tz ? tzLabel(cap.tz) : '—'], [L('Indicatif', 'Calling code'), ((PRACT[iso] || {}).calling_code || []).map(c => c.startsWith('+') ? c : '+' + c)[0] || '—']];
     return `<section class="page cover" id="couverture">
       ${f ? `<svg class="c-map" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><path d="${shapePath(f.geometry)}"/></svg>` : ''}
-      <div class="c-top"><span class="c-brand"><span class="c-mark"></span>${esc((D.settings || {}).product_name || 'Angor Intelligence')}</span><span>${esc(L('Dossier pays · sûreté & intelligence économique', 'Country file · security & business intelligence'))}</span></div>
+      <div class="c-top"><span class="c-brand"><svg class="c-mark" viewBox="0 0 64 64" aria-hidden="true"><path class="lm-i" d="M32 8.5 L56.5 55 H7.5 Z" stroke-width="4.4"/><path class="lm-i" d="M32 25 L45.5 50.5 H18.5 Z" stroke-width="2.6"/><path class="lm-r" d="M16 42.5 H48" stroke-width="4.4"/><circle class="lm-d" cx="32" cy="8" r="4.6"/></svg>${esc((D.settings || {}).product_name || 'Angor Intelligence')}</span><span>${esc(L('Dossier pays · sûreté & intelligence économique', 'Country file · security & business intelligence'))}</span></div>
       <div class="c-main">
         <div class="c-kicker">${esc(L('Rapport pays', 'Country report'))} · ${esc(regionOf(iso))}</div>
         <div class="c-rule"></div>
@@ -353,7 +353,7 @@
       </div>
       <div>
         <div class="c-facts">${facts.map(([k, v]) => `<div class="c-fact"><div class="v">${esc(v)}</div><div class="k">${esc(k)}</div></div>`).join('')}</div>
-        <div class="c-adv">${advList(iso).map(x => `<div><b>${esc(x.who)}</b>${x.a ? `<i style="background:${MIN_COLORS[x.lvl] || '#8A96A3'}"></i>${esc(x.label)}` : esc(L('Pas d\'avis', 'No advisory'))}</div>`).join('')}</div>
+        <div class="c-adv">${advList(iso).map(x => `<div><b>${esc(x.who)}</b>${x.a ? `<i style="background:${MIN_COLORS[x.lvl] || '#9C9586'}"></i>${esc(x.label)}` : esc(L('Pas d\'avis', 'No advisory'))}</div>`).join('')}</div>
       </div>
       <div class="c-foot" style="margin-top:12mm"><span>${esc(L('Outil d\'aide à la décision fondé sur des sources ouvertes. Ne garantit pas l\'exhaustivité ; à compléter par l\'analyse d\'un professionnel de la sûreté.', 'Decision-support tool based on open sources. Not exhaustive; to be complemented by a security professional\'s analysis.'))}</span><span class="conf">${esc(L('Confidentiel · usage interne', 'Confidential · internal use'))}</span></div>
     </section>`;
@@ -402,7 +402,7 @@
         <div><ul class="keys">${keys.map(([i, h]) => `<li><span class="ki">${icon(i, 13)}</span><span>${h}</span></li>`).join('')}</ul>
           <div class="kpis">${kpis.map(([v, k, d]) => `<div class="kpi"><div class="v">${esc(v)} <span class="d">${d}</span></div><div class="k">${esc(k)}</div></div>`).join('')}</div></div>
         <div class="panel"><h3>${icon('landmark', 13)} ${esc(L('Avis aux voyageurs', 'Travel advisories'))}</h3>
-          <div class="adv-grid">${advList(iso).map(x => `<div class="adv-row"><span class="dot" style="background:${x.a ? MIN_COLORS[x.lvl] : '#C9D1D9'}"></span><div><b>${esc(x.who)}</b>${x.a ? esc(x.label) : `<span class="hint">${esc(L('pas d\'avis publié', 'no advisory'))}</span>`}</div></div>`).join('')}</div>
+          <div class="adv-grid">${advList(iso).map(x => `<div class="adv-row"><span class="dot" style="background:${x.a ? MIN_COLORS[x.lvl] : '#D6CFBF'}"></span><div><b>${esc(x.who)}</b>${x.a ? esc(x.label) : `<span class="hint">${esc(L('pas d\'avis publié', 'no advisory'))}</span>`}</div></div>`).join('')}</div>
           <h3>${icon('shield', 13)} ${esc(L('Profil de menace', 'Threat profile'))}</h3>
           <div class="bars">${rows.slice(0, 6).map(x => `<div class="bar" style="grid-template-columns:1fr 70px 16px"><span>${esc(x[lang])}</span><span class="meter" style="margin:0">${[1, 2, 3, 4, 5].map(i => `<span style="${i <= x.lvl ? `background:${RC[x.lvl]}` : ''}"></span>`).join('')}</span><span class="bv">${x.lvl}</span></div>`).join('')}</div>
         </div>
@@ -727,7 +727,7 @@
     window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16, attribution: 'Esri, HERE, Garmin, OpenStreetMap' }).addTo(cmap);
     const f = FEATURES.find(x => x.properties.iso2 === ISO);
     // la vue doit être fixée AVANT d'ajouter des formes vectorielles (sinon Leaflet plante : bug trouvé par le test e2e)
-    const outline = f ? window.L.geoJSON(f, { style: { color: '#0E1B2C', weight: 1.4, fillColor: RC[(RISK[ISO] || {}).level || 0], fillOpacity: 0.12 } }) : null;
+    const outline = f ? window.L.geoJSON(f, { style: { color: '#14171C', weight: 1.4, fillColor: RC[(RISK[ISO] || {}).level || 0], fillOpacity: 0.12 } }) : null;
     const bounds = outline ? outline.getBounds() : null;
     if (bounds && bounds.isValid()) cmap.fitBounds(bounds, { padding: [16, 16], maxZoom: 7 }); else if ((dt.cities || [])[0]) cmap.setView([dt.cities[0].lat, dt.cities[0].lon], 6); else cmap.setView([20, 0], 2);
     if (outline) outline.addTo(cmap);
@@ -767,9 +767,9 @@
       <div class="s-meta">${esc(L('Données du', 'Data as of'))} ${D.generated ? fmtDate(D.generated) : '—'}${detail() && detail().fcdo && detail().fcdo.updated ? `<br>FCDO : ${fmtDate(detail().fcdo.updated)}` : ''}</div>`;
     // pied de page du PDF (boîtes de marge @page, Chrome / Edge 131+)
     const foot = `${(D.settings || {}).product_name || 'Angor Intelligence'} · ${L('Rapport pays', 'Country report')} · ${name} · ${fmtDate(new Date())}`;
-    $('#page-style').textContent = `@page { @bottom-left { content: "${foot.replace(/"/g, '')}"; font: 7.5pt "Inter", sans-serif; color: #6E7C8C; }
-      @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt "JetBrains Mono", monospace; color: #6E7C8C; }
-      @top-right { content: "${L('CONFIDENTIEL', 'CONFIDENTIAL')}"; font: 600 7pt "JetBrains Mono", monospace; letter-spacing: 1.5pt; color: #B08D57; } }
+    $('#page-style').textContent = `@page { @bottom-left { content: "${foot.replace(/"/g, '')}"; font: 7.5pt "Inter", sans-serif; color: #6A655B; }
+      @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt "JetBrains Mono", monospace; color: #6A655B; }
+      @top-right { content: "${L('CONFIDENTIEL', 'CONFIDENTIAL')}"; font: 600 7pt "JetBrains Mono", monospace; letter-spacing: 1.5pt; color: #B8862F; } }
       @page :first { @bottom-left { content: none; } @bottom-right { content: none; } @top-right { content: none; } }`;
     const note = $('#analyst-note');
     if (note) note.addEventListener('input', () => store.set('vs-rep-note-' + iso, note.innerText.trim()));

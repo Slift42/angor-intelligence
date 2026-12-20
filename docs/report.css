@@ -3,7 +3,7 @@
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: "JetBrains Mono", ui-monospace, Consolas, monospace; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
-a { color: #1F5FD1; }
+a { color: #2F5D62; }
 .toolbar { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; align-items: center; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--line); }
 .tb-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff;
   font: 500 13px var(--font); color: var(--ink); text-decoration: none; cursor: pointer; }
@@ -12,7 +12,9 @@ a { color: #1F5FD1; }
 #tb-country { height: 32px; border: 1px solid var(--line); border-radius: 8px; padding: 0 8px; font: inherit; max-width: 260px; }
 .report { max-width: 210mm; margin: 16px auto 40px; display: grid; gap: 16px; padding: 0 12px; }
 .page { background: #fff; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 14mm 14mm 12mm; }
-.brand { font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--navy); }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--navy); }
+.brand .logo-mark { width: 20px; height: 20px; animation: none; }   /* v0.153 : logo de la charte, sans animation à l'impression */
+.brand .logo-mark * { animation: none !important; }
 .title-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 6px 0 4px; flex-wrap: wrap; }
 h1 { margin: 0; font-size: 34px; letter-spacing: -.02em; line-height: 1.05; }
 .sub { color: var(--muted); margin-top: 4px; }
@@ -65,7 +67,7 @@ ul.plain { list-style: none; padding: 0; }
 
 /* v0.6 : drapeau, extraits MEAE, cartes officielles, fiches culturelles, prestataires */
 .flag { height: .8em; width: auto; margin-right: .35em; vertical-align: -0.02em; border-radius: 3px; box-shadow: 0 0 0 1px rgba(0,0,0,.08); }
-blockquote.quote { margin: 8px 0 12px; padding: 8px 14px; border-left: 3px solid #3F86C6; background: #F4F7FB; border-radius: 0 8px 8px 0; }
+blockquote.quote { margin: 8px 0 12px; padding: 8px 14px; border-left: 3px solid #6F9F98; background: #F4F7FB; border-radius: 0 8px 8px 0; }
 blockquote.quote p { margin: 4px 0; font-size: 12.5px; line-height: 1.45; }
 blockquote.quote footer { font-size: 10.5px; color: #6B7785; margin-top: 6px; }
 .maps { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0 14px; }

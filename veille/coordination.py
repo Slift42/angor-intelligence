@@ -387,13 +387,16 @@ def email_content(org, r, list_name, token, test=False, lang="fr"):
         text += "\n\n" + T["fb_text"].format(lst=list_name) + "\n" + "\n".join(f"• {label} : {url}" for _, label, url in links)
     text += "\n\n" + T["legal"]
     body = "<br>".join(escape(line) for line in main.split("\n"))
+    from . import mail_style as M   # v0.153 : e-mail aux couleurs de la charte (import local, comme brief_mail)
     buttons = "".join(f'<a href="{escape(url)}" style="display:inline-block;margin:4px 6px 4px 0;padding:9px 14px;'
-                      f'border-radius:6px;background:{"#1f6f43" if v == "acted" else "#455a75" if v == "known" else "#8a3b3b"};'
+                      f'border-radius:6px;background:{M.VERDICT.get(v, M.INK)};'
                       f'color:#fff;text-decoration:none;font-weight:600">{escape(label)}</a>' for v, label, url in links)
-    html_doc = (f'<div style="font:15px/1.5 Arial,sans-serif;color:#1d2433;max-width:640px">{body}'
-                + (f'<p style="margin:18px 0 6px">{T["fb_html"].format(lst=escape(list_name))}</p>'
-                   f'<p>{buttons}</p><p style="color:#5b6478;font-size:13px">{escape(T["fb_note"])}</p>' if links else "")
-                + f'<p style="color:#5b6478;font-size:12px">{escape(T["legal"])}</p></div>')
+    inner = (f'<div>{body}</div>'
+             + (f'<p style="margin:18px 0 6px">{T["fb_html"].format(lst=escape(list_name))}</p>'
+                f'<p>{buttons}</p><p style="{M.NOTE}">{escape(T["fb_note"])}</p>' if links else "")
+             + f'<p style="{M.SMALL}">{escape(T["legal"])}</p>')
+    kicker = ("Essai" if lang == "fr" else "Test") if test else ("Pré-alerte" if lang == "fr" else "Pre-alert")
+    html_doc = M.shell(inner, lang, kicker)
     return subject, text, html_doc
 
 
