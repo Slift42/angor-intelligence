@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.149 – Une infobulle par intitulé : onglet Scénarios allégé
+
+**Utilisateur.** Réglages, onglet Scénarios & plan de réponse : chaque intitulé n'a plus qu'**une seule infobulle par onglet**, sur sa première apparition (le premier scénario). Les 17 scénarios répétaient les mêmes 15 bulles : l'onglet passe de 268 à 27 icônes « i ». Même règle partout (onglet ou fenêtre ouverte) ; chaque risque de la matrice Angor garde sa propre bulle. Vérifié : aucune bulle conservée n'est cachée dans une section repliée.
+
+**Développeur.** `docs/coordination-tips.js` (`decorate`) : portée = fenêtre ouverte, sinon `#body`, sinon la page ; pas de seconde bulle pour la même clé dans la portée. Test : `test_une_bulle_par_intitule_v0149`.
+
 ## v0.148 – Tableaux en cartes sur téléphone
 
 **Utilisateur.** Sur téléphone (moins de 700 px), tous les tableaux du Centre de coordination et des Réglages deviennent des **cartes** : une carte par ligne, titrée par sa première colonne (le plateau, la personne, le dossier…), chaque valeur précédée de l'intitulé de sa colonne, boutons sur toute la largeur. Plus de défilement de côté pour les plateaux, les membres, les dossiers, les leviers ou la RACI. Sur les téléphones étroits, le titre de l'en-tête s'efface pour laisser la place aux boutons.

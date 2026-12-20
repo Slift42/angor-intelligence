@@ -37,3 +37,10 @@ def test_infobulles_chargees_et_traduites():
     if shutil.which("node"):
         en = json.loads((ROOT / "tools" / "i18n_en.json").read_text(encoding="utf-8"))
         assert all(en.get(" ".join(v.split())) for v in _tips().values())
+
+
+def test_une_bulle_par_intitule_v0149():
+    from pathlib import Path
+    js = (Path(__file__).resolve().parents[1] / "docs" / "coordination-tips.js").read_text(encoding="utf-8")
+    assert "el.closest('dialog') || el.closest('#body') || document" in js
+    assert 'scope.querySelector(`.tip[data-tip="${CSS.escape(k)}"]`)' in js
