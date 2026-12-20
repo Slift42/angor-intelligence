@@ -429,3 +429,19 @@ def test_audit3_sport(titre):
 def test_alea_naturel_prioritaire_sur_frappe(titre, categorie):
     assert press.classify(titre)[0] == categorie
 
+
+
+def test_presse_ameriques_asie_v0157():
+    """v0.157 : « dé-franciser » – presse locale des Amériques, d'Asie centrale et du Sud-Est."""
+    import json
+    from pathlib import Path
+    c = json.loads((Path(__file__).resolve().parents[1] / "config" / "press_outlets.json").read_text(encoding="utf-8"))["countries"]
+    mini = {"US": 35, "CA": 20, "MX": 35, "BR": 25, "AR": 15, "CL": 12, "PE": 12, "CO": 12,
+            "KZ": 12, "UZ": 8, "KG": 8, "TJ": 8, "ID": 18, "PH": 12, "TH": 14, "VN": 10, "MY": 12}
+    for iso, n in mini.items():
+        assert len(c.get(iso, [])) >= n, (iso, len(c.get(iso, [])))
+    for iso in "GT HN SV NI CR PA BZ DO CU HT JM TT PR BS BB GY SR BO EC PY UY VE TM MN AF SG KH LA MM TL BN".split():
+        assert len(c.get(iso, [])) >= 4, iso
+    for iso, lst in c.items():
+        doms = [o[1] for o in lst]
+        assert len(doms) == len(set(doms)), iso

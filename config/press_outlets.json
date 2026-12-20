@@ -127,6 +127,13 @@
     "ps",
     "",
     "B"
+   ],
+   [
+    "Pajhwok",
+    "pajhwok.com",
+    "en",
+    "",
+    "C"
    ]
   ],
   "AG": [
@@ -360,6 +367,40 @@
     "es",
     "",
     "B"
+   ],
+   [
+    "El Litoral (Santa Fe)",
+    "ellitoral.com",
+    "es"
+   ],
+   [
+    "La Gaceta (Tucumán)",
+    "lagaceta.com.ar",
+    "es"
+   ],
+   [
+    "El Tribuno (Salta)",
+    "eltribuno.com",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "Diario Uno (Mendoza)",
+    "diariouno.com.ar",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "La Nueva (Bahía Blanca)",
+    "lanueva.com",
+    "es"
+   ],
+   [
+    "El Día (La Plata)",
+    "eldia.com",
+    "es"
    ]
   ],
   "AS": [
@@ -1015,6 +1056,13 @@
     "thestar.com.my",
     "en",
     "+"
+   ],
+   [
+    "Media Permata",
+    "mediapermata.com.bn",
+    "en",
+    "",
+    "C"
    ]
   ],
   "BO": [
@@ -1071,6 +1119,20 @@
    [
     "Urgente.bo",
     "urgente.bo",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "Visión 360",
+    "vision360.bo",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "El Potosí",
+    "elpotosi.net",
     "es",
     "",
     "C"
@@ -1187,6 +1249,71 @@
     "pt",
     "",
     "B"
+   ],
+   [
+    "Gazeta do Povo (Paraná)",
+    "gazetadopovo.com.br",
+    "pt",
+    "",
+    "C"
+   ],
+   [
+    "Jornal do Commercio (Pernambuco)",
+    "jc.uol.com.br",
+    "pt"
+   ],
+   [
+    "Estado de Minas",
+    "em.com.br",
+    "pt"
+   ],
+   [
+    "O Tempo (Minas Gerais)",
+    "otempo.com.br",
+    "pt",
+    "",
+    "C"
+   ],
+   [
+    "A Gazeta (Espírito Santo)",
+    "agazeta.com.br",
+    "pt"
+   ],
+   [
+    "NSC Total (Santa Catarina)",
+    "nsctotal.com.br",
+    "pt"
+   ],
+   [
+    "Correio Braziliense",
+    "correiobraziliense.com.br",
+    "pt"
+   ],
+   [
+    "O Popular (Goiás)",
+    "opopular.com.br",
+    "pt",
+    "",
+    "C"
+   ],
+   [
+    "Diario de Pernambuco",
+    "diariodepernambuco.com.br",
+    "pt",
+    "",
+    "C"
+   ],
+   [
+    "Tribuna do Norte (Rio Grande do Norte)",
+    "tribunadonorte.com.br",
+    "pt",
+    "",
+    "C"
+   ],
+   [
+    "UOL Notícias",
+    "noticias.uol.com.br",
+    "pt"
    ]
   ],
   "BS": [
@@ -1343,6 +1470,20 @@
     "en",
     "",
     "B"
+   ],
+   [
+    "Love FM",
+    "lovefm.com",
+    "en",
+    "",
+    "C"
+   ],
+   [
+    "The Reporter (Belize)",
+    "reporter.bz",
+    "en",
+    "",
+    "C"
    ]
   ],
   "CA": [
@@ -1421,6 +1562,73 @@
     "en",
     "",
     "B"
+   ],
+   [
+    "Le Journal de Montréal",
+    "journaldemontreal.com",
+    "fr",
+    "",
+    "C"
+   ],
+   [
+    "Montreal Gazette",
+    "montrealgazette.com",
+    "en"
+   ],
+   [
+    "Le Soleil (Québec)",
+    "lesoleil.com",
+    "fr"
+   ],
+   [
+    "Ottawa Citizen",
+    "ottawacitizen.com",
+    "en"
+   ],
+   [
+    "Winnipeg Free Press",
+    "winnipegfreepress.com",
+    "en"
+   ],
+   [
+    "Edmonton Journal",
+    "edmontonjournal.com",
+    "en"
+   ],
+   [
+    "Saskatoon StarPhoenix",
+    "thestarphoenix.com",
+    "en"
+   ],
+   [
+    "Times Colonist (Victoria)",
+    "timescolonist.com",
+    "en"
+   ],
+   [
+    "The Chronicle Herald (Halifax)",
+    "thechronicleherald.ca",
+    "en"
+   ],
+   [
+    "CityNews",
+    "citynews.ca",
+    "en"
+   ],
+   [
+    "APTN News",
+    "aptnnews.ca",
+    "en"
+   ],
+   [
+    "Nunatsiaq News",
+    "nunatsiaq.com",
+    "en"
+   ],
+   [
+    "CBC North",
+    "cbc.ca/news/canada/north",
+    "en"
    ]
   ],
   "CD": [
@@ -1725,6 +1933,37 @@
     "es",
     "",
     "C"
+   ],
+   [
+    "El Sur (Concepción)",
+    "diarioelsur.cl",
+    "es"
+   ],
+   [
+    "El Mercurio de Valparaíso",
+    "mercuriovalpo.cl",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "La Prensa Austral (Magallanes)",
+    "laprensaaustral.cl",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "El Austral de Temuco (Araucanía)",
+    "australtemuco.cl",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "Interferencia",
+    "interferencia.cl",
+    "es"
    ]
   ],
   "CM": [
@@ -2039,6 +2278,25 @@
     "es",
     "",
     "B"
+   ],
+   [
+    "El Observador (Costa Rica)",
+    "observador.cr",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "Semanario Universidad",
+    "semanariouniversidad.com",
+    "es"
+   ],
+   [
+    "El Mundo CR",
+    "elmundo.cr",
+    "es",
+    "",
+    "C"
    ]
   ],
   "CU": [
@@ -2077,6 +2335,20 @@
     "es",
     "",
     "D"
+   ],
+   [
+    "Periódico Cubano",
+    "periodicocubano.com",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "ADN Cuba",
+    "adncuba.com",
+    "es",
+    "",
+    "C"
    ]
   ],
   "CV": [
@@ -2453,6 +2725,23 @@
     "es",
     "",
     "C"
+   ],
+   [
+    "El Día (RD)",
+    "eldia.com.do",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "Acento",
+    "acento.com.do",
+    "es"
+   ],
+   [
+    "Noticias SIN",
+    "noticiassin.com",
+    "es"
    ]
   ],
   "DZ": [
@@ -2571,6 +2860,25 @@
     "es",
     "",
     "B"
+   ],
+   [
+    "Plan V",
+    "planv.com.ec",
+    "es"
+   ],
+   [
+    "El Mercurio (Cuenca)",
+    "elmercurio.com.ec",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "Diario Correo (Machala)",
+    "diariocorreo.com.ec",
+    "es",
+    "",
+    "C"
    ]
   ],
   "EE": [
@@ -3692,6 +4000,11 @@
     "es",
     "",
     "B"
+   ],
+   [
+    "Prensa Comunitaria",
+    "prensacomunitaria.org",
+    "es"
    ]
   ],
   "GU": [
@@ -3891,6 +4204,13 @@
     "es",
     "",
     "C"
+   ],
+   [
+    "Radio América",
+    "radioamerica.hn",
+    "es",
+    "",
+    "C"
    ]
   ],
   "HR": [
@@ -3988,6 +4308,20 @@
     "en",
     "",
     "B"
+   ],
+   [
+    "Radio Télé Métropole",
+    "metropolehaiti.com",
+    "fr",
+    "",
+    "C"
+   ],
+   [
+    "Haïti Standard",
+    "haitistandard.com",
+    "fr",
+    "",
+    "C"
    ]
   ],
   "HU": [
@@ -4161,6 +4495,32 @@
    [
     "Tribun Timur (Sulawesi)",
     "makassar.tribunnews.com",
+    "id",
+    "",
+    "C"
+   ],
+   [
+    "Kumparan",
+    "kumparan.com",
+    "id",
+    "",
+    "C"
+   ],
+   [
+    "Tirto",
+    "tirto.id",
+    "id"
+   ],
+   [
+    "Suara Surabaya",
+    "suarasurabaya.net",
+    "id",
+    "",
+    "C"
+   ],
+   [
+    "Bali Post",
+    "balipost.com",
     "id",
     "",
     "C"
@@ -4633,6 +4993,20 @@
     "en",
     "",
     "C"
+   ],
+   [
+    "The Star (Jamaica)",
+    "jamaica-star.com",
+    "en",
+    "",
+    "C"
+   ],
+   [
+    "CVM TV",
+    "cvmtv.com",
+    "en",
+    "",
+    "C"
    ]
   ],
   "JO": [
@@ -4867,6 +5241,18 @@
     "ru",
     "",
     "D"
+   ],
+   [
+    "Eurasianet",
+    "eurasianet.org",
+    "en",
+    "+"
+   ],
+   [
+    "CABAR.asia",
+    "cabar.asia",
+    "ru",
+    "+"
    ]
   ],
   "KH": [
@@ -4905,6 +5291,19 @@
     "km",
     "",
     "D"
+   ],
+   [
+    "Kiripost",
+    "kiripost.com",
+    "en",
+    "",
+    "C"
+   ],
+   [
+    "BenarNews",
+    "benarnews.org",
+    "en",
+    "+"
    ]
   ],
   "KI": [
@@ -5221,6 +5620,45 @@
     "ru",
     "",
     "D"
+   ],
+   [
+    "Kursiv",
+    "kz.kursiv.media",
+    "ru",
+    "",
+    "C"
+   ],
+   [
+    "The Astana Times",
+    "astanatimes.com",
+    "en",
+    "",
+    "D"
+   ],
+   [
+    "Eurasianet",
+    "eurasianet.org",
+    "en",
+    "+"
+   ],
+   [
+    "Lada.kz (Aktau)",
+    "lada.kz",
+    "ru",
+    "",
+    "C"
+   ],
+   [
+    "Ak Zhaiyk (Atyrau)",
+    "azh.kz",
+    "ru"
+   ],
+   [
+    "Exclusive.kz",
+    "exclusive.kz",
+    "ru",
+    "",
+    "C"
    ]
   ],
   "LA": [
@@ -5253,6 +5691,19 @@
     "en",
     "+",
     "B"
+   ],
+   [
+    "Vientiane Times",
+    "vientianetimes.org.la",
+    "en",
+    "",
+    "D"
+   ],
+   [
+    "BenarNews",
+    "benarnews.org",
+    "en",
+    "+"
    ]
   ],
   "LB": [
@@ -6123,6 +6574,13 @@
     "en",
     "",
     "C"
+   ],
+   [
+    "Khit Thit Media",
+    "khitthitnews.com",
+    "my",
+    "",
+    "C"
    ]
   ],
   "MN": [
@@ -6152,6 +6610,13 @@
    [
     "Gogo.mn",
     "gogo.mn",
+    "mn",
+    "",
+    "C"
+   ],
+   [
+    "Eagle News",
+    "eagle.mn",
     "mn",
     "",
     "C"
@@ -6544,6 +7009,77 @@
     "es",
     "",
     "C"
+   ],
+   [
+    "Diario de Yucatán",
+    "yucatan.com.mx",
+    "es"
+   ],
+   [
+    "El Debate (Sinaloa)",
+    "debate.com.mx",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "Vanguardia (Coahuila)",
+    "vanguardia.com.mx",
+    "es"
+   ],
+   [
+    "El Heraldo de México",
+    "heraldodemexico.com.mx",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "SinEmbargo",
+    "sinembargo.mx",
+    "es"
+   ],
+   [
+    "El Dictamen (Veracruz)",
+    "eldictamen.mx",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "e-consulta (Puebla)",
+    "e-consulta.com",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "NVI Noticias (Oaxaca)",
+    "nvinoticias.com",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "Frontera (Baja California)",
+    "frontera.info",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "El Universal Querétaro",
+    "eluniversalqueretaro.mx",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "Tabasco Hoy",
+    "tabascohoy.com",
+    "es",
+    "",
+    "C"
    ]
   ],
   "MY": [
@@ -6615,6 +7151,20 @@
     "en",
     "",
     "B"
+   ],
+   [
+    "Sinar Harian",
+    "sinarharian.com.my",
+    "ms",
+    "",
+    "C"
+   ],
+   [
+    "Utusan Malaysia",
+    "utusan.com.my",
+    "ms",
+    "",
+    "C"
    ]
   ],
   "MZ": [
@@ -7299,6 +7849,18 @@
     "es",
     "",
     "C"
+   ],
+   [
+    "Metro Libre",
+    "metrolibre.com",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "Foco Panamá",
+    "focopanama.com",
+    "es"
    ]
   ],
   "PE": [
@@ -7369,6 +7931,30 @@
    [
     "Andina (agence d'État)",
     "andina.pe",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "El Tiempo (Piura)",
+    "eltiempo.pe",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "Wayka",
+    "wayka.pe",
+    "es"
+   ],
+   [
+    "Convoca",
+    "convoca.pe",
+    "es"
+   ],
+   [
+    "La Mula",
+    "lamula.pe",
     "es",
     "",
     "C"
@@ -7499,6 +8085,21 @@
     "tl",
     "",
     "C"
+   ],
+   [
+    "Philippine Daily Inquirer",
+    "newsinfo.inquirer.net",
+    "en"
+   ],
+   [
+    "GMA News",
+    "gmanetwork.com/news",
+    "en"
+   ],
+   [
+    "ABS-CBN News",
+    "news.abs-cbn.com",
+    "en"
    ]
   ],
   "PK": [
@@ -7700,6 +8301,13 @@
     "es",
     "",
     "C"
+   ],
+   [
+    "WAPA",
+    "wapa.tv",
+    "es",
+    "",
+    "C"
    ]
   ],
   "PS": [
@@ -7858,6 +8466,27 @@
    [
     "Agencia IP",
     "ip.gov.py",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "Ñandutí",
+    "nanduti.com.py",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "El Nacional (Paraguay)",
+    "elnacional.com.py",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "Telefuturo",
+    "telefuturo.com.py",
     "es",
     "",
     "C"
@@ -8466,6 +9095,18 @@
     "en",
     "",
     "C"
+   ],
+   [
+    "The Independent Singapore",
+    "theindependent.sg",
+    "en",
+    "",
+    "C"
+   ],
+   [
+    "The Business Times",
+    "businesstimes.com.sg",
+    "en"
    ]
   ],
   "SI": [
@@ -8746,6 +9387,13 @@
     "nl",
     "",
     "C"
+   ],
+   [
+    "GFC Nieuws",
+    "gfcnieuws.com",
+    "nl",
+    "",
+    "C"
    ]
   ],
   "SS": [
@@ -8869,6 +9517,11 @@
     "es",
     "",
     "C"
+   ],
+   [
+    "GatoEncerrado",
+    "gatoencerrado.news",
+    "es"
    ]
   ],
   "SX": [
@@ -9153,6 +9806,17 @@
     "en",
     "",
     "C"
+   ],
+   [
+    "The Isaan Record",
+    "isaanrecord.com",
+    "en"
+   ],
+   [
+    "BenarNews",
+    "benarnews.org",
+    "en",
+    "+"
    ]
   ],
   "TJ": [
@@ -9192,6 +9856,17 @@
     "ru",
     "",
     "D"
+   ],
+   [
+    "Radio Ozodi (RFE/RL)",
+    "rus.ozodi.org",
+    "ru"
+   ],
+   [
+    "CABAR.asia",
+    "cabar.asia",
+    "ru",
+    "+"
    ]
   ],
   "TL": [
@@ -9225,6 +9900,12 @@
     "pt",
     "",
     "C"
+   ],
+   [
+    "BenarNews",
+    "benarnews.org",
+    "en",
+    "+"
    ]
   ],
   "TM": [
@@ -9256,6 +9937,18 @@
     "ru",
     "",
     "D"
+   ],
+   [
+    "Azatlyk (RFE/RL)",
+    "rus.azathabar.com",
+    "ru"
+   ],
+   [
+    "Gundogar",
+    "gundogar.org",
+    "ru",
+    "",
+    "C"
    ]
   ],
   "TN": [
@@ -9419,6 +10112,13 @@
    [
     "CNC3",
     "cnc3.co.tt",
+    "en",
+    "",
+    "C"
+   ],
+   [
+    "TV6",
+    "tv6tnt.com",
     "en",
     "",
     "C"
@@ -9804,6 +10504,125 @@
     "en",
     "",
     "B"
+   ],
+   [
+    "The Seattle Times",
+    "seattletimes.com",
+    "en"
+   ],
+   [
+    "The Denver Post",
+    "denverpost.com",
+    "en"
+   ],
+   [
+    "The Atlanta Journal-Constitution",
+    "ajc.com",
+    "en"
+   ],
+   [
+    "The Dallas Morning News",
+    "dallasnews.com",
+    "en"
+   ],
+   [
+    "The Arizona Republic",
+    "azcentral.com",
+    "en"
+   ],
+   [
+    "Star Tribune (Minnesota)",
+    "startribune.com",
+    "en"
+   ],
+   [
+    "The Philadelphia Inquirer",
+    "inquirer.com",
+    "en"
+   ],
+   [
+    "Tampa Bay Times",
+    "tampabay.com",
+    "en"
+   ],
+   [
+    "The Oregonian",
+    "oregonlive.com",
+    "en"
+   ],
+   [
+    "Detroit Free Press",
+    "freep.com",
+    "en"
+   ],
+   [
+    "NOLA.com (Louisiane)",
+    "nola.com",
+    "en"
+   ],
+   [
+    "The Kansas City Star",
+    "kansascity.com",
+    "en"
+   ],
+   [
+    "St. Louis Post-Dispatch",
+    "stltoday.com",
+    "en"
+   ],
+   [
+    "Honolulu Star-Advertiser",
+    "staradvertiser.com",
+    "en"
+   ],
+   [
+    "Anchorage Daily News",
+    "adn.com",
+    "en"
+   ],
+   [
+    "The Texas Tribune",
+    "texastribune.org",
+    "en"
+   ],
+   [
+    "CalMatters",
+    "calmatters.org",
+    "en"
+   ],
+   [
+    "Las Vegas Review-Journal",
+    "reviewjournal.com",
+    "en",
+    "",
+    "C"
+   ],
+   [
+    "San Antonio Express-News",
+    "expressnews.com",
+    "en"
+   ],
+   [
+    "The Salt Lake Tribune",
+    "sltrib.com",
+    "en"
+   ],
+   [
+    "The Charlotte Observer",
+    "charlotteobserver.com",
+    "en"
+   ],
+   [
+    "The Oklahoman",
+    "oklahoman.com",
+    "en",
+    "",
+    "C"
+   ],
+   [
+    "Sun Sentinel (Floride)",
+    "sun-sentinel.com",
+    "en"
    ]
   ],
   "UY": [
@@ -9835,6 +10654,32 @@
     "es",
     "",
     "B"
+   ],
+   [
+    "Teledoce",
+    "teledoce.com",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "Búsqueda",
+    "busqueda.com.uy",
+    "es"
+   ],
+   [
+    "El Telégrafo (Paysandú)",
+    "eltelegrafo.com",
+    "es",
+    "",
+    "C"
+   ],
+   [
+    "Telenoche (Canal 4)",
+    "telenoche.com.uy",
+    "es",
+    "",
+    "C"
    ]
   ],
   "UZ": [
@@ -9873,6 +10718,17 @@
     "uz",
     "",
     "D"
+   ],
+   [
+    "Ozodlik (RFE/RL)",
+    "rus.ozodlik.org",
+    "ru"
+   ],
+   [
+    "Eurasianet",
+    "eurasianet.org",
+    "en",
+    "+"
    ]
   ],
   "VA": [
@@ -10067,6 +10923,13 @@
     "vi",
     "",
     "D"
+   ],
+   [
+    "VietNamNet",
+    "vietnamnet.vn",
+    "vi",
+    "",
+    "C"
    ]
   ],
   "VU": [

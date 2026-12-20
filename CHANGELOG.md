@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.157 – Sources : presse locale des Amériques et d'Asie centrale et du Sud-Est
+
+**Utilisateur.** La presse surveillée couvre désormais beaucoup mieux les Amériques et l'Asie : 1 729 médias dans 217 pays (+90). Les États-Unis, le Canada et le Mexique gagnent leurs quotidiens régionaux, l'Amérique centrale, les Caraïbes et l'Amérique du Sud leurs journaux locaux et médias d'enquête, l'Asie centrale et l'Asie du Sud-Est leurs titres nationaux et régionaux. Les nouveaux médias n'apparaissent dans la veille qu'une fois leur flux trouvé et actif.
+
+**Développeur.** tools/outlets_src.py : blocs AJOUTS_V157 et AJOUTS_V157B (dédoublonnés par domaine), config/press_outlets.json régénéré ; découverte des flux par le connecteur outlet_feeds (robots respectés), médias muets signalés comme d'habitude. Test test_presse_ameriques_asie_v0157 (seuils par pays, aucun domaine en double).
+
 ## v0.156 – Jeu de démonstration 4 plateaux (Habitation, Automobile, Travel, Sûreté)
 
 **Utilisateur.** Réglages, onglet Organisation & e-mails : nouvelle carte **« Jeu de démonstration : 4 plateaux »**. Vous saisissez l'adresse qui recevra les alertes (et la langue), un clic prépare tout le circuit : plateaux **HAB Habitation**, **AUTO Automobile**, **TRAV Travel**, **SUR Sûreté** (créés s'ils manquent) ; un **bundle de risques** par plateau (habitation : tempêtes, inondations, feux, températures extrêmes, séismes, glissements, coupures ; automobile : intempéries, routes coupées, travaux, blocages ; travel : tempêtes, cyclones, volcans, séismes, épidémies, terrorisme, crises politiques, aéroports ; sûreté : guerre, terrorisme, attaques, crise politique, couvre-feu, criminalité, catastrophes menant à une évacuation) ; les **scénarios d'anticipation** du catalogue type plus 4 scénarios mondiaux (coupures d'électricité, routes coupées, vols perturbés, dégradation sécuritaire avec mise à l'abri ou évacuation) ; pour chaque plateau, les **alertes événements** à partir de la gravité « élevée » (3 sur 4, l'équivalent de 4/5) et les **pré-alertes** (indices combinés) ; l'anticipation automatique activée. Habitation et Automobile suivent l'Europe de l'Ouest, Travel et Sûreté le monde entier. Rien n'est supprimé ; à lancer de préférence dans une organisation de test.
