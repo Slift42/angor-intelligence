@@ -13,7 +13,7 @@
   const main = $('#main');
   const LEVELS = ['calme', 'surveiller', 'prealerte', 'alerte'];
   const LV_FR = { calme: 'Calme', surveiller: 'À surveiller', prealerte: 'Pré-alerte', alerte: 'Alerte' };
-  const LV_COLOR = { surveiller: '#B7791F', prealerte: '#C2522B', alerte: '#A3192E' };
+  const LV_COLOR = { surveiller: '#B8862F', prealerte: '#C66A28', alerte: '#A8322A' };
   const THR = { surveiller: 0.25, prealerte: 0.5, alerte: 0.8 };
   const SECTORS = { habitation: 'Habitation', automobile: 'Automobile', voyage: 'Assistance voyage', sante: 'Santé', 'santé': 'Santé', 'sûreté': 'Sûreté' };
   const QUAL = /^(vigilance_|greve_|perturbation_|cyclone_|taf_(orage|neige|verglacant))/;

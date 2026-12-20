@@ -28,3 +28,10 @@ def test_jetons_papier_et_encre():
     brand = (DOCS / "brand.css").read_text(encoding="utf-8")
     assert "--brand-red: #C8452C" in brand and "--brand-red: #E0613F" in brand and "--serif:" in brand
     assert (DOCS / "icons" / "logo.svg").exists()
+
+
+def test_carte_et_graphiques_aux_couleurs_v0151():
+    app = (DOCS / "app.js").read_text(encoding="utf-8")
+    assert "function paperStyle(gl)" in app and "else if (!dark && mode !== 'bright') paperStyle(gl)" in app
+    assert "#1A2536" not in app and "'#257de0'" not in (DOCS / "coordination.js").read_text(encoding="utf-8")
+    assert "--sev4: #F0584A" in (DOCS / "app.css").read_text(encoding="utf-8")

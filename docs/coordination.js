@@ -540,7 +540,8 @@
   function vizColors() {
     const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
     const cs = getComputedStyle(document.body);
-    return { a: dark ? '#338ced' : '#257de0', b: dark ? '#e76624' : '#f47230', ref: cs.getPropertyValue('--muted').trim() || '#7A8694',
+    return { a: dark ? '#8FBFC0' : '#2F5D62', b: dark ? '#E0613F' : '#C8452C',   // v0.151 : séries aux couleurs de la charte
+      ref: cs.getPropertyValue('--muted').trim() || '#7A8694',
       text: cs.getPropertyValue('--ink-2').trim() || '#3A4A5B', grid: cs.getPropertyValue('--line').trim() || '#E2E8F0', surface: cs.getPropertyValue('--surface').trim() || '#fff' };
   }
   function paintKpi() {
