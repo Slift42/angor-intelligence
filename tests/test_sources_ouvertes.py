@@ -124,7 +124,7 @@ def test_hors_ligne_v0105():
     from pathlib import Path
     docs = Path(__file__).resolve().parent.parent / "docs"
     sw = (docs / "sw.js").read_text(encoding="utf-8")
-    assert "const CACHE = 'angor-v15'" in sw
+    assert re.search(r"const CACHE = 'angor-v(1[5-9]|[2-9]\d)'", sw)   # v15 au moins (v16 : charte, v0.150)
     shell = re.findall(r"'([^']+)'", re.search(r"const SHELL = \[(.*?)\];", sw, re.S).group(1))
     generated = {"data/config.js", "data/legal.js", "data/data.js", "data/calendar.js"}   # écrits par la collecte
     assert {"fiabilite.html", "risques.html", "brief.html", "report.html"} <= set(shell)

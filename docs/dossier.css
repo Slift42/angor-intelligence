@@ -1,12 +1,12 @@
 /* Angor Intelligence – dossier pays (écran + PDF A4 haut de gamme) */
 :root {
-  --ink: #0F1B2B; --ink-2: #3B4A5C; --muted: #6E7C8C; --line: #E3E7EC; --line-2: #D2D9E0;
-  --paper: #FFFFFF; --bg: #EDF0F3; --navy: #0E1B2C; --navy-2: #16283F; --gold: #B08D57; --gold-soft: #F4EEE3;
-  --accent: #1F5FD1; --soft: #F5F7F9;
+  --ink: #14171C; --ink-2: #3B3A36; --muted: #6A655B; --line: #E2DBCC; --line-2: #CFC6B3;
+  --paper: #FBF9F4; --bg: #EFEADF; --navy: #14171C; --navy-2: #23282F; --gold: #B8862F; --gold-soft: #F4EAD2;
+  --accent: #2F5D62; --soft: #F1ECE1;
   --r1: #3E9B6B; --r2: #95B443; --r3: #E3A92B; --r4: #E0722C; --r5: #C23347; --r0: #AEB8C2;
-  --serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; scroll-padding-top: 72px; }
