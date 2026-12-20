@@ -689,6 +689,142 @@ for _iso, _items in AJOUTS_V140.items():
     _known = {o[1] for o in O.get(_iso, [])}
     O.setdefault(_iso, []).extend(o for o in _items if o[1] not in _known)
 
+# ---------------------------------------------------------------- ajouts v0.157 (20/12/2026, demande de Stef : « dé-franciser »)
+# Couverture égale à l'échelle mondiale : presse locale et régionale d'Amérique latine et des Caraïbes, des États-Unis, du
+# Canada et du Mexique, d'Asie centrale et d'Asie du Sud-Est. Titres de référence connus (annuaires de presse, sites
+# d'information nationaux) ; activité de chaque domaine à confirmer par le robot (« médias muets », État des sources) :
+# un domaine silencieux est signalé, jamais contourné. Fiabilité : B référence, C presse correcte mais moins établie,
+# populaire ou partisane, D média d'État ou aligné sur un pouvoir autoritaire. « + » : média régional (nom du pays ajouté).
+AJOUTS_V157 = {
+ # ---- États-Unis : grands quotidiens régionaux (un par grande zone exposée : ouragans, feux, tornades, froid)
+ "US": [("The Seattle Times", "seattletimes.com", "en"), ("The Denver Post", "denverpost.com", "en"), ("The Atlanta Journal-Constitution", "ajc.com", "en"),
+        ("The Dallas Morning News", "dallasnews.com", "en"), ("The Arizona Republic", "azcentral.com", "en"), ("Star Tribune (Minnesota)", "startribune.com", "en"),
+        ("The Philadelphia Inquirer", "inquirer.com", "en"), ("Tampa Bay Times", "tampabay.com", "en"), ("The Oregonian", "oregonlive.com", "en"),
+        ("Detroit Free Press", "freep.com", "en"), ("NOLA.com (Louisiane)", "nola.com", "en"), ("The Kansas City Star", "kansascity.com", "en"),
+        ("St. Louis Post-Dispatch", "stltoday.com", "en"), ("Honolulu Star-Advertiser", "staradvertiser.com", "en"), ("Anchorage Daily News", "adn.com", "en"),
+        ("The Texas Tribune", "texastribune.org", "en"), ("CalMatters", "calmatters.org", "en"), ("Las Vegas Review-Journal", "reviewjournal.com", "en", "", "C"),
+        ("San Antonio Express-News", "expressnews.com", "en"), ("The Salt Lake Tribune", "sltrib.com", "en"), ("The Charlotte Observer", "charlotteobserver.com", "en"),
+        ("The Oklahoman", "oklahoman.com", "en", "", "C"), ("Sun Sentinel (Floride)", "sun-sentinel.com", "en")],
+ # ---- Canada : presse provinciale et du Grand Nord
+ "CA": [("CBC News", "cbc.ca", "en"), ("CTV News", "ctvnews.ca", "en"), ("La Presse", "lapresse.ca", "fr"), ("Le Journal de Montréal", "journaldemontreal.com", "fr", "", "C"),
+        ("Montreal Gazette", "montrealgazette.com", "en"), ("Le Soleil (Québec)", "lesoleil.com", "fr"), ("Ottawa Citizen", "ottawacitizen.com", "en"),
+        ("Winnipeg Free Press", "winnipegfreepress.com", "en"), ("Edmonton Journal", "edmontonjournal.com", "en"), ("Saskatoon StarPhoenix", "thestarphoenix.com", "en"),
+        ("Times Colonist (Victoria)", "timescolonist.com", "en"), ("The Chronicle Herald (Halifax)", "thechronicleherald.ca", "en"), ("CityNews", "citynews.ca", "en"),
+        ("APTN News", "aptnnews.ca", "en"), ("Nunatsiaq News", "nunatsiaq.com", "en"), ("CBC North", "cbc.ca/news/canada/north", "en")],
+ # ---- Mexique : États pas encore couverts
+ "MX": [("Diario de Yucatán", "yucatan.com.mx", "es"), ("El Debate (Sinaloa)", "debate.com.mx", "es", "", "C"), ("Vanguardia (Coahuila)", "vanguardia.com.mx", "es"),
+        ("El Heraldo de México", "heraldodemexico.com.mx", "es", "", "C"), ("SinEmbargo", "sinembargo.mx", "es"), ("El Dictamen (Veracruz)", "eldictamen.mx", "es", "", "C"),
+        ("e-consulta (Puebla)", "e-consulta.com", "es", "", "C"), ("NVI Noticias (Oaxaca)", "nvinoticias.com", "es", "", "C"), ("Frontera (Baja California)", "frontera.info", "es", "", "C"),
+        ("El Universal Querétaro", "eluniversalqueretaro.mx", "es", "", "C"), ("Tabasco Hoy", "tabascohoy.com", "es", "", "C")],
+ # ---- Amérique centrale
+ "GT": [("Prensa Libre", "prensalibre.com", "es"), ("Plaza Pública", "plazapublica.com.gt", "es"), ("Soy502", "soy502.com", "es", "", "C"), ("República", "republica.gt", "es", "", "C")],
+ "HN": [("La Prensa (Honduras)", "laprensa.hn", "es"), ("El Heraldo (Honduras)", "elheraldo.hn", "es"), ("Criterio.hn", "criterio.hn", "es"), ("Proceso Digital", "proceso.hn", "es", "", "C")],
+ "SV": [("La Prensa Gráfica", "laprensagrafica.com", "es"), ("El Faro", "elfaro.net", "es"), ("Diario El Mundo", "diario.elmundo.sv", "es", "", "C"), ("Elsalvador.com", "elsalvador.com", "es"), ("GatoEncerrado", "gatoencerrado.news", "es")],
+ "NI": [("Confidencial", "confidencial.digital", "es"), ("La Prensa (Nicaragua)", "laprensani.com", "es"), ("Despacho 505", "despacho505.com", "es", "", "C"), ("100% Noticias", "100noticias.com.ni", "es", "", "C")],
+ "CR": [("La Nación (Costa Rica)", "nacion.com", "es"), ("CRHoy", "crhoy.com", "es", "", "C"), ("El Observador (Costa Rica)", "observador.cr", "es", "", "C")],
+ "PA": [("La Prensa (Panamá)", "prensa.com", "es"), ("Panamá América", "panamaamerica.com.pa", "es", "", "C"), ("TVN Noticias", "tvn-2.com", "es"), ("La Estrella de Panamá", "laestrella.com.pa", "es")],
+ "BZ": [("Amandala", "amandala.com.bz", "en", "", "C"), ("Breaking Belize News", "breakingbelizenews.com", "en", "", "C"), ("7 News Belize", "7newsbelize.com", "en", "", "C")],
+ # ---- Caraïbes
+ "DO": [("Listín Diario", "listindiario.com", "es"), ("Diario Libre", "diariolibre.com", "es"), ("El Día (RD)", "eldia.com.do", "es", "", "C")],
+ "CU": [("14ymedio", "14ymedio.com", "es"), ("Diario de Cuba", "diariodecuba.com", "es", "", "C"), ("elTOQUE", "eltoque.com", "es")],
+ "HT": [("Le Nouvelliste", "lenouvelliste.com", "fr"), ("AyiboPost", "ayibopost.com", "fr"), ("Haïti Libre", "haitilibre.com", "fr", "", "C"), ("AlterPresse", "alterpresse.org", "fr")],
+ "JM": [("The Gleaner", "jamaica-gleaner.com", "en"), ("Jamaica Observer", "jamaicaobserver.com", "en"), ("Nationwide 90FM", "nationwideradiojm.com", "en", "", "C")],
+ "TT": [("Trinidad Express", "trinidadexpress.com", "en"), ("Trinidad Guardian", "guardian.co.tt", "en"), ("Newsday (Trinidad)", "newsday.co.tt", "en")],
+ "PR": [("El Nuevo Día", "elnuevodia.com", "es"), ("Primera Hora", "primerahora.com", "es", "", "C"), ("Centro de Periodismo Investigativo", "periodismoinvestigativo.com", "es"), ("NotiCel", "noticel.com", "es", "", "C")],
+ "BS": [("The Tribune (Bahamas)", "tribune242.com", "en"), ("The Nassau Guardian", "thenassauguardian.com", "en")],
+ "BB": [("Barbados Today", "barbadostoday.bb", "en", "", "C"), ("Nation News", "nationnews.com", "en")],
+ "GY": [("Stabroek News", "stabroeknews.com", "en"), ("Kaieteur News", "kaieteurnewsonline.com", "en", "", "C"), ("Demerara Waves", "demerarawaves.com", "en", "", "C")],
+ "SR": [("Starnieuws", "starnieuws.com", "nl", "", "C"), ("De Ware Tijd", "dwtonline.com", "nl"), ("Suriname Herald", "srherald.com", "nl", "", "C")],
+ # ---- Amérique du Sud
+ "AR": [("Infobae", "infobae.com", "es", "", "C"), ("Página/12", "pagina12.com.ar", "es", "", "C"), ("El Litoral (Santa Fe)", "ellitoral.com", "es"), ("La Gaceta (Tucumán)", "lagaceta.com.ar", "es"),
+        ("El Tribuno (Salta)", "eltribuno.com", "es", "", "C"), ("Diario Uno (Mendoza)", "diariouno.com.ar", "es", "", "C"), ("La Nueva (Bahía Blanca)", "lanueva.com", "es"), ("El Día (La Plata)", "eldia.com", "es")],
+ "BO": [("El Deber (Santa Cruz)", "eldeber.com.bo", "es"), ("Los Tiempos (Cochabamba)", "lostiempos.com", "es"), ("Correo del Sur (Sucre)", "correodelsur.com", "es", "", "C")],
+ "BR": [("Gazeta do Povo (Paraná)", "gazetadopovo.com.br", "pt", "", "C"), ("Jornal do Commercio (Pernambuco)", "jc.uol.com.br", "pt"), ("Estado de Minas", "em.com.br", "pt"),
+        ("O Tempo (Minas Gerais)", "otempo.com.br", "pt", "", "C"), ("A Gazeta (Espírito Santo)", "agazeta.com.br", "pt"), ("NSC Total (Santa Catarina)", "nsctotal.com.br", "pt"),
+        ("Correio Braziliense", "correiobraziliense.com.br", "pt"), ("O Popular (Goiás)", "opopular.com.br", "pt", "", "C"), ("Diario de Pernambuco", "diariodepernambuco.com.br", "pt", "", "C"),
+        ("Tribuna do Norte (Rio Grande do Norte)", "tribunadonorte.com.br", "pt", "", "C"), ("UOL Notícias", "noticias.uol.com.br", "pt")],
+ "CL": [("Emol (El Mercurio)", "emol.com", "es"), ("La Tercera", "latercera.com", "es"), ("BioBioChile", "biobiochile.cl", "es"), ("El Mostrador", "elmostrador.cl", "es")],
+ "EC": [("El Universo", "eluniverso.com", "es"), ("El Comercio (Ecuador)", "elcomercio.com", "es"), ("Primicias", "primicias.ec", "es")],
+ "PE": [("El Comercio (Perú)", "elcomercio.pe", "es"), ("La República (Perú)", "larepublica.pe", "es"), ("RPP Noticias", "rpp.pe", "es"), ("IDL-Reporteros", "idl-reporteros.pe", "es"),
+        ("Ojo Público", "ojo-publico.com", "es"), ("Correo (Perú)", "diariocorreo.pe", "es", "", "C"), ("Andina", "andina.pe", "es", "", "C")],
+ "PY": [("ABC Color", "abc.com.py", "es"), ("Última Hora", "ultimahora.com", "es"), ("La Nación (Paraguay)", "lanacion.com.py", "es", "", "C"), ("Hoy (Paraguay)", "hoy.com.py", "es", "", "C")],
+ "UY": [("El País (Uruguay)", "elpais.com.uy", "es"), ("El Observador (Uruguay)", "elobservador.com.uy", "es"), ("Montevideo Portal", "montevideo.com.uy", "es"),
+        ("la diaria", "ladiaria.com.uy", "es"), ("Subrayado", "subrayado.com.uy", "es", "", "C")],
+ "VE": [("Efecto Cocuyo", "efectococuyo.com", "es"), ("El Pitazo", "elpitazo.net", "es"), ("Tal Cual", "talcualdigital.com", "es"), ("Runrunes", "runrun.es", "es"),
+        ("El Nacional (Venezuela)", "elnacional.com", "es", "", "C"), ("Crónica Uno", "cronica.uno", "es"), ("Armando.info", "armando.info", "es")],
+ # ---- Asie centrale (presse indépendante, en exil ou services en langues locales de RFE/RL quand la presse n'est pas libre)
+ "KZ": [("Kursiv", "kz.kursiv.media", "ru", "", "C"), ("The Astana Times", "astanatimes.com", "en", "", "D"), ("Eurasianet", "eurasianet.org", "en", "+")],
+ "KG": [("24.kg", "24.kg", "ru"), ("Kloop", "kloop.kg", "ru"), ("Azattyk (RFE/RL)", "rus.azattyk.org", "ru"), ("AKIpress", "akipress.com", "en", "", "C"),
+        ("Kaktus Media", "kaktus.media", "ru", "", "C"), ("Eurasianet", "eurasianet.org", "en", "+"), ("CABAR.asia", "cabar.asia", "ru", "+")],
+ "TJ": [("Asia-Plus", "asiaplustj.info", "ru"), ("Radio Ozodi (RFE/RL)", "rus.ozodi.org", "ru"), ("Avesta", "avesta.tj", "ru", "", "D"),
+        ("Eurasianet", "eurasianet.org", "en", "+"), ("CABAR.asia", "cabar.asia", "ru", "+")],
+ "TM": [("Turkmen.news", "turkmen.news", "ru"), ("Chronicles of Turkmenistan", "hronikatm.com", "ru"), ("Azatlyk (RFE/RL)", "rus.azathabar.com", "ru"),
+        ("Eurasianet", "eurasianet.org", "en", "+")],
+ "UZ": [("Gazeta.uz", "gazeta.uz", "ru"), ("Kun.uz", "kun.uz", "uz"), ("Daryo", "daryo.uz", "uz", "", "C"), ("Podrobno.uz", "podrobno.uz", "ru", "", "C"),
+        ("Ozodlik (RFE/RL)", "rus.ozodlik.org", "ru"), ("Eurasianet", "eurasianet.org", "en", "+")],
+ "MN": [("News.mn", "news.mn", "mn", "", "C"), ("Ikon.mn", "ikon.mn", "mn", "", "C"), ("Montsame", "montsame.mn", "en", "", "C")],
+ "AF": [("Amu TV", "amu.tv", "en"), ("Afghanistan International", "afintl.com", "en"), ("Pajhwok", "pajhwok.com", "en", "", "C"), ("TOLOnews", "tolonews.com", "en", "", "C")],
+ # ---- Asie du Sud-Est
+ "VN": [("VnExpress International", "e.vnexpress.net", "en", "", "C"), ("Tuoi Tre News", "tuoitrenews.vn", "en", "", "C"), ("Thanh Niên", "thanhnien.vn", "vi", "", "C"),
+        ("VietNamNet", "vietnamnet.vn", "vi", "", "C"), ("BBC News Tiếng Việt", "bbc.com/vietnamese", "vi")],
+ "TH": [("Thai PBS", "thaipbs.or.th", "th"), ("Matichon", "matichon.co.th", "th", "", "C"), ("Prachatai English", "prachatai.com/english", "en"), ("The Isaan Record", "isaanrecord.com", "en"),
+        ("BenarNews", "benarnews.org", "en", "+")],
+ "MY": [("Malaysiakini", "malaysiakini.com", "en"), ("The Star (Malaysia)", "thestar.com.my", "en"), ("Free Malaysia Today", "freemalaysiatoday.com", "en"),
+        ("New Straits Times", "nst.com.my", "en", "", "C"), ("Borneo Post", "theborneopost.com", "en", "", "C"), ("Daily Express (Sabah)", "dailyexpress.com.my", "en", "", "C"),
+        ("Bernama", "bernama.com", "en", "", "C")],
+ "PH": [("Rappler", "rappler.com", "en"), ("Philippine Daily Inquirer", "newsinfo.inquirer.net", "en"), ("Philstar", "philstar.com", "en"), ("GMA News", "gmanetwork.com/news", "en"),
+        ("ABS-CBN News", "news.abs-cbn.com", "en"), ("MindaNews", "mindanews.com", "en"), ("SunStar", "sunstar.com.ph", "en", "", "C"), ("Manila Bulletin", "mb.com.ph", "en", "", "C")],
+ "SG": [("The Straits Times", "straitstimes.com", "en"), ("CNA", "channelnewsasia.com", "en"), ("Mothership", "mothership.sg", "en", "", "C"), ("TODAY", "todayonline.com", "en")],
+ "KH": [("Khmer Times", "khmertimeskh.com", "en", "", "C"), ("CamboJA News", "cambojanews.com", "en"), ("Kiripost", "kiripost.com", "en", "", "C"), ("BenarNews", "benarnews.org", "en", "+")],
+ "LA": [("Laotian Times", "laotiantimes.com", "en", "", "C"), ("Vientiane Times", "vientianetimes.org.la", "en", "", "D"), ("BenarNews", "benarnews.org", "en", "+")],
+ "MM": [("Frontier Myanmar", "frontiermyanmar.net", "en"), ("Mizzima", "mizzima.com", "en", "", "C"), ("DVB", "english.dvb.no", "en"), ("Khit Thit Media", "khitthitnews.com", "my", "", "C")],
+ "ID": [("Kumparan", "kumparan.com", "id", "", "C"), ("Tirto", "tirto.id", "id"), ("Suara Surabaya", "suarasurabaya.net", "id", "", "C"), ("Bali Post", "balipost.com", "id", "", "C")],
+ "TL": [("Tatoli", "tatoli.tl", "pt", "", "C"), ("BenarNews", "benarnews.org", "en", "+")],
+ "BN": [("Borneo Bulletin", "borneobulletin.com.bn", "en", "", "C"), ("The Scoop", "thescoop.co", "en", "", "C")],
+}
+for _iso, _items in AJOUTS_V157.items():
+    _base = lambda d: re.sub(r"^(news|www|m|en|english|eng)\.", "", d.split("/")[0])
+    _known = {o[1] for o in O.get(_iso, [])} | {_base(o[1]) for o in O.get(_iso, []) if "/" not in o[1]}
+    O.setdefault(_iso, []).extend(o for o in _items if o[1] not in _known and ("/" in o[1] or _base(o[1]) not in _known))
+
+# v0.157 (suite) : pays restés sous 8 médias après le premier passage (titres déjà présents) – télévisions d'information,
+# presse régionale et médias d'enquête. Même règle : activité confirmée par le robot.
+AJOUTS_V157B = {
+ "JM": [("The Star (Jamaica)", "jamaica-star.com", "en", "", "C"), ("CVM TV", "cvmtv.com", "en", "", "C")],
+ "UY": [("Teledoce", "teledoce.com", "es", "", "C"), ("Búsqueda", "busqueda.com.uy", "es"), ("El Telégrafo (Paysandú)", "eltelegrafo.com", "es", "", "C"), ("Telenoche (Canal 4)", "telenoche.com.uy", "es", "", "C")],
+ "PY": [("Ñandutí", "nanduti.com.py", "es", "", "C"), ("El Nacional (Paraguay)", "elnacional.com.py", "es", "", "C"), ("Telefuturo", "telefuturo.com.py", "es", "", "C")],
+ "CL": [("El Sur (Concepción)", "diarioelsur.cl", "es"), ("El Mercurio de Valparaíso", "mercuriovalpo.cl", "es", "", "C"), ("La Prensa Austral (Magallanes)", "laprensaaustral.cl", "es", "", "C"),
+        ("El Austral de Temuco (Araucanía)", "australtemuco.cl", "es", "", "C"), ("Interferencia", "interferencia.cl", "es")],
+ "PE": [("El Tiempo (Piura)", "eltiempo.pe", "es", "", "C"), ("Infobae Perú", "infobae.com/peru", "es", "", "C"), ("Wayka", "wayka.pe", "es"), ("Convoca", "convoca.pe", "es"), ("La Mula", "lamula.pe", "es", "", "C")],
+ "SG": [("The Independent Singapore", "theindependent.sg", "en", "", "C"), ("The Business Times", "businesstimes.com.sg", "en")],
+ "MN": [("Eagle News", "eagle.mn", "mn", "", "C")],
+ "BN": [("Media Permata", "mediapermata.com.bn", "en", "", "C")],
+ "TM": [("Gundogar", "gundogar.org", "ru", "", "C"), ("Turkmenportal", "turkmenportal.com", "ru", "", "D")],
+ "KZ": [("Lada.kz (Aktau)", "lada.kz", "ru", "", "C"), ("Ak Zhaiyk (Atyrau)", "azh.kz", "ru"), ("Exclusive.kz", "exclusive.kz", "ru", "", "C")],
+ "CR": [("Semanario Universidad", "semanariouniversidad.com", "es"), ("El Mundo CR", "elmundo.cr", "es", "", "C")],
+ "PA": [("Metro Libre", "metrolibre.com", "es", "", "C"), ("Foco Panamá", "focopanama.com", "es"), ("Telemetro", "telemetro.com", "es", "", "C")],
+ "DO": [("Acento", "acento.com.do", "es"), ("El Caribe", "elcaribe.com.do", "es", "", "C"), ("Noticias SIN", "noticiassin.com", "es")],
+ "CU": [("Periódico Cubano", "periodicocubano.com", "es", "", "C"), ("ADN Cuba", "adncuba.com", "es", "", "C")],
+ "HT": [("Gazette Haïti", "gazettehaiti.com", "fr", "", "C"), ("Radio Télé Métropole", "metropolehaiti.com", "fr", "", "C"), ("Juno7", "juno7.ht", "fr", "", "C"), ("Haïti Standard", "haitistandard.com", "fr", "", "C")],
+ "BS": [("EyeWitness News Bahamas", "ewnews.com", "en", "", "C")],
+ "BB": [("Barbados Advocate", "barbadosadvocate.com", "en", "", "C")],
+ "GY": [("News Room Guyana", "newsroom.gy", "en", "", "C"), ("Guyana Chronicle", "guyanachronicle.com", "en", "", "C")],
+ "SR": [("Waterkant", "waterkant.net", "nl", "", "C"), ("GFC Nieuws", "gfcnieuws.com", "nl", "", "C")],
+ "TT": [("CNC3", "cnc3.co.tt", "en", "", "C"), ("TV6", "tv6tnt.com", "en", "", "C")],
+ "PR": [("Metro Puerto Rico", "metro.pr", "es", "", "C"), ("WAPA", "wapa.tv", "es", "", "C")],
+ "BZ": [("Love FM", "lovefm.com", "en", "", "C"), ("The Reporter (Belize)", "reporter.bz", "en", "", "C")],
+ "GT": [("Prensa Comunitaria", "prensacomunitaria.org", "es"), ("Agencia Ocote", "agenciaocote.com", "es"), ("La Hora (Guatemala)", "lahora.gt", "es")],
+ "HN": [("Radio América", "radioamerica.hn", "es", "", "C"), ("HCH", "hch.tv", "es", "", "C"), ("Contracorriente", "contracorriente.red", "es")],
+ "NI": [("Artículo 66", "articulo66.com", "es", "", "C"), ("Divergentes", "divergentes.com", "es")],
+ "EC": [("Plan V", "planv.com.ec", "es"), ("El Mercurio (Cuenca)", "elmercurio.com.ec", "es", "", "C"), ("Diario Correo (Machala)", "diariocorreo.com.ec", "es", "", "C")],
+ "BO": [("Visión 360", "vision360.bo", "es", "", "C"), ("El Potosí", "elpotosi.net", "es", "", "C")],
+ "MY": [("Malay Mail", "malaymail.com", "en", "", "C"), ("Berita Harian", "bharian.com.my", "ms", "", "C"), ("Sinar Harian", "sinarharian.com.my", "ms", "", "C"), ("Utusan Malaysia", "utusan.com.my", "ms", "", "C")],
+ "KH": [("Cambodianess", "cambodianess.com", "en", "", "C"), ("Thmey Thmey", "thmeythmey.com", "km", "", "C")],
+}
+for _iso, _items in AJOUTS_V157B.items():
+    _known = {o[1] for o in O.get(_iso, [])}
+    O.setdefault(_iso, []).extend(o for o in _items if o[1] not in _known)
+
 if __name__ == "__main__":
     out = {"_comment": ("Médias de référence par pays, interrogés via Google News (site:). Généré par "
                         "tools/outlets_src.py – modifiez ce fichier-là puis relancez-le. Chaque entrée : "
