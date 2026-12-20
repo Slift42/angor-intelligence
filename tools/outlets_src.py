@@ -825,6 +825,67 @@ for _iso, _items in AJOUTS_V157B.items():
     _known = {o[1] for o in O.get(_iso, [])}
     O.setdefault(_iso, []).extend(o for o in _items if o[1] not in _known)
 
+# v0.160 (20/12, couverture pilotée) : les 13 pays suivis les moins couverts d'après data/couverture.js (incidents des
+# 30 derniers jours très en dessous de la moyenne mensuelle) – presse locale, régionale et d'enquête, langues locales.
+# Médias d'État cotés D ; aucun média de belligérant (Tasnim, Fars, médias des Gardiens de la révolution : exclus).
+AJOUTS_V160 = {
+ "IR": [("Rokna (faits divers, incidents)", "rokna.net", "fa", "", "C"), ("Asr Iran", "asriran.com", "fa", "", "C"),
+        ("Khabar Online", "khabaronline.ir", "fa", "", "C"), ("Entekhab", "entekhab.ir", "fa", "", "C"),
+        ("ILNA (travail, grèves)", "ilna.ir", "fa", "", "C"), ("Hamshahri Online (Téhéran)", "hamshahrionline.ir", "fa", "+", "C"),
+        ("Donya-e-Eqtesad", "donya-e-eqtesad.com", "fa", "", "C"), ("Kurdistan Human Rights Network", "kurdistanhumanrights.org", "en", "+", "C"),
+        ("Haalvsh (Baloutchistan)", "haalvsh.org", "fa", "+", "C")],
+ "ML": [("Malikilé", "malikile.com", "fr", "", "C"), ("Mali Tribune", "malitribune.com", "fr", "", "C"),
+        ("Sahel Tribune", "saheltribune.com", "fr", "", "C"), ("Mali24", "mali24.info", "fr", "", "C"),
+        ("ORTM", "ortm.ml", "fr", "", "D")],
+ "BF": [("NetAfrique", "netafrique.net", "fr", "", "C"), ("Faso7", "faso7.com", "fr", "", "C"), ("Minute.bf", "minute.bf", "fr", "", "C"),
+        ("Libreinfo.net (enquête)", "libreinfo.net", "fr"), ("Fasozine", "fasozine.com", "fr", "", "C"),
+        ("L'Évènement", "evenement-bf.net", "fr"), ("Oméga Médias", "omegabf.info", "fr", "", "C"), ("RTB", "rtb.bf", "fr", "", "D")],
+ "CM": [("Le Bled Parle", "lebledparle.com", "fr", "", "C"), ("Camer.be", "camer.be", "fr", "", "C"),
+        ("Mutations", "quotidienmutations.cm", "fr", "", "C"), ("Cameroun24", "cameroun24.net", "fr", "", "C"),
+        ("Investir au Cameroun", "investiraucameroun.com", "fr"), ("The Post (Buea)", "thepostnewsline.com", "en", "+", "C"),
+        ("CRTV", "crtv.cm", "fr", "", "D")],
+ "CN": [("Beijing News", "bjnews.com.cn", "zh", "", "C"), ("Southern Weekly", "infzm.com", "zh", "", "C"),
+        ("Jiemian", "jiemian.com", "zh", "", "C"), ("Yicai Global", "yicaiglobal.com", "en", "", "C"),
+        ("China News Service", "chinanews.com.cn", "zh", "", "D"), ("HK01", "hk01.com", "zh", "+", "C")],
+ "AF": [("Shamshad News", "shamshadnews.com", "ps", "", "C"), ("Salam Watandar", "salamwatandar.com", "fa", "", "C"),
+        ("Zan Times", "zantimes.com", "en"), ("Afghan Witness (CIR, vérification)", "afghanwitness.org", "en"),
+        ("1TV News", "1tvnews.af", "fa", "", "C"), ("Afghanistan Analysts Network", "afghanistan-analysts.org", "en")],
+ "ET": [("Ethiopia Observer", "ethiopiaobserver.com", "en", "", "C"), ("Addis Zeybe (régions)", "addiszeybe.com", "en", "+", "C"),
+        ("Fana Broadcasting", "fanabc.com", "en", "", "D"), ("EBC", "ebc.et", "am", "", "D"),
+        ("The Ethiopian Herald", "press.et", "en", "", "D"), ("Mereja", "mereja.com", "am", "", "D")],
+ "AU": [("The Canberra Times", "canberratimes.com.au", "en", "+"), ("Newcastle Herald", "newcastleherald.com.au", "en", "+"),
+        ("InDaily (Adélaïde)", "indaily.com.au", "en", "+", "C"), ("The Courier-Mail (Brisbane)", "couriermail.com.au", "en", "+", "C"),
+        ("Herald Sun (Melbourne)", "heraldsun.com.au", "en", "+", "C"), ("The Advertiser (Adélaïde)", "adelaidenow.com.au", "en", "+", "C"),
+        ("NT News (Darwin)", "ntnews.com.au", "en", "+", "C"), ("The Mercury (Hobart)", "themercury.com.au", "en", "+", "C"),
+        ("Cairns Post", "cairnspost.com.au", "en", "+", "C")],
+ "IE": [("Irish Mirror", "irishmirror.ie", "en", "", "C"), ("Newstalk", "newstalk.com", "en", "", "C"),
+        ("Dublin Live", "dublinlive.ie", "en", "+", "C"), ("Cork Beo", "corkbeo.ie", "en", "+", "C"),
+        ("Limerick Leader", "limerickleader.ie", "en", "+", "C"), ("Donegal Daily", "donegaldaily.com", "en", "+", "C"),
+        ("Galway Advertiser", "advertiser.ie", "en", "+", "C"), ("Business Post", "businesspost.ie", "en")],
+ "NE": [("Tamtaminfo", "tamtaminfo.com", "fr", "", "C"), ("Niger Diaspora", "nigerdiaspora.net", "fr", "", "C"),
+        ("Niamey et les 2 jours", "niameyetles2jours.com", "fr", "", "C")],
+ "PK": [("The Nation", "nation.com.pk", "en", "", "C"), ("Daily Times", "dailytimes.com.pk", "en", "", "C"),
+        ("The Friday Times", "thefridaytimes.com", "en"), ("Khyber News (Khyber Pakhtunkhwa)", "khybernews.tv", "ur", "+", "C"),
+        ("The Frontier Post (Peshawar)", "thefrontierpost.com", "en", "+", "C"), ("Pamir Times (Gilgit-Baltistan)", "pamirtimes.net", "en", "+", "C"),
+        ("ARY News", "arynews.tv", "en", "", "C"), ("Dunya News", "dunyanews.tv", "en", "", "C"), ("Aaj News", "aaj.tv", "ur", "", "C"),
+        ("Independent Urdu", "independenturdu.com", "ur", "", "C"), ("Voicepk", "voicepk.net", "en", "", "C")],
+ "GB": [("The Yorkshire Post", "yorkshirepost.co.uk", "en", "+"), ("The Scotsman", "scotsman.com", "en", "+"),
+        ("Chronicle Live (Newcastle)", "chroniclelive.co.uk", "en", "+", "C"), ("Kent Online", "kentonline.co.uk", "en", "+", "C"),
+        ("Nottingham Post", "nottinghampost.com", "en", "+", "C"), ("Leicester Mercury", "leicestermercury.co.uk", "en", "+", "C"),
+        ("The Star (Sheffield)", "thestar.co.uk", "en", "+", "C"), ("The Northern Echo", "thenorthernecho.co.uk", "en", "+", "C"),
+        ("Eastern Daily Press", "edp24.co.uk", "en", "+", "C"), ("Express & Star (West Midlands)", "expressandstar.com", "en", "+", "C"),
+        ("The Irish News (Belfast)", "irishnews.com", "en", "+", "C"), ("The National (Écosse)", "thenational.scot", "en", "+", "C"),
+        ("Press and Journal (Aberdeen)", "pressandjournal.co.uk", "en", "+", "C")],
+ "CA": [("Toronto Sun", "torontosun.com", "en", "+", "C"), ("The Hamilton Spectator", "thespec.com", "en", "+", "C"),
+        ("London Free Press", "lfpress.com", "en", "+", "C"), ("Regina Leader-Post", "leaderpost.com", "en", "+", "C"),
+        ("Le Droit (Outaouais)", "ledroit.com", "fr", "+", "C"), ("Le Nouvelliste (Trois-Rivières)", "lenouvelliste.ca", "fr", "+", "C"),
+        ("Cabin Radio (Territoires du Nord-Ouest)", "cabinradio.ca", "en", "+", "C"), ("Yukon News", "yukon-news.com", "en", "+", "C"),
+        ("SaltWire (Atlantique)", "saltwire.com", "en", "+", "C")],
+}
+for _iso, _items in AJOUTS_V160.items():
+    _known = {o[1] for o in O.get(_iso, [])}
+    O.setdefault(_iso, []).extend(o for o in _items if o[1] not in _known)
+
 if __name__ == "__main__":
     out = {"_comment": ("Médias de référence par pays, interrogés via Google News (site:). Généré par "
                         "tools/outlets_src.py – modifiez ce fichier-là puis relancez-le. Chaque entrée : "
