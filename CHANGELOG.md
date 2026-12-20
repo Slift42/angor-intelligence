@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.164 – Correctifs : jeu de démonstration et bouton « Effacer les notifications »
+
+**Utilisateur.** Correctifs : le jeu de démonstration « 4 plateaux » (et le bouton « Charger le catalogue type » des scénarios) n'échoue plus sur « All object keys must match » ; le bouton « Effacer les notifications » est désormais toujours visible dans la Veille (grisé s'il n'y a rien à effacer), reste visible quand la barre d'onglets défile, et remet aussi à zéro la pastille de « Mes analyses ».
+
+**Développeur.** AngorAnticipation.patternRows : mêmes colonnes pour chaque ligne envoyée à ops_patterns (effect par défaut « demande ») ; coordination-demo.js et seedCatalog l'utilisent. app.js : clés « p: » pour les événements près des sites, bouton toujours rendu dans la Veille, position sticky. Test test_demo_et_bouton_notifications_v0164.
+
 ## v0.163 – Sources : chaînes YouTube et Telegram pour les zones peu couvertes
 
 **Utilisateur.** Réseaux pour les zones peu couvertes : trois chaînes YouTube d'information mises à l'essai (Dawn News au Pakistan, TOLOnews en Afghanistan, Burkina Info) et canal Telegram d'Addis Standard corrigé (le bon nom est AddisstandardEng).

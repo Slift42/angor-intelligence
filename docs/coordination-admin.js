@@ -316,7 +316,7 @@
   async function seedCatalog() {
     const D = (window.AngorAnticipation || {}).DEFAULT_PATTERNS || [];
     const fs = [...new Set([...(((S.org.settings || {}).families) || []), ...D.map(p => p.family)])];
-    await A.rest('ops_patterns?on_conflict=org_id,code', { method: 'POST', body: D.map(p => Object.assign({ org_id: S.org.id }, p)), headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' } });
+    await A.rest('ops_patterns?on_conflict=org_id,code', { method: 'POST', body: window.AngorAnticipation.patternRows(D, S.org.id), headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' } });
     await A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { settings: Object.assign({}, S.org.settings || {}, { families: fs }) } });
   }
   async function saveSettings(st) { await A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { settings: st } }); }
