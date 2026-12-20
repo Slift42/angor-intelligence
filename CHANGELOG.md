@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.146 – Onglet Organisation en quatre sections, interrupteur d'anticipation
+
+**Utilisateur.** Réglages, onglet Organisation & e-mails : le long formulaire est rangé en **quatre sections** titrées avec une icône : Identité · Veille Angor · Anticipation automatique et e-mails · Dossiers et fil de discussion. L'anticipation automatique devient un **interrupteur** ; liste générale et langue des e-mails sont côte à côte ; les explications détaillées sur les e-mails passent sous « En savoir plus sur les e-mails ». Rien ne change dans ce qui est enregistré.
+
+**Développeur.** `docs/coordination-admin.js` (`renderOrg`) : mêmes identifiants de champs, `<fieldset class="sec">` ; styles `form.secs`, `fieldset.sec`, `label.sw` (interrupteur CSS sur une vraie case à cocher, `role=switch`), `details.more` dans `docs/account.css`. Test : `test_organisation_en_sections_v0146`.
+
 ## v0.145 – Finitions : en-tête de l'organisation, barre d'enregistrement, états vides
 
 **Utilisateur.** Finitions graphiques des deux pages d'administration : **en-tête de l'organisation** avec ses initiales et ses chiffres clés en pastilles (dossiers ouverts, signaux nouveaux en rouge, plateaux actifs ; membres et anticipation dans les Réglages). Onglet Organisation & e-mails : dès qu'un champ change, une **barre « Modifications non enregistrées »** glisse en bas de l'écran (Annuler · Enregistrer) et le navigateur prévient avant de quitter la page. Équipe & droits : une ligne modifiée est teintée et son bouton Enregistrer pulse. **États vides** encadrés avec une icône ; en-tête compact sur téléphone (titre abrégé, boutons sur une ligne). Pluriels justes en anglais (« 0 open cases », « 1 country »).
