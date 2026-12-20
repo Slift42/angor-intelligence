@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.160 – Sources : presse locale des 13 pays les moins couverts
+
+**Utilisateur.** Couverture pilotée : les 13 pays suivis les moins couverts (Iran, Mali, Burkina Faso, Cameroun, Chine, Afghanistan, Éthiopie, Australie, Irlande, Niger, Pakistan, Royaume-Uni, Canada) gagnent 100 médias locaux, régionaux et d'enquête, dans leurs langues (persan, pachto, ourdou, chinois, amharique, français, anglais). 1 829 médias surveillés au total.
+
+**Développeur.** tools/outlets_src.py : AJOUTS_V160 (pays tirés de data/couverture.js du 20/12) ; médias d'État cotés D, médias de belligérant exclus (test) ; press_outlets.json, aide, help.html, registre des licences régénérés. Test test_presse_pays_moins_couverts_v0160.
+
 ## v0.159 – Sources : alertes des ambassades et médias spécialisés (crime, conflits, maritime, cyber)
 
 **Utilisateur.** Nouvelles sources de sûreté, au-delà de la météo : les alertes de sécurité des ambassades des États-Unis dans 86 pays (manifestations annoncées, menaces, couvre-feux, épidémies), placées sur le pays concerné, et sept médias spécialisés : InSight Crime en anglais et en espagnol (crime organisé, Amériques), The Defense Post et Long War Journal (conflits, groupes armés), gCaptain et The Maritime Executive (sûreté maritime), The Record (cyberattaques). Les alertes cyber nationales (CISA, CERT-FR) restent sans pays, comme décidé.

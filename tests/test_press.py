@@ -458,3 +458,16 @@ def test_gnews_ameriques_asie_v0158():
     assert ("CA", "fr-CA") in pairs
     assert all(e in g.EDITIONS for _, e in pairs)
     assert len(set(g.COUNTRIES)) == len(g.COUNTRIES)
+
+
+def test_presse_pays_moins_couverts_v0160():
+    """v0.160 : couverture pilotée – les 13 pays suivis les moins couverts au 20/12 gagnent de la presse locale."""
+    import json
+    from pathlib import Path
+    c = json.loads((Path(__file__).resolve().parents[1] / "config" / "press_outlets.json").read_text(encoding="utf-8"))["countries"]
+    mini = {"IR": 18, "ML": 15, "BF": 17, "CM": 15, "CN": 21, "AF": 15, "ET": 15, "AU": 20, "IE": 12, "NE": 13,
+            "PK": 21, "GB": 28, "CA": 32}
+    for iso, n in mini.items():
+        assert len(c[iso]) >= n, (iso, len(c[iso]))
+    banned = {"tasnimnews.com", "farsnews.ir", "sepahnews.com", "mashreghnews.ir"}   # médias de belligérant
+    assert not banned & {o[1] for o in c["IR"]}
