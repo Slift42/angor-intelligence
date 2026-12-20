@@ -9,6 +9,11 @@
   'use strict';
   const A = window.AngorAccount, AP = window.AngorProviders;
   const $ = s => document.querySelector(s);
+  const setBrand = t => {   // v0.150 : garde le logo devant le titre
+    const b = $('#brand'); if (!b) return;
+    let n = [...b.childNodes].find(x => x.nodeType === 3); if (!n) { n = document.createTextNode(''); b.appendChild(n); }
+    n.textContent = t;
+  };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   try { const th = JSON.parse(localStorage.getItem('vs-theme')); if (th) document.documentElement.dataset.theme = th; } catch (e) { /* */ }
   const cn = c => (window.AngorLang === 'en' ? c.name_en || c.name_fr : c.name_fr) || '';
@@ -91,7 +96,7 @@
       A.rest(`provider_requests?provider_id=eq.${P.id}&select=*&order=created_at.desc`).catch(() => [])]);
   }
   function renderCreate() {
-    $('#brand').textContent = 'Mon espace prestataire';
+    setBrand('Mon espace prestataire');
     main.innerHTML = `<div class="card"><h2>Créer ma fiche prestataire</h2><div id="m"></div>
       <p>Votre fiche reste un <strong>brouillon invisible</strong> tant que vous ne la soumettez pas à l'annuaire. Vous pourrez la compléter à votre rythme.</p>
       <form id="f-new" class="row"><input class="i" name="name" required minlength="2" maxlength="120" placeholder="Nom commercial" value="${esc(me.organization || '')}" style="max-width:360px">
@@ -144,7 +149,7 @@
     return ['missing', 'manquant'];
   }
   function renderEditor() {
-    $('#brand').textContent = 'Mon espace prestataire';
+    setBrand('Mon espace prestataire');
     state.countries = (P.countries || []).slice();
     const c = P.contacts || {}, g = P.guarantees || {};
     const groups = Object.keys(GROUPS).map(gk => `<fieldset class="pv-group"><legend>${esc((window.AngorPick || (o => o && o.fr))(GROUPS[gk]))}</legend>${Object.entries(CATS).filter(([, v]) => v.group === gk)
@@ -322,7 +327,7 @@
     const already = rv.some(r => r.author_id === me.id);
     const photos = (p.media || []).filter(m => m.type === 'photo'), videos = (p.media || []).filter(m => m.type === 'video');
     const lic = (g.licences || []).concat(g.certifications || []);
-    $('#brand').textContent = p.name;
+    setBrand(p.name);
     document.title = p.name + ' – Angor Intelligence';
     main.innerHTML = `
     <div class="card"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2 style="margin:0 0 6px">${esc(p.name)}</h2>

@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.150 – Charte Cartographe : couleurs, logo, typographies
+
+**Utilisateur.** Tout le site passe à la charte **Cartographe** retenue : clair = papier (#F3EFE6) et encre (#14171C), sombre = fond encre et texte papier, comme la maquette ; vermillon (#C8452C, #E0613F en sombre) pour le logo, sarcelle (#2F5D62, #8FBFC0 en sombre) pour les liens et actions, ocre pour les avertissements. **Nouveau logo** (le A en courbes de niveau, barre et point géodésique vermillon) dans l'en-tête de chaque page, devant le titre ; nouvelles icônes d'application et favicon. **Typographies** : Newsreader pour les titres et le nom de chaque page, Inter pour le texte, JetBrains Mono pour les données ; toujours hébergées sur angor.fr (aucun appel à Google Fonts). Couleurs de la barre du navigateur et de l'application installée mises à jour.
+
+**Développeur.** Nouveau `docs/brand.css` (jetons de marque, logo `.logo-mark` en SVG en ligne qui suit la couleur du texte, titres h1/h2 en serif), chargé en dernier sur les 26 pages. Jetons de couleur et de police remplacés dans `app.css`, `account.css`, `legal.css`, `report.css`, `dossier.css` et les styles des pages d'aide et de méthode (correspondance ancienne → nouvelle couleur, blocs clair et sombre séparés). `docs/vendor/fonts` : Newsreader, Inter, JetBrains Mono (@fontsource, OFL) à la place d'Instrument Sans/Serif et IBM Plex Mono (supprimées). `docs/icons` : `logo.svg` et PNG régénérés. Service worker `angor-v16`. Export PNG de la carte des risques : polices de la charte. Tests : `tests/test_charte.py`.
+
 ## v0.149 – Une infobulle par intitulé : onglet Scénarios allégé
 
 **Utilisateur.** Réglages, onglet Scénarios & plan de réponse : chaque intitulé n'a plus qu'**une seule infobulle par onglet**, sur sa première apparition (le premier scénario). Les 17 scénarios répétaient les mêmes 15 bulles : l'onglet passe de 268 à 27 icônes « i ». Même règle partout (onglet ou fenêtre ouverte) ; chaque risque de la matrice Angor garde sa propre bulle. Vérifié : aucune bulle conservée n'est cachée dans une section repliée.

@@ -1,0 +1,25 @@
+/* Angor Intelligence – charte « Cartographe » (v0.150), commune à toutes les pages.
+   Chargée en dernier dans <head> : complète les jetons de chaque feuille (papier / encre) sans les remplacer.
+   Clair : papier #F3EFE6, encre #14171C, vermillon #C8452C, sarcelle #2F5D62.
+   Sombre : fond encre #14171C, texte papier #F3EFE6, vermillon éclairci #E0613F, sarcelle claire #8FBFC0. */
+:root { --brand-red: #C8452C; --brand-teal: #2F5D62; --brand-ochre: #B8862F; --paper: #F3EFE6; --ink-brand: #14171C;
+  --serif: "Newsreader", "Iowan Old Style", Georgia, serif; --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --contour: rgba(47, 93, 98, .22); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --brand-red: #E0613F; --brand-teal: #8FBFC0; --contour: rgba(143, 191, 192, .14); } }
+:root[data-theme="dark"] { --brand-red: #E0613F; --brand-teal: #8FBFC0; --contour: rgba(143, 191, 192, .14); }
+::selection { background: color-mix(in srgb, var(--brand-red) 22%, transparent); }
+
+/* Logo : le A en courbes de niveau, la barre et le point géodésique vermillon. Le trait suit la couleur du texte. */
+.logo-mark { width: 24px; height: 24px; flex: none; color: var(--ink); overflow: visible; }
+.logo-mark .lm-i { fill: none; stroke: currentColor; stroke-linejoin: round; }
+.logo-mark .lm-r { stroke: var(--brand-red); stroke-linecap: round; }
+.logo-mark .lm-d { fill: var(--brand-red); }
+header.top .brand { display: inline-flex; align-items: center; gap: 9px; min-width: 0; overflow: hidden; white-space: nowrap;
+  font-family: var(--serif); font-weight: 600; font-size: 18px; letter-spacing: -.01em; }
+header.top .brand .logo-mark { width: 24px; height: 24px; }
+@media (max-width: 600px) { header.top .brand { font-size: 15px; gap: 6px; } header.top .brand .logo-mark { width: 20px; height: 20px; } }
+
+/* Titres en Newsreader (le contraste serif / sans sépare l'analyse de l'information) */
+h1, h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; }
+h1 { font-weight: 600; }
+code, kbd, .mono { font-family: var(--mono); }

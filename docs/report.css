@@ -1,6 +1,6 @@
 /* Angor Intelligence – rapport pays (écran + impression A4) */
-:root { --ink: #111B27; --ink-2: #3E4C5B; --muted: #6B7886; --line: #DDE3E8; --navy: #13263D; --bg: #EEF1F4;
-  --font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace; }
+:root { --ink: #14171C; --ink-2: #3B3A36; --muted: #6A655B; --line: #DDD5C5; --navy: #14171C; --bg: #EFEADF;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; --mono: "JetBrains Mono", ui-monospace, Consolas, monospace; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 13px/1.5 var(--font); -webkit-font-smoothing: antialiased; }
 a { color: #1F5FD1; }

@@ -17,7 +17,7 @@
   const W = 1680, H = 1188;                       // A3 paysage (420 × 297 mm) à 4 px/mm
   const LV = { 1: '#CFE0D6', 2: '#93B8A8', 3: '#E8B45A', 4: '#D0663A', 5: '#7A1D2D' };
   const NODATA = '#E4E1D9', INK = '#13263D', MUTED = '#5E6B78', PAPER = '#FBFAF7', ACCENT = '#C2522B';
-  const SANS = "'Instrument Sans', Arial, Helvetica, sans-serif", SERIF = "'Instrument Serif', Georgia, serif";
+  const SANS = "'Inter', Arial, Helvetica, sans-serif", SERIF = "'Newsreader', Georgia, serif";   // v0.150 : charte Cartographe
   const SEC = new Set(['armed_conflict', 'terrorism', 'attack']);
   // zones de vigilance maritime : sélection éditoriale Angor (centre, demi-axes en degrés)
   const SEA = [
@@ -261,7 +261,7 @@
     try {
       const css = await (await fetch('vendor/fonts/fonts.css')).text(), out = [];
       for (const m of css.matchAll(/@font-face\s*{[^}]*}/g)) {
-        const block = m[0]; if (!/Instrument (Sans|Serif)/.test(block)) continue;
+        const block = m[0]; if (!/(Inter|Newsreader)'/.test(block) || /latin-ext/.test(block)) continue;   // v0.150 : polices de la charte, latin seulement (PNG plus léger)
         const u = /url\(["']?([^"')]+\.woff2)["']?\)/.exec(block); if (!u) continue;
         const buf = await (await fetch(new URL(u[1], new URL('vendor/fonts/fonts.css', location.href)))).arrayBuffer();
         let bin = ''; new Uint8Array(buf).forEach(b => { bin += String.fromCharCode(b); });

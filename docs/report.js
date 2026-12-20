@@ -767,9 +767,9 @@
       <div class="s-meta">${esc(L('Données du', 'Data as of'))} ${D.generated ? fmtDate(D.generated) : '—'}${detail() && detail().fcdo && detail().fcdo.updated ? `<br>FCDO : ${fmtDate(detail().fcdo.updated)}` : ''}</div>`;
     // pied de page du PDF (boîtes de marge @page, Chrome / Edge 131+)
     const foot = `${(D.settings || {}).product_name || 'Angor Intelligence'} · ${L('Rapport pays', 'Country report')} · ${name} · ${fmtDate(new Date())}`;
-    $('#page-style').textContent = `@page { @bottom-left { content: "${foot.replace(/"/g, '')}"; font: 7.5pt "Instrument Sans", sans-serif; color: #6E7C8C; }
-      @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt "IBM Plex Mono", monospace; color: #6E7C8C; }
-      @top-right { content: "${L('CONFIDENTIEL', 'CONFIDENTIAL')}"; font: 600 7pt "IBM Plex Mono", monospace; letter-spacing: 1.5pt; color: #B08D57; } }
+    $('#page-style').textContent = `@page { @bottom-left { content: "${foot.replace(/"/g, '')}"; font: 7.5pt "Inter", sans-serif; color: #6E7C8C; }
+      @bottom-right { content: counter(page) " / " counter(pages); font: 7.5pt "JetBrains Mono", monospace; color: #6E7C8C; }
+      @top-right { content: "${L('CONFIDENTIEL', 'CONFIDENTIAL')}"; font: 600 7pt "JetBrains Mono", monospace; letter-spacing: 1.5pt; color: #B08D57; } }
       @page :first { @bottom-left { content: none; } @bottom-right { content: none; } @top-right { content: none; } }`;
     const note = $('#analyst-note');
     if (note) note.addEventListener('input', () => store.set('vs-rep-note-' + iso, note.innerText.trim()));

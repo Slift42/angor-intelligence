@@ -1,23 +1,23 @@
 /* Angor Intelligence – interface */
 :root {
-  --bg: #F4F6F8; --surface: #FFFFFF; --surface-2: #F0F3F6; --ink: #111B27; --ink-2: #3E4C5B;
-  --muted: #6B7886; --line: #E1E6EB; --line-2: #CFD6DD;
-  --accent: #1F5FD1; --accent-soft: #E6EEFC; --navy: #13263D;
-  --sev1: #3F86C6; --sev2: #E0A21B; --sev3: #E0622B; --sev4: #B0182E;
-  --risk1: #5FA37C; --risk2: #B3C75A; --risk3: #F0BE4A; --risk4: #EA8639; --risk5: #C73E4D; --risk0: #C9D1D9;
-  --sea: #DCE4EA; --land: #F7F8F6; --land-line: #C9D1D9;
+  --bg: #F3EFE6; --surface: #FBF9F4; --surface-2: #F1ECE1; --ink: #14171C; --ink-2: #3B3A36;
+  --muted: #6A655B; --line: #E2DBCC; --line-2: #CFC6B3;
+  --accent: #2F5D62; --accent-soft: #E2ECEA; --navy: #14171C;
+  --sev1: #6F9F98; --sev2: #C9A03A; --sev3: #C66A28; --sev4: #8E1F1F;
+  --risk1: #8FB9A6; --risk2: #CFCB7E; --risk3: #E2B556; --risk4: #D27A3A; --risk5: #A93A2E; --risk0: #D6CFBF;
+  --sea: #D6E0DC; --land: #F6F2E8; --land-line: #D6CFBF;
   --shadow: 0 1px 2px rgba(17,27,39,.06), 0 8px 24px rgba(17,27,39,.08);
   --radius: 10px;
-  --font: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #0D141C; --surface: #141D27; --surface-2: #1A2531; --ink: #E7EDF3; --ink-2: #B7C3CF;
-  --muted: #8494A4; --line: #233140; --line-2: #2E3E4F;
-  --accent: #6A9BF4; --accent-soft: #1B2B45; --navy: #E7EDF3;
-  --risk0: #33414F; --risk1: #2FD08F; --risk2: #B8E04A; --risk3: #FFC93C; --risk4: #FF8C42; --risk5: #FF4D6A;
-  --sea: #0B1828; --land: #1A2536; --land-line: #2E3E52;
+  --bg: #14171C; --surface: #1C2026; --surface-2: #23282F; --ink: #F3EFE6; --ink-2: #CFC8B9;
+  --muted: #9C9586; --line: #2E333A; --line-2: #3A4048;
+  --accent: #8FBFC0; --accent-soft: #22363A; --navy: #F3EFE6;
+  --risk0: #3A4048; --risk1: #5FAE8C; --risk2: #B9BE5A; --risk3: #E6B84E; --risk4: #E8813C; --risk5: #E5544A;
+  --sea: #101317; --land: #20242A; --land-line: #383E46;
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
   color-scheme: dark;
 }
@@ -35,11 +35,8 @@ a { color: var(--accent); }
 .topbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px; padding: 0 14px;
   background: var(--surface); border-bottom: 1px solid var(--line); z-index: 1100; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 200px; }
-.brand-mark { width: 26px; height: 26px; border-radius: 7px; background: var(--navy);
-  display: grid; place-items: center; }
-.brand-mark::after { content: ""; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--bg);
-  box-shadow: 0 0 0 3px var(--navy), 0 0 0 5px var(--bg); }
-.brand-name { font-weight: 700; font-size: 15px; letter-spacing: -.01em; }
+.brand-mark { width: 28px; height: 28px; }   /* v0.150 : logo Cartographe (docs/brand.css) */
+.brand-name { font-family: var(--serif, Georgia, serif); font-weight: 600; font-size: 19px; letter-spacing: -.01em; }
 .search { position: relative; flex: 1; max-width: 460px; }
 .search input { width: 100%; height: 36px; border: 1px solid var(--line); background: var(--surface-2);
   border-radius: 8px; padding: 0 12px 0 34px; color: var(--ink); font: inherit; }
