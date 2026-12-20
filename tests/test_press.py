@@ -471,3 +471,20 @@ def test_presse_pays_moins_couverts_v0160():
         assert len(c[iso]) >= n, (iso, len(c[iso]))
     banned = {"tasnimnews.com", "farsnews.ir", "sepahnews.com", "mashreghnews.ir"}   # médias de belligérant
     assert not banned & {o[1] for o in c["IR"]}
+
+
+def test_zones_peu_couvertes_editions_et_bluesky_v0161():
+    """v0.161 : éditions Google News voisines (Sahel, Éthiopie, Cameroun, Afghanistan, Chine) et comptes Bluesky."""
+    import json
+    from pathlib import Path
+
+    from veille.connectors import gnews as g
+    pairs = {(c, e) for c, e, _ in g.COUNTRIES}
+    for p in [("ML", "fr-SN"), ("BF", "fr-SN"), ("NE", "fr-SN"), ("CM", "en-NG"), ("ET", "en-KE"), ("AF", "en-PK"), ("CN", "zh-CN")]:
+        assert p in pairs, p
+    assert len(set(g.COUNTRIES)) == len(g.COUNTRIES)
+    src = json.loads((Path(__file__).resolve().parents[1] / "config" / "sources.json").read_text(encoding="utf-8"))["sources"]
+    acc = {a["handle"]: a for s in src if s["type"] == "bluesky" for a in s["accounts"]}
+    for h in ("zantimes.bsky.social", "thekhorasandiary.bsky.social", "irishtimes.com", "smh.com.au", "theglobeandmail.com"):
+        assert acc[h]["candidate"] is True, h
+    assert len(acc) == sum(len(s["accounts"]) for s in src if s["type"] == "bluesky")   # aucun doublon

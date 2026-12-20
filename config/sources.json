@@ -1913,6 +1913,77 @@
           "reliability": "B",
           "country": "AU",
           "candidate": true
+        },
+        {
+          "handle": "zantimes.bsky.social",
+          "lang": "en",
+          "label": "Zan Times (Afghanistan)",
+          "reliability": "B",
+          "country": "AF",
+          "candidate": true
+        },
+        {
+          "handle": "theafghantimes.com",
+          "lang": "en",
+          "label": "The Afghan Times",
+          "reliability": "C",
+          "country": "AF",
+          "candidate": true
+        },
+        {
+          "handle": "thekhorasandiary.bsky.social",
+          "lang": "en",
+          "label": "The Khorasan Diary (Pakistan, Afghanistan)",
+          "reliability": "C",
+          "country": "PK",
+          "candidate": true
+        },
+        {
+          "handle": "amnestysasia.bsky.social",
+          "lang": "en",
+          "label": "Amnesty International South Asia",
+          "reliability": "B",
+          "candidate": true
+        },
+        {
+          "handle": "hongkongfp.com",
+          "lang": "en",
+          "label": "Hong Kong Free Press",
+          "reliability": "B",
+          "country": "HK",
+          "candidate": true
+        },
+        {
+          "handle": "irishtimes.com",
+          "lang": "en",
+          "label": "The Irish Times",
+          "reliability": "B",
+          "country": "IE",
+          "candidate": true
+        },
+        {
+          "handle": "thejournal.ie",
+          "lang": "en",
+          "label": "TheJournal.ie",
+          "reliability": "B",
+          "country": "IE",
+          "candidate": true
+        },
+        {
+          "handle": "smh.com.au",
+          "lang": "en",
+          "label": "The Sydney Morning Herald",
+          "reliability": "B",
+          "country": "AU",
+          "candidate": true
+        },
+        {
+          "handle": "theglobeandmail.com",
+          "lang": "en",
+          "label": "The Globe and Mail",
+          "reliability": "B",
+          "country": "CA",
+          "candidate": true
         }
       ]
     },
