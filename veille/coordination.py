@@ -168,7 +168,8 @@ TXT = {
            "fb_text": "Votre retour ({lst}, 10 secondes, sans connexion) :", "fb_html": "<b>Votre retour</b> ({lst}, 10 secondes, sans connexion) :",
            "fb_note": "Le lien ouvre une page où vous confirmez et indiquez l'impact constaté. Il reste valable 30 jours.",
            "legal": "Outil d'aide à la décision – informations non exhaustives, à vérifier.",
-           "verdicts": {"acted": "Utile, on a agi", "known": "Déjà su", "irrelevant": "Pas pertinent"}, "general": "liste générale"},
+           "verdicts": {"acted": "Utile – actions engagées en conséquence", "known": "Déjà connu – actions déjà engagées",   # v0.155
+                        "irrelevant": "Non pertinent – à prendre en compte pour les prochaines pré-alertes"}, "general": "liste générale"},
     "en": {"pre": "⚠️ Pre-alert · {org}", "capa": " (drop in our capacity)",
            "from": "From {d:%d/%m at %H:%M} (Paris time) · clues {s:g} / {t:g}", "clues": "Clues:",
            "why": "Why:", "impact": "Estimated impact:", "gap": ", shortfall ≈ {g} calls / 30 min", "covered": ", covered",
@@ -181,7 +182,8 @@ TXT = {
            "fb_text": "Your feedback ({lst}, 10 seconds, no login):", "fb_html": "<b>Your feedback</b> ({lst}, 10 seconds, no login):",
            "fb_note": "The link opens a page where you confirm and give the impact observed. It stays valid for 30 days.",
            "legal": "Decision-support tool – information not exhaustive, to be checked.",
-           "verdicts": {"acted": "Useful, we acted", "known": "Already knew", "irrelevant": "Not relevant"}, "general": "general list"},
+           "verdicts": {"acted": "Useful – Actions have been taken accordingly", "known": "Already known – Actions were already taken",
+                        "irrelevant": "Not relevant – Take into consideration for the next forecast alert"}, "general": "general list"},
 }
 _EN = None
 
@@ -380,21 +382,11 @@ def email_content(org, r, list_name, token, test=False, lang="fr"):
     lang = "en" if lang == "en" else "fr"
     main = test_message(org, list_name, lang) if test else message(org, r, lang)
     subject = T["t_subject"] if test else T["subject"].format(name=to_en(r["name"]) if lang == "en" else r["name"])[:180]
-    suffix = "&lang=en" if lang == "en" else ""
-    links = [(v, T["verdicts"][v], f"{SITE}/retour.html?t={token}&v={v}{suffix}") for v, _ in VERDICTS] if token else []
-    text = main
-    if links:
-        text += "\n\n" + T["fb_text"].format(lst=list_name) + "\n" + "\n".join(f"• {label} : {url}" for _, label, url in links)
-    text += "\n\n" + T["legal"]
+    from . import mail_style as M   # v0.153 : charte ; v0.155 : bloc de retour commun (réponses, note 1-10, commentaire)
+    fb_text, fb_html = M.feedback(token, lang, T["verdicts"], SITE, list_name) if token else ("", "")
+    text = main + ("\n\n" + fb_text if fb_text else "") + "\n\n" + T["legal"]
     body = "<br>".join(escape(line) for line in main.split("\n"))
-    from . import mail_style as M   # v0.153 : e-mail aux couleurs de la charte (import local, comme brief_mail)
-    buttons = "".join(f'<a href="{escape(url)}" style="display:inline-block;margin:4px 6px 4px 0;padding:9px 14px;'
-                      f'border-radius:6px;background:{M.VERDICT.get(v, M.INK)};'
-                      f'color:#fff;text-decoration:none;font-weight:600">{escape(label)}</a>' for v, label, url in links)
-    inner = (f'<div>{body}</div>'
-             + (f'<p style="margin:18px 0 6px">{T["fb_html"].format(lst=escape(list_name))}</p>'
-                f'<p>{buttons}</p><p style="{M.NOTE}">{escape(T["fb_note"])}</p>' if links else "")
-             + f'<p style="{M.SMALL}">{escape(T["legal"])}</p>')
+    inner = f'<div>{body}</div>{fb_html}<p style="{M.SMALL};margin-top:14px">{escape(T["legal"])}</p>'
     kicker = ("Essai" if lang == "fr" else "Test") if test else ("Pré-alerte" if lang == "fr" else "Pre-alert")
     html_doc = M.shell(inner, lang, kicker)
     return subject, text, html_doc

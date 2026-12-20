@@ -85,7 +85,7 @@ def test_pre_alerte_envoyee_aux_listes_avec_lien_de_retour(smtp):
     text = msg.get_body(("plain",)).get_content()
     token = re.search(r"retour\.html\?t=([\w-]+)&v=acted", text).group(1)
     assert hashlib.sha256(token.encode()).hexdigest() == fb[0]["token_hash"] and token not in str(fb)
-    assert "Pas pertinent" in msg.get_body(("html",)).get_content()
+    assert "Non pertinent – à prendre en compte" in msg.get_body(("html",)).get_content()
     assert smtp.sent[1]["Bcc"] == "hab@centre.fr"
 
 

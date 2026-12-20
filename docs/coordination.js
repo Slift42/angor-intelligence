@@ -339,7 +339,8 @@
       A.rest(`ops_signals?select=id,source,title,created_at,expected_at,evidence,status,family&org_id=eq.${o}&nature=eq.prevision&source=like.Anticipation*&created_at=gte.${since}&order=created_at.asc&limit=3000`),
       A.rest(`ops_patterns?select=code,name&org_id=eq.${o}`)]);
     let fb = [], evs = [];
-    try { fb = await A.rest(`ops_signal_feedback?select=signal_id,desk_id,verdict,impact,comment,sent_at,answered_at&org_id=eq.${o}&sent_at=gte.${since}&limit=5000`); } catch (e) { /* table pas encore créée */ }
+    try { fb = await A.rest(`ops_signal_feedback?select=signal_id,desk_id,verdict,impact,comment,relevance,sent_at,answered_at&org_id=eq.${o}&sent_at=gte.${since}&limit=5000`); }   // v0.155 : note 1-10
+    catch (e) { try { fb = await A.rest(`ops_signal_feedback?select=signal_id,desk_id,verdict,impact,comment,sent_at,answered_at&org_id=eq.${o}&sent_at=gte.${since}&limit=5000`); } catch (e2) { /* table pas encore créée */ } }
     try {   // v0.135 : alertes événements des plateaux (veille/coordination_events.py), groupées par risque
       evs = await A.rest(`ops_signals?select=id,source,title,created_at,evidence,status,family&org_id=eq.${o}&source=eq.${q('Alerte Angor')}&created_at=gte.${since}&order=created_at.asc&limit=3000`);
     } catch (e) { evs = []; }

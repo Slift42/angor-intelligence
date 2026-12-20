@@ -79,7 +79,7 @@ def test_plafond_par_passage():
 def test_email_en_anglais():
     subj, text, html = ce.content({"name": "Pilot"}, ev(1), {"code": "SUR"}, "t" * 40, "en", "https://angor.fr",
                                   {k: coordination.TXT[k]["verdicts"] for k in coordination.TXT})
-    assert subj.startswith("[Angor] Alert Attack / bombing") and "severity high" in text and "&lang=en" in text and "Useful, we acted" in html
+    assert subj.startswith("[Angor] Alert Attack / bombing") and "severity high" in text and "&lang=en" in text and "Useful – Actions have been taken accordingly" in html and "&amp;r=10" in html
 
 
 def test_page_et_rapports():
