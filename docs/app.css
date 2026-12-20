@@ -1223,3 +1223,9 @@ input[type="checkbox"]:checked, input[type="radio"]:checked { animation: vs-tick
   .tab-body:not([hidden]), details[open] > summary ~ *, .more-pop, .ms-pop, .toast, input[type="checkbox"]:checked, input[type="radio"]:checked { animation: none !important; }
   .btn, .tabs button, .subtabs button, .tabs button svg { transition: none !important; } .btn:active, .tabs button svg { transform: none !important; }
 }
+
+/* v0.152 : ornements de la charte sur la carte */
+.empty-state .box::before { content: ""; display: block; width: 34px; height: 34px; margin-bottom: 12px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 8.5L56.5 55H7.5Z' fill='none' stroke='%239C9586' stroke-width='3.4' stroke-linejoin='round'/%3E%3Cpath d='M32 25L45.5 50.5H18.5Z' fill='none' stroke='%239C9586' stroke-width='2'/%3E%3Cpath d='M16 42.5H48' stroke='%23C8452C' stroke-width='3.6' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='8' r='4' fill='%23C8452C'/%3E%3C/svg%3E") center / contain no-repeat; }
+.toast::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--brand-red, #C8452C); vertical-align: .1em; }
+.empty-state h2, .drawer h2 { font-family: var(--serif, Georgia, serif); }
