@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.163 – Sources : chaînes YouTube et Telegram pour les zones peu couvertes
+
+**Utilisateur.** Réseaux pour les zones peu couvertes : trois chaînes YouTube d'information mises à l'essai (Dawn News au Pakistan, TOLOnews en Afghanistan, Burkina Info) et canal Telegram d'Addis Standard corrigé (le bon nom est AddisstandardEng).
+
+**Développeur.** youtube.channels : 3 chaînes "candidate" ; telegram : addisstandard → AddisstandardEng (vérifié le 20/12) ; A_FAIRE_CLAUDE : bilan de la couverture pilotée et piste UCDP. Test test_reseaux_zones_peu_couvertes_v0163.
+
 ## v0.162 – Sources : presse des pays les moins dotés
 
 **Utilisateur.** Presse des pays les moins dotés : 58 médias ajoutés dans 24 pays qui en avaient 5 ou moins, d'abord là où le risque compte (Burundi, Congo, Gabon, Liberia, Sierra Leone, Togo, Mauritanie, Malawi, Zambie, Rwanda, Botswana, Namibie, Sao Tomé, Maurice, Bahreïn, Oman, Maldives, Bhoutan, Fidji, Salomon, Vanuatu), puis Malte, l'Islande et le Luxembourg. 1 887 médias surveillés au total.
