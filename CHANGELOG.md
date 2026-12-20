@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.148 – Tableaux en cartes sur téléphone
+
+**Utilisateur.** Sur téléphone (moins de 700 px), tous les tableaux du Centre de coordination et des Réglages deviennent des **cartes** : une carte par ligne, titrée par sa première colonne (le plateau, la personne, le dossier…), chaque valeur précédée de l'intitulé de sa colonne, boutons sur toute la largeur. Plus de défilement de côté pour les plateaux, les membres, les dossiers, les leviers ou la RACI. Sur les téléphones étroits, le titre de l'en-tête s'efface pour laisser la place aux boutons.
+
+**Développeur.** `docs/coord-ui.js` : `cardify()` pose `data-label` (intitulé traduit, sans l'icône d'infobulle) sur chaque cellule des `table.t` et ajoute la classe `cardy` ; un `MutationObserver` traite les tableaux ajoutés plus tard ; classe `no-cards` pour exclure un tableau. CSS dans `docs/account.css`. Test : `test_tableaux_en_cartes_sur_telephone_v0148`.
+
 ## v0.147 – Onglet « Ajouter un signal »
 
 **Utilisateur.** Centre de coordination : « Signaler un fait » et « Événements Angor à importer » deviennent un seul onglet **Ajouter un signal**, avec deux modes en tête : **Depuis la carte Angor** (avec le nombre d'événements à importer) et **Saisir un fait**. S'il y a des événements à importer, l'onglet s'ouvre sur la carte ; sinon sur la saisie. Les anciens liens (#angor, #manual) et les pastilles du logigramme ouvrent le bon mode. La barre d'onglets passe de 7 à 6 onglets.

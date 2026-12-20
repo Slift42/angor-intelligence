@@ -316,3 +316,12 @@ def test_ajouter_un_signal_v0147():
     assert "manual: 'Signaler un fait'" not in co and "angor: 'Événements Angor à importer'" not in co
     assert "else if (ADD_MODES[h]) { S.tab = 'add'; S.addMode = h; }" in co   # anciens liens
     assert "function renderAngor(box)" in co and "function renderManual(box)" in co
+
+
+def test_tableaux_en_cartes_sur_telephone_v0148():
+    root = Path(__file__).resolve().parents[1]
+    ui = (root / "docs" / "coord-ui.js").read_text(encoding="utf-8")
+    assert "function cardify(" in ui and "new MutationObserver" in ui and "data-label" in ui
+    assert "querySelectorAll('button, .tip')" in ui      # l'icône d'infobulle n'entre pas dans l'intitulé
+    css = (root / "docs" / "account.css").read_text(encoding="utf-8")
+    assert "table.t.cardy td::before { content: attr(data-label)" in css
