@@ -285,3 +285,16 @@ def test_animations_legeres_v0144():
     assert ".tab-body:not([hidden]) { animation: vs-rise" in app
     # chaque feuille coupe ses animations pour qui les a désactivées dans son système
     assert acc.rstrip().endswith("}") and acc.count("prefers-reduced-motion") >= 2 and app.count("prefers-reduced-motion") >= 2
+
+
+def test_finitions_v0145():
+    root = Path(__file__).resolve().parents[1]
+    ui = (root / "docs" / "coord-ui.js").read_text(encoding="utf-8")
+    assert "function hero(" in ui and "function savebar(" in ui and "window.onbeforeunload" in ui
+    ad = (root / "docs" / "coordination-admin.js").read_text(encoding="utf-8")
+    assert "window.AngorFlow.savebar($('#f-o')" in ad and "tr.classList.add('dirty')" in ad
+    for f in ("coordination.js", "coordination-admin.js"):
+        js = (root / "docs" / f).read_text(encoding="utf-8")
+        assert "window.AngorFlow.hero(S.org.name" in js and "const PL = k =>" in js, f
+    css = (root / "docs" / "account.css").read_text(encoding="utf-8")
+    assert ".savebar {" in css and ".hero {" in css and ".empty::before" in css

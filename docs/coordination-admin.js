@@ -65,6 +65,7 @@
     S.org = S.orgs.find(x => x.id === S.org.id) || S.org;
   }
 
+  const PL = k => window.AngorLang === 'en' ? k !== 1 : k > 1;   // v0.145 : pluriel selon la langue
   /* ------------------------------------------------ v0.143 : les onglets deviennent les 5 étapes de la mise en place */
   function setupSteps() {
     const st = S.org.settings || {}, act = S.desks.filter(d => d.active !== false);
@@ -74,20 +75,24 @@
     return window.AngorFlow.stepper([
       { tab: 'org', icon: 'org', title: TABS.org, done: !!st.auto_anticipation && (st.alert_emails || []).length > 0,
         status: st.auto_anticipation ? ((st.alert_emails || []).length ? tr('anticipation active') : tr('liste générale vide')) : tr('anticipation coupée') },
-      { tab: 'members', icon: 'team', title: TABS.members, done: S.members.length > 1, status: `${S.members.length} ${tr(S.members.length > 1 ? 'membres' : 'membre')}` },
+      { tab: 'members', icon: 'team', title: TABS.members, done: S.members.length > 1, status: `${S.members.length} ${tr(PL(S.members.length) ? 'membres' : 'membre')}` },
       { tab: 'desks', icon: 'desk', title: TABS.desks, done: act.length > 0 && withMail === act.length,
-        status: act.length ? `${act.length} ${tr(act.length > 1 ? 'plateaux' : 'plateau')} · ${withMail} ${tr('avec e-mails')}` : tr('aucun plateau') },
-      { tab: 'risks', icon: 'risk', title: TABS.risks, done: nb > 0 || pick > 0, status: `${nb} ${tr(nb > 1 ? 'bundles' : 'bundle')}` },
+        status: act.length ? `${act.length} ${tr(PL(act.length) ? 'plateaux' : 'plateau')} · ${withMail} ${tr('avec e-mails')}` : tr('aucun plateau') },
+      { tab: 'risks', icon: 'risk', title: TABS.risks, done: nb > 0 || pick > 0, status: `${nb} ${tr(PL(nb) ? 'bundles' : 'bundle')}` },
       { tab: 'dispositif', icon: 'plan', title: TABS.dispositif, done: S.patterns.length > 0 && S.levers.length > 0,
-        status: `${S.patterns.length} ${tr(S.patterns.length > 1 ? 'scénarios' : 'scénario')} · ${S.levers.length} ${tr(S.levers.length > 1 ? 'leviers' : 'levier')}` }],
+        status: `${S.patterns.length} ${tr(PL(S.patterns.length) ? 'scénarios' : 'scénario')} · ${S.levers.length} ${tr(PL(S.levers.length) ? 'leviers' : 'levier')}` }],
       S.tab, 'Mise en place de la Coordination');
   }
 
   /* ------------------------------------------------ cadre */
   function render() {
     if (!S.org) return renderNoOrg();
-    main.innerHTML = `<div class="card"><div class="orgbar"><div><h1>${esc(S.org.name)}</h1>
-        <span class="hint">Préfixe des dossiers : ${esc(S.org.case_prefix)} · ${S.members.length} membre(s) · ${S.desks.filter(d => d.active).length} plateau(x) actif(s)</span></div>
+    const nAct = S.desks.filter(d => d.active).length;
+    main.innerHTML = `<div class="card"><div class="orgbar">${window.AngorFlow ? window.AngorFlow.hero(S.org.name, [   // v0.145
+          { n: S.members.length, label: PL(S.members.length) ? 'membres' : 'membre' }, { n: nAct, label: PL(nAct) ? 'plateaux actifs' : 'plateau actif' },
+          { n: (S.org.settings || {}).auto_anticipation ? '✓' : '—', label: 'anticipation automatique', tone: (S.org.settings || {}).auto_anticipation ? 'ok' : '' }],
+          `${esc((window.AngorTr || (x => x))('Préfixe des dossiers'))}${EN() ? ':' : ' :'} ${esc(S.org.case_prefix)}`)
+        : `<div><h1>${esc(S.org.name)}</h1><span class="hint">Préfixe des dossiers : ${esc(S.org.case_prefix)} · ${S.members.length} membre(s) · ${nAct} plateau(x) actif(s)</span></div>`}
         <div class="row">${S.orgs.length > 1 ? `<select class="i" id="org" aria-label="Organisation" style="width:auto">${S.orgs.map(o => `<option value="${esc(o.id)}" ${o.id === S.org.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select>` : ''}
         ${S.me.role === 'admin' ? '<button class="btn small" id="new-org">Nouvelle organisation</button>' : ''}</div></div></div>
       ${setupSteps()}
@@ -205,6 +210,7 @@
       body: { settings: Object.assign({}, S.org.settings || {}, { test_email_at: new Date().toISOString() }) } }),
       'Essai demandé : le robot l\'enverra à son prochain passage (30 minutes au plus). Rechargez la page ensuite pour voir le résultat.');
     bindZones(document, 'o-zones', 'France seulement');
+    if (window.AngorFlow) window.AngorFlow.savebar($('#f-o'), () => render());   // v0.145
     bindShares();
     $('#seed').onclick = ev => { let r; act(ev.target, async () => { r = await A.rpc('ops_seed_org', { p_org: S.org.id }); }).then(() => r && msg(r, 'ok')); };
   }
@@ -232,6 +238,7 @@
       act(ev.submitter, () => A.rpc('ops_add_member', { p_org: S.org.id, p_email: $('#a-mail').value, p_role: $('#a-role').value, p_function: $('#a-func').value }), 'Membre ajouté.');
     };
     S.members.forEach((m, i) => bindMulti(document, 'm-dk-' + i, 'tous les plateaux'));
+    $('#body').querySelectorAll('tr[data-u]').forEach(tr => { const on = () => tr.classList.add('dirty'); tr.addEventListener('input', on); tr.addEventListener('change', on); });   // v0.145
     $('#body').querySelector('tbody') && ($('#body').querySelector('tbody').onclick = ev => {
       const b = ev.target.closest('button'); if (!b) return;
       const tr = b.closest('tr'), u = tr.dataset.u, path = `ops_members?org_id=eq.${q(S.org.id)}&user_id=eq.${q(u)}`;
@@ -399,8 +406,8 @@
       const via = {}; z.regions.forEach(r => ((Z().regions.find(x => x.id === r) || {}).countries || []).forEach(c => { via[c] = via[c] || regionName(r); }));
       el.querySelectorAll('label[data-c]').forEach(l => { const v = via[l.dataset.c]; l.classList.toggle('inc', !!v); l.querySelector('.ms-via').textContent = v ? ' · ' + (EN() ? 'included: ' : 'inclus : ') + v : ''; });
       const names = [...z.regions.map(regionName), ...z.countries.map(countryName)];
-      el.querySelector('[data-sum]').textContent = names.length ? (names.length > 3 ? names.slice(0, 3).join(', ') + ` +${names.length - 3}` : names.join(', ')) + ` · ${n} ${EN() ? 'countries' : 'pays'}` : tr(none);
-      el.querySelector('[data-count]').textContent = n ? `${n} ${EN() ? 'countries covered' : 'pays couverts'}` : '';
+      el.querySelector('[data-sum]').textContent = names.length ? (names.length > 3 ? names.slice(0, 3).join(', ') + ` +${names.length - 3}` : names.join(', ')) + ` · ${n} ${EN() ? (n === 1 ? 'country' : 'countries') : 'pays'}` : tr(none);
+      el.querySelector('[data-count]').textContent = n ? `${n} ${EN() ? (n === 1 ? 'country covered' : 'countries covered') : (n === 1 ? 'pays couvert' : 'pays couverts')}` : '';
     };
     el.addEventListener('change', sum); sum();
     el.querySelector('[data-clear]').onclick = () => { el.querySelectorAll('input[type=checkbox]').forEach(x => { x.checked = false; }); sum(); el.dispatchEvent(new Event('input', { bubbles: true })); };

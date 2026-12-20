@@ -2600,5 +2600,16 @@
  "scénarios": "scenarios",
  "leviers": "levers",
  "levier": "lever",
- "Apprendre": "Learn"
+ "Apprendre": "Learn",
+ "Modifications non enregistrées": "Unsaved changes",
+ "anticipation automatique": "automatic anticipation",
+ "dossier ouvert": "open case",
+ "dossiers ouverts": "open cases",
+ "plateau actif": "active desk",
+ "plateaux actifs": "active desks",
+ "signal nouveau": "new signal",
+ "signaux nouveaux": "new signals",
+ "votre rôle": "your role",
+ "country covered": "country covered",
+ "pays couvert": "country covered"
 }
