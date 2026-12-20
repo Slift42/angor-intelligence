@@ -126,6 +126,14 @@ COUNTRIES = [
     # v0.25 : éditions et mots-clés dans la langue du pays (veille/langs.py)
     ("CZ", "cs-CZ", None), ("SK", "sk-SK", None), ("BG", "bg-BG", None), ("SE", "sv-SE", None), ("NO", "no-NO", None),
     ("LT", "lt-LT", None), ("LV", "lv-LV", None), ("SI", "sl-SI", None), ("IN", "hi-IN", None),
+    # v0.158 « dé-franciser » : pays des Amériques et d'Asie jusque-là absents ou couverts seulement en anglais
+    ("CA", "fr-CA", None), ("CR", "es-MX", '"Costa Rica"'), ("PR", "es-MX", '"Puerto Rico"'), ("JM", "en-US", "Jamaica"),
+    ("TT", "en-US", '"Trinidad and Tobago"'), ("BZ", "en-US", "Belize"), ("GY", "en-US", "Guyana"),
+    ("SR", "en-US", "Suriname"), ("BS", "en-US", "Bahamas"), ("BB", "en-US", "Barbados"),
+    ("KZ", "ru-RU", "Казахстан"), ("UZ", "ru-RU", "Узбекистан"), ("KG", "ru-RU", "(Кыргызстан OR Киргизия)"),
+    ("TJ", "ru-RU", "Таджикистан"), ("TM", "ru-RU", "Туркменистан"), ("MN", "en-US", "Mongolia"),
+    ("KH", "en-US", "Cambodia"), ("LA", "en-US", "Laos"), ("TL", "en-US", '"Timor-Leste"'), ("BN", "en-US", "Brunei"),
+    ("MY", "en-SG", "Malaysia"), ("MM", "th-TH", "เมียนมา"),
 ]
 TITLE_SOURCE = re.compile(r"^(.*)\s+-\s+([^-]{2,60})$")
 

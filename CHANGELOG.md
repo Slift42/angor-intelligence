@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.158 – Sources : Google News étendu aux Amériques et à l'Asie
+
+**Utilisateur.** La veille Google News couvre 22 pays de plus dans les Amériques et en Asie (Costa Rica, Porto Rico, Jamaïque, Trinité-et-Tobago, Belize, Guyana, Suriname, Bahamas, Barbade, Mongolie, Cambodge, Laos, Timor oriental, Brunei…), le Québec en français et l'Asie centrale en russe, langue de sa presse locale. Les chiffres de couverture de l'aide sont mis à jour (≈ 140 pays, ≈ 1 700 médias).
+
+**Développeur.** veille/connectors/gnews.py : 22 entrées COUNTRIES (rotation 302 requêtes, 45 par collecte) ; sources.json, aide, help.html, registre des licences régénérés. Test test_gnews_ameriques_asie_v0158.
+
 ## v0.157 – Sources : presse locale des Amériques et d'Asie centrale et du Sud-Est
 
 **Utilisateur.** La presse surveillée couvre désormais beaucoup mieux les Amériques et l'Asie : 1 729 médias dans 217 pays (+90). Les États-Unis, le Canada et le Mexique gagnent leurs quotidiens régionaux, l'Amérique centrale, les Caraïbes et l'Amérique du Sud leurs journaux locaux et médias d'enquête, l'Asie centrale et l'Asie du Sud-Est leurs titres nationaux et régionaux. Les nouveaux médias n'apparaissent dans la veille qu'une fois leur flux trouvé et actif.

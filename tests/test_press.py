@@ -445,3 +445,16 @@ def test_presse_ameriques_asie_v0157():
     for iso, lst in c.items():
         doms = [o[1] for o in lst]
         assert len(doms) == len(set(doms)), iso
+
+
+def test_gnews_ameriques_asie_v0158():
+    """v0.158 : Google News couvre les Caraïbes, l'Asie centrale (en russe) et l'Asie du Sud-Est manquantes."""
+    from veille.connectors import gnews as g
+    pairs = {(c, e) for c, e, _ in g.COUNTRIES}
+    for iso in "CR PR JM TT BZ GY SR BS BB MN KH LA TL BN".split():
+        assert any(c == iso for c, _ in pairs), iso
+    for iso in "KZ UZ KG TJ TM".split():
+        assert (iso, "ru-RU") in pairs, iso
+    assert ("CA", "fr-CA") in pairs
+    assert all(e in g.EDITIONS for _, e in pairs)
+    assert len(set(g.COUNTRIES)) == len(g.COUNTRIES)
