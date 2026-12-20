@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.153 – E-mails, rapport pays et brief aux couleurs de la charte
+
+**Utilisateur.** Les documents et les e-mails passent aux couleurs de la charte. **E-mails** (pré-alertes et essais de la Coordination, synthèse quotidienne ou hebdomadaire, alertes sur vos sites, évolutions de seuils) : bandeau encre avec l'icône Angor et le nom en serif, filet vermillon, intitulé de l'envoi (PRÉ-ALERTE, ESSAI, SYNTHÈSE, ALERTE…), corps papier, gravités et boutons de retour aux teintes de la charte. **Rapport pays** : couverture encre avec le nouveau logo, filet et sur-titre vermillon, courbes de niveau en filigrane, échelle de risque et niveaux du MEAE recolorés. **Brief de mission** : logo dans l'en-tête et couleurs de la charte.
+
+**Développeur.** Nouveau `veille/mail_style.py` (`shell()`, styles en ligne, couleurs, `VERDICT`) utilisé par `brief_mail.py`, `alertes_sites.py`, `seuils.py` et `coordination.email_content` (import local). `docs/report.js`, `docs/brief.js`, `docs/dossier.css`, `docs/report.css` : palettes et logo. Test : `test_emails_et_documents_aux_couleurs_v0153`.
+
 ## v0.152 – Logo animé, écran d'ouverture et ornements de la charte
 
 **Utilisateur.** Le site prend vie aux couleurs de la charte. **Logo animé** : à l'ouverture de chaque page, le A se dessine trait par trait, puis la barre vermillon, puis le point géodésique (qui rebondit au survol). **Écran d'ouverture de la carte** : le logo se dessine avec « Angor Intelligence » pendant le chargement, puis s'efface (1,6 s au plus). **Ornements** : un trait vermillon s'allonge devant chaque titre de carte ; des courbes de niveau en filigrane dans le coin des pages ; le petit A au-dessus des liens légaux ; une icône en courbes de niveau dans les listes vides et la boîte « aucune donnée » de la carte ; un point vermillon dans les messages de la carte. **Bascule clair / sombre en fondu** sur la carte. Tout est coupé pour qui a désactivé les animations, et rien ne s'imprime.

@@ -45,3 +45,16 @@ def test_animations_et_ornements_v0152():
     idx = (DOCS / "index.html").read_text(encoding="utf-8")
     assert 'class="boot" id="boot"' in idx and 'pathLength="100"' in idx
     assert "b.classList.add('gone')" in (DOCS / "app.js").read_text(encoding="utf-8")
+
+
+def test_emails_et_documents_aux_couleurs_v0153():
+    from veille import coordination, mail_style
+    s, t, h = coordination.email_content({"name": "Pilot Centre"}, {}, "Plateau <HAB>", "tok", test=True)
+    assert h.startswith("<!doctype html>") and mail_style.RED in h and "Angor</span>" in h and "ESSAI" in h
+    assert "Plateau &lt;HAB&gt;" in h and "<HAB>" not in h                      # le nom de liste reste échappé
+    for v in ("acted", "known", "irrelevant"):
+        assert mail_style.VERDICT[v] in h
+    for f in ("brief_mail.py", "alertes_sites.py", "seuils.py"):
+        src = (DOCS.parent / "veille" / f).read_text(encoding="utf-8")
+        assert "M.shell(" in src and "#13263d" not in src, f
+    assert 'class="c-brand"><svg class="c-mark"' in (DOCS / "report.js").read_text(encoding="utf-8")
