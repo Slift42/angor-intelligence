@@ -2553,5 +2553,15 @@
  "jours. Activez « Alertes événements » dans la fenêtre d'un plateau (Réglages → Plateaux & destinataires).": "days. Turn on “Event alerts” in a desk's window (Settings → Desks & recipients).",
  "événements Angor d'un risque suivi, dans les zones d'un plateau": "Angor events of a followed risk, in a desk's zones",
  "Seuls les événements au moins aussi graves déclenchent un e-mail au plateau. « Élevée et plus » évite le bruit ; « Modérée et plus » convient à un plateau qui couvre une petite zone.": "Only events at least this severe trigger an email to the desk. “High and above” avoids noise; “Moderate and above” suits a desk covering a small area.",
- "Coché, le plateau reçoit un e-mail à chaque nouvel événement de la carte Angor d'un risque qu'il suit, dans ses zones, au-dessus du seuil de gravité. Il apparaît aussi dans les signaux à trier.": "Ticked, the desk receives an email for every new Angor map event of a risk it follows, in its zones, above the severity threshold. It also appears in the signals to sort."
+ "Coché, le plateau reçoit un e-mail à chaque nouvel événement de la carte Angor d'un risque qu'il suit, dans ses zones, au-dessus du seuil de gravité. Il apparaît aussi dans les signaux à trier.": "Ticked, the desk receives an email for every new Angor map event of a risk it follows, in its zones, above the severity threshold. It also appears in the signals to sort.",
+ "Cochez des régions Angor entières et/ou des pays un par un ; la recherche trouve les deux. Aucune case cochée : partout pour un plateau, la France seule pour l'organisation.": "Tick whole Angor regions and/or individual countries; the search finds both. Nothing ticked: everywhere for a desk, France only for the organisation.",
+ "France seulement": "France only",
+ "Les plateaux dont la personne s'occupe : un superviseur ne peut agir que sur ceux-là. Aucun coché : tous les plateaux.": "The desks this person looks after: a supervisor can only act on these. None ticked: all desks.",
+ "Les régions et pays dont les événements de la carte Angor vous sont proposés comme signaux et comptent comme indices pour l'anticipation. Cocher une région couvre tous ses pays. Les pays des zones de vos plateaux s'y ajoutent automatiquement.": "The regions and countries whose Angor map events are offered to you as signals and count as clues for anticipation. Ticking a region covers all its countries. Countries in your desks' zones are added automatically.",
+ "Pays suivis dans la veille Angor": "Countries followed in Angor monitoring",
+ "Rechercher une région ou un pays…": "Search a region or a country…",
+ "Régions puis pays": "Regions, then countries",
+ "Tout décocher": "Clear all",
+ "countries covered": "countries covered",
+ "pays couverts": "countries covered"
 }

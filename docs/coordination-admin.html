@@ -49,6 +49,16 @@
   .ms-list label { display: flex; gap: 8px; align-items: baseline; padding: 4px 6px; border-radius: 6px; cursor: pointer; font-size: 14px; }
   .ms-list label:hover { background: var(--soft); }
   .ms-list label[hidden] { display: none; }
+  /* v0.141 : zones (régions puis pays) et plateaux suivis en menus déroulants */
+  .fz { margin: 8px 0; min-width: 0; align-self: start; } .fz .ms { margin: 0; } .fz .ms > summary { min-height: 44px; }
+  .fz .ms[open] > summary { border-radius: 10px 10px 0 0; }
+  .fz .ms-p { position: absolute; left: 0; right: 0; top: 100%; z-index: 20; box-shadow: 0 14px 34px rgba(0, 0, 0, .28); }   /* par-dessus la page, sans pousser les champs voisins */
+  .ms-zones .ms-list { max-height: 300px; }
+  .ms-g { position: sticky; top: 0; z-index: 1; margin-top: 4px; padding: 6px 6px 4px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--bg); border-bottom: 1px solid var(--line); }
+  .ms-g:first-child { margin-top: 0; }
+  .ms-list label.inc { color: var(--ink-2); } .ms-list label.inc input { accent-color: var(--muted); } .ms-via { font-size: 12px; color: var(--accent); }
+  .ms-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .m-desks { min-width: 220px; } .m-desks .ms { margin: 0; } .m-desks .ms > summary { min-height: 38px; padding-block: 5px; } .m-desks .ms-l { display: none; }
   .kpi-prev { font-size: 13px; }
   .kpi-prev .bad td { color: var(--bad); }
 </style>
@@ -63,9 +73,9 @@
 <script src="account.js?v=62aee198"></script>
 <script src="coordination-anticipation.js?v=ba755070"></script>
 <script src="coordination-risks.js?v=b56859f2"></script>
-<script src="coordination-tips.js?v=778f7d8c"></script>
+<script src="coordination-tips.js?v=180c373f"></script>
 <script src="coordination-zones.js?v=6e831fb7"></script>
 <script src="coordination-kpi-import.js?v=9747fe31"></script>
-<script src="coordination-admin.js?v=cb061b32"></script>
+<script src="coordination-admin.js?v=e151ecef"></script>
 </body>
 </html>

@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.141 – Pays et plateaux suivis en menus déroulants
+
+**Utilisateur.** Réglages, onglet Organisation & e-mails : « Pays suivis dans la veille Angor » devient un **menu déroulant à choix multiples**, d'abord les **régions** Angor puis **tous les pays** (recherche commune, « Tout décocher », nombre de pays couverts). Cocher une région couvre tous ses pays ; un pays déjà compris dans une région cochée est marqué « inclus ». Le même menu remplace les deux menus Régions et Pays de la fenêtre d'un plateau. Onglet Équipe & droits : les **plateaux suivis** de chaque membre se choisissent dans un menu déroulant (recherche dès 8 plateaux), prévu pour des dizaines de plateaux. Les menus posés sur la page se ferment d'un clic ailleurs ou avec Échap.
+
+**Développeur.** `docs/coordination-admin.js` : `multiZones`, `bindZones`, `zonesChecked`, `zoneCountries`, `watchPick`. Réglages de l'organisation : `watch_regions` et `watch_countries_pick` (choix affichés) ; `watch_countries` reste la liste développée lue par le robot et la page Coordination. `veille/coordination.py` : `org_watch(st)` redéveloppe les régions (utilisé par `effective_watch`, le bilan et les alertes événements). Test : `test_zones_et_plateaux_suivis_en_menus_v0141`.
+
 ## v0.140 – 15 médias pour 11 territoires sans presse et 4 petits pays ; maladies reconnues en 8 langues de plus
 
 **Utilisateur.** Onze territoires habités n'avaient **aucun** média suivi ; ils en ont désormais au moins un :

@@ -221,7 +221,8 @@ def run_org(db, org, events, now, log, ledger=None, incidents=None):
     desks = {d["code"]: d["id"] for d in db.get(f"ops_desks?select=id,code&org_id=eq.{o}")}
     ledger = ledger if ledger is not None else _ledger(LEDGER)
     incidents = incidents if incidents is not None else fv.observed(events)
-    watch = {str(c).upper() for c in st.get("watch_countries") or ["FR"]}
+    from .coordination import org_watch   # import local : coordination importe déjà ce module
+    watch = set(org_watch(st))
     done = 0
     for s in sigs:
         if done >= MAX_PER_RUN:

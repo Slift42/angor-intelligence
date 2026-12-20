@@ -150,7 +150,7 @@
       <div class="grid2"><label class="f">Nom<input class="i" id="o-name" required maxlength="120" value="${esc(S.org.name)}"></label>
       <label class="f">Préfixe des dossiers<input class="i" id="o-prefix" required pattern="[A-Z]{2,8}" value="${esc(S.org.case_prefix)}"><span class="hint">Les dossiers seront numérotés ${esc(S.org.case_prefix)}-${new Date().getFullYear()}-001, -002…</span></label></div>
       <label class="f">Familles de perturbations (une par ligne)<textarea class="i" id="o-fam" rows="5" placeholder="Demande · météo&#10;Capacité · panne téléphonie">${esc((st.families || []).join('\n'))}</textarea></label>
-      <div class="grid2"><label class="f">Pays suivis dans la veille Angor (codes ISO séparés par des espaces)<input class="i" id="o-countries" maxlength="200" value="${esc((st.watch_countries || ['FR']).join(' '))}" placeholder="FR BE CH"></label>
+      <div class="grid2"><div class="fz">${multiZones('o-zones', 'Pays suivis dans la veille Angor', watchPick(st).regions, watchPick(st).countries)}</div>
       <label class="f">Gravité minimale des événements proposés<select class="i" id="o-sev">${[1, 2, 3, 4].map(n => `<option value="${n}" ${n === (st.watch_min_severity || 2) ? 'selected' : ''}>${n} · ${(window.AngorTr || (x => x))(['faible', 'modérée', 'élevée', 'critique'][n - 1])} ${(window.AngorTr || (x => x))('et plus')}</option>`).join('')}</select></label></div>
       <div class="card" style="background:var(--bg);margin:8px 0"><label class="desks" style="font-weight:600"><input type="checkbox" id="o-auto" ${st.auto_anticipation ? 'checked' : ''}> Anticipation automatique</label>
         <p class="hint" style="margin:4px 0">Toutes les 30 minutes, le robot d'Angor évalue les scénarios (Réglages, onglet Scénarios & plan de réponse). En cas de pré-alerte, il crée un signal d'anticipation (état B, une seule fois par scénario et par horizon) et l'envoie par e-mail aux listes ci-dessous. Rien n'est créé tant que la case n'est pas cochée.</p>
@@ -175,8 +175,8 @@
     $('#f-o').onsubmit = ev => {
       ev.preventDefault();
       const fam = $('#o-fam').value.split('\n').map(s => s.trim()).filter(Boolean);
-      const countries = $('#o-countries').value.toUpperCase().split(/[\s,;]+/).filter(c => /^[A-Z]{2}$/.test(c));
-      const settings = Object.assign({}, st, { families: fam, chat_notice: $('#o-notice').value.trim(), watch_countries: countries.length ? countries : ['FR'], watch_min_severity: +$('#o-sev').value,
+      const zr = zonesChecked(document, 'o-zones'), countries = zoneCountries(zr);   // v0.141 : régions + pays, développés pour le robot
+      const settings = Object.assign({}, st, { families: fam, chat_notice: $('#o-notice').value.trim(), watch_countries: countries.length ? countries : ['FR'], watch_regions: zr.regions, watch_countries_pick: zr.countries, watch_min_severity: +$('#o-sev').value,
         auto_anticipation: $('#o-auto').checked, alert_emails: emails($('#o-mails').value), alert_lang: $('#o-lang').value });   // listes des plateaux : fenêtre Plateau (v0.126)
       const bad = [...document.querySelectorAll('#o-mails')].reduce((n, t) => n + t.value.split(/[\s,;]+/).filter(x => x && !MAIL.test(x)).length, 0);
       $('#o-mails-msg').textContent = bad ? `${bad} adresse(s) non valable(s) ignorée(s).` : '';
@@ -185,13 +185,15 @@
     $('#o-test').onclick = ev => act(ev.target, () => A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH',
       body: { settings: Object.assign({}, S.org.settings || {}, { test_email_at: new Date().toISOString() }) } }),
       'Essai demandé : le robot l\'enverra à son prochain passage (30 minutes au plus). Rechargez la page ensuite pour voir le résultat.');
+    bindZones(document, 'o-zones', 'France seulement');
     bindShares();
     $('#seed').onclick = ev => { let r; act(ev.target, async () => { r = await A.rpc('ops_seed_org', { p_org: S.org.id }); }).then(() => r && msg(r, 'ok')); };
   }
 
   /* ------------------------------------------------ membres */
   function renderMembers() {
-    const deskBoxes = (m) => S.desks.length ? `<div class="desks">${S.desks.map(d => `<label><input type="checkbox" data-desk="${esc(d.id)}" ${(m.desk_ids || []).includes(d.id) ? 'checked' : ''}>${esc(d.code)}</label>`).join('')}</div>` : '<span class="hint">aucun plateau</span>';
+    // v0.141 : menu déroulant à choix multiples (des dizaines de plateaux possibles), recherche dès 8 plateaux
+    const deskBoxes = (m, i) => S.desks.length ? multi('m-dk-' + i, 'Plateaux suivis', S.desks.map(d => [d.id, d.code, d.name, '', d.name + (d.active === false ? ' inactif' : '')]), m.desk_ids || [], S.desks.length > 8) : '<span class="hint">aucun plateau</span>';
     $('#body').innerHTML = `<div class="card"><h2>Ajouter un membre</h2>
       <p class="hint">La personne doit d'abord avoir créé son compte Angor (compte.html) et l'avoir fait valider. Son rôle ici ne vaut que pour cette organisation.</p>
       <form id="f-add"><div class="grid2"><label class="f">Adresse e-mail du compte<input class="i" id="a-mail" type="email" required autocomplete="off"></label>
@@ -201,21 +203,22 @@
       <div class="card"><h2>Membres (${S.members.length})</h2>
       <p class="hint">Lecteur : lit tout · Agent : + écrit dans le fil · Superviseur : + signaux, dossiers jusqu'à D, leviers, étapes · Coordinateur : + crise (E) et clôture · Administrateur : + ce back-office. Plateaux suivis : aucun coché = tous.</p>
       ${S.members.length ? `<div class="scroll"><table class="t ed"><thead><tr><th>Personne</th><th>Rôle</th><th>Fonction</th><th>Plateaux suivis</th><th></th></tr></thead><tbody>
-      ${S.members.map(m => `<tr data-u="${esc(m.user_id)}"><td><strong>${esc(m.full_name || '—')}</strong><br><span class="hint">${esc(m.email)}</span>${m.account_status !== 'approved' ? '<br><span class="pill pending">compte non validé : aucun accès</span>' : ''}${m.user_id === S.me.id ? ' <span class="hint">(vous)</span>' : ''}</td>
+      ${S.members.map((m, i) => `<tr data-u="${esc(m.user_id)}"><td><strong>${esc(m.full_name || '—')}</strong><br><span class="hint">${esc(m.email)}</span>${m.account_status !== 'approved' ? '<br><span class="pill pending">compte non validé : aucun accès</span>' : ''}${m.user_id === S.me.id ? ' <span class="hint">(vous)</span>' : ''}</td>
         <td><select class="i" data-f="ops_role" aria-label="Rôle">${Object.entries(ROLES).map(([k, l]) => `<option value="${k}" ${k === m.ops_role ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
         <td><input class="i" data-f="function" maxlength="80" value="${esc(m.function || '')}" aria-label="Fonction"></td>
-        <td>${deskBoxes(m)}</td>
+        <td class="m-desks">${deskBoxes(m, i)}</td>
         <td><div class="row"><button class="btn small ok" data-save>Enregistrer</button><button class="btn small" data-del>Retirer</button></div></td></tr>`).join('')}</tbody></table></div>` : '<p class="hint">Aucun membre.</p>'}</div>`;
     $('#f-add').onsubmit = ev => {
       ev.preventDefault();
       act(ev.submitter, () => A.rpc('ops_add_member', { p_org: S.org.id, p_email: $('#a-mail').value, p_role: $('#a-role').value, p_function: $('#a-func').value }), 'Membre ajouté.');
     };
+    S.members.forEach((m, i) => bindMulti(document, 'm-dk-' + i, 'tous les plateaux'));
     $('#body').querySelector('tbody') && ($('#body').querySelector('tbody').onclick = ev => {
       const b = ev.target.closest('button'); if (!b) return;
       const tr = b.closest('tr'), u = tr.dataset.u, path = `ops_members?org_id=eq.${q(S.org.id)}&user_id=eq.${q(u)}`;
       if (b.hasAttribute('data-save')) {
         const body = { ops_role: tr.querySelector('[data-f=ops_role]').value, function: tr.querySelector('[data-f=function]').value.trim() || null,
-          desk_ids: [...tr.querySelectorAll('[data-desk]:checked')].map(x => x.dataset.desk) };
+          desk_ids: [...tr.querySelectorAll('.m-desks input[type=checkbox]:checked')].map(x => x.value) };
         act(b, () => A.rest(path, { method: 'PATCH', body }), 'Membre enregistré.');
       } else if (b.hasAttribute('data-del')) {
         if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Confirmer le retrait'; b.classList.add('bad'); return; }
@@ -339,7 +342,54 @@
     const qi = el.querySelector('.ms-q');
     if (qi) qi.oninput = () => { const t = qi.value.trim().toLowerCase(); el.querySelectorAll('.ms-list label').forEach(l => { l.hidden = !!t && !(' ' + l.dataset.txt).includes(' ' + t); }); };
   }
+  // v0.141 : un menu déroulant posé par-dessus la page se ferme d'un clic ailleurs ou avec Échap
+  document.addEventListener('click', ev => { document.querySelectorAll('details.ms[open]').forEach(d => { if (!d.contains(ev.target) && !d.closest('dialog')) d.open = false; }); });
+  document.addEventListener('keydown', ev => { if (ev.key !== 'Escape') return; const d = ev.target.closest && ev.target.closest('details.ms[open]'); if (d) { d.open = false; d.querySelector('summary').focus(); ev.preventDefault(); ev.stopPropagation(); } }, true);
   const checked = (root, id) => [...root.querySelectorAll(`#${id} input[type=checkbox]:checked`)].map(x => x.value);
+  /* v0.141 : un seul menu déroulant pour les zones, d'abord les régions Angor puis tous les pays (recherche commune).
+     Un pays compris dans une région cochée est marqué « inclus » ; le résumé donne le nombre de pays couverts. */
+  function multiZones(id, label, regions, countries) {
+    const sr = new Set(regions), sc = new Set(countries), tr = window.AngorTr || (x => x);
+    const reg = Z().regions.map(r => `<label data-name="${esc(EN() ? r.en : r.fr)}" data-txt="${esc(((EN() ? r.en : r.fr) + ' ' + r.id).toLowerCase())}"><input type="checkbox" data-kind="r" value="${esc(r.id)}" ${sr.has(r.id) ? 'checked' : ''}> <span>${esc(EN() ? r.en : r.fr)}</span> <span class="hint">${r.countries.length} ${EN() ? 'countries' : 'pays'}</span></label>`).join('');
+    const cty = Object.keys(Z().countries).sort((a, b) => countryName(a).localeCompare(countryName(b), EN() ? 'en' : 'fr'))
+      .map(c => `<label data-name="${esc(countryName(c))}" data-c="${esc(c)}" data-txt="${esc((countryName(c) + ' ' + c).toLowerCase())}"><input type="checkbox" data-kind="c" value="${esc(c)}" ${sc.has(c) ? 'checked' : ''}> <span>${esc(countryName(c))}</span> <span class="hint">${esc(c)}</span><span class="ms-via"></span></label>`).join('');
+    return `<details class="ms ms-zones" id="${id}"><summary><span class="ms-l">${esc(label)}</span><span class="ms-v" data-sum></span></summary><div class="ms-p">
+      <input class="i ms-q" type="search" placeholder="${esc(tr('Rechercher une région ou un pays…'))}" aria-label="Rechercher">
+      <div class="ms-list"><div class="ms-g" data-g="r">${esc(tr('Régions'))}</div>${reg}<div class="ms-g" data-g="c">${esc(tr('Pays'))}</div>${cty}</div>
+      <div class="ms-foot"><button type="button" class="btn small" data-clear>${esc(tr('Tout décocher'))}</button><span class="hint" data-count></span></div></div></details>`;
+  }
+  function zonesChecked(root, id) {
+    const v = k => [...root.querySelectorAll(`#${id} input[data-kind=${k}]:checked`)].map(x => x.value);
+    return { regions: v('r'), countries: v('c') };
+  }
+  function zoneCountries(z) {
+    const out = [];
+    z.regions.forEach(r => ((Z().regions.find(x => x.id === r) || {}).countries || []).forEach(c => { if (!out.includes(c)) out.push(c); }));
+    z.countries.forEach(c => { if (!out.includes(c)) out.push(c); });
+    return out;
+  }
+  function watchPick(st) {   // avant la v0.141 : seulement watch_countries (liste de codes)
+    if (st.watch_regions || st.watch_countries_pick) return { regions: st.watch_regions || [], countries: st.watch_countries_pick || [] };
+    return { regions: [], countries: st.watch_countries || ['FR'] };
+  }
+  function bindZones(root, id, none) {
+    const el = root.querySelector('#' + id); if (!el) return;
+    const tr = window.AngorTr || (x => x);
+    const sum = () => {
+      const z = zonesChecked(root, id), n = zoneCountries(z).length;
+      const via = {}; z.regions.forEach(r => ((Z().regions.find(x => x.id === r) || {}).countries || []).forEach(c => { via[c] = via[c] || regionName(r); }));
+      el.querySelectorAll('label[data-c]').forEach(l => { const v = via[l.dataset.c]; l.classList.toggle('inc', !!v); l.querySelector('.ms-via').textContent = v ? ' · ' + (EN() ? 'included: ' : 'inclus : ') + v : ''; });
+      const names = [...z.regions.map(regionName), ...z.countries.map(countryName)];
+      el.querySelector('[data-sum]').textContent = names.length ? (names.length > 3 ? names.slice(0, 3).join(', ') + ` +${names.length - 3}` : names.join(', ')) + ` · ${n} ${EN() ? 'countries' : 'pays'}` : tr(none);
+      el.querySelector('[data-count]').textContent = n ? `${n} ${EN() ? 'countries covered' : 'pays couverts'}` : '';
+    };
+    el.addEventListener('change', sum); sum();
+    el.querySelector('[data-clear]').onclick = () => { el.querySelectorAll('input[type=checkbox]').forEach(x => { x.checked = false; }); sum(); el.dispatchEvent(new Event('input', { bubbles: true })); };
+    const qi = el.querySelector('.ms-q');
+    qi.oninput = () => { const t = qi.value.trim().toLowerCase();
+      el.querySelectorAll('.ms-list label').forEach(l => { l.hidden = !!t && !(' ' + l.dataset.txt).includes(' ' + t); });
+      el.querySelectorAll('.ms-g').forEach(g => { const k = g.dataset.g; g.hidden = !!t && ![...el.querySelectorAll(`.ms-list label:has(input[data-kind=${k}])`)].some(l => !l.hidden); }); };
+  }
   // une fenêtre modale commune (plateau, bundle, famille)
   function openDialog(id, title, body, foot) {
     const dlg = document.createElement('dialog'); dlg.className = 'dlg'; dlg.setAttribute('aria-labelledby', id + '-t');
@@ -378,8 +428,7 @@
             <p class="hint" style="margin:0 0 6px">Un e-mail à chaque nouvel événement de la carte Angor d'un de ces risques, dans les zones du plateau (sans zone choisie : les pays suivis de l'organisation). Avec les mêmes boutons de retour que les pré-alertes.</p>
             <label class="f" style="max-width:340px">Gravité minimale des alertes événements<select class="i" id="dk-evsev">${[[2, 'Modérée et plus'], [3, 'Élevée et plus'], [4, 'Critique seulement']].map(([v, l]) => `<option value="${v}" ${+p.events.min_sev === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label></div></div>
         <h3>Zones couvertes</h3>
-        <div class="grid2">${multi('dk-reg', 'Régions', Z().regions.map(r => [r.id, EN() ? r.en : r.fr, `${r.countries.length} ${EN() ? 'countries' : 'pays'}`]), p.regions, false)}
-          ${multi('dk-cty', 'Pays', Object.keys(Z().countries).map(c => [c, countryName(c), c]), p.countries, true)}</div>
+        ${multiZones('dk-zones', 'Régions puis pays', p.regions, p.countries)}
         <p class="hint" style="margin:4px 0 0">Aucune zone : partout. Sinon, le plateau ne reçoit que les pré-alertes dont au moins un indice est situé dans ses zones (les indices sans lieu, comme une hausse de ses propres appels, comptent toujours). Les pays choisis ici s'ajoutent aux pays suivis de l'organisation pour l'évaluation des scénarios.</p>
         <details class="dlg-adv"${d.id ? '' : ' open'}><summary><strong>Capacité et seuils KPI du plateau</strong></summary>
           <div class="grid2"><label class="f">Capacité normale (appels traités / 30 min)<input class="i" id="dk-cap" type="number" min="0" step="1" value="${esc(d.base_capacity ?? '')}"></label>
@@ -391,7 +440,7 @@
     const summary = () => { const rs = R().expand(S.org.settings || {}, pick());
       dlg.querySelector('#dk-sum').textContent = rs.length ? `${rs.length} ${EN() ? 'risk(s) followed' : 'risque(s) suivi(s)'} : ${rs.map(R().name).join(', ')}.` : (EN() ? 'No risk chosen yet.' : 'Aucun risque choisi pour l\'instant.'); };
     bindMulti(dlg, 'dk-bun', 'aucun', summary); bindMulti(dlg, 'dk-fam', 'aucune', summary); bindMulti(dlg, 'dk-risk', 'aucun', summary); summary();
-    bindMulti(dlg, 'dk-reg', 'aucune'); bindMulti(dlg, 'dk-cty', 'aucun');
+    bindZones(dlg, 'dk-zones', 'Partout');
     dlg.querySelectorAll('[name=dk-mode]').forEach(r => { r.onchange = () => { dlg.querySelector('#dk-pick').hidden = dlg.querySelector('[name=dk-mode]:checked').value !== 'pick'; }; });
     dlg.querySelector('form').onsubmit = async ev => {
       ev.preventDefault();
@@ -408,7 +457,7 @@
       const old = ((S.org.settings || {}).desk_alerts || {})[d.id] || {};
       const prof = Object.assign({}, old, pk, { emails: list, mode, impact: mode === 'pick' ? dlg.querySelector('#dk-impact').checked : true,
         events: { on: mode === 'pick' && dlg.querySelector('#dk-ev').checked, min_sev: +dlg.querySelector('#dk-evsev').value },   // v0.135
-        regions: checked(dlg, 'dk-reg'), countries: checked(dlg, 'dk-cty'), patterns: [], sets: [] });   // anciens choix par scénario remplacés
+        regions: zonesChecked(dlg, 'dk-zones').regions, countries: zonesChecked(dlg, 'dk-zones').countries, patterns: [], sets: [] });   // anciens choix par scénario remplacés
       delete prof.lang; if (dlg.querySelector('#dk-lang').value) prof.lang = dlg.querySelector('#dk-lang').value;
       const btn = dlg.querySelector('[data-save]'); btn.disabled = true;
       try {
