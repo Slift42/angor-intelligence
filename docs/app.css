@@ -4,7 +4,7 @@
   --muted: #6A655B; --line: #E2DBCC; --line-2: #CFC6B3;
   --accent: #2F5D62; --accent-soft: #E2ECEA; --navy: #14171C;
   --sev1: #6F9F98; --sev2: #C9A03A; --sev3: #C66A28; --sev4: #8E1F1F;
-  --risk1: #8FB9A6; --risk2: #CFCB7E; --risk3: #E2B556; --risk4: #D27A3A; --risk5: #A93A2E; --risk0: #D6CFBF;
+  --risk1: #4E9A77; --risk2: #A9A63A; --risk3: #DB9A28; --risk4: #CC5A1C; --risk5: #9E2320; --risk0: #CFC6B3;   /* v0.154 : plus contrastés sur le papier */
   --sea: #D6E0DC; --land: #F6F2E8; --land-line: #D6CFBF;
   --shadow: 0 1px 2px rgba(17,27,39,.06), 0 8px 24px rgba(17,27,39,.08);
   --radius: 10px;
@@ -1229,3 +1229,10 @@ input[type="checkbox"]:checked, input[type="radio"]:checked { animation: vs-tick
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 8.5L56.5 55H7.5Z' fill='none' stroke='%239C9586' stroke-width='3.4' stroke-linejoin='round'/%3E%3Cpath d='M32 25L45.5 50.5H18.5Z' fill='none' stroke='%239C9586' stroke-width='2'/%3E%3Cpath d='M16 42.5H48' stroke='%23C8452C' stroke-width='3.6' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='8' r='4' fill='%23C8452C'/%3E%3C/svg%3E") center / contain no-repeat; }
 .toast::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--brand-red, #C8452C); vertical-align: .1em; }
 .empty-state h2, .drawer h2 { font-family: var(--serif, Georgia, serif); }
+
+/* v0.154 : « Effacer les notifications » au bout des sous-onglets de la Veille */
+.subtabs .sub-clear { margin-left: auto; flex: none; align-self: center; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; margin-bottom: 4px;
+  border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); font-size: 12.5px; background: var(--surface); }
+.subtabs .sub-clear:hover { border-color: var(--brand-red, #C8452C); color: var(--ink); }
+.subtabs .sub-clear svg { width: 14px; height: 14px; }
+@media (max-width: 700px) { .subtabs .sub-clear span { display: none; } }

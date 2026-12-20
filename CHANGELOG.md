@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.154 – Contraste des risques en clair, bouton « Effacer les notifications »
+
+**Utilisateur.** **Carte en clair** : les niveaux de risque pays (et l'indice Pulse, les avis officiels) ressortent nettement sur le fond papier : teintes plus soutenues (vert, olive, ocre, orange brûlé, rouge sang), voile renforcé d'environ 45 % et frontières à l'encre au lieu du blanc. **Veille** : un bouton rapide **« Effacer les notifications »** (« Clear notifications » en anglais) au bout des sous-onglets remet à zéro la pastille du nombre d'alertes ; ensuite, seules les nouveautés (nouvel incident près d'un site, nouvelle crise en cours, nouveau changement de niveau…) la font remonter. Le choix est gardé dans le navigateur.
+
+**Développeur.** `docs/app.css` : `--risk0` à `--risk5` (clair). `docs/app.js` : `countryStyle` (opacité ×1,45 plafonnée, frontières `rgba(59,58,54,.55)`), `veilleKeys`, `clearNotifs`, `tabBadge` (brief et en cours : clés non vues, `vs-notif-seen` dans le navigateur, 3 000 au plus), bouton `#notif-clear` ; icône `check-check` ajoutée à `vendor/icons.js` (Lucide, ISC). Test : `test_contraste_risque_et_effacer_notifications_v0154`.
+
 ## v0.153 – E-mails, rapport pays et brief aux couleurs de la charte
 
 **Utilisateur.** Les documents et les e-mails passent aux couleurs de la charte. **E-mails** (pré-alertes et essais de la Coordination, synthèse quotidienne ou hebdomadaire, alertes sur vos sites, évolutions de seuils) : bandeau encre avec l'icône Angor et le nom en serif, filet vermillon, intitulé de l'envoi (PRÉ-ALERTE, ESSAI, SYNTHÈSE, ALERTE…), corps papier, gravités et boutons de retour aux teintes de la charte. **Rapport pays** : couverture encre avec le nouveau logo, filet et sur-titre vermillon, courbes de niveau en filigrane, échelle de risque et niveaux du MEAE recolorés. **Brief de mission** : logo dans l'en-tête et couleurs de la charte.

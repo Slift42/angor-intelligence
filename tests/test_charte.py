@@ -58,3 +58,11 @@ def test_emails_et_documents_aux_couleurs_v0153():
         src = (DOCS.parent / "veille" / f).read_text(encoding="utf-8")
         assert "M.shell(" in src and "#13263d" not in src, f
     assert 'class="c-brand"><svg class="c-mark"' in (DOCS / "report.js").read_text(encoding="utf-8")
+
+
+def test_contraste_risque_et_effacer_notifications_v0154():
+    app = (DOCS / "app.js").read_text(encoding="utf-8")
+    assert "--risk5: #9E2320" in (DOCS / "app.css").read_text(encoding="utf-8")
+    assert "Math.min(0.85, lightOp * k * 1.45)" in app and "rgba(59,58,54,.55)" in app
+    assert "function clearNotifs()" in app and "store.set('vs-notif-seen'" in app and "id=\"notif-clear\"" in app
+    assert "notif_clear: 'Clear notifications'" in app and "notif_clear: 'Effacer les notifications'" in app

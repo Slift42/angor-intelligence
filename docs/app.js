@@ -57,6 +57,7 @@
       am_roles: { admin: 'Administrateur', ops_admin: 'Administrateur des opérations', coordinator: 'Coordinateur', supervisor: 'Superviseur', agent: 'Agent', viewer: 'Lecteur' },
       am_platform: 'Administration de la plateforme', m_ops: 'Coordination',
       tab_agenda: 'Agenda', help: 'Aide', tab_reports: 'Rapports', tab_ew: 'Alerte précoce', tab_trends: 'Tendances · alerte précoce',
+      notif_clear: 'Effacer les notifications', notif_clear_t: 'Remettre à zéro le compteur des alertes de la Veille', notif_cleared: 'Compteur remis à zéro : seules les nouveautés seront comptées',
       sp_veille: 'Veille', sp_pays: 'Pays', sp_sites: 'Mes analyses', sp_anticipation: 'Anticipation', sp_prestataires: 'Prestataires', tab_providers: 'Annuaire des prestataires',
       pb_q: 'Nom, service, ville, note…', pb_country: 'Tous les pays', pb_cat: 'Toutes les catégories', pb_scope: { all: 'Tous', local: 'Locaux', regional: 'Régionaux', global: 'Mondiaux' },
       pb_scope1: { local: 'Local', regional: 'Régional', global: 'Mondial' }, pb_verified: 'Vérifiés par Angor seulement (niveaux A et B)',
@@ -295,6 +296,7 @@
       am_roles: { admin: 'Administrator', ops_admin: 'Operations administrator', coordinator: 'Coordinator', supervisor: 'Supervisor', agent: 'Agent', viewer: 'Viewer' },
       am_platform: 'Platform administration', m_ops: 'Coordination',
       tab_agenda: 'Agenda', help: 'Help', tab_reports: 'Reports', tab_ew: 'Early warning', tab_trends: 'Trends · early warning',
+      notif_clear: 'Clear notifications', notif_clear_t: 'Reset the Monitoring alert counter', notif_cleared: 'Counter reset: only new items will be counted',
       sp_veille: 'Monitoring', sp_pays: 'Countries', sp_sites: 'My Analytics', sp_anticipation: 'Foresight', sp_prestataires: 'Providers', tab_providers: 'Provider directory',
       pb_q: 'Name, service, city, note…', pb_country: 'All countries', pb_cat: 'All categories', pb_scope: { all: 'All', local: 'Local', regional: 'Regional', global: 'Global' },
       pb_scope1: { local: 'Local', regional: 'Regional', global: 'Global' }, pb_verified: 'Verified by Angor only (tiers A and B)',
@@ -915,12 +917,12 @@
   }
   function countryStyle(iso) {
     const mode = state.countryLayer, dark = state.theme === 'dark';
-    const line = dark ? '#3A4A5B' : '#FFFFFF';
+    const line = dark ? '#3A4A5B' : 'rgba(59,58,54,.55)';   // v0.154 : frontières encre, lisibles sur le papier
     const k = state.basemap === 'realistic' ? 0.4 : DETAILED.has(state.basemap) ? 0.6 : 1;
     // thème sombre : couleurs lumineuses, voile plus dense et contour teinté (effet « néon » discret)
     const fill = (color, lightOp, darkOp) => dark
       ? { fillColor: color, fillOpacity: darkOp, color, opacity: 0.8, weight: 0.9, dashArray: null }
-      : { fillColor: color, fillOpacity: lightOp * k, color: line, opacity: 1, weight: 0.7, dashArray: null };
+      : { fillColor: color, fillOpacity: Math.min(0.85, lightOp * k * 1.45), color: line, opacity: 1, weight: 0.8, dashArray: null };   // v0.154 : voile renforcé en clair
     if (mode === 'none') return { fillOpacity: 0, opacity: 0, weight: 0 };
     if (mode === 'pulse') {
       const p = PULSE[iso];
@@ -933,7 +935,7 @@
     const a = advisoryOf(iso, mode);
     if (!a) return { fillColor: '#9AA5B1', fillOpacity: dark ? 0.02 : 0.05, color: line, opacity: dark ? 0.35 : 1, weight: 0.5, dashArray: null };
     const c = MIN_COLORS[minLevel(a, mode)] || '#9AA5B1';
-    if (a.parts) return { fillColor: c, fillOpacity: (dark ? 0.24 : 0.32 * k), color: c, opacity: dark ? 0.8 : 1, weight: 1.2, dashArray: '4 3' };
+    if (a.parts) return { fillColor: c, fillOpacity: (dark ? 0.24 : Math.min(0.7, 0.32 * k * 1.45)), color: c, opacity: dark ? 0.8 : 1, weight: 1.4, dashArray: '4 3' };
     return fill(c, 0.55, 0.42);
   }
   function refreshRiskStyle() { try { riskLayer.setStyle(f => countryStyle(f.properties.iso2)); } catch (e) { /* couche pas encore créée */ } }
@@ -1719,10 +1721,27 @@
   const TAB_ICON = { brief: 'sun', alerts: 'siren', ongoing: 'radio-tower', countries: 'globe', news: 'newspaper', sites: 'building-2', buddy: 'message-circle', agenda: 'calendar', reports: 'book-open-text', trends: 'trending-up', ew: 'radar', analytics: 'chart-column', air: 'plane', sea: 'ship', providers: 'handshake' };
   const spaceOf = tab => Object.keys(SPACES).find(k => SPACES[k].includes(tab)) || 'veille';
   const lastTab = store.get('vs-lasttab', {});
+  /* v0.154 : « Effacer les notifications » de l'espace Veille. On garde les clés des éléments déjà comptés (navigateur
+     seulement) ; la pastille ne compte plus que ce qui est apparu depuis. */
+  let notifSeen = new Set(store.get('vs-notif-seen', []));
+  function veilleKeys(tab) {
+    if (tab === 'brief') {
+      if (!BRIEF.ref) return [];
+      const b = briefData();
+      return [...b.near.map(e => 'n:' + e.id), ...b.changes.map(c => 'c:' + c.iso + ':' + c.items.map(x => x.text).join('|')),
+        ...b.serious.map(e => 's:' + e.id), ...HOT.filter(h => b.follow.has(h.iso)).map(h => 'h:' + h.iso + ':' + (h.value != null ? h.value : ''))];
+    }
+    if (tab === 'ongoing') return EVENTS.filter(e => isOngoing(e) && !hiddenByReliable(e)).map(e => 'o:' + e.id);
+    return [];
+  }
+  function clearNotifs() {
+    const keys = [...veilleKeys('brief'), ...veilleKeys('ongoing')];
+    notifSeen = new Set(keys.slice(-3000)); store.set('vs-notif-seen', [...notifSeen]);
+    renderTabs(); toast(t('notif_cleared'));
+  }
   function tabBadge(tab) {
-    if (tab === 'brief') return briefCount();
-    return tab === 'sites' ? EVENTS.filter(e => inWindow(e) && e._near.length && e.severity >= 2 && !hiddenByReliable(e)).length
-      : tab === 'ongoing' ? EVENTS.filter(e => isOngoing(e) && !hiddenByReliable(e)).length : 0;
+    if (tab === 'brief' || tab === 'ongoing') return veilleKeys(tab).filter(k => !notifSeen.has(k)).length;
+    return tab === 'sites' ? EVENTS.filter(e => inWindow(e) && e._near.length && e.severity >= 2 && !hiddenByReliable(e)).length : 0;
   }
   function setCollapsed(on) {
     const app = $('#app'); if (app.classList.contains('panel-collapsed') === on) return;
@@ -1768,7 +1787,8 @@
     const rm = $('#rail-more');
     if (rm) { rm.style.order = 60; rm.innerHTML = icon('list', 20) + `<span>${esc(t('m_more'))}</span>`; }
     $('#subtabs').innerHTML = SPACES[sp].map(k => { const n = tabBadge(k);
-      return `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${icon(TAB_ICON[k], 15)}${esc(k === 'analytics' ? t('analytics') : t('tab_' + k))}${n ? `<span class="badge">${n}</span>` : ''}</button>`; }).join('');
+      return `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${icon(TAB_ICON[k], 15)}${esc(k === 'analytics' ? t('analytics') : t('tab_' + k))}${n ? `<span class="badge">${n}</span>` : ''}</button>`; }).join('')
+      + (sp === 'veille' && SPACES.veille.some(k => tabBadge(k)) ? `<button type="button" class="sub-clear" id="notif-clear" title="${esc(t('notif_clear_t'))}" aria-label="${esc(t('notif_clear'))}">${icon('check-check', 15)}<span>${esc(t('notif_clear'))}</span></button>` : '');
     $$('.tab-body').forEach(s => { s.hidden = s.dataset.body !== state.tab; });
     if (state.tab === 'brief') renderBrief();
     if (state.tab === 'agenda') renderAgenda();
@@ -2612,7 +2632,7 @@
       if (same && !app.classList.contains('panel-collapsed')) setCollapsed(true);
       else { setCollapsed(false); if (!same) gotoSpace(b.dataset.space); }
     });
-    $('#subtabs').addEventListener('click', ev => { const b = ev.target.closest('button[data-tab]'); if (b) { state.tab = b.dataset.tab; renderTabs(); } });
+    $('#subtabs').addEventListener('click', ev => { if (ev.target.closest('#notif-clear')) { clearNotifs(); return; } const b = ev.target.closest('button[data-tab]'); if (b) { state.tab = b.dataset.tab; renderTabs(); } });
     const mpop = $('#more-pop');
     if (mpop) {
       mpop.addEventListener('click', ev => {
