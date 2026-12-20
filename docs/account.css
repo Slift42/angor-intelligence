@@ -186,3 +186,47 @@ button.fl-b:hover { border-color: var(--accent); transform: translateY(-2px); bo
 .stp-t { display: grid; min-width: 0; } .stp-n { font-size: 13.5px; font-weight: 700; line-height: 1.25; } .stp-st { font-size: 12px; font-weight: 500; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 900px) { .tabs.stp { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .tabs.stp button { flex: 0 0 210px; scroll-snap-align: start; } }
 .tabs.grouped { align-items: stretch; } .tab-sep { flex: 0 0 1px; margin: 9px 6px; background: var(--line); }
+
+/* v0.144 : animations légères (transitions d'onglets, fenêtres, menus, cases). Coupées avec prefers-reduced-motion. */
+@keyframes ui-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ui-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ui-pop { 0% { transform: scale(.94); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes ui-tick { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes ui-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes ui-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 55%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+@keyframes ui-shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+/* contenu d'un onglet qui s'ouvre : les cartes montent l'une après l'autre */
+#body.enter > * { animation: ui-rise .32s cubic-bezier(.2, .8, .2, 1) both; }
+#body.enter > :nth-child(2) { animation-delay: .04s; } #body.enter > :nth-child(3) { animation-delay: .08s; } #body.enter > :nth-child(n+4) { animation-delay: .12s; }
+.tab-help.enter { animation: ui-fade .3s ease-out both; }
+/* trait sous l'onglet actif qui glisse d'un onglet à l'autre (docs/coord-ui.js, slideTabs) */
+.tabs { position: relative; } .tab-ink { position: absolute; bottom: 0; left: 0; height: 2px; border-radius: 2px; background: var(--accent); pointer-events: none;
+  transition: transform .32s cubic-bezier(.2, .8, .2, 1), width .32s cubic-bezier(.2, .8, .2, 1); }
+.tabs.has-ink button[aria-selected="true"] { border-bottom-color: transparent; }
+.tabs button { transition: color .18s, background .18s; } .tabs button:hover { color: var(--ink); }
+/* fenêtres et menus déroulants */
+dialog[open] { animation: ui-pop .22s cubic-bezier(.2, .8, .2, 1); } dialog[open]::backdrop { animation: ui-fade .22s ease-out; }
+details.ms[open] > .ms-p { animation: ui-drop .18s ease-out; }
+.ms > summary { transition: border-color .18s, box-shadow .18s; } .ms > summary:hover { border-color: var(--accent); }
+.ms[open] > summary { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.ms > summary::after { transition: transform .2s; } .ms[open] > summary::after { content: '▾' !important; transform: translateY(-50%) rotate(180deg) !important; }
+.ms-list label { transition: background .15s; } .ms-list label:has(input:checked) { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+details > summary + * { transform-origin: top; }
+/* cases, boutons radio, interrupteurs, boutons */
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+input[type="checkbox"]:checked, input[type="radio"]:checked { animation: ui-tick .22s ease-out; }
+.btn { transition: background .18s, border-color .18s, color .18s, box-shadow .18s, transform .12s; }
+.btn:hover:not([disabled]) { border-color: var(--ink-2); } .btn.primary:hover:not([disabled]) { box-shadow: 0 6px 16px color-mix(in srgb, var(--navy) 30%, transparent); }
+.btn:active:not([disabled]) { transform: scale(.97); }
+input.i, select.i, textarea.i { transition: border-color .18s, box-shadow .18s; }
+input.i:focus, select.i:focus, textarea.i:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.dk-mode label, .ladder label { transition: border-color .18s, background .18s; }
+/* messages, pastilles, chargement */
+.msg { animation: ui-drop .25s ease-out; }
+.tabs .badge, .fl-c { animation: ui-pulse 1.6s ease-out 2; }
+.skel { background: linear-gradient(90deg, var(--line) 25%, var(--bg) 50%, var(--line) 75%); background-size: 200% 100%; animation: ui-shimmer 1.4s linear infinite; border-radius: 8px; }
+.sig { transition: border-color .18s, box-shadow .18s, transform .18s; } .sig:hover { transform: translateY(-1px); }
+.tip-b { animation: ui-fade .15s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

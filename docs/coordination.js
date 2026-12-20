@@ -101,10 +101,12 @@
       <div class="tabs grouped" role="tablist">${Object.entries(TABS).map(([k, l]) => `${TAB_GROUP_START[k] ? '<span class="tab-sep" aria-hidden="true"></span>' : ''}<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${l}${k === 'signals' && n ? `<span class="badge">${n}</span>` : ''}${k === 'cases' && S.cases.length ? `<span class="badge">${S.cases.length}</span>` : ''}</button>`).join('')}</div>
       <p class="tab-help">${esc(TAB_HELP[S.tab] || '')}</p>
       <div id="m"></div><div id="body"></div>`;
-    main.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; history.replaceState(null, '', '#' + S.tab); render(); } };
-    if (window.AngorFlow) window.AngorFlow.bind(main, FLOW, t => { S.tab = t; history.replaceState(null, '', '#' + t); render(); });
+    const goTab = t => { S.ink = window.AngorFlow ? window.AngorFlow.mark(main) : null; S.tab = t; history.replaceState(null, '', '#' + t); render(); };   // v0.144 : transition
+    main.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b && b.dataset.tab !== S.tab) goTab(b.dataset.tab); };
+    if (window.AngorFlow) window.AngorFlow.bind(main, FLOW, t => { if (t !== S.tab) goTab(t); });
     if ($('#org')) $('#org').onchange = async ev => { S.org = S.orgs.find(o => o.id === ev.target.value); store('angor-ops-org', S.org.id); S.sel = null; AN.loaded = null; BL.loaded = null; await loadOrg(); render(); };
     ({ signals: renderSignals, antic: renderAntic, bilan: renderBilan, kpi: renderAlertKpi, angor: renderAngor, manual: renderManual, cases: renderCases })[S.tab]();
+    if (window.AngorFlow) window.AngorFlow.settle(main, S.ink); S.ink = null;
   }
 
   /* ------------------------------------------------ anticipation (lot 6) : scénarios d'indicateurs faibles */

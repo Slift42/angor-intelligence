@@ -61,5 +61,27 @@
       <div class="stp tabs" role="tablist">${steps.map((s, i) => `<button role="tab" data-tab="${esc(s.tab)}" aria-selected="${s.tab === current}" class="stp-s${s.done ? ' done' : ''}">
         <span class="fl-k">${s.done ? icon('check') : i + 1}</span><span class="stp-t"><span class="stp-n">${esc(tr(s.title))}</span><span class="stp-st">${esc(tr(s.status))}</span></span></button>`).join('')}</div></section>`;
   }
-  window.AngorFlow = { banner, bind, icon, stepper };
+  /* v0.144 : transition d'onglet. mark() avant de redessiner (position du trait sous l'onglet actif), settle() après :
+     le trait glisse de l'ancien onglet au nouveau et les cartes du nouvel onglet montent en fondu. */
+  const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function mark(root) {
+    const t = root.querySelector('.tabs:not(.stp)'), b = t && t.querySelector('[aria-selected="true"]');
+    return b ? { x: b.offsetLeft, w: b.offsetWidth, enter: true } : { enter: true };
+  }
+  function settle(root, prev) {
+    const t = root.querySelector('.tabs:not(.stp)');
+    if (t) {
+      const b = t.querySelector('[aria-selected="true"]');
+      if (b) {
+        const ink = document.createElement('span'); ink.className = 'tab-ink'; ink.setAttribute('aria-hidden', 'true');
+        const go = (x, w) => { ink.style.transform = `translateX(${x}px)`; ink.style.width = w + 'px'; };
+        t.classList.add('has-ink'); t.appendChild(ink);
+        if (prev && prev.w && !reduced()) { ink.style.transition = 'none'; go(prev.x, prev.w); ink.getBoundingClientRect(); ink.style.transition = ''; }
+        requestAnimationFrame(() => go(b.offsetLeft, b.offsetWidth));
+        if (prev && prev.enter && b.scrollIntoView && t.scrollWidth > t.clientWidth) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+      }
+    }
+    if (prev && prev.enter) ['#body', '.tab-help'].forEach(s => { const el = root.querySelector(s); if (el) el.classList.add('enter'); });
+  }
+  window.AngorFlow = { banner, bind, icon, stepper, mark, settle };
 })();

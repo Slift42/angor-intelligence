@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.144 – Animations légères : onglets, fenêtres, menus et cases
+
+**Utilisateur.** Animations légères, pensées pour ne rien ralentir : au **changement d'onglet**, le trait sous l'onglet actif glisse vers le nouvel onglet et les cartes montent en fondu l'une après l'autre (Coordination et Réglages) ; les panneaux de la carte apparaissent en fondu ; les **fenêtres** s'ouvrent avec un léger zoom, les **menus déroulants** descendent, leur flèche pivote ; les **cases cochées** et boutons radio font un petit rebond, les options cochées sont surlignées ; boutons enfoncés, champs avec halo au focus, messages et infobulles en fondu, pastilles de compteur qui pulsent deux fois. Tout est coupé pour qui a désactivé les animations dans son système.
+
+**Développeur.** `docs/coord-ui.js` : `AngorFlow.mark(root)` avant de redessiner, `AngorFlow.settle(root, prev)` après (trait `.tab-ink`, classe `enter` sur `#body` et `.tab-help`). Animations CSS seulement (transform et opacity) dans `docs/account.css` et `docs/app.css`, bloc `prefers-reduced-motion` dans chacune. Test : `test_animations_legeres_v0144`.
+
 ## v0.143 – Réglages en étapes de mise en place, onglets de la Coordination regroupés
 
 **Utilisateur.** Réglages : les cinq onglets deviennent les **étapes de la mise en place** (numérotées, coche verte quand l'étape est faite, état en une ligne : « 3 plateaux · 1 avec e-mails », « 16 scénarios · 1 levier »…) avec une barre de progression ; sur téléphone, les étapes défilent de côté. Centre de coordination : les onglets suivent l'ordre du circuit, en trois groupes séparés (au quotidien : signaux et dossiers · alimenter : événements Angor, pics prévus, faits signalés · apprendre : bilan et rapports). Le rôle affiché est traduit en anglais ; la liste des pays suivis est abrégée au-delà de 10. Anglais : les renvois aux anciens noms d'onglets (« back office », « Organisation tab », « Levers, RACI and scenarios tab »…) sont corrigés.

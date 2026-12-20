@@ -1204,3 +1204,24 @@ body.guest .top-right { margin-left: auto; }
   background: #3a2a00; color: #ffe8a3; font-size: 13px; line-height: 1.35; box-shadow: 0 4px 14px rgba(0,0,0,.25); }
 #offline-bar svg { flex: none; width: 16px; height: 16px; }
 @media (max-width: 760px) { #offline-bar { bottom: auto; top: calc(112px + env(safe-area-inset-top, 0px)); left: 12px; right: 12px; } }
+
+/* v0.144 : animations légères de la carte (changement d'onglet, sous-onglets, menus, cases, messages).
+   Coupées avec prefers-reduced-motion. */
+@keyframes vs-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes vs-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes vs-drop { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@keyframes vs-tick { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes vs-toast { from { opacity: 0; transform: translate(-50%, -8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.tab-body:not([hidden]) { animation: vs-rise .26s cubic-bezier(.2, .8, .2, 1); }
+.subtabs button { transition: color .18s, border-color .25s, background .18s; } .subtabs button:hover { color: var(--ink); }
+.tabs button { transition: background .2s, color .2s; }
+.tabs button svg { transition: transform .2s; } .tabs button:hover svg { transform: translateY(-1px); } .tabs button[aria-selected="true"] svg { transform: scale(1.08); }
+details[open] > summary ~ * { animation: vs-drop .18s ease-out; }
+.more-pop:not([hidden]), .ms-pop:not([hidden]) { animation: vs-drop .16s ease-out; }
+.toast { animation: vs-toast .22s ease-out; }
+input[type="checkbox"]:checked, input[type="radio"]:checked { animation: vs-tick .22s ease-out; }
+.btn { transition: background .18s, border-color .18s, color .18s, box-shadow .18s, transform .12s; } .btn:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) {
+  .tab-body:not([hidden]), details[open] > summary ~ *, .more-pop, .ms-pop, .toast, input[type="checkbox"]:checked, input[type="radio"]:checked { animation: none !important; }
+  .btn, .tabs button, .subtabs button, .tabs button svg { transition: none !important; } .btn:active, .tabs button svg { transform: none !important; }
+}
