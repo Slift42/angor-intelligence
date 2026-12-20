@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.142 – Logigramme du circuit en bannière de la Coordination
+
+**Utilisateur.** Centre de coordination : un **logigramme en bannière** montre le circuit en 5 étapes, chacune cliquable vers son onglet : **Alimenter** (événements Angor, pics d'appels prévus, faits signalés), **Trier** (signaux à qualifier, avec leur nombre), **Piloter** (dossiers, échelle d'états B à E), **Tirer le bilan**, **Rendre compte**, et la **boucle d'apprentissage** qui recale les scénarios. L'étape de l'onglet ouvert est mise en avant. Le schéma se replie en une barre d'étapes (replié d'office sur téléphone) ; le choix est gardé dans le navigateur.
+
+**Développeur.** Nouveau `docs/coord-ui.js` (`window.AngorFlow` : `banner(steps, opts)`, `bind(root, opts, onGo)`, icônes au trait), réutilisable par les Réglages ; styles `.flow` dans `docs/account.css` (animations coupées avec prefers-reduced-motion). `docs/coordination.js` : `flowBanner()`. `tools/i18n_build.py` lit aussi `coord-ui.js`. Test : `test_logigramme_coordination_v0142`.
+
 ## v0.141 – Pays et plateaux suivis en menus déroulants
 
 **Utilisateur.** Réglages, onglet Organisation & e-mails : « Pays suivis dans la veille Angor » devient un **menu déroulant à choix multiples**, d'abord les **régions** Angor puis **tous les pays** (recherche commune, « Tout décocher », nombre de pays couverts). Cocher une région couvre tous ses pays ; un pays déjà compris dans une région cochée est marqué « inclus ». Le même menu remplace les deux menus Régions et Pays de la fenêtre d'un plateau. Onglet Équipe & droits : les **plateaux suivis** de chaque membre se choisissent dans un menu déroulant (recherche dès 8 plateaux), prévu pour des dizaines de plateaux. Les menus posés sur la page se ferment d'un clic ailleurs ou avec Échap.
