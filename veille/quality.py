@@ -56,6 +56,9 @@ OFFICIAL |= {"Taiwan CDC", "PAHO", "Africa CDC"}
 # v0.58 : avis de cyclones du Joint Typhoon Warning Center (Pacifique Nord-Ouest, océan Indien, hémisphère Sud)
 OFFICIAL |= {"JTWC"}
 SENSORS |= {"JTWC"}
+# v0.159 : alertes de sécurité des ambassades des États-Unis (message officiel d'un gouvernement, comme les avis aux
+# voyageurs) : fiabilité A, mais un avis, pas une mesure
+OFFICIAL |= {"US Embassy"}
 _REF = None
 _LETTER = None
 _ADJ = {}   # source → décalage de lettre appris des décisions de l'analyste (+1 = moins fiable)

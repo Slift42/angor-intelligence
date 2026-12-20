@@ -1275,5 +1275,8 @@
  "CC BY-SA {0} – titre et lien de la source citée, attribution Wikipédia": "CC BY-SA {0} – title and link to the cited source, attribution Wikipedia",
  "Vigilances CAP (OMM)": "CAP warnings (WMO)",
  "Vigilances officielles publiées pour diffusion par chaque service national (registre OMM SWIC {0}) ; attribution au service émetteur": "Official warnings published for dissemination by each national service (WMO SWIC {0} register); attribution to the issuing service",
- "Titre + lien (vidéos publiques, API YouTube Data)": "Title + link (public videos, YouTube Data API)"
+ "Titre + lien (vidéos publiques, API YouTube Data)": "Title + link (public videos, YouTube Data API)",
+ "Domaine public (gouvernement des États-Unis) ; titre, lien et résumé court": "Public domain (US government); title, link and short summary",
+ "Titre + lien (InSight Crime, cité avec attribution)": "Title + link (InSight Crime, credited)",
+ "US Embassy": "US Embassy"
 }

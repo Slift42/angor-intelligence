@@ -234,8 +234,20 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   « border closed » / « frontière fermée ») et une chaîne « migrations, frontières » si la presse suffit à la vérifier.
 - Compteur des sources ajoutées par les séances autonomes, par région : Monde/migrations (tous pays, d'abord Afrique,
   Moyen-Orient, Amérique latine, Asie du Sud) : **+1, HCR (11/12, v0.59)** ; Monde/prix : +1 PAM (11/12, v0.57).
+- Sources hors météo (balayage du 20/12, v0.159, demande de Stef « il nous manque le reste ») : ✅ ambassades des
+  États-Unis (86 pays), InSight Crime EN/ES, The Defense Post, Long War Journal, gCaptain, Maritime Executive, The Record.
+  Suite : (1) après une semaine, lire le journal « Ambassades des États-Unis » : retirer de `posts` les hôtes mis de côté
+  en permanence (403 ou adresse absente) ; (2) pistes écartées le 20/12 : ransomware.live (CGU : usage commercial interdit
+  sans accord écrit, redistribution interdite), DataBreaches.net et Aviation Herald (robots.txt), OSAC et OFAC (ni RSS
+  ni API ; OFAC : abonnement e-mail seulement), Eurasianet, The Diplomat, Critical Threats, Hazardex (refus des robots
+  de vérification : à retester depuis GitHub), OMS AFRO (flux d'urgences arrêté en 2025), SATP (pas de flux, page
+  « latest » figée en 2018), MOFA Japon (flux de 5 éléments en japonais, noms de pays japonais absents de
+  `country_names.json`) ; (3) à faire : ReliefWeb (nom d'application gratuit à demander par Stef, voir sources.json),
+  Splash247 / Safety4Sea (maritime), BleepingComputer (cyber), Outbreak News Today (santé) si leurs flux répondent aux
+  robots depuis GitHub.
 - Cyber, suite (séance du 07/12) : la chaîne `CYBER_CAMPAGNE` ne voit que les CERT qui nomment leur pays ; donner un
-  pays aux lignes CISA KEV (US) et CERT-FR (FR) demanderait de vérifier l'effet sur le filtre pays du Fil (pas fait) ;
+  pays aux lignes CISA KEV (US) et CERT-FR (FR) : **décision de Stef le 20/12 : pas de rattachement pays** (une faille
+  ou une alerte CERT vaut pour tous les pays ; la rattacher au pays de l'émetteur serait contre-intuitif) – ne pas y revenir ;
   ajouter des CERT d'Afrique et d'Amérique latine (CERT.br, CSIRT Chili, ngCERT…) si des flux publics existent ;
   après 2 semaines, lire la fiabilité de la chaîne (la catégorie `cyber` de la presse est-elle assez fournie ?).
 - Chaîne « infrastructures » : `PANNE_ELECTRIQUE` faite le 08/12 (v0.60). Suite : (1) après 2 semaines de production,

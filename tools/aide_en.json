@@ -692,5 +692,9 @@
  "Importer": "Import",
  "Sans coordonnées, le site est placé au centre de la ville (villes de plus de 15 000 habitants) : prévoyez un rayon assez large. Quand le bouton": "Without coordinates, the site is placed at the city centre (cities of more than 15,000 inhabitants): allow a wide enough radius. When the button",
  "Localiser les adresses en France": "Locate addresses in France",
- "est proposé, il envoie les adresses concernées, jamais les noms de sites, au service de géocodage de l'IGN. Avec un compte, une case permet d'enregistrer aussi les sites dans le compte, ce qui est nécessaire pour recevoir les alertes.": "is offered, it sends the addresses concerned, never the site names, to the geocoding service of IGN, the French mapping agency. With an account, a tick box also saves the sites in the account, which is required to receive alerts."
+ "est proposé, il envoie les adresses concernées, jamais les noms de sites, au service de géocodage de l'IGN. Avec un compte, une case permet d'enregistrer aussi les sites dans le compte, ce qui est nécessaire pour recevoir les alertes.": "is offered, it sends the addresses concerned, never the site names, to the geocoding service of IGN, the French mapping agency. With an account, a tick box also saves the sites in the account, which is required to receive alerts.",
+ "Alertes des ambassades": "Embassy alerts",
+ ": alertes de sécurité des ambassades des États-Unis dans 86 pays (manifestations annoncées, menaces, couvre-feux, épidémies), lues à tour de rôle et placées sur le pays concerné.": ": security alerts from US embassies in 86 countries (announced demonstrations, threats, curfews, outbreaks), read in rotation and placed on the country concerned.",
+ "Médias spécialisés": "Specialised media",
+ ": InSight Crime (crime organisé, Amériques), The Defense Post et Long War Journal (conflits, groupes armés), gCaptain et The Maritime Executive (sûreté maritime), The Record (cyberattaques).": ": InSight Crime (organised crime, the Americas), The Defense Post and Long War Journal (conflicts, armed groups), gCaptain and The Maritime Executive (maritime security), The Record (cyberattacks)."
 }

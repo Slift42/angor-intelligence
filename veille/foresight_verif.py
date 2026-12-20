@@ -64,7 +64,7 @@ from . import cap_monde
 VERDICTS = Path(__file__).resolve().parents[1] / "config" / "foresight" / "verdicts.json"
 DEFAULT_THR = {"surveiller": 0.25, "prealerte": 0.5, "alerte": 0.8}
 # vigilances, prévisions et avis (EASA : bulletins de zone de conflit) : ils annoncent, ils ne constatent pas
-WARNINGS = re.compile(r"meteoalarm|vigicrues|\bnws\b|national weather service|vigilance|cap\b|swic|\beasa\b|\binmet\b", re.I)
+WARNINGS = re.compile(r"meteoalarm|vigicrues|\bnws\b|national weather service|vigilance|cap\b|swic|\beasa\b|\binmet\b|us embassy", re.I)
 KEEP_DAYS = 60
 MIN_N = 8
 STEP = 0.05
