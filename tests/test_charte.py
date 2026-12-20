@@ -35,3 +35,13 @@ def test_carte_et_graphiques_aux_couleurs_v0151():
     assert "function paperStyle(gl)" in app and "else if (!dark && mode !== 'bright') paperStyle(gl)" in app
     assert "#1A2536" not in app and "'#257de0'" not in (DOCS / "coordination.js").read_text(encoding="utf-8")
     assert "--sev4: #F0584A" in (DOCS / "app.css").read_text(encoding="utf-8")
+
+
+def test_animations_et_ornements_v0152():
+    brand = (DOCS / "brand.css").read_text(encoding="utf-8")
+    for k in ("@keyframes lm-draw", ".boot {", ".card h2::before", "--contour-img", "footer.foot-legal::before", "html.theme-anim"):
+        assert k in brand, k
+    assert brand.count("prefers-reduced-motion") >= 1 and ".boot { display: none; }" in brand
+    idx = (DOCS / "index.html").read_text(encoding="utf-8")
+    assert 'class="boot" id="boot"' in idx and 'pathLength="100"' in idx
+    assert "b.classList.add('gone')" in (DOCS / "app.js").read_text(encoding="utf-8")

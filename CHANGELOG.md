@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.152 – Logo animé, écran d'ouverture et ornements de la charte
+
+**Utilisateur.** Le site prend vie aux couleurs de la charte. **Logo animé** : à l'ouverture de chaque page, le A se dessine trait par trait, puis la barre vermillon, puis le point géodésique (qui rebondit au survol). **Écran d'ouverture de la carte** : le logo se dessine avec « Angor Intelligence » pendant le chargement, puis s'efface (1,6 s au plus). **Ornements** : un trait vermillon s'allonge devant chaque titre de carte ; des courbes de niveau en filigrane dans le coin des pages ; le petit A au-dessus des liens légaux ; une icône en courbes de niveau dans les listes vides et la boîte « aucune donnée » de la carte ; un point vermillon dans les messages de la carte. **Bascule clair / sombre en fondu** sur la carte. Tout est coupé pour qui a désactivé les animations, et rien ne s'imprime.
+
+**Développeur.** `docs/brand.css` : animations `lm-draw` / `lm-pop` (tracés du logo en `pathLength=100`), écran `.boot` (`docs/index.html`, retiré par `app.js` après 1,2 s, repli CSS à 1,6 s), trait `.card h2::before`, filigrane `--contour-img` (SVG en ligne clair et sombre), pied de page, `html.theme-anim` (posée par `applyTheme(true)`). `docs/account.css` et `docs/app.css` : icônes d'état vide. Test : `test_animations_et_ornements_v0152`.
+
 ## v0.151 – Carte, gravités et graphiques aux couleurs de la charte
 
 **Utilisateur.** La carte et les graphiques passent aux couleurs Cartographe. **Fond de carte** : en clair, teintes papier (terres crème, eaux sarcelle pâle, frontières et noms à l'encre) sur les fonds « Détaillé » et « Épuré » ; en sombre, le fond « Angor Night » passe du bleu marine à l'encre (gris chauds, noms couleur papier). **Gravités** : lavis sarcelle, ocre, rouille, rouge sang, éclaircis en mode sombre pour rester lisibles. Indice Pulse, niveaux du MEAE, familles d'événements, types de rapports, séries des graphiques (KPI, Coordination, Fiabilité, Risques à venir), états des dossiers (A à E) et étiquettes de statut : mêmes teintes partout.

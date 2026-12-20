@@ -23,3 +23,50 @@ header.top .brand .logo-mark { width: 24px; height: 24px; }
 h1, h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; }
 h1 { font-weight: 600; }
 code, kbd, .mono { font-family: var(--mono); }
+
+/* ---------- v0.152 : animations et ornements de la charte ---------- */
+/* Le logo se dessine à l'ouverture de la page : le A trait par trait, puis la barre, puis le point géodésique. */
+@keyframes lm-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes lm-pop { 0% { transform: scale(0); } 70% { transform: scale(1.35); } 100% { transform: scale(1); } }
+@keyframes lm-ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand-red) 45%, transparent); } 100% { box-shadow: 0 0 0 10px transparent; } }
+.logo-mark .lm-i, .logo-mark .lm-r { stroke-dasharray: 100; stroke-dashoffset: 0; }
+.logo-mark .lm-i { animation: lm-draw .9s cubic-bezier(.4, 0, .2, 1) both; }
+.logo-mark .lm-i + .lm-i { animation-delay: .15s; } .logo-mark .lm-i + .lm-i + .lm-i { animation-delay: .3s; }
+.logo-mark .lm-r { animation: lm-draw .45s ease-out .55s both; }
+.logo-mark .lm-d { transform-box: fill-box; transform-origin: center; animation: lm-pop .4s cubic-bezier(.3, 1.5, .5, 1) .85s both; }
+header.top .brand:hover .lm-d, .brand:hover .lm-d { animation: lm-pop .45s cubic-bezier(.3, 1.5, .5, 1); }
+
+/* Écran d'ouverture de la carte : le logo se dessine pendant le chargement, puis s'efface (au plus 1,6 s). */
+.boot { position: fixed; inset: 0; z-index: 5000; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--bg); color: var(--ink);
+  animation: boot-out .45s ease 1.6s forwards; pointer-events: none; }
+.boot .logo-mark { width: 88px; height: 88px; }
+.boot-name { display: grid; justify-items: center; text-align: center; font: 600 30px/1 var(--serif); letter-spacing: -.01em; opacity: 0; animation: boot-in .5s ease .5s forwards; }
+.boot-name em { font-style: normal; font: 500 12px var(--mono); letter-spacing: .4em; text-transform: uppercase; color: var(--muted); display: block; text-align: center; margin-top: 8px; }
+.boot.gone { animation: boot-out .35s ease forwards; }
+@keyframes boot-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes boot-out { to { opacity: 0; visibility: hidden; } }
+
+/* Titres de cartes : un trait vermillon, comme la barre du logo, qui s'allonge à l'apparition */
+.card h2::before { content: ""; display: inline-block; width: 18px; height: 3px; margin: 0 10px 0 0; vertical-align: .3em;
+  border-radius: 2px; background: var(--brand-red); transform-origin: left; animation: h2-bar .5s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes h2-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Filigrane : courbes de niveau dans le coin haut droit des pages de lecture et d'administration */
+body { background-image: var(--contour-img); background-repeat: no-repeat; background-position: right -120px top -80px; background-size: 720px auto; }
+:root { --contour-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 420' fill='none' stroke='%232F5D62' stroke-opacity='.16' stroke-width='1.2'%3E%3Cpath d='M300 40C420 30 540 110 520 210 500 310 380 370 270 355 160 340 70 270 95 180 120 90 190 50 300 40Z'/%3E%3Cpath d='M303 85C400 78 485 135 470 210 455 285 365 325 280 314 195 303 130 250 150 185 170 122 220 92 303 85Z'/%3E%3Cpath d='M306 130C380 125 430 165 420 215 410 265 350 290 290 282 230 274 190 240 205 200 220 160 245 134 306 130Z'/%3E%3Cpath d='M308 172C350 170 375 190 370 218 365 246 330 258 296 254 262 250 244 232 252 210 260 188 275 175 308 172Z'/%3E%3Cpath d='M40 400C140 330 250 390 330 420M10 330C150 250 320 320 420 420'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --contour-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 420' fill='none' stroke='%238FBFC0' stroke-opacity='.10' stroke-width='1.2'%3E%3Cpath d='M300 40C420 30 540 110 520 210 500 310 380 370 270 355 160 340 70 270 95 180 120 90 190 50 300 40Z'/%3E%3Cpath d='M303 85C400 78 485 135 470 210 455 285 365 325 280 314 195 303 130 250 150 185 170 122 220 92 303 85Z'/%3E%3Cpath d='M306 130C380 125 430 165 420 215 410 265 350 290 290 282 230 274 190 240 205 200 220 160 245 134 306 130Z'/%3E%3Cpath d='M308 172C350 170 375 190 370 218 365 246 330 258 296 254 262 250 244 232 252 210 260 188 275 175 308 172Z'/%3E%3Cpath d='M40 400C140 330 250 390 330 420M10 330C150 250 320 320 420 420'/%3E%3C/svg%3E"); } }
+:root[data-theme="dark"] { --contour-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 420' fill='none' stroke='%238FBFC0' stroke-opacity='.10' stroke-width='1.2'%3E%3Cpath d='M300 40C420 30 540 110 520 210 500 310 380 370 270 355 160 340 70 270 95 180 120 90 190 50 300 40Z'/%3E%3Cpath d='M303 85C400 78 485 135 470 210 455 285 365 325 280 314 195 303 130 250 150 185 170 122 220 92 303 85Z'/%3E%3Cpath d='M306 130C380 125 430 165 420 215 410 265 350 290 290 282 230 274 190 240 205 200 220 160 245 134 306 130Z'/%3E%3Cpath d='M308 172C350 170 375 190 370 218 365 246 330 258 296 254 262 250 244 232 252 210 260 188 275 175 308 172Z'/%3E%3Cpath d='M40 400C140 330 250 390 330 420M10 330C150 250 320 320 420 420'/%3E%3C/svg%3E"); }
+@media print { body { background-image: none; } .boot { display: none; } }
+
+/* Pied de page : le A en petit, centré au-dessus des liens légaux */
+footer.foot-legal::before, footer.legal::before { content: ""; display: block; width: 22px; height: 22px; margin: 0 auto 8px; opacity: .8;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 8.5L56.5 55H7.5Z' fill='none' stroke='%239C9586' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M16 42.5H48' stroke='%23C8452C' stroke-width='4.4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='8' r='4.6' fill='%23C8452C'/%3E%3C/svg%3E") center / contain no-repeat; }
+
+/* Bascule clair / sombre en fondu (classe posée une fraction de seconde par le bouton de thème) */
+html.theme-anim, html.theme-anim *, html.theme-anim *::before { transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease, stroke .35s ease !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-mark .lm-i, .logo-mark .lm-r, .logo-mark .lm-d, .card h2::before, .boot-name { animation: none !important; }
+  .boot { display: none; }
+  html.theme-anim, html.theme-anim * { transition: none !important; }
+}

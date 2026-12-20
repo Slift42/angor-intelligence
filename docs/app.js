@@ -2476,7 +2476,8 @@
     $$('#ag-range option').forEach(o => { o.textContent = t('ag_range')[o.value]; });
     if ($('#btn-help')) { $('#btn-help').setAttribute('title', t('help')); $('#btn-help').setAttribute('aria-label', t('help')); $('#btn-help').setAttribute('href', helpPage()); }
   }
-  function applyTheme() {
+  function applyTheme(animate) {
+    if (animate) { document.documentElement.classList.add('theme-anim'); setTimeout(() => document.documentElement.classList.remove('theme-anim'), 450); }   // v0.152 : fondu
     document.documentElement.dataset.theme = state.theme;
     Object.keys(SEVC).forEach(k => delete SEVC[k]);
     $('#btn-theme').innerHTML = icon(state.theme === 'dark' ? 'sun-medium' : 'moon');
@@ -2758,7 +2759,7 @@
     });
     $('#btn-lang').addEventListener('click', () => { state.lang = state.lang === 'fr' ? 'en' : 'fr'; persist(); applyI18n(); renderAll(); reopenDrawer(); if (window.AngorEW) window.AngorEW.refresh(); if (window.AngorFS) window.AngorFS.refresh();
       const gl = baseLayer && baseLayer.getMaplibreMap && baseLayer.getMaplibreMap(); if (gl) tuneLabels(gl); });
-    $('#btn-theme').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; persist(); applyTheme(); renderAll(); reopenDrawer(); if (window.AngorEW) window.AngorEW.refresh(); if (window.AngorFS) window.AngorFS.refresh(); });
+    $('#btn-theme').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; persist(); applyTheme(true); renderAll(); reopenDrawer(); if (window.AngorEW) window.AngorEW.refresh(); if (window.AngorFS) window.AngorFS.refresh(); });
     $('#btn-panel').addEventListener('click', () => $('#app').classList.toggle('panel-open'));
     $('#lyr-events').addEventListener('change', ev => ev.target.checked ? map.addLayer(cluster) : map.removeLayer(cluster));
     $('#country-layer').value = state.countryLayer;
@@ -3913,6 +3914,7 @@
   computeProximity();
   applyI18n();
   applyTheme();
+  setTimeout(() => { const b = $('#boot'); if (b) b.classList.add('gone'); }, 1200);   // v0.152 : écran d'ouverture (repli CSS à 1,6 s)
   riskLayer.addTo(map); cluster.addTo(map); sitesLayer.addTo(map);
   applyGuest();
   bind();
