@@ -23,11 +23,14 @@
     antic: 'Les hausses d\'appels que vos scénarios prévoient pour les prochains jours, plateau par plateau, à partir des indices faibles.',
     manual: 'Notez un fait observé ou annoncé (appel d\'un client, alerte d\'un prestataire…) : il rejoint les signaux à trier.',
     angor: 'Les événements de la carte Angor dans vos pays suivis : choisissez ceux à transformer en signaux.',
+    add: 'Deux façons d\'ajouter un signal : importer un événement de la carte Angor, ou saisir un fait observé ou annoncé. Il rejoint les signaux à trier.',
     bilan: 'Ce que les pré-alertes passées annonçaient, ce qui est vraiment arrivé et l\'impact mesuré sur vos plateaux.',
     kpi: 'Alertes envoyées et retours des plateaux, plateau par plateau : choisissez le plateau dans le menu.' };
   // v0.133 : intitulés explicites ; v0.143 : rangés dans l'ordre du circuit, en trois groupes (au quotidien · alimenter · apprendre)
-  const TABS = { signals: 'Signaux à trier', cases: 'Dossiers en cours', angor: 'Événements Angor à importer', antic: 'Pics d\'appels prévus', manual: 'Signaler un fait', bilan: 'Bilan des prévisions', kpi: 'Rapports & Analytics' };
-  const TAB_GROUP_START = { angor: 'Alimenter', bilan: 'Apprendre' };
+  // v0.147 : « Signaler un fait » et « Événements Angor à importer » réunis dans « Ajouter un signal » (deux modes)
+  const TABS = { signals: 'Signaux à trier', cases: 'Dossiers en cours', add: 'Ajouter un signal', antic: 'Pics d\'appels prévus', bilan: 'Bilan des prévisions', kpi: 'Rapports & Analytics' };
+  const TAB_GROUP_START = { add: 'Alimenter', bilan: 'Apprendre' };
+  const ADD_MODES = { angor: 'Depuis la carte Angor', manual: 'Saisir un fait' };
   const S = { me: null, rank: 0, orgs: [], roles: {}, org: null, desks: [], signals: [], cases: [], tab: 'signals', filter: 'open', sel: null, timer: null };
 
   function msg(text, kind) { const el = $('#m'); if (el) el.innerHTML = text ? `<div class="msg ${kind || 'err'}">${esc(text)}</div>` : ''; }
@@ -73,6 +76,7 @@
   /* ------------------------------------------------ v0.142 : logigramme du circuit, en bannière (docs/coord-ui.js) */
   const FLOW = { id: 'flow', key: 'angor-coord-flow', heading: 'Le circuit de la coordination', sub: 'Cliquez une étape pour ouvrir son onglet.',
     loop: 'Boucle d\'apprentissage : les hausses mesurées et les retours des plateaux recalent les scénarios et leurs seuils.' };
+  const curTab = () => (S.tab === 'add' ? S.addMode || 'angor' : S.tab);   // le logigramme distingue les deux modes d'ajout
   function flowBanner(n) {
     if (!window.AngorFlow) return '';
     const ladder = `<span class="fl-ladder" aria-hidden="true">${['B', 'C', 'D', 'E'].map(x => `<span class="state ${x}">${x}</span>`).join('<i>›</i>')}</span>`;
@@ -84,7 +88,7 @@
       { icon: 'case', title: 'Piloter', desc: 'Le dossier monte ou descend d\'état ; leviers et RACI s\'appliquent, le fil garde la trace.', tab: 'cases', count: S.cases.length, extra: ladder },
       { icon: 'learn', title: 'Tirer le bilan', desc: 'Ce que la pré-alerte annonçait, ce qui est arrivé, l\'impact mesuré sur les plateaux.', tab: 'bilan' },
       { icon: 'report', title: 'Rendre compte', desc: 'Alertes envoyées, retours et tendances, plateau par plateau.', tab: 'kpi' }],
-      Object.assign({ current: S.tab }, FLOW));
+      Object.assign({ current: curTab() }, FLOW));
   }
 
   /* ------------------------------------------------ cadre */
@@ -106,11 +110,13 @@
       <div class="tabs grouped" role="tablist">${Object.entries(TABS).map(([k, l]) => `${TAB_GROUP_START[k] ? '<span class="tab-sep" aria-hidden="true"></span>' : ''}<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${l}${k === 'signals' && n ? `<span class="badge">${n}</span>` : ''}${k === 'cases' && S.cases.length ? `<span class="badge">${S.cases.length}</span>` : ''}</button>`).join('')}</div>
       <p class="tab-help">${esc(TAB_HELP[S.tab] || '')}</p>
       <div id="m"></div><div id="body"></div>`;
-    const goTab = t => { S.ink = window.AngorFlow ? window.AngorFlow.mark(main) : null; S.tab = t; history.replaceState(null, '', '#' + t); render(); };   // v0.144 : transition
+    const goTab = t => {   // v0.144 : transition ; v0.147 : #angor et #manual ouvrent « Ajouter un signal » dans le bon mode
+      if (ADD_MODES[t]) { S.addMode = t; t = 'add'; }
+      S.ink = window.AngorFlow ? window.AngorFlow.mark(main) : null; S.tab = t; history.replaceState(null, '', '#' + (t === 'add' ? S.addMode : t)); render(); };
     main.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b && b.dataset.tab !== S.tab) goTab(b.dataset.tab); };
-    if (window.AngorFlow) window.AngorFlow.bind(main, FLOW, t => { if (t !== S.tab) goTab(t); });
+    if (window.AngorFlow) window.AngorFlow.bind(main, FLOW, t => { if (t !== curTab()) goTab(t); });
     if ($('#org')) $('#org').onchange = async ev => { S.org = S.orgs.find(o => o.id === ev.target.value); store('angor-ops-org', S.org.id); S.sel = null; AN.loaded = null; BL.loaded = null; await loadOrg(); render(); };
-    ({ signals: renderSignals, antic: renderAntic, bilan: renderBilan, kpi: renderAlertKpi, angor: renderAngor, manual: renderManual, cases: renderCases })[S.tab]();
+    ({ signals: renderSignals, antic: renderAntic, bilan: renderBilan, kpi: renderAlertKpi, add: renderAdd, cases: renderCases })[S.tab]();
     if (window.AngorFlow) window.AngorFlow.settle(main, S.ink); S.ink = null;
   }
 
@@ -415,11 +421,24 @@
     };
   }
 
+  /* ------------------------------------------------ v0.147 : ajouter un signal (deux modes) */
+  function renderAdd() {
+    let nAngor = 0; try { nAngor = angorEvents().length; } catch (e) { /* données absentes */ }
+    if (!S.addMode) S.addMode = nAngor ? 'angor' : 'manual';
+    $('#body').innerHTML = `<div class="add-modes"><div class="seg" role="radiogroup" aria-label="${esc(TABS.add)}">${Object.entries(ADD_MODES).map(([k, l]) =>
+        `<button type="button" role="radio" data-mode="${k}" aria-pressed="${S.addMode === k}" aria-checked="${S.addMode === k}">${esc(l)}${k === 'angor' && nAngor ? `<span class="badge">${nAngor}</span>` : ''}</button>`).join('')}</div></div><div id="addb"></div>`;
+    $('#body').querySelector('.add-modes').onclick = ev => { const b = ev.target.closest('[data-mode]'); if (!b || b.dataset.mode === S.addMode) return;
+      S.addMode = b.dataset.mode; history.replaceState(null, '', '#' + S.addMode); render(); };
+    const box = $('#addb');
+    (S.addMode === 'manual' ? renderManual : renderAngor)(box);
+  }
+
   /* ------------------------------------------------ veille Angor */
-  function renderAngor() {
+  function renderAngor(box) {
+    box = box || $('#body');
     const V = window.AngorVault, st = settings(), evs = angorEvents();
     const limited = V && V.mode === 'guest';
-    $('#body').innerHTML = `<div class="card"><h2>Événements Angor à transformer en signaux</h2>
+    box.innerHTML = `<div class="card"><h2>Événements Angor à transformer en signaux</h2>
       <p class="hint">Pays suivis : ${esc(((w, n) => n > 10 ? w.slice(0, 10).join(', ') + ` +${n - 10}` : w.join(', '))(st.watch_countries || ['FR'], (st.watch_countries || ['FR']).length))} · gravité ${st.watch_min_severity || 2} et plus · 72 dernières heures. Réglages dans le back-office (onglet Organisation & e-mails). Un événement déjà importé n'est plus proposé.</p>
       ${limited ? '<div class="msg warn">Données détaillées indisponibles (compte non validé ou données pas encore publiées) : liste réduite aux événements publics.</div>' : ''}
       ${S.rank < 3 ? '<div class="msg info">La création de signaux est réservée aux superviseurs, coordinateurs et administrateurs.</div>' : ''}
@@ -427,7 +446,7 @@
         <div style="font-weight:600" translate="no">${esc(window.AngorTitle ? AngorTitle(e) : e.title_fr || e.title)}</div><div class="meta">${esc([e.place, e.country].filter(Boolean).join(', '))}</div></div>
         ${S.rank >= 3 ? `<div class="row"><select class="i" data-desk-for="${esc(e.id)}" aria-label="Plateau" style="min-height:34px;width:auto"><option value="">Plateau ?</option>${S.desks.filter(d => d.active).map(d => `<option value="${esc(d.id)}">${esc(d.code)}</option>`).join('')}</select><button class="btn small ok" data-take="${esc(e.id)}">Créer un signal</button></div>` : ''}</div>`).join('')
         : '<p class="empty">Aucun nouvel événement correspondant aux réglages.</p>'}</div>`;
-    $('#body').onclick = ev => {
+    box.onclick = ev => {
       const b = ev.target.closest('[data-take]'); if (!b) return;
       const e = angorEvents().find(x => String(x.id) === b.dataset.take); if (!e) return;
       const desk = $(`[data-desk-for="${CSS.escape(b.dataset.take)}"]`).value || null;
@@ -441,10 +460,11 @@
   }
 
   /* ------------------------------------------------ saisie manuelle */
-  function renderManual() {
-    if (S.rank < 3) { $('#body').innerHTML = '<div class="card"><p>La saisie de signaux est réservée aux superviseurs, coordinateurs et administrateurs.</p></div>'; return; }
+  function renderManual(box) {
+    box = box || $('#body');
+    if (S.rank < 3) { box.innerHTML = '<div class="card"><p>La saisie de signaux est réservée aux superviseurs, coordinateurs et administrateurs.</p></div>'; return; }
     const fams = settings().families || [];
-    $('#body').innerHTML = `<div class="card"><h2>Nouveau signal</h2>
+    box.innerHTML = `<div class="card"><h2>Nouveau signal</h2>
       <p class="hint">Un fait opérationnel, pas une personne : pas de nom ni de coordonnées de bénéficiaire.</p>
       <form id="f-sig"><div class="seg" id="s-nature" role="radiogroup" aria-label="Nature" style="margin-bottom:6px"><button type="button" data-n="fait" aria-pressed="true">Fait survenu</button><button type="button" data-n="prevision" aria-pressed="false">Prévision : pourrait arriver</button></div>
       <label class="f" id="s-when" hidden>Début attendu<input class="i" id="s-exp" type="datetime-local"></label>
@@ -791,6 +811,7 @@
     try { S.me = await A.profile(); } catch (e) { S.me = null; }
     if (!S.me || S.me.status !== 'approved') { main.innerHTML = '<div class="card"><h2>Accès réservé</h2><p>Votre compte doit être validé.</p><a class="btn" href="compte.html">Mon compte</a></div>'; return; }
     const h = location.hash.slice(1); if (TABS[h]) S.tab = h; else if (h === 'analytics') S.tab = 'kpi';   // v0.128
+    else if (ADD_MODES[h]) { S.tab = 'add'; S.addMode = h; }   // v0.147 : anciens liens #angor et #manual
     try {
       await loadOrgs(); await loadOrg();
       const m = h.match(/^case-([0-9a-f-]{36})$/i); if (m && S.org) { openCase(m[1]); } else render();

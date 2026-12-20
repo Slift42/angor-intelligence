@@ -2617,5 +2617,9 @@
  "En savoir plus sur les e-mails": "More about the emails",
  "Identité": "Identity",
  "Veille Angor": "Angor monitoring",
- "Tous les pays": "All countries"
+ "Tous les pays": "All countries",
+ "Ajouter un signal": "Add a signal",
+ "Depuis la carte Angor": "From the Angor map",
+ "Deux façons d'ajouter un signal : importer un événement de la carte Angor, ou saisir un fait observé ou annoncé. Il rejoint les signaux à trier.": "Two ways to add a signal: import an event from the Angor map, or enter a fact observed or announced. It joins the signals to sort.",
+ "Saisir un fait": "Enter a fact"
 }
