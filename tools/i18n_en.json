@@ -2621,5 +2621,20 @@
  "Ajouter un signal": "Add a signal",
  "Depuis la carte Angor": "From the Angor map",
  "Deux façons d'ajouter un signal : importer un événement de la carte Angor, ou saisir un fait observé ou annoncé. Il rejoint les signaux à trier.": "Two ways to add a signal: import an event from the Angor map, or enter a fact observed or announced. It joins the signals to sort.",
- "Saisir un fait": "Enter a fact"
+ "Saisir un fait": "Enter a fact",
+ "(facultatif) : commentaire, réflexion ou retour": "(optional): comment, thought or feedback",
+ "1 · inexistante": "1 · inexistent",
+ "10 · absolue": "10 · absolute",
+ "Cette alerte vous a-t-elle servi ?": "Was this alert useful to you?",
+ "Choisissez une réponse ou une note de pertinence.": "Choose an answer or a relevance grade.",
+ "Commentaires": "Comments",
+ "Déjà connu – actions déjà engagées": "Already known – Actions were already taken",
+ "Non pertinent – à prendre en compte pour les prochaines pré-alertes": "Not relevant – Take into consideration for the next forecast alert",
+ "Notez de 1 (inexistante) à 10 (absolue) la pertinence de l'alerte et son utilité pour votre activité.": "Grade from 1 (inexistent) to 10 (absolute) the relevance of the alert and its usefulness to your activity.",
+ "Pertinence de 1 à 10": "Relevance from 1 to 10",
+ "Pertinence de l'alerte": "Relevance of the alert",
+ "Retour sur une alerte": "Feedback on an alert",
+ "Utile – actions engagées en conséquence": "Useful – Actions have been taken accordingly",
+ "noté": "graded",
+ "pertinence moyenne (": "average relevance ("
 }

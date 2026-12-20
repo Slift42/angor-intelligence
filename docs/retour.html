@@ -11,13 +11,22 @@
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="account.css?v=ea3e045b">
 <script src="i18n-pages.js?v=a7426eac"></script>
+<style>
+  /* v0.155 : échelle de pertinence 1-10 */
+  .rel-scale { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; max-width: 520px; }
+  .rel-n { position: relative; } .rel-n input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .rel-n span { display: grid; place-items: center; height: 42px; border: 1px solid var(--line); border-radius: 8px; font-weight: 700; background: var(--surface); transition: background .15s, border-color .15s, color .15s; }
+  .rel-n input:checked + span { background: var(--navy); border-color: var(--navy); color: var(--bg); }
+  .rel-n input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .rel-ends { display: flex; justify-content: space-between; max-width: 520px; margin: 4px 0 0; }
+</style>
 <link rel="stylesheet" href="brand.css?v=66063bb8">
 </head>
 <body>
-<header class="top"><a class="btn small" href="index.html">Angor</a><span class="brand"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="lm-i" d="M32 8.5 L56.5 55 H7.5 Z" stroke-width="4.4" pathLength="100"/><path class="lm-i" d="M32 25 L45.5 50.5 H18.5 Z" stroke-width="2.6" pathLength="100"/><path class="lm-r" d="M16 42.5 H48" stroke-width="4.4" pathLength="100"/><circle class="lm-d" cx="32" cy="8" r="4.6"/></svg>Retour sur une pré-alerte</span><span class="sp"></span></header>
+<header class="top"><a class="btn small" href="index.html">Angor</a><span class="brand"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="lm-i" d="M32 8.5 L56.5 55 H7.5 Z" stroke-width="4.4" pathLength="100"/><path class="lm-i" d="M32 25 L45.5 50.5 H18.5 Z" stroke-width="2.6" pathLength="100"/><path class="lm-r" d="M16 42.5 H48" stroke-width="4.4" pathLength="100"/><circle class="lm-d" cx="32" cy="8" r="4.6"/></svg>Retour sur une alerte</span><span class="sp"></span></header>
 <main class="wrap" id="main"><div class="card"><p class="hint">Chargement…</p></div></main>
 <footer class="foot-legal"><a href="confidentialite.html">Confidentialité</a> · <a href="mentions-legales.html">Mentions légales</a></footer>
 <script src="data/config.js" onerror="window.VS_CONFIG=null"></script>
-<script src="retour.js?v=31a6ac0d"></script>
+<script src="retour.js?v=b3df14a9"></script>
 </body>
 </html>

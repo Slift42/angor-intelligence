@@ -94,22 +94,14 @@ def content(org, e, desk, token, lang, site, verdicts):
     if e.get("url"):
         lines.append(T["src"].format(url=e["url"]))
     subject = T["subject"].format(risk=risk, place=place)[:180]
-    links = [(v, label, f"{site}/retour.html?t={token}&v={v}" + ("&lang=en" if lang == "en" else "")) for v, label in verdicts[lang].items()] \
-        if token else []
-    text = "\n".join(lines)
-    fb = {"fr": "Votre retour (10 secondes, sans connexion) :", "en": "Your feedback (10 seconds, no login):"}[lang]
+    from . import mail_style as M   # v0.155 : charte et bloc de retour commun (réponses, note 1-10, commentaire)
     legal = {"fr": "Outil d'aide à la décision – informations non exhaustives, à vérifier.",
              "en": "Decision-support tool – information not exhaustive, to be checked."}[lang]
-    if links:
-        text += "\n\n" + fb + "\n" + "\n".join(f"• {label} : {url}" for _, label, url in links)
-    text += "\n\n" + legal
+    fb_text, fb_html = M.feedback(token, lang, verdicts[lang], site) if token else ("", "")
+    text = "\n".join(lines) + ("\n\n" + fb_text if fb_text else "") + "\n\n" + legal
     body = "<br>".join(escape(x) for x in lines)
-    buttons = "".join(f'<a href="{escape(url)}" style="display:inline-block;margin:4px 6px 4px 0;padding:9px 14px;border-radius:6px;'
-                      f'background:{"#1f6f43" if v == "acted" else "#455a75" if v == "known" else "#8a3b3b"};color:#fff;'
-                      f'text-decoration:none;font-weight:600">{escape(label)}</a>' for v, label, url in links)
-    html_doc = (f'<div style="font:15px/1.5 Arial,sans-serif;color:#1d2433;max-width:640px">{body}'
-                + (f'<p style="margin:18px 0 6px"><b>{escape(fb)}</b></p><p>{buttons}</p>' if links else "")
-                + f'<p style="color:#5b6478;font-size:12px">{escape(legal)}</p></div>')
+    inner = f'<div>{body}</div>{fb_html}<p style="{M.SMALL};margin-top:14px">{escape(legal)}</p>'
+    html_doc = M.shell(inner, lang, "Alerte" if lang == "fr" else "Alert")
     return subject, text, html_doc
 
 

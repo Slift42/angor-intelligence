@@ -574,6 +574,38 @@ end $$;
 revoke execute on function public.ops_feedback_view(text), public.ops_feedback_answer(text, text, text, text) from public;
 grant execute on function public.ops_feedback_view(text), public.ops_feedback_answer(text, text, text, text) to anon, authenticated;
 
+-- v0.155 : note de pertinence de 1 (inexistante) à 10 (absolue) et commentaire, depuis l'e-mail (chaque chiffre est un
+-- lien) ou la page de retour. Une réponse peut ne porter que la note. Relancer ce fichier : tout est idempotent.
+alter table public.ops_signal_feedback add column if not exists relevance smallint check (relevance between 1 and 10);
+create or replace function public.ops_feedback_view(p_token text) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare f public.ops_signal_feedback%rowtype; s public.ops_signals%rowtype;
+begin
+  if coalesce(length(p_token), 0) < 20 then return null; end if;
+  select * into f from public.ops_signal_feedback where token_hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex');
+  if not found or f.expires_at < now() then return null; end if;
+  select * into s from public.ops_signals where id = f.signal_id;
+  return jsonb_build_object('org', (select name from public.ops_orgs where id = f.org_id),
+    'desk', (select name from public.ops_desks where id = f.desk_id), 'title', s.title, 'expected_at', s.expected_at,
+    'family', s.family, 'verdict', f.verdict, 'impact', f.impact, 'comment', f.comment, 'relevance', f.relevance,
+    'answered_at', f.answered_at);
+end $$;
+create or replace function public.ops_feedback_answer2(p_token text, p_verdict text, p_impact text, p_comment text, p_relevance int)
+returns boolean language plpgsql security definer set search_path = '' as $$
+begin
+  if coalesce(length(p_token), 0) < 20
+     or (p_verdict is not null and p_verdict not in ('acted', 'known', 'irrelevant'))
+     or (p_impact is not null and p_impact not in ('none', 'low', 'medium', 'high'))
+     or (p_relevance is not null and (p_relevance < 1 or p_relevance > 10))
+     or (p_verdict is null and p_relevance is null) then return false; end if;
+  update public.ops_signal_feedback set verdict = coalesce(p_verdict, verdict), impact = p_impact, relevance = coalesce(p_relevance, relevance),
+         comment = nullif(left(trim(coalesce(p_comment, '')), 500), ''), answered_at = now()
+   where token_hash = encode(sha256(convert_to(p_token, 'UTF8')), 'hex') and expires_at >= now();
+  return found;
+end $$;
+revoke execute on function public.ops_feedback_answer2(text, text, text, text, int) from public;
+grant execute on function public.ops_feedback_answer2(text, text, text, text, int) to anon, authenticated;
+
 -- ------------------------------------------------------------------ v0.91 : partage des « KPI alertes » hors Angor
 -- L'administrateur des opérations crée un lien de lecture seule (kpi.html?t=…) pour une personne sans compte Angor
 -- (direction, client, partenaire). Le jeton n'est montré qu'une fois, à la création ; seule son empreinte SHA-256 est

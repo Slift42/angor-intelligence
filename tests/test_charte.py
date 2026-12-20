@@ -66,3 +66,16 @@ def test_contraste_risque_et_effacer_notifications_v0154():
     assert "Math.min(0.85, lightOp * k * 1.45)" in app and "rgba(59,58,54,.55)" in app
     assert "function clearNotifs()" in app and "store.set('vs-notif-seen'" in app and "id=\"notif-clear\"" in app
     assert "notif_clear: 'Clear notifications'" in app and "notif_clear: 'Effacer les notifications'" in app
+
+
+def test_retours_notes_et_commentaires_v0155():
+    from veille import coordination, coordination_events, mail_style
+    assert "Useful – Actions have been taken accordingly" in coordination.TXT["en"]["verdicts"]["acted"]
+    t, h = mail_style.feedback("x" * 30, "fr", coordination.TXT["fr"]["verdicts"], list_name="HAB")
+    assert h.count("&amp;r=") == 10 and "#c" in h and "Non pertinent" in h and "r=10" in t
+    js = (DOCS / "retour.js").read_text(encoding="utf-8")
+    assert "ops_feedback_answer2" in js and "name=\"r\"" in js and "preR" in js
+    sql = (DOCS.parent / "supabase" / "coordination.sql").read_text(encoding="utf-8")
+    assert "add column if not exists relevance smallint check (relevance between 1 and 10)" in sql and "ops_feedback_answer2" in sql
+    assert "M.shell(inner, lang," in (DOCS.parent / "veille" / "coordination_events.py").read_text(encoding="utf-8")
+    assert coordination_events  # module importable
