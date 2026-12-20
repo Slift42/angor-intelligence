@@ -52,5 +52,14 @@
       t.textContent = tr(fold ? 'Afficher le schéma' : 'Replier'); t.setAttribute('aria-expanded', String(!fold));
     };
   }
-  window.AngorFlow = { banner, bind, icon };
+  /* v0.143 : étapes de mise en place, qui servent aussi d'onglets (Réglages). steps : [{ tab, icon, title, status, done }] */
+  function stepper(steps, current, heading) {
+    const n = steps.filter(s => s.done).length, pct = Math.round(100 * n / steps.length);
+    return `<section class="stp-w" aria-label="${esc(tr(heading))}"><div class="stp-h"><strong>${esc(tr(heading))}</strong>
+        <span class="hint">${n} / ${steps.length} ${esc(tr(n > 1 ? 'étapes terminées' : 'étape terminée'))}</span>
+        <span class="stp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><i style="width:${pct}%"></i></span></div>
+      <div class="stp tabs" role="tablist">${steps.map((s, i) => `<button role="tab" data-tab="${esc(s.tab)}" aria-selected="${s.tab === current}" class="stp-s${s.done ? ' done' : ''}">
+        <span class="fl-k">${s.done ? icon('check') : i + 1}</span><span class="stp-t"><span class="stp-n">${esc(tr(s.title))}</span><span class="stp-st">${esc(tr(s.status))}</span></span></button>`).join('')}</div></section>`;
+  }
+  window.AngorFlow = { banner, bind, icon, stepper };
 })();

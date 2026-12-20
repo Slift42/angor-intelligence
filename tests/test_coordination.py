@@ -258,3 +258,16 @@ def test_logigramme_coordination_v0142():
     assert "coord-ui.js?v=" in (root / "docs" / "coordination.html").read_text(encoding="utf-8")
     css = (root / "docs" / "account.css").read_text(encoding="utf-8")
     assert ".flow {" in css and "prefers-reduced-motion" in css
+
+
+def test_reglages_en_etapes_et_onglets_groupes_v0143():
+    root = Path(__file__).resolve().parents[1]
+    ad = (root / "docs" / "coordination-admin.js").read_text(encoding="utf-8")
+    co = (root / "docs" / "coordination.js").read_text(encoding="utf-8")
+    assert "${setupSteps()}" in ad and "window.AngorFlow.stepper(" in ad
+    for k in ("tab: 'org'", "tab: 'members'", "tab: 'desks'", "tab: 'risks'", "tab: 'dispositif'"):
+        assert k in ad, k
+    assert "coord-ui.js?v=" in (root / "docs" / "coordination-admin.html").read_text(encoding="utf-8")
+    order = re.search(r"const TABS = \{([^}]*)\}", co).group(1)
+    assert [k for k in re.findall(r"(\w+):", order)] == ["signals", "cases", "angor", "antic", "manual", "bilan", "kpi"]
+    assert "TAB_GROUP_START[k]" in co and "votre rôle : <span>" in co

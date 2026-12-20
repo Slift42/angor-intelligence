@@ -65,6 +65,24 @@
     S.org = S.orgs.find(x => x.id === S.org.id) || S.org;
   }
 
+  /* ------------------------------------------------ v0.143 : les onglets deviennent les 5 étapes de la mise en place */
+  function setupSteps() {
+    const st = S.org.settings || {}, act = S.desks.filter(d => d.active !== false);
+    const withMail = act.filter(d => deskProfile(d.id).emails.length).length, nb = (st.risk_bundles || []).length;
+    const pick = act.filter(d => deskProfile(d.id).mode === 'pick').length, tr = window.AngorTr || (x => x);
+    if (!window.AngorFlow) return `<div class="tabs" role="tablist">${Object.entries(TABS).map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${l}</button>`).join('')}</div>`;
+    return window.AngorFlow.stepper([
+      { tab: 'org', icon: 'org', title: TABS.org, done: !!st.auto_anticipation && (st.alert_emails || []).length > 0,
+        status: st.auto_anticipation ? ((st.alert_emails || []).length ? tr('anticipation active') : tr('liste générale vide')) : tr('anticipation coupée') },
+      { tab: 'members', icon: 'team', title: TABS.members, done: S.members.length > 1, status: `${S.members.length} ${tr(S.members.length > 1 ? 'membres' : 'membre')}` },
+      { tab: 'desks', icon: 'desk', title: TABS.desks, done: act.length > 0 && withMail === act.length,
+        status: act.length ? `${act.length} ${tr(act.length > 1 ? 'plateaux' : 'plateau')} · ${withMail} ${tr('avec e-mails')}` : tr('aucun plateau') },
+      { tab: 'risks', icon: 'risk', title: TABS.risks, done: nb > 0 || pick > 0, status: `${nb} ${tr(nb > 1 ? 'bundles' : 'bundle')}` },
+      { tab: 'dispositif', icon: 'plan', title: TABS.dispositif, done: S.patterns.length > 0 && S.levers.length > 0,
+        status: `${S.patterns.length} ${tr(S.patterns.length > 1 ? 'scénarios' : 'scénario')} · ${S.levers.length} ${tr(S.levers.length > 1 ? 'leviers' : 'levier')}` }],
+      S.tab, 'Mise en place de la Coordination');
+  }
+
   /* ------------------------------------------------ cadre */
   function render() {
     if (!S.org) return renderNoOrg();
@@ -72,7 +90,7 @@
         <span class="hint">Préfixe des dossiers : ${esc(S.org.case_prefix)} · ${S.members.length} membre(s) · ${S.desks.filter(d => d.active).length} plateau(x) actif(s)</span></div>
         <div class="row">${S.orgs.length > 1 ? `<select class="i" id="org" aria-label="Organisation" style="width:auto">${S.orgs.map(o => `<option value="${esc(o.id)}" ${o.id === S.org.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select>` : ''}
         ${S.me.role === 'admin' ? '<button class="btn small" id="new-org">Nouvelle organisation</button>' : ''}</div></div></div>
-      <div class="tabs" role="tablist">${Object.entries(TABS).map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${l}</button>`).join('')}</div>
+      ${setupSteps()}
       <p class="tab-help">${esc(TAB_HELP[S.tab] || '')}</p>
       <div id="m"></div><div id="body"></div>`;
     main.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; history.replaceState(null, '', '#' + S.tab); render(); } };

@@ -25,7 +25,9 @@
     angor: 'Les événements de la carte Angor dans vos pays suivis : choisissez ceux à transformer en signaux.',
     bilan: 'Ce que les pré-alertes passées annonçaient, ce qui est vraiment arrivé et l\'impact mesuré sur vos plateaux.',
     kpi: 'Alertes envoyées et retours des plateaux, plateau par plateau : choisissez le plateau dans le menu.' };
-  const TABS = { signals: 'Signaux à trier', cases: 'Dossiers en cours', antic: 'Pics d\'appels prévus', manual: 'Signaler un fait', angor: 'Événements Angor à importer', bilan: 'Bilan des prévisions', kpi: 'Rapports & Analytics' };   // v0.133 : intitulés explicites
+  // v0.133 : intitulés explicites ; v0.143 : rangés dans l'ordre du circuit, en trois groupes (au quotidien · alimenter · apprendre)
+  const TABS = { signals: 'Signaux à trier', cases: 'Dossiers en cours', angor: 'Événements Angor à importer', antic: 'Pics d\'appels prévus', manual: 'Signaler un fait', bilan: 'Bilan des prévisions', kpi: 'Rapports & Analytics' };
+  const TAB_GROUP_START = { angor: 'Alimenter', bilan: 'Apprendre' };
   const S = { me: null, rank: 0, orgs: [], roles: {}, org: null, desks: [], signals: [], cases: [], tab: 'signals', filter: 'open', sel: null, timer: null };
 
   function msg(text, kind) { const el = $('#m'); if (el) el.innerHTML = text ? `<div class="msg ${kind || 'err'}">${esc(text)}</div>` : ''; }
@@ -93,10 +95,10 @@
     }
     const n = S.signals.filter(s => s.status === 'new').length;
     main.innerHTML = `<div class="card"><div class="orgbar"><div><h1>${esc(S.org.name)}</h1>
-        <span class="hint">${S.cases.length} dossier(s) ouvert(s) · ${n} signal(aux) nouveau(x) · votre rôle : ${esc(({ 5: 'administrateur', 4: 'coordinateur', 3: 'superviseur', 2: 'agent', 1: 'lecteur' })[S.rank] || '—')}</span></div>
+        <span class="hint">${S.cases.length} dossier(s) ouvert(s) · ${n} signal(aux) nouveau(x) · votre rôle : <span>${esc(({ 5: 'administrateur', 4: 'coordinateur', 3: 'superviseur', 2: 'agent', 1: 'lecteur' })[S.rank] || '—')}</span></span></div>
         ${S.orgs.length > 1 ? `<select class="i" id="org" aria-label="Organisation" style="width:auto">${S.orgs.map(o => `<option value="${esc(o.id)}" ${o.id === S.org.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select>` : ''}</div></div>
       ${flowBanner(n)}
-      <div class="tabs" role="tablist">${Object.entries(TABS).map(([k, l]) => `<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${l}${k === 'signals' && n ? `<span class="badge">${n}</span>` : ''}${k === 'cases' && S.cases.length ? `<span class="badge">${S.cases.length}</span>` : ''}</button>`).join('')}</div>
+      <div class="tabs grouped" role="tablist">${Object.entries(TABS).map(([k, l]) => `${TAB_GROUP_START[k] ? '<span class="tab-sep" aria-hidden="true"></span>' : ''}<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${l}${k === 'signals' && n ? `<span class="badge">${n}</span>` : ''}${k === 'cases' && S.cases.length ? `<span class="badge">${S.cases.length}</span>` : ''}</button>`).join('')}</div>
       <p class="tab-help">${esc(TAB_HELP[S.tab] || '')}</p>
       <div id="m"></div><div id="body"></div>`;
     main.querySelector('.tabs').onclick = ev => { const b = ev.target.closest('[data-tab]'); if (b) { S.tab = b.dataset.tab; history.replaceState(null, '', '#' + S.tab); render(); } };
@@ -411,7 +413,7 @@
     const V = window.AngorVault, st = settings(), evs = angorEvents();
     const limited = V && V.mode === 'guest';
     $('#body').innerHTML = `<div class="card"><h2>Événements Angor à transformer en signaux</h2>
-      <p class="hint">Pays suivis : ${esc((st.watch_countries || ['FR']).join(', '))} · gravité ${st.watch_min_severity || 2} et plus · 72 dernières heures. Réglages dans le back-office (onglet Organisation & e-mails). Un événement déjà importé n'est plus proposé.</p>
+      <p class="hint">Pays suivis : ${esc(((w, n) => n > 10 ? w.slice(0, 10).join(', ') + ` +${n - 10}` : w.join(', '))(st.watch_countries || ['FR'], (st.watch_countries || ['FR']).length))} · gravité ${st.watch_min_severity || 2} et plus · 72 dernières heures. Réglages dans le back-office (onglet Organisation & e-mails). Un événement déjà importé n'est plus proposé.</p>
       ${limited ? '<div class="msg warn">Données détaillées indisponibles (compte non validé ou données pas encore publiées) : liste réduite aux événements publics.</div>' : ''}
       ${S.rank < 3 ? '<div class="msg info">La création de signaux est réservée aux superviseurs, coordinateurs et administrateurs.</div>' : ''}
       ${evs.length ? evs.map(e => `<div class="ev"><div><div class="meta">${hm(e.date)} · ${esc(catLabel(e.category))} · <span class="sev s${+e.severity || 0}">gravité ${+e.severity || '?'}</span>${e.source ? ' · ' + esc(e.source) : ''}</div>

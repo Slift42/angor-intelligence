@@ -169,3 +169,20 @@ button.fl-b:hover { border-color: var(--accent); transform: translateY(-2px); bo
 @media (max-width: 980px) { .fl-l { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .fl-s::after, .fl-s::before { display: none; } }
 @media (max-width: 520px) { .fl-l { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .fl-s::after, .fl-loop svg { animation: none; } button.fl-b:hover { transform: none; } }
+
+/* v0.143 : étapes de mise en place des Réglages (servent d'onglets) ; groupes d'onglets de la Coordination */
+.stp-w { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px 14px; background: var(--surface); }
+.stp-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 10px; } .stp-h strong { font-size: 15px; }
+.stp-bar { flex: 1 1 120px; max-width: 260px; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin-left: auto; }
+.stp-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), var(--ok)); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.tabs.stp { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; border: 0; margin: 0; overflow: visible; }
+.tabs.stp button { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg);
+  color: var(--ink-2); text-align: left; white-space: normal; transition: border-color .18s, background .18s, box-shadow .18s, transform .18s; }
+.tabs.stp button:hover { border-color: var(--accent); transform: translateY(-1px); }
+.tabs.stp button[aria-selected="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent); }
+.tabs.stp button[aria-selected="true"] .fl-k { background: var(--accent); color: var(--surface); }
+.tabs.stp button.done .fl-k { background: var(--ok); color: #fff; }
+.stp-t { display: grid; min-width: 0; } .stp-n { font-size: 13.5px; font-weight: 700; line-height: 1.25; } .stp-st { font-size: 12px; font-weight: 500; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 900px) { .tabs.stp { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .tabs.stp button { flex: 0 0 210px; scroll-snap-align: start; } }
+.tabs.grouped { align-items: stretch; } .tab-sep { flex: 0 0 1px; margin: 9px 6px; background: var(--line); }

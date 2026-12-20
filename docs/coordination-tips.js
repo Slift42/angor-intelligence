@@ -38,7 +38,7 @@
     'Qui reçoit les pré-alertes': "Les adresses du plateau ne reçoivent que les pré-alertes qui correspondent à ses risques suivis et à ses zones. La liste générale, elle, reçoit tout.",
     'Adresses e-mail (une par ligne)': "Adresses professionnelles qui recevront les pré-alertes de ce plateau, avec des boutons de retour (utile, déjà su, pas pertinent) qui alimentent les rapports.",
     'Risques suivis par ce plateau': "Automatique : le plateau reçoit les pré-alertes de pics d'appels qui annoncent un impact sur lui. Choisis : il suit des bundles, des familles et/ou des risques Angor (attaque, feu de forêt, inondation…) et reçoit les pré-alertes et, si vous l'activez, les alertes événements qui s'y rapportent.",
-    'Ensembles de risques': "Des groupes de risques nommés et réutilisables (ex. « Météo et climat »), créés dans l'onglet Plateaux & destinataires. Modifier un ensemble met à jour tous les plateaux qui l'utilisent.",
+    'Ensembles de risques': "Des groupes de risques nommés et réutilisables (ex. « Météo et climat »), créés dans l'onglet Risques & bundles. Modifier un bundle met à jour tous les plateaux qui l'utilisent.",
     'Hausse de la demande': "Risques qui font monter le nombre d'appels : tempête, crue, neige, canicule, grands départs, grèves, crise à l'étranger…",
     'Baisse de nos moyens': "Risques qui réduisent notre capacité à répondre : prestataires défaillants, panne téléphonie ou informatique, épidémie chez les agents.",
     'Chaînes de risque (conditions réunies au même lieu)': "Scénarios composés : la pré-alerte ne part que si plusieurs conditions sont prévues au même endroit (ex. vent fort + zone habitée dense → habitation).",
