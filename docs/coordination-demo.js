@@ -61,7 +61,7 @@
     }
     // 3. scénarios : catalogue type + scénarios de démonstration (un code existant n'est pas remplacé)
     const D = ((window.AngorAnticipation || {}).DEFAULT_PATTERNS || []).concat(PATTERNS);
-    await A.rest('ops_patterns?on_conflict=org_id,code', { method: 'POST', body: D.map(p => Object.assign({ org_id: org.id }, p)), headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' } });
+    await A.rest('ops_patterns?on_conflict=org_id,code', { method: 'POST', body: window.AngorAnticipation.patternRows(D, org.id), headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' } });
     // 4. bundles, listes d'envoi et seuils de chaque plateau, anticipation automatique
     const [fresh] = await A.rest(`ops_orgs?select=settings&id=eq.${q(org.id)}`);
     const st = Object.assign({}, (fresh || org).settings || {});

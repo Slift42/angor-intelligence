@@ -57,7 +57,7 @@
       am_roles: { admin: 'Administrateur', ops_admin: 'Administrateur des opérations', coordinator: 'Coordinateur', supervisor: 'Superviseur', agent: 'Agent', viewer: 'Lecteur' },
       am_platform: 'Administration de la plateforme', m_ops: 'Coordination',
       tab_agenda: 'Agenda', help: 'Aide', tab_reports: 'Rapports', tab_ew: 'Alerte précoce', tab_trends: 'Tendances · alerte précoce',
-      notif_clear: 'Effacer les notifications', notif_clear_t: 'Remettre à zéro le compteur des alertes de la Veille', notif_cleared: 'Compteur remis à zéro : seules les nouveautés seront comptées',
+      notif_clear: 'Effacer les notifications', notif_clear_t: 'Remettre à zéro les pastilles de la Veille et de Mes analyses', notif_none: 'Aucune notification à effacer', notif_cleared: 'Compteur remis à zéro : seules les nouveautés seront comptées',
       sp_veille: 'Veille', sp_pays: 'Pays', sp_sites: 'Mes analyses', sp_anticipation: 'Anticipation', sp_prestataires: 'Prestataires', tab_providers: 'Annuaire des prestataires',
       pb_q: 'Nom, service, ville, note…', pb_country: 'Tous les pays', pb_cat: 'Toutes les catégories', pb_scope: { all: 'Tous', local: 'Locaux', regional: 'Régionaux', global: 'Mondiaux' },
       pb_scope1: { local: 'Local', regional: 'Régional', global: 'Mondial' }, pb_verified: 'Vérifiés par Angor seulement (niveaux A et B)',
@@ -296,7 +296,7 @@
       am_roles: { admin: 'Administrator', ops_admin: 'Operations administrator', coordinator: 'Coordinator', supervisor: 'Supervisor', agent: 'Agent', viewer: 'Viewer' },
       am_platform: 'Platform administration', m_ops: 'Coordination',
       tab_agenda: 'Agenda', help: 'Help', tab_reports: 'Reports', tab_ew: 'Early warning', tab_trends: 'Trends · early warning',
-      notif_clear: 'Clear notifications', notif_clear_t: 'Reset the Monitoring alert counter', notif_cleared: 'Counter reset: only new items will be counted',
+      notif_clear: 'Clear notifications', notif_clear_t: 'Reset the Monitoring and My Analytics badges', notif_none: 'No notifications to clear', notif_cleared: 'Counter reset: only new items will be counted',
       sp_veille: 'Monitoring', sp_pays: 'Countries', sp_sites: 'My Analytics', sp_anticipation: 'Foresight', sp_prestataires: 'Providers', tab_providers: 'Provider directory',
       pb_q: 'Name, service, city, note…', pb_country: 'All countries', pb_cat: 'All categories', pb_scope: { all: 'All', local: 'Local', regional: 'Regional', global: 'Global' },
       pb_scope1: { local: 'Local', regional: 'Regional', global: 'Global' }, pb_verified: 'Verified by Angor only (tiers A and B)',
@@ -1732,16 +1732,18 @@
         ...b.serious.map(e => 's:' + e.id), ...HOT.filter(h => b.follow.has(h.iso)).map(h => 'h:' + h.iso + ':' + (h.value != null ? h.value : ''))];
     }
     if (tab === 'ongoing') return EVENTS.filter(e => isOngoing(e) && !hiddenByReliable(e)).map(e => 'o:' + e.id);
+    // v0.164 : la pastille « Mes analyses » (événements près des sites) se remet aussi à zéro
+    if (tab === 'sites') return EVENTS.filter(e => inWindow(e) && e._near.length && e.severity >= 2 && !hiddenByReliable(e)).map(e => 'p:' + e.id);
     return [];
   }
   function clearNotifs() {
-    const keys = [...veilleKeys('brief'), ...veilleKeys('ongoing')];
+    const keys = [...veilleKeys('brief'), ...veilleKeys('ongoing'), ...veilleKeys('sites')];
     notifSeen = new Set(keys.slice(-3000)); store.set('vs-notif-seen', [...notifSeen]);
     renderTabs(); toast(t('notif_cleared'));
   }
   function tabBadge(tab) {
-    if (tab === 'brief' || tab === 'ongoing') return veilleKeys(tab).filter(k => !notifSeen.has(k)).length;
-    return tab === 'sites' ? EVENTS.filter(e => inWindow(e) && e._near.length && e.severity >= 2 && !hiddenByReliable(e)).length : 0;
+    if (tab === 'brief' || tab === 'ongoing' || tab === 'sites') return veilleKeys(tab).filter(k => !notifSeen.has(k)).length;
+    return 0;
   }
   function setCollapsed(on) {
     const app = $('#app'); if (app.classList.contains('panel-collapsed') === on) return;
@@ -1788,7 +1790,9 @@
     if (rm) { rm.style.order = 60; rm.innerHTML = icon('list', 20) + `<span>${esc(t('m_more'))}</span>`; }
     $('#subtabs').innerHTML = SPACES[sp].map(k => { const n = tabBadge(k);
       return `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${icon(TAB_ICON[k], 15)}${esc(k === 'analytics' ? t('analytics') : t('tab_' + k))}${n ? `<span class="badge">${n}</span>` : ''}</button>`; }).join('')
-      + (sp === 'veille' && SPACES.veille.some(k => tabBadge(k)) ? `<button type="button" class="sub-clear" id="notif-clear" title="${esc(t('notif_clear_t'))}" aria-label="${esc(t('notif_clear'))}">${icon('check-check', 15)}<span>${esc(t('notif_clear'))}</span></button>` : '');
+      // v0.164 : bouton toujours présent dans la Veille (grisé s'il n'y a rien à effacer) et dans tout espace qui a une pastille
+      + ((sp === 'veille' || SPACES[sp].some(k => tabBadge(k))) ? (() => { const none = !Object.values(SPACES).flat().some(k => tabBadge(k));
+        return `<button type="button" class="sub-clear" id="notif-clear"${none ? ' disabled' : ''} title="${esc(t(none ? 'notif_none' : 'notif_clear_t'))}" aria-label="${esc(t('notif_clear'))}">${icon('check-check', 15)}<span>${esc(t('notif_clear'))}</span></button>`; })() : '');
     $$('.tab-body').forEach(s => { s.hidden = s.dataset.body !== state.tab; });
     if (state.tab === 'brief') renderBrief();
     if (state.tab === 'agenda') renderAgenda();

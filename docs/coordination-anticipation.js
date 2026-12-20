@@ -354,7 +354,15 @@
     return ANGOR.filter(c => out.has(c));
   }
 
-  root.AngorAnticipation = { indices, evaluate, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy,
+  // lignes ops_patterns envoyées en un seul POST : Supabase (PostgREST) exige les mêmes colonnes sur chaque ligne
+  // (« All object keys must match »), or certains scénarios types ont un « effect » et d'autres non (v0.164)
+  function patternRows(list, orgId) {
+    return (list || []).map(p => ({ org_id: orgId, code: p.code, name: p.name, family: p.family || null,
+      window_h: p.window_h || 48, threshold: p.threshold || 4, indicators: p.indicators || [], impacts: p.impacts || {},
+      effect: p.effect || 'demande' }));
+  }
+
+  root.AngorAnticipation = { indices, evaluate, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
     isComposed, CHAINS_FR, CHAIN_FAMILIES, mergeLearned, measuredSamples, recalage, RECAL_MIN, patternRisks, ANGOR_RISKS: ANGOR };
   if (typeof module !== 'undefined') module.exports = root.AngorAnticipation;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -79,3 +79,21 @@ def test_retours_notes_et_commentaires_v0155():
     assert "add column if not exists relevance smallint check (relevance between 1 and 10)" in sql and "ops_feedback_answer2" in sql
     assert "M.shell(inner, lang," in (DOCS.parent / "veille" / "coordination_events.py").read_text(encoding="utf-8")
     assert coordination_events  # module importable
+
+
+def test_demo_et_bouton_notifications_v0164():
+    """v0.164 : le jeu de démonstration n'échoue plus (« All object keys must match ») et le bouton est toujours visible."""
+    import json
+    import subprocess
+    out = subprocess.run(["node", "-e", "global.window=global;require('./docs/coordination-anticipation.js');"
+                          "const A=window.AngorAnticipation;const r=A.patternRows(A.DEFAULT_PATTERNS.concat([{code:'X',name:'x'}]),'o');"
+                          "console.log(JSON.stringify([r.length,new Set(r.map(x=>Object.keys(x).join())).size,r[r.length-1]]))"],
+                         cwd=DOCS.parent, capture_output=True, text=True, check=True).stdout
+    n, kinds, last = json.loads(out)
+    assert kinds == 1 and n >= 17 and last["effect"] == "demande" and last["window_h"] == 48 and last["org_id"] == "o"
+    for f in ("coordination-demo.js", "coordination-admin.js"):
+        js = (DOCS / f).read_text(encoding="utf-8")
+        assert "AngorAnticipation.patternRows(D," in js and "D.map(p => Object.assign(" not in js, f
+    app = (DOCS / "app.js").read_text(encoding="utf-8")
+    assert "sp === 'veille' || SPACES[sp].some(k => tabBadge(k))" in app and "notif_none:" in app and "'p:' + e.id" in app
+    assert "position: sticky; right: 0" in (DOCS / "app.css").read_text(encoding="utf-8")
