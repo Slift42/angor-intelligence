@@ -88,7 +88,9 @@ def message(hits, lang, limit=MAX_ITEMS):
         detail = [brief_mail.TXT[lang]["km"].format(n=round(km), s=site or "?"), SEVERITY[e["severity"]][lang], cat, e.get("place"),
                   f"{parse_iso(e['date']).astimezone(PARIS):%d/%m %H:%M}"]
         items.append({"title": " ".join(str(e.get(f"title_{lang}") or e["title"]).split())[:200],
-                      "detail": " · ".join(d for d in detail if d), "url": f"{SITE}/?e={quote(e['id'], safe='')}",
+                      # v0.165 : le titre mène à la fiche de l'incident (lisible sur téléphone) ; la carte reste à un clic
+                      "detail": " · ".join(d for d in detail if d), "url": M.incident_url(e["id"], lang, SITE),
+                      "map_url": f"{SITE}/?e={quote(e['id'], safe='')}",
                       "id": e["id"], "severity": e["severity"], "category": e.get("category"), "country": e.get("country"),
                       "date": e["date"], "lat": e.get("lat"), "lon": e.get("lon"), "site": site, "distance_km": round(km, 1)})
     title = tr["alert1"].format(s=hits[0][1][1] or "?") if len(hits) == 1 else tr["alertn"].format(n=len(hits))
@@ -103,6 +105,10 @@ def email(msg):
     items, more = sec["items"], sec["more"]
     text = [f"Angor Intelligence – {msg['title']}", ""] + [f"• {i['title']}\n  {i['detail']}\n  {i['url']}" for i in items]
     html = [f'<h1 style="{M.H1};margin-bottom:14px">{escape(msg["title"])}</h1>']
+    if msg.get("map"):   # v0.165 : mini-carte de l'alerte la plus grave (événement, cercle de vigilance du site)
+        html.append(M.minimap_html(msg["lang"]))
+    if len(items) == 1:
+        html.append(M.actions_html(items[0]["url"], items[0]["map_url"], msg["lang"]))
     for i in items:
         html.append(f'<p style="{M.item(COLORS.get(i["severity"], COLORS[1]))}">'
                     f'<a href="{escape(i["url"])}" style="{M.LINK}">{escape(i["title"])}</a><br>'
@@ -118,6 +124,14 @@ def email(msg):
     title = " ".join(msg["title"].split())     # un nom de site ne peut pas ajouter de ligne à l'en-tête du message
     subject = f"[Angor] {title}" + (f" – {items[0]['title']}" if len(items) == 1 and not more else "")
     return subject[:200], "\n".join(text), doc
+
+
+def _minimap(profile, hit, lang):
+    """PNG de la mini-carte : l'événement le plus grave et le cercle du site concerné (None si impossible)."""
+    from . import minimap
+    e, (_km, name) = hit
+    site = next((s for s in brief_mail.places(profile) if s.get("name") == name and s.get("lat") is not None), None)
+    return minimap.render(e, lang, site=site)
 
 
 # ------------------------------------------------------------------ envoi par e-mail
@@ -179,7 +193,11 @@ def run(events, store, settings, log=print, now=None, base=None, smtp=None):
                 if not hits:
                     continue
                 lang = "en" if (p.get("prefs") or {}).get("lang") == "en" else "fr"
-                mail = brief_mail._message(sender, p["email"], *email(message(hits, lang)))
+                msg = message(hits, lang)
+                png = _minimap(p, hits[0], lang)
+                msg["map"] = bool(png)
+                mail = brief_mail._message(sender, p["email"], *email(msg))
+                M.attach_images(mail, [(M.MAP_CID, png)] if png else [])
                 mail.replace_header("List-Unsubscribe", f"<{SITE}/compte.html#alertes-sites>")
             except Exception as exc:     # compte aux données inattendues : les autres sont servis quand même
                 out["failed"] += 1

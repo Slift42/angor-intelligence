@@ -55,13 +55,14 @@ def test_signal_retour_et_email_une_seule_fois():
     org = {"id": "o1", "name": "Centre pilote", "settings": ST}
     args = dict(profile=coordination.desk_profile, lang_of=coordination.list_lang, new_token=lambda: ("tok" * 12, "h"),
                 site="https://angor.fr", verdicts={k: coordination.TXT[k]["verdicts"] for k in coordination.TXT},
-                send=lambda to, subj, text, html, log, smtp=None: mails.append((to, subj, text)) or True)
-    c, n = ce.run_org(db, org, [ev(1), ev(9)], NOW, lambda m: None, **args)
+                send=lambda to, subj, text, html, log, smtp=None, images=None: mails.append((to, subj, text, images)) or True)
+    c, n = ce.run_org(db, org, [ev(1, lat=45.76, lon=4.84, precision='city'), ev(9)], NOW, lambda m: None, **args)
     assert (c, n) == (1, 1)
     (t1, sig), (t2, fb) = db.posts
     assert t1 == "ops_signals" and sig["source"] == "Alerte Angor" and sig["nature"] == "fait" and sig["evidence"]["event_id"] == "e1"
     assert t2 == "ops_signal_feedback" and fb["desk_id"] == "d1"
-    to, subj, text = mails[0]
+    to, subj, text, images = mails[0]
+    assert images and images[0][0] == "angor-minimap" and images[0][1][:8] == b"\x89PNG\r\n\x1a\n"   # v0.165 : mini-carte jointe
     assert to == ["sur@x.fr"] and subj.startswith("[Angor] Alerte Attaque / attentat · Lyon") and "retour.html?t=" in text
     assert "Ce plateau (SUR) suit ce risque" in text
 

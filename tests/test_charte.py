@@ -64,7 +64,7 @@ def test_contraste_risque_et_effacer_notifications_v0154():
     app = (DOCS / "app.js").read_text(encoding="utf-8")
     assert "--risk5: #9E2320" in (DOCS / "app.css").read_text(encoding="utf-8")
     assert "Math.min(0.85, lightOp * k * 1.45)" in app and "rgba(59,58,54,.55)" in app
-    assert "function clearNotifs()" in app and "store.set('vs-notif-seen'" in app and "id=\"notif-clear\"" in app
+    assert "function clearNotifs()" in app and "store.set('vs-notif-seen'" in app and "$('#notif-clear')" in app
     assert "notif_clear: 'Clear notifications'" in app and "notif_clear: 'Effacer les notifications'" in app
 
 
@@ -95,5 +95,18 @@ def test_demo_et_bouton_notifications_v0164():
         js = (DOCS / f).read_text(encoding="utf-8")
         assert "AngorAnticipation.patternRows(D," in js and "D.map(p => Object.assign(" not in js, f
     app = (DOCS / "app.js").read_text(encoding="utf-8")
-    assert "sp === 'veille' || SPACES[sp].some(k => tabBadge(k))" in app and "notif_none:" in app and "'p:' + e.id" in app
-    assert "position: sticky; right: 0" in (DOCS / "app.css").read_text(encoding="utf-8")
+    assert "notif_none:" in app and "'p:' + e.id" in app
+
+
+def test_kpi_anglais_et_bouton_icone_v0164():
+    """v0.164 : libellés KPI traduisibles (nœuds séparés) et bouton « Effacer » en icône seule."""
+    import json
+    kl = (DOCS / "kpi-lib.js").read_text(encoding="utf-8")
+    assert "'pertinence moyenne', ' (' + rs.length" in kl and "<span>${h >= 0 ? 'avant' : 'après'}</span>" in kl
+    assert "<span>${h >= 0 ? 'avant' : 'après'}</span>" in (DOCS / "coordination.js").read_text(encoding="utf-8")
+    en = json.loads((DOCS.parent / "tools" / "i18n_en.json").read_text(encoding="utf-8"))
+    assert en["« utile, on a agi »"] == "“useful, we acted”" and en["pertinence moyenne"] == "average relevance" and en["avant"] == "ahead"
+    # v0.165 : le bouton a quitté les onglets pour la carte, au-dessus de la légende
+    css, html = (DOCS / "app.css").read_text(encoding="utf-8"), (DOCS / "index.html").read_text(encoding="utf-8")
+    assert ".sub-clear" not in css and ".map-stack .legend { position: static; }" in css
+    assert html.index('id="notif-clear"') < html.index('id="legend"') and 'class="map-stack"' in html

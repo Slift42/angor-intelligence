@@ -30,7 +30,7 @@ def shell(inner, lang="fr", kicker=""):
     """Document complet : bandeau (icône, « Angor », intitulé de l'envoi), filet vermillon, carte papier, pied."""
     k = (f'<span style="font:600 11px Arial,sans-serif;letter-spacing:2px;color:{RED};vertical-align:middle;'
          f'margin-left:10px">{escape(kicker.upper())}</span>') if kicker else ""
-    return (f'<!doctype html><html lang="{escape(lang)}"><body style="margin:0;background:{PAPER}">'
+    return (f'<!doctype html><html lang="{escape(lang)}"><head><meta charset="utf-8"></head><body style="margin:0;background:{PAPER}">'
             f'<div style="max-width:640px;margin:0 auto;padding:16px">'
             f'<div style="background:{INK};border-radius:10px 10px 0 0;padding:14px 20px">'
             f'<img src="{SITE}/icons/icon-192.png" width="28" height="28" alt="" style="vertical-align:middle;border-radius:6px">'
@@ -77,3 +77,41 @@ def feedback(token, lang, verdicts, site=SITE, list_name=None):
             f'<p style="margin:12px 0 0"><a href="{escape(base)}{sfx}#c" style="color:{TEAL};font-weight:600">{escape(T["comment"])}</a></p>'
             f'<p style="{NOTE};margin:12px 0 0">{escape(T["note"])}</p></div>')
     return "\n".join(text), html
+
+
+# v0.165 : mini-carte jointe (Content-ID) et liens rapides des e-mails d'alerte
+MAP_CID = "angor-minimap"
+DETAIL = {"fr": ("Voir le détail de l'incident", "Ouvrir sur la carte", "Carte : position de l'événement et rayon de l'alerte"),
+          "en": ("View incident details", "Open on the map", "Map: event location and alert radius")}
+
+
+def incident_url(event_id, lang="fr", site=SITE):
+    """Fiche de l'incident sur angor.fr (docs/incident.html), lisible sur téléphone ; comptes validés."""
+    from urllib.parse import quote
+    return f"{site}/incident.html?e={quote(str(event_id), safe='')}" + ("&lang=en" if lang == "en" else "")
+
+
+def minimap_html(lang="fr"):
+    """Balise de la mini-carte jointe à l'e-mail (pièce « inline » MAP_CID)."""
+    return (f'<img src="cid:{MAP_CID}" width="560" alt="{escape(DETAIL[lang][2])}" '
+            f'style="display:block;width:100%;max-width:560px;height:auto;border:1px solid {LINE};border-radius:8px;margin:14px 0 6px">')
+
+
+def actions_html(detail_url, map_url, lang="fr"):
+    """Bouton « Voir le détail de l'incident » et lien « Ouvrir sur la carte »."""
+    a, b, _ = DETAIL[lang]
+    return (f'<p style="margin:14px 0 6px"><a href="{escape(detail_url)}" style="{BUTTON}">{escape(a)}</a>'
+            f'<a href="{escape(map_url)}" style="margin-left:14px;{LINK};font-size:14px">{escape(b)} →</a></p>')
+
+
+def attach_images(msg, images):
+    """Joint les images (cid, octets PNG) à la partie HTML d'un EmailMessage déjà construit (multipart/related)."""
+    if not images:
+        return msg
+    html = next((p for p in msg.walk() if p.get_content_type() == "text/html"), None)
+    if html is None:
+        return msg
+    for cid, data in images:
+        html.add_related(data, "image", "png", cid=f"<{cid}>", filename=f"{cid}.png")
+    return msg
+

@@ -392,7 +392,7 @@ def email_content(org, r, list_name, token, test=False, lang="fr"):
     return subject, text, html_doc
 
 
-def send_email(recipients, subject, text, html_doc, log, smtp=None):
+def send_email(recipients, subject, text, html_doc, log, smtp=None, images=None):
     """Envoi en copie cachée par le serveur du robot (Secrets SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD,
     expéditeur SMTP_FROM, à défaut RADAR_FROM ou SMTP_USER). Renvoie True si le serveur a accepté le message."""
     host = secret("SMTP_HOST")
@@ -405,6 +405,9 @@ def send_email(recipients, subject, text, html_doc, log, smtp=None):
         msg["Bcc"] = ", ".join(recipients)
         msg.set_content(text)
         msg.add_alternative(html_doc, subtype="html")
+        if images:   # v0.165 : mini-carte des alertes événements (pièce « inline »)
+            from . import mail_style as M
+            M.attach_images(msg, images)
         with (smtp or smtplib.SMTP)(host, int(secret("SMTP_PORT") or 587), timeout=30) as s:
             s.starttls()
             if secret("SMTP_USER"):
