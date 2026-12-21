@@ -155,7 +155,7 @@ def test_chaine_composee_un_seul_signal_par_scenario(monkeypatch, tmp_path):
     assert ev["chain"]["why"][0].startswith("Bordeaux (33) : Rafales maximales sur 3 h")
     assert ev["impacts"][0]["desk"] == "HAB" and ev["impacts"][0]["uplift"] == 54 and ev["impacts"][0]["from_chain"] is True
     text = tg.sent[0][1]["text"]
-    assert "Pourquoi :" in text and "Bordeaux (33)" in text and "Chaîne · Tempête" in text
+    assert "Points les plus touchés :" in text and "Bordeaux (33)" in text and "Chaîne · Tempête" in text
     # collecte suivante : rien de plus (ni la chaîne ni le faisceau type de la même famille)
     out2 = coordination.run(PAYLOAD, [], {}, logs.append, now=NOW + timedelta(minutes=30), base=db, session=tg,
                             chains_path=_chains_file(tmp_path, NOW))

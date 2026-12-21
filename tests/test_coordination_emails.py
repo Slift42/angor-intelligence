@@ -160,3 +160,39 @@ def test_back_office_et_bilan():
     assert 'id="o-test"' in adm and "test_email_at: new Date().toISOString()" in adm and "function testStatus(st)" in adm
     page = (root / "docs" / "coordination.js").read_text(encoding="utf-8")
     assert "BL.fb = fb.filter(f => BL.sigs.some(s => s.id === f.signal_id))" in page
+
+
+def test_prealerte_trois_temps_bilingue_et_methode_v0167():
+    """v0.167 : observé → anticipé → impacts estimés, tout en anglais pour une liste anglaise, lien vers la méthode."""
+    import json
+    import subprocess
+    from pathlib import Path
+    from veille import coordination as C
+    r = {"code": "DEMO_AERIEN", "name": "Vols perturbés : tempêtes, volcans, espace aérien", "effect": "demande",
+         "from": "2026-12-21T02:22:00Z", "until": "2026-12-23T02:22:00Z", "window_h": 48, "score": 5, "threshold": 4,
+         "level": "alert", "countries": ["AE"], "hits": [
+             {"label": "Tempête, cyclone ou éruption volcanique", "weight": 2, "items": [{"label": "Cyclone warning", "source": "GDACS"}]},
+             {"label": "Vols annulés ou aéroport fermé dans l'actualité", "weight": 3, "items": []}],
+         "impacts": [{"desk": "TRAV", "desk_name": "Travel", "uplift": 50, "peak": None},
+                     {"desk": "SUR", "desk_name": "Sûreté", "uplift": 25, "peak": 18, "capacity": 20, "gap": 0, "levers": [], "learned": 4}]}
+    s, t, h = C.email_content({"name": "Centre"}, r, C.TXT["en"]["general"], "t" * 40, lang="en")
+    for frag in ("1. What we observe", "2. What we anticipate", "3. Estimated potential impact", "Flight disruption: storms, volcanoes, airspace",
+                 "Storm, cyclone or volcanic eruption (+2): 1 signal(s)", "Intensity: marked (5 / 4)", "Area: United Arab Emirates",
+                 "Travel: +50 % calls expected", "Security +25 %", "[learned from your feedback]", "methode-prealertes.html?lang=en"):
+        assert frag in t, frag
+    assert "Understand the method" in h and "Open in Angor" in h and s == "[Angor] Pre-alert · Flight disruption: storms, volcanoes, airspace"
+    for fr in ("Tempête", "Vols perturbés", "Sûreté", "Indices", "Risque :"):
+        assert fr not in t, fr
+    s2, t2, _ = C.email_content({"name": "Centre"}, r, "liste générale", None, lang="fr")
+    assert "1. Ce qui est observé" in t2 and "Intensité : marquée (5 / 4)" in t2 and "https://angor.fr/methode-prealertes.html" in t2
+    # tous les libellés des scénarios types et du jeu de démonstration ont leur traduction anglaise
+    root = Path(__file__).resolve().parents[1]
+    js = ("global.window=global;require('./docs/coordination-anticipation.js');require('./docs/coordination-demo.js');"
+          "const D=window.AngorDemo,s=new Set();for(const p of D.PATTERNS.concat(window.AngorAnticipation.DEFAULT_PATTERNS)){"
+          "s.add(p.name);if(p.family)s.add(p.family);(p.indicators||[]).forEach(i=>s.add(i.label));}"
+          "console.log(JSON.stringify([...s].filter(Boolean).map(x=>x.replace(/\\s+/g,' ').trim())))")
+    names = json.loads(subprocess.run(["node", "-e", js], cwd=root, capture_output=True, text=True, check=True).stdout)
+    en = json.loads((root / "tools" / "i18n_en.json").read_text(encoding="utf-8"))
+    assert [n for n in names if n not in en] == []
+    page = (root / "docs" / "methode-prealertes.html").read_text(encoding="utf-8")
+    assert "75<sup>e</sup> centile" in page and 'data-l="en"' in page and "methode-prealertes.js?v=" in page

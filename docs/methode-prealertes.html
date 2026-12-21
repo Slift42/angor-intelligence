@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Méthode des pré-alertes – Angor Intelligence</title>
+<meta name="description" content="Comment Angor passe de ce qu'il observe à une pré-alerte et à une estimation d'impact pour chaque plateau.">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="report.css?v=518d0318">
+<link rel="stylesheet" href="brand.css?v=66063bb8">
+<link rel="stylesheet" href="incident.css?v=51b2bff2">
+<style>
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 6px 0 4px; }
+  .step { border: 1px solid var(--line); border-top: 4px solid; border-radius: 10px; padding: 12px; background: #fff; position: relative; }
+  .step b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .step span { font-size: 13px; color: var(--ink-2); line-height: 1.45; display: block; }
+  .step .n { font: 600 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .s1 { border-top-color: #2F5D62; } .s1 .n { color: #2F5D62; } .s2 { border-top-color: #C8452C; } .s2 .n { color: #C8452C; }
+  .s3 { border-top-color: #14171C; } .s4 { border-top-color: #B8862F; } .s4 .n { color: #8A6420; }
+  .loop { font-size: 12.5px; color: var(--muted); text-align: right; margin-top: 4px; }
+  .doc h2 { font-family: Newsreader, Georgia, serif; font-size: 22px; border: 0; margin: 4px 0 8px; padding: 0; }
+  .doc p, .doc li { font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+  .doc ul { padding-left: 20px; margin: 6px 0; }
+  .formula { font: 500 14px var(--mono); background: #F6F2E9; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 8px 0; overflow-x: auto; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; } .tbl td, .tbl th { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: left; vertical-align: top; }
+  .tbl th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  html[lang=fr] [data-l=en], html[lang=en] [data-l=fr] { display: none !important; }
+  @media (max-width: 720px) { .flow { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body class="incident-page">
+<div class="toolbar">
+  <a class="tb-btn" href="coordination.html#antic"><span data-l="fr">← Angor Coordination</span><span data-l="en">← Angor Coordination</span></a>
+  <span class="tb-title"><span data-l="fr">Méthode des pré-alertes</span><span data-l="en">Pre-alert method</span></span>
+  <span class="tb-space"></span>
+  <button class="tb-btn" id="tb-lang" type="button">EN</button>
+</div>
+<main class="incident doc">
+  <article class="inc-card">
+    <p class="inc-h"><span data-l="fr">Méthode · version du 21/12/2026</span><span data-l="en">Method · version of 21 Dec 2026</span></p>
+    <h1 data-l="fr">Comment Angor passe d'un signal à une pré-alerte</h1>
+    <h1 data-l="en">How Angor turns signals into a pre-alert</h1>
+    <p data-l="fr">Une pré-alerte n'est pas une prédiction certaine. C'est un raisonnement en trois temps, toujours le même, que chaque e-mail détaille : <b>ce qui est observé</b>, <b>ce qui est anticipé</b>, puis <b>les impacts estimés</b> pour chaque plateau. Votre retour corrige ensuite la méthode.</p>
+    <p data-l="en">A pre-alert is not a certain prediction. It is the same three-step reasoning every time, spelled out in each email: <b>what we observe</b>, <b>what we anticipate</b>, then <b>the estimated impact</b> on each desk. Your feedback then corrects the method.</p>
+    <div class="flow">
+      <div class="step s1"><div class="n">1</div><b data-l="fr">Observer</b><b data-l="en">Observe</b><span data-l="fr">Indices réunis dans une fenêtre de 24 à 72 h : événements Angor, alertes officielles, prévisions, agenda, chaînes de risque, appels du plateau.</span><span data-l="en">Clues gathered within a 24–72 h window: Angor events, official alerts, forecasts, calendar, risk chains, desk call volumes.</span></div>
+      <div class="step s2"><div class="n">2</div><b data-l="fr">Anticiper</b><b data-l="en">Anticipate</b><span data-l="fr">Chaque scénario est un faisceau d'indicateurs pondérés. Score ≥ seuil : pré-alerte.</span><span data-l="en">Each scenario is a bundle of weighted indicators. Score ≥ threshold: pre-alert.</span></div>
+      <div class="step s3"><div class="n">3</div><b data-l="fr">Estimer l'impact</b><b data-l="en">Estimate impact</b><span data-l="fr">Hausse d'appels attendue par plateau, pic comparé à la capacité, manque et leviers.</span><span data-l="en">Expected call increase per desk, peak against capacity, shortfall and levers.</span></div>
+      <div class="step s4"><div class="n">4</div><b data-l="fr">Apprendre</b><b data-l="en">Learn</b><span data-l="fr">Vos retours (utile, déjà connu, non pertinent, note de 1 à 10) et le bilan a posteriori recalent les scénarios.</span><span data-l="en">Your feedback (useful, already known, not relevant, score 1–10) and the after-the-fact review recalibrate the scenarios.</span></div>
+    </div>
+    <p class="loop"><span data-l="fr">↺ la boucle 4 → 2 rend chaque pré-alerte plus juste que la précédente</span><span data-l="en">↺ the 4 → 2 loop makes each pre-alert sharper than the last</span></p>
+  </article>
+
+  <section class="inc-card">
+    <h2><span data-l="fr">1. Ce qui est observé</span><span data-l="en">1. What we observe</span></h2>
+    <p data-l="fr">Angor lit en continu plus de 1 800 médias, les alertes officielles (vigilances météo, séismes, volcans, avis aux voyageurs, alertes sanitaires), l'agenda (fêtes, élections, grands événements), les chaînes de risque (ex. « tempête → habitation » : vent et pluie prévus au même lieu) et, si vous les importez, les volumes d'appels de vos plateaux. Chaque élément devient un <b>indice</b> daté et, si possible, localisé.</p>
+    <p data-l="en">Angor continuously reads over 1,800 media, official alerts (weather warnings, earthquakes, volcanoes, travel advisories, health alerts), the calendar (holidays, elections, major events), risk chains (e.g. “storm → home”: wind and rain forecast in the same place) and, if you import them, your desks' call volumes. Each item becomes a dated, located where possible, <b>clue</b>.</p>
+    <p data-l="fr">L'e-mail liste les indicateurs du faisceau qui sont « allumés », leur poids (+1 à +3) et un ou deux exemples avec leur source, pour que vous puissiez vérifier d'un coup d'œil.</p>
+    <p data-l="en">The email lists the bundle's indicators that are “on”, their weight (+1 to +3) and one or two examples with their source, so you can check at a glance.</p>
+  </section>
+
+  <section class="inc-card">
+    <h2><span data-l="fr">2. Ce qui est anticipé</span><span data-l="en">2. What we anticipate</span></h2>
+    <p data-l="fr">Un <b>scénario</b> (ex. « Vols perturbés », « Tempête », « Dégradation sécuritaire ») décrit un risque par un faisceau d'indicateurs pondérés, une fenêtre de temps et un seuil. Angor additionne les poids des indicateurs trouvés dans la fenêtre :</p>
+    <p data-l="en">A <b>scenario</b> (e.g. “Flight disruption”, “Windstorm”, “Security deterioration”) describes a risk through a bundle of weighted indicators, a time window and a threshold. Angor adds up the weights of the indicators found within the window:</p>
+    <div class="formula"><span data-l="fr">score = Σ poids · </span><span data-l="en">score = Σ weights · </span><span data-l="fr">pré-alerte si score ≥ seuil ; « à surveiller » dès la moitié du seuil</span><span data-l="en">pre-alert if score ≥ threshold; “to watch” from half the threshold</span></div>
+    <table class="tbl"><thead><tr><th><span data-l="fr">Intensité</span><span data-l="en">Intensity</span></th><th><span data-l="fr">Règle</span><span data-l="en">Rule</span></th></tr></thead><tbody>
+      <tr><td><span data-l="fr">à surveiller</span><span data-l="en">to watch</span></td><td><span data-l="fr">score entre la moitié du seuil et le seuil</span><span data-l="en">score between half the threshold and the threshold</span></td></tr>
+      <tr><td><span data-l="fr">marquée</span><span data-l="en">marked</span></td><td><span data-l="fr">score ≥ seuil (pré-alerte)</span><span data-l="en">score ≥ threshold (pre-alert)</span></td></tr>
+      <tr><td><span data-l="fr">forte</span><span data-l="en">strong</span></td><td><span data-l="fr">score ≥ 1,5 × seuil</span><span data-l="en">score ≥ 1.5 × threshold</span></td></tr>
+    </tbody></table>
+    <p data-l="fr">La <b>période</b> va de la première prévision retenue (ou de maintenant) à la fin de la fenêtre, ou à la fin de la période d'impact d'une chaîne de risque. La <b>zone</b> est celle des indices localisés ; un même scénario n'est pas relancé tant qu'une pré-alerte de la même famille est ouverte.</p>
+    <p data-l="en">The <b>period</b> runs from the first forecast retained (or now) to the end of the window, or to the end of a risk chain's impact period. The <b>area</b> is that of the located clues; the same scenario is not re-sent while a pre-alert of the same family is still open.</p>
+  </section>
+
+  <section class="inc-card">
+    <h2><span data-l="fr">3. Les impacts potentiels estimés</span><span data-l="en">3. Estimated potential impact</span></h2>
+    <p data-l="fr">Pour chaque plateau rattaché au scénario, Angor estime une <b>hausse d'appels en %</b>, par ordre de priorité :</p>
+    <p data-l="en">For each desk linked to the scenario, Angor estimates a <b>% increase in calls</b>, in order of priority:</p>
+    <ul data-l="fr"><li><b>appris de vos retours</b> : médiane des hausses mesurées (dossiers clos et bilan après coup), dès 3 mesures sur la même famille de scénarios et le même plateau ;</li><li><b>chaîne de risque</b> : hausse estimée par la chaîne, pondérée par son intensité ;</li><li><b>paramètre du scénario</b> : valeur réglée dans Angor Coordination (point de départ).</li></ul>
+    <ul data-l="en"><li><b>learned from your feedback</b>: median of measured increases (closed cases and after-the-fact review), from 3 measurements on the same scenario family and desk;</li><li><b>risk chain</b>: increase estimated by the chain, weighted by its intensity;</li><li><b>scenario setting</b>: value set in Angor Coordination (starting point).</li></ul>
+    <div class="formula"><span data-l="fr">pic ≈ volume de référence × (1 + hausse) · manque = pic − capacité du plateau</span><span data-l="en">peak ≈ reference volume × (1 + increase) · shortfall = peak − desk capacity</span></div>
+    <p data-l="fr">Le volume de référence est une demi-heure chargée habituelle : le 75<sup>e</sup> centile des volumes par demi-heure des 7 derniers jours (au moins 12 relevés importés). Sans import, l'e-mail donne la hausse en % seulement. Si le pic dépasse la capacité, Angor propose les <b>leviers</b> du plateau (renfort, message d'attente…), du plus fort gain de capacité au plus faible, jusqu'à couvrir le manque.</p>
+    <p data-l="en">The reference volume is a usual busy half-hour: the 75th percentile of half-hourly volumes over the last 7 days (at least 12 imported readings). Without imports, the email gives the % increase only. If the peak exceeds capacity, Angor suggests the desk's <b>levers</b> (extra agents, waiting message…), from the largest capacity gain down, until the shortfall is covered.</p>
+  </section>
+
+  <section class="inc-card">
+    <h2><span data-l="fr">4. Votre retour améliore la méthode</span><span data-l="en">4. Your feedback improves the method</span></h2>
+    <p data-l="fr">Chaque e-mail propose trois réponses (utile, déjà connu, non pertinent), une note de pertinence de 1 à 10 et un commentaire, sans connexion. Angor compare aussi, après coup, la pré-alerte aux faits et aux volumes réels (confirmée, faible, non confirmée). Ces deux mesures alimentent le bilan d'Analytics et recalent les hausses et les seuils.</p>
+    <p data-l="en">Each email offers three answers (useful, already known, not relevant), a relevance score from 1 to 10 and a comment, with no login. Angor also compares the pre-alert, after the fact, with what happened and with real volumes (confirmed, weak, not confirmed). Both feed the Analytics review and recalibrate increases and thresholds.</p>
+  </section>
+
+  <section class="inc-card">
+    <h2><span data-l="fr">Limites</span><span data-l="en">Limits</span></h2>
+    <ul data-l="fr"><li>Angor est une aide à la décision : les informations ne sont pas exhaustives et se vérifient avant d'agir.</li><li>Les détections automatiques issues de la presse peuvent être mal localisées ou mal classées.</li><li>Les hausses « paramètre du scénario » sont des ordres de grandeur tant que vos retours n'ont pas pris le relais.</li><li>Angor suit des événements, jamais des personnes.</li></ul>
+    <ul data-l="en"><li>Angor supports decisions: information is not exhaustive and is checked before acting.</li><li>Automatic detections from the press may be wrongly located or classified.</li><li>“Scenario setting” increases are orders of magnitude until your feedback takes over.</li><li>Angor follows events, never people.</li></ul>
+  </section>
+  <p class="inc-foot">Angor Intelligence · <a href="aide.html">Aide</a> · <a href="index.html">angor.fr</a></p>
+</main>
+<script src="methode-prealertes.js?v=74673b3a"></script>
+</body>
+</html>
