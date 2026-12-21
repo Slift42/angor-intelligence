@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.169 – Pré-alertes : carte de la zone, des indices et de leur rayon
+
+**Utilisateur.** Les pré-alertes ont aussi leur carte : dans le bloc « Ce qui est anticipé », la zone de la pré-alerte (pays teintés), les indices localisés avec leur rayon (lieu exact ≈ 3 km, ville ≈ 15 km, région ≈ 60 km) et les points des chaînes de risque. Jusqu'ici, seules les alertes événements et les alertes près des sites en avaient une.
+
+**Développeur.** coordination-anticipation.js : lat/lon/précision des indices événements et presse, points (pts) des chaînes ; tools/anticipation_eval.js les transmet ; veille/minimap.render_zone + zone_points ; coordination.email_content_full (images) et prealert_html(with_map) ; envoi avec la carte jointe. Test test_prealerte_carte_de_zone_v0169.
+
 ## v0.168 – Sources : couverture pilotée de l'Iran, du Mali et du Burkina Faso ; persan mieux lu
 
 **Utilisateur.** Les trois pays suivis les moins couverts (tableau de couverture du 20/12) reçoivent 11 flux d'information directs, plus rapides que la recherche par Google News : Burkina Faso (Burkina24, Faso7, Studio Yafa de la Fondation Hirondelle, Le Pays, Minute.bf, Libreinfo.net), Mali (Bamada.net, Mali Tribune), Iran (IranWire, Iran International en persan, Amwaj.media). Les titres en persan sont mieux compris : tués, blessés, bombe, attentat-suicide, explosion et bilans écrits en chiffres persans font désormais entrer l'incident sur la carte (ex. « explosion à Bandar Abbas, 12 morts »), sans prendre « navire » pour « tué » ni « explosion démographique » pour un incident.
