@@ -2,7 +2,7 @@
 
 Fichier régénéré par `python -m veille.licences` ; ne pas le modifier à la main. Décisions et services : `config/licences.json`. Aide à la décision, pas un avis juridique.
 
-- Sources actives : oui : 30 · à demander : 110 · non : 1
+- Sources actives : oui : 30 · à demander : 113 · non : 1
 - Services : oui : 12 · à demander : 4 · non : 1
 
 Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coupe rien ; `true` coupe les sources « non » ; `"strict"` coupe aussi les « à demander ».
@@ -47,6 +47,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **à demander** | BBC World | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | BBC – Business | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | BSI CERT-Bund (Allemagne) – vulnérabilités critiques | Contenu public du BSI, cité avec attribution | conditions muettes ou floues pour un usage payant : demander à l'éditeur ou à un juriste |  |
+| **à demander** | BleepingComputer – cyberattaques et fuites de données | Titre + lien (BleepingComputer, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Bluesky – comptes publics | Titre + lien (réseaux sociaux, non vérifié) | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | CERT-EU – avis de sécurité (institutions de l'UE) | Contenu public de CERT-EU, cité avec attribution | conditions muettes ou floues pour un usage payant : demander à l'éditeur ou à un juriste |  |
 | **à demander** | CIDRAP – choléra | © Regents of the University of Minnesota (CIDRAP) : titre, lien et chapeau du flux RSS public cités avec attribution (usage loyal, aucune reproduction du texte) ; robots.txt respecté | conditions muettes ou floues pour un usage payant : demander à l'éditeur ou à un juriste |  |
@@ -114,12 +115,14 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **à demander** | Novaya Gazeta Europe (EN) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | OC Media (Caucase) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | OPS / PAHO – alertes épidémiologiques (Amériques) | Contenu public de l'OPS (PAHO/WHO), cité avec attribution ; titre et lien seulement | conditions muettes ou floues pour un usage payant : demander à l'éditeur ou à un juriste |  |
+| **à demander** | Outbreak News Today – épidémies dans le monde | Titre + lien + chapeau du flux public (Outbreak News Today, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Premium Times (Nigeria) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Prensa Libre (Guatemala) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | RFI – Afrique | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Radio Okapi (RDC, ONU) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | ReCAAP ISC – alertes de piraterie en Asie | Contenu public du ReCAAP ISC, cité avec attribution | conditions muettes ou floues pour un usage payant : demander à l'éditeur ou à un juriste |  |
 | **à demander** | Sahelien.com (Mali, Niger, Burkina Faso) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
+| **à demander** | SecurityWeek – incidents de cybersécurité | Titre + lien (SecurityWeek, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Sky News – UK | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Smithsonian GVP – activité volcanique hebdomadaire | Smithsonian Institution – citer la source | conditions muettes ou floues pour un usage payant : demander à l'éditeur ou à un juriste |  |
 | **à demander** | Studio Kalangou (Niger, Fondation Hirondelle) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |

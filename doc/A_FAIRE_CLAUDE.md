@@ -7,6 +7,7 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 | Date | Suivi | Tâche | PR |
 |---|---|---|---|
+| 21/12/2026 (2 h 36) | axe A/C | P0 du 15/12 : aucune ligne 🤖 ouverte (n° 19 attend Stef). Tableau de couverture non lu (adresse angor.fr refusée à la séance). Sources « à faire » du 20/12 traitées : **BleepingComputer et SecurityWeek** (cyber, Fil, titres d'incident seulement), **Outbreak News Today** (santé, preuves de `EPIDEMIE_DEPLACEMENTS`), canal Telegram du New Straits Times (Malaisie, candidat) ; écartés : Safety4Sea (pas de flux), Splash247 (flux non vérifiable), CERT.br (pas d'alertes), ASN (abonnement) (v0.166). 4 sources : cyber 2, santé 1, presse Asie 1 | « Séance autonome 2026-12-21 : presse spécialisée cyber et santé » |
 | 18/12/2026 (12 h 36) | axe B/C | P0 du 15/12 : toujours aucune ligne 🤖 ouverte. 15 médias ajoutés (21 entrées) : **11 territoires habités qui n'en avaient aucun** (MP, AS, VI 2, CW, AW, SX, MF 3, WF 2, PM 2, CK 2, NU) et GD, VC, FM, MH (3 médias chacun) ; test « chaque code du catalogue est un pays connu ». **Maladies reconnues en 8 langues de plus** (`dedupe.DISEASES` : arabe, russe, chinois simplifié, japonais, hindi, allemand, indonésien, turc) et faux sens corrigé (« meningkat » lu comme méningite) (v0.140). Tableau de couverture non lu (adresse angor.fr refusée à la séance) : pays choisis d'après le nombre de médias du catalogue | « Séance autonome 2026-12-18 : 15 médias pour 15 territoires et petits pays, maladies en 8 langues » |
 | 18/12/2026 | n° 86 (suite) | P0 du 15/12 : plus aucune ligne 🤖 ouverte (n° 19 « plateau pilote » attend Stef). **Date du fait pour GDELT** (`SQLDATE` → `date`, `reported`, `dating` « gdelt ») (v0.130). 10 médias ajoutés (14 entrées : BB, BS 2, BT, DM 2, KN 2, SC ; Asia Pacific Report pour KI, NR, PW, TV, VU) ; tableau de couverture non lu (adresse angor.fr refusée à la séance) : pays choisis parmi ceux qui n'avaient que 3 médias | « Séance autonome 2026-12-18 : date du fait pour GDELT et 10 médias pour 11 petits pays » |
 | 17/12/2026 (12 h) | P0 n° 10 | **Import des sites en CSV** : contrôle, aperçu, homonymes, doublons, centre-ville hors ligne (monde), adresses françaises par l'IGN une fois déclaré (v0.104). 11 médias ajoutés (AG, CV, GU, KY, MU, SB, ST, SZ, TL, WS) ; tableau de couverture non lu (adresse angor.fr refusée à la séance) | « Séance autonome 2026-12-17 : import des sites en CSV (P0 n° 10) » |
@@ -242,9 +243,13 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
   ni API ; OFAC : abonnement e-mail seulement), Eurasianet, The Diplomat, Critical Threats, Hazardex (refus des robots
   de vérification : à retester depuis GitHub), OMS AFRO (flux d'urgences arrêté en 2025), SATP (pas de flux, page
   « latest » figée en 2018), MOFA Japon (flux de 5 éléments en japonais, noms de pays japonais absents de
-  `country_names.json`) ; (3) à faire : ReliefWeb (nom d'application gratuit à demander par Stef, voir sources.json),
-  Splash247 / Safety4Sea (maritime), BleepingComputer (cyber), Outbreak News Today (santé) si leurs flux répondent aux
-  robots depuis GitHub. Couverture pilotée du 20/12 au soir (v0.160 à v0.163) : 13 pays de `couverture.js` (+100 médias),
+  `country_names.json`) ; (3) à faire : ReliefWeb (nom d'application gratuit à demander par Stef, voir sources.json).
+  ✅ v0.166 (21/12) : BleepingComputer, SecurityWeek, Outbreak News Today ; Safety4Sea écarté (pas de flux RSS propre) ;
+  Splash247 : adresse du flux à vérifier sur le PC (`https://splash247.com/feed/`, puis robots.txt) avant de l'ajouter.
+  Suite : après une semaine, lire dans « État des sources » si `securityweek` et `outbreak_news_today` (FeedBurner) sont
+  refusés par le robots.txt de feeds.feedburner.com ; si oui, essayer `securityweek.com/feed/` et
+  `outbreaknewstoday.com/feed/` (flux WordPress du site).
+  Couverture pilotée du 20/12 au soir (v0.160 à v0.163) : 13 pays de `couverture.js` (+100 médias),
   24 pays à 5 médias ou moins (+58), éditions Google News voisines (Sahel, Éthiopie, Cameroun, Afghanistan, Chine),
   9 comptes Bluesky et 3 chaînes YouTube candidats. Piste à proposer à Stef : jeton gratuit de l'API UCDP (en-tête
   `x-ucdp-access-token`, à demander aux mainteneurs) pour les événements « candidats » mensuels géolocalisés (Sahel,
@@ -376,9 +381,9 @@ succès par d'autres outils ouverts.
 
 | Région | Sources | Détail |
 |---|---|---|
-| Monde | 6 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12), CIDRAP santé (10/12, 4 flux), JTWC cyclones Asie, océan Indien, hémisphère Sud (10/12), PAM prix des marchés via HDX HAPI (11/12 ; ≈ 90 pays, surtout Afrique, Moyen-Orient, Asie, Amérique latine) |
+| Monde | 9 | Cloudflare Radar (03/12/2026), EASA CZIB (03/12), NGA ASAM (04/12), CIDRAP santé (10/12, 4 flux), JTWC cyclones Asie, océan Indien, hémisphère Sud (10/12), PAM prix des marchés via HDX HAPI (11/12 ; ≈ 90 pays, surtout Afrique, Moyen-Orient, Asie, Amérique latine) ; BleepingComputer, SecurityWeek (cyber), Outbreak News Today (santé) (21/12) |
 | Afrique | 18 | NCDC, Nigeria, bulletins épidémiques (canal Telegram officiel, 14/12) ; 11 médias au catalogue (17/12) : Comores 2, Congo-Brazzaville 1, Djibouti 1, Gambie 3, Guinée-Bissau 2, Lesotho 2 ; 5 médias (17/12, 12 h) : Cap-Vert 2, Eswatini, Maurice, São Tomé-et-Príncipe ; SBC, Seychelles (18/12) |
 | Amérique latine et Caraïbes | 10 | INMET, Brésil (09/12) ; 2 médias (17/12) : Antigua-et-Barbuda, îles Caïmans ; 7 médias (18/12) : Bahamas 2, Barbade, Dominique 2, Saint-Christophe-et-Niévès 2 |
-| Asie | 6 | HKCERT, Hong Kong (07/12) ; CDC de Taïwan, veille épidémique mondiale et avis aux voyageurs (08/12) ; BMKG, Indonésie (09/12) ; Diligente, Timor oriental (17/12) ; Business Bhutan, Bhoutan (18/12) |
+| Asie | 7 | HKCERT, Hong Kong (07/12) ; CDC de Taïwan, veille épidémique mondiale et avis aux voyageurs (08/12) ; BMKG, Indonésie (09/12) ; Diligente, Timor oriental (17/12) ; Business Bhutan, Bhoutan (18/12) ; New Straits Times, Malaisie (canal Telegram candidat, 21/12) |
 | Moyen-Orient | 0 | |
 | Océanie | 8 | Smartraveller (04/12), ACSC, Australie (07/12), NOAA CPHC, cyclones du Pacifique central (07/12), GeoNet, Nouvelle-Zélande (09/12) ; 3 médias (17/12) : Guam, îles Salomon, Samoa ; Asia Pacific Report (18/12, 5 pays : Kiribati, Nauru, Palaos, Tuvalu, Vanuatu) |

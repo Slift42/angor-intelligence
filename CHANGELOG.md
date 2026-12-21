@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.166 – Sources : presse spécialisée cyber et santé
+
+**Utilisateur.** Trois sources spécialisées de plus : BleepingComputer et SecurityWeek (cyberattaques, fuites de données, failles exploitées : seuls les titres d'incident entrent dans le Fil) et Outbreak News Today (épidémies dans le monde, flambées par pays, classées « santé » sur la carte quand le lieu est reconnu). Canal Telegram officiel du New Straits Times (Malaisie) mis à l'essai.
+
+**Développeur.** config/sources.json : `bleepingcomputer`, `securityweek` (rss, `filter: none`, `category: cyber`, `keywords`), `outbreak_news_today` (rss, `filter: security`, `drop` comme le CIDRAP, cotation C) ; telegram : `nstmalaysia` candidat. Registre des licences régénéré ; doc/CONNECTEURS.md. Test test_sources_specialisees_v0166.py. Crédits à ajouter par Stef dans config/legal.json (texte dans la PR).
+
 ## v0.165 – Alertes : mini-carte et fiche incident dans les e-mails ; bouton des notifications au-dessus de la légende
 
 **Utilisateur.** E-mails d'alerte enrichis : les alertes événements des plateaux et les alertes près des sites contiennent une mini-carte (position de l'événement, rayon de l'alerte, cercle du site concerné) et un bouton « Voir le détail de l'incident » qui ouvre la nouvelle fiche incident d'angor.fr (lisible sur téléphone : gravité, catégorie, lieu, cotation, recoupement, sources, carte). « Effacer les notifications » quitte les onglets : bouton flottant en bas à gauche de la carte, au-dessus de la légende, avec le nombre de notifications. Version anglaise des KPI d'alertes corrigée.

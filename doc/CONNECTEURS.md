@@ -322,6 +322,29 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Presse spécialisée cyber et santé : BleepingComputer, SecurityWeek, Outbreak News Today (v0.166, séance autonome du 21/12)
+
+Trois flux restés « à faire » depuis le balayage du 20/12 (v0.159), repris par le connecteur générique `rss`
+(robots.txt toujours respecté : une adresse interdite met la source de côté et la veille des sources la signale).
+Flux vérifiés actifs le 21/12/2026 (derniers titres du 18 au 20/12) :
+
+| Identifiant | Flux | Famille, bloc `verification` | Licence, cotation |
+|---|---|---|---|
+| `bleepingcomputer` | `www.bleepingcomputer.com/feed/` | cyber (Fil, `category: cyber`) ; recoupe The Record | titre + lien cités avec attribution, B |
+| `securityweek` | `feeds.feedburner.com/securityweek` (flux officiel du site) | cyber (Fil) | titre + lien cités avec attribution, B |
+| `outbreak_news_today` | `feeds.feedburner.com/OutbreakNewsToday` | santé : tri de la presse, preuves de `EPIDEMIE_DEPLACEMENTS` | titre, lien et chapeau cités avec attribution, C (petite rédaction, à recouper) |
+
+Les deux flux cyber ne gardent que les titres d'incident (`keywords`, mêmes mots que The Record, plus « exploited » et
+« extortion ») : les tutoriels et les correctifs mensuels n'entrent pas. Comme les autres sources cyber, ils vont au Fil
+et ne confirment pas la chaîne `CYBER_CAMPAGNE` (seule la catégorie `cyber` de la presse la confirme). Outbreak News
+Today passe par le tri de la presse avec `drop` (recherche, vaccins, autorisations, podcasts), comme le CIDRAP.
+Écartés le 21/12 : Safety4Sea (pas de flux RSS propre), Splash247 (adresse du flux non vérifiable depuis le cloud),
+CERT.br (flux d'actualités institutionnelles, sans alertes), Aviation Safety Network (abonnement). **À vérifier sur le
+PC** : `python collecte.py --only bleepingcomputer` (de même pour `securityweek` et `outbreak_news_today`).
+
+Réseaux : canal Telegram officiel du New Straits Times (`nstmalaysia`, Malaisie, cotation B, `candidate` : confirmé ou
+mis en sommeil par le robot).
+
 ## Cyber : CERT nationaux et européen (v0.42)
 
 Flux RSS / Atom lus par le connecteur générique `rss` en mode `"filter": "none"` (tout va dans le Fil, catégorie
