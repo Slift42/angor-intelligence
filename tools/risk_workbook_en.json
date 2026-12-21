@@ -1278,5 +1278,8 @@
  "Titre + lien (vidéos publiques, API YouTube Data)": "Title + link (public videos, YouTube Data API)",
  "Domaine public (gouvernement des États-Unis) ; titre, lien et résumé court": "Public domain (US government); title, link and short summary",
  "Titre + lien (InSight Crime, cité avec attribution)": "Title + link (InSight Crime, credited)",
+ "Titre + lien (BleepingComputer, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté": "Title + link (BleepingComputer, credited; no article text reused); robots.txt respected",
+ "Titre + lien (SecurityWeek, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté": "Title + link (SecurityWeek, credited; no article text reused); robots.txt respected",
+ "Titre + lien + chapeau du flux public (Outbreak News Today, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté": "Title, link and standfirst from the public feed (Outbreak News Today, credited; no article text reused); robots.txt respected",
  "US Embassy": "US Embassy"
 }
