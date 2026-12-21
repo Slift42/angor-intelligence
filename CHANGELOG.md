@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.168 – Sources : couverture pilotée de l'Iran, du Mali et du Burkina Faso ; persan mieux lu
+
+**Utilisateur.** Les trois pays suivis les moins couverts (tableau de couverture du 20/12) reçoivent 11 flux d'information directs, plus rapides que la recherche par Google News : Burkina Faso (Burkina24, Faso7, Studio Yafa de la Fondation Hirondelle, Le Pays, Minute.bf, Libreinfo.net), Mali (Bamada.net, Mali Tribune), Iran (IranWire, Iran International en persan, Amwaj.media). Les titres en persan sont mieux compris : tués, blessés, bombe, attentat-suicide, explosion et bilans écrits en chiffres persans font désormais entrer l'incident sur la carte (ex. « explosion à Bandar Abbas, 12 morts »), sans prendre « navire » pour « tué » ni « explosion démographique » pour un incident.
+
+**Développeur.** config/sources.json : 11 sources `rss` (`burkina24`, `faso7`, `studio_yafa`, `le_pays_bf`, `minute_bf`, `libreinfo_bf`, `bamada`, `mali_tribune`, `iranwire_en`, `iranintl_fa`, `amwaj` ; `filter: security`, `max_items: 40`, cotations B ou C) ; canal Telegram candidat `iranwire` retiré (le nom appartient à un agrégateur sans lien avec IranWire). veille/press.py : persan dans `EXTRA_WORDS["attack"]` (انفجار), `VIOLENCE_WORDS`, `INTENT_WORDS`, `DEATH_RE`, `_TOLL_RE`, `_DEAD_TOLL_RE`. Registre des licences régénéré ; tools/risk_workbook_en.json (11 licences) ; doc/CONNECTEURS.md, doc/A_FAIRE_CLAUDE.md. Test test_couverture_iran_mali_burkina_v0168.py.
+
 ## v0.167 – Pré-alertes : observé, anticipé, impacts estimés ; méthode publique ; e-mails anglais sans français
 
 **Utilisateur.** Pré-alertes plus lisibles : chaque e-mail suit désormais trois temps – 1. ce qui est observé (faisceau d'indices, poids, exemples et sources), 2. ce qui est anticipé (risque, effet attendu, intensité, période, zone), 3. les impacts potentiels estimés par plateau (hausse d'appels, pic et capacité, origine de l'estimation) – avec « Ouvrir dans Angor » et « Comprendre la méthode ». Nouvelle page publique « Méthode des pré-alertes » (FR/EN). Les e-mails en anglais n'ont plus de français : noms des scénarios, indicateurs, familles et plateaux de démonstration traduits.
