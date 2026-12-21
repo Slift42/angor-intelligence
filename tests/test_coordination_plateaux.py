@@ -136,7 +136,7 @@ def test_langue_de_chaque_liste():
 def test_email_en_anglais():
     subj, text, html = coordination.email_content(ORG, RES, "general list", "tok" * 10, lang="en")
     assert subj == "[Angor] Pre-alert · Storm, high winds, thunderstorms"
-    assert "Clues:" in text and "Estimated impact:" in text and "shortfall ≈ 36 calls / 30 min" in text
+    assert "1. What we observe" in text and "3. Estimated potential impact" in text and "shortfall ≈ 36 calls / 30 min" in text
     assert "retour.html?t=" in text and "&lang=en" in text and "Useful – Actions have been taken accordingly" in html and "&amp;r=10" in html
     assert "Pré-alerte" not in text and "Decision-support tool" in text
 
@@ -144,7 +144,7 @@ def test_email_en_anglais():
 def test_email_francais_inchange():
     subj, text, html = coordination.email_content(ORG, RES, "liste générale", "tok" * 10)
     assert subj == "[Angor] Pré-alerte · Tempête, vent violent, orages"
-    assert "Indices :" in text and "manque ≈ 36 appels / 30 min" in text and "&lang=en" not in text
+    assert "1. Ce qui est observé" in text and "manque ≈ 36 appels / 30 min" in text and "&lang=en" not in text
     assert "Votre retour (liste générale, 10 secondes, sans connexion) :" in text and "Utile – actions engagées en conséquence" in html and "#c" in html
     s2, t2, _ = coordination.email_content(ORG, None, "HAB", None, test=True, lang="en")
     assert s2.startswith("[Angor] TEST") and "no real pre-alert" in t2

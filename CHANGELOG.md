@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.167 – Pré-alertes : observé, anticipé, impacts estimés ; méthode publique ; e-mails anglais sans français
+
+**Utilisateur.** Pré-alertes plus lisibles : chaque e-mail suit désormais trois temps – 1. ce qui est observé (faisceau d'indices, poids, exemples et sources), 2. ce qui est anticipé (risque, effet attendu, intensité, période, zone), 3. les impacts potentiels estimés par plateau (hausse d'appels, pic et capacité, origine de l'estimation) – avec « Ouvrir dans Angor » et « Comprendre la méthode ». Nouvelle page publique « Méthode des pré-alertes » (FR/EN). Les e-mails en anglais n'ont plus de français : noms des scénarios, indicateurs, familles et plateaux de démonstration traduits.
+
+**Développeur.** coordination.sections / message / prealert_html, method_url, TXT (obs_h, ant_h, imp_h…) ; docs/methode-prealertes.html + .js ; 55 entrées ajoutées à tools/i18n_en.json (scénarios types, chaînes, jeu de démonstration) ; lien depuis l'onglet Pics prévus. Test test_prealerte_trois_temps_bilingue_et_methode_v0167 (dont : tout libellé de scénario a sa traduction).
+
 ## v0.166 – Sources : presse spécialisée cyber et santé
 
 **Utilisateur.** Trois sources spécialisées de plus : BleepingComputer et SecurityWeek (cyberattaques, fuites de données, failles exploitées : seuls les titres d'incident entrent dans le Fil) et Outbreak News Today (épidémies dans le monde, flambées par pays, classées « santé » sur la carte quand le lieu est reconnu). Canal Telegram officiel du New Straits Times (Malaisie) mis à l'essai.
