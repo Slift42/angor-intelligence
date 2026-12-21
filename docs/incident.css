@@ -1,0 +1,21 @@
+/* Angor Intelligence – fiche incident (v0.165) : page ouverte depuis les e-mails d'alerte, lisible sur téléphone */
+.incident { max-width: 760px; margin: 18px auto 48px; padding: 0 14px; display: grid; gap: 14px; }
+.inc-card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 22px 24px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.inc-tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; font-size: 12.5px; color: var(--ink-2); }
+.inc-sev { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; color: #fff; font-weight: 600; font-size: 12px; }
+.inc-card h1 { font-family: Newsreader, Georgia, serif; font-size: 28px; line-height: 1.15; letter-spacing: -.01em; margin: 0 0 10px; }
+.inc-summary { font-size: 15px; line-height: 1.55; color: var(--ink-2); margin: 0 0 6px; }
+.inc-auto { margin: 12px 0 0; padding: 10px 12px; border: 1px dashed #C9BFA9; border-radius: 8px; background: #FBF7EE; font-size: 13px; color: var(--ink-2); }
+.inc-map { height: 320px; border-radius: 10px; border: 1px solid var(--line); overflow: hidden; }
+.inc-legend { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.inc-kv { display: grid; grid-template-columns: 150px 1fr; gap: 8px 14px; margin: 0; font-size: 14px; }
+.inc-kv dt { color: var(--muted); }
+.inc-kv dd { margin: 0; }
+.inc-kv .adm { display: inline-block; padding: 1px 6px; border-radius: 5px; background: #14171C; color: #fff; font: 600 12px var(--mono); margin-right: 6px; }
+.inc-src { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
+.inc-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.inc-actions .tb-btn { height: 38px; font-size: 14px; }
+.inc-h { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 10px; font-weight: 600; }
+.inc-foot { font-size: 12px; color: var(--muted); text-align: center; }
+.inc-empty { text-align: center; padding: 40px 20px; }
+@media (max-width: 560px) { .inc-kv { grid-template-columns: 1fr; gap: 2px 0; } .inc-kv dd { margin-bottom: 8px; } .inc-card { padding: 18px 16px; } .inc-card h1 { font-size: 23px; } }

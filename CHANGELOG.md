@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.165 – Alertes : mini-carte et fiche incident dans les e-mails ; bouton des notifications au-dessus de la légende
+
+**Utilisateur.** E-mails d'alerte enrichis : les alertes événements des plateaux et les alertes près des sites contiennent une mini-carte (position de l'événement, rayon de l'alerte, cercle du site concerné) et un bouton « Voir le détail de l'incident » qui ouvre la nouvelle fiche incident d'angor.fr (lisible sur téléphone : gravité, catégorie, lieu, cotation, recoupement, sources, carte). « Effacer les notifications » quitte les onglets : bouton flottant en bas à gauche de la carte, au-dessus de la légende, avec le nombre de notifications. Version anglaise des KPI d'alertes corrigée.
+
+**Développeur.** veille/minimap.py (Pillow, frontières Natural Earth de countries.js, villes GeoNames si présentes ; rayon selon la précision : 3/15/60 km) ; mail_style : MAP_CID, incident_url, minimap_html, actions_html, attach_images (multipart/related) ; coordination.send_email(images=) ; coordination_events.content_full ; alertes_sites : liens vers incident.html et carte du site ; docs/incident.html, incident.js, incident.css ; index.html : .map-stack (bouton + légende). requirements.txt : Pillow>=10.1. Tests test_alertes_minicarte.py.
+
 ## v0.164 – Correctifs : jeu de démonstration et bouton « Effacer les notifications »
 
 **Utilisateur.** Correctifs : le jeu de démonstration « 4 plateaux » (et le bouton « Charger le catalogue type » des scénarios) n'échoue plus sur « All object keys must match » ; le bouton « Effacer les notifications » est désormais toujours visible dans la Veille (grisé s'il n'y a rien à effacer), reste visible quand la barre d'onglets défile, et remet aussi à zéro la pastille de « Mes analyses ». Le bouton est une icône (✓✓, infobulle « Effacer les notifications ») collée à droite des onglets, pour ne plus cacher « En cours » et « Fil » dans le panneau étroit. Version anglaise des KPI d'alertes : « useful, we acted », « average relevance », « 12 h ahead » ne restent plus en français.

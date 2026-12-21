@@ -121,8 +121,8 @@ def test_email_une_seule_fois_sans_rattrapage():
     m = Smtp.sent[0]
     assert m["Subject"] == "[Angor] Alerte près de Siège <Paris> – Fait <1>"
     assert m["List-Unsubscribe"].endswith("compte.html#alertes-sites>")
-    text, html = (p.get_content() for p in m.iter_parts())
-    assert "/?e=e1" in text and "Troubles civils" in text and "Fait &lt;1&gt;" in html and "Fait <1>" not in html
+    text, html = m.get_body(("plain",)).get_content(), m.get_body(("html",)).get_content()
+    assert "incident.html?e=e1" in text and "Troubles civils" in text and "Fait &lt;1&gt;" in html and "Fait <1>" not in html
     assert "site_alerts=eq.email" in db.paths[0] and "status=eq.approved" in db.paths[0] and "full_name" not in db.paths[0]
 
 

@@ -1789,10 +1789,12 @@
     const rm = $('#rail-more');
     if (rm) { rm.style.order = 60; rm.innerHTML = icon('list', 20) + `<span>${esc(t('m_more'))}</span>`; }
     $('#subtabs').innerHTML = SPACES[sp].map(k => { const n = tabBadge(k);
-      return `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${icon(TAB_ICON[k], 15)}${esc(k === 'analytics' ? t('analytics') : t('tab_' + k))}${n ? `<span class="badge">${n}</span>` : ''}</button>`; }).join('')
-      // v0.164 : bouton toujours présent dans la Veille (grisé s'il n'y a rien à effacer) et dans tout espace qui a une pastille
-      + ((sp === 'veille' || SPACES[sp].some(k => tabBadge(k))) ? (() => { const none = !Object.values(SPACES).flat().some(k => tabBadge(k));
-        return `<button type="button" class="sub-clear" id="notif-clear"${none ? ' disabled' : ''} title="${esc(t(none ? 'notif_none' : 'notif_clear_t'))}" aria-label="${esc(t('notif_clear'))}">${icon('check-check', 15)}<span>${esc(t('notif_clear'))}</span></button>`; })() : '');
+      return `<button role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${icon(TAB_ICON[k], 15)}${esc(k === 'analytics' ? t('analytics') : t('tab_' + k))}${n ? `<span class="badge">${n}</span>` : ''}</button>`; }).join('');
+    // v0.165 : « Effacer les notifications » flotte en bas à gauche de la carte, au-dessus de la légende (demande de
+    // Stef du 21/12 : dans les onglets, il chevauchait « En cours » et « Fil ») ; visible dès qu'une pastille compte
+    { const total = Object.values(SPACES).flat().reduce((a, k) => a + tabBadge(k), 0), b = $('#notif-clear');
+      if (b) { b.hidden = !total; b.innerHTML = `${icon('check-check', 15)}<span>${esc(t('notif_clear'))}</span><span class="badge">${total}</span>`;
+        b.title = t('notif_clear_t'); b.setAttribute('aria-label', t('notif_clear') + ' (' + total + ')'); } }
     $$('.tab-body').forEach(s => { s.hidden = s.dataset.body !== state.tab; });
     if (state.tab === 'brief') renderBrief();
     if (state.tab === 'agenda') renderAgenda();
@@ -2636,7 +2638,8 @@
       if (same && !app.classList.contains('panel-collapsed')) setCollapsed(true);
       else { setCollapsed(false); if (!same) gotoSpace(b.dataset.space); }
     });
-    $('#subtabs').addEventListener('click', ev => { if (ev.target.closest('#notif-clear')) { clearNotifs(); return; } const b = ev.target.closest('button[data-tab]'); if (b) { state.tab = b.dataset.tab; renderTabs(); } });
+    $('#notif-clear').addEventListener('click', clearNotifs);
+    $('#subtabs').addEventListener('click', ev => { const b = ev.target.closest('button[data-tab]'); if (b) { state.tab = b.dataset.tab; renderTabs(); } });
     const mpop = $('#more-pop');
     if (mpop) {
       mpop.addEventListener('click', ev => {

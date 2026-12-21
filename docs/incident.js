@@ -1,0 +1,89 @@
+/* Angor Intelligence – fiche incident (v0.165, demande de Stef du 21/12).
+   Page ouverte depuis le lien « Voir le détail de l'incident » des e-mails d'alerte : incident.html?e=<id>[&lang=en].
+   Données réservées aux comptes validés (vault.js) ; rien n'est envoyé ni stocké. Si l'incident n'est plus dans les
+   30 derniers jours, la page le dit et propose la carte. */
+(window.AngorVault ? window.AngorVault.ready : f => f())(function () {
+  'use strict';
+  const q = new URLSearchParams(location.search);
+  let lang = 'fr';
+  try { lang = JSON.parse(localStorage.getItem('vs-lang')) || 'fr'; } catch (e) { /* défaut */ }
+  if (q.get('lang') === 'en' || q.get('lang') === 'fr') lang = q.get('lang');
+  const EN = lang === 'en', L = (fr, en) => EN ? en : fr;
+  const D = window.VS_DATA || {}, TAX = D.taxonomy || { categories: {}, severity: {}, risk_levels: {} };
+  const events = (D.events || []).concat(Array.isArray(window.VS_DATA_OLDER) ? window.VS_DATA_OLDER : []);
+  const COUNTRIES = ((window.VS_COUNTRIES || {}).features || []).map(f => f.properties);
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const SEV = { 1: '#6F9F98', 2: '#B8862F', 3: '#C66A28', 4: '#A8322A' };
+  const RISK = { 1: '#4E9A77', 2: '#A9A63A', 3: '#DB9A28', 4: '#CC5A1C', 5: '#9E2320' };
+  const PREC_KM = { exact: 3, city: 15, region: 60 };   // même règle que la mini-carte des e-mails (veille/minimap.py)
+  const PREC = { exact: L('Lieu exact', 'Exact location'), city: L('Ville', 'City'), region: L('Région', 'Region'), country: L('Pays', 'Country') };
+  const ADM_REL = { A: L('Source totalement fiable', 'Completely reliable source'), B: L('Source habituellement fiable', 'Usually reliable source'),
+    C: L('Source assez fiable', 'Fairly reliable source'), D: L('Source pas toujours fiable', 'Not usually reliable source'), E: L('Source peu fiable', 'Unreliable source'), F: L('Fiabilité inconnue', 'Reliability unknown') };
+  const ADM_CRED = { 1: L('information confirmée', 'confirmed'), 2: L('probablement vraie', 'probably true'), 3: L('possiblement vraie', 'possibly true'),
+    4: L('douteuse', 'doubtful'), 5: L('improbable', 'improbable'), 6: L('invérifiable', 'cannot be judged') };
+  const id = q.get('e') || '';
+  const e = events.find(x => x.id === id);
+  const mapUrl = 'index.html?e=' + encodeURIComponent(id);
+  document.documentElement.lang = lang;
+  document.title = L('Fiche incident', 'Incident details') + ' – Angor Intelligence';
+  $('#tb-back').textContent = '← ' + L('Carte', 'Map'); $('#tb-back').href = id ? mapUrl : 'index.html';
+  $('#tb-title').textContent = L('Fiche incident', 'Incident details');
+  $('#tb-lang').textContent = EN ? 'FR' : 'EN';
+  $('#tb-lang').onclick = () => { try { localStorage.setItem('vs-lang', JSON.stringify(EN ? 'fr' : 'en')); } catch (x) { /* */ }
+    const u = new URL(location.href); u.searchParams.set('lang', EN ? 'fr' : 'en'); location.href = u.toString(); };
+  const main = $('#incident');
+  if (!e) {
+    main.innerHTML = `<div class="inc-card inc-empty"><h1>${esc(L('Incident introuvable', 'Incident not found'))}</h1>
+      <p class="inc-summary">${esc(L('Cet incident n\'est plus dans les 30 derniers jours, ou ce compte n\'a pas encore accès aux données. La carte garde l\'historique.',
+        'This incident is no longer in the last 30 days, or this account cannot read the data yet. The map keeps the history.'))}</p>
+      <p><a class="tb-btn primary" href="${esc(mapUrl)}">${esc(L('Ouvrir sur la carte', 'Open on the map'))}</a></p></div>`;
+    return;
+  }
+  const cat = (TAX.categories[e.category] || {})[lang] || e.category;
+  const sev = (TAX.severity[e.severity] || {})[lang] || e.severity;
+  const title = (EN ? e.title_en || e.title : e.title_fr || e.title) || '';
+  const summary = (EN ? e.summary_en || e.summary : e.summary_fr || e.summary) || '';
+  const c = COUNTRIES.find(x => x.iso2 === e.country);
+  const risk = (D.countries || {})[e.country];
+  const lvl = risk && (risk.level || risk.score);
+  const fmt = d => new Date(d).toLocaleString(EN ? 'en-GB' : 'fr-FR', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Paris' });
+  const ago = d => { const h = Math.round((Date.now() - Date.parse(d)) / 36e5); return h < 1 ? L('il y a moins d\'une heure', 'less than an hour ago') : h < 48 ? L(`il y a ${h} h`, `${h} h ago`) : L(`il y a ${Math.round(h / 24)} j`, `${Math.round(h / 24)} days ago`); };
+  const auto = (e.tags || []).includes('auto-detected') || e.confidence === 'low';
+  const adm = String(e.admiralty || '');
+  const corr = e.corroboration || {};
+  const srcs = []; const seen = new Set();
+  (e.sources && e.sources.length ? e.sources : [{ name: e.source, url: e.url }]).forEach(s => { const k = (s.url || '') + (s.name || ''); if (!seen.has(k)) { seen.add(k); srcs.push(s); } });
+  const r = PREC_KM[e.precision];
+  main.innerHTML = `
+    <article class="inc-card">
+      <div class="inc-tags"><span class="inc-sev" style="background:${SEV[e.severity] || SEV[2]}">${esc(sev)}</span><span>${esc(cat)}</span>${e.place ? `<span>· ${esc(e.place)}</span>` : ''}</div>
+      <h1 translate="no">${esc(title)}</h1>
+      ${summary ? `<p class="inc-summary">${esc(summary)}</p>` : ''}
+      ${auto ? `<p class="inc-auto">${esc(L('Détection automatique à partir de la presse, non vérifiée : lieu et nature de l\'événement à confirmer avant toute décision.',
+        'Automatic detection from the press, not verified: confirm the place and nature of the event before any decision.'))}</p>` : ''}
+    </article>
+    ${e.lat != null && e.lon != null ? `<section class="inc-card"><p class="inc-h">${esc(L('Localisation', 'Location'))}</p><div class="inc-map" id="inc-map"></div>
+      <div class="inc-legend">${r ? esc(L(`Cercle : rayon de l'alerte ≈ ${r} km (précision du lieu : ${PREC[e.precision].toLowerCase()})`, `Circle: alert radius ≈ ${r} km (location precision: ${PREC[e.precision].toLowerCase()})`))
+        : esc(L('Lieu connu au pays près.', 'Location known to country level.'))}</div></section>` : ''}
+    <section class="inc-card"><p class="inc-h">${esc(L('Fiche', 'Details'))}</p><dl class="inc-kv">
+      <dt>${esc(L('Date de l\'incident', 'Incident date'))}</dt><dd>${esc(fmt(e.date))} <span class="hint">(${esc(ago(e.date))})</span></dd>
+      <dt>${esc(L('Lieu', 'Place'))}</dt><dd>${esc(e.place || '—')}</dd>
+      <dt>${esc(L('Pays', 'Country'))}</dt><dd>${esc(c ? c['name_' + lang] : e.country || '—')}${lvl ? ` <span class="lvl" style="background:${RISK[lvl] || '#999'}">${esc(lvl)}</span> <span class="hint">${esc(((TAX.risk_levels || {})[lvl] || {})[lang] || '')}</span>` : ''}</dd>
+      <dt>${esc(L('Précision', 'Precision'))}</dt><dd>${esc(PREC[e.precision] || '—')}</dd>
+      ${adm ? `<dt>${esc(L('Cotation', 'Rating'))}</dt><dd><span class="adm">${esc(adm)}</span>${esc(ADM_REL[adm[0]] || '')}, ${esc(ADM_CRED[adm[1]] || '')}</dd>` : ''}
+      ${corr.independent ? `<dt>${esc(L('Recoupement', 'Cross-check'))}</dt><dd>${esc(L(`${corr.independent} source(s) indépendante(s)`, `${corr.independent} independent source(s)`))}${(corr.kinds || []).length ? ' · ' + esc(corr.kinds.map(k => EN ? ({ presse: 'press', capteur: 'sensor', officiel: 'official', 'réseau social': 'social media' }[k] || k) : k).join(', ')) : ''}</dd>` : ''}
+    </dl></section>
+    <section class="inc-card"><p class="inc-h">${esc(L('Sources', 'Sources'))}</p><ul class="inc-src">${srcs.map(s => `<li>${s.url ? `<a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${esc(s.name || s.site || s.url)}</a>` : esc(s.name || '—')}${s.title && s.title !== title ? ` <span class="hint">· ${esc(s.title)}</span>` : ''}</li>`).join('')}</ul></section>
+    <div class="inc-actions"><a class="tb-btn primary" href="${esc(mapUrl)}">${esc(L('Ouvrir sur la carte', 'Open on the map'))}</a>
+      ${e.country ? `<a class="tb-btn" href="report.html#${encodeURIComponent(e.country)}">${esc(L('Rapport pays (PDF)', 'Country report (PDF)'))}</a>` : ''}</div>
+    <p class="inc-foot">${esc(L('Angor Intelligence · outil d\'aide à la décision : informations non exhaustives, à vérifier.', 'Angor Intelligence · decision-support tool: information not exhaustive, to be checked.'))}</p>`;
+  const box = $('#inc-map');
+  if (box && window.L) {
+    const m = window.L.map(box, { scrollWheelZoom: false, attributionControl: true }).setView([e.lat, e.lon], r ? (r <= 5 ? 12 : r <= 20 ? 9 : 7) : 5);
+    window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+      { maxZoom: 16, attribution: 'Tiles &copy; Esri — Esri, HERE, Garmin, &copy; OpenStreetMap' }).addTo(m);
+    if (r) window.L.circle([e.lat, e.lon], { radius: r * 1000, color: '#C8452C', weight: 2, fillOpacity: 0.12 }).addTo(m);
+    window.L.circleMarker([e.lat, e.lon], { radius: 8, color: '#fff', weight: 3, fillColor: SEV[e.severity] || SEV[2], fillOpacity: 1 }).addTo(m);
+  }
+});

@@ -117,7 +117,7 @@ def test_slack_echappe_et_ne_mentionne_personne():
     msg = wh.alert([(ev(1, title_fr="<!channel> A & B | <b>x</b>"), (1.2, "Siège <Paris>"))], "fr")
     text = wh.payload("slack", msg)["text"]
     assert "<!channel>" not in text and "&lt;!channel&gt; A &amp; B ¦" in text and "Siège &lt;Paris&gt;" in text
-    assert "<https://angor.fr/?e=e1|" in text and "compte.html#webhook>" in text
+    assert "<https://angor.fr/incident.html?e=e1|" in text and "compte.html#webhook>" in text
 
 
 def test_teams_carte_adaptative_et_markdown_neutralise():
@@ -125,9 +125,9 @@ def test_teams_carte_adaptative_et_markdown_neutralise():
     body = wh.payload("teams", msg)
     card = body["attachments"][0]["content"]
     assert body["type"] == "message" and body["attachments"][0]["contentType"] == "application/vnd.microsoft.card.adaptive"
-    assert card["type"] == "AdaptiveCard" and card["actions"][0]["url"] == "https://angor.fr/?e=e1"
+    assert card["type"] == "AdaptiveCard" and card["actions"][0]["url"] == "https://angor.fr/incident.html?e=e1"
     texts = [b["text"] for b in card["body"]]
-    assert "[\\[clic\\](https://evil.com) \\*x\\*](https://angor.fr/?e=e1)" in texts
+    assert "[\\[clic\\](https://evil.com) \\*x\\*](https://angor.fr/incident.html?e=e1)" in texts
 
 
 def test_messages_sous_la_limite_de_teams():

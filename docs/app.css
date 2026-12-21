@@ -1230,15 +1230,14 @@ input[type="checkbox"]:checked, input[type="radio"]:checked { animation: vs-tick
 .toast::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 8px; border-radius: 50%; background: var(--brand-red, #C8452C); vertical-align: .1em; }
 .empty-state h2, .drawer h2 { font-family: var(--serif, Georgia, serif); }
 
-/* v0.154 : « Effacer les notifications » au bout des sous-onglets de la Veille */
-.subtabs .sub-clear { margin-left: auto; flex: none; align-self: center; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; margin-bottom: 4px;
-  border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); font-size: 12.5px; background: var(--surface); }
-.subtabs .sub-clear:hover { border-color: var(--brand-red, #C8452C); color: var(--ink); }
-.subtabs .sub-clear svg { width: 14px; height: 14px; }
-.subtabs .sub-clear:disabled { opacity: .45; cursor: default; } .subtabs .sub-clear:disabled:hover { border-color: var(--line); color: var(--ink-2); }
-/* v0.164 : le bouton reste visible même quand la barre d'onglets défile (petits écrans) */
-.subtabs .sub-clear { position: sticky; right: 0; z-index: 1; box-shadow: -8px 0 8px -4px var(--surface); }
-/* v0.164 : le panneau de gauche est étroit (≈ 430 px) : bouton en icône seule (infobulle « Effacer les notifications »),
-   collé à droite, pour ne jamais cacher les onglets */
-.subtabs .sub-clear span { display: none; }
-.subtabs .sub-clear { padding: 6px 8px; border-color: var(--accent); color: var(--accent); }
+/* v0.165 : « Effacer les notifications » en bas à gauche de la carte, empilé au-dessus de la légende */
+.map-stack { position: absolute; left: 12px; bottom: 26px; z-index: 800; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; }
+.map-stack > * { pointer-events: auto; }
+.map-stack .legend { position: static; }
+.notif-fab { position: static; display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px; font: 600 12.5px/1 inherit; font-family: inherit;
+  color: var(--ink); cursor: pointer; border-color: var(--line); }
+.notif-fab[hidden] { display: none; }
+.notif-fab svg { width: 15px; height: 15px; color: var(--accent); }
+.notif-fab .badge { position: static; margin-left: 2px; background: var(--brand-red, #C8452C); color: #fff; border-radius: 999px; padding: 3px 7px; font-size: 11px; line-height: 1; }
+.notif-fab:hover { border-color: var(--brand-red, #C8452C); }
+@media (max-width: 860px) { .map-stack { bottom: 76px; } }

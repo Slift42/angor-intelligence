@@ -38,10 +38,12 @@ SEV = {1: ("faible", "low"), 2: ("modérée", "moderate"), 3: ("élevée", "high
 TXT = {
     "fr": {"subject": "[Angor] Alerte {risk} · {place}", "head": "🔔 Alerte événement · {org}",
            "line": "Risque : {risk} · gravité {sev} · {place} · {when} (heure de Paris)",
-           "why": "Ce plateau ({desk}) suit ce risque sur cette zone.", "map": "Sur la carte Angor : {url}", "src": "Source : {url}"},
+           "why": "Ce plateau ({desk}) suit ce risque sur cette zone.", "map": "Sur la carte Angor : {url}", "src": "Source : {url}",
+           "detail": "Détail de l'incident : {url}"},
     "en": {"subject": "[Angor] Alert {risk} · {place}", "head": "🔔 Event alert · {org}",
            "line": "Risk: {risk} · severity {sev} · {place} · {when} (Paris time)",
-           "why": "This desk ({desk}) follows this risk in this area.", "map": "On the Angor map: {url}", "src": "Source: {url}"},
+           "why": "This desk ({desk}) follows this risk in this area.", "map": "On the Angor map: {url}", "src": "Source: {url}",
+           "detail": "Incident details: {url}"},
 }
 
 
@@ -82,27 +84,51 @@ def desks_for(e, st, desks, profile):
 
 def content(org, e, desk, token, lang, site, verdicts):
     """(objet, texte, html) de l'alerte événement pour un plateau ; boutons de retour si un jeton est fourni."""
+    return content_full(org, e, desk, token, lang, site, verdicts, with_map=False)[:3]
+
+
+def content_full(org, e, desk, token, lang, site, verdicts, with_map=True):
+    """(objet, texte, html, images) : v0.165 – mini-carte (position, rayon de l'alerte) et lien vers la fiche de
+    l'incident sur angor.fr ; images = [(cid, PNG)] à joindre, vide si la carte n'a pas pu être dessinée."""
     T = TXT[lang]
+    from . import mail_style as M   # v0.155 : charte et bloc de retour commun (réponses, note 1-10, commentaire)
+    from . import minimap
     risk = model.CATEGORIES[e["category"]][lang]
     place = e.get("place") or e.get("country") or "?"
     when = f"{parse_iso(e['date']).astimezone(PARIS):%d/%m %H:%M}"
     title = " ".join(str(e.get(f"title_{lang}") or e.get("title_fr") or e["title"]).split())[:220]
     url_map = f"{site}/?e={quote(e['id'], safe='')}"
-    lines = [T["head"].format(org=org["name"]), title, T["line"].format(risk=risk, sev=SEV[int(e.get("severity") or 1)][lang == "en"],
-                                                                        place=place, when=when),
-             "", T["why"].format(desk=desk.get("code") or desk.get("name")), T["map"].format(url=url_map)]
+    url_detail = M.incident_url(e["id"], lang, site)
+    line = T["line"].format(risk=risk, sev=SEV[int(e.get("severity") or 1)][lang == "en"], place=place, when=when)
+    why = T["why"].format(desk=desk.get("code") or desk.get("name"))
+    lines = [T["head"].format(org=org["name"]), title, line, "", why, T["detail"].format(url=url_detail), T["map"].format(url=url_map)]
     if e.get("url"):
         lines.append(T["src"].format(url=e["url"]))
     subject = T["subject"].format(risk=risk, place=place)[:180]
-    from . import mail_style as M   # v0.155 : charte et bloc de retour commun (réponses, note 1-10, commentaire)
     legal = {"fr": "Outil d'aide à la décision – informations non exhaustives, à vérifier.",
              "en": "Decision-support tool – information not exhaustive, to be checked."}[lang]
     fb_text, fb_html = M.feedback(token, lang, verdicts[lang], site) if token else ("", "")
     text = "\n".join(lines) + ("\n\n" + fb_text if fb_text else "") + "\n\n" + legal
-    body = "<br>".join(escape(x) for x in lines)
-    inner = f'<div>{body}</div>{fb_html}<p style="{M.SMALL};margin-top:14px">{escape(legal)}</p>'
+    png = minimap.render(e, lang) if with_map else None
+    src = (f'<p style="{M.NOTE};margin:6px 0 0">{escape(T["src"].split(":")[0].strip())} : '
+           f'<a href="{escape(e["url"])}" style="color:{M.MUTED}">{escape(_host(e["url"]))}</a></p>') if e.get("url") else ""
+    inner = (f'<p style="{M.SMALL};margin:0 0 6px">{escape(T["head"].format(org=org["name"]))}</p>'
+             f'<h1 style="{M.H1};margin:0 0 8px">{escape(title)}</h1>'
+             f'<p style="margin:0;color:{M.INK}">{escape(line)}</p>'
+             + (M.minimap_html(lang) if png else "")
+             + M.actions_html(url_detail, url_map, lang)
+             + f'<p style="{M.NOTE};margin:10px 0 0">{escape(why)}</p>{src}'
+             + f'{fb_html}<p style="{M.SMALL};margin-top:14px">{escape(legal)}</p>')
     html_doc = M.shell(inner, lang, "Alerte" if lang == "fr" else "Alert")
-    return subject, text, html_doc
+    return subject, text, html_doc, ([(M.MAP_CID, png)] if png else [])
+
+
+def _host(url):
+    from urllib.parse import urlparse
+    try:
+        return urlparse(url).netloc.removeprefix("www.") or url[:60]
+    except ValueError:
+        return url[:60]
 
 
 def run_org(db, org, events, now, log, *, profile, lang_of, send, new_token, site, verdicts, smtp=None):
@@ -147,7 +173,8 @@ def run_org(db, org, events, now, log, *, profile, lang_of, send, new_token, sit
                 except Exception as exc:
                     log(f"  Coordination : lien de retour non créé ({type(exc).__name__})")
             lang = lang_of(st, d["id"])
-            if send(p["emails"], *content(org, e, d, token, lang, site, verdicts), log, smtp=smtp):
+            subject, text, html_doc, images = content_full(org, e, d, token, lang, site, verdicts)
+            if send(p["emails"], subject, text, html_doc, log, smtp=smtp, images=images):
                 sent += 1
     if created or skipped:
         log(f"  Coordination « {org['name']} » : {created} alerte(s) événement, {sent} e-mail(s)"

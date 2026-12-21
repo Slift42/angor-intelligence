@@ -1,0 +1,182 @@
+"""Mini-carte des e-mails d'alerte (v0.165, demande de Stef du 21/12) : où se trouve l'événement et le rayon de l'alerte.
+
+Image PNG dessinée par le robot, sans service de tuiles extérieur (rien n'est demandé à un tiers, aucune clé) :
+- fond : frontières simplifiées des pays (docs/data/countries.js, Natural Earth, domaine public), pays de l'événement teinté ;
+- villes de plus de 15 000 habitants pour se repérer (GeoNames, data/geonames/cities15000.txt, CC BY 4.0), si le
+  fichier est là ;
+- l'événement (point à la couleur de sa gravité) et le rayon de l'alerte : la zone d'incertitude du lieu (lieu exact,
+  ville, région) ou, pour une alerte de site, le cercle de vigilance du site (point d'intérêt de l'utilisateur) ;
+- une échelle en km et la mention des sources du fond.
+L'image est jointe à l'e-mail (pièce « inline », Content-ID) : elle s'affiche dans Gmail, Outlook et les clients
+mobiles sans lien extérieur. Si Pillow manque, ou en cas d'erreur, render() renvoie None et l'e-mail part sans carte.
+"""
+import math
+from functools import lru_cache
+from io import BytesIO
+
+from .geo import ROOT, Countries
+
+W, H, SCALE = 560, 300, 2            # taille affichée dans l'e-mail ; dessin en ×2 pour les écrans haute densité
+SEA, LAND, LAND_HI, BORDER = (220, 230, 228), (243, 239, 230), (236, 224, 204), (176, 168, 152)
+INK, MUTED, RED, TEAL = (20, 23, 28), (107, 101, 88), (200, 69, 44), (47, 93, 98)
+SEV = {1: (111, 159, 152), 2: (184, 134, 47), 3: (198, 106, 40), 4: (168, 50, 42)}
+# rayon de l'alerte selon la précision du lieu (km) : ordre de grandeur de l'incertitude, pas une zone d'impact mesurée
+PRECISION_KM = {"exact": 3, "city": 15, "region": 60}
+TXT = {"fr": {"zone": "Rayon de l'alerte ≈ {r} km", "country": "Lieu connu au pays près", "site": "Votre site · rayon {r} km",
+              "credit": "Fond : Natural Earth · villes : GeoNames"},
+       "en": {"zone": "Alert radius ≈ {r} km", "country": "Location known to country level", "site": "Your site · {r} km radius",
+              "credit": "Basemap: Natural Earth · cities: GeoNames"}}
+
+
+@lru_cache(maxsize=1)
+def _countries():
+    return Countries()
+
+
+@lru_cache(maxsize=1)
+def _cities():
+    """[(nom, lat, lon, population)] des villes GeoNames > 15 000 habitants ; [] si le fichier n'est pas téléchargé."""
+    out = []
+    try:
+        with open(ROOT / "data" / "geonames" / "cities15000.txt", encoding="utf-8") as fh:
+            for line in fh:
+                f = line.split("\t")
+                if len(f) > 14:
+                    out.append((f[1], float(f[4]), float(f[5]), int(f[14] or 0)))
+    except (OSError, ValueError):
+        return []
+    return out
+
+
+def _font(size, bold=False):
+    from PIL import ImageFont
+    for name in (("DejaVuSans-Bold.ttf" if bold else "DejaVuSans.ttf"), ("Arial Bold.ttf" if bold else "Arial.ttf")):
+        for d in ("/usr/share/fonts/truetype/dejavu/", "/usr/share/fonts/dejavu/", "C:/Windows/Fonts/", ""):
+            try:
+                return ImageFont.truetype(d + name, size)
+            except OSError:
+                continue
+    try:
+        return ImageFont.load_default(size)
+    except TypeError:          # Pillow ancien
+        return ImageFont.load_default()
+
+
+def radius_for(e):
+    """Rayon de l'alerte (km) d'un événement, ou None s'il n'est situé qu'au pays près."""
+    if e.get("radius_km"):
+        return float(e["radius_km"])
+    return PRECISION_KM.get(e.get("precision") or "city")
+
+
+def render(e, lang="fr", site=None):
+    """PNG (octets) de la mini-carte de l'événement e ; site = {lat, lon, radius_km, name} pour une alerte de site.
+    None si l'événement n'a pas de coordonnées, si Pillow manque ou en cas d'erreur (l'e-mail part alors sans carte)."""
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        return None
+    try:
+        lat, lon = float(e["lat"]), float(e["lon"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    try:
+        return _render(Image, ImageDraw, e, lat, lon, lang if lang in TXT else "fr", site)
+    except Exception:          # une carte ratée ne doit jamais empêcher l'alerte de partir
+        return None
+
+
+def _render(Image, ImageDraw, e, lat, lon, lang, site):
+    T, S = TXT[lang], SCALE
+    r_km = radius_for(e)
+    cx, cy = lon, lat
+    span = max(4 * (r_km or 0), 260.0)                           # demi-largeur de la vue (km)
+    if site:
+        cx, cy = (lon + float(site["lon"])) / 2, (lat + float(site["lat"])) / 2
+        d = math.hypot((lon - float(site["lon"])) * 111.32 * math.cos(math.radians(cy)), (lat - float(site["lat"])) * 110.57)
+        span = max(span, d * 0.9 + float(site.get("radius_km") or 25) * 1.6)
+    country = _countries().by_iso2.get(e.get("country") or "")
+    if r_km is None and country:                                 # lieu au pays près : la vue cadre le pays
+        # la partie du pays qui contient le point, à défaut la plus grande (pas les territoires d'outre-mer)
+        parts = [[(q[0], q[1]) for q in poly[0]] for poly in country["polys"]]
+        bb = [(min(x for x, _ in r), min(y for _, y in r), max(x for x, _ in r), max(y for _, y in r)) for r in parts]
+        inside = [b for b in bb if b[0] <= lon <= b[2] and b[1] <= lat <= b[3]]
+        x0, y0, x1, y1 = inside[0] if inside else max(bb, key=lambda b: (b[2] - b[0]) * (b[3] - b[1]))
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        span = max(span, (x1 - x0) * 111.32 * math.cos(math.radians(cy)) * 0.62, (y1 - y0) * 110.57 * 1.1)
+    kx = 111.32 * math.cos(math.radians(cy))                     # km par degré de longitude à cette latitude
+    w, h = W * S, H * S
+    ppk = w / (2 * span)                                         # pixels par km
+    px = lambda lo, la: ((lo - cx) * kx * ppk + w / 2, h / 2 - (la - cy) * 110.57 * ppk)
+    lon0, lon1 = cx - span / kx, cx + span / kx
+    lat0, lat1 = cy - span * h / w / 110.57, cy + span * h / w / 110.57
+
+    im = Image.new("RGB", (w, h), SEA)
+    dr = ImageDraw.Draw(im, "RGBA")
+    for it in _countries().items:
+        bx0, by0, bx1, by1 = it["bbox"]
+        if bx1 < lon0 or bx0 > lon1 or by1 < lat0 or by0 > lat1:
+            continue
+        fill = LAND_HI if country and it["iso2"] == country["iso2"] else LAND
+        for poly in it["polys"]:
+            for k, ring in enumerate(poly):
+                pts = [px(p[0], p[1]) for p in ring]
+                if len(pts) > 2:
+                    dr.polygon(pts, fill=SEA if k else fill, outline=BORDER)
+    # villes de repère : les 5 plus peuplées de la vue, hors du voisinage immédiat du point
+    f_city, f_lab, f_small = _font(11 * S), _font(12 * S, True), _font(10 * S)
+    ex, ey = px(lon, lat)
+    cities = sorted((c for c in _cities() if lon0 < c[2] < lon1 and lat0 < c[1] < lat1), key=lambda c: -c[3])[:5]
+    for name, cla, clo, _pop in cities:
+        x, y = px(clo, cla)
+        if math.hypot(x - ex, y - ey) < 46 * S or not (30 * S < y < h - 40 * S):
+            continue
+        dr.ellipse((x - 2.5 * S, y - 2.5 * S, x + 2.5 * S, y + 2.5 * S), fill=MUTED)
+        dr.text((x + 5 * S, y - 7 * S), name, font=f_city, fill=MUTED)
+    # cercle de vigilance du site (alerte de site)
+    if site:
+        sx, sy = px(float(site["lon"]), float(site["lat"]))
+        sr = float(site.get("radius_km") or 25) * ppk
+        dr.ellipse((sx - sr, sy - sr, sx + sr, sy + sr), fill=TEAL + (28,), outline=TEAL + (220,), width=2 * S)
+        dr.rectangle((sx - 4 * S, sy - 4 * S, sx + 4 * S, sy + 4 * S), fill=TEAL, outline=(255, 255, 255), width=S)
+    # rayon de l'alerte et point de l'événement
+    col = SEV.get(int(e.get("severity") or 1), SEV[2])
+    if r_km:
+        rr = max(r_km * ppk, 10 * S)
+        dr.ellipse((ex - rr, ey - rr, ex + rr, ey + rr), fill=RED + (40,), outline=RED + (235,), width=2 * S)
+    dr.ellipse((ex - 7 * S, ey - 7 * S, ex + 7 * S, ey + 7 * S), fill=col, outline=(255, 255, 255), width=3 * S)
+    place = str(e.get("place") or (country or {}).get("name_" + lang) or "")[:40]
+    if place:
+        tw = dr.textlength(place, font=f_lab)
+        lx = min(max(ex + 12 * S, 8 * S), w - tw - 16 * S)
+        ly = ey - 26 * S if ey > 40 * S else ey + 12 * S
+        dr.rounded_rectangle((lx - 6 * S, ly - 3 * S, lx + tw + 6 * S, ly + 17 * S), 5 * S, fill=(255, 255, 255, 235), outline=BORDER)
+        dr.text((lx, ly), place, font=f_lab, fill=INK)
+    # légende (haut gauche), échelle (bas gauche), crédits (bas droite)
+    leg = [(RED, T["zone"].format(r=round(r_km)) if r_km else T["country"])]
+    if site:
+        leg.append((TEAL, T["site"].format(r=round(float(site.get("radius_km") or 25)))))
+    y = 8 * S
+    for c, txt in leg:
+        tw = dr.textlength(txt, font=f_small)
+        dr.rounded_rectangle((8 * S, y, 8 * S + tw + 26 * S, y + 18 * S), 5 * S, fill=(255, 255, 255, 230))
+        dr.ellipse((13 * S, y + 5 * S, 21 * S, y + 13 * S), fill=c)
+        dr.text((25 * S, y + 3 * S), txt, font=f_small, fill=INK)
+        y += 22 * S
+    nice = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000]
+    km = max([n for n in nice if n * ppk <= w * 0.22] or [1])
+    bx, by = 12 * S, h - 14 * S
+    lab = f"{km} km"
+    dr.rectangle((bx - 4 * S, by - 16 * S, bx + km * ppk + dr.textlength(lab, font=f_small) + 12 * S, by + 6 * S), fill=(255, 255, 255, 210))
+    dr.line((bx, by, bx + km * ppk, by), fill=INK, width=2 * S)
+    for xx in (bx, bx + km * ppk):
+        dr.line((xx, by - 5 * S, xx, by), fill=INK, width=2 * S)
+    dr.text((bx + km * ppk + 5 * S, by - 12 * S), lab, font=f_small, fill=INK)
+    cred = T["credit"] if _cities() else T["credit"].split(" · ")[0]
+    tw = dr.textlength(cred, font=f_small)
+    dr.rectangle((w - tw - 14 * S, h - 18 * S, w, h), fill=(255, 255, 255, 200))
+    dr.text((w - tw - 8 * S, h - 16 * S), cred, font=f_small, fill=MUTED)
+    dr.rectangle((0, 0, w - 1, h - 1), outline=BORDER, width=S)
+    buf = BytesIO()
+    im.save(buf, "PNG", optimize=True)
+    return buf.getvalue()
