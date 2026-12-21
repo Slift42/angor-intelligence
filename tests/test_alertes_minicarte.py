@@ -46,3 +46,25 @@ def test_page_incident_et_bouton_au_dessus_de_la_legende():
     assert minimap.PRECISION_KM == {"exact": 3, "city": 15, "region": 60}       # même rayon sur la page et dans l'e-mail
     idx = (DOCS / "index.html").read_text(encoding="utf-8")
     assert idx.index('id="notif-clear"') < idx.index('id="legend"')
+
+
+def test_prealerte_carte_de_zone_v0169():
+    """v0.169 : la pré-alerte joint une carte de sa zone (pays teintés, indices localisés et leur rayon, points de chaîne)."""
+    r = {"code": "X", "name": "Tempête, vent violent, orages", "effect": "demande", "from": "2026-12-24T08:00:00Z",
+         "until": "2026-12-27T08:00:00Z", "window_h": 72, "score": 4, "threshold": 4, "level": "alert", "countries": ["FR", "DK"],
+         "hits": [{"label": "Jour férié dans les 3 jours", "weight": 2, "items": [{"label": "Christmas Eve", "source": "Agenda", "country": "DK"}]},
+                  {"label": "Vigilance", "weight": 2, "items": [{"label": "N21 fermée", "source": "Bison Futé", "lat": 45.6, "lon": 0.98, "precision": "exact"},
+                                                                {"label": "Chaîne", "source": "Chaînes de risque", "pts": [{"lat": 44.84, "lon": -0.58, "nom": "Bordeaux"}]}]}],
+         "impacts": []}
+    pts = minimap.zone_points(r)
+    assert [(p[3], p[4]) for p in pts] == [("", "clue"), ("Bordeaux", "chain")] and pts[0][2] == 3
+    assert minimap.render_zone(r, "en")[:8] == b"\x89PNG\r\n\x1a\n"
+    assert minimap.render_zone({"countries": [], "hits": []}, "fr") is None
+    s, t, h, imgs = coordination.email_content_full({"name": "Centre"}, r, "general list", "t" * 40, lang="en")
+    assert imgs and imgs[0][0] == M.MAP_CID and f"cid:{M.MAP_CID}" in h and "Map: pre-alert area" in h
+    assert h.index("2. What we anticipate") < h.index(f"cid:{M.MAP_CID}") < h.index("3. Estimated potential impact")
+    assert coordination.email_content({"name": "Centre"}, r, "liste générale", None, lang="fr")[2].count("cid:") == 0
+    _, _, h_test, i_test = coordination.email_content_full({"name": "Centre"}, None, "liste générale", "t" * 40, test=True)
+    assert i_test == [] and "cid:" not in h_test
+    eng = (DOCS.parent / "tools" / "anticipation_eval.js").read_text(encoding="utf-8")
+    assert "{ lat: +x.lat, lon: +x.lon, precision: x.precision || null }" in eng and "{ pts: x.pts }" in eng

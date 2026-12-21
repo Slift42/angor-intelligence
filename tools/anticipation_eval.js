@@ -32,6 +32,8 @@ process.stdin.on('end', () => {
       hits: r.hits.map(h => ({ label: h.label, weight: h.weight,
         items: h.items.map(x => Object.assign({ kind: x.kind, source: x.source, label: String(x.label).slice(0, 200), at: new Date(x.at).toISOString(),
           origin: x.origin, country: LOCATED.has(x.origin) && x.country ? x.country : null },
+          typeof x.lat === 'number' && typeof x.lon === 'number' && isFinite(x.lat) && isFinite(x.lon) ? { lat: +x.lat, lon: +x.lon, precision: x.precision || null } : {},   // v0.169 : carte
+          Array.isArray(x.pts) && x.pts.length ? { pts: x.pts } : {},
           x.why ? { why: x.why.map(w => String(w).slice(0, 240)) } : {})) })),
       impacts: r.impacts.map(i => ({ desk_id: i.desk.id, desk: i.desk.code, desk_name: i.desk.name, effect: i.effect, uplift: i.uplift,
         learned: i.learned, from_chain: i.from_chain, base: i.base, peak: i.peak, capacity: i.capacity, normal_capacity: i.normal_capacity, gap: i.gap,

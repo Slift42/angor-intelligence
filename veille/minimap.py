@@ -180,3 +180,130 @@ def _render(Image, ImageDraw, e, lat, lon, lang, site):
     buf = BytesIO()
     im.save(buf, "PNG", optimize=True)
     return buf.getvalue()
+
+
+ZONE = (233, 205, 160)                 # pays de la zone d'une pré-alerte (plus marqué que LAND_HI)
+ZTXT = {"fr": {"zone": "Zone de la pré-alerte", "pts": "Indice localisé · rayon ≈ précision", "chain": "Point de la chaîne de risque"},
+        "en": {"zone": "Pre-alert area", "pts": "Located clue · radius ≈ precision", "chain": "Risk-chain point"}}
+
+
+def zone_points(r):
+    """Indices localisés d'une pré-alerte : [(lat, lon, rayon km, libellé, type)] (événements, presse, points de chaîne)."""
+    out = []
+    for h in r.get("hits") or []:
+        for x in h.get("items") or []:
+            if x.get("lat") is not None and x.get("lon") is not None:
+                out.append((float(x["lat"]), float(x["lon"]), PRECISION_KM.get(x.get("precision") or "city"), "", "clue"))
+            for p in x.get("pts") or []:
+                out.append((float(p["lat"]), float(p["lon"]), None, str(p.get("nom") or ""), "chain"))
+    seen, uniq = set(), []
+    for p in out:
+        k = (round(p[0], 2), round(p[1], 2))
+        if k not in seen:
+            seen.add(k)
+            uniq.append(p)
+    return uniq[:40]
+
+
+def render_zone(r, lang="fr"):
+    """PNG de la carte d'une pré-alerte (v0.169) : pays de la zone teintés, indices localisés avec leur rayon, points de
+    chaîne de risque. None si rien n'est localisable, si Pillow manque ou en cas d'erreur (l'e-mail part sans carte)."""
+    try:
+        from PIL import Image, ImageDraw
+    except ImportError:
+        return None
+    try:
+        return _render_zone(Image, ImageDraw, r, lang if lang in ZTXT else "fr")
+    except Exception:
+        return None
+
+
+def _main_bbox(it):
+    """Emprise de la partie principale d'un pays (la plus grande), sans les territoires lointains."""
+    bb = [(min(q[0] for q in poly[0]), min(q[1] for q in poly[0]), max(q[0] for q in poly[0]), max(q[1] for q in poly[0]))
+          for poly in it["polys"] if poly and poly[0]]
+    return max(bb, key=lambda b: (b[2] - b[0]) * (b[3] - b[1])) if bb else it["bbox"]
+
+
+def _render_zone(Image, ImageDraw, r, lang):
+    T, Z, S = TXT[lang], ZTXT[lang], SCALE
+    by = _countries().by_iso2
+    zone = [c for c in (r.get("countries") or []) if c in by]
+    pts = zone_points(r)
+    if not pts and not zone:
+        return None
+    xs, ys = [p[1] for p in pts], [p[0] for p in pts]
+    if pts:
+        # les pays de la zone sans indice localisé élargissent aussi la vue (agenda, vigilance nationale)
+        located = {c for c in zone if any(_main_bbox(by[c])[0] <= p[1] <= _main_bbox(by[c])[2] and _main_bbox(by[c])[1] <= p[0] <= _main_bbox(by[c])[3] for p in pts)}
+        extra = [c for c in zone if c not in located][:8]
+    else:
+        extra = zone[:12]
+    for c in extra:
+        x0, y0, x1, y1 = _main_bbox(by[c])
+        xs += [x0, x1]
+        ys += [y0, y1]
+    lon0, lon1, lat0, lat1 = min(xs), max(xs), min(ys), max(ys)
+    cx, cy = (lon0 + lon1) / 2, (lat0 + lat1) / 2
+    kx = 111.32 * math.cos(math.radians(cy))
+    w, h = W * S, H * S
+    span = max((lon1 - lon0) * kx / 2 * 1.18, (lat1 - lat0) * 110.57 / 2 * 1.18 * w / h, 260.0)
+    ppk = w / (2 * span)
+    px = lambda lo, la: ((lo - cx) * kx * ppk + w / 2, h / 2 - (la - cy) * 110.57 * ppk)
+    vx0, vx1 = cx - span / kx, cx + span / kx
+    vy0, vy1 = cy - span * h / w / 110.57, cy + span * h / w / 110.57
+    im = Image.new("RGB", (w, h), SEA)
+    dr = ImageDraw.Draw(im, "RGBA")
+    zs = set(zone)
+    for it in _countries().items:
+        bx0, by0, bx1, by1 = it["bbox"]
+        if bx1 < vx0 or bx0 > vx1 or by1 < vy0 or by0 > vy1:
+            continue
+        fill = ZONE if it["iso2"] in zs else LAND
+        for poly in it["polys"]:
+            for k, ring in enumerate(poly):
+                q = [px(p[0], p[1]) for p in ring]
+                if len(q) > 2:
+                    dr.polygon(q, fill=SEA if k else fill, outline=BORDER)
+    f_small, f_lab = _font(10 * S), _font(11 * S, True)
+    labelled = 0
+    for la, lo, rad, name, kind in pts:
+        x, y = px(lo, la)
+        if kind == "clue":
+            rr = max((rad or 15) * ppk, 6 * S)
+            dr.ellipse((x - rr, y - rr, x + rr, y + rr), fill=RED + (38,), outline=RED + (220,), width=max(1, S))
+            dr.ellipse((x - 4 * S, y - 4 * S, x + 4 * S, y + 4 * S), fill=RED, outline=(255, 255, 255), width=S)
+        else:
+            dr.ellipse((x - 5 * S, y - 5 * S, x + 5 * S, y + 5 * S), fill=(184, 134, 47), outline=(255, 255, 255), width=S)
+            if name and labelled < 4:
+                dr.text((x + 7 * S, y - 7 * S), name[:24], font=f_lab, fill=INK)
+                labelled += 1
+    leg = [(ZONE, Z["zone"], "sq")]
+    if any(p[4] == "clue" for p in pts):
+        leg.append((RED, Z["pts"], "dot"))
+    if any(p[4] == "chain" for p in pts):
+        leg.append(((184, 134, 47), Z["chain"], "dot"))
+    y = 8 * S
+    for c, txt, shape in leg:
+        tw = dr.textlength(txt, font=f_small)
+        dr.rounded_rectangle((8 * S, y, 8 * S + tw + 26 * S, y + 18 * S), 5 * S, fill=(255, 255, 255, 230))
+        if shape == "sq":
+            dr.rectangle((13 * S, y + 4 * S, 21 * S, y + 14 * S), fill=c, outline=BORDER)
+        else:
+            dr.ellipse((13 * S, y + 5 * S, 21 * S, y + 13 * S), fill=c)
+        dr.text((25 * S, y + 3 * S), txt, font=f_small, fill=INK)
+        y += 22 * S
+    nice = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000]
+    km = max([n for n in nice if n * ppk <= w * 0.22] or [5])
+    bx, bby, lab = 12 * S, h - 14 * S, f"{km} km"
+    dr.rectangle((bx - 4 * S, bby - 16 * S, bx + km * ppk + dr.textlength(lab, font=f_small) + 12 * S, bby + 6 * S), fill=(255, 255, 255, 210))
+    dr.line((bx, bby, bx + km * ppk, bby), fill=INK, width=2 * S)
+    dr.text((bx + km * ppk + 5 * S, bby - 12 * S), lab, font=f_small, fill=INK)
+    cred = T["credit"].split(" · ")[0]
+    tw = dr.textlength(cred, font=f_small)
+    dr.rectangle((w - tw - 14 * S, h - 18 * S, w, h), fill=(255, 255, 255, 200))
+    dr.text((w - tw - 8 * S, h - 16 * S), cred, font=f_small, fill=MUTED)
+    dr.rectangle((0, 0, w - 1, h - 1), outline=BORDER, width=S)
+    buf = BytesIO()
+    im.save(buf, "PNG", optimize=True)
+    return buf.getvalue()

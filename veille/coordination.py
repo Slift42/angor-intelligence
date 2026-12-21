@@ -451,6 +451,12 @@ def test_message(org, list_name, lang="fr"):
 def email_content(org, r, list_name, token, test=False, lang="fr"):
     """(objet, texte, html) d'une pré-alerte (ou de l'e-mail d'essai) ; liens de retour si un jeton est fourni.
     v0.129 : lang = langue de la liste (fr par défaut) ; la page de retour s'ouvre dans la même langue."""
+    return email_content_full(org, r, list_name, token, test, lang, with_map=False)[:3]
+
+
+def email_content_full(org, r, list_name, token, test=False, lang="fr", with_map=True):
+    """(objet, texte, html, images) : v0.169 – carte de la zone (pays teintés, indices localisés et leur rayon, points
+    de chaîne de risque) jointe à la pré-alerte ; images vide pour l'essai ou si rien n'est localisable."""
     T = TXT["en" if lang == "en" else "fr"]
     lang = "en" if lang == "en" else "fr"
     main = test_message(org, list_name, lang) if test else message(org, r, lang)
@@ -458,17 +464,25 @@ def email_content(org, r, list_name, token, test=False, lang="fr"):
     from . import mail_style as M   # v0.153 : charte ; v0.155 : bloc de retour commun (réponses, note 1-10, commentaire)
     fb_text, fb_html = M.feedback(token, lang, T["verdicts"], SITE, list_name) if token else ("", "")
     text = main + ("\n\n" + fb_text if fb_text else "") + "\n\n" + T["legal"]
+    png = None
     if test:
         body = f'<div>{"<br>".join(escape(line) for line in main.split(chr(10)))}</div>'
     else:
-        body = prealert_html(org, r, lang)
+        if with_map:
+            from . import minimap
+            png = minimap.render_zone(r, lang)
+        body = prealert_html(org, r, lang, with_map=bool(png))
     inner = f'{body}{fb_html}<p style="{M.SMALL};margin-top:14px">{escape(T["legal"])}</p>'
     kicker = ("Essai" if lang == "fr" else "Test") if test else ("Pré-alerte" if lang == "fr" else "Pre-alert")
     html_doc = M.shell(inner, lang, kicker)
-    return subject, text, html_doc
+    return subject, text, html_doc, ([(M.MAP_CID, png)] if png else [])
 
 
-def prealert_html(org, r, lang="fr"):
+ZONE_ALT = {"fr": "Carte : zone de la pré-alerte, indices localisés et leur rayon",
+            "en": "Map: pre-alert area, located clues and their radius"}
+
+
+def prealert_html(org, r, lang="fr", with_map=False):
     """Corps HTML de la pré-alerte (v0.167) : trois blocs numérotés, puis « Ouvrir dans Angor » et « Comprendre la méthode »."""
     from . import mail_style as M
     T, tr = TXT[lang], (to_en if lang == "en" else (lambda x: x))
@@ -478,8 +492,9 @@ def prealert_html(org, r, lang="fr"):
     for k, (title, body) in enumerate(sections(org, r, lang)):
         rows = "".join(f'<div style="margin:3px 0;{"color:#6B6558;font-size:13px;padding-left:14px" if ln.startswith("   ") else ""}">'
                        f'{escape(ln.strip())}</div>' for ln in body)
+        figure = M.minimap_html(lang).replace(escape(M.DETAIL[lang][2]), escape(ZONE_ALT[lang])) if with_map and k == 1 else ""
         out.append(f'<div style="border:1px solid {M.LINE};border-left:4px solid {cols[k]};border-radius:8px;padding:12px 14px;margin:0 0 10px;background:#fff">'
-                   f'<div style="font-weight:700;color:{cols[k]};margin-bottom:6px">{escape(title)}</div>{rows}</div>')
+                   f'<div style="font-weight:700;color:{cols[k]};margin-bottom:6px">{escape(title)}</div>{rows}{figure}</div>')
         if k < 2:
             out.append('<div style="text-align:center;color:#B0A898;font-size:16px;line-height:1;margin:-4px 0 6px">↓</div>')
     out.append(M.actions_html(f"{SITE}/coordination.html#antic", method_url(lang), lang).replace(
@@ -528,7 +543,8 @@ def notify_lists(db, org, st, r, signal_id, desks, log, smtp=None):
             except Exception as exc:   # table absente (coordination.sql pas relancé) : l'alerte part quand même
                 log(f"  Coordination : lien de retour non créé ({type(exc).__name__})")
         lang = list_lang(st, desk_id)
-        if send_email(emails, *email_content(org, r, TXT[lang]["general"] if desk_id is None else name, token, lang=lang), log, smtp=smtp):
+        subject, text, html_doc, images = email_content_full(org, r, TXT[lang]["general"] if desk_id is None else name, token, lang=lang)
+        if send_email(emails, subject, text, html_doc, log, smtp=smtp, images=images):
             sent += 1
     return sent
 

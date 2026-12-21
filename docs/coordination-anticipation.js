@@ -49,7 +49,8 @@
       // prévision : valable de 24 h avant à l'horizon ; fait : seulement les 24 dernières heures
       if (prevision ? at < now - 24 * H : at < now - 24 * H || at > now + H) continue;
       push({ origin: 'event', kind: prevision ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(e) : e.title_fr || e.title, source: e.source || 'Angor',
-        category: e.category, severity: +e.severity || 1, country: e.country, place: e.place, ref: e.id });
+        category: e.category, severity: +e.severity || 1, country: e.country, place: e.place, ref: e.id,
+        lat: e.lat, lon: e.lon, precision: e.precision });   // v0.169 : position, pour la carte de la pré-alerte
     }
     for (const n of D.news || []) {
       const at = ts(n.date); if (at == null || at < now - 36 * H) continue;
@@ -57,7 +58,7 @@
       // qui annonce → prévision ; qui décrit une perturbation opérationnelle en cours → fait ; le reste (politique…) est écarté
       if (!announce && !OPERATIONAL.includes(n.category)) continue;
       push({ origin: 'news', kind: announce ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(n) : n.title_fr || n.title, source: n.source || 'presse', category: n.category,
-        severity: +n.severity || 1, country: n.country, place: n.place, ref: n.id });
+        severity: +n.severity || 1, country: n.country, place: n.place, ref: n.id, lat: n.lat, lon: n.lon, precision: n.precision });
     }
     const today = new Date(now); today.setHours(0, 0, 0, 0);
     for (const c of (input.calendar || {}).events || []) {
@@ -96,6 +97,7 @@
         const e = r.exposition || {}, nb = r.level === 'surveiller' ? e.surveiller : e.prealerte;
         push({ origin: 'chain', kind: 'prevision', at, label: `${chainName(r)} : ${CHAIN_LEVEL_FR[r.level]} · ${nb || pts.length} point(s)${pts.length ? ' (' + pts.slice(0, 3).map(p => p.nom).join(', ') + ')' : ''}`,
           source: 'Chaînes de risque', category: r.code, severity: CHAIN_SEV[r.level], country: r.pays || 'FR', chain: r.code, chain_level: r.level,
+          pts: pts.filter(p => p.lat != null && p.lon != null).slice(0, 12).map(p => ({ lat: +p.lat, lon: +p.lon, nom: p.nom, level: p.level })),   // v0.169
           why: chainWhy(r, 3), exposition: { points: e.points, surveiller: e.surveiller, prealerte: e.prealerte, alerte: e.alerte, departements: e.departements || [], population: e.population || 0 },
           impacts: (r.impacts || []).map(i => ({ plateau: i.plateau || null, secteur: i.secteur, hausse: +i.hausse || 0, hausse_estimee: +i.hausse_estimee || 0, debut: ts(i.debut), fin: ts(i.fin) })),
           ref: 'chain-' + r.code });
