@@ -322,6 +322,43 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Iran, Mali, Burkina Faso (v0.168, séance autonome du 21/12, 12 h 36)
+
+Tableau de couverture du 20/12 (`data/couverture.js`, lu pour la première fois par une séance) : les 3 pays suivis
+les moins couverts sont l'Iran (91 incidents en 30 jours pour une moyenne de 208, 1 source propre), le Mali (31 pour
+68, 3 sources) et le Burkina Faso (2 pour 53, 2 sources). Ces pays avaient déjà 11 à 20 médias dans le catalogue
+Google News (`press_outlets.json`) ; il leur manquait des **flux directs**, plus rapides et indépendants de Google
+News. 11 flux RSS ajoutés au connecteur générique `rss` (robots.txt toujours respecté), tous vérifiés actifs le
+21/12/2026 par une lecture du flux (robots.txt lu au passage), `filter: security` : seuls les titres de sûreté
+passent le tri de la presse, le pays cité dans le titre l'emporte sur le pays par défaut.
+
+| Identifiant | Pays | Flux | Cotation |
+|---|---|---|---|
+| `burkina24` | BF | `burkina24.com/feed/` | C |
+| `faso7` | BF | `www.faso7.com/feed/` | C |
+| `studio_yafa` | BF | `www.studioyafa.bf/feed` (Fondation Hirondelle) | B |
+| `le_pays_bf` | BF | `www.lepays.bf/feed/` | C |
+| `minute_bf` | BF | `www.minute.bf/feed/` | C |
+| `libreinfo_bf` | BF | `libreinfo.net/feed/` | C |
+| `bamada` | ML | `bamada.net/feed` (agrégateur de la presse malienne) | C |
+| `mali_tribune` | ML | `malitribune.com/feed/` (hebdomadaire) | C |
+| `iranwire_en` | IR | `iranwire.com/en/feed/` (journalistes en exil) | B |
+| `iranintl_fa` | IR | `www.iranintl.com/fa/feed` (persan, complète `iranintl_en`) | C |
+| `amwaj` | IR | `amwaj.media/rss` (Iran, Irak, Golfe) | B |
+
+Licence : titre, lien et chapeau du flux public, cités avec attribution, jamais le texte des articles. Familles :
+sécurité, terrorisme, troubles politiques, criminalité, santé (selon le tri) ; preuves pour les blocs `verification`
+des chaînes mondiales à mots (violence armée, troubles, épidémies, vie chère) dans ces trois pays.
+**Écartés le 21/12** : Maliweb, Malijet, Mali Actu, NetAfrique, BBC persan, Radio Farda (flux refusés aux robots ou
+erreur), aBamako, AIB, Sahel Tribune, Rokna (robots.txt illisible), Info-Matin (dernier article du 30/11), L'Essor
+et L'Observateur Paalga (pas de flux), HRANA (fiches centrées sur des personnes condamnées : contraire à la règle
+« des événements, jamais des personnes »), Hengaw (pas de flux), allAfrica par pays (flux figé en octobre).
+**Corrigé** : le canal Telegram candidat `iranwire` n'était pas celui d'IranWire (agrégateur « Khabarkhan » de
+178 abonnés) ; retiré, IranWire est désormais lu par son flux RSS. **À vérifier sur le PC** :
+`python collecte.py --only burkina24` (de même pour les 10 autres), puis dans « État des sources » que chaque flux
+répond ; une semaine plus tard, relancer `python tools/couverture.py` : le rapport « 30 jours / moyenne » du Burkina
+Faso doit remonter.
+
 ## Presse spécialisée cyber et santé : BleepingComputer, SecurityWeek, Outbreak News Today (v0.166, séance autonome du 21/12)
 
 Trois flux restés « à faire » depuis le balayage du 20/12 (v0.159), repris par le connecteur générique `rss`

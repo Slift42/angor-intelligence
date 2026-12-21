@@ -1285,14 +1285,6 @@
           "note": "Grand agrégateur iranien (manifestations, incidents), vérifié le 16/12/2026"
         },
         {
-          "name": "iranwire",
-          "country": "IR",
-          "lang": "fa",
-          "label": "IranWire",
-          "reliability": "C",
-          "candidate": true
-        },
-        {
           "name": "afintl",
           "country": "AF",
           "lang": "fa",
@@ -1600,15 +1592,15 @@
           "reliability": "C",
           "candidate": true
         },
-          {
-            "name": "nstmalaysia",
-            "country": "MY",
-            "lang": "en",
-            "label": "New Straits Times (Malaisie)",
-            "reliability": "B",
-            "candidate": true,
-            "note": "Canal officiel annoncé par le média (coche de vérification), vérifié le 21/12/2026"
-          }
+        {
+          "name": "nstmalaysia",
+          "country": "MY",
+          "lang": "en",
+          "label": "New Straits Times (Malaisie)",
+          "reliability": "B",
+          "candidate": true,
+          "note": "Canal officiel annoncé par le média (coche de vérification), vérifié le 21/12/2026"
+        }
       ],
       "_comment": "Canaux PUBLICS lus via t.me/s/<canal> (vérifiés le 30/09/2026). Champs : name (sans @), country (vide = international), lang, label, reliability (B = canal officiel d'un média de référence, C = relais, D = partisan/OSINT établi, vide = E), note. Écartés volontairement : canaux de belligérants et de propagande (IDF, Forces aériennes UA, Rybar, TASS, Al Mayadeen, Quds News…). @max_conflits n'a pas d'aperçu public (compte personnel ou privé) : illisible sans compte. v0.96 : catalogue élargi ; « candidate » : ajouté sans vérification, confirmé ou mis en sommeil par le robot (pas d'aperçu public deux fois de suite) ; « always » : lu à chaque passage, les autres en rotation (per_run).",
       "time_budget_s": 120,
@@ -3974,6 +3966,160 @@
       "name": "ACLED",
       "license": "Licence commerciale requise",
       "days": 7
+    },
+    {
+      "id": "burkina24",
+      "type": "rss",
+      "enabled": true,
+      "name": "Burkina24 (Burkina Faso)",
+      "license": "Titre + lien + chapeau du flux public (Burkina24, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
+      "lang": "fr",
+      "url": "https://burkina24.com/feed/",
+      "country": "BF",
+      "filter": "security",
+      "max_items": 40,
+      "reliability": "C",
+      "_comment": "v0.168 (séance autonome du 21/12/2026, 12 h 36) – couverture pilotée : Burkina Faso parmi les 3 pays suivis les moins couverts du tableau du 20/12. site d'information généraliste de Ouagadougou ; flux WordPress actif le 21/12 (6 articles, dernier du 20/12). Sert à la carte (incidents de sûreté du pays) et aux preuves des chaînes mondiales à mots (violence, troubles, épidémies)."
+    },
+    {
+      "id": "faso7",
+      "type": "rss",
+      "enabled": true,
+      "name": "Faso7 (Burkina Faso)",
+      "license": "Titre + lien + chapeau du flux public (Faso7, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
+      "lang": "fr",
+      "url": "https://www.faso7.com/feed/",
+      "country": "BF",
+      "filter": "security",
+      "max_items": 40,
+      "reliability": "C",
+      "_comment": "v0.168 (séance autonome du 21/12/2026, 12 h 36) – couverture pilotée : Burkina Faso parmi les 3 pays suivis les moins couverts du tableau du 20/12. site d'information burkinabè ; flux WordPress actif le 21/12 (10 articles). Sert à la carte (incidents de sûreté du pays) et aux preuves des chaînes mondiales à mots (violence, troubles, épidémies)."
+    },
+    {
+      "id": "studio_yafa",
+      "type": "rss",
+      "enabled": true,
+      "name": "Studio Yafa – Fondation Hirondelle (Burkina Faso)",
+      "license": "Titre + lien + chapeau du flux public (Studio Yafa, Fondation Hirondelle, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
+      "lang": "fr",
+      "url": "https://www.studioyafa.bf/feed",
+      "country": "BF",
+      "filter": "security",
+      "max_items": 40,
+      "reliability": "B",
+      "_comment": "v0.168 (séance autonome du 21/12/2026, 12 h 36) – couverture pilotée : Burkina Faso parmi les 3 pays suivis les moins couverts du tableau du 20/12. média d'information de la Fondation Hirondelle (ONG suisse), journalisme factuel sur les régions ; l'ancienne adresse studioyafa.org redirige vers studioyafa.bf ; flux actif le 21/12. Cotation B comme Studio Tamani. Sert à la carte (incidents de sûreté du pays) et aux preuves des chaînes mondiales à mots (violence, troubles, épidémies)."
+    },
+    {
+      "id": "le_pays_bf",
+      "type": "rss",
+      "enabled": true,
+      "name": "Le Pays (Burkina Faso)",
+      "license": "Titre + lien + chapeau du flux public (Éditions Le Pays, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
+      "lang": "fr",
+      "url": "https://www.lepays.bf/feed/",
+      "country": "BF",
+      "filter": "security",
+      "max_items": 40,
+      "reliability": "C",
+      "_comment": "v0.168 (séance autonome du 21/12/2026, 12 h 36) – couverture pilotée : Burkina Faso parmi les 3 pays suivis les moins couverts du tableau du 20/12. quotidien privé de Ouagadougou (éditoriaux nombreux : le tri de la presse ne garde que les titres de sûreté) ; flux actif le 21/12 (12 articles). Sert à la carte (incidents de sûreté du pays) et aux preuves des chaînes mondiales à mots (violence, troubles, épidémies)."
+    },
+    {
+      "id": "minute_bf",
+      "type": "rss",
+      "enabled": true,
+      "name": "Minute.bf (Burkina Faso)",
+      "license": "Titre + lien + chapeau du flux public (Minute.bf, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
+      "lang": "fr",
+      "url": "https://www.minute.bf/feed/",
+      "country": "BF",
+      "filter": "security",
+      "max_items": 40,
+      "reliability": "C",
+      "_comment": "v0.168 (séance autonome du 21/12/2026, 12 h 36) – couverture pilotée : Burkina Faso parmi les 3 pays suivis les moins couverts du tableau du 20/12. site d'information burkinabè ; flux actif le 21/12. Sert à la carte (incidents de sûreté du pays) et aux preuves des chaînes mondiales à mots (violence, troubles, épidémies)."
+    },
+    {
+      "id": "libreinfo_bf",
+      "type": "rss",
+      "enabled": true,
+      "name": "Libreinfo.net (Burkina Faso, enquête)",
+      "license": "Titre + lien + chapeau du flux public (Libreinfo.net, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
+      "lang": "fr",
+      "url": "https://libreinfo.net/feed/",
+      "country": "BF",
+      "filter": "security",
+      "max_items": 40,
+      "reliability": "C",
+      "_comment": "v0.168 (séance autonome du 21/12/2026, 12 h 36) – couverture pilotée : Burkina Faso parmi les 3 pays suivis les moins couverts du tableau du 20/12. média d'enquête burkinabè ; flux actif le 21/12 (titre de canal vide, sans incidence). Sert à la carte (incidents de sûreté du pays) et aux preuves des chaînes mondiales à mots (violence, troubles, épidémies)."
+    },
+    {
+      "id": "bamada",
+      "type": "rss",
+      "enabled": true,
+      "name": "Bamada.net (Mali)",
+      "license": "Titre + lien + chapeau du flux public (Bamada.net, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
+      "lang": "fr",
+      "url": "https://bamada.net/feed",
+      "country": "ML",
+      "filter": "security",
+      "max_items": 40,
+      "reliability": "C",
+      "_comment": "v0.168 (séance autonome du 21/12/2026, 12 h 36) – couverture pilotée : Mali parmi les 3 pays suivis les moins couverts du tableau du 20/12. agrégateur de la presse malienne (reprend aussi l'international : le pays cité dans le titre l'emporte sur le pays par défaut) ; flux actif le 21/12. Sert à la carte (incidents de sûreté du pays) et aux preuves des chaînes mondiales à mots (violence, troubles, épidémies)."
+    },
+    {
+      "id": "mali_tribune",
+      "type": "rss",
+      "enabled": true,
+      "name": "Mali Tribune",
+      "license": "Titre + lien + chapeau du flux public (Mali Tribune, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
+      "lang": "fr",
+      "url": "https://malitribune.com/feed/",
+      "country": "ML",
+      "filter": "security",
+      "max_items": 40,
+      "reliability": "C",
+      "_comment": "v0.168 (séance autonome du 21/12/2026, 12 h 36) – couverture pilotée : Mali parmi les 3 pays suivis les moins couverts du tableau du 20/12. hebdomadaire de Bamako (rythme lent : dernier article du 14/12 lors de la vérification, la veille des sources mesure son rythme habituel). Sert à la carte (incidents de sûreté du pays) et aux preuves des chaînes mondiales à mots (violence, troubles, épidémies)."
+    },
+    {
+      "id": "iranwire_en",
+      "type": "rss",
+      "enabled": true,
+      "name": "IranWire (EN)",
+      "license": "Titre + lien + chapeau du flux public (IranWire, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
+      "lang": "en",
+      "url": "https://iranwire.com/en/feed/",
+      "country": "IR",
+      "filter": "security",
+      "max_items": 40,
+      "reliability": "B",
+      "_comment": "v0.168 (séance autonome du 21/12/2026, 12 h 36) – couverture pilotée : Iran parmi les 3 pays suivis les moins couverts du tableau du 20/12. média de journalistes iraniens en exil (manifestations, grèves, incidents, minorités) ; flux actif le 21/12 (≈ 170 articles : max_items limite la lecture). Sert à la carte (incidents de sûreté du pays) et aux preuves des chaînes mondiales à mots (violence, troubles, épidémies)."
+    },
+    {
+      "id": "iranintl_fa",
+      "type": "rss",
+      "enabled": true,
+      "name": "Iran International (persan)",
+      "license": "Titre + lien + chapeau du flux public (Iran International, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
+      "lang": "fa",
+      "url": "https://www.iranintl.com/fa/feed",
+      "country": "IR",
+      "filter": "security",
+      "max_items": 40,
+      "reliability": "C",
+      "_comment": "v0.168 (séance autonome du 21/12/2026, 12 h 36) – couverture pilotée : Iran parmi les 3 pays suivis les moins couverts du tableau du 20/12. version persane du flux déjà suivi en anglais (iranintl_en, même cotation C : chaîne d'opposition, à recouper) ; plus rapide sur les incidents locaux ; flux actif le 21/12 (50 articles). Sert à la carte (incidents de sûreté du pays) et aux preuves des chaînes mondiales à mots (violence, troubles, épidémies)."
+    },
+    {
+      "id": "amwaj",
+      "type": "rss",
+      "enabled": true,
+      "name": "Amwaj.media (Iran, Irak, Golfe)",
+      "license": "Titre + lien + chapeau du flux public (Amwaj.media, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
+      "lang": "en",
+      "url": "https://amwaj.media/rss",
+      "country": "IR",
+      "filter": "security",
+      "max_items": 40,
+      "reliability": "B",
+      "_comment": "v0.168 (séance autonome du 21/12/2026, 12 h 36) – couverture pilotée : Iran parmi les 3 pays suivis les moins couverts du tableau du 20/12. média d'analyse indépendant sur l'Iran, l'Irak et la péninsule Arabique ; pays par défaut Iran (le pays cité dans le titre l'emporte) ; flux actif le 21/12. Sert à la carte (incidents de sûreté du pays) et aux preuves des chaînes mondiales à mots (violence, troubles, épidémies)."
     }
   ]
 }
