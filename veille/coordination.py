@@ -103,8 +103,9 @@ def _calendar(agenda_events):
 
 
 def _data(payload):
-    keep_e = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "tags")
-    keep_n = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place")
+    keep_e = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "tags",
+              "lat", "lon", "precision", "admiralty")   # v0.172 : zone et force des indices, carte de l'e-mail (oubliés en v0.169)
+    keep_n = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "lat", "lon", "precision")
     return {"events": [{k: e[k] for k in keep_e if k in e} for e in payload.get("events", [])],
             "news": [{k: n[k] for k in keep_n if k in n} for n in payload.get("news", [])]}
 
@@ -147,6 +148,7 @@ def signal_body(org_id, r):
             "desk_id": top["desk_id"] if top else None, "title": title[:300],
             "evidence": {"pattern": r["code"], "until": r.get("until"), "window_h": r.get("window_h"), "score": r["score"], "threshold": r["threshold"], "level": r["level"], "auto": True,
                          "countries": r.get("countries") or [],
+                         "zones": [{k: z.get(k) for k in ("country", "countries", "score")} for z in r.get("zones") or []],
                          "effect": r["effect"], "indicators": r["hits"], "chain": r.get("chain"),
                          "impacts": [{k: i.get(k) for k in ("desk", "uplift", "learned", "from_chain", "peak", "capacity", "gap")}
                                      for i in r["impacts"]]}}
@@ -171,13 +173,14 @@ TXT = {
            "verdicts": {"acted": "Utile – actions engagées en conséquence", "known": "Déjà connu – actions déjà engagées",   # v0.155
                         "irrelevant": "Non pertinent – à prendre en compte pour les prochaines pré-alertes"}, "general": "liste générale",
            # v0.167 : pré-alerte en trois temps (demande de Stef du 21/12) – observé → anticipé → impacts estimés
-           "obs_h": "1. Ce qui est observé", "obs_lead": "Faisceau d'indices : {s:g} points pour un seuil de déclenchement de {t:g}.",
-           "hit": "• {label} (+{w:g}) : {n} signal(aux)", "ex": "   ex. « {t} » ({src})", "more": "   et {n} autre(s)",
+           "obs_h": "1. Ce qui est observé", "obs_lead": "Faisceau d'indices : {s} points pour un seuil de déclenchement de {t}.",
+           "hit": "• {label} (+{w}) : {n} signal(aux)", "ex": "   ex. « {t} » ({src})", "more": "   et {n} autre(s)",
            "pts": "Points les plus touchés :",
            "ant_h": "2. Ce qui est anticipé", "risk": "Risque : {name}",
            "eff_d": "Effet attendu : hausse des appels sur les plateaux concernés", "eff_c": "Effet attendu : baisse de nos moyens (la demande reste habituelle)",
-           "intens": "Intensité : {lvl} ({s:g} / {t:g})", "lvl": {"strong": "forte", "marked": "marquée", "watch": "à surveiller"},
+           "intens": "Intensité : {lvl} ({s} / {t})", "lvl": {"strong": "forte", "marked": "marquée", "watch": "à surveiller"},
            "period": "Période : du {a:%d/%m %H:%M} au {b:%d/%m %H:%M} (heure de Paris)", "zone": "Zone : {z}", "nozone": "Zone : non localisée (indices nationaux ou d'agenda)",
+           "others": "Autres zones au-dessus du seuil : {z}",
            "imp_h": "3. Les impacts potentiels estimés",
            "imp_noref": "• {desk} : {sign}{up} % {what} attendus (volume de référence non renseigné)", "calls": "d'appels", "means": "de moyens",
            "basis": {"param": "paramètre du scénario", "learned": "appris de vos retours", "chain": "chaîne de risque"},
@@ -197,13 +200,14 @@ TXT = {
            "legal": "Decision-support tool – information not exhaustive, to be checked.",
            "verdicts": {"acted": "Useful – Actions have been taken accordingly", "known": "Already known – Actions were already taken",
                         "irrelevant": "Not relevant – Take into consideration for the next forecast alert"}, "general": "general list",
-           "obs_h": "1. What we observe", "obs_lead": "Clue bundle: {s:g} points against a trigger threshold of {t:g}.",
-           "hit": "• {label} (+{w:g}): {n} signal(s)", "ex": "   e.g. “{t}” ({src})", "more": "   and {n} more",
+           "obs_h": "1. What we observe", "obs_lead": "Clue bundle: {s} points against a trigger threshold of {t}.",
+           "hit": "• {label} (+{w}): {n} signal(s)", "ex": "   e.g. “{t}” ({src})", "more": "   and {n} more",
            "pts": "Most affected points:",
            "ant_h": "2. What we anticipate", "risk": "Risk: {name}",
            "eff_d": "Expected effect: more calls on the desks concerned", "eff_c": "Expected effect: drop in our capacity (demand stays normal)",
-           "intens": "Intensity: {lvl} ({s:g} / {t:g})", "lvl": {"strong": "strong", "marked": "marked", "watch": "to watch"},
+           "intens": "Intensity: {lvl} ({s} / {t})", "lvl": {"strong": "strong", "marked": "marked", "watch": "to watch"},
            "period": "Period: {a:%d/%m %H:%M} to {b:%d/%m %H:%M} (Paris time)", "zone": "Area: {z}", "nozone": "Area: not located (national or calendar clues)",
+           "others": "Other areas above the threshold: {z}",
            "imp_h": "3. Estimated potential impact",
            "imp_noref": "• {desk}: {sign}{up} % {what} expected (reference volume not set)", "calls": "calls", "means": "capacity",
            "basis": {"param": "scenario setting", "learned": "learned from your feedback", "chain": "risk chain"},
@@ -245,6 +249,23 @@ def _intensity(r):
     return "strong" if ratio >= 1.5 else "marked" if ratio >= 1 else "watch"
 
 
+def focus(r, countries=None):
+    """v0.172 : la pré-alerte vue d'une seule zone, la plus forte parmi les pays suivis (toutes si aucun pays n'est choisi).
+    L'e-mail décrit ainsi des indices qui vont ensemble ; les autres zones au-dessus du seuil sont citées à part."""
+    zones = r.get("zones") or []
+    if not zones:
+        return r
+    want = set(countries or [])
+    z = next((x for x in zones if want & set(x.get("countries") or [])), zones[0]) if want else zones[0]
+    mine = set(z.get("countries") or [])
+    others = []
+    for x in zones:
+        for c in [x["country"]] if x.get("country") else []:
+            if x is not z and c not in mine and c not in others and (not want or c in want):
+                others.append(c)
+    return {**r, **{k: z.get(k) for k in ("score", "level", "from", "until", "chain", "hits")}, "countries": sorted(mine), "others": others}
+
+
 def _zone(r, lang):
     try:
         from .geo import Countries
@@ -259,14 +280,19 @@ def sections(org, r, lang="fr"):
     """Pré-alerte en trois temps (v0.167) : [(titre, [lignes])] – observé, anticipé, impacts estimés ; textes traduits."""
     T, tr = TXT[lang], (to_en if lang == "en" else (lambda x: x))
     capa = r["effect"] == "capacite"
-    obs = [T["obs_lead"].format(s=r["score"], t=r["threshold"])]
+
+    def num(v):   # 5.6 → « 5,6 » en français
+        return f"{v or 0:g}".replace(".", "," if lang == "fr" else ".")
+    obs = [T["obs_lead"].format(s=num(r["score"]), t=num(r["threshold"]))]
     for h in r["hits"][:5]:
         items = h.get("items") or []
-        obs.append(T["hit"].format(label=tr(h["label"]), w=h.get("weight") or 1, n=len(items) + (h.get("more") or 0)))
+        obs.append(T["hit"].format(label=tr(h["label"]), w=num(h.get("points") or h.get("weight") or 1),
+                                   n=h.get("n") or len(items) + (h.get("more") or 0)))
         for x in items[:2]:
             obs.append(T["ex"].format(t=" ".join(str(x.get("label") or "").split())[:110], src=x.get("source") or "Angor"))
-        if len(items) > 2:
-            obs.append(T["more"].format(n=len(items) - 2))
+        total = h.get("n") or len(items) + (h.get("more") or 0)
+        if total > 2:
+            obs.append(T["more"].format(n=total - 2))
     why = (r.get("chain") or {}).get("why") or []
     if why:   # faisceau composé : critère par critère, aux points les plus touchés (lieux publics, jamais de personne)
         obs += [T["pts"]] + [f"• {w}" for w in why[:3]]
@@ -276,8 +302,10 @@ def sections(org, r, lang="fr"):
         b = a + timedelta(hours=r.get("window_h") or 48)
     z = _zone(r, lang)
     ant = [T["risk"].format(name=tr(r["name"])), T["eff_c"] if capa else T["eff_d"],
-           T["intens"].format(lvl=T["lvl"][_intensity(r)], s=r["score"], t=r["threshold"]),
+           T["intens"].format(lvl=T["lvl"][_intensity(r)], s=num(r["score"]), t=num(r["threshold"])),
            T["period"].format(a=a, b=b), T["zone"].format(z=z) if z else T["nozone"]]
+    if r.get("others"):
+        ant.append(T["others"].format(z=_zone({"countries": r["others"]}, lang)))
     imp = []
     for i in r.get("impacts") or []:
         basis = T["basis"]["learned" if i.get("learned") else "chain" if i.get("from_chain") else "param"]
@@ -543,7 +571,8 @@ def notify_lists(db, org, st, r, signal_id, desks, log, smtp=None):
             except Exception as exc:   # table absente (coordination.sql pas relancé) : l'alerte part quand même
                 log(f"  Coordination : lien de retour non créé ({type(exc).__name__})")
         lang = list_lang(st, desk_id)
-        subject, text, html_doc, images = email_content_full(org, r, TXT[lang]["general"] if desk_id is None else name, token, lang=lang)
+        mine = focus(r, desk_profile(st, desk_id)["countries"] if desk_id else None)   # v0.172 : la zone de ce plateau
+        subject, text, html_doc, images = email_content_full(org, mine, TXT[lang]["general"] if desk_id is None else name, token, lang=lang)
         if send_email(emails, subject, text, html_doc, log, smtp=smtp, images=images):
             sent += 1
     return sent
@@ -724,7 +753,7 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
                 log(f"  Coordination « {org['name']} » : signal non créé ({type(exc).__name__})")
                 continue
             out["emails"] += notify_lists(db, org, st, r, signal_id, desks, log)
-            if _telegram(st.get("telegram_chat_id"), message(org, r), log, session):
+            if _telegram(st.get("telegram_chat_id"), message(org, focus(r)), log, session):
                 out["notified"] += 1
     log(f"  Coordination : {out['orgs']} organisation(s) en anticipation automatique · {out['alerts']} pré-alerte(s) · "
         f"{out['created']} signal(aux) créé(s) · {out['emails']} e-mail(s) · {out['notified']} message(s) Telegram · "

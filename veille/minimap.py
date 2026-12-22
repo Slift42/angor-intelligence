@@ -192,7 +192,7 @@ def zone_points(r):
     out = []
     for h in r.get("hits") or []:
         for x in h.get("items") or []:
-            if x.get("lat") is not None and x.get("lon") is not None:
+            if x.get("lat") is not None and x.get("lon") is not None and x.get("precision") != "country":   # pays seul : teinte, pas de point
                 out.append((float(x["lat"]), float(x["lon"]), PRECISION_KM.get(x.get("precision") or "city"), "", "clue"))
             for p in x.get("pts") or []:
                 out.append((float(p["lat"]), float(p["lon"]), None, str(p.get("nom") or ""), "chain"))

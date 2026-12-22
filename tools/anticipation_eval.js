@@ -19,22 +19,27 @@ process.stdin.on('end', () => {
   // v0.73 : hausses mesurées par le bilan des anticipations (inp.measured = signaux d'anticipation avec evidence.outcome)
   const learned = A.mergeLearned(inp.learned || [], inp.measured || [], inp.desks || []);
   const opts = { desks: inp.desks || [], kpi: inp.kpi || [], learned, levers: inp.levers || [] };
+  const chainOf = c => c ? { code: c.chain, level: c.chain_level, why: c.why, exposition: c.exposition } : null;
+  const hitsOf = hits => hits.map(h => ({ label: h.label, weight: h.weight, force: h.force, points: h.points, n: h.n, more: h.more,
+    items: h.items.map(x => Object.assign({ kind: x.kind, source: x.source, label: String(x.label).slice(0, 200), at: new Date(x.at).toISOString(),
+      origin: x.origin, country: LOCATED.has(x.origin) && x.country ? x.country : null },
+      typeof x.lat === 'number' && typeof x.lon === 'number' && isFinite(x.lat) && isFinite(x.lon) ? { lat: +x.lat, lon: +x.lon, precision: x.precision || null } : {},   // v0.169 : carte
+      Array.isArray(x.pts) && x.pts.length ? { pts: x.pts } : {},
+      x.why ? { why: x.why.map(w => String(w).slice(0, 240)) } : {})) }));
   const out = (inp.patterns || []).map(p => {
     const r = A.evaluate(p, xs, opts, now);
-    // v0.127 : pays des indices situés (événements, actualités, agenda, chaînes), pour l'envoi aux plateaux selon leurs zones
+    // v0.127 : pays des indices situés, pour l'envoi aux plateaux selon leurs zones ; v0.172 : ceux de toutes les zones qui déclenchent
     const items = r.hits.flatMap(h => h.items);
-    const countries = [...new Set(items.filter(x => LOCATED.has(x.origin) && x.country).map(x => x.country))].sort();
+    const countries = [...new Set((r.zones.length ? r.zones.flatMap(z => z.countries) : items.filter(x => LOCATED.has(x.origin) && x.country).map(x => x.country)))].sort();
     return { code: p.code, name: p.name, family: p.family || null, effect: p.effect || 'demande', window_h: p.window_h || 48, composed: r.composed,
-      countries, unlocated: items.some(x => !LOCATED.has(x.origin) || !x.country),
-      risks: A.patternRisks(p, r.hits),   // v0.134 : risques Angor en jeu, pour les plateaux qui suivent ces risques
-      chain: r.chain ? { code: r.chain.chain, level: r.chain.chain_level, why: r.chain.why, exposition: r.chain.exposition } : null,
+      countries, unlocated: r.zones.length ? r.zones.some(z => !z.countries.length) : items.some(x => !LOCATED.has(x.origin) || !x.country),
+      // v0.172 : une entrée par zone au-dessus du seuil, la plus forte d'abord (l'e-mail d'un plateau montre celle de ses pays)
+      zones: r.zones.slice(0, 20).map(z => ({ country: z.country, countries: z.countries, score: z.score, level: z.level,
+        from: new Date(z.from).toISOString(), until: new Date(z.until).toISOString(), chain: chainOf(z.chain), hits: hitsOf(z.hits) })),
+      risks: A.patternRisks(p, r.zones.length ? r.zones.flatMap(z => z.hits) : r.hits),   // v0.134 : risques Angor en jeu, pour les plateaux qui suivent ces risques
+      chain: chainOf(r.chain),
       level: r.level, score: r.score, threshold: r.threshold, from: new Date(r.from).toISOString(), until: new Date(r.until).toISOString(),
-      hits: r.hits.map(h => ({ label: h.label, weight: h.weight,
-        items: h.items.map(x => Object.assign({ kind: x.kind, source: x.source, label: String(x.label).slice(0, 200), at: new Date(x.at).toISOString(),
-          origin: x.origin, country: LOCATED.has(x.origin) && x.country ? x.country : null },
-          typeof x.lat === 'number' && typeof x.lon === 'number' && isFinite(x.lat) && isFinite(x.lon) ? { lat: +x.lat, lon: +x.lon, precision: x.precision || null } : {},   // v0.169 : carte
-          Array.isArray(x.pts) && x.pts.length ? { pts: x.pts } : {},
-          x.why ? { why: x.why.map(w => String(w).slice(0, 240)) } : {})) })),
+      hits: hitsOf(r.hits),
       impacts: r.impacts.map(i => ({ desk_id: i.desk.id, desk: i.desk.code, desk_name: i.desk.name, effect: i.effect, uplift: i.uplift,
         learned: i.learned, from_chain: i.from_chain, base: i.base, peak: i.peak, capacity: i.capacity, normal_capacity: i.normal_capacity, gap: i.gap,
         levers: i.levers.map(l => ({ name: l.name, gain: +l.capacity_gain })) })) };

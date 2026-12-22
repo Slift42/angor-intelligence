@@ -4,14 +4,19 @@ Chaque service météo national (Météo-France, DWD, AEMET, Met Office…) publ
 agrégées par Meteoalarm : https://feeds.meteoalarm.org/api/v1/warnings/feeds-<pays>
 Réutilisation : attribuer « Meteoalarm / EUMETNET » et le service national (voir meteoalarm.org, conditions).
 Une fiche par pays, type de phénomène et niveau (ex. « Vigilance orange – Vent – France, 12 zones »),
-placée au centre du pays (précision « région ») ; la liste des zones figure dans la fiche.
+placée au centre des zones touchées quand on sait les situer et qu'elles se tiennent (précision « région »), sinon au
+centre du pays (précision « pays », v0.172) ; la liste des zones figure dans la fiche.
 Les vigilances jaunes sont ignorées (trop nombreuses, faible enjeu sûreté).
 """
 import hashlib
+import json
 import re
 import time
+from functools import lru_cache
+from pathlib import Path
 
-from .. import http
+from .. import admin1, http
+from ..geo import haversine_km
 from ..model import make_event, parse_iso, to_iso
 
 KIND = "events"
@@ -40,6 +45,39 @@ MARINE_AREA = re.compile(r"\b(?:sea|seas|mer|baltic|gulf of|golfe|offshore|marin
 
 def marine_only(areas):
     return bool(areas) and all(MARINE_AREA.search(a or "") for a in areas)
+
+
+ZONE_SPREAD_KM = 200   # au-delà, les zones sont trop dispersées pour qu'un centre ait un sens
+POINTS_FR = Path(__file__).resolve().parents[2] / "config" / "foresight" / "chains" / "points_fr.json"
+
+
+@lru_cache(maxsize=1)
+def _departements():
+    """Centre de chaque département français (moyenne de ses points de veille) : la vigilance de Météo-France est par département."""
+    dep = {}
+    for p in json.loads(POINTS_FR.read_text(encoding="utf-8"))["points"]:
+        dep.setdefault(admin1._norm(p["dep_nom"]), []).append((p["lat"], p["lon"]))
+    return {k: (sum(a for a, _ in v) / len(v), sum(b for _, b in v) / len(v)) for k, v in dep.items()}
+
+
+def locate(areas, iso, countries):
+    """v0.172 : (lat, lon) au centre des zones touchées, ou None si on ne sait pas les situer ou si elles sont dispersées.
+
+    Avant, toute vigilance était posée au centre du pays avec la précision « région » : une vigilance du Var se trouvait
+    dans le Cher. Les régions des autres pays ne sont lues que si elles sont déjà en mémoire (aucun téléchargement ici)."""
+    pts = []
+    cached = (admin1.DIR / f"{iso}.json").exists()
+    for a in areas:
+        p = _departements().get(admin1._norm(a)) if iso == "FR" else None
+        if p is None and cached:
+            r = admin1.find(a, iso, countries)
+            p = (r["lat"], r["lon"]) if r else None
+        if p:
+            pts.append(p)
+    if not pts or len(pts) * 2 < len(areas):
+        return None
+    c = (round(sum(p[0] for p in pts) / len(pts), 3), round(sum(p[1] for p in pts) / len(pts), 3))
+    return c if all(haversine_km(c[0], c[1], p[0], p[1]) <= ZONE_SPREAD_KM for p in pts) else None
 
 
 def _param(info, name):
@@ -116,14 +154,16 @@ def fetch(cfg, ctx):
             areas = ", ".join(g["areas"][:12]) + (f" (+{n - 12})" if n > 12 else "")
             name = ctx.countries.name(iso, "fr")
             until = f" jusqu'au {g['expires']:%d/%m %H:%M} UTC" if g["expires"] else ""
+            spot = locate(g["areas"], iso, ctx.countries)
+            lat, lon = spot or pt
             uid = hashlib.sha1(f"{iso}{typ}{sev}{g['onset']:%Y%m%d}".encode()).hexdigest()[:10] if g["onset"] else typ
             ev = make_event(
                 id=f"meteoalarm-{iso}-{uid}", source="Meteoalarm", category=g["category"], severity=sev,
                 title=f"Vigilance {LEVEL_FR[sev]} {g['label'].lower()} – {name} ({n} zone{'s' if n > 1 else ''})",
                 summary=f"{g['event']}{until}. Zones : {areas}." + (f" Source : {g['sender']}." if g["sender"] else ""),
-                date=to_iso(g["sent"]), start=to_iso(g["onset"] or g["sent"]), lat=pt[0], lon=pt[1],
+                date=to_iso(g["sent"]), start=to_iso(g["onset"] or g["sent"]), lat=lat, lon=lon,
                 url=g["web"] or "https://meteoalarm.org", source_url="https://meteoalarm.org",
-                place=areas[:160], precision="region", country=iso,
+                place=areas[:160], precision="region" if spot else "country", country=iso,
             )
             # v0.33 (chaînes de risque) : liste complète des zones et fin de validité, lues par veille/chains.py
             ev["areas"] = g["areas"]
