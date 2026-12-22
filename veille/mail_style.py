@@ -91,6 +91,17 @@ def incident_url(event_id, lang="fr", site=SITE):
     return f"{site}/incident.html?e={quote(str(event_id), safe='')}" + ("&lang=en" if lang == "en" else "")
 
 
+KINDS = {"fr": {"alert": "Alerte", "pre": "Pré-alerte", "update": "Mise à jour d'alerte"}, "en": {"alert": "Alert", "pre": "Pre-alert", "update": "Alert update"}}
+
+
+def subject(kind, risk, level, what, lang="fr", size=170):
+    """v0.184 (demande de Stef du 22/12) : objet unique de toutes les alertes, « Alerte - type de risque - niveau - description ».
+    Une ligne, coupée au mot ; aucun texte venu des données ne peut ajouter d'en-tête."""
+    lvl = f"Niveau {level}" if lang == "fr" else f"{level[:1].upper()}{level[1:]} level"
+    out = " ".join(" - ".join(x for x in (KINDS[lang][kind], risk, lvl if level else "", what) if x).split())
+    return out if len(out) <= size else out[:size].rsplit(" ", 1)[0].rstrip(" ,;:-–") + "…"
+
+
 def minimap_html(lang="fr", href=None):
     """Balise de la mini-carte jointe à l'e-mail (pièce « inline » MAP_CID)."""
     # une messagerie n'exécute aucun programme : la carte zoomable s'ouvre d'un clic sur l'image (v0.180)

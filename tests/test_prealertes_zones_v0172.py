@@ -157,4 +157,4 @@ def test_objet_et_titre_nomment_la_zone(monkeypatch):
     z = C.fresh(r)[0]
     assert "Niger, secteur de Niamey" in C.signal_body("o", z)["title"]
     subject = C.email_content({"name": "O"}, C.focus(z), "l", None, lang="en")[0]
-    assert subject.endswith("T · Niger, around Niamey")
+    assert subject == "Pre-alert - T - Marked level - Niger, around Niamey"

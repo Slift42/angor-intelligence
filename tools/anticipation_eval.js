@@ -27,7 +27,7 @@ process.stdin.on('end', () => {
   const hitsOf = (hits, p) => hits.map(h => ({ label: h.label, weight: h.weight, force: h.force, points: h.points, n: h.n, more: h.more,
     items: h.items.map(x => Object.assign({ kind: x.kind, source: x.source, label: String(x.label).slice(0, 200), at: new Date(x.at).toISOString(),
       // v0.180 : preuve vérifiable (lien, lieu, cotation, médias, extrait, motif)
-      ref: x.ref || null, url: /^https?:/i.test(x.url || '') ? x.url : null, place: x.place || null, severity: x.severity || null, admiralty: x.admiralty || null,
+      label_en: x.label_en ? String(x.label_en).slice(0, 200) : null, ref: x.ref || null, url: /^https?:/i.test(x.url || '') ? x.url : null, place: x.place || null, severity: x.severity || null, admiralty: x.admiralty || null,
       category: x.category || null, word: A.matchedWord(p.indicators[h.i], x), outlets: (x.outlets || []).slice(0, 4), summary: x.summary ? String(x.summary).slice(0, 260) : null,
       origin: x.origin, country: LOCATED.has(x.origin) && x.country ? x.country : null },
       typeof x.lat === 'number' && typeof x.lon === 'number' && isFinite(x.lat) && isFinite(x.lon) ? { lat: +x.lat, lon: +x.lon, precision: x.precision || null } : {},   // v0.169 : carte
