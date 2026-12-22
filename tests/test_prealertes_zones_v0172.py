@@ -101,3 +101,60 @@ def test_meteoalarm_place_sur_les_zones():
     assert abs(lat - 43.5) < 0.3 and abs(lon - 6.6) < 0.4
     assert meteoalarm.locate(["Calvados", "Landes", "Somme"], "FR", None) is None       # dispersées : pays
     assert meteoalarm.locate(["Zone inconnue"], "FR", None) is None
+
+
+# ------------------------------------------------------------------ v0.173 : une pré-alerte ouverte ne bloque que sa zone
+PARIS, AMIENS, BORDEAUX, MONTPELLIER = (48.85, 2.35), (49.9, 2.3), (44.84, -0.58), (43.61, 3.88)
+
+
+def both(tag, country, pt):
+    return [ev(f"{tag}f", "flood", country, *pt), ev(f"{tag}s", "storm", country, *pt)]
+
+
+def signal(country, pt=None, hours=5, **evidence):
+    z = {"country": country, "countries": [country], **({"lat": pt[0], "lon": pt[1]} if pt else {})}
+    return {"source": "Anticipation · AUTRE", "family": "f", "status": "watch", "created_at": C._iso(NOW - timedelta(hours=hours)),
+            "evidence": evidence or {"zones": [z]}}
+
+
+def announced(events, signals, **kw):
+    p = {"code": "T", "name": "T", "family": "f", "threshold": 4, "window_h": 48, "indicators": kw.get("ind") or [FLOOD, STORM]}
+    r = C.evaluate({"now": C._iso(NOW), "data": C._data({"events": events}), "calendar": C._calendar(kw.get("agenda")), "patterns": [p], "signals": signals})[0]
+    return [(z["countries"], round(z["hits"][0]["items"][0]["lat"], 1)) for z in C.fresh(r)]
+
+
+def test_rayon_ile_de_france():
+    idf = [signal("FR", PARIS)]
+    assert announced(both("a", "FR", AMIENS), idf) == []                                 # Picardie : couverte
+    assert announced(both("b", "FR", BORDEAUX), idf) == [(["FR"], 44.8)]
+    assert announced(both("m", "FR", MONTPELLIER), idf) == [(["FR"], 43.6)]
+    assert len(announced(both("p", "FR", PARIS), [signal("FR", PARIS, hours=60)])) == 1  # fenêtre de 48 h passée
+
+
+def test_gaza_ne_masque_pas_le_niger():
+    evs = both("g", "PS", (31.4, 34.4)) + both("n", "NE", (13.5, 2.1))
+    assert [c for c, _ in announced(evs, [signal("PS", (31.5, 34.5))])] == [["NE"]]
+    assert sorted(c[0] for c, _ in announced(evs, [])) == ["NE", "PS"]                   # deux zones neuves : deux pré-alertes
+
+
+def test_indice_national_pas_repete_par_region():
+    hol = {"label": "Férié", "source": "calendar", "kind": "any", "scope": "all", "weight": 2}
+    evs = [ev("p", "flood", "FR", *PARIS), ev("b", "flood", "FR", *BORDEAUX)]
+    cal = [{"d": NOW.date().isoformat(), "iso": "FR", "type": "holiday", "t_fr": "Férié"}]
+    assert len(announced(evs, [], ind=[FLOOD, hol], agenda=cal)) == 1
+
+
+def test_anciens_signaux_sans_zone():
+    bdx = both("b", "FR", BORDEAUX)
+    assert announced(both("i", "IN", (19.0, 72.8)), [signal("FR", countries=["FR"])]) != []
+    assert announced(bdx, [signal("FR", pattern="X")]) == []                             # aucun pays noté : prudence, tout est couvert
+
+
+def test_objet_et_titre_nomment_la_zone(monkeypatch):
+    monkeypatch.setattr(minimap, "_cities", lambda: [("Niamey", 13.51, 2.11, 800000), ("Dosso", 13.05, 3.19, 60000)])
+    p = {"code": "T", "name": "T", "family": "f", "threshold": 4, "window_h": 48, "indicators": [FLOOD, STORM]}
+    r = C.evaluate({"now": C._iso(NOW), "data": C._data({"events": both("n", "NE", (13.5, 2.1))}), "patterns": [p]})[0]
+    z = C.fresh(r)[0]
+    assert "Niger, secteur de Niamey" in C.signal_body("o", z)["title"]
+    subject = C.email_content({"name": "O"}, C.focus(z), "l", None, lang="en")[0]
+    assert subject.endswith("T · Niger, around Niamey")

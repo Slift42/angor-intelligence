@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.173 – Pré-alertes : une par zone, blocage dans un rayon de 300 km
+
+**Utilisateur.** Une pré-alerte ouverte ne bloque plus que sa zone, dans un rayon de 300 km : l'Île-de-France couvre la Picardie, mais pas Bordeaux ni Montpellier, et Gaza ne masque plus le Niger. Chaque zone nouvelle a son propre e-mail, dont l'objet nomme le lieu (« Niger, secteur de Niamey »). Un indice national (jour férié, grève nationale) n'est pas répété région par région. Sur les 28 jours rejoués : environ 53 pré-alertes, contre 27 quand une seule bloquait tout le scénario (et 43 avec la règle d'origine, qui mélangeait les pays).
+
+**Développeur.** Moteur : `covers(o, z)` et `openAreas()` (partagés page/robot), zones distinctes à plus de `ZONE_KM` même dans un pays, `local` (zone qui tient par ses indices localisés) ; une chaîne de risque dont les points sont groupés devient une zone localisée. Robot : `fresh()` remplace `_taken()`, un signal par zone (5 au plus par scénario et par passage), `evidence.zones` garde lat/lon ; `minimap.near_city()` nomme le secteur. Un signal d'avant la v0.172, sans zone, couvre ses pays (ou tout s'il n'en indique aucun).
+
 ## v0.172 – Pré-alertes : même zone, et des indices pesés
 
 **Utilisateur.** Les pré-alertes n'additionnent plus des indices sans lien : le score se calcule zone par zone (moins de 300 km, ou même pays), et l'e-mail décrit une seule zone, celle qui concerne le plateau, en citant les autres à part. Chaque indice pèse selon la fiabilité de sa source, sa gravité et le nombre d'incidents ; un seul indice ne déclenche jamais. Sur les 28 derniers jours rejoués : 43 pré-alertes avec l'ancienne règle, 27 avec la nouvelle, aucune nouvelle ajoutée. Les e-mails affichent enfin les points et rayons sur la carte (ils manquaient depuis la v0.169). Les vigilances météo européennes sont placées sur les zones touchées, et non plus au centre du pays.

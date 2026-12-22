@@ -26,15 +26,26 @@ process.stdin.on('end', () => {
       typeof x.lat === 'number' && typeof x.lon === 'number' && isFinite(x.lat) && isFinite(x.lon) ? { lat: +x.lat, lon: +x.lon, precision: x.precision || null } : {},   // v0.169 : carte
       Array.isArray(x.pts) && x.pts.length ? { pts: x.pts } : {},
       x.why ? { why: x.why.map(w => String(w).slice(0, 240)) } : {})) }));
-  const out = (inp.patterns || []).map(p => {
+  // v0.173 : zones déjà annoncées par une pré-alerte ouverte de la même famille ; scénarios composés d'abord (leur signal porte
+  // le « pourquoi » de la chaîne), et une zone annoncée par l'un n'est pas reprise par le suivant
+  const news = [], res = new Map();
+  for (const p of (inp.patterns || []).slice().sort((a, b) => (A.isComposed(b) ? 1 : 0) - (A.isComposed(a) ? 1 : 0))) {
     const r = A.evaluate(p, xs, opts, now);
+    const seen = A.openAreas(p, (inp.signals || []).concat(news), now);
+    const open = r.zones.map(z => seen.some(o => A.covers(o, z)));
+    const mine = r.zones.filter((z, i) => !open[i]);
+    if (r.level === 'alert' && mine.length) news.push({ source: 'Anticipation · ' + p.code, family: p.family || null, status: 'watch', created_at: new Date(now).toISOString(), evidence: { zones: mine } });
+    res.set(p, { r, open });
+  }
+  const out = (inp.patterns || []).map(p => {
+    const { r, open } = res.get(p);
     // v0.127 : pays des indices situés, pour l'envoi aux plateaux selon leurs zones ; v0.172 : ceux de toutes les zones qui déclenchent
     const items = r.hits.flatMap(h => h.items);
     const countries = [...new Set((r.zones.length ? r.zones.flatMap(z => z.countries) : items.filter(x => LOCATED.has(x.origin) && x.country).map(x => x.country)))].sort();
     return { code: p.code, name: p.name, family: p.family || null, effect: p.effect || 'demande', window_h: p.window_h || 48, composed: r.composed,
       countries, unlocated: r.zones.length ? r.zones.some(z => !z.countries.length) : items.some(x => !LOCATED.has(x.origin) || !x.country),
       // v0.172 : une entrée par zone au-dessus du seuil, la plus forte d'abord (l'e-mail d'un plateau montre celle de ses pays)
-      zones: r.zones.slice(0, 20).map(z => ({ country: z.country, countries: z.countries, score: z.score, level: z.level,
+      zones: r.zones.slice(0, 20).map((z, i) => ({ country: z.country, countries: z.countries, lat: z.lat, lon: z.lon, local: z.local, open: open[i], score: z.score, level: z.level,
         from: new Date(z.from).toISOString(), until: new Date(z.until).toISOString(), chain: chainOf(z.chain), hits: hitsOf(z.hits) })),
       risks: A.patternRisks(p, r.zones.length ? r.zones.flatMap(z => z.hits) : r.hits),   // v0.134 : risques Angor en jeu, pour les plateaux qui suivent ces risques
       chain: chainOf(r.chain),

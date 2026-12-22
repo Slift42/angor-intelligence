@@ -119,21 +119,19 @@ def _chains(path):
         return None
 
 
-def _taken(signals, r, now):
-    """Signal d'anticipation déjà ouvert pour ce faisceau, ou pour un autre faisceau de la même famille (même scénario)."""
-    since = now - timedelta(hours=r["window_h"] or 48)
-    for s in signals:
-        src = str(s.get("source") or "")
-        same = src == f"Anticipation · {r['code']}" or (r.get("family") and src.startswith("Anticipation · ")
-                                                        and s.get("family") == r.get("family"))
-        if not same or s.get("status") not in ("new", "watch", "qualified"):
-            continue
-        try:
-            if datetime.fromisoformat(str(s["created_at"]).replace("Z", "+00:00")) >= since:
-                return True
-        except (KeyError, ValueError):
-            continue
-    return False
+MAX_ZONES = 5   # pré-alertes par scénario et par passage ; les suivantes partent au passage suivant si elles tiennent encore
+
+
+def fresh(r):
+    """v0.173 : une pré-alerte par zone pas encore annoncée (« open » : le moteur la sait couverte par une pré-alerte ouverte
+    du même scénario ou de la même famille, à moins de 300 km ou dans le même pays, voir covers() du moteur)."""
+    zones = r.get("zones")
+    if not zones:
+        return []
+    out = [z for z in zones if not z.get("open")]
+    return [{**r, **{k: z.get(k) for k in ("score", "level", "from", "until", "chain", "hits")}, "zones": [z],
+             "countries": z.get("countries") or [], "unlocated": not z.get("countries")}
+            for z in out[:MAX_ZONES]]
 
 
 def signal_body(org_id, r):
@@ -142,13 +140,15 @@ def signal_body(org_id, r):
     top = top[0] if top else None
     sign = "−" if capa else "+"
     head = "Baisse de capacité attendue" if capa else "Pic attendu"
-    title = f"{head} : {r['name']}" + (f" · {top['desk']} {sign}{round(top['uplift'])} %" if top else "")
+    r = focus(r)
+    area = _area(r, "fr")
+    title = f"{head} : {r['name']}" + (f" · {area}" if area else "") + (f" · {top['desk']} {sign}{round(top['uplift'])} %" if top else "")
     return {"org_id": org_id, "source": f"Anticipation · {r['code']}", "nature": "prevision", "status": "watch",
             "expected_at": r["from"], "family": r.get("family"), "dimension": "capacite" if capa else "demande",
             "desk_id": top["desk_id"] if top else None, "title": title[:300],
             "evidence": {"pattern": r["code"], "until": r.get("until"), "window_h": r.get("window_h"), "score": r["score"], "threshold": r["threshold"], "level": r["level"], "auto": True,
                          "countries": r.get("countries") or [],
-                         "zones": [{k: z.get(k) for k in ("country", "countries", "score")} for z in r.get("zones") or []],
+                         "zones": [{k: z.get(k) for k in ("country", "countries", "lat", "lon", "score")} for z in r.get("zones") or []],
                          "effect": r["effect"], "indicators": r["hits"], "chain": r.get("chain"),
                          "impacts": [{k: i.get(k) for k in ("desk", "uplift", "learned", "from_chain", "peak", "capacity", "gap")}
                                      for i in r["impacts"]]}}
@@ -180,7 +180,7 @@ TXT = {
            "eff_d": "Effet attendu : hausse des appels sur les plateaux concernés", "eff_c": "Effet attendu : baisse de nos moyens (la demande reste habituelle)",
            "intens": "Intensité : {lvl} ({s} / {t})", "lvl": {"strong": "forte", "marked": "marquée", "watch": "à surveiller"},
            "period": "Période : du {a:%d/%m %H:%M} au {b:%d/%m %H:%M} (heure de Paris)", "zone": "Zone : {z}", "nozone": "Zone : non localisée (indices nationaux ou d'agenda)",
-           "others": "Autres zones au-dessus du seuil : {z}",
+           "others": "Autres zones au-dessus du seuil : {z}", "sector": " · secteur de {c}",
            "imp_h": "3. Les impacts potentiels estimés",
            "imp_noref": "• {desk} : {sign}{up} % {what} attendus (volume de référence non renseigné)", "calls": "d'appels", "means": "de moyens",
            "basis": {"param": "paramètre du scénario", "learned": "appris de vos retours", "chain": "chaîne de risque"},
@@ -207,7 +207,7 @@ TXT = {
            "eff_d": "Expected effect: more calls on the desks concerned", "eff_c": "Expected effect: drop in our capacity (demand stays normal)",
            "intens": "Intensity: {lvl} ({s} / {t})", "lvl": {"strong": "strong", "marked": "marked", "watch": "to watch"},
            "period": "Period: {a:%d/%m %H:%M} to {b:%d/%m %H:%M} (Paris time)", "zone": "Area: {z}", "nozone": "Area: not located (national or calendar clues)",
-           "others": "Other areas above the threshold: {z}",
+           "others": "Other areas above the threshold: {z}", "sector": " · around {c}",
            "imp_h": "3. Estimated potential impact",
            "imp_noref": "• {desk}: {sign}{up} % {what} expected (reference volume not set)", "calls": "calls", "means": "capacity",
            "basis": {"param": "scenario setting", "learned": "learned from your feedback", "chain": "risk chain"},
@@ -263,7 +263,22 @@ def focus(r, countries=None):
         for c in [x["country"]] if x.get("country") else []:
             if x is not z and c not in mine and c not in others and (not want or c in want):
                 others.append(c)
-    return {**r, **{k: z.get(k) for k in ("score", "level", "from", "until", "chain", "hits")}, "countries": sorted(mine), "others": others}
+    return {**r, **{k: z.get(k) for k in ("score", "level", "from", "until", "chain", "hits")}, "countries": sorted(mine), "others": others,
+            "sector": _sector(z), "area": z.get("country")}
+
+
+def _sector(z):
+    """Ville qui situe la zone, seulement si elle tient par des indices localisés (sinon c'est tout le pays)."""
+    if not z.get("local") or z.get("lat") is None:
+        return None
+    from . import minimap
+    return minimap.near_city(z["lat"], z["lon"])
+
+
+def _area(r, lang):
+    """Nom court de la zone pour l'objet et le titre : « Niger, secteur de Niamey »."""
+    name = _zone({"countries": [r["area"]] if r.get("area") else r.get("countries") or []}, lang)
+    return name + ((", secteur de " if lang == "fr" else ", around ") + r["sector"] if name and r.get("sector") else "")
 
 
 def _zone(r, lang):
@@ -303,7 +318,7 @@ def sections(org, r, lang="fr"):
     z = _zone(r, lang)
     ant = [T["risk"].format(name=tr(r["name"])), T["eff_c"] if capa else T["eff_d"],
            T["intens"].format(lvl=T["lvl"][_intensity(r)], s=num(r["score"]), t=num(r["threshold"])),
-           T["period"].format(a=a, b=b), T["zone"].format(z=z) if z else T["nozone"]]
+           T["period"].format(a=a, b=b), T["zone"].format(z=z + (T["sector"].format(c=r["sector"]) if r.get("sector") else "")) if z else T["nozone"]]
     if r.get("others"):
         ant.append(T["others"].format(z=_zone({"countries": r["others"]}, lang)))
     imp = []
@@ -488,7 +503,7 @@ def email_content_full(org, r, list_name, token, test=False, lang="fr", with_map
     T = TXT["en" if lang == "en" else "fr"]
     lang = "en" if lang == "en" else "fr"
     main = test_message(org, list_name, lang) if test else message(org, r, lang)
-    subject = T["t_subject"] if test else T["subject"].format(name=to_en(r["name"]) if lang == "en" else r["name"])[:180]
+    subject = T["t_subject"] if test else T["subject"].format(name=(to_en(r["name"]) if lang == "en" else r["name"]) + (f" · {_area(r, lang)}" if not test and _area(r, lang) else ""))[:180]
     from . import mail_style as M   # v0.153 : charte ; v0.155 : bloc de retour commun (réponses, note 1-10, commentaire)
     fb_text, fb_html = M.feedback(token, lang, T["verdicts"], SITE, list_name) if token else ("", "")
     text = main + ("\n\n" + fb_text if fb_text else "") + "\n\n" + T["legal"]
@@ -716,7 +731,7 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
             since7 = quote(_iso(now - timedelta(days=7, hours=1)))
             since14 = quote(_iso(now - timedelta(days=14)))
             desks = db.get(f"ops_desks?select=id,code,name,active,base_capacity,thresholds&org_id=eq.{o}&active=is.true")
-            signals = db.get(f"ops_signals?select=id,source,status,nature,expected_at,created_at,title,family,place,desk_id"
+            signals = db.get(f"ops_signals?select=id,source,status,nature,expected_at,created_at,title,family,place,desk_id,evidence"
                              f"&org_id=eq.{o}&or=(created_at.gte.{since14},status.in.(new,watch))&order=created_at.desc&limit=500")
             kpi = db.get(f"ops_kpi_points?select=desk_id,at,incoming&org_id=eq.{o}&at=gte.{since7}&order=at.asc&limit=5000")
             levers = db.get(f"ops_lever_catalog?select=name,capacity_gain&org_id=eq.{o}")
@@ -741,20 +756,17 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
             if r["level"] != "alert":
                 continue
             out["alerts"] += 1
-            if _taken(signals, r, now):
-                continue
-            try:
-                body = signal_body(org["id"], r)
-                rows = db.post("ops_signals", body)
-                signal_id = (rows[0] if isinstance(rows, list) and rows else rows if isinstance(rows, dict) else {}).get("id")
-                out["created"] += 1
-                signals.append({**body, "created_at": _iso(now)})   # même famille plus loin dans la boucle : déjà prise
-            except Exception as exc:
-                log(f"  Coordination « {org['name']} » : signal non créé ({type(exc).__name__})")
-                continue
-            out["emails"] += notify_lists(db, org, st, r, signal_id, desks, log)
-            if _telegram(st.get("telegram_chat_id"), message(org, focus(r)), log, session):
-                out["notified"] += 1
+            for z in fresh(r):   # v0.173 : une pré-alerte par zone pas encore annoncée
+                try:
+                    rows = db.post("ops_signals", signal_body(org["id"], z))
+                    signal_id = (rows[0] if isinstance(rows, list) and rows else rows if isinstance(rows, dict) else {}).get("id")
+                    out["created"] += 1
+                except Exception as exc:
+                    log(f"  Coordination « {org['name']} » : signal non créé ({type(exc).__name__})")
+                    continue
+                out["emails"] += notify_lists(db, org, st, z, signal_id, desks, log)
+                if _telegram(st.get("telegram_chat_id"), message(org, focus(z)), log, session):
+                    out["notified"] += 1
     log(f"  Coordination : {out['orgs']} organisation(s) en anticipation automatique · {out['alerts']} pré-alerte(s) · "
         f"{out['created']} signal(aux) créé(s) · {out['emails']} e-mail(s) · {out['notified']} message(s) Telegram · "
         f"{out['bilans']} bilan(s) d'anticipation")

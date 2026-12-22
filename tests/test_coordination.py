@@ -227,7 +227,7 @@ console.log(JSON.stringify({ level: r.level, composed: r.composed, other: A.isCo
             conf[d["code"]] = {i["plateau"]: i["hausse"] for i in d["impacts"] if i.get("plateau")}
     assert {c["code"]: {i["plateau"]: i["hausse"] for i in c["impacts"]} for c in out["chainsFr"]} == conf
     js = (root / "docs" / "coordination.js").read_text(encoding="utf-8")
-    assert "chains: window.VS_CHAINS" in js and "s.family === p.family" in js
+    assert "chains: window.VS_CHAINS" in js and "openAreas(r.pattern" in js
     assert "chains.js" in (root / "docs" / "coordination.html").read_text(encoding="utf-8")
     assert "chain: 'Chaîne de risque'" in (root / "docs" / "coordination-admin.js").read_text(encoding="utf-8")
 
