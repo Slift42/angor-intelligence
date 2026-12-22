@@ -43,7 +43,12 @@ CATEGORY_WORDS = {
                        "cessez-le-feu", "alto el fuego", "invasion", "incursion", "militia", "milice", "milicia",
                        "war ", "guerre", "guerra", "krieg", "wojna", "savaş", "войн", "حرب",
                        # v0.170 : crise anglophone du Cameroun (« Separatist fighters kill… », « Amba boys »)
-                       "separatist", "amba boys", "amba fighters", "ambazonia"],
+                       "separatist", "amba boys", "amba fighters", "ambazonia",
+                       # v0.171 : groupes armés d'Éthiopie et d'Afghanistan (« Fano » seul est aussi une ville italienne)
+                       "fano militia", "fano fighters", "fano forces", "fano militants", "ola fighters", "ola militants",
+                       "oromo liberation army", "ola-shene", "taliban fighters", "national resistance front",
+                       "afghanistan freedom front", "iskp", "is-k", "isis-k", "islamic state khorasan",
+                       "islamic state-khorasan"],
     "unrest": ["protest", "manifest", "demonstrat", "riot", "émeute", "emeute", "disturbio", "motim", "rivolta",
                "unruhen", "zamieszki", "ayaklanma", "бунт", "протест", "احتجاج", "مظاهر", "strike", "grève",
                "greve", "huelga", "sciopero", "streik", "staking", "strajk", "grev", "забастов", "إضراب",
@@ -108,7 +113,9 @@ EXTRA_WORDS = {
     "armed_conflict": ["רקטות", "רקטה", "טילים", "יירוט", "אזעקות", "תקיפה", "bentrok", "kontak senjata", "kkb",
                        "ปะทะ", "สู้รบ", "ขีปนาวุธ", "交火", "空袭", "空襲", "导弹", "導彈", "军事冲突", "軍事衝突",
                        "درگیری", "پهپاد", "موشک", "بمباران", "جنگ", "جھڑپ", "ڈرون", "میزائل", "ውጊያ", "ግጭት",
-                       "dagaal", "duqeyn"],
+                       "dagaal", "duqeyn",
+                       # amharique (v0.171) : militants, forces armées, Fano
+                       "ታጣቂዎች", "ታጣቂዎቹ", "የታጠቁ ኃይሎች", "ፋኖ", "የፋኖ"],
     "unrest": ["הפגנה", "הפגנות", "מהומות", "שביתה", "demonstrasi", "unjuk rasa", "kerusuhan", "mogok",
                "gas air mata", "ชุมนุม", "ประท้วง", "จลาจล", "นัดหยุดงาน", "แก๊สน้ำตา", "抗议", "抗議", "示威",
                "骚乱", "騷亂", "罢工", "罷工", "群体性事件", "催泪", "催淚", "اعتراض", "تجمع", "اعتصاب", "تظاهرات",
@@ -170,6 +177,8 @@ BASE_SEVERITY = {"terrorism": 3, "armed_conflict": 2, "attack": 2, "political": 
                  "diplomatic": 1}
 ESCALATE = ["coup", "golpe", "putsch", "massacre", "masacre", "carnage", "mass shooting", "suicide bomb",
             "kamikaze", "state of emergency", "état d'urgence", "martial law", "loi martiale", "riot", "émeute"]
+# amharique (v0.171) : tués, morts (les 6 premiers : bilans chiffrés), puis blessés
+AM_DEAD = ["ተገደሉ", "ተገድለዋል", "ገደሉ", "ገድለዋል", "ሞቱ", "ሞተዋል", "ቆሰሉ", "ቆስለዋል", "ህይወታቸው አለፈ"]
 DEATH_RE = re.compile(r"(\d{1,5})\s*(?:people\s+|personnes\s+|personas\s+|pessoas\s+|persone\s+|menschen\s+)?"
                       r"(?:نفر\s+)?(?:dead|killed|die[ds]?|morts?|tués?|muertos|fallecidos|mortos|morti|tote|todesopfer|"
                       r"zabitych|ofiar|ölü|hayatını|погиб|убит|قتيل|قتلى|کشته)", re.I)
@@ -466,6 +475,7 @@ _ACCIDENT_RE = _word_re(ACCIDENT_WORDS)
 _FIREWORK_RE = _word_re(FIREWORK_WORDS)
 _ANIMAL_RE = _word_re(ANIMAL_WORDS)
 VIOLENCE_WORDS += langs.words("dead")
+VIOLENCE_WORDS += AM_DEAD   # amharique (v0.171)
 _VIOLENCE_RE = _word_re(VIOLENCE_WORDS)
 _MASS_RE = _word_re(MASS_WORDS)
 _PUBLIC_TARGET_RE = _word_re(PUBLIC_TARGET_WORDS)
@@ -473,7 +483,12 @@ ARMED_GROUP_WORDS += ["gängen", "gängkonflikt", "bandekonflikt", "'yan bindiga
                       # v0.170 : groupes séparatistes armés du Cameroun anglophone ; « séparatistes » seul reste
                       # ambigu (manifestations catalanes, partis) et n'est compté comme groupe armé qu'avec « combattants »
                       "amba boys", "amba fighters", "ambazonia", "separatist fighters", "armed separatists",
-                      "separatistes armes", "combattants separatistes"]
+                      "separatistes armes", "combattants separatistes",
+                      # v0.171 : Éthiopie (Fano, OLA), Afghanistan (Front national de résistance, État islamique-Khorasan)
+                      "fano militia", "fano fighters", "fano forces", "fano militants", "ola fighters", "ola militants",
+                      "oromo liberation army", "ola-shene", "national resistance front", "afghanistan freedom front",
+                      "iskp", "is-k", "isis-k", "islamic state khorasan", "islamic state-khorasan",
+                      "ታጣቂዎች", "ታጣቂዎቹ", "የታጠቁ ኃይሎች", "ፋኖ", "የፋኖ"]
 _ARMED_GROUP_RE = _word_re(ARMED_GROUP_WORDS)
 _AFTERMATH_RE = _word_re(AFTERMATH_WORDS)
 _THREAT_RE = _word_re(THREAT_WORDS)
@@ -518,6 +533,13 @@ _ZH_TOLL_RE = re.compile(r"(\d{1,5})\s*(?:人|名|位)[\u3400-\u9fff]{0,3}?(?:" 
 _ZH_DEAD_RE = re.compile(r"(\d{1,5})\s*(?:人|名|位)[\u3400-\u9fff]{0,3}?(?:" + _ZH_DEAD + ")")
 
 
+# amharique (v0.171) : « 15 ሰዎች ተገደሉ » (15 personnes ont été tuées), « 8 ሰዎች ሞቱ » (8 personnes sont mortes) ; un ou deux
+# mots au plus entre le nombre et le verbe.
+_AM_DEAD = "|".join(AM_DEAD[:6])
+_AM_DEAD_RE = re.compile(r"(?<!\d)(\d{1,5})\s+(?:\S+\s+){0,2}?(?:" + _AM_DEAD + r")")
+_AM_TOLL_RE = re.compile(r"(?<!\d)(\d{1,5})\s+(?:\S+\s+){0,2}?(?:" + "|".join(AM_DEAD[:8]) + r")")   # + blessés
+
+
 _BOTH_RE = re.compile(r"(?:muert[oa]s?|killed|dead|mort|tue)\W+(?:\w+\W+){0,2}?(?:herid[oa]s?|lesionad[oa]s?|injured|wounded|blesse)")
 
 
@@ -538,6 +560,8 @@ def casualty_toll(t, dead_only=False):
             continue
         best = max(best, n)
     for m in (_ZH_DEAD_RE if dead_only else _ZH_TOLL_RE).finditer(t):   # chinois (v0.170)
+        best = max(best, int(m.group(1)))
+    for m in (_AM_DEAD_RE if dead_only else _AM_TOLL_RE).finditer(t):   # amharique (v0.171)
         best = max(best, int(m.group(1)))
     if not dead_only:   # « un muerto y dos heridos » : morts et blessés s'additionnent
         best = max(best, sum(_NUM_NORM.get(m.group(1), 0) if not m.group(1).isdigit() else
@@ -684,7 +708,7 @@ FRESH_WORDS = ["killed", "kills", "kill", "dead", "dies", "died", "wounded", "in
                "heridos", "herido", "asesinad", "mortos", "morto", "feridos", "ferito", "feriti", "morti", "tote",
                "verletzt", "verletzte", "olu", "yarali", "tewas", "luka",
                "死亡", "遇难", "遇難", "身亡", "丧生", "喪生", "罹难", "罹難", "受伤", "受傷"]   # chinois (v0.170)
-FRESH_WORDS += langs.words("dead")
+FRESH_WORDS += langs.words("dead") + AM_DEAD
 _FRESH_RE = _word_re(FRESH_WORDS)
 FOILED_WORDS = ["dejoue", "dejouee", "dejoues", "foil", "foiled", "foils", "thwart", "thwarted", "thwarts", "frustra ",
                 "frustran", "frustro", "frustrado", "frustrada", "neutraliza", "neutralizan", "neutralizo", "vereitelt",
@@ -1476,7 +1500,8 @@ def classify(title):
         sev += 1
     deaths = [int(m.group(1)) for m in DEATH_RE.finditer(title)] + \
              [int(m.group(1)) for m in KILLS_RE.finditer(title)] + \
-             [int(m.group(1)) for m in _ZH_DEAD_RE.finditer(title)]   # chinois (v0.170)
+             [int(m.group(1)) for m in _ZH_DEAD_RE.finditer(title)] + \
+             [int(m.group(1)) for m in _AM_DEAD_RE.finditer(title)]   # chinois (v0.170), amharique (v0.171)
     if deaths:
         d = max(deaths)
         sev = max(sev, 4 if d >= 50 else 3 if d >= 10 else 2)

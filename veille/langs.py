@@ -910,6 +910,21 @@ LANGS = {
         "judicial": ["kotun", "hukunci"],
         "noise": ["kwallon kafa"],
     },
+    "om": {   # oromo (Éthiopie : Oromia ; BBC Afaan Oromoo), v0.171 – mots peu ambigus seulement
+        "search": "haleellaa OR dhukaasa OR ajjeefaman OR butaman OR \"hiriira mormii\" OR lolaa OR hongee",
+        "cat": {
+            "attack": ["haleellaa", "haleellee", "haleelame", "dhukaasa", "boombii", "butaman", "butame"],
+            "armed_conflict": ["waraana bilisummaa oromoo"],
+            "unrest": ["hiriira mormii", "mormii"],
+            "political": ["labsii yeroo muddamaa"],
+            "flood": ["lolaa"],
+            "drought": ["hongee"],
+        },
+        "dead": ["ajjeefaman", "ajjeefame", "ajjeefamaniiru", "du'an", "madaa'an", "lubbuun darbe"],
+        "arrest": ["hidhaman", "to'annoo jala"],
+        "judicial": ["mana murtii"],
+        "noise": ["kubbaa miillaa"],
+    },
 }
 
 # Éditions Google News (hl, gl, ceid) connues ; les autres langues passent par l'édition internationale (en-US)
