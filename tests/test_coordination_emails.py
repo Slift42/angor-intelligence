@@ -184,7 +184,7 @@ def test_prealerte_trois_temps_bilingue_et_methode_v0167():
     for fr in ("Tempête", "Vols perturbés", "Sûreté", "Indices", "Risque :"):
         assert fr not in t, fr
     s2, t2, _ = C.email_content({"name": "Centre"}, r, "liste générale", None, lang="fr")
-    assert "1. Ce qui est observé" in t2 and "Intensité : marquée (5 / 4)" in t2 and "https://angor.fr/methode-prealertes.html" in t2
+    assert "1. Ce qui est observé" in t2 and "Intensité : marquée (score 5, soit 1,2 fois le seuil de déclenchement)" in t2 and "https://angor.fr/methode-prealertes.html" in t2
     # tous les libellés des scénarios types et du jeu de démonstration ont leur traduction anglaise
     root = Path(__file__).resolve().parents[1]
     js = ("global.window=global;require('./docs/coordination-anticipation.js');require('./docs/coordination-demo.js');"
