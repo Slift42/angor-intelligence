@@ -55,6 +55,24 @@
   const srcs = []; const seen = new Set();
   (e.sources && e.sources.length ? e.sources : [{ name: e.source, url: e.url }]).forEach(s => { const k = (s.url || '') + (s.name || ''); if (!seen.has(k)) { seen.add(k); srcs.push(s); } });
   const r = PREC_KM[e.precision];
+  /* v0.176 : suivi de l'incident – signalement, mises à jour de la situation dont il fait partie (veille/crises.py), autres
+     incidents de la même famille à moins de 50 km depuis. */
+  function followUp() {
+    const ids = new Set([e.id, ...(e.merged || [])]), rows = [];
+    const crisis = (D.crises || []).find(x => Array.isArray(x.events) && x.events.some(i => ids.has(i)));
+    if (e.first_seen) rows.push([e.first_seen, L('Première détection par Angor', 'First detected by Angor'), '']);
+    if (crisis) (crisis.updates || []).slice(0, 6).forEach(u => rows.push([u.at, (EN ? u.en : u.fr) || '', '']));
+    const grp = x => (TAX.categories[x.category] || {}).group, rad = Math.PI / 180;
+    const km = x => 12742 * Math.asin(Math.min(1, Math.sqrt(Math.sin((x.lat - e.lat) * rad / 2) ** 2 + Math.cos(e.lat * rad) * Math.cos(x.lat * rad) * Math.sin((x.lon - e.lon) * rad / 2) ** 2)));
+    if (e.lat != null && e.precision !== 'country') events.filter(x => x.id !== e.id && x.lat != null && x.precision !== 'country' && grp(x) === grp(e) && Date.parse(x.date) > Date.parse(e.date) && km(x) <= 50)
+      .sort((a, b) => Date.parse(b.date) - Date.parse(a.date)).slice(0, 5)
+      .forEach(x => rows.push([x.date, (EN ? x.title_en || x.title : x.title_fr || x.title) || '', 'incident.html?e=' + encodeURIComponent(x.id)]));
+    if (!rows.length) return '';
+    rows.sort((a, b) => Date.parse(b[0]) - Date.parse(a[0]));
+    return `<section class="inc-card"><p class="inc-h">${esc(L('Suivi', 'Follow-up'))}</p>
+      ${crisis ? `<p class="inc-summary">${esc(L('Cet incident fait partie d\'une situation suivie : ', 'This incident is part of a tracked situation: '))}<b translate="no">${esc((EN ? crisis.title_en : crisis.title) || '')}</b></p>` : ''}
+      <ul class="inc-src">${rows.map(([at, txt, url]) => `<li><span class="hint">${esc(fmt(at))}</span><br>${url ? `<a href="${esc(url)}" translate="no">${esc(txt)}</a>` : esc(txt)}</li>`).join('')}</ul></section>`;
+  }
   main.innerHTML = `
     <article class="inc-card">
       <div class="inc-tags"><span class="inc-sev" style="background:${SEV[e.severity] || SEV[2]}">${esc(sev)}</span><span>${esc(cat)}</span>${e.place ? `<span>· ${esc(e.place)}</span>` : ''}</div>
@@ -74,6 +92,7 @@
       ${adm ? `<dt>${esc(L('Cotation', 'Rating'))}</dt><dd><span class="adm">${esc(adm)}</span>${esc(ADM_REL[adm[0]] || '')}, ${esc(ADM_CRED[adm[1]] || '')}</dd>` : ''}
       ${corr.independent ? `<dt>${esc(L('Recoupement', 'Cross-check'))}</dt><dd>${esc(L(`${corr.independent} source(s) indépendante(s)`, `${corr.independent} independent source(s)`))}${(corr.kinds || []).length ? ' · ' + esc(corr.kinds.map(k => EN ? ({ presse: 'press', capteur: 'sensor', officiel: 'official', 'réseau social': 'social media' }[k] || k) : k).join(', ')) : ''}</dd>` : ''}
     </dl></section>
+    ${followUp()}
     <section class="inc-card"><p class="inc-h">${esc(L('Sources', 'Sources'))}</p><ul class="inc-src">${srcs.map(s => `<li>${s.url ? `<a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${esc(s.name || s.site || s.url)}</a>` : esc(s.name || '—')}${s.title && s.title !== title ? ` <span class="hint">· ${esc(s.title)}</span>` : ''}</li>`).join('')}</ul></section>
     <div class="inc-actions"><a class="tb-btn primary" href="${esc(mapUrl)}">${esc(L('Ouvrir sur la carte', 'Open on the map'))}</a>
       ${e.country ? `<a class="tb-btn" href="report.html#${encodeURIComponent(e.country)}">${esc(L('Rapport pays (PDF)', 'Country report (PDF)'))}</a>` : ''}</div>

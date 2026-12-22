@@ -15,6 +15,11 @@ coordination), avec une ligne de retour par plateau prévenu : mêmes boutons qu
 pertinent), mêmes rapports (Rapports & Analytics, type « Alertes événements »). Un événement n'est alerté qu'une fois par
 organisation (evidence.event_id des signaux des 3 derniers jours). Au plus MAX_PER_RUN événements par organisation et
 par passage : au-delà, le journal le dit (seuil trop bas ?).
+
+Suivi (v0.176) : pendant 3 jours, un incident déjà alerté est relu à chaque passage. S'il s'aggrave (gravité plus haute),
+est démenti, ou se confirme (une seule source au départ, puis 3 sources indépendantes ou une source officielle), les
+mêmes plateaux reçoivent une mise à jour, au plus MAX_FOLLOW par incident. Le signal garde l'état annoncé et la liste des
+mises à jour (evidence.updates) ; un signal « ignoré » n'est plus suivi.
 """
 from datetime import timedelta
 from html import escape
@@ -34,16 +39,27 @@ SOURCE = "Alerte Angor"
 FIRST_SEEN = timedelta(hours=6)
 MAX_AGE = timedelta(hours=24)
 MAX_PER_RUN = 15
+MAX_FOLLOW = 3
 SEV = {1: ("faible", "low"), 2: ("modérée", "moderate"), 3: ("élevée", "high"), 4: ("critique", "critical")}
 TXT = {
-    "fr": {"subject": "[Angor] Alerte {risk} · {place}", "head": "🔔 Alerte événement · {org}",
-           "line": "Risque : {risk} · gravité {sev} · {place} · {when} (heure de Paris)",
+    "fr": {"subject": "[Angor] {sev} · {risk} · {place}", "head": "🔔 Alerte événement · {org}",
            "why": "Ce plateau ({desk}) suit ce risque sur cette zone.", "map": "Sur la carte Angor : {url}", "src": "Source : {url}",
-           "detail": "Détail de l'incident : {url}"},
-    "en": {"subject": "[Angor] Alert {risk} · {place}", "head": "🔔 Event alert · {org}",
-           "line": "Risk: {risk} · severity {sev} · {place} · {when} (Paris time)",
+           "detail": "Détail de l'incident : {url}",
+           "facts": ("Risque", "Gravité", "Lieu", "Quand", "Fiabilité"), "paris": "heure de Paris", "sources": "{n} sources indépendantes",
+           "one": "une seule source", "to_check": "à confirmer avant de décider",
+           "rel": {"A": "source officielle ou très fiable", "B": "source fiable", "C": "source assez fiable", "D": "source peu sûre", "E": "source peu fiable", "F": "fiabilité inconnue"},
+           "up_subject": "[Angor] Mise à jour · {what} · {place}", "up_head": "🔁 Mise à jour d'un incident déjà signalé · {org}", "since": "Premier signalement : {when}",
+           "up": {"worse": "gravité relevée de « {a} » à « {b} »", "false": "information démentie", "confirmed": "information confirmée ({n} sources indépendantes)"},
+           "up_do": {"worse": "Réévaluez les mesures déjà prises.", "false": "Les mesures prises sur cette base peuvent être levées après vérification.", "confirmed": "L'incident reposait sur une seule source ; il est maintenant recoupé."}},
+    "en": {"subject": "[Angor] {sev} · {risk} · {place}", "head": "🔔 Event alert · {org}",
            "why": "This desk ({desk}) follows this risk in this area.", "map": "On the Angor map: {url}", "src": "Source: {url}",
-           "detail": "Incident details: {url}"},
+           "detail": "Incident details: {url}",
+           "facts": ("Risk", "Severity", "Place", "When", "Reliability"), "paris": "Paris time", "sources": "{n} independent sources",
+           "one": "single source", "to_check": "to be confirmed before deciding",
+           "rel": {"A": "official or very reliable source", "B": "reliable source", "C": "fairly reliable source", "D": "uncertain source", "E": "unreliable source", "F": "unknown reliability"},
+           "up_subject": "[Angor] Update · {what} · {place}", "up_head": "🔁 Update on an incident already reported · {org}", "since": "First reported: {when}",
+           "up": {"worse": "severity raised from “{a}” to “{b}”", "false": "information denied", "confirmed": "information confirmed ({n} independent sources)"},
+           "up_do": {"worse": "Reassess the measures already taken.", "false": "Measures taken on this basis can be lifted after checking.", "confirmed": "The incident relied on a single source; it is now cross-checked."}},
 }
 
 
@@ -82,14 +98,26 @@ def desks_for(e, st, desks, profile):
     return out
 
 
+def reliability(e, lang):
+    """Fiabilité en clair : source, nombre de sources indépendantes, et « à confirmer » si l'information reste fragile."""
+    T, adm = TXT[lang], str(e.get("admiralty") or "")
+    n = int((e.get("corroboration") or {}).get("independent") or 1)
+    out = [T["rel"].get(adm[:1], T["rel"]["F"]), T["sources"].format(n=n) if n > 1 else T["one"]]
+    if n < 2 and adm[:1] not in ("A", "B"):
+        out.append(T["to_check"])
+    return " · ".join(out)
+
+
 def content(org, e, desk, token, lang, site, verdicts):
     """(objet, texte, html) de l'alerte événement pour un plateau ; boutons de retour si un jeton est fourni."""
     return content_full(org, e, desk, token, lang, site, verdicts, with_map=False)[:3]
 
 
-def content_full(org, e, desk, token, lang, site, verdicts, with_map=True):
+def content_full(org, e, desk, token, lang, site, verdicts, with_map=True, update=None):
     """(objet, texte, html, images) : v0.165 – mini-carte (position, rayon de l'alerte) et lien vers la fiche de
-    l'incident sur angor.fr ; images = [(cid, PNG)] à joindre, vide si la carte n'a pas pu être dessinée."""
+    l'incident sur angor.fr ; images = [(cid, PNG)] à joindre, vide si la carte n'a pas pu être dessinée.
+    v0.176 : fiche en cinq lignes (risque, gravité, lieu, quand, fiabilité) et résumé ; update = mise à jour d'un incident
+    déjà signalé ({kind, from, to, n, first})."""
     T = TXT[lang]
     from . import mail_style as M   # v0.155 : charte et bloc de retour commun (réponses, note 1-10, commentaire)
     from . import minimap
@@ -99,12 +127,24 @@ def content_full(org, e, desk, token, lang, site, verdicts, with_map=True):
     title = " ".join(str(e.get(f"title_{lang}") or e.get("title_fr") or e["title"]).split())[:220]
     url_map = f"{site}/?e={quote(e['id'], safe='')}"
     url_detail = M.incident_url(e["id"], lang, site)
-    line = T["line"].format(risk=risk, sev=SEV[int(e.get("severity") or 1)][lang == "en"], place=place, when=when)
+    sev = SEV[int(e.get("severity") or 1)][lang == "en"]
+    summary = " ".join(str(e.get(f"summary_{lang}") or (e.get("summary_fr") if lang == "fr" else None) or e.get("summary") or "").split())
+    summary = "" if summary[:80] == title[:80] else summary[:320] + ("…" if len(summary) > 320 else "")
+    facts = list(zip(T["facts"], (risk, sev, place, f"{when} ({T['paris']})", reliability(e, lang)), strict=True))
+    head = T["head"].format(org=org["name"])
+    what = do = ""
+    if update:
+        what = T["up"][update["kind"]].format(a=SEV[update.get("from") or 1][lang == "en"], b=SEV[update.get("to") or 1][lang == "en"], n=update.get("n") or 1)
+        do, head = T["up_do"][update["kind"]], T["up_head"].format(org=org["name"])
+        if update.get("first"):
+            do += " " + T["since"].format(when=f"{parse_iso(update['first']).astimezone(PARIS):%d/%m %H:%M}") + "."
     why = T["why"].format(desk=desk.get("code") or desk.get("name"))
-    lines = [T["head"].format(org=org["name"]), title, line, "", why, T["detail"].format(url=url_detail), T["map"].format(url=url_map)]
+    colon = " : " if lang == "fr" else ": "
+    lines = [head, title] + ([what[:1].upper() + what[1:] + ". " + do] if update else []) + ([summary] if summary else []) + [""]
+    lines += [f"{k}{colon}{v}" for k, v in facts] + ["", why, T["detail"].format(url=url_detail), T["map"].format(url=url_map)]
     if e.get("url"):
         lines.append(T["src"].format(url=e["url"]))
-    subject = T["subject"].format(risk=risk, place=place)[:180]
+    subject = (T["up_subject"].format(what=what, place=place) if update else T["subject"].format(sev=sev.capitalize(), risk=risk, place=place))[:180]
     legal = {"fr": "Outil d'aide à la décision – informations non exhaustives, à vérifier.",
              "en": "Decision-support tool – information not exhaustive, to be checked."}[lang]
     fb_text, fb_html = M.feedback(token, lang, verdicts[lang], site) if token else ("", "")
@@ -112,14 +152,20 @@ def content_full(org, e, desk, token, lang, site, verdicts, with_map=True):
     png = minimap.render(e, lang) if with_map else None
     src = (f'<p style="{M.NOTE};margin:6px 0 0">{escape(T["src"].split(":")[0].strip())} : '
            f'<a href="{escape(e["url"])}" style="color:{M.MUTED}">{escape(_host(e["url"]))}</a></p>') if e.get("url") else ""
-    inner = (f'<p style="{M.SMALL};margin:0 0 6px">{escape(T["head"].format(org=org["name"]))}</p>'
+    pill = f"display:inline-block;padding:1px 9px;border-radius:10px;color:#fff;background:{M.SEV[int(e.get('severity') or 1)]}"
+    rows = "".join(f'<tr><td style="padding:3px 14px 3px 0;color:{M.MUTED};vertical-align:top;white-space:nowrap">{escape(k)}</td><td style="padding:3px 0">'
+                   + (f'<span style="{pill}">{escape(v)}</span>' if i == 1 else escape(v)) + "</td></tr>" for i, (k, v) in enumerate(facts))
+    banner = (f'<div style="border-left:4px solid {M.RED};background:#fff;padding:10px 14px;margin:0 0 12px"><b>{escape(what[:1].upper() + what[1:])}.</b> '
+              f'{escape(do)}</div>') if update else ""
+    inner = (f'<p style="{M.SMALL};margin:0 0 6px">{escape(head)}</p>'
              f'<h1 style="{M.H1};margin:0 0 8px">{escape(title)}</h1>'
-             f'<p style="margin:0;color:{M.INK}">{escape(line)}</p>'
+             + banner + (f'<p style="margin:0 0 10px;color:{M.INK}">{escape(summary)}</p>' if summary else "")
+             + f'<table role="presentation" style="border-collapse:collapse;font:14px/1.45 Arial,sans-serif;color:{M.INK}">{rows}</table>'
              + (M.minimap_html(lang) if png else "")
              + M.actions_html(url_detail, url_map, lang)
              + f'<p style="{M.NOTE};margin:10px 0 0">{escape(why)}</p>{src}'
              + f'{fb_html}<p style="{M.SMALL};margin-top:14px">{escape(legal)}</p>')
-    html_doc = M.shell(inner, lang, "Alerte" if lang == "fr" else "Alert")
+    html_doc = M.shell(inner, lang, ("Mise à jour" if lang == "fr" else "Update") if update else ("Alerte" if lang == "fr" else "Alert"))
     return subject, text, html_doc, ([(M.MAP_CID, png)] if png else [])
 
 
@@ -131,6 +177,53 @@ def _host(url):
         return url[:60]
 
 
+def change(e, ev):
+    """Ce qui a changé depuis l'alerte (evidence du signal) : {kind, from, to, n} ou None. Une seule mise à jour par passage."""
+    was, now_ = int(ev.get("severity") or 1), int(e.get("severity") or 1)
+    kinds = {u.get("kind") for u in ev.get("updates") or []}
+    if "false" in kinds or len(ev.get("updates") or []) >= MAX_FOLLOW:
+        return None
+    if (e.get("verified") or {}).get("status") == "false":
+        return {"kind": "false"}
+    if now_ > was:
+        return {"kind": "worse", "from": was, "to": now_}
+    c = e.get("corroboration") or {}
+    n = int(c.get("independent") or 1)
+    if "confirmed" not in kinds and ev.get("sources") == 1 and n > 1 and (n >= 3 or "officiel" in (c.get("kinds") or [])):
+        return {"kind": "confirmed", "n": n}
+    return None
+
+
+def follow(db, org, st, signals, events, desks, now, log, *, profile, lang_of, send, site, verdicts, smtp=None):
+    """Mises à jour des incidents déjà alertés, aux plateaux déjà prévenus. Renvoie le nombre d'e-mails envoyés."""
+    by_id = {}
+    for e in events or []:
+        for i in [e.get("id"), *(e.get("merged") or [])]:
+            by_id.setdefault(i, e)
+    sent = 0
+    for s in signals:
+        ev = s.get("evidence") or {}
+        e = by_id.get(ev.get("event_id"))
+        up = change(e, ev) if e and s.get("id") and s.get("status") != "ignored" else None
+        if not up:
+            continue
+        ups = [*(ev.get("updates") or []), {**up, "at": now.isoformat()}]
+        try:   # noté avant l'envoi : au pire une mise à jour manque, jamais un e-mail répété toutes les 30 minutes
+            db.patch(f"ops_signals?id=eq.{quote(str(s['id']))}", {"evidence": {**ev, "severity": max(int(ev.get("severity") or 1), int(e.get("severity") or 1)), "updates": ups}})
+        except Exception as exc:
+            log(f"  Coordination « {org['name']} » : mise à jour non enregistrée ({type(exc).__name__})")
+            continue
+        for d in desks:
+            p = profile(st, d["id"])
+            if d.get("code") not in (ev.get("desks") or []) or not (p.get("events") or {}).get("on") or not p.get("emails"):
+                continue
+            subject, text, html_doc, images = content_full(org, e, d, None, lang_of(st, d["id"]), site, verdicts,
+                                                           update={**up, "first": s.get("created_at")})
+            if send(p["emails"], subject, text, html_doc, log, smtp=smtp, images=images):
+                sent += 1
+    return sent
+
+
 def run_org(db, org, events, now, log, *, profile, lang_of, send, new_token, site, verdicts, smtp=None):
     """Alertes événements d'une organisation. Renvoie (signaux créés, e-mails envoyés)."""
     st, o = org.get("settings") or {}, quote(org["id"])
@@ -138,11 +231,12 @@ def run_org(db, org, events, now, log, *, profile, lang_of, send, new_token, sit
     if not any((profile(st, d["id"]).get("events") or {}).get("on") for d in desks or []):
         return 0, 0
     since = quote((now - timedelta(days=3)).isoformat())
-    done = {((s.get("evidence") or {}).get("event_id")) for s in
-            db.get(f"ops_signals?select=evidence&org_id=eq.{o}&source=eq.{quote(SOURCE)}&created_at=gte.{since}&limit=2000") or []}
+    signals = (db.get(f"ops_signals?select=id,status,created_at,evidence&org_id=eq.{o}&source=eq.{quote(SOURCE)}&created_at=gte.{since}&limit=2000") or [])
+    done = {(s.get("evidence") or {}).get("event_id") for s in signals}
+    updates = follow(db, org, st, signals, events, desks, now, log, profile=profile, lang_of=lang_of, send=send, site=site, verdicts=verdicts, smtp=smtp)
     created = sent = skipped = 0
     for e in fresh(events, now):
-        if e["id"] in done:
+        if e["id"] in done or any(m in done for m in e.get("merged") or []):   # même incident, fiches fusionnées depuis
             continue
         hits = desks_for(e, st, desks, profile)
         if not hits:
@@ -153,7 +247,7 @@ def run_org(db, org, events, now, log, *, profile, lang_of, send, new_token, sit
         body = {"org_id": org["id"], "source": SOURCE, "nature": "fait", "status": "new",
                 "title": " ".join(str(e.get("title_fr") or e["title"]).split())[:300], "family": model.CATEGORIES[e["category"]]["fr"],
                 "place": (e.get("place") or e.get("country") or "")[:120],
-                "evidence": {"event_id": e["id"], "category": e["category"], "severity": e.get("severity"), "countries": [e.get("country")],
+                "evidence": {"event_id": e["id"], "category": e["category"], "severity": e.get("severity"), "sources": int((e.get("corroboration") or {}).get("independent") or 1), "countries": [e.get("country")],
                              "risks": [e["category"]], "url": e.get("url"), "auto": True, "desks": [d.get("code") for d, _ in hits]}}
         try:
             rows = db.post("ops_signals", body)
@@ -176,8 +270,10 @@ def run_org(db, org, events, now, log, *, profile, lang_of, send, new_token, sit
             subject, text, html_doc, images = content_full(org, e, d, token, lang, site, verdicts)
             if send(p["emails"], subject, text, html_doc, log, smtp=smtp, images=images):
                 sent += 1
+    if updates:
+        log(f"  Coordination « {org['name']} » : {updates} mise(s) à jour d'incident envoyée(s)")
     if created or skipped:
         log(f"  Coordination « {org['name']} » : {created} alerte(s) événement, {sent} e-mail(s)"
             + (f", {skipped} événement(s) de plus non alerté(s) (plafond de {MAX_PER_RUN} par passage : seuil de gravité trop bas ?)"
                if skipped else ""))
-    return created, sent
+    return created, sent + updates
