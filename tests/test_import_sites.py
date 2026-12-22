@@ -117,7 +117,7 @@ def test_service_d_adresses_seulement_s_il_est_declare_et_demande():
 
 
 def test_branchement_dans_la_carte():
-    app, page = (ROOT / "docs" / "app.js").read_text(encoding="utf-8"), (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    app, page = (ROOT / "docs" / "app-textes.js").read_text(encoding="utf-8") + (ROOT / "docs" / "app.js").read_text(encoding="utf-8"), (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
     assert app.count("import_sites:") == 2 and "addEventListener('click', openImport)" in app
     assert page.index("import-sites.js?v=") < page.index('src="app.js') and 'id="btn-import-sites"' in page
 

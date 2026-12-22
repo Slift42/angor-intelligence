@@ -3,7 +3,7 @@ semaine d'un pays, construits dans le navigateur (rien de plus n'est publié) ; 
 contenir ; le CSV du bilan des anticipations existe déjà (KPI alertes, v0.90)."""
 from pathlib import Path
 
-APP = Path("docs/app.js").read_text(encoding="utf-8")
+APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + Path("docs/app.js").read_text(encoding="utf-8")
 LLMS = Path("docs/llms.txt").read_text(encoding="utf-8")
 
 

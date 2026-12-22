@@ -4,7 +4,7 @@ from pathlib import Path
 
 from veille import analyste
 
-APP = Path("docs/app.js").read_text(encoding="utf-8")
+APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + Path("docs/app.js").read_text(encoding="utf-8")
 SQL = Path("supabase/coordination.sql").read_text(encoding="utf-8")
 
 

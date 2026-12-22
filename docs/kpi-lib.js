@@ -124,7 +124,8 @@
     el.querySelector('#kp-csv').onclick = () => csv(Object.assign({}, ctx, { sigs, fb }));
     if (el.querySelector('#kp-kind')) el.querySelector('#kp-kind').onchange = ev => ctx.onKind(ev.target.value);
     el.querySelector('#kp-desk').onchange = ev => { if (ctx.onDesk) ctx.onDesk(ev.target.value); else render(el, Object.assign({}, ctx, all, { desk: ev.target.value })); };
-    if (T.n && window.Chart) {
+    const draw = () => {   // v0.175 : graphiques dessinés une fois la bibliothèque chargée, si la page est toujours affichée
+      if (!window.Chart || !el.querySelector('#kp-ch-n')) return;
       const css = getComputedStyle(document.documentElement), col = v => css.getPropertyValue(v).trim();
       const labels = wk.map(k => new Date(k).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }));
       const base = { responsive: true, maintainAspectRatio: false, animation: false, interaction: { mode: 'index', intersect: false },
@@ -147,7 +148,8 @@
             scales: { x: { stacked: true, beginAtZero: true, grid: { color: col('--line') }, ticks: { color: col('--muted'), precision: 0 } }, y: { stacked: true, grid: { display: false }, ticks: { color: col('--ink') } } },
             plugins: { legend: { position: 'bottom', labels: { color: col('--ink'), boxWidth: 12 } } } } }));
       }
-    }
+    };
+    if (T.n) { if (window.Chart) draw(); else window.AngorLib('vendor/chartjs/chart.umd.min.js').then(draw, () => {}); }
   }
 
   /** Export CSV (une ligne par pré-alerte) : à ouvrir dans un tableur ou à déposer dans un dossier partagé. */

@@ -31,7 +31,7 @@ def test_jetons_papier_et_encre():
 
 
 def test_carte_et_graphiques_aux_couleurs_v0151():
-    app = (DOCS / "app.js").read_text(encoding="utf-8")
+    app = (DOCS / "app-textes.js").read_text(encoding="utf-8") + (DOCS / "app.js").read_text(encoding="utf-8")
     assert "function paperStyle(gl)" in app and "else if (!dark && mode !== 'bright') paperStyle(gl)" in app
     assert "#1A2536" not in app and "'#257de0'" not in (DOCS / "coordination.js").read_text(encoding="utf-8")
     assert "--sev4: #F0584A" in (DOCS / "app.css").read_text(encoding="utf-8")
@@ -44,7 +44,7 @@ def test_animations_et_ornements_v0152():
     assert brand.count("prefers-reduced-motion") >= 1 and ".boot { display: none; }" in brand
     idx = (DOCS / "index.html").read_text(encoding="utf-8")
     assert 'class="boot" id="boot"' in idx and 'pathLength="100"' in idx
-    assert "b.classList.add('gone')" in (DOCS / "app.js").read_text(encoding="utf-8")
+    assert "b.classList.add('gone')" in (DOCS / "app-textes.js").read_text(encoding="utf-8") + (DOCS / "app.js").read_text(encoding="utf-8")
 
 
 def test_emails_et_documents_aux_couleurs_v0153():
@@ -61,7 +61,7 @@ def test_emails_et_documents_aux_couleurs_v0153():
 
 
 def test_contraste_risque_et_effacer_notifications_v0154():
-    app = (DOCS / "app.js").read_text(encoding="utf-8")
+    app = (DOCS / "app-textes.js").read_text(encoding="utf-8") + (DOCS / "app.js").read_text(encoding="utf-8")
     assert "--risk5: #9E2320" in (DOCS / "app.css").read_text(encoding="utf-8")
     assert "Math.min(0.85, lightOp * k * 1.45)" in app and "rgba(59,58,54,.55)" in app
     assert "function clearNotifs()" in app and "store.set('vs-notif-seen'" in app and "$('#notif-clear')" in app
@@ -94,7 +94,7 @@ def test_demo_et_bouton_notifications_v0164():
     for f in ("coordination-demo.js", "coordination-admin.js"):
         js = (DOCS / f).read_text(encoding="utf-8")
         assert "AngorAnticipation.patternRows(D," in js and "D.map(p => Object.assign(" not in js, f
-    app = (DOCS / "app.js").read_text(encoding="utf-8")
+    app = (DOCS / "app-textes.js").read_text(encoding="utf-8") + (DOCS / "app.js").read_text(encoding="utf-8")
     assert "notif_none:" in app and "'p:' + e.id" in app
 
 
