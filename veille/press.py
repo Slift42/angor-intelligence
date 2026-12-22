@@ -41,7 +41,9 @@ CATEGORY_WORDS = {
                        "ofensiva", "gefecht", "kämpfe", "walki", "çatışma", "бой", "обстрел", "удар", "اشتباك",
                        "غارة", "قصف", "strikes kill", "strike kills", "strikes hit", "strikes on", "strike on", "strike hits", "strike hit", "deadly strike", "russian strike", "israeli strike", "missile strike", "hit by russian", "hit by israeli", "guided bomb", "frappes", "troops", "militants", "rebels", "rebelles", "rebeldes", "insurg", "ceasefire",
                        "cessez-le-feu", "alto el fuego", "invasion", "incursion", "militia", "milice", "milicia",
-                       "war ", "guerre", "guerra", "krieg", "wojna", "savaş", "войн", "حرب"],
+                       "war ", "guerre", "guerra", "krieg", "wojna", "savaş", "войн", "حرب",
+                       # v0.170 : crise anglophone du Cameroun (« Separatist fighters kill… », « Amba boys »)
+                       "separatist", "amba boys", "amba fighters", "ambazonia"],
     "unrest": ["protest", "manifest", "demonstrat", "riot", "émeute", "emeute", "disturbio", "motim", "rivolta",
                "unruhen", "zamieszki", "ayaklanma", "бунт", "протест", "احتجاج", "مظاهر", "strike", "grève",
                "greve", "huelga", "sciopero", "streik", "staking", "strajk", "grev", "забастов", "إضراب",
@@ -350,9 +352,10 @@ INTENT_WORDS = ["bomb", "bombs", "bombe$", "bombes$", "bombing", "attentat", "at
 ACCIDENT_WORDS = ["gas", "gaz", "fuite", "leak", "combustiv", "combustible", "carburant", "fuel", "station-service",
                   "gas station", "gasolinera", "petrol", "tanker truck", "camion-citerne", "fuga", "vazamento", "pirotecnia", "cohete", "fireworks", "feu d'artifice",
                   "feux d'artifice", "petard", "boller", "transformador", "transformer", "transformateur", "chaudiere",
-                  "boiler", "caldera", "cilindro", "bonbonne", "garrafa"]
+                  "boiler", "caldera", "cilindro", "bonbonne", "garrafa",
+                  "燃气", "燃氣", "煤气", "煤氣", "液化气", "液化氣", "鞭炮", "烟花", "煙花"]   # chinois (v0.170) : gaz, pétards
 FIREWORK_WORDS = ["pirotecnia", "cohete", "cohetes", "fireworks", "feu d'artifice", "feux d'artifice", "petard",
-                  "petards", "boller", "polvora", "fogos"]
+                  "petards", "boller", "polvora", "fogos", "鞭炮", "烟花", "煙花"]
 ANIMAL_WORDS = ["dog", "dogs", "chien", "chiens", "perro", "perros", "cachorro", "rottweiler", "pitbull", "pit bull",
                 "kopek", "собак", "hund", "hunde", "elephant", "requin", "shark", "tiburon", "bear attack", "ours",
                 "crocodile", "cocodrilo", "lion", "tigre", "tiger", "serpent", "snake", "loup", "wolf", "jaguar",
@@ -361,6 +364,7 @@ VIOLENCE_WORDS = ["kill", "killed", "killing", "kills", "dead", "death", "died",
                   "muerto", "muertos", "muere", "murio", "fallecido", "morto", "mortos", "morre", "tot", "tote", "getotet",
                   "ermordet", "mata", "matan", "mato", "asesina", "asesinan", "asesinado", "asesinato", "assassin", "murder", "meurtre", "homicid", "muerte", "muertes", "morte", "mortes", "bala", "violent attack", "attaque violente", "olu", "oldu", "hayatini kaybetti", "убит", "погиб", "قتيل", "قتلى", "شهيد", "martyr",
                   "کشته", "زخمی", "مجروح", "جان باخت",   # persan (v0.168) : tués, blessés, morts
+                  "死亡", "遇难", "遇難", "身亡", "丧生", "喪生", "罹难", "罹難", "受伤", "受傷", "伤亡", "傷亡",   # chinois (v0.170)
                   "injur", "wound", "hurt", "blesse", "blesses", "herido", "heridos", "lesionad", "ferido", "feridos",
                   "verletzt", "yarali", "ранен", "جرحى", "مصاب", "casualt", "victim", "victime", "victima", "vitima",
                   "gunman", "gunmen", "gunfire", "gunshot", "shot", "shots", "disparo", "disparos", "balazo", "balazos",
@@ -368,7 +372,7 @@ VIOLENCE_WORDS = ["kill", "killed", "killing", "kills", "dead", "death", "died",
                   "armed", "silahli", "knife", "couteau", "cuchillo", "faca", "messer", "machete", "stabb", "poignard",
                   "apunal", "esfaque", "niedergestochen", "erstochen", "bomb", "bombe$", "bomba$", "ied", "grenade", "granada", "explosive", "explosif",
                   "molotov", "drone", "missile", "rocket", "roquette", "mortar", "mortier", "hostage", "otage", "rehen",
-                  "refem", "kidnap", "enlev", "secuestr", "sequestr", "entfuhr", "rapt", "arson", "incendiaire",
+                  "refem", "kidnap", "abduct", "enlev", "secuestr", "sequestr", "entfuhr", "rapt", "arson", "incendiaire",
                   "incendiario", "sabotage", "sabotaje", "terror", "jihad", "militant", "insurg", "rebel", "bandit",
                   "gang", "cartel", "sicario", "massacre", "masacre", "tuerie", "chacina", "lynch", "fusillade",
                   "shooting", "tiroteo", "tiroteio", "sparatoria", "schiesserei", "strzelanin", "стрельб"]
@@ -465,7 +469,11 @@ VIOLENCE_WORDS += langs.words("dead")
 _VIOLENCE_RE = _word_re(VIOLENCE_WORDS)
 _MASS_RE = _word_re(MASS_WORDS)
 _PUBLIC_TARGET_RE = _word_re(PUBLIC_TARGET_WORDS)
-ARMED_GROUP_WORDS += ["gängen", "gängkonflikt", "bandekonflikt", "'yan bindiga", "waasi", "magaidi", "banditi"]
+ARMED_GROUP_WORDS += ["gängen", "gängkonflikt", "bandekonflikt", "'yan bindiga", "waasi", "magaidi", "banditi",
+                      # v0.170 : groupes séparatistes armés du Cameroun anglophone ; « séparatistes » seul reste
+                      # ambigu (manifestations catalanes, partis) et n'est compté comme groupe armé qu'avec « combattants »
+                      "amba boys", "amba fighters", "ambazonia", "separatist fighters", "armed separatists",
+                      "separatistes armes", "combattants separatistes"]
 _ARMED_GROUP_RE = _word_re(ARMED_GROUP_WORDS)
 _AFTERMATH_RE = _word_re(AFTERMATH_WORDS)
 _THREAT_RE = _word_re(THREAT_WORDS)
@@ -503,6 +511,13 @@ _DEAD_TOLL_RE = re.compile(r"(?<!\w)(\d{1,4}|" + "|".join(norm(w) for w in _NUM_
                            r"morti|tote|olu|fallecidos|کشته|" + _LANG_DEAD + ")", re.I)
 
 
+# chinois (v0.170) : « 已造成5人死亡 », « 12名矿工遇难 », « 3人受伤 » (chiffres arabes ; 1 à 4 sinogrammes entre le
+# nombre et le verbe : 人, 名, 名矿工…). Les années (« 2026年 ») ne sont pas des bilans.
+_ZH_DEAD = "死亡|遇难|遇難|身亡|丧生|喪生|罹难|罹難"
+_ZH_TOLL_RE = re.compile(r"(\d{1,5})\s*(?:人|名|位)[\u3400-\u9fff]{0,3}?(?:" + _ZH_DEAD + "|受伤|受傷|伤亡|傷亡)")
+_ZH_DEAD_RE = re.compile(r"(\d{1,5})\s*(?:人|名|位)[\u3400-\u9fff]{0,3}?(?:" + _ZH_DEAD + ")")
+
+
 _BOTH_RE = re.compile(r"(?:muert[oa]s?|killed|dead|mort|tue)\W+(?:\w+\W+){0,2}?(?:herid[oa]s?|lesionad[oa]s?|injured|wounded|blesse)")
 
 
@@ -522,6 +537,8 @@ def casualty_toll(t, dead_only=False):
         if 1900 <= n <= 2100:  # une année, pas un bilan
             continue
         best = max(best, n)
+    for m in (_ZH_DEAD_RE if dead_only else _ZH_TOLL_RE).finditer(t):   # chinois (v0.170)
+        best = max(best, int(m.group(1)))
     if not dead_only:   # « un muerto y dos heridos » : morts et blessés s'additionnent
         best = max(best, sum(_NUM_NORM.get(m.group(1), 0) if not m.group(1).isdigit() else
                              (0 if 1900 <= int(m.group(1)) <= 2100 else int(m.group(1))) for m in _TOLL_RE.finditer(t)))
@@ -597,7 +614,8 @@ _LOCAL_POLITICS_RE = _word_re(["municipal", "municipales", "maire", "mayor", "al
                                "high court", "supreme court", "cour supreme", "cour d'appel"])
 _INDUSTRIAL_RE = _word_re(["plant", "planta", "usine", "factory", "fabrica", "refinery", "raffinerie", "refineria", "mine$",
                            "pipeline", "gazoduc", "oleoduc", "depot", "entrepot", "warehouse", "chemical", "chimique",
-                           "quimica", "port$", "terminal", "power station", "centrale"])
+                           "quimica", "port$", "terminal", "power station", "centrale",
+                           "化工", "工厂", "工廠", "煤矿", "煤礦", "矿井", "礦井", "厂房", "廠房", "仓库", "倉庫"])   # chinois (v0.170)
 _INFRA_IMPACT_RE = _word_re(["blackout", "power outage", "panne", "coupure", "apagon", "apagao", "stromausfall", "closed",
                              "ferme", "cerrado", "shutdown", "derail", "deraill", "descarril", "plane crash", "crash d'avion",
                              "dam$", "barrage", "pipeline", "gazoduc", "internet", "traffic", "trafic", "disrupt", "perturb"])
@@ -664,7 +682,8 @@ _ARREST_RE = _word_re(ARREST_WORDS)
 FRESH_WORDS = ["killed", "kills", "kill", "dead", "dies", "died", "wounded", "injured", "injures", "tue", "tues", "tuee",
                "tuees", "morts", "mort", "blesse", "blesses", "blessee", "muere", "murio", "mueren", "muertos", "muerto",
                "heridos", "herido", "asesinad", "mortos", "morto", "feridos", "ferito", "feriti", "morti", "tote",
-               "verletzt", "verletzte", "olu", "yarali", "tewas", "luka"]
+               "verletzt", "verletzte", "olu", "yarali", "tewas", "luka",
+               "死亡", "遇难", "遇難", "身亡", "丧生", "喪生", "罹难", "罹難", "受伤", "受傷"]   # chinois (v0.170)
 FRESH_WORDS += langs.words("dead")
 _FRESH_RE = _word_re(FRESH_WORDS)
 FOILED_WORDS = ["dejoue", "dejouee", "dejoues", "foil", "foiled", "foils", "thwart", "thwarted", "thwarts", "frustra ",
@@ -1456,7 +1475,8 @@ def classify(title):
     if _ESC_RE.search(t):
         sev += 1
     deaths = [int(m.group(1)) for m in DEATH_RE.finditer(title)] + \
-             [int(m.group(1)) for m in KILLS_RE.finditer(title)]
+             [int(m.group(1)) for m in KILLS_RE.finditer(title)] + \
+             [int(m.group(1)) for m in _ZH_DEAD_RE.finditer(title)]   # chinois (v0.170)
     if deaths:
         d = max(deaths)
         sev = max(sev, 4 if d >= 50 else 3 if d >= 10 else 2)

@@ -322,6 +322,38 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Cameroun et Chine (v0.170, séance autonome du 22/12, 2 h 36)
+
+Suite de la couverture pilotée du 21/12 : 4e et 5e pays du tableau de couverture du 20/12 (le tableau du jour n'a
+pas pu être lu : adresse angor.fr refusée à la séance). Le **Cameroun** n'avait aucune source propre (seulement 17
+médias via Google News) ; la **Chine** n'avait que des requêtes Google News. 9 flux RSS ajoutés au connecteur
+générique `rss` (robots.txt toujours respecté, `filter: security`, `max_items: 40`, le pays cité dans le titre
+l'emporte sur le pays par défaut).
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `mimi_mefo` | CM | `mimimefoinfos.com/feed/` (Buea, crise anglophone) | C | adresse WordPress, articles récents trouvés |
+| `cna_cameroon` | CM | `cameroonnewsagency.com/feed/` (agence privée anglophone) | C | adresse répertoriée par Feedspot |
+| `journal_du_cameroun` | CM | `fr.journalducameroun.com/feed/` | C | adresse répertoriée par Feedspot |
+| `lebledparle_en` | CM | `lebledparle.com/en/feed/` (édition anglaise) | C | adresse répertoriée par Feedspot |
+| `china_digital_times` | CN | `chinadigitaltimes.net/feed/` (UC Berkeley, incidents censurés) | B | adresse répertoriée par Feedspot |
+| `sixth_tone` | CN | `www.sixthtone.com/rss/index.xml` (groupe public de Shanghai) | D | adresse répertoriée par Feedspot |
+| `bbc_zhongwen` | — | `feeds.bbci.co.uk/zhongwen/trad/rss.xml` (chinois traditionnel) | B | flux actif le 22/12 |
+| `rfi_cn` | — | `www.rfi.fr/cn/rss` | B | flux actif le 22/12 |
+| `hkfp` | HK | `hongkongfp.com/feed/` (Hong Kong et Chine continentale) | B | flux actif en 11/2026 |
+
+`bbc_zhongwen` et `rfi_cn` n'ont pas de pays par défaut : ces services couvrent aussi le reste du monde, seul le pays
+cité dans le titre compte. Licence : titre, lien et chapeau du flux public, cités avec attribution, jamais le texte des
+articles. Familles : sécurité, terrorisme, troubles, criminalité, santé, accidents industriels (selon le tri) ; preuves
+pour les blocs `verification` des chaînes mondiales à mots (violence armée, troubles, épidémies) dans ces pays.
+**Tri de la presse** : la crise du Nord-Ouest et du Sud-Ouest se lit désormais (« Separatist fighters », « Amba
+boys », « Ambazonia », « abduct ») sans prendre « Catalan separatists rally » pour un conflit armé ; en chinois, les
+morts et blessés (死亡, 遇难, 身亡, 受伤…) et les bilans en chiffres (« 5人死亡 », « 12名矿工遇难 ») font entrer les
+explosions d'usines et de mines sur la carte, avec la gravité du bilan ; une explosion de gaz domestique sans victime
+ou des pétards restent dehors. **À vérifier sur le PC** : `python collecte.py --only mimi_mefo` (de même pour les 8
+autres), puis dans « État des sources » que chaque flux répond ; un flux en échec part dans « À réparer ou désactiver »
+(veille des sources) et sera traité par la séance suivante.
+
 ## Couverture pilotée : Iran, Mali, Burkina Faso (v0.168, séance autonome du 21/12, 12 h 36)
 
 Tableau de couverture du 20/12 (`data/couverture.js`, lu pour la première fois par une séance) : les 3 pays suivis

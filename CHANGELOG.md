@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.170 – Sources : couverture pilotée du Cameroun et de la Chine ; crise anglophone et chinois mieux lus
+
+**Utilisateur.** Le Cameroun et la Chine, 4e et 5e pays suivis les moins couverts, reçoivent 9 flux d'information directs : Cameroun (Mimi Mefo Info, Cameroon News Agency, Journal du Cameroun, Le Bled Parle en anglais), Chine (China Digital Times, Sixth Tone, BBC News 中文, RFI 中文) et Hong Kong (Hong Kong Free Press). Les attaques des séparatistes armés du Nord-Ouest et du Sud-Ouest du Cameroun (« Separatist fighters kill… », « Amba fighters abduct 10 students ») entrent désormais sur la carte ; une manifestation séparatiste en Catalogne reste une manifestation. Les titres en chinois sont mieux compris : morts, blessés et bilans chiffrés (« 12名矿工遇难 ») font entrer les explosions d'usines et de mines, avec la gravité du bilan.
+
+**Développeur.** config/sources.json : 9 sources `rss` (`mimi_mefo`, `cna_cameroon`, `journal_du_cameroun`, `lebledparle_en`, `china_digital_times`, `sixth_tone`, `bbc_zhongwen`, `rfi_cn`, `hkfp` ; `filter: security`, `max_items: 40`, cotations B, C ou D). veille/press.py : « separatist », « amba boys/fighters », « ambazonia » dans `armed_conflict` et `ARMED_GROUP_WORDS` (« séparatistes » seul n'est pas un groupe armé) ; « abduct » dans `VIOLENCE_WORDS` ; chinois dans `VIOLENCE_WORDS`, `FRESH_WORDS`, `ACCIDENT_WORDS`, `FIREWORK_WORDS`, `_INDUSTRIAL_RE` ; bilans chinois `_ZH_TOLL_RE` / `_ZH_DEAD_RE` (casualty_toll, gravité). Registre des licences régénéré ; tools/risk_workbook_en.json (9 licences) ; doc/CONNECTEURS.md, doc/A_FAIRE_CLAUDE.md. Test test_couverture_cameroun_chine_v0170.py.
+
 ## v0.169 – Pré-alertes : carte de la zone, des indices et de leur rayon
 
 **Utilisateur.** Les pré-alertes ont aussi leur carte : dans le bloc « Ce qui est anticipé », la zone de la pré-alerte (pays teintés), les indices localisés avec leur rayon (lieu exact ≈ 3 km, ville ≈ 15 km, région ≈ 60 km) et les points des chaînes de risque. Jusqu'ici, seules les alertes événements et les alertes près des sites en avaient une.
