@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.179 – Fausses pré-alertes de télécoms : la cause est supprimée
+
+**Utilisateur.** Fin des fausses pré-alertes « panne de téléphonie ». Les alertes envoyées par Angor étaient recomptées comme des signaux internes et ajoutées à toutes les zones du monde ; ce n'est plus le cas. Une pré-alerte demande désormais au moins deux faits distincts venant de deux sources différentes. Les scénarios « baisse de nos moyens » ne regardent que les pays où travaillent vos équipes (France par défaut, réglable dans Réglages → Organisation & e-mails), et le seuil du scénario téléphonie passe de 4 à 5. Les micro-coupures d'Internet mesurées par IODA sont écartées : neuf sur dix étaient du bruit.
+
+**Développeur.** Moteur : signaux « Alerte Angor » exclus d'`indices()`, `independent()` (deux faits, deux sources), `opts.base` pour `effect: capacite`, `MIN_THRESHOLD`. Robot et page transmettent `settings.base_countries`. IODA : `min_score` 1 000 → 10 000, gravité 3 à partir de 50 000 (la durée seule ne compte plus), pays instable (≥ 4 coupures en 3 jours) plafonné à 2, départ simultané dans 8 pays écarté ; fiches en mémoire sous le seuil retirées (`ioda.noise`). Seuils tirés de 756 fiches réelles. Test : l'e-mail de Saint-Marin du 22/12 rejoué.
+
 ## v0.178 – Parcours d'usage testés à chaque envoi, relecture en un double-clic
 
 **Utilisateur.** Pour mesurer la fiabilité du tri, il suffit maintenant de double-cliquer sur relire.bat : le classeur des 100 fiches s'ouvre ; une fois corrigé, glissez-le sur le même fichier pour l'importer. Rien d'autre ne change à l'écran.

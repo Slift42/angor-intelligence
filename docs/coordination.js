@@ -164,7 +164,7 @@
   async function renderAntic() {
     if (!window.AngorAnticipation) { $('#body').innerHTML = '<div class="card"><p>Module d\'anticipation absent.</p></div>'; return; }
     if (AN.loaded !== S.org.id) { $('#body').innerHTML = '<div class="card"><p class="hint">Calcul des scénarios…</p></div>'; try { await loadAntic(); } catch (e) { msg(e.message); } }
-    const xs = anticIndices(), opts = { desks: S.desks.filter(d => d.active), kpi: AN.kpi, learned: AN.learned, levers: AN.levers };
+    const xs = anticIndices(), opts = { desks: S.desks.filter(d => d.active), kpi: AN.kpi, learned: AN.learned, levers: AN.levers, base: settings().base_countries || [] };
     const res = AN.patterns.map(p => window.AngorAnticipation.evaluate(p, xs, opts)).sort((a, b) => (b.score / b.threshold) - (a.score / a.threshold));
     // un signal d'anticipation par zone et par scénario, ou par famille (même scénario : scénario type et scénario composé)
     // v0.173 : un signal ouvert ne couvre que sa zone (300 km, ou le pays) ; zone encore à annoncer, sinon le signal qui couvre

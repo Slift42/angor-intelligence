@@ -146,7 +146,7 @@ const A = require(process.argv[1]); const H = 3600000, now = Date.parse('2026-12
 const desks = [{ id: 'd2', code: 'AUTO', name: 'Auto', base_capacity: 80 }];
 const kpi = []; for (let t = now - 7 * 24 * H; t <= now; t += H / 2) kpi.push({ desk_id: 'd2', at: iso(t), incoming: 60 });
 const xs = A.indices({ watch: ['FR'], desks, kpi, signals: [{ id: 's', status: 'watch', nature: 'fait', created_at: iso(now - H), title: 'Panne de la téléphonie (SVI)', source: 'Superviseur' }],
-  data: { news: [{ id: 'n', title: 'Panne géante chez un opérateur', category: 'infrastructure', date: iso(now - H), country: 'FR' }] } }, now);
+  data: { events: [{ id: 'e', title: 'Panne nationale du réseau Orange', category: 'infrastructure', severity: 3, date: iso(now - H), country: 'FR', source: 'Press' }], news: [{ id: 'n', title: 'Panne géante chez un opérateur', category: 'infrastructure', date: iso(now - H), country: 'FR' }] } }, now);
 const r = A.evaluate(A.DEFAULT_PATTERNS.find(p => p.code === 'CAPA_TEL'), xs, { desks, kpi }, now), i = r.impacts[0];
 console.log(JSON.stringify({ level: r.level, kinds: xs.map(x => x.origin + ':' + x.kind), effect: i.effect, peak: i.peak, cap: i.capacity, gap: i.gap }));
 """
