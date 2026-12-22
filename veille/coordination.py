@@ -103,7 +103,7 @@ def _calendar(agenda_events):
 
 
 def _data(payload):
-    keep_e = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "tags",
+    keep_e = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "tags", "sources",
               "lat", "lon", "precision", "admiralty")   # v0.172 : zone et force des indices, carte de l'e-mail (oubliés en v0.169)
     keep_n = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "lat", "lon", "precision")
     return {"events": [{k: e[k] for k in keep_e if k in e} for e in payload.get("events", [])],
@@ -752,7 +752,7 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
                 measured = []
             results = evaluate({"now": _iso(now), "data": data, "calendar": cal, "watch": effective_watch(st, desks),
                                 "signals": signals, "desks": desks, "kpi": kpi, "patterns": patterns, "learned": learned, "measured": measured,
-                                "levers": levers, "chains": chains}, node=node)
+                                "levers": levers, "chains": chains, "base": st.get("base_countries") or []}, node=node)
         except Exception as exc:
             log(f"  Coordination « {org['name']} » : évaluation impossible ({type(exc).__name__}: {redact(str(exc))[:160]})")
             continue

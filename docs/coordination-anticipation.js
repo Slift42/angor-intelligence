@@ -51,6 +51,7 @@
       if (prevision ? at < now - 24 * H : at < now - 24 * H || at > now + H) continue;
       push({ origin: 'event', kind: prevision ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(e) : e.title_fr || e.title, source: e.source || 'Angor',
         category: e.category, severity: +e.severity || 1, country: e.country, place: e.place, ref: e.id,
+        outlets: [...new Set((e.sources || []).map(s => s.site || s.name).filter(Boolean))],
         lat: e.lat, lon: e.lon, precision: e.precision, admiralty: e.admiralty });   // v0.169 : position, pour la carte de la pré-alerte
     }
     for (const n of D.news || []) {
@@ -71,6 +72,9 @@
     }
     for (const s of input.signals || []) {
       if (!['new', 'watch', 'qualified'].includes(s.status) || String(s.source || '').startsWith('Anticipation')) continue;
+      // v0.179 : une « Alerte Angor » est déjà un événement de la carte ; la recompter comme signal interne, sans lieu, l'ajoutait à
+      // toutes les zones du monde (22/12 : 11 pré-alertes « panne téléphonie », de Saint-Marin au Turkménistan)
+      if (s.source === 'Alerte Angor' || (s.evidence && s.evidence.event_id)) continue;
       const prevision = s.nature === 'prevision';
       const at = ts(prevision && s.expected_at ? s.expected_at : s.created_at);
       if (at == null || (!prevision && at < now - 24 * H)) continue;
@@ -141,6 +145,19 @@
      B. FORCE DE L'INDICE. Le poids du scénario est multiplié par une force de 0,3 à 1,3 : fiabilité de la source et
         crédibilité (cotation de l'Amirauté), gravité, nombre d'incidents (ou de médias différents pour l'actualité).
         Un seul indicateur, même très fort, ne déclenche jamais seul un scénario qui en demande plusieurs. */
+  /* v0.179, C. INDICES INDÉPENDANTS. Un même fait, ou une seule et même source, ne compte pas deux fois : la pré-alerte demande au
+     moins deux faits distincts venant de deux sources différentes. D. CAPACITÉ. Un scénario « baisse de nos moyens » ne lit que
+     les pays où travaillent les équipes (opts.base, France par défaut) : une panne à Saint-Marin ne coupe pas nos téléphones.
+     E. SEUIL PLANCHER par scénario, quel que soit le réglage. */
+  const MIN_THRESHOLD = { CAPA_TEL: 5 };
+  const outletsOf = x => x.outlets && x.outlets.length ? x.outlets : [x.origin === 'signal' ? 'interne' : x.origin === 'kpi' ? 'kpi' : x.source];
+  function independent(all) {
+    // trois faits par source suffisent à trancher (des milliers de fiches routières partagent la même source)
+    const lists = all.map(m => { const n = {}; return m.filter(x => { const k = outletsOf(x).join('|'); n[k] = (n[k] || 0) + 1; return n[k] <= 3; }); });
+    for (let a = 0; a < lists.length; a++) for (let b = a + 1; b < lists.length; b++) for (const x of lists[a]) for (const y of lists[b])
+      if ((x.ref || x.label) !== (y.ref || y.label) && (outletsOf(x).some(o => !outletsOf(y).includes(o)) || outletsOf(y).some(o => !outletsOf(x).includes(o)))) return true;
+    return false;
+  }
   const ZONE_KM = 300, FORCE_MAX = 1.3;
   const REL = { A: 1, B: 1, C: 0.8, D: 0.6, E: 0.4, F: 0.4 }, CRED = { 4: 0.9, 5: 0.5 };
   const PLACELESS = ['signal', 'kpi'];
@@ -207,8 +224,9 @@
   }
   function evaluate(pattern, all, opts, now) {
     now = now || Date.now(); opts = opts || {};
-    const win = (pattern.window_h || 48) * H, thr = +pattern.threshold || 4;
-    const pool = all.filter(x => x.kind === 'fait' ? x.at >= now - 24 * H : x.at <= now + win && x.at >= now - 24 * H);
+    const win = (pattern.window_h || 48) * H, thr = Math.max(+pattern.threshold || 4, MIN_THRESHOLD[pattern.code] || 0);
+    const base = pattern.effect === 'capacite' ? new Set(opts.base && opts.base.length ? opts.base : ['FR']) : null;
+    const pool = (base ? all.filter(x => placeless(x) || base.has(x.country)).map(x => Object.assign({}, x, { scope: 'watch' })) : all).filter(x => x.kind === 'fait' ? x.at >= now - 24 * H : x.at <= now + win && x.at >= now - 24 * H);
     const found = (pattern.indicators || []).map(ind => pool.filter(x => matches(ind, x, opts.desks)));
     const score = z => {
       const hits = [];
@@ -220,7 +238,7 @@
           items: items.slice(0, 5), more: Math.max(0, items.length - 5) });
       });
       const s = Math.round(hits.reduce((a, h) => a + h.points, 0) * 10) / 10;
-      const enough = hits.length > 1 || (hits.length === 1 && hits[0].weight >= thr);
+      const enough = s >= thr && (hits.length > 1 && independent(found.map(m => m.filter(x => inZone(z, x))).filter(m => m.length))) || (hits.length === 1 && hits[0].weight >= thr);
       // tient-elle par des indices localisés (au moins deux, ou le seul qu'elle ait) ?
       const near = found.filter(m => m.some(x => !placeless(x) && precise(x) && inZone(z, x))).length;
       return { country: z.country, lat: z.lat, lon: z.lon, local: near >= Math.min(2, hits.length), score: s, level: s >= thr && enough ? 'alert' : s >= thr / 2 ? 'watch' : 'calm', hits };

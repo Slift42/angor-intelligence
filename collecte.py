@@ -21,7 +21,7 @@ from datetime import datetime, timedelta, timezone
 from veille import (__version__, accounts, agenda, ai, analyste, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, foresight, geoloc, indicators, jeu_test, legal, notify, providers, robots,
                     hotspots, practical, press, profiles, reports, transport,
                     publish, pulse, quality, relecture, risk, risk_history, seuils, alertes_sites, source_watch, triage, vault, webhooks)
-from veille.connectors import REGISTRY, Context
+from veille.connectors import REGISTRY, Context, ioda
 from veille.dedupe import dedupe
 from veille.geo import Countries, distance_to
 from veille.http import AuthMissing
@@ -290,6 +290,7 @@ def main():
         log(f"✘ Contrôle d'entrée : {a} – flux devenu hors sujet ou règle trop stricte, à revoir")
     new_events = [e for e in new_events if e["triage"]["status"] != "invalid"]   # fiche inutilisable : pas en mémoire
 
+    store["events"] = {k: v for k, v in store["events"].items() if not ioda.noise(v)}   # v0.179 : coupures sous le nouveau seuil
     for prefix in ctx.purge:
         store["events"] = {k: v for k, v in store["events"].items() if not k.startswith(prefix)}
     publish.merge(store, new_events, ctx.news + press_news, now, settings.get("retention_days", 95),

@@ -181,6 +181,8 @@
       <fieldset class="sec"><legend>${ic('plan')}<span>Anticipation automatique et e-mails</span></legend>
         <label class="desks sw"><input type="checkbox" role="switch" id="o-auto" ${st.auto_anticipation ? 'checked' : ''}> Anticipation automatique</label>
         <p class="hint" style="margin:4px 0">Toutes les 30 minutes, le robot d'Angor évalue les scénarios (Réglages, onglet Scénarios & plan de réponse). En cas de pré-alerte, il crée un signal d'anticipation (état B, une seule fois par scénario et par horizon) et l'envoie par e-mail aux listes ci-dessous. Rien n'est créé tant que la case n'est pas cochée.</p>
+        <div class="fz">${multiZones('o-base', 'Pays où travaillent vos équipes (France si vide)', [], st.base_countries || [])}</div>
+        <p class="hint" style="margin:4px 0">Les scénarios « baisse de nos moyens » (panne de téléphonie, grève des transports, épidémie…) ne regardent que ces pays.</p>
         <label class="desks sw"><input type="checkbox" role="switch" id="o-monthly" ${st.monthly_review ? 'checked' : ''}> Bilan mensuel par e-mail</label>
         <p class="hint" style="margin:4px 0">Au début de chaque mois, chaque liste reçoit le bilan du mois écoulé : alertes envoyées, réponses, pertinence, risques les plus fréquents et réglages à revoir.</p>
         <div class="dk-mails"><label class="f" style="margin:0">Liste de diffusion générale (une adresse par ligne)<textarea class="i" id="o-mails" rows="3" placeholder="cellule.crise@exemple.fr">${esc((st.alert_emails || []).join('\n'))}</textarea></label>
@@ -215,7 +217,7 @@
       const fam = $('#o-fam').value.split('\n').map(s => s.trim()).filter(Boolean);
       const zr = zonesChecked(document, 'o-zones'), countries = zoneCountries(zr);   // v0.141 : régions + pays, développés pour le robot
       const settings = Object.assign({}, st, { families: fam, chat_notice: $('#o-notice').value.trim(), watch_countries: countries.length ? countries : ['FR'], watch_regions: zr.regions, watch_countries_pick: zr.countries, watch_min_severity: +$('#o-sev').value,
-        auto_anticipation: $('#o-auto').checked, monthly_review: $('#o-monthly').checked, alert_emails: emails($('#o-mails').value), alert_lang: $('#o-lang').value });   // listes des plateaux : fenêtre Plateau (v0.126)
+        auto_anticipation: $('#o-auto').checked, monthly_review: $('#o-monthly').checked, base_countries: zoneCountries(zonesChecked(document, 'o-base')), alert_emails: emails($('#o-mails').value), alert_lang: $('#o-lang').value });   // listes des plateaux : fenêtre Plateau (v0.126)
       const bad = [...document.querySelectorAll('#o-mails')].reduce((n, t) => n + t.value.split(/[\s,;]+/).filter(x => x && !MAIL.test(x)).length, 0);
       $('#o-mails-msg').textContent = bad ? `${bad} adresse(s) non valable(s) ignorée(s).` : '';
       act(ev.submitter, () => A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { name: $('#o-name').value.trim(), case_prefix: $('#o-prefix').value.trim().toUpperCase(), settings } }), 'Enregistré.');
@@ -224,6 +226,7 @@
       body: { settings: Object.assign({}, S.org.settings || {}, { test_email_at: new Date().toISOString() }) } }),
       'Essai demandé : le robot l\'enverra à son prochain passage (30 minutes au plus). Rechargez la page ensuite pour voir le résultat.');
     bindZones(document, 'o-zones', 'France seulement');
+    bindZones(document, 'o-base', 'France seulement');
     if (window.AngorFlow) window.AngorFlow.savebar($('#f-o'), () => render());   // v0.145
     bindShares();
     $('#seed').onclick = ev => { let r; act(ev.target, async () => { r = await A.rpc('ops_seed_org', { p_org: S.org.id }); }).then(() => r && msg(r, 'ok')); };

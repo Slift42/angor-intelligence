@@ -18,7 +18,7 @@ process.stdin.on('end', () => {
     desks: inp.desks || [], kpi: inp.kpi || [], chains: inp.chains || null }, now);
   // v0.73 : hausses mesurées par le bilan des anticipations (inp.measured = signaux d'anticipation avec evidence.outcome)
   const learned = A.mergeLearned(inp.learned || [], inp.measured || [], inp.desks || []);
-  const opts = { desks: inp.desks || [], kpi: inp.kpi || [], learned, levers: inp.levers || [] };
+  const opts = { desks: inp.desks || [], kpi: inp.kpi || [], learned, levers: inp.levers || [], base: inp.base || [] };
   const chainOf = c => c ? { code: c.chain, level: c.chain_level, why: c.why, exposition: c.exposition } : null;
   const hitsOf = hits => hits.map(h => ({ label: h.label, weight: h.weight, force: h.force, points: h.points, n: h.n, more: h.more,
     items: h.items.map(x => Object.assign({ kind: x.kind, source: x.source, label: String(x.label).slice(0, 200), at: new Date(x.at).toISOString(),

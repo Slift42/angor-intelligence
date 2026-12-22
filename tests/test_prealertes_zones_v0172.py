@@ -13,7 +13,7 @@ pytestmark = pytest.mark.skipif(not shutil.which("node"), reason="node absent")
 
 def ev(i, cat, country, lat=None, lon=None, sev=2, adm="A1", title="x", precision="city", source="Press", **k):
     return {"id": i, "source": source, "title": title, "category": cat, "severity": sev, "country": country, "lat": lat, "lon": lon,
-            "precision": precision, "admiralty": adm, "date": C._iso(NOW - timedelta(hours=2)), **k}
+            "precision": precision, "admiralty": adm, "sources": [{"name": f"média {i}"}], "date": C._iso(NOW - timedelta(hours=2)), **k}
 
 
 def ind(cat, weight, **k):
