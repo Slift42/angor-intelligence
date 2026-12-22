@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.180 – Pré-alertes vérifiables : faits, sources et carte zoomable
+
+**Utilisateur.** Les e-mails de pré-alerte sont factuels et vérifiables. Pour chaque indicateur : combien de faits, quand, où, quelles sources, puis chaque fait avec sa date, sa cotation et le lien vers sa source ; l'extrait et le motif sont en info-bulle. Le score est expliqué (« 1,3 fois le seuil de déclenchement ») et n'apparaît plus comme une note « 5,3 / 4 ». La carte de l'e-mail montre villes, pays et une vignette de situation ; un clic ouvre une page de preuves avec une carte zoomable, le calcul du score et toutes les sources. Plus d'avalanche : au-delà de deux zones pour un scénario, un seul e-mail ; après trois e-mails du même scénario en 24 h, seules les intensités fortes partent.
+
+**Développeur.** docs/prealerte.html et prealerte.js (lecture seule, droits de la base). Moteur : preuves enrichies (url, lieu, cotation, médias, extrait, `matchedWord`). Robot : `evidence_lines()`, `proof_url()`, `mailable()` (MAX_PER_DAY), `notify_zones()` (MAX_SEPARATE) remplace `notify_lists()` ; Telegram reste sans lien d'article. Mini-carte : `_references()`, `_inset()`, vue deux fois plus serrée. Carte cliquable aussi dans les alertes événements et de sites. Une messagerie n'exécutant aucun programme, la carte zoomable ne peut pas être dans l'e-mail lui-même. Tests : tests/test_preuves_v0180.py et parcours d'usage.
+
 ## v0.179 – Fausses pré-alertes de télécoms : la cause est supprimée
 
 **Utilisateur.** Fin des fausses pré-alertes « panne de téléphonie ». Les alertes envoyées par Angor étaient recomptées comme des signaux internes et ajoutées à toutes les zones du monde ; ce n'est plus le cas. Une pré-alerte demande désormais au moins deux faits distincts venant de deux sources différentes. Les scénarios « baisse de nos moyens » ne regardent que les pays où travaillent vos équipes (France par défaut, réglable dans Réglages → Organisation & e-mails), et le seuil du scénario téléphonie passe de 4 à 5. Les micro-coupures d'Internet mesurées par IODA sont écartées : neuf sur dix étaient du bruit.

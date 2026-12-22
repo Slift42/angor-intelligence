@@ -19,3 +19,6 @@
 .inc-foot { font-size: 12px; color: var(--muted); text-align: center; }
 .inc-empty { text-align: center; padding: 40px 20px; }
 @media (max-width: 560px) { .inc-kv { grid-template-columns: 1fr; gap: 2px 0; } .inc-kv dd { margin-bottom: 8px; } .inc-card { padding: 18px 16px; } .inc-card h1 { font-size: 23px; } }
+.pr-facts { list-style: none; padding: 0; display: grid; gap: 14px; }
+.pr-facts li { border-left: 3px solid var(--line); padding-left: 12px; font-size: 14px; line-height: 1.5; }
+.pr-facts .adm { display: inline-block; padding: 0 6px; border-radius: 5px; background: #14171C; color: #fff; font: 600 12px var(--mono); }

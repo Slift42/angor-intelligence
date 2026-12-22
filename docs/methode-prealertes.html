@@ -8,8 +8,8 @@
 <meta name="description" content="Comment Angor passe de ce qu'il observe à une pré-alerte et à une estimation d'impact pour chaque plateau.">
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="report.css?v=518d0318">
-<link rel="stylesheet" href="brand.css?v=583314a5">
-<link rel="stylesheet" href="incident.css?v=51b2bff2">
+<link rel="stylesheet" href="brand.css?v=ca0b735c">
+<link rel="stylesheet" href="incident.css?v=26eb871f">
 <style>
   .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 6px 0 4px; }
   .step { border: 1px solid var(--line); border-top: 4px solid; border-radius: 10px; padding: 12px; background: #fff; position: relative; }
@@ -68,12 +68,18 @@
     <ul data-l="fr">
       <li><b>Même zone.</b> Deux indices localisés comptent ensemble s'ils sont à moins de 300 km l'un de l'autre, frontière comprise. Un indice connu au pays près (jour férié, actualité, vigilance nationale) vaut pour tout ce pays. Un signal interne ou une hausse d'appels d'un plateau n'a pas de lieu : il renforce chaque zone.</li>
       <li><b>Force de l'indice (0,3 à 1,3).</b> Elle dépend de la fiabilité de la source et de la crédibilité de l'information (cotation de l'Amirauté), de la gravité, et du nombre d'incidents ou de médias différents. Une source officielle compte pleinement ; une source peu fiable, à moitié ou moins ; trois incidents distincts, 30 % de plus.</li>
-      <li><b>Jamais un indice seul.</b> Un seul indicateur, même très fort, reste « à surveiller » : il en faut au moins deux qui convergent (sauf si le scénario lui donne, à lui seul, un poids égal au seuil).</li>
+      <li><b>Jamais un indice seul.</b> Un seul indicateur, même très fort, reste « à surveiller » : il en faut au moins deux qui convergent, appuyés sur deux faits distincts venant de deux sources différentes (sauf si le scénario lui donne, à lui seul, un poids égal au seuil).</li>
+      <li><b>Nos moyens.</b> Un scénario « baisse de nos moyens » (téléphonie, grève, épidémie) ne regarde que les pays où travaillent vos équipes.</li>
+      <li><b>Le seuil n'est pas une échelle.</b> Un score de 5,3 pour un seuil de 4 veut dire « 1,3 fois le niveau de déclenchement », pas « 5,3 sur 4 ».</li>
+      <li><b>Pas d'avalanche.</b> Au-delà de deux zones pour un même scénario, un seul e-mail les regroupe ; après trois e-mails du même scénario en 24 h, seules les intensités « fortes » partent encore.</li>
     </ul>
     <ul data-l="en">
       <li><b>Same area.</b> Two located clues count together if they are less than 300 km apart, borders included. A clue known only to country level (public holiday, news item, nationwide warning) applies to that whole country. An internal signal or a rise in a desk's calls has no location: it strengthens every area.</li>
       <li><b>Strength of the clue (0.3 to 1.3).</b> It depends on the reliability of the source and the credibility of the information (Admiralty rating), on severity, and on the number of incidents or of different media. An official source counts in full; an unreliable one, half or less; three separate incidents, 30% more.</li>
-      <li><b>Never a single clue.</b> One indicator alone, however strong, stays “to watch”: at least two must converge (unless the scenario itself gives it a weight equal to the threshold).</li>
+      <li><b>Never a single clue.</b> One indicator alone, however strong, stays “to watch”: at least two must converge, resting on two distinct facts from two different sources (unless the scenario itself gives it a weight equal to the threshold).</li>
+      <li><b>Our capacity.</b> A “drop in our capacity” scenario (telephony, strike, epidemic) only looks at the countries where your teams work.</li>
+      <li><b>The threshold is not a scale.</b> A score of 5.3 for a threshold of 4 means “1.3 times the trigger level”, not “5.3 out of 4”.</li>
+      <li><b>No flood.</b> Beyond two areas for the same scenario, a single email groups them; after three emails for the same scenario in 24 h, only “strong” intensities are still sent.</li>
     </ul>
     <table class="tbl"><thead><tr><th><span data-l="fr">Intensité</span><span data-l="en">Intensity</span></th><th><span data-l="fr">Règle</span><span data-l="en">Rule</span></th></tr></thead><tbody>
       <tr><td><span data-l="fr">à surveiller</span><span data-l="en">to watch</span></td><td><span data-l="fr">score entre la moitié du seuil et le seuil</span><span data-l="en">score between half the threshold and the threshold</span></td></tr>

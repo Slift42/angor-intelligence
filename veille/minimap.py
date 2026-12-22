@@ -2,6 +2,7 @@
 
 Image PNG dessinée par le robot, sans service de tuiles extérieur (rien n'est demandé à un tiers, aucune clé) :
 - fond : frontières simplifiées des pays (docs/data/countries.js, Natural Earth, domaine public), pays de l'événement teinté ;
+- v0.180 : noms des pays, villes, et vignette de situation (la zone vue de loin, avec le cadre de la carte) ;
 - villes de plus de 15 000 habitants pour se repérer (GeoNames, data/geonames/cities15000.txt, CC BY 4.0), si le
   fichier est là ;
 - l'événement (point à la couleur de sa gravité) et le rayon de l'alerte : la zone d'incertitude du lieu (lieu exact,
@@ -98,11 +99,78 @@ def render(e, lang="fr", site=None):
         return None
 
 
+def _references(dr, px, view, busy, lang, zone=(), n=9):
+    """v0.180 : de quoi se situer – noms des pays visibles et villes les plus peuplées, sans chevauchement ni cadre caché."""
+    lon0, lon1, lat0, lat1 = view
+    S, w, h = SCALE, W * SCALE, H * SCALE
+    boxes = [(0, 0, 250 * S, 52 * S), (w - 190 * S, 0, w, 116 * S), (0, h - 34 * S, 180 * S, h), (w - 220 * S, h - 20 * S, w, h)] + [
+        (x - 14 * S, y - 14 * S, x + 14 * S, y + 14 * S) for x, y in busy]
+
+    def free(b):
+        return b[0] > 2 * S and b[2] < w - 2 * S and b[1] > 2 * S and b[3] < h - 2 * S and all(b[2] < c[0] or b[0] > c[2] or b[3] < c[1] or b[1] > c[3] for c in boxes)
+
+    big, small = _font(12 * S, True), _font(10 * S)
+    for it in sorted(_countries().items, key=lambda it: it["iso2"] not in zone):
+        lab, box = it.get("label"), it["bbox"]
+        if not lab or (it["iso2"] not in zone and (box[2] - box[0]) + (box[3] - box[1]) < 1.5):   # micro-États : seulement si concernés
+            continue
+        spots = [(lab[0], lab[1])]
+        bx0, by0, bx1, by1 = it["bbox"]
+        if bx1 > lon0 and bx0 < lon1 and by1 > lat0 and by0 < lat1:   # étiquette hors du cadre : un point du pays qui y est
+            spots += [(p[0], p[1]) for poly in it["polys"] for p in poly[0] if lon0 < p[0] < lon1 and lat0 < p[1] < lat1][::7][:12]
+        for lo, la in spots:
+            if not (lon0 < lo < lon1 and lat0 < la < lat1):
+                continue
+            x, y = px(lo, la)
+            name = str(it.get(f"name_{lang}") or it["name_en"])
+            tw = dr.textlength(name, font=big)
+            x = min(max(x, tw / 2 + 6 * S), w - tw / 2 - 6 * S)
+            b = (x - tw / 2, y - 8 * S, x + tw / 2, y + 8 * S)
+            if free(b):
+                dr.text((b[0], b[1]), name, font=big, fill=(150, 140, 120))
+                boxes.append(b)
+                break
+    drawn = 0
+    for name, cla, clo, _pop in sorted((c for c in _cities() if lon0 < c[2] < lon1 and lat0 < c[1] < lat1), key=lambda c: -c[3])[:60]:
+        x, y = px(clo, cla)
+        b = (x - 4 * S, y - 7 * S, x + 7 * S + dr.textlength(name, font=small), y + 7 * S)
+        if drawn >= n or not free(b):
+            continue
+        dr.ellipse((x - 2.5 * S, y - 2.5 * S, x + 2.5 * S, y + 2.5 * S), fill=INK)
+        dr.text((x + 5 * S, y - 6 * S), name, font=small, fill=INK)
+        boxes.append(b)
+        drawn += 1
+
+
+def _inset(Image, ImageDraw, im, cx, cy, span, zone):
+    """v0.180 : vignette de situation (haut droite) – la même zone vue de loin, avec le cadre de la carte principale."""
+    S, iw, ih = SCALE, 176 * SCALE, 104 * SCALE
+    far = min(max(span * 7, 1500.0), 6000.0)
+    kx = 111.32 * max(math.cos(math.radians(cy)), 0.2)
+    ppk = iw / (2 * far)
+    px = lambda lo, la: ((lo - cx) * kx * ppk + iw / 2, ih / 2 - (la - cy) * 110.57 * ppk)
+    pic = Image.new("RGB", (iw, ih), SEA)
+    dr = ImageDraw.Draw(pic)
+    x0, x1, y0, y1 = cx - far / kx, cx + far / kx, cy - far * ih / iw / 110.57, cy + far * ih / iw / 110.57
+    for it in _countries().items:
+        bx0, by0, bx1, by1 = it["bbox"]
+        if bx1 < x0 or bx0 > x1 or by1 < y0 or by0 > y1:
+            continue
+        for poly in it["polys"]:
+            q = [px(p[0], p[1]) for p in poly[0]]
+            if len(q) > 2:
+                dr.polygon(q, fill=ZONE if it["iso2"] in zone else LAND, outline=BORDER)
+    a, b = max(span * ppk, 5 * S), max(span * H / W * ppk, 4 * S)
+    dr.rectangle((iw / 2 - a, ih / 2 - b, iw / 2 + a, ih / 2 + b), outline=RED, width=2 * S)
+    dr.rectangle((0, 0, iw - 1, ih - 1), outline=(120, 112, 96), width=S)
+    im.paste(pic, (W * S - iw - 8 * S, 8 * S))
+
+
 def _render(Image, ImageDraw, e, lat, lon, lang, site):
     T, S = TXT[lang], SCALE
     r_km = radius_for(e)
     cx, cy = lon, lat
-    span = max(4 * (r_km or 0), 260.0)                           # demi-largeur de la vue (km)
+    span = max(4 * (r_km or 0), 130.0)                           # demi-largeur de la vue (km)
     if site:
         cx, cy = (lon + float(site["lon"])) / 2, (lat + float(site["lat"])) / 2
         d = math.hypot((lon - float(site["lon"])) * 111.32 * math.cos(math.radians(cy)), (lat - float(site["lat"])) * 110.57)
@@ -135,16 +203,9 @@ def _render(Image, ImageDraw, e, lat, lon, lang, site):
                 pts = [px(p[0], p[1]) for p in ring]
                 if len(pts) > 2:
                     dr.polygon(pts, fill=SEA if k else fill, outline=BORDER)
-    # villes de repère : les 5 plus peuplées de la vue, hors du voisinage immédiat du point
-    f_city, f_lab, f_small = _font(11 * S), _font(12 * S, True), _font(10 * S)
+    f_lab, f_small = _font(12 * S, True), _font(10 * S)
     ex, ey = px(lon, lat)
-    cities = sorted((c for c in _cities() if lon0 < c[2] < lon1 and lat0 < c[1] < lat1), key=lambda c: -c[3])[:5]
-    for name, cla, clo, _pop in cities:
-        x, y = px(clo, cla)
-        if math.hypot(x - ex, y - ey) < 46 * S or not (30 * S < y < h - 40 * S):
-            continue
-        dr.ellipse((x - 2.5 * S, y - 2.5 * S, x + 2.5 * S, y + 2.5 * S), fill=MUTED)
-        dr.text((x + 5 * S, y - 7 * S), name, font=f_city, fill=MUTED)
+    _references(dr, px, (lon0, lon1, lat0, lat1), [(ex, ey), (ex + 60 * S, ey - 18 * S), (ex + 110 * S, ey - 18 * S)], lang, {(country or {}).get("iso2")})
     # cercle de vigilance du site (alerte de site)
     if site:
         sx, sy = px(float(site["lon"]), float(site["lat"]))
@@ -188,6 +249,7 @@ def _render(Image, ImageDraw, e, lat, lon, lang, site):
     tw = dr.textlength(cred, font=f_small)
     dr.rectangle((w - tw - 14 * S, h - 18 * S, w, h), fill=(255, 255, 255, 200))
     dr.text((w - tw - 8 * S, h - 16 * S), cred, font=f_small, fill=MUTED)
+    _inset(Image, ImageDraw, im, cx, cy, span, {(country or {}).get("iso2")})
     dr.rectangle((0, 0, w - 1, h - 1), outline=BORDER, width=S)
     buf = BytesIO()
     im.save(buf, "PNG", optimize=True)
@@ -259,7 +321,7 @@ def _render_zone(Image, ImageDraw, r, lang):
     cx, cy = (lon0 + lon1) / 2, (lat0 + lat1) / 2
     kx = 111.32 * math.cos(math.radians(cy))
     w, h = W * S, H * S
-    span = max((lon1 - lon0) * kx / 2 * 1.18, (lat1 - lat0) * 110.57 / 2 * 1.18 * w / h, 260.0)
+    span = max((lon1 - lon0) * kx / 2 * 1.25, (lat1 - lat0) * 110.57 / 2 * 1.25 * w / h, 130.0)
     ppk = w / (2 * span)
     px = lambda lo, la: ((lo - cx) * kx * ppk + w / 2, h / 2 - (la - cy) * 110.57 * ppk)
     vx0, vx1 = cx - span / kx, cx + span / kx
@@ -278,6 +340,7 @@ def _render_zone(Image, ImageDraw, r, lang):
                 if len(q) > 2:
                     dr.polygon(q, fill=SEA if k else fill, outline=BORDER)
     f_small, f_lab = _font(10 * S), _font(11 * S, True)
+    _references(dr, px, (vx0, vx1, vy0, vy1), [px(p[1], p[0]) for p in pts], lang, zs)
     labelled = 0
     for la, lo, rad, name, kind in pts:
         x, y = px(lo, la)
@@ -311,10 +374,11 @@ def _render_zone(Image, ImageDraw, r, lang):
     dr.rectangle((bx - 4 * S, bby - 16 * S, bx + km * ppk + dr.textlength(lab, font=f_small) + 12 * S, bby + 6 * S), fill=(255, 255, 255, 210))
     dr.line((bx, bby, bx + km * ppk, bby), fill=INK, width=2 * S)
     dr.text((bx + km * ppk + 5 * S, bby - 12 * S), lab, font=f_small, fill=INK)
-    cred = T["credit"].split(" · ")[0]
+    cred = T["credit"] if _cities() else T["credit"].split(" · ")[0]
     tw = dr.textlength(cred, font=f_small)
     dr.rectangle((w - tw - 14 * S, h - 18 * S, w, h), fill=(255, 255, 255, 200))
     dr.text((w - tw - 8 * S, h - 16 * S), cred, font=f_small, fill=MUTED)
+    _inset(Image, ImageDraw, im, cx, cy, span, zs)
     dr.rectangle((0, 0, w - 1, h - 1), outline=BORDER, width=S)
     buf = BytesIO()
     im.save(buf, "PNG", optimize=True)
