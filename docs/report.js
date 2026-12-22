@@ -27,10 +27,12 @@
 
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
+  // v0.174 : image introuvable (drapeau, carte officielle) retirée ; gestionnaire unique, les pages interdisent les scripts en ligne
+  document.addEventListener('error', e => { const i = e.target; if (i.matches && i.matches('img.flag, img[data-fig]')) (i.hasAttribute('data-fig') ? i.parentNode : i).remove(); }, true);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (n, s = 16) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ICONS['circle-alert'] || ''}</svg>`;
   const L = (fr, en) => lang === 'fr' ? fr : en;
-  const flag = (iso, w = 40) => iso && iso.length === 2 ? `<img class="flag" src="vendor/flags/${iso.toLowerCase()}.svg" alt="" loading="lazy" onerror="this.remove()">` : '';
+  const flag = (iso, w = 40) => iso && iso.length === 2 ? `<img class="flag" src="vendor/flags/${iso.toLowerCase()}.svg" alt="" loading="lazy">` : '';
   const RC = { 0: '#C9C1B1', 1: '#6E9F86', 2: '#B5B35A', 3: '#D9A441', 4: '#C66A28', 5: '#A93A2E' };
   const SEV = { 1: '#6F9F98', 2: '#C9A03A', 3: '#C66A28', 4: '#8E1F1F' };
   const MIN_COLORS = { 1: '#3C7A57', 2: '#C9A03A', 3: '#C66A28', 4: '#A8322A' };
@@ -527,7 +529,7 @@
       ${a && (a.excerpt || []).length ? `<h3>${icon('landmark', 13)} ${esc(L('France — Conseils aux voyageurs (extraits « Sécurité »)', 'France — Travel advice (security excerpts)'))}</h3><blockquote class="quote">${a.excerpt.map(x => `<p>« ${tx(x, 'fr')} »</p>`).join('')}<footer>${esc(L('Extraits du site diplomatie.gouv.fr — la page officielle fait foi.', 'Excerpts from diplomatie.gouv.fr — the official page prevails.'))} <a href="${esc(a.url)}">diplomatie.gouv.fr</a></footer></blockquote>` : ''}
       ${fc && (fc.parts || {}).warnings && fc.parts.warnings.length ? `<h3>${icon('landmark', 13)} ${esc(L('Royaume-Uni — Avertissements du FCDO', 'United Kingdom — FCDO warnings'))}</h3>${fcdoHtml(fc.parts.warnings)}` : ''}
       ${transportHtml(r)}
-      ${maps.length ? `<h3>${icon('map', 13)} ${esc(L('Cartes officielles des zones', 'Official zone maps'))}</h3><div class="maps">${maps.map(([u, s]) => `<figure><img src="${esc(u)}" alt="${esc(s)}" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"><figcaption>${esc(L('Carte officielle', 'Official map'))} ${esc(s)}</figcaption></figure>`).join('')}</div>` : ''}`);
+      ${maps.length ? `<h3>${icon('map', 13)} ${esc(L('Cartes officielles des zones', 'Official zone maps'))}</h3><div class="maps">${maps.map(([u, s]) => `<figure><img src="${esc(u)}" alt="${esc(s)}" referrerpolicy="no-referrer" data-fig><figcaption>${esc(L('Carte officielle', 'Official map'))} ${esc(s)}</figcaption></figure>`).join('')}</div>` : ''}`);
   }
 
   // v0.39 : avis destinés aux compagnies aériennes (EASA) et aux navires (MARAD), sans effet sur le niveau du pays

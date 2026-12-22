@@ -20,11 +20,13 @@
 
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
+  // v0.174 : image introuvable (drapeau, carte officielle) retirée ; gestionnaire unique, les pages interdisent les scripts en ligne
+  document.addEventListener('error', e => { const i = e.target; if (i.matches && i.matches('img.flag, img[data-fig]')) (i.hasAttribute('data-fig') ? i.parentNode : i).remove(); }, true);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (n, s = 16) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ''}</svg>`;
   const L = (fr, en) => lang === 'fr' ? fr : en;
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’']/g, ' ').trim();
-  const flag = (iso, w = 40) => iso && iso.length === 2 ? `<img class="flag" src="vendor/flags/${iso.toLowerCase()}.svg" alt="" onerror="this.remove()">` : '';
+  const flag = (iso, w = 40) => iso && iso.length === 2 ? `<img class="flag" src="vendor/flags/${iso.toLowerCase()}.svg" alt="">` : '';
   const RISK_COLORS = { 0: '#D6CFBF', 1: '#5FA37C', 2: '#B3C75A', 3: '#D9A441', 4: '#C66A28', 5: '#C73E4D' };
   const SEV_COLORS = { 1: '#6F9F98', 2: '#C9A03A', 3: '#C66A28', 4: '#8E1F1F' };
   const MIN_COLORS = { 1: '#3C7A57', 2: '#C9A03A', 3: '#C66A28', 4: '#A8322A' };

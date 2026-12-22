@@ -20,7 +20,7 @@
     if (p.region === 'Western Asia') return 'Moyen-Orient';
     return { Africa: 'Afrique', Europe: 'Europe', Asia: 'Asie', 'North America': 'Amériques', 'South America': 'Amériques', Oceania: 'Océanie' }[p.continent] || '';
   };
-  const norm = (p, extra) => Object.assign({ name: p.name, web: p.web || '', hq: p.hq || '', note: p.note || '', id: p.id || null,
+  const norm = (p, extra) => Object.assign({ name: p.name, web: web(p.web), hq: p.hq || '', note: p.note || '', id: p.id || null,
     categories: p.categories || p.services || [], tier: p.tier || 'E', score: p.score || 0, source: p.source || 'angor', linkedin: p.linkedin || '',
     countries: p.countries || null, regions: p.regions || null, city: p.city || '' }, extra || {});
   const sort = list => list.sort((a, b) => (TIER_ORDER[a.tier] ?? 9) - (TIER_ORDER[b.tier] ?? 9) || b.score - a.score || a.name.localeCompare(b.name));
@@ -69,7 +69,9 @@
   const catLabel = (c, lang) => ((data().categories || {})[c] || {})[lang || 'fr'] || c;
   const tierLabel = (t, lang) => (tiers()[t] || {})[lang || 'fr'] || t;
   const tierColor = t => (tiers()[t] || {}).color || '#888';
-  const link = p => (p.source === 'self' && p.id ? 'prestataire.html?id=' + encodeURIComponent(p.id) : p.web);
+  // v0.174 : seules les adresses http(s) deviennent des liens (une fiche est saisie par le prestataire lui-même)
+  const web = u => (/^https?:\/\/[^\s]+$/i.test(String(u || '').trim()) ? String(u).trim() : '');
+  const link = p => (p.source === 'self' && p.id ? 'prestataire.html?id=' + encodeURIComponent(p.id) : web(p.web));
 
   /* Justificatifs : envoyés en privé (compartiment « provider-docs »), visibles du prestataire et d'Angor uniquement.
      pts = points du score quand le document est envoyé, non refusé et non expiré (null = accepté mais hors score). */
@@ -122,5 +124,5 @@
   /** Même règle que la base : A/B vérifié (A si score ≥ 80), C soumis ≥ 60, D sinon. */
   const tierOf = (status, s) => (status === 'verified' ? (s >= 80 ? 'A' : 'B') : status === 'submitted' && s >= 60 ? 'C' : 'D');
 
-  window.AngorProviders = { data, forCountry, byCategory, catLabel, tierLabel, tierColor, tiers, link, score, tierOf, regionOf, TIER_ORDER, DOC_KINDS, docActive, canSubmit, canVerify, scopeOf, catalogue };
+  window.AngorProviders = { data, forCountry, byCategory, catLabel, tierLabel, tierColor, tiers, link, web, score, tierOf, regionOf, TIER_ORDER, DOC_KINDS, docActive, canSubmit, canVerify, scopeOf, catalogue };
 })();

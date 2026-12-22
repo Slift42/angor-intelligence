@@ -27,7 +27,26 @@
 
   const relOf = src => { const m = String(src).match(/(?:^|\/)data\/([^?#]+)/); return m ? m[1] : null; };
   const isPrivate = rel => !!rel && !PUBLIC.has(rel) && !rel.startsWith('history/');
-  const runText = text => { (0, eval)(text); };   // fichier « window.VS_X = {...}; » exécuté dans la portée globale
+  /* Fichier « window.VS_X = {...}; » (ou « (window.VS_X = window.VS_X || {})['FR'] = {...}; ») : lu comme du JSON, jamais
+     exécuté (v0.174 : plus rapide qu'eval, et la politique de sécurité des pages interdit eval). Une forme inattendue passe par
+     une balise script sur une copie en mémoire (blob:). */
+  function assign(text) {
+    let s = text.trim().replace(/^\/\*[\s\S]*?\*\/\s*/, '');
+    const init = s.match(/^window\.(VS_\w+)\s*=\s*window\.\1\s*\|\|\s*\{\};?\s*/);
+    if (init) s = s.slice(init[0].length);
+    const m = s.match(/^(?:window\.(VS_\w+)|\(window\.(VS_\w+)\s*=\s*window\.\2\s*\|\|\s*\{\}\))(?:\[(?:"([^"\\]*)"|'([^'\\]*)')\])?\s*=\s*/);
+    if (!m) return false;
+    let v;
+    try { v = JSON.parse(s.slice(m[0].length).replace(/;\s*$/, '')); } catch (e) { return false; }
+    const name = m[1] || m[2], key = m[3] ?? m[4];
+    if (key == null) window[name] = v; else (window[name] = window[name] || {})[key] = v;
+    return true;
+  }
+  async function runText(text) {
+    if (assign(text)) return;
+    const u = URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
+    try { await tag(u); } finally { URL.revokeObjectURL(u); }
+  }
   function tag(src) {
     return new Promise((ok, ko) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
   }
@@ -48,7 +67,7 @@
       throw e;
     }
   }
-  async function loadPrivate(rel) { runText(await privText(rel)); done.add(rel); }
+  async function loadPrivate(rel) { await runText(await privText(rel)); done.add(rel); }
 
   const api = {
     active, mode: active ? 'guest' : 'local', offline: false, error: null,

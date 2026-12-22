@@ -84,8 +84,25 @@ def split_events(events, generated, days=FAST_DAYS):
     return recent, older, {"count": len(older), "until": cut, "sec_by_country": sec}
 
 
+def clean_links(node):
+    """v0.174 : toute adresse publiée (url, source_url…) est en http(s) ou vidée. Un flux de presse piégé pourrait sinon
+    glisser un lien « javascript: » jusque dans les pages et les e-mails. Modifie et renvoie la structure."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if isinstance(v, str) and (k == "url" or k.endswith("_url")):
+                if v and not v.lower().startswith(("https://", "http://")):
+                    node[k] = ""
+            else:
+                clean_links(v)
+    elif isinstance(node, list):
+        for v in node:
+            clean_links(v)
+    return node
+
+
 def write_outputs(payload):
     OUT_DIR.mkdir(parents=True, exist_ok=True)
+    clean_links(payload)
     ctx = place_context.compute(payload["events"])
     events = [{**e, "ctx": ctx[e["id"]]} if e.get("id") in ctx else e for e in payload["events"]]
     recent, older, meta = split_events(events, payload["generated"])

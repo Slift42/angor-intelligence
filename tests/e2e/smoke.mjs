@@ -29,6 +29,7 @@ async function page(url, viewport, steps = async () => {}, setup = async () => {
   const p = await browser.newPage({ viewport });
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
+  p.on('console', m => { if (/Content.Security.Policy/i.test(m.text())) errors.push(m.text().slice(0, 200)); });   // v0.174 : politique de sécurité respectée
   await p.route(/^https?:\/\/(?!localhost)/, r => r.abort());   // pas d'Internet : tuiles, polices, API
   await setup(p);
   await p.goto(BASE + url, { waitUntil: 'load' });
@@ -44,7 +45,7 @@ for (const [name, viewport] of [['ordinateur', { width: 1400, height: 900 }], ['
   let r = await page('/index.html', viewport, async p => {
     // sans collecte (docs/data/data.js absent), la carte affiche un état vide : seul le chargement est testé
     if (!desktop || !(await p.evaluate(() => !!window.VS_DATA))) return;
-    for (const sp of ['veille', 'pays', 'sites', 'anticipation', 'trafic']) await p.click(`.tabs button[data-space="${sp}"]`);
+    for (const sp of await p.$$eval('.tabs button[data-space]', bs => bs.filter(b => b.offsetParent).map(b => b.dataset.space))) await p.click(`.tabs button[data-space="${sp}"]`);
     // tendances de risques (v0.26) : périmètre pays, fiche d'une tendance
     await p.click('.tabs button[data-space="anticipation"]'); await p.click('#subtabs button[data-tab="trends"]');
     await p.waitForFunction(() => !!window.VS_FS || !!document.querySelector('#fs-body .hint'));

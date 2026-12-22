@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' blob: https: wss:; media-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#14171C">
 <meta name="robots" content="noindex">
@@ -17,14 +18,14 @@
 <header class="top"><a class="btn small" href="index.html">← Carte</a><span class="brand"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="lm-i" d="M32 8.5 L56.5 55 H7.5 Z" stroke-width="4.4" pathLength="100"/><path class="lm-i" d="M32 25 L45.5 50.5 H18.5 Z" stroke-width="2.6" pathLength="100"/><path class="lm-r" d="M16 42.5 H48" stroke-width="4.4" pathLength="100"/><circle class="lm-d" cx="32" cy="8" r="4.6"/></svg>Administration</span><span class="sp"></span><a class="btn small" href="coordination-admin.html">Opérations</a><a class="btn small" href="compte.html">Mon compte</a></header>
 <main class="wrap wide" id="main"><div class="card"><p class="hint">Chargement…</p></div></main>
 <footer class="foot-legal"><a href="legal.html">Informations légales</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="cgu.html">CGU</a> · <a href="cgv.html">CGV</a> · <a href="confidentialite.html">Confidentialité</a></footer>
-<script src="data/config.js" onerror="window.VS_CONFIG=null"></script>
-<script src="data/legal.js" onerror="window.VS_LEGAL=null"></script>
+<script src="data/config.js"></script>
+<script src="data/legal.js"></script>
 <script src="data/countries.js"></script>
-<script src="data/cities.js" onerror="window.VS_CITIES=null"></script>
-<script src="data/providers.js" onerror="window.VS_PROVIDERS=null"></script>
-<script src="providers-lib.js?v=78206833"></script>
+<script src="data/cities.js"></script>
+<script src="data/providers.js"></script>
+<script src="providers-lib.js?v=f17705ef"></script>
 <script src="account.js?v=62aee198"></script>
-<script src="vault.js?v=6d51eeb8" data-need=""></script>
+<script src="vault.js?v=2f497b43" data-need=""></script>
 <script src="admin.js?v=31a1a1c1"></script>
 </body>
 </html>
