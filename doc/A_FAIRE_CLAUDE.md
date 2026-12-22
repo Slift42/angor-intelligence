@@ -331,9 +331,8 @@ Ordre conseillé : 1 et 2 d'abord (quelques jours chacun), puis 3, 4 et 5, qui f
 **Import des sites, adresses françaises (v0.104)** : ajouter la Géoplateforme (IGN) à `tiers_techniques` dans
 `config/legal.json` (texte exact dans la PR), puis publier. Sans cela, l'import marche mais place les sites au centre-ville.
 
-**Jeu de test (v0.84), ≈ 1 h** : sur le PC, `pip install -r requirements-dev.txt`, `python collecte.py`, puis
-`python tools/jeu_test.py tirer` ; corriger le classeur de `revue/`, « oui » dans « Relu » ; `python tools/jeu_test.py importer
-revue/Jeu_de_test_AAAA-MM.xlsx` (nom affiché par la commande), puis `publier.bat`.
+**Jeu de test (v0.84), ≈ 1 h** : double-cliquer sur `relire.bat` (collecte, tirage, ouverture du classeur) ; corriger les cellules
+jaunes, « oui » dans « Relu », enregistrer ; glisser le classeur sur `relire.bat` (import et mesure) ; puis `publier.bat`.
 
 **Teams, Slack, webhook (v0.83)** : Supabase → SQL Editor → coller tout `supabase/webhooks.sql` → Run (relançable), puis relier
 un canal dans « Mon compte » et vérifier l'arrivée du message de confirmation. Politique de confidentialité : ajouter le

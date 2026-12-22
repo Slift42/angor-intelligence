@@ -7,6 +7,7 @@
 | Qualité du tri de presse | `python tools/eval_tri.py [--erreurs]` | 1 s | non |
 | Qualité du tri par IA (jeu de contrôle) | `python tools/eval_ia.py [--erreurs]` | 1 min | oui (≈ 0,05 $) |
 | Test de fumée du site | `cd tests/e2e && npm install && npx playwright install chromium && npm test` | 1 min | non (Internet coupé dans le test) |
+| Parcours d'usage (v0.178) | même commande (`usage.mjs`, après `smoke.mjs`) : données et compte fictifs, date fixe ; pré-alerte par zone, accueil par métier, suivi d'un incident, contenu piégé, anglais, 10 pages en 390 px | 1 min | non |
 | Collecte réelle | `python collecte.py --only <source>` | variable | oui |
 
 Les trois premiers et le test de fumée tournent automatiquement à chaque `push` (`.github/workflows/tests.yml`).

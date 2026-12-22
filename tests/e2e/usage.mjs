@@ -1,0 +1,120 @@
+// Parcours d'usage (v0.178) : ce qu'un plateau fait vraiment, avec des données et un compte fictifs, à une date fixe.
+// Le test de fumée (smoke.mjs) ne voit que des pages vides ; celui-ci vérifie que les écrans disent la bonne chose.
+//   cd tests/e2e && npm test          (smoke.mjs puis usage.mjs ; aucun accès à Internet)
+import { chromium } from 'playwright';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const DOCS = normalize(process.env.DOCS_DIR || join(fileURLToPath(import.meta.url), '../../../docs'));
+const NOW = Date.parse('2026-12-21T08:00:00Z'), H = 36e5, iso = h => new Date(NOW + h * H).toISOString();
+const TYPES = { '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
+
+// ---------------------------------------------------------------- données fictives
+const ev = (id, category, severity, country, place, lat, lon, h, title, more) => ({ id, category, severity, country, place, lat, lon, precision: 'city', date: iso(h), start: iso(h),
+  first_seen: iso(h), title, title_fr: title, title_en: title, summary: title, source: 'Press', sources: [{ name: 'Exemple', url: 'https://exemple.org/' + id }], url: 'https://exemple.org/' + id,
+  admiralty: 'B2', confidence: 'high', tags: [], ...more });
+const EVENTS = [
+  ev('route-paris', 'infrastructure', 3, 'FR', 'Paris', 48.85, 2.35, -2, 'Autoroute fermée au nord de Paris'),
+  ev('blocage-paris', 'unrest', 3, 'FR', 'Amiens', 49.9, 2.3, -3, 'Blocage de la rocade'),
+  ev('route-bordeaux', 'infrastructure', 3, 'FR', 'Bordeaux', 44.84, -0.58, -2, 'Route fermée près de Bordeaux'),
+  ev('blocage-bordeaux', 'unrest', 3, 'FR', 'Bordeaux', 44.9, -0.5, -4, 'Blocage du dépôt'),
+  ev('tempete-lyon', 'storm', 3, 'FR', 'Lyon', 45.76, 4.84, -5, 'Tempête sur Lyon'),
+  ev('attaque-niamey', 'attack', 4, 'NE', 'Niamey', 13.51, 2.11, -20, 'Attaque près de Niamey'),
+  ev('attaque-niamey-2', 'attack', 3, 'NE', 'Niamey', 13.55, 2.2, -6, 'Deuxième attaque près de Niamey'),
+  ev('piege', 'crime', 2, 'FR', '<img src=x onerror=alert(1)>', 43.3, 5.4, -1, '<script>window.PIEGE=1</script>Titre piégé', { url: 'javascript:window.PIEGE=1', sources: [{ name: 'x', url: 'javascript:window.PIEGE=1' }] })];
+const CATS = { infrastructure: ['Infrastructure', 'Infrastructure', 'infrastructure'], unrest: ['Troubles civils', 'Civil unrest', 'political'], storm: ['Tempête', 'Severe storm', 'natural'],
+  attack: ['Attaque / attentat', 'Attack / bombing', 'security'], crime: ['Criminalité', 'Crime', 'security'] };
+const DATA = { generated: iso(0), events: EVENTS, news: [], countries: { FR: { level: 2, score: 2 }, NE: { level: 4, score: 4 } }, status: [], settings: {},
+  crises: [{ id: 'c1', country: 'NE', family: 'security', category: 'attack', title: 'Attaques – Niger', title_en: 'Attacks – Niger', start: iso(-20), last: iso(-6), n: 2, n_sources: 2, max_severity: 4, places: ['Niamey'],
+    daily: {}, status: 'active', trend: 'escalating', bbox: [13, 2, 14, 3], events: ['attaque-niamey', 'attaque-niamey-2'], updates: [{ at: iso(-6), kind: 'incidents', fr: 'Un nouvel incident', en: 'One new incident' }] }],
+  taxonomy: { categories: Object.fromEntries(Object.entries(CATS).map(([k, [fr, en, group]]) => [k, { fr, en, group, icon: 'zap' }])),
+    groups: Object.fromEntries(['infrastructure', 'political', 'natural', 'security'].map(g => [g, { fr: g, en: g }])),
+    severity: { 1: { fr: 'Faible', en: 'Low' }, 2: { fr: 'Modérée', en: 'Moderate' }, 3: { fr: 'Élevée', en: 'High' }, 4: { fr: 'Critique', en: 'Critical' } },
+    risk_levels: Object.fromEntries([1, 2, 3, 4, 5].map(n => [n, { fr: 'N' + n, en: 'L' + n }])) } };
+const I = (label, categories, words, weight) => ({ label, source: 'event', kind: 'any', scope: 'all', categories, words, weight });
+const DB = { ops_orgs: [{ id: 'o', name: 'Centre fictif', case_prefix: 'TEST', settings: { families: [], watch_countries: ['FR'], auto_anticipation: true, alert_emails: ['a@exemple.org'] } }],
+  ops_members: [{ org_id: 'o', user_id: 'u', ops_role: 'ops_admin' }], ops_desks: [{ id: 'd', org_id: 'o', code: 'AUTO', name: 'Automobile', active: true, base_capacity: 80, thresholds: {} }],
+  ops_patterns: [{ id: 'p', org_id: 'o', code: 'ROUTES', name: 'Routes coupées', family: 'Demande · routes', window_h: 48, threshold: 4, impacts: { AUTO: 35 }, active: true, effect: 'demande',
+    indicators: [I('Route coupée', ['infrastructure'], ['route', 'autoroute'], 3), I('Blocage', ['unrest'], ['blocage'], 2)] }],
+  ops_signals: [{ id: 's1', org_id: 'o', source: 'Anticipation · ROUTES', nature: 'prevision', status: 'watch', family: 'Demande · routes', title: 'Pic attendu : Routes coupées · France, secteur de Paris', created_at: iso(-5), expected_at: iso(-4),
+    evidence: { pattern: 'ROUTES', auto: true, score: 5, threshold: 4, level: 'alert', countries: ['FR'], zones: [{ country: 'FR', countries: ['FR'], lat: 48.85, lon: 2.35, score: 5 }], indicators: [], impacts: [{ desk: 'AUTO', uplift: 35 }] } }] };
+// compte fictif servi à la place d'account.js : lecture, écriture et filtres « colonne=eq.valeur » suffisent aux pages
+const ACCOUNT = `(function(){const DB=window.__DB=${JSON.stringify(DB)};const f=(r,q)=>{for(const p of q.split('&')){const m=p.match(/^([a-z_]+)=eq\\.(.*)$/);if(m)r=r.filter(x=>String(x[m[1]])===decodeURIComponent(m[2]));}return r;};
+const c=x=>JSON.parse(JSON.stringify(x));window.AngorAccount={enabled:true,session:{user:{id:'u',email:'a@exemple.org'}},profile:async()=>({id:'u',role:'admin',status:'approved',full_name:'Compte fictif'}),updateProfile:async()=>null,consumeHash:()=>null,
+rpc:async()=>[],rest:async(path,o)=>{o=o||{};const [t,q='']=path.split('?'),T=DB[t]=DB[t]||[];if(o.method==='POST'){const r=[].concat(o.body).map((b,i)=>Object.assign({id:t+T.length+i,created_at:new Date().toISOString()},b));T.push(...r);return c(r);}
+if(o.method==='PATCH'){f(T,q).forEach(r=>Object.assign(r,o.body));return [];}return c(f(T,q));}};})();`;
+
+const server = createServer(async (req, res) => {
+  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname), file = normalize(join(DOCS, path));
+  const js = body => { res.writeHead(200, { 'content-type': 'text/javascript' }); res.end(body); };
+  if (path === '/account.js') return js(ACCOUNT);
+  if (path === '/data/config.js') return js('window.VS_CONFIG = {};');
+  if (path === '/data/data.js') return js('window.VS_DATA = ' + JSON.stringify(DATA) + ';');
+  if (path === '/data/calendar.js') return js('window.VS_CALENDAR = {"events": []};');
+  if (!file.startsWith(DOCS)) { res.writeHead(403); return res.end(); }
+  try { const body = await readFile(file); res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' }); res.end(body); } catch { res.writeHead(404); res.end(); }
+}).listen(0);
+const BASE = `http://localhost:${server.address().port}`, failures = [];
+const check = (ok, msg) => { if (!ok) failures.push(msg); console.log(`${ok ? '✓' : '✗'} ${msg}`); };
+const browser = await chromium.launch();
+
+async function open(url, { width = 1400, height = 900, lang = 'fr' } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height }, locale: 'fr-FR', timezoneId: 'Europe/Paris', serviceWorkers: 'block' });
+  const p = await ctx.newPage(); p.errors = [];
+  await p.clock.install({ time: new Date(NOW) });
+  p.on('pageerror', e => p.errors.push(e.message));
+  p.on('console', m => { if (/Content.Security.Policy/i.test(m.text()) && !/javascript:/.test(m.text())) p.errors.push(m.text().slice(0, 200)); });
+  await p.route(/^https?:\/\/(?!localhost)/, r => r.abort());
+  await p.addInitScript(l => { try { localStorage.setItem('vs-lang', JSON.stringify(l)); } catch (e) { /* */ } }, lang);
+  await p.goto(BASE + url, { waitUntil: 'load' });
+  await p.waitForTimeout(1500);
+  return p;
+}
+const text = (p, sel) => p.evaluate(s => (document.querySelector(s) || { innerText: '' }).innerText, sel);
+async function run(name, fn) { try { await fn(); } catch (e) { check(false, `${name} : ${e.message.split('\n')[0]}`); } }
+
+await run('pré-alerte par zone', async () => {
+  const p = await open('/coordination.html#antic');
+  const body = await text(p, '#body');
+  check(/Pré-alerte/i.test(body) && /Zone : France/.test(body), 'pré-alerte : la zone est nommée');
+  check(await p.locator('[data-anticipate]').count() === 1, 'Paris déjà annoncé, Bordeaux non : le bouton reste proposé');
+  await p.locator('[data-anticipate]').click(); await p.waitForTimeout(800);
+  const made = await p.evaluate(() => window.__DB.ops_signals.slice(1).map(s => s.evidence.zones[0]));
+  check(made.length === 1 && Math.abs(made[0].lat - 44.8) < 0.5, 'le signal créé porte sur Bordeaux, pas sur Paris');
+  await p.waitForTimeout(500);
+  check(await p.locator('[data-anticipate]').count() === 0, 'les deux zones annoncées : plus rien à créer');
+  check(!p.errors.length, `coordination sans erreur ${p.errors.join(' | ')}`); await p.context().close();
+});
+await run('accueil par métier', async () => {
+  const p = await open('/index.html?profil=surete');
+  const brief = await text(p, '#brief');
+  check(/Attaque près de Niamey/.test(brief) && !/Tempête sur Lyon/.test(brief.split(/POINTS CHAUDS/i)[0]), 'profil Sûreté : l’attaque, pas la tempête');
+  check(!p.errors.length, `carte sans erreur ${p.errors.join(' | ')}`); await p.context().close();
+  const q = await open('/index.html?profil=habitation');
+  check(/Tempête sur Lyon/.test(await text(q, '#brief')) && !/Niamey/.test((await text(q, '#brief')).slice(0, 400)), 'profil Habitation : la tempête en Europe de l’Ouest'); await q.context().close();
+});
+await run('fiche incident', async () => {
+  const p = await open('/incident.html?e=attaque-niamey');
+  const s = await text(p, '#incident');
+  check(/SUIVI/i.test(s) && /Un nouvel incident/.test(s) && /Deuxième attaque/.test(s), 'fiche incident : suivi de la situation et incidents voisins');
+  check(!p.errors.length, `fiche sans erreur ${p.errors.join(' | ')}`); await p.context().close();
+});
+await run('contenu piégé', async () => {
+  const p = await open('/incident.html?e=piege');
+  await p.locator('.inc-src a').first().click({ timeout: 3000 }).catch(() => {}); await p.waitForTimeout(400);
+  check(await p.evaluate(() => !window.PIEGE && !document.querySelector('#incident img[src="x"]')), 'titre et lien piégés : rien ne s’exécute'); await p.context().close();
+});
+await run('anglais', async () => {
+  const p = await open('/coordination.html#antic', { lang: 'en' });
+  const s = await text(p, '#body');
+  check(/Other areas at the same level|Area/.test(s) && !/Aucun indicateur|Autres zones/.test(s), 'anticipation en anglais, sans reste de français'); await p.context().close();
+});
+for (const url of ['/index.html', '/coordination.html', '/coordination.html#antic', '/coordination-admin.html', '/brief.html#FR', '/report.html#FR', '/incident.html?e=attaque-niamey', '/risques.html', '/methode-prealertes.html', '/retour.html?t=x'])
+  await run(url, async () => { const p = await open(url, { width: 390, height: 844 });
+    const w = await p.evaluate(() => document.documentElement.scrollWidth); check(w <= 390, `téléphone ${url} : pas de débordement (${w}px)`); await p.context().close(); });
+
+await browser.close(); server.close();
+if (failures.length) { console.error(`\n${failures.length} échec(s)`); process.exit(1); }
+console.log('\nTout est vert.');
