@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.181 – Grèves : transports ou risque d'émeutes, rien d'autre
+
+**Utilisateur.** Les grèves ne déclenchent plus que deux scénarios. « Grosse grève dans les transports » : aérien, rail, métro d'une grande ville, ferries, routiers au niveau national. « Mobilisation massive : risque d'émeutes » : grève générale ou nationale, ou au moins 50 000 manifestants ou 100 interpellations. Tout le reste (supermarchés, écoles, usines, bus d'une ville, une seule ligne de train…) est écarté des pré-alertes et de l'agenda. Un même article lu par l'agenda et par la presse ne compte plus deux fois.
+
+**Développeur.** veille/greves.py : tri par règles de mots (sans IA), marque `strike` (« transport », « massive » ou les deux) posée sur événements, articles et agenda ; testé sur les titres réels du 22/12/2026. Moteur : filtre d'indicateur `strike`, `sameFact()` (même adresse ou même titre). Scénarios types GREVE (revu) et GREVE_EMEUTES (nouveau, SUR +40 %, TRAV +25 %, AUTO +15 %). `upgrade_strikes()` : le robot remplace une seule fois l'ancien scénario s'il n'a jamais été modifié à la main (seuil, impacts et activation gardés) et ajoute le nouveau. Aucun SQL.
+
 ## v0.180 – Pré-alertes vérifiables : faits, sources et carte zoomable
 
 **Utilisateur.** Les e-mails de pré-alerte sont factuels et vérifiables. Pour chaque indicateur : combien de faits, quand, où, quelles sources, puis chaque fait avec sa date, sa cotation et le lien vers sa source ; l'extrait et le motif sont en info-bulle. Le score est expliqué (« 1,3 fois le seuil de déclenchement ») et n'apparaît plus comme une note « 5,3 / 4 ». La carte de l'e-mail montre villes, pays et une vignette de situation ; un clic ouvre une page de preuves avec une carte zoomable, le calcul du score et toutes les sources. Plus d'avalanche : au-delà de deux zones pour un scénario, un seul e-mail ; après trois e-mails du même scénario en 24 h, seules les intensités fortes partent.

@@ -99,15 +99,41 @@ def evaluate(inp, node=None, timeout=60):
 
 
 def _calendar(agenda_events):
-    return {"events": [{k: e[k] for k in ("d", "e", "iso", "type", "t_fr", "t_en") if k in e} for e in agenda_events or []]}
+    return {"events": [{k: e[k] for k in ("d", "e", "iso", "type", "t_fr", "t_en", "strike", "url", "outlets") if k in e} for e in agenda_events or []]}
 
 
 def _data(payload):
-    keep_e = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "tags", "sources", "url", "summary", "summary_fr",
+    keep_e = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "tags", "sources", "url", "summary", "strike", "summary_fr",
               "lat", "lon", "precision", "admiralty")   # v0.172 : zone et force des indices, carte de l'e-mail (oubliés en v0.169)
-    keep_n = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "lat", "lon", "precision", "url")
+    keep_n = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "lat", "lon", "precision", "url", "strike")
     return {"events": [{k: e[k] for k in keep_e if k in e} for e in payload.get("events", [])],
             "news": [{k: n[k] for k in keep_n if k in n} for n in payload.get("news", [])]}
+
+
+OLD_STRIKES = {"Grève inscrite à l'agenda", "Grève ou mobilisation annoncée dans l'actualité", "Manifestations ou blocages en cours",
+               "Hausse naissante sur le plateau Travel"}   # scénario type « Grèves » d'avant la v0.181
+
+
+def upgrade_strikes(db, org, patterns, log, node=None):
+    """v0.181 (demande de Stef) : le scénario type « Grèves » devient deux scénarios, transports et mobilisation massive.
+
+    Une seule fois, et seulement si le scénario n'a jamais été modifié à la main (mêmes indicateurs que le type d'origine) :
+    seuil, impacts et activation réglés par l'administrateur sont gardés. Renvoie la liste des scénarios à jour."""
+    old = next((p for p in patterns if p.get("code") == "GREVE" and {i.get("label") for i in p.get("indicators") or []} == OLD_STRIKES), None)
+    if not old:
+        return patterns
+    try:
+        new = {p["code"]: p for p in evaluate({"catalogue": ["GREVE", "GREVE_EMEUTES"], "org": org["id"]}, node=node)}
+        if not any(p.get("code") == "GREVE_EMEUTES" for p in patterns):
+            rows = db.post("ops_patterns", new["GREVE_EMEUTES"])
+            patterns = [*patterns, rows[0] if isinstance(rows, list) and rows else new["GREVE_EMEUTES"]]
+        fields = {"name": new["GREVE"]["name"], "indicators": new["GREVE"]["indicators"]}
+        db.patch(f"ops_patterns?org_id=eq.{quote(org['id'])}&code=eq.GREVE", fields)
+        log(f"  Coordination « {org['name']} » : scénario « Grèves » séparé en deux (transports, mobilisation massive)")
+        return [{**p, **fields} if p is old else p for p in patterns]
+    except Exception as exc:
+        log(f"  Coordination « {org['name']} » : scénario « Grèves » non mis à jour ({type(exc).__name__})")
+        return patterns
 
 
 def _chains(path):
@@ -819,6 +845,7 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
             patterns = db.get(f"ops_patterns?select=*&org_id=eq.{o}&active=is.true")
             if not patterns:
                 continue
+            patterns = upgrade_strikes(db, org, patterns, log, node=node)
             since7 = quote(_iso(now - timedelta(days=7, hours=1)))
             since14 = quote(_iso(now - timedelta(days=14)))
             desks = db.get(f"ops_desks?select=id,code,name,active,base_capacity,thresholds&org_id=eq.{o}&active=is.true")
