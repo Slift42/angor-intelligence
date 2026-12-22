@@ -13,6 +13,10 @@ process.stdin.setEncoding('utf8');
 process.stdin.on('data', c => { raw += c; });
 process.stdin.on('end', () => {
   const inp = JSON.parse(raw || '{}');
+  if (inp.catalogue) {   // v0.181 : scénarios types demandés par le robot (mise à jour du catalogue)
+    process.stdout.write(JSON.stringify({ results: A.patternRows(A.DEFAULT_PATTERNS.filter(p => inp.catalogue.includes(p.code)), inp.org) }));
+    return;
+  }
   const now = inp.now ? Date.parse(inp.now) : Date.now();
   const xs = A.indices({ data: inp.data || {}, calendar: inp.calendar || {}, watch: inp.watch, signals: inp.signals || [],
     desks: inp.desks || [], kpi: inp.kpi || [], chains: inp.chains || null }, now);

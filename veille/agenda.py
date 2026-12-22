@@ -18,7 +18,7 @@ import math
 import time
 from datetime import date, timedelta
 
-from . import config, http
+from . import config, greves, http
 from .publish import write_js
 
 NAGER = "https://date.nager.at/api/v3"
@@ -168,7 +168,6 @@ def elections(state, now, log):
 
 
 # ------------------------------------------------------------------ assemblage
-STRIKE_WORDS = ("grève", "greve", "préavis", "preavis", "débrayage", "walkout", "strike", "huelga", "sciopero", "streik", "staking")
 SECTORS = (("sncf", "SNCF"), ("ratp", "RATP"), ("air france", "Air France"), ("contrôleurs aériens", "contrôle aérien"),
            ("controleurs aeriens", "contrôle aérien"), ("air traffic", "contrôle aérien"), ("aéroport", "aéroports"),
            ("airport", "aéroports"), ("enseignant", "éducation"), ("école", "éducation"), ("fonction publique", "fonction publique"),
@@ -187,10 +186,14 @@ def announced(news, start, end):
         if not d or not (start.isoformat() <= d <= end.isoformat()) or n.get("category") != "unrest":
             continue
         t = f"{n.get('title_fr') or ''} {n.get('title') or ''}".lower()
-        typ = "strike" if any(w in t for w in STRIKE_WORDS) else "other"
+        big = greves.kind(n.get("title"), n.get("title_fr"), n.get("title_en"))
+        typ = "strike" if greves.is_strike(n.get("title"), n.get("title_fr"), n.get("title_en")) else "other"
+        if typ == "strike" and not big:
+            continue   # v0.181 : supermarché, école, usine… sans effet sur l'activité ni sur les voyageurs
         sector = next((label for key, label in SECTORS if key in t), "")
-        g = groups.setdefault((d, n.get("country") or "", typ, sector), {"items": []})
+        g = groups.setdefault((d, n.get("country") or "", typ, sector), {"items": [], "strike": set()})
         g["items"].append(n)
+        g["strike"] |= set((big or "").split("+")) - {""}
     out = []
     for (d, iso, typ, sector), g in groups.items():
         first = sorted(g["items"], key=lambda x: str(x.get("date")))[0]
@@ -199,6 +202,7 @@ def announced(news, start, end):
         out.append({"d": d, "iso": iso or None, "type": typ, "t_fr": label[:160], "t_en": (first.get("title_en") or first.get("title"))[:160],
                     "note_fr": f"Annoncé par la presse ({n_art} article{'s' if n_art > 1 else ''}){' · secteur : ' + sector if sector else ''}",
                     "note_en": f"Announced in the press ({n_art} article{'s' if n_art > 1 else ''})", "url": first.get("url"),
+                    "strike": "+".join(sorted(g["strike"], reverse=True)) or None, "outlets": list(dict.fromkeys(x["source"] for x in g["items"] if x.get("source")))[:4],
                     "src": "Presse (Angor)"})
     return out
 
@@ -233,7 +237,8 @@ def update(countries, store, settings, log, now):
         events.append({"d": m["date"], "e": m.get("end"), "iso": (m.get("country") or "").upper() or None,
                        "type": m.get("type", "other"), "t_fr": m["title"], "t_en": m.get("title_en") or m["title"],
                        "note_fr": m.get("note", ""), "note_en": m.get("note_en") or m.get("note", ""),
-                       "url": m.get("url") or None, "src": "Angor"})
+                       "url": m.get("url") or None, "src": "Angor",
+                       "strike": (greves.kind(m["title"], m.get("title_en")) or "transport") if m.get("type") == "strike" else None})
     events = [{k: v for k, v in e.items() if v not in (None, "")} for e in events]
     events.sort(key=lambda e: (e["d"], e.get("iso") or ""))
     write_js("calendar.js", "VS_CALENDAR", {"generated": now.isoformat(), "from": start.isoformat(),

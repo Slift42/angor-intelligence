@@ -116,7 +116,7 @@ const xs = A.indices({ watch: ['FR'], desks, kpi, data: {
            { id: 'f', source: 'presse', title: 'Incendie', category: 'wildfire', severity: 2, date: iso(now - 2 * H), country: 'FR' }],
   news: [{ id: 'n', title: 'Des rafales attendues demain', category: 'storm', date: iso(now - H), country: 'FR' },
          { id: 'z', title: 'Le ministre commente le budget', category: 'political', date: iso(now - H), country: 'FR' }] },
-  calendar: { events: [{ d: '2026-12-03', iso: 'FR', type: 'strike', t_fr: 'Grève' }] } }, now);
+  calendar: { events: [{ d: '2026-12-03', iso: 'FR', type: 'strike', strike: 'transport', t_fr: 'Grève' }] } }, now);
 const P = c => A.DEFAULT_PATTERNS.find(p => p.code === c), learned = [{ family: P('TEMPETE').family, desk_id: 'd1', n: 3, median_uplift: 100 }];
 const t = A.evaluate(P('TEMPETE'), xs, { desks, kpi, learned, levers: [{ name: 'L', capacity_gain: 14 }] }, now), g = A.evaluate(P('GREVE'), xs, { desks, kpi }, now);
 console.log(JSON.stringify({ kinds: xs.map(x => x.origin + ':' + x.kind), t: [t.level, t.score, t.hits.length], hab: t.impacts.find(i => i.desk.code === 'HAB'), g: g.level }));

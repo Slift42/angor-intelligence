@@ -52,16 +52,16 @@
       push({ origin: 'event', kind: prevision ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(e) : e.title_fr || e.title, source: e.source || 'Angor',
         category: e.category, severity: +e.severity || 1, country: e.country, place: e.place, ref: e.id,
         outlets: [...new Set((e.sources || []).map(s => s.site || s.name).filter(Boolean))],
-        url: e.url, summary: globalThis.AngorLang === 'en' ? e.summary_en || e.summary : e.summary_fr || e.summary,
+        strike: e.strike, url: e.url, summary: globalThis.AngorLang === 'en' ? e.summary_en || e.summary : e.summary_fr || e.summary,
         lat: e.lat, lon: e.lon, precision: e.precision, admiralty: e.admiralty });   // v0.169 : position, pour la carte de la pré-alerte
     }
     for (const n of D.news || []) {
       const at = ts(n.date); if (at == null || at < now - 36 * H) continue;
       const t = (n.title_fr || '') + ' ' + n.title, announce = has(t, ANNOUNCE);
       // qui annonce → prévision ; qui décrit une perturbation opérationnelle en cours → fait ; le reste (politique…) est écarté
-      if (!announce && !OPERATIONAL.includes(n.category)) continue;
+      if (!announce && !n.strike && !OPERATIONAL.includes(n.category)) continue;
       push({ origin: 'news', kind: announce ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(n) : n.title_fr || n.title, source: n.source || 'presse', category: n.category,
-        severity: +n.severity || 1, country: n.country, place: n.place, ref: n.id, url: n.url, lat: n.lat, lon: n.lon, precision: n.precision });
+        severity: +n.severity || 1, country: n.country, place: n.place, ref: n.id, url: n.url, strike: n.strike, lat: n.lat, lon: n.lon, precision: n.precision });
     }
     const today = new Date(now); today.setHours(0, 0, 0, 0);
     for (const c of (input.calendar || {}).events || []) {
@@ -69,7 +69,7 @@
       const end = ts((c.e || c.d) + 'T23:59:00');
       if (end < today.getTime() || at > now + 14 * 24 * H) continue;
       push({ origin: 'calendar', kind: 'prevision', at, label: (globalThis.AngorLang === 'en' ? c.t_en || c.t_fr : c.t_fr || c.t_en), source: 'Agenda', category: c.type, severity: 1,
-        country: c.iso, calendar_type: c.type, ref: 'cal-' + c.d + '-' + (c.iso || '') + '-' + c.type });
+        country: c.iso, calendar_type: c.type, strike: c.strike, url: c.url, outlets: c.outlets || [], ref: 'cal-' + c.d + '-' + (c.iso || '') + '-' + c.type });
     }
     for (const s of input.signals || []) {
       if (!['new', 'watch', 'qualified'].includes(s.status) || String(s.source || '').startsWith('Anticipation')) continue;
@@ -133,6 +133,7 @@
     if (ind.categories && ind.categories.length && !ind.categories.includes(src === 'calendar' ? x.calendar_type : x.category)) return false;
     if (ind.min_severity && (x.severity || 0) < ind.min_severity) return false;
     if (ind.max_severity && (x.severity || 0) > ind.max_severity) return false;   // « vigilance jaune » ≠ orange
+    if (ind.strike && !String(x.strike || '').split('+').includes(ind.strike)) return false;   // v0.181 : grosse grève (veille/greves.py)
     if (ind.words && ind.words.length && !has(x.label, ind.words)) return false;
     if (ind.sources && ind.sources.length && !ind.sources.includes(x.source)) return false;
     if (src === 'kpi' && ind.desk) { const d = (desks || []).find(z => z.id === x.desk); if (!d || d.code !== ind.desk) return false; }
@@ -154,11 +155,13 @@
      E. SEUIL PLANCHER par scénario, quel que soit le réglage. */
   const MIN_THRESHOLD = { CAPA_TEL: 5 };
   const outletsOf = x => x.outlets && x.outlets.length ? x.outlets : [x.origin === 'signal' ? 'interne' : x.origin === 'kpi' ? 'kpi' : x.source];
+  // v0.181 : un même article lu par l'agenda et par le fil est un seul fait (même adresse, ou même titre)
+  const sameFact = (x, y) => (x.ref || x.label) === (y.ref || y.label) || !!(x.url && x.url === y.url) || (x.origin === 'calendar') !== (y.origin === 'calendar') && String(x.label).toLowerCase() === String(y.label).toLowerCase();
   function independent(all) {
     // trois faits par source suffisent à trancher (des milliers de fiches routières partagent la même source)
     const lists = all.map(m => { const n = {}; return m.filter(x => { const k = outletsOf(x).join('|'); n[k] = (n[k] || 0) + 1; return n[k] <= 3; }); });
     for (let a = 0; a < lists.length; a++) for (let b = a + 1; b < lists.length; b++) for (const x of lists[a]) for (const y of lists[b])
-      if ((x.ref || x.label) !== (y.ref || y.label) && (outletsOf(x).some(o => !outletsOf(y).includes(o)) || outletsOf(y).some(o => !outletsOf(x).includes(o)))) return true;
+      if (!sameFact(x, y) && (outletsOf(x).some(o => !outletsOf(y).includes(o)) || outletsOf(y).some(o => !outletsOf(x).includes(o)))) return true;
     return false;
   }
   const ZONE_KM = 300, FORCE_MAX = 1.3;
@@ -397,11 +400,17 @@
       I('Perturbations routières Bison Futé', 'event', 'any', { sources: ['Bison Futé'] }, 2),
       I('Trafic chargé annoncé dans l\'actualité', 'news', 'prevision', { words: ['bouchon', 'chassé-croisé', 'grands départs', 'bison futé', 'trafic', 'embouteillage'] }, 1),
       I('Hausse naissante sur le plateau Auto', 'kpi', 'any', { desk: 'AUTO' }, 1)] },
-    { code: 'GREVE', name: 'Grèves et mouvements sociaux (transports)', family: 'Demande · grève', window_h: 72, threshold: 4, impacts: { TRAV: 50, AUTO: 15 }, indicators: [
-      I('Grève inscrite à l\'agenda', 'calendar', 'prevision', { categories: ['strike'] }, 3),
-      I('Grève ou mobilisation annoncée dans l\'actualité', 'news', 'prevision', { words: ['grève', 'préavis', 'mobilisation', 'blocage', 'strike', 'walkout'] }, 2),
-      I('Manifestations ou blocages en cours', 'event', 'fait', { categories: ['unrest'] }, 1),
+    // v0.181 (Stef, 22/12) : seules deux familles de grèves comptent, triées par veille/greves.py ; le reste est écarté
+    { code: 'GREVE', name: 'Grosse grève dans les transports', family: 'Demande · grève', window_h: 72, threshold: 4, impacts: { TRAV: 50, AUTO: 15 }, indicators: [
+      I('Grosse grève des transports inscrite à l\'agenda', 'calendar', 'prevision', { strike: 'transport' }, 3),
+      I('Grosse grève des transports dans l\'actualité', 'news', 'any', { strike: 'transport' }, 2),
+      I('Grosse grève des transports en cours', 'event', 'any', { strike: 'transport' }, 2),
       I('Hausse naissante sur le plateau Travel', 'kpi', 'any', { desk: 'TRAV' }, 1)] },
+    { code: 'GREVE_EMEUTES', name: 'Mobilisation massive : risque d\'émeutes', family: 'Demande · troubles sociaux', window_h: 72, threshold: 4, impacts: { SUR: 40, TRAV: 25, AUTO: 15 }, indicators: [
+      I('Grève générale ou nationale inscrite à l\'agenda', 'calendar', 'prevision', { strike: 'massive' }, 2),
+      I('Mobilisation massive dans l\'actualité', 'news', 'any', { strike: 'massive' }, 2),
+      I('Mobilisation massive constatée', 'event', 'any', { strike: 'massive' }, 2),
+      I('Émeutes, heurts ou pillages en cours', 'event', 'fait', { categories: ['unrest'], min_severity: 2, words: ['émeute', 'heurts', 'affrontements', 'pillage', 'barricade', 'gaz lacrymogène', 'interpellations', 'violences urbaines', 'riot', 'clashes', 'looting', 'tear gas', 'disturbios', 'scontri', 'ausschreitungen'] }, 2)] },
     { code: 'ETRANGER', name: 'Crise à l\'étranger (voyageurs)', family: 'Demande · crise à l\'étranger', window_h: 48, threshold: 4, impacts: { TRAV: 60 }, indicators: [
       I('Événement grave à l\'étranger', 'event', 'any', { scope: 'abroad', categories: ['terrorism', 'armed_conflict', 'attack', 'earthquake', 'cyclone', 'volcano', 'unrest'], min_severity: 3 }, 3),
       I('Fermetures d\'aéroports, vols annulés, évacuations', 'news', 'any', { scope: 'all', words: ['aéroport fermé', 'vols annulés', 'évacuation', 'rapatriement', 'airport closed', 'flights cancelled', 'evacuation', 'airspace'] }, 2),
@@ -467,6 +476,7 @@
     const out = new Set();
     (p.indicators || []).forEach(i => {
       (i.categories || []).forEach(c => { if (ANGOR.includes(c)) out.add(c); if (CAL_RISK[c]) out.add(CAL_RISK[c]); });
+      if (i.strike) out.add('unrest');
       if (i.source === 'chain') (CHAIN_RISK[(i.categories || [])[0]] || CHAIN_RISK[p.code] || []).forEach(c => out.add(c));
     });
     (hits || []).flatMap(h => h.items || []).forEach(x => {
