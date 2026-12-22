@@ -352,7 +352,7 @@
       const b = document.createElement('button'); b.className = 'tb-btn'; b.id = 'tb-ai'; b.textContent = L('Synthèse IA', 'AI summary');
       $('#tb-print').before(b);
       b.addEventListener('click', async () => {
-        const f = read(); b.disabled = true; b.textContent = L('Rédaction…', 'Writing…');
+        const f = read(); b.disabled = true; b.textContent = L('Rédaction…', 'Writing…'); b.title = '';
         const text = $('#report').innerText.slice(0, 12000);
         try {
           const r = await fetch(ai, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ task: 'brief', lang,
@@ -360,7 +360,12 @@
           const j = await r.json(); if (!r.ok || !j.answer) throw new Error(j.error || r.status);
           window._briefAi = j.answer; render();
           b.textContent = L('Synthèse IA', 'AI summary');
-        } catch (e) { b.textContent = L('IA indisponible', 'AI unavailable'); }
+        } catch (e) {
+          // v0.183 : dire pourquoi, et laisser réessayer
+          const m = String(e.message);
+          b.textContent = /quota/.test(m) ? L('Quota IA du jour atteint', 'Daily AI quota reached') : /empty|^200$/.test(m) ? L('Réponse vide, réessayer', 'Empty answer, retry') : L('IA indisponible, réessayer', 'AI unavailable, retry');
+          b.title = L('Détail : ', 'Detail: ') + m;
+        }
         b.disabled = false;
       });
     }

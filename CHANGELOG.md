@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.183 – Relais IA : fin des réponses vides
+
+**Utilisateur.** Synthèse IA du brief, Travel buddy et avis go/no-go : le relais IA dépensait toute sa réponse en réflexion interne et renvoyait un texte vide (« AI unavailable »). Corrigé dans le relais, à recopier une fois dans Cloudflare. Le bouton du brief dit maintenant ce qui ne va pas (quota, réponse vide) et permet de réessayer.
+
+**Développeur.** tools/buddy-worker.js : `thinking: {type: "disabled"}` pour Haiku 5.x (comme veille/llm.py), réponse vide renvoyée en erreur 502 (`empty_max_tokens`) au lieu de 200. docs/brief.js : messages d'erreur. Test : relais exécuté sous Node avec une API simulée. Action : recopier tools/buddy-worker.js dans le Worker « angor-buddy ».
+
 ## v0.182 – Grèves : deux réglages après un premier passage réel
 
 **Utilisateur.** Deux erreurs de tri corrigées dans les grèves : une profession seule qui annonce une « grève générale » (internes) et les pilotes de fret ne comptent plus.
