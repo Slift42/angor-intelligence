@@ -17,6 +17,7 @@ Le message cite le nom des sites, jamais celui de la personne. Ne fait jamais é
 """
 import hashlib
 import os
+import re
 import smtplib
 import time
 from datetime import datetime, timedelta, timezone
@@ -39,13 +40,14 @@ TIME_BUDGET_S = 60
 PATH = ("profiles?select=id,email,prefs,sites,corridors&status=eq.approved"
         "&prefs-%3E%3Esite_alerts=eq.email&order=id&limit=1000")
 
+LEVELS = {"fr": ("faible", "modéré", "élevé", "critique"), "en": ("low", "moderate", "high", "critical")}
 TXT = {
-    "fr": {"alert1": "Alerte près de {s}", "alertn": "{n} alertes près de vos sites", "more": "+ {n} autre(s) sur la carte",
+    "fr": {"near_sites": "Près de vos sites", "alert1": "Alerte près de {s}", "alertn": "{n} alertes près de vos sites", "more": "+ {n} autre(s) sur la carte",
            "open": "Ouvrir la carte",
            "stop": "Vous recevez cet e-mail parce que vous avez demandé les alertes près de vos sites dans « Mon compte ». "
                    "Régler ou arrêter :",
            "warn": "Outil d'aide à la décision – informations non exhaustives, à vérifier."},
-    "en": {"alert1": "Alert near {s}", "alertn": "{n} alerts near your sites", "more": "+ {n} more on the map",
+    "en": {"near_sites": "Near your sites", "alert1": "Alert near {s}", "alertn": "{n} alerts near your sites", "more": "+ {n} more on the map",
            "open": "Open the map",
            "stop": "You receive this e-mail because you asked for alerts near your sites in “My account”. Change or stop:",
            "warn": "Decision-support tool – information is not exhaustive and must be verified."}}
@@ -121,9 +123,13 @@ def email(msg):
                 f'<p style="{M.SMALL}">{escape(tr["stop"])} <a href="{stop}" style="color:{M.MUTED}">{stop}</a><br>'
                 f'{escape(tr["warn"])}</p>')
     doc = M.shell("".join(html), msg["lang"], "Alerte" if msg["lang"] == "fr" else "Alert")   # v0.153 : charte
-    title = " ".join(msg["title"].split())     # un nom de site ne peut pas ajouter de ligne à l'en-tête du message
-    subject = f"[Angor] {title}" + (f" – {items[0]['title']}" if len(items) == 1 and not more else "")
-    return subject[:200], "\n".join(text), doc
+    top, lang = items[0], msg["lang"]     # le plus grave d'abord
+    one = len(items) == 1 and not more
+    near = f"{round(top['distance_km'])} km " + (f"de {top['site']}" if lang == "fr" else f"from {top['site']}")
+    total = len(items) + sum(int(n) for n in re.findall(r"\d+", more)[:1])
+    subject = M.subject("alert", CATEGORIES.get(top["category"], {}).get(lang, "") if one else tr["near_sites"], LEVELS[lang][int(top["severity"]) - 1],
+                        f"{top['title']} ({near})" if one else f"{total} {'alertes : ' if lang == 'fr' else 'alerts: '}{top['title']}", lang)
+    return subject, "\n".join(text), doc
 
 
 def _minimap(profile, hit, lang):

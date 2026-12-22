@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.184 – Un incident, un e-mail, un objet clair
+
+**Utilisateur.** Un incident ne donne plus qu'un e-mail, avec un objet qui dit de quoi il s'agit : « Alerte (ou Pré-alerte) - type de risque - niveau - descriptif ». L'accident de la RN 59 à Saint-Dié du 22 décembre avait déclenché 18 messages : Bison Futé l'avait découpé en plusieurs fiches, et trois plateaux partageaient la même adresse. Les fiches d'une même situation sont maintenant réunies, chaque adresse reçoit un seul message qui cite tous ses plateaux, et un incident de même type à moins de 10 km et de 6 h du premier ne renvoie pas d'e-mail, sauf s'il est plus grave. Il reste visible dans Angor.
+
+**Développeur.** bison_fute : une fiche par situation (`group`, `describe`, titre route + commune + état, `title_en`, `merged` = anciens identifiants pour ne pas réalerter) et `fold` replie la mémoire existante. mail_style.subject : objet commun aux alertes événements, sites, seuils pays, pré-alertes et mises à jour. coordination_events : `recipients` (un envoi par adresse, un retour enregistré par plateau), `same_incident` (10 km, 6 h, pas plus grave ; jamais pour un fait situé au pays près). coordination.notify_zones : regroupement par adresse. `title_en` transmis au moteur d'anticipation pour les e-mails anglais.
+
 ## v0.183 – Relais IA : fin des réponses vides
 
 **Utilisateur.** Synthèse IA du brief, Travel buddy et avis go/no-go : le relais IA dépensait toute sa réponse en réflexion interne et renvoyait un texte vide (« AI unavailable »). Corrigé dans le relais, à recopier une fois dans Cloudflare. Le bouton du brief dit maintenant ce qui ne va pas (quota, réponse vide) et permet de réessayer.

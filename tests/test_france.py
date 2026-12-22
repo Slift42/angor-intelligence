@@ -98,6 +98,6 @@ def test_bison_fute_faits_recents_et_graves_seulement():
 def test_bison_fute_fiches(monkeypatch):
     monkeypatch.setattr(bison_fute.http, "get", lambda *a, **k: SimpleNamespace(content=DATEX.encode()))
     out = bison_fute.fetch({}, ctx())
-    assert out[0]["title"] == "A7 : accident (situé 2 km au sud de Montélimar)"
+    assert out[0]["title"] == "A7 près de Montélimar : accident" and out[0]["title_en"] == "A7 near Montélimar: accident" and out[0]["place"] == "Montélimar"
     assert out[0]["summary"].startswith("Accident impliquant un poids lourd")
-    assert out[1]["title"] == "N0007 : route fermée" and out[1]["category"] == "infrastructure"
+    assert out[1]["title"] == "RN 7 : route fermée" and out[1]["category"] == "infrastructure"

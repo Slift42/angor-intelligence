@@ -39,21 +39,21 @@ def run(db, *events):
 def test_aggravation_une_seule_fois():
     db, worse = DB(signal()), ev(1, sev=4, hours=5)
     (to, subj, text), = run(db, worse)
-    assert to == ["sur@x.fr"] and subj == "[Angor] Mise à jour · gravité relevée de « élevée » à « critique » · Lyon"
+    assert to == ["sur@x.fr"] and subj == "Mise à jour d'alerte - Attaque / attentat - Niveau critique - aggravation : Attaque 1 (Lyon)"
     assert "Premier signalement : 18/12 08:00" in text and "retour.html" not in text
     assert run(db, worse) == [] and len(db.patches) == 1 and db.posts == []
 
 
 def test_dementi_puis_plus_rien():
     db = DB(signal())
-    assert "information démentie" in run(db, ev(1, hours=5, verified={"status": "false"}))[0][1]
+    assert "démenti : " in run(db, ev(1, hours=5, verified={"status": "false"}))[0][1]
     assert run(db, ev(1, sev=4, hours=5)) == []
 
 
 def test_confirmation_et_silence():
     few, many = ({"independent": n, "kinds": ["presse"]} for n in (2, 3))
     assert run(DB(signal()), ev(1, hours=5, corroboration=few)) == []
-    assert "confirmée (3 sources" in run(DB(signal()), ev(1, hours=5, corroboration=many))[0][1]
+    assert "confirmée (3 sources" in run(DB(signal()), ev(1, hours=5, corroboration=many))[0][2]
     assert run(DB(signal(sources=None)), ev(1, hours=5, corroboration=many)) == []        # alerte d'avant la v0.176
     assert run(DB(signal(status="ignored")), ev(1, sev=4, hours=5)) == []
 
@@ -67,7 +67,7 @@ def test_fiche_fusionnee_ni_repetee_ni_perdue():
 def test_fiche_claire():
     e = ev(1, sev=4, admiralty="D4", summary="Une explosion a touché la gare centrale.")
     subj, text, html = ce.content({"name": "C"}, e, DESKS[0], None, "fr", "https://angor.fr", {"fr": {}})
-    assert subj == "[Angor] Critique · Attaque / attentat · Lyon"
+    assert subj == "Alerte - Attaque / attentat - Niveau critique - Attaque 1 (Lyon)"
     assert "Une explosion a touché" in text and "Fiabilité : source peu sûre · une seule source · à confirmer avant de décider" in text
     assert "#a8322a" in html and "18/12 12:00 (heure de Paris)" in text
     en = ce.content({"name": "C"}, ev(1, admiralty="A1", corroboration={"independent": 4}), DESKS[0], None, "en", "https://angor.fr", {"en": {}})[1]

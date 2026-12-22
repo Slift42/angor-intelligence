@@ -52,7 +52,7 @@
       push({ origin: 'event', kind: prevision ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(e) : e.title_fr || e.title, source: e.source || 'Angor',
         category: e.category, severity: +e.severity || 1, country: e.country, place: e.place, ref: e.id,
         outlets: [...new Set((e.sources || []).map(s => s.site || s.name).filter(Boolean))],
-        strike: e.strike, url: e.url, summary: globalThis.AngorLang === 'en' ? e.summary_en || e.summary : e.summary_fr || e.summary,
+        label_en: e.title_en || null, strike: e.strike, url: e.url, summary: globalThis.AngorLang === 'en' ? e.summary_en || e.summary : e.summary_fr || e.summary,
         lat: e.lat, lon: e.lon, precision: e.precision, admiralty: e.admiralty });   // v0.169 : position, pour la carte de la pré-alerte
     }
     for (const n of D.news || []) {
@@ -61,7 +61,7 @@
       // qui annonce → prévision ; qui décrit une perturbation opérationnelle en cours → fait ; le reste (politique…) est écarté
       if (!announce && !n.strike && !OPERATIONAL.includes(n.category)) continue;
       push({ origin: 'news', kind: announce ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(n) : n.title_fr || n.title, source: n.source || 'presse', category: n.category,
-        severity: +n.severity || 1, country: n.country, place: n.place, ref: n.id, url: n.url, strike: n.strike, lat: n.lat, lon: n.lon, precision: n.precision });
+        severity: +n.severity || 1, country: n.country, place: n.place, ref: n.id, url: n.url, label_en: n.title_en || null, strike: n.strike, lat: n.lat, lon: n.lon, precision: n.precision });
     }
     const today = new Date(now); today.setHours(0, 0, 0, 0);
     for (const c of (input.calendar || {}).events || []) {

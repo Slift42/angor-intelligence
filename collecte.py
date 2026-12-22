@@ -21,7 +21,7 @@ from datetime import datetime, timedelta, timezone
 from veille import (__version__, accounts, agenda, ai, analyste, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, greves, foresight, geoloc, indicators, jeu_test, legal, notify, providers, robots,
                     hotspots, practical, press, profiles, reports, transport,
                     publish, pulse, quality, relecture, risk, risk_history, seuils, alertes_sites, source_watch, triage, vault, webhooks)
-from veille.connectors import REGISTRY, Context, ioda
+from veille.connectors import REGISTRY, Context, bison_fute, ioda
 from veille.dedupe import dedupe
 from veille.geo import Countries, distance_to
 from veille.http import AuthMissing
@@ -295,6 +295,7 @@ def main():
         store["events"] = {k: v for k, v in store["events"].items() if not k.startswith(prefix)}
     publish.merge(store, new_events, ctx.news + press_news, now, settings.get("retention_days", 95),
                   new_econ=econ)
+    store["events"] = bison_fute.fold(store["events"])   # v0.184 : une fiche par situation routière
     if fetch_budget > 0:   # détections GDELT plus anciennes encore en attente de leur titre d'article
         enrich.add_headlines(list(store["events"].values()), store["headlines"], log, max_fetch=fetch_budget)
     # langue des titres de presse déjà en mémoire (traduction dans la plateforme) et précision des lieux

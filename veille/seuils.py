@@ -159,7 +159,9 @@ def email(msg):
                 f'<p style="{M.SMALL}">{escape(tr["stop"])} <a href="{stop}" style="color:{M.MUTED}">{stop}</a><br>'
                 f'{escape(tr["warn"])}</p>')
     doc = M.shell("".join(html), msg["lang"], "Évolution" if msg["lang"] == "fr" else "Change")   # v0.153 : charte
-    return f"[Angor] {msg['title']}", "\n".join(text), doc
+    lang, top = msg["lang"], max((int(i["to"] or 0) for i in items if i["kind"] == "level"), default=0)
+    subject = M.subject("alert", "Risque pays" if lang == "fr" else "Country risk", f"{top}/5" if top else "", msg["title"] if len(items) == 1 else f"{msg['title']}{' : ' if lang == 'fr' else ': '}{items[0]['title']}", lang)
+    return subject, "\n".join(text), doc
 
 
 # ------------------------------------------------------------------ envoi par e-mail

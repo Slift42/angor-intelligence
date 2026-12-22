@@ -72,7 +72,7 @@ def test_message_bilingue_et_lien_pays():
     one = seuils.message(ev[:1], "en")
     assert one["title"] == "ML: risk rising: level 3 → 4 (High)" and one["url"].endswith("/?c=ML")
     subject, text, html = seuils.email(seuils.message(ev, "fr"))
-    assert subject.startswith("[Angor]") and "compte.html#seuils" in text and "<script" not in html
+    assert subject.startswith("Alerte - Risque pays - Niveau 4/5 - 2 changements dans vos pays suivis : ML – risque en hausse") and "compte.html#seuils" in text and "<script" not in html
 
 
 class Smtp:

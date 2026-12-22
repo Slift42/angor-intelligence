@@ -103,9 +103,9 @@ def _calendar(agenda_events):
 
 
 def _data(payload):
-    keep_e = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "tags", "sources", "url", "summary", "strike", "summary_fr",
+    keep_e = ("id", "source", "title", "title_fr", "title_en", "category", "severity", "date", "country", "place", "tags", "sources", "url", "summary", "strike", "summary_fr",
               "lat", "lon", "precision", "admiralty")   # v0.172 : zone et force des indices, carte de l'e-mail (oubliés en v0.169)
-    keep_n = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "lat", "lon", "precision", "url", "strike")
+    keep_n = ("id", "source", "title", "title_fr", "title_en", "category", "severity", "date", "country", "place", "lat", "lon", "precision", "url", "strike")
     return {"events": [{k: e[k] for k in keep_e if k in e} for e in payload.get("events", [])],
             "news": [{k: n[k] for k in keep_n if k in n} for n in payload.get("news", [])]}
 
@@ -194,7 +194,7 @@ TXT = {
            "from": "À partir du {d:%d/%m à %H:%M} (heure de Paris) · indices {s:g} / {t:g}", "clues": "Indices :",
            "why": "Pourquoi :", "impact": "Impact estimé :", "gap": ", manque ≈ {g} appels / 30 min", "covered": ", couvert",
            "imp": "• {desk} {sign}{up} % : {what} ≈ {peak} pour {cap}{gap}{lev}", "demand": "demande", "peak": "pic",
-           "subject": "[Angor] Pré-alerte · {name}", "t_subject": "[Angor] ESSAI · e-mail de test des pré-alertes",
+           "t_subject": "[Angor] ESSAI · e-mail de test des pré-alertes",
            "test": ["🧪 ESSAI · {org}", "Ceci est un e-mail d'essai demandé depuis les Réglages d'Angor Coordination : aucune pré-alerte réelle.",
                     "Liste : {lst}.", "", "À vérifier :", "• cet e-mail est bien arrivé, et pas dans les indésirables ;",
                     "• les boutons de retour ci-dessous ouvrent la page de retour et enregistrent votre réponse.",
@@ -215,7 +215,7 @@ TXT = {
            "pts": "Points les plus touchés :",
            "ant_h": "2. Ce qui est anticipé", "risk": "Risque : {name}",
            "eff_d": "Effet attendu : hausse des appels sur les plateaux concernés", "eff_c": "Effet attendu : baisse de nos moyens (la demande reste habituelle)",
-           "intens": "Intensité : {lvl} (score {s}, soit {x} fois le seuil de déclenchement)", "lvl": {"strong": "forte", "marked": "marquée", "watch": "à surveiller"},
+           "intens": "Intensité : {lvl} (score {s}, soit {x} fois le seuil de déclenchement)", "lvl": {"strong": "forte", "marked": "marquée", "watch": "à surveiller"}, "lvl_s": {"strong": "fort", "marked": "marqué", "watch": "à surveiller"},
            "period": "Période : du {a:%d/%m %H:%M} au {b:%d/%m %H:%M} (heure de Paris)", "zone": "Zone : {z}", "nozone": "Zone : non localisée (indices nationaux ou d'agenda)",
            "others": "Autres zones au-dessus du seuil : {z}", "sector": " · secteur de {c}",
            "imp_h": "3. Les impacts potentiels estimés",
@@ -227,7 +227,7 @@ TXT = {
            "from": "From {d:%d/%m at %H:%M} (Paris time) · clues {s:g} / {t:g}", "clues": "Clues:",
            "why": "Why:", "impact": "Estimated impact:", "gap": ", shortfall ≈ {g} calls / 30 min", "covered": ", covered",
            "imp": "• {desk} {sign}{up} %: {what} ≈ {peak} for {cap}{gap}{lev}", "demand": "demand", "peak": "peak",
-           "subject": "[Angor] Pre-alert · {name}", "t_subject": "[Angor] TEST · pre-alert test email",
+           "t_subject": "[Angor] TEST · pre-alert test email",
            "test": ["🧪 TEST · {org}", "This is a test email requested from the Angor Coordination settings: no real pre-alert.",
                     "List: {lst}.", "", "To check:", "• this email arrived, and not in the spam folder;",
                     "• the feedback buttons below open the feedback page and record your answer.",
@@ -247,7 +247,7 @@ TXT = {
            "pts": "Most affected points:",
            "ant_h": "2. What we anticipate", "risk": "Risk: {name}",
            "eff_d": "Expected effect: more calls on the desks concerned", "eff_c": "Expected effect: drop in our capacity (demand stays normal)",
-           "intens": "Intensity: {lvl} (score {s}, {x} times the trigger threshold)", "lvl": {"strong": "strong", "marked": "marked", "watch": "to watch"},
+           "intens": "Intensity: {lvl} (score {s}, {x} times the trigger threshold)", "lvl": {"strong": "strong", "marked": "marked", "watch": "to watch"}, "lvl_s": {"strong": "strong", "marked": "marked", "watch": "watch"},
            "period": "Period: {a:%d/%m %H:%M} to {b:%d/%m %H:%M} (Paris time)", "zone": "Area: {z}", "nozone": "Area: not located (national or calendar clues)",
            "others": "Other areas above the threshold: {z}", "sector": " · around {c}",
            "imp_h": "3. Estimated potential impact",
@@ -371,7 +371,7 @@ def evidence_lines(h, T, lang):
         why = ", ".join(([T["why_c"].format(c=cat)] if cat else []) + ([T["why_w"].format(w=x["word"])] if x.get("word") else []))
         tip = " ".join(p for p in (str(x.get("summary") or "").strip(), T["kept"].format(x=why) if why else "") if p)
         rate = f", {T['rating'].format(a=x['admiralty'])}" if x.get("admiralty") else ""
-        out.append(Line.of(f"   – {day(x)} · {' '.join(str(x.get('label') or '').split())[:130]} ({', '.join(names(x)[:2])}{rate})", x.get("url"), tip))
+        out.append(Line.of(f"   – {day(x)} · {' '.join(str((x.get('label_en') if lang == 'en' else None) or x.get('label') or '').split())[:130]} ({', '.join(names(x)[:2])}{rate})", x.get("url"), tip))
     if total > MAX_PROOFS:
         out.append(T["more"].format(n=total - MAX_PROOFS))
     return out
@@ -578,6 +578,14 @@ def test_message(org, list_name, lang="fr"):
     return "\n".join([x.format(org=org["name"], lst=list_name) for x in TXT[lang]["test"]] + ["", f"{SITE}/coordination.html#antic"])
 
 
+def _headline(r, lang):
+    """Description de l'objet d'une pré-alerte : la zone, puis le fait principal (dans la langue de l'e-mail, sinon omis)."""
+    area = _area(r, lang) or _zone(r, lang)
+    fact = next((x.get("label_en") if lang == "en" else x.get("label") for h in r["hits"] for x in h.get("items") or [] if x.get("origin") in ("event", "news")), None)
+    fact = " ".join(str(fact or "").split())
+    return (" : " if lang == "fr" else ": ").join(x for x in (area, fact) if x)
+
+
 def email_content(org, r, list_name, token, test=False, lang="fr"):
     """(objet, texte, html) d'une pré-alerte (ou de l'e-mail d'essai) ; liens de retour si un jeton est fourni.
     v0.129 : lang = langue de la liste (fr par défaut) ; la page de retour s'ouvre dans la même langue."""
@@ -590,8 +598,9 @@ def email_content_full(org, r, list_name, token, test=False, lang="fr", with_map
     T = TXT["en" if lang == "en" else "fr"]
     lang = "en" if lang == "en" else "fr"
     main = test_message(org, list_name, lang) if test else message(org, r, lang)
-    subject = T["t_subject"] if test else T["subject"].format(name=(to_en(r["name"]) if lang == "en" else r["name"]) + (f" · {_area(r, lang)}" if not test and _area(r, lang) else ""))[:180]
-    from . import mail_style as M   # v0.153 : charte ; v0.155 : bloc de retour commun (réponses, note 1-10, commentaire)
+    from . import mail_style as M
+    subject = T["t_subject"] if test else M.subject("pre", to_en(r["name"]) if lang == "en" else r["name"], T["lvl_s"][_intensity(r)], _headline(r, lang), lang)
+    # v0.153 : charte ; v0.155 : bloc de retour commun (réponses, note 1-10, commentaire)
     fb_text, fb_html = M.feedback(token, lang, T["verdicts"], SITE, list_name) if token else ("", "")
     text = main + ("\n\n" + fb_text if fb_text else "") + "\n\n" + T["legal"]
     png = None
@@ -682,24 +691,36 @@ def mailable(signals, zones, now):
 
 def notify_zones(db, org, st, zones, desks, log, smtp=None):
     """Envoie les pré-alertes d'un scénario à chaque liste : un e-mail par zone, ou un seul qui cite les autres au-delà de deux."""
-    lists = {}
+    # v0.184 : une adresse inscrite sur plusieurs plateaux reçoit un seul e-mail par pré-alerte ; il cite ces plateaux
+    lists, by_addr = {}, {}
     for z in zones:
         for desk_id, name, emails in mailing_lists(st, z, desks):
-            lists.setdefault(desk_id, (name, emails, []))[2].append(z)
-    sent = 0
-    for desk_id, (name, emails, mine) in lists.items():
-        batch = [(z, []) for z in mine] if len(mine) <= MAX_SEPARATE else [(mine[0], [z["area"] or c for z in mine[1:] for c in (z["countries"] or [None])[:1] if z.get("area") or c])]
-        for z, others in batch:
-            token = None
+            lists.setdefault(desk_id, (name, []))[1].append(z)
+            for a in emails:
+                ids = by_addr.setdefault(a.strip().lower(), (a, []))[1]
+                if desk_id not in ids:
+                    ids.append(desk_id)
+    groups = {}
+    for a, ids in by_addr.values():
+        groups.setdefault(tuple(ids), []).append(a)
+    tokens, sent = {}, 0
+    for desk_id, (_name, mine) in lists.items():   # une ligne de retour par liste et par zone (bilans)
+        for z in mine if len(mine) <= MAX_SEPARATE else mine[:1]:
             if z.get("signal_id"):
                 tok, digest = new_token()
                 try:   # sans cette ligne de retour, l'e-mail part sans lien
                     db.post("ops_signal_feedback", {"org_id": org["id"], "signal_id": z["signal_id"], "desk_id": desk_id, "token_hash": digest})
-                    token = tok
+                    tokens[(desk_id, z["signal_id"])] = tok
                 except Exception as exc:   # table absente (coordination.sql pas relancé) : l'alerte part quand même
                     log(f"  Coordination : lien de retour non créé ({type(exc).__name__})")
-            lang = list_lang(st, desk_id)
-            subject, text, html_doc, images = email_content_full(org, {**z, "others": list(dict.fromkeys(others))}, TXT[lang]["general"] if desk_id is None else name, token, lang=lang)
+    for ids, emails in groups.items():
+        lang = list_lang(st, ids[0])
+        mine = [z for z in zones if any(z is x for i in ids for x in lists[i][1])]
+        batch = [(z, []) for z in mine] if len(mine) <= MAX_SEPARATE else [(mine[0], [z["area"] or c for z in mine[1:] for c in (z["countries"] or [None])[:1] if z.get("area") or c])]
+        for z, others in batch:
+            token = next((tokens[(i, z.get("signal_id"))] for i in ids if (i, z.get("signal_id")) in tokens), None)
+            label = ", ".join(TXT[lang]["general"] if i is None else lists[i][0] for i in ids)
+            subject, text, html_doc, images = email_content_full(org, {**z, "others": list(dict.fromkeys(others))}, label, token, lang=lang)
             if send_email(emails, subject, text, html_doc, log, smtp=smtp, images=images):
                 sent += 1
     return sent

@@ -119,7 +119,7 @@ def test_email_une_seule_fois_sans_rattrapage():
         go(store, db, [ev(0, at=NOW - STEP), ev(1)], n=n)
     assert len(Smtp.sent) == 1 and Smtp.sent[0]["To"] == "u1@client.fr"
     m = Smtp.sent[0]
-    assert m["Subject"] == "[Angor] Alerte près de Siège <Paris> – Fait <1>"
+    assert m["Subject"] == "Alerte - Troubles civils - Niveau élevé - Fait <1> (1 km de Siège <Paris>)"
     assert m["List-Unsubscribe"].endswith("compte.html#alertes-sites>")
     text, html = m.get_body(("plain",)).get_content(), m.get_body(("html",)).get_content()
     assert "incident.html?e=e1" in text and "Troubles civils" in text and "Fait &lt;1&gt;" in html and "Fait <1>" not in html
@@ -143,7 +143,7 @@ def test_regroupement_et_anglais():
     db = Db(profile(lang="en"))
     store = started(db)
     go(store, db, [ev(i) for i in range(13)])
-    assert len(Smtp.sent) == 1 and Smtp.sent[0]["Subject"] == "[Angor] 13 alerts near your sites"
+    assert len(Smtp.sent) == 1 and Smtp.sent[0]["Subject"] == "Alert - Near your sites - High level - 13 alerts: Event 0"
     assert "+ 3 more on the map" in Smtp.sent[0].get_body(("plain",)).get_content()
     go(store, db, [ev(i) for i in range(13)], n=4)                        # les 3 non détaillés ne repartent pas
     assert len(Smtp.sent) == 1
