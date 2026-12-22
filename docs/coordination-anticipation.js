@@ -96,7 +96,10 @@
         const starts = pts.map(p => ts(p.debut)).filter(x => x != null), pics = pts.map(p => ts(p.pic)).filter(x => x != null);
         const at = starts.length ? Math.min(...starts) : pics.length ? Math.min(...pics) : null;
         const e = r.exposition || {}, nb = r.level === 'surveiller' ? e.surveiller : e.prealerte;
-        push({ origin: 'chain', kind: 'prevision', at, label: `${chainName(r)} : ${CHAIN_LEVEL_FR[r.level]} · ${nb || pts.length} point(s)${pts.length ? ' (' + pts.slice(0, 3).map(p => p.nom).join(', ') + ')' : ''}`,
+        // v0.173 : chaîne groupée (tous ses points à moins de ZONE_KM du centre) = zone localisée ; dispersée = tout le pays
+        const loc = pts.filter(p => p.lat != null && p.lon != null), mid = loc.length ? { lat: loc.reduce((a, p) => a + +p.lat, 0) / loc.length, lon: loc.reduce((a, p) => a + +p.lon, 0) / loc.length } : null;
+        const spot = mid && loc.every(p => km(mid, { lat: +p.lat, lon: +p.lon }) <= ZONE_KM) ? { lat: mid.lat, lon: mid.lon, precision: 'zone' } : {};
+        push({ ...spot, origin: 'chain', kind: 'prevision', at, label: `${chainName(r)} : ${CHAIN_LEVEL_FR[r.level]} · ${nb || pts.length} point(s)${pts.length ? ' (' + pts.slice(0, 3).map(p => p.nom).join(', ') + ')' : ''}`,
           source: 'Chaînes de risque', category: r.code, severity: CHAIN_SEV[r.level], country: r.pays || 'FR', chain: r.code, chain_level: r.level,
           pts: pts.filter(p => p.lat != null && p.lon != null).slice(0, 12).map(p => ({ lat: +p.lat, lon: +p.lon, nom: p.nom, level: p.level })),   // v0.169
           why: chainWhy(r, 3), exposition: { points: e.points, surveiller: e.surveiller, prealerte: e.prealerte, alerte: e.alerte, departements: e.departements || [], population: e.population || 0 },
@@ -175,6 +178,33 @@
     if (precise(x)) return z.lat != null && km(z, x) <= ZONE_KM;
     return !z.internal && (x.country || null) === z.country;
   }
+  /* v0.173 : la zone « o » (déjà annoncée) couvre-t-elle la zone « z » ?
+     - à moins de ZONE_KM l'une de l'autre : oui (l'Île-de-France couvre la Picardie, pas Bordeaux) ;
+     - l'une des deux n'est connue qu'au pays près : oui si c'est le même pays ; sans lieu du tout : oui ;
+     - même pays mais plus loin : non si z tient par ses propres indices localisés (z.local) ; oui si elle ne tient que grâce
+       à un indice national (jour férié, grève nationale), qui sinon serait répété dans chaque région. */
+  const precisely = z => typeof z.lat === 'number' && typeof z.lon === 'number';
+  function covers(o, z) {
+    if (precisely(o) && precisely(z) && km(o, z) <= ZONE_KM) return true;
+    const list = a => a.country ? [a.country] : a.countries || [], lo = list(o), lz = list(z);
+    if ((!precisely(o) && !lo.length) || (!precisely(z) && !lz.length)) return true;
+    if (precisely(o) && precisely(z) && z.local) return false;
+    return lz.some(c => lo.includes(c));
+  }
+  /* v0.173 (demande de Stef du 22/12) : une pré-alerte ouverte ne bloque que SA zone. L'Île-de-France couvre la Picardie,
+     pas Bordeaux ; Gaza ne masque pas le Niger. openAreas = zones des pré-alertes encore ouvertes du même scénario (ou de la
+     même famille) ; un signal d'avant la v0.172, sans zone, couvre ses pays, ou tout s'il n'en indique aucun. */
+  function openAreas(pattern, signals, now) {
+    const since = (now || Date.now()) - (pattern.window_h || 48) * H, out = [];
+    for (const s of signals || []) {
+      const src = String(s.source || '');
+      if (src !== 'Anticipation · ' + pattern.code && !(pattern.family && src.startsWith('Anticipation · ') && s.family === pattern.family)) continue;
+      if (!['new', 'watch', 'qualified'].includes(s.status) || !(ts(s.created_at) >= since)) continue;
+      const e = s.evidence || {}, zones = e.zones && e.zones.length ? e.zones : [{ countries: e.countries || [] }];
+      for (const z of zones) out.push(Object.assign({ signal: s }, z));
+    }
+    return out;
+  }
   function evaluate(pattern, all, opts, now) {
     now = now || Date.now(); opts = opts || {};
     const win = (pattern.window_h || 48) * H, thr = +pattern.threshold || 4;
@@ -191,14 +221,17 @@
       });
       const s = Math.round(hits.reduce((a, h) => a + h.points, 0) * 10) / 10;
       const enough = hits.length > 1 || (hits.length === 1 && hits[0].weight >= thr);
-      return { country: z.country, lat: z.lat, lon: z.lon, score: s, level: s >= thr && enough ? 'alert' : s >= thr / 2 ? 'watch' : 'calm', hits };
+      // tient-elle par des indices localisés (au moins deux, ou le seul qu'elle ait) ?
+      const near = found.filter(m => m.some(x => !placeless(x) && precise(x) && inZone(z, x))).length;
+      return { country: z.country, lat: z.lat, lon: z.lon, local: near >= Math.min(2, hits.length), score: s, level: s >= thr && enough ? 'alert' : s >= thr / 2 ? 'watch' : 'calm', hits };
     };
     const rank = { alert: 2, watch: 1, calm: 0 };
     const cand = anchors(found.flat()).map(score).sort((a, b) => rank[b.level] - rank[a.level] || b.score - a.score || b.hits.reduce((n, h) => n + h.n, 0) - a.hits.reduce((n, h) => n + h.n, 0));
-    // zones distinctes : la meilleure par pays, et pas deux zones voisines qui partagent les mêmes indices
+    // zones distinctes (v0.173) : à plus de ZONE_KM l'une de l'autre, même dans un pays (Paris et Bordeaux) ; une zone connue
+    // au pays près se confond avec les autres zones de ce pays
     const zones = [];
     for (const z of cand) {
-      if (zones.some(o => o.country === z.country || (o.lat != null && z.lat != null && km(o, z) <= ZONE_KM))) continue;
+      if (zones.some(o => covers(o, z))) continue;
       const items = z.hits.flatMap(h => h.items);
       const prev = items.filter(x => x.kind === 'prevision' && x.at > now);
       z.from = prev.length ? Math.min(...prev.map(x => x.at)) : now;
@@ -430,7 +463,7 @@
       effect: p.effect || 'demande' }));
   }
 
-  root.AngorAnticipation = { indices, evaluate, strength, ZONE_KM, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
+  root.AngorAnticipation = { indices, evaluate, strength, ZONE_KM, covers, openAreas, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
     isComposed, CHAINS_FR, CHAIN_FAMILIES, mergeLearned, measuredSamples, recalage, RECAL_MIN, patternRisks, ANGOR_RISKS: ANGOR };
   if (typeof module !== 'undefined') module.exports = root.AngorAnticipation;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -166,14 +166,18 @@
     if (AN.loaded !== S.org.id) { $('#body').innerHTML = '<div class="card"><p class="hint">Calcul des scénarios…</p></div>'; try { await loadAntic(); } catch (e) { msg(e.message); } }
     const xs = anticIndices(), opts = { desks: S.desks.filter(d => d.active), kpi: AN.kpi, learned: AN.learned, levers: AN.levers };
     const res = AN.patterns.map(p => window.AngorAnticipation.evaluate(p, xs, opts)).sort((a, b) => (b.score / b.threshold) - (a.score / a.threshold));
-    // un seul signal d'anticipation par scénario, ou par famille (même scénario : scénario type et scénario composé)
-    const taken = p => S.signals.find(s => (s.source === 'Anticipation · ' + p.code || (p.family && String(s.source || '').startsWith('Anticipation · ') && s.family === p.family))
-      && ['new', 'watch', 'qualified'].includes(s.status) && Date.now() - new Date(s.created_at) < (p.window_h || 48) * 3600000);
+    // un signal d'anticipation par zone et par scénario, ou par famille (même scénario : scénario type et scénario composé)
+    // v0.173 : un signal ouvert ne couvre que sa zone (300 km, ou le pays) ; zone encore à annoncer, sinon le signal qui couvre
+    const status = r => {
+      const open = window.AngorAnticipation.openAreas(r.pattern, S.signals), by = z => open.find(o => window.AngorAnticipation.covers(o, z));
+      const zone = r.zones.find(z => !by(z));
+      return { zone, signal: !zone && r.zones.length ? by(r.zones[0]).signal : null };
+    };
     const whyList = w => w && w.length ? `<div class="meta" style="margin-left:10px">Pourquoi : ${w.map(esc).join('<br>')}</div>` : '';
     const prev = xs.filter(x => x.kind === 'prevision' && x.at >= Date.now() - 24 * 3600000).sort((a, b) => a.at - b.at), done = xs.filter(x => x.kind === 'fait').sort((a, b) => b.at - a.at);
     const limited = window.AngorVault && window.AngorVault.mode === 'guest';
     const card = r => {
-      const p = r.pattern, [lab, col] = LEVEL[r.level], tk = taken(p), pct = Math.min(100, Math.round(r.score / r.threshold * 100)), capa = p.effect === 'capacite';
+      const p = r.pattern, [lab, col] = LEVEL[r.level], tk = status(r).signal, pct = Math.min(100, Math.round(r.score / r.threshold * 100)), capa = p.effect === 'capacite';
       return `<div class="card"${r.level === 'alert' ? ' style="border-color:var(--bad)"' : ''}><div class="orgbar"><div><span class="state ${col}">${esc(lab)}</span> <strong>${esc(p.name)}</strong>
           <div class="meta">${r.composed ? '<strong>composé</strong> (chaîne de risque) · ' : ''}${capa ? '<strong>baisse de nos moyens</strong> · ' : ''}${esc(p.family || '')} · indices ${fmtN(r.score)} / ${fmtN(r.threshold)}${r.level !== 'calm' ? ` · pic attendu ${r.from > Date.now() + 3600000 ? 'à partir de ' + hm(r.from) : 'dès maintenant'}, jusqu'à ${hm(r.until)}` : ''}</div></div>
           ${r.level !== 'calm' && S.rank >= 3 ? (tk ? `<span class="meta">signal créé ${hm(tk.created_at)}</span>` : `<button class="btn small ${r.level === 'alert' ? 'ok' : ''}" data-anticipate="${esc(p.code)}">Créer un signal d'anticipation</button>`) : ''}</div>
@@ -196,16 +200,17 @@
         <div class="card"><h2>Ce qui est arrivé, 24 h (${done.length})</h2>${done.slice(0, 60).map(row).join('') || '<p class="empty">Aucun fait récent.</p>'}</div></div>`;
     $('#body').onclick = ev => {
       const b = ev.target.closest('[data-anticipate]'); if (!b) return;
-      const r = res.find(x => x.pattern.code === b.dataset.anticipate); if (!r) return;
+      const r0 = res.find(x => x.pattern.code === b.dataset.anticipate); if (!r0) return;
+      const z0 = status(r0).zone || r0.zones[0], r = Object.assign({}, r0, z0, { pattern: r0.pattern, zones: [z0] }), zname = z0.country ? ' · ' + zoneName(z0).replace(/ \([^)]*\)$/, '') : '';   // la zone pas encore annoncée
       const top = r.impacts.filter(i => i.peak != null).sort((a, c) => (c.gap || -1e9) - (a.gap || -1e9))[0] || r.impacts[0];
       const evidence = { pattern: r.pattern.code, until: new Date(r.until).toISOString(), window_h: r.pattern.window_h || 48, score: r.score, threshold: r.threshold, level: r.level,
-        countries: [...new Set(r.zones.flatMap(z => z.countries))].sort(), zones: r.zones.slice(0, 20).map(z => ({ country: z.country, countries: z.countries, score: z.score })),
+        countries: [...new Set(r.zones.flatMap(z => z.countries))].sort(), zones: r.zones.slice(0, 20).map(z => ({ country: z.country, countries: z.countries, lat: z.lat, lon: z.lon, score: z.score })),
         indicators: r.hits.map(h => ({ label: h.label, weight: h.weight, force: h.force, points: h.points, n: h.n, items: h.items.map(x => Object.assign({ kind: x.kind, source: x.source, label: String(x.label).slice(0, 200), at: new Date(x.at).toISOString() }, x.why ? { why: x.why } : {})) })),
         chain: r.chain ? { code: r.chain.chain, level: r.chain.chain_level, why: r.chain.why, exposition: r.chain.exposition } : null,
         effect: r.pattern.effect || 'demande', impacts: r.impacts.map(i => ({ desk: i.desk.code, uplift: i.uplift, learned: i.learned, from_chain: i.from_chain, peak: i.peak, capacity: i.capacity, gap: i.gap })) };
       act(b, () => A.rest('ops_signals', { method: 'POST', body: { org_id: S.org.id, source: 'Anticipation · ' + r.pattern.code, nature: 'prevision', status: 'watch',
         expected_at: new Date(r.from).toISOString(), family: r.pattern.family || null, dimension: r.pattern.effect === 'capacite' ? 'capacite' : 'demande', desk_id: top ? top.desk.id : null, evidence,
-        title: (r.pattern.effect === 'capacite' ? `Baisse de capacité attendue : ${r.pattern.name}${top ? ` · ${top.desk.code} −${Math.round(top.uplift)} %` : ''}` : `Pic attendu : ${r.pattern.name}${top ? ` · ${top.desk.code} +${Math.round(top.uplift)} %` : ''}`).slice(0, 300) } }),
+        title: (r.pattern.effect === 'capacite' ? `Baisse de capacité attendue : ${r.pattern.name}${zname}${top ? ` · ${top.desk.code} −${Math.round(top.uplift)} %` : ''}` : `Pic attendu : ${r.pattern.name}${zname}${top ? ` · ${top.desk.code} +${Math.round(top.uplift)} %` : ''}`).slice(0, 300) } }),
         'Signal d\'anticipation créé (état B, surveillance) : à qualifier dans l\'onglet Signaux, éventuellement en dossier préventif.');
     };
   }

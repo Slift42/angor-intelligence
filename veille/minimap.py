@@ -62,6 +62,18 @@ def _font(size, bold=False):
         return ImageFont.load_default()
 
 
+def near_city(lat, lon):
+    """v0.173 : ville qui nomme un secteur : la plus peuplée à moins de 60 km, sinon la plus proche de plus de 100 000 habitants
+    à moins de 200 km ; None sinon (ou si le fichier des villes manque)."""
+    from .geo import haversine_km
+    box = [(n, p, haversine_km(lat, lon, a, b)) for n, a, b, p in _cities() if abs(a - lat) < 2]
+    close = [c for c in box if c[2] <= 60]
+    if close:
+        return max(close, key=lambda c: c[1])[0]
+    far = [c for c in box if c[1] >= 100000 and c[2] <= 200]
+    return min(far, key=lambda c: c[2])[0] if far else None
+
+
 def radius_for(e):
     """Rayon de l'alerte (km) d'un événement, ou None s'il n'est situé qu'au pays près."""
     if e.get("radius_km"):
@@ -192,7 +204,7 @@ def zone_points(r):
     out = []
     for h in r.get("hits") or []:
         for x in h.get("items") or []:
-            if x.get("lat") is not None and x.get("lon") is not None and x.get("precision") != "country":   # pays seul : teinte, pas de point
+            if x.get("lat") is not None and x.get("lon") is not None and x.get("precision") not in ("country", "zone"):   # pays seul : teinte, pas de point
                 out.append((float(x["lat"]), float(x["lon"]), PRECISION_KM.get(x.get("precision") or "city"), "", "clue"))
             for p in x.get("pts") or []:
                 out.append((float(p["lat"]), float(p["lon"]), None, str(p.get("nom") or ""), "chain"))
