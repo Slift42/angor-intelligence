@@ -27,6 +27,8 @@ def test_tri_sur_titres_reels():
     assert {t: greves.kind(t) for t in TRANSPORT} == {t: "transport" for t in TRANSPORT}
     assert {t: greves.kind(t) for t in MASSIVE} == {t: "massive" for t in MASSIVE}
     assert {t: greves.kind(t) for t in IGNORED} == {t: None for t in IGNORED}
+    assert greves.kind("Interns give the government 72 hours before a general strike", IGNORED[7]) is None
+    assert greves.kind("Pilots' stop work", "Grève de douze heures : les pilotes DHL de l'aéroport Leipzig/Halle arrêtent le travail") is None
     assert greves.kind("Sciopero generale il 12 gennaio, treni fermi") == "transport+massive"
 
 

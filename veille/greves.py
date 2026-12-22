@@ -31,14 +31,14 @@ TRAVEL = re.compile(r"\b(?:controle(?:urs?)? (?:du trafic )?aeriens?|aiguilleurs
 # réseau local, fret, ou métier sans rapport cité avec un lieu de transport : pas une grosse grève de transport
 MINOR = re.compile(r"\b(?:lignes? [a-z0-9]{1,3}|line [a-z0-9]{1,3}|bus|autobus|autocars?|cars scolaires|trams?|tramway|navettes?|shuttle|gares? routieres?|dockers?|dockworkers|portuaires?|"
                    r"enseignants?|professeurs?|teachers?|docentes|ecoles?|lycees?|universit\w+|infirmi\w+|nurses?|medecins?|doctors?|internes|pharmac\w+|hopita\w+|hospitals?|supermarches?|supermarkets?|"
-                   r"supermercati|carrefour|auchan|creches?|proprete|ordures|garbage|dechets|musees?|data ?cent\w+)\b")
+                   r"supermercati|carrefour|auchan|creches?|proprete|ordures|garbage|dechets|musees?|data ?cent\w+|dhl|fedex|ups|cargo|fret|freight)\b")
 NATION = re.compile(r"\b(?:national\w*|nationwide|a l'echelle du pays|pays entier|general\w*|toute la france|tout le pays|countrywide)\b")
 GENERAL = re.compile(r"\b(?:greve general\w*|general strike|huelga general|paro nacional|paro general|sciopero generale|greve geral|generalstreik|algemene staking|"
                      r"greves? national\w*|nationwide strike|national strike|greve interprofessionnelle|mobilisations? (?:national\w*|interprofessionnelle|massive|historique)|"
                      r"journee (?:nationale )?(?:de mobilisation|d'action) nationale|journee nationale d'action|bloquons tout|mass (?:strike|protests?))\b")
 STRONG = re.compile(r"\b(?:greve general\w*|general strike|huelga general|paro general|sciopero generale|greve geral|generalstreik|algemene staking|interprofessionnel\w*|bloquons tout)\b")
 SECTORAL = re.compile(r"\b(?:greve|sciopero|strike|huelga)\b[^,;:]{0,20}\b(?:des |of |de los |dei )?(?:internes|infirmi\w+|medecins|enseignants|pharmac\w+|avocats|notaires|taxis|"
-                      r"nurses|doctors|teachers|lawyers|supermarches|creches)\b|\b(?:les |des |the )?(?:internes|infirmiers?|infirmieres|medecins|enseignants|pharmaciens|avocats|nurses|doctors|teachers|lawyers)\b")
+                      r"nurses|doctors|teachers|lawyers|supermarches|creches)\b|\b(?:les |des |the )?(?:internes|interns|medical residents|junior doctors|infirmiers?|infirmieres|medecins|enseignants|pharmaciens|avocats|nurses|doctors|teachers|lawyers)\b")
 CROWD = re.compile(r"\b(?:manifest\w*|protest\w*|marche|marchers|mobilisation|mobilis\w*|rassembl\w*|demonstrat\w*|rall(?:y|ies)|descen\w+ dans la rue|took to the streets|defil\w*)\b")
 ARREST = re.compile(r"(\d[\d .,]*\d|\d) (?:interpellations?|arrestations?|arrests?|arrested|gardes? a vue|detenidos|arresti)\b")
 COUNT = re.compile(r"(\d+(?:[.,]\d+)?) ?(million|millions|millones|milioni)\b|(\d{1,3}(?:[ .,]\d{3})+|\d{5,8})(?! ?(?:€|euros?|\$|dollars?|km|t\b))")
@@ -80,7 +80,10 @@ def one(text):
 
 def kind(*texts):
     """Type de grève d'après les versions d'un même titre (origine, français, anglais) : la première qui répond."""
-    return next((k for x in texts if x and (k := one(x))), None)
+    k = next((k for x in texts if x and (k := one(x))), None)
+    if k and "massive" in k and any(SECTORAL.search(norm(x)) for x in texts if x) and not any(crowd_size(norm(x)) >= MASS or arrests(norm(x)) >= ARRESTS for x in texts if x):
+        k = k.replace("transport+massive", "transport") if "transport" in k else None   # une profession seule, dite dans une autre langue
+    return k
 
 
 def is_strike(*texts):
