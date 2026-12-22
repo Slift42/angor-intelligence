@@ -18,6 +18,8 @@
   const active = !!(BUCKET && A && A.enabled);
   // même liste que veille/vault.py (PUBLIC, PUBLIC_DIRS)
   const PUBLIC = new Set(['config.js', 'countries.js', 'legal.js', 'providers.js', 'cities.js', 'villes.js', 'factbook.js', 'guides.js', 'guest.js', 'i18n_en.js']);
+  // v0.185 : traductions d'un fichier (veille/traduction.py, SPEC), publiques si le fichier l'est
+  const TR_FILES = new Set(['data', 'data_older', 'calendar', 'reports', 'practical', 'chains', 'fiabilite', 'foresight', 'guides', 'providers', 'factbook', 'econ', 'profiles']);
   const MISSING = { 'data.js': 'VS_DATA_MISSING', 'profiles.js': 'VS_PROFILES_MISSING', 'econ.js': 'VS_ECON_MISSING' };
   const need = ((me && me.dataset.need) || '').split(/\s+/).filter(Boolean);
   const guestFile = me && me.dataset.guest;
@@ -26,7 +28,7 @@
   let started = false;
 
   const relOf = src => { const m = String(src).match(/(?:^|\/)data\/([^?#]+)/); return m ? m[1] : null; };
-  const isPrivate = rel => !!rel && !PUBLIC.has(rel) && !rel.startsWith('history/');
+  const isPrivate = rel => !!rel && !PUBLIC.has(rel.replace(/^tr\/(.+)\.(fr|en)\.js$/, '$1.js')) && !rel.startsWith('history/');
   /* Fichier « window.VS_X = {...}; » (ou « (window.VS_X = window.VS_X || {})['FR'] = {...}; ») : lu comme du JSON, jamais
      exécuté (v0.174 : plus rapide qu'eval, et la politique de sécurité des pages interdit eval). Une forme inattendue passe par
      une balise script sur une copie en mémoire (blob:). */
@@ -69,6 +71,44 @@
   }
   async function loadPrivate(rel) { await runText(await privText(rel)); done.add(rel); }
 
+  /* Traductions (v0.185) : le robot publie data/tr/<fichier>.<langue>.js ({empreinte du texte d'origine : traduction}) ; elles
+     arrivent avec le fichier, dans la langue affichée. AngorMem(texte) rend la traduction, ou '' si le texte est déjà dans
+     cette langue ou pas encore traduit ; AngorLoc(texte) rend toujours un texte à afficher. */
+  let trLang = 'fr';
+  try { trLang = JSON.parse(localStorage.getItem('vs-lang')) || (CFG.default_lang || 'fr'); } catch (e) { /* défaut */ }
+  try {   // ?lang= vaut pour toute la page (lien d'un e-mail) : réglage partagé, lu ensuite par le code de la page
+    const q = new URLSearchParams(location.search).get('lang');
+    if (q === 'en' || q === 'fr') { trLang = q; localStorage.setItem('vs-lang', JSON.stringify(q)); }
+  } catch (e) { /* adresse illisible */ }
+  trLang = trLang === 'en' ? 'en' : 'fr';
+  const trFiles = new Set(), trAsked = {}, trCache = { fr: new Map(), en: new Map() };
+  function trKey(text) {   // cyrb53 en base 36, même calcul que veille/traduction.py (key_of)
+    let a = 0xDEADBEEF, b = 0x41C6CE57;
+    for (let i = 0; i < text.length; i++) { const c = text.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+  }
+  window.AngorMem = (text, lang) => {
+    if (!text || typeof text !== 'string') return '';
+    const l = lang === 'en' || lang === 'fr' ? lang : trLang, c = trCache[l];
+    if (c.has(text)) return c.get(text);
+    const k = trKey(text.replace(/[ \t\n\r\f\v\u00a0]+/g, ' ').replace(/^ | $/g, ''));
+    let out = '';
+    for (const name in window.VS_TR || {}) if (name.endsWith('.' + l) && Object.prototype.hasOwnProperty.call(window.VS_TR[name], k)) { out = window.VS_TR[name][k]; break; }
+    c.set(text, out);
+    return out;
+  };
+  window.AngorLoc = (text, lang) => window.AngorMem(text, lang) || text || '';
+  function loadTr(rel, lang = trLang) {
+    const name = String(rel || '').replace(/\.js$/, '');
+    if (!CFG.tr || !(TR_FILES.has(name) || name.startsWith('country/'))) return Promise.resolve();
+    trFiles.add(rel);
+    const f = `tr/${name}.${lang}.js`;
+    if (active && isPrivate(f) && !(A && A.session)) return Promise.resolve();
+    return trAsked[f] = trAsked[f] || (active && isPrivate(f) ? loadPrivate(f) : tag('data/' + f)).then(() => trCache[lang].clear(), () => {});   // absente : texte d'origine
+  }
+
   const api = {
     active, mode: active ? 'guest' : 'local', offline: false, error: null,
     /** Lance fn quand les données de la page sont prêtes (une seule fois). */
@@ -77,11 +117,13 @@
     /** Chargement différé d'un fichier de données (public : balise script ; réservé : coffre, comptes validés). */
     script(src) {
       const rel = relOf(src);
-      if (!active || !isPrivate(rel)) return tag(src);
+      if (!active || !isPrivate(rel)) return tag(src).then(() => loadTr(rel));
       if (api.mode !== 'member') return Promise.reject(new Error('reserved'));
       if (done.has(rel)) return Promise.resolve();
-      return loadPrivate(rel);
+      return Promise.all([loadPrivate(rel), loadTr(rel)]).then(() => {});
     },
+    /** Changement de langue sans recharger la page : traductions des fichiers déjà lus. */
+    setLang(l) { trLang = l === 'en' ? 'en' : 'fr'; return Promise.all([...trFiles].map(rel => loadTr(rel))); },
     /** Texte brut d'un fichier de données (contrôle de fraîcheur du bouton Actualiser). */
     text(src) {
       const rel = relOf(src);
@@ -107,8 +149,13 @@
   window.AngorVault = api;
 
   async function boot() {
+    // guides, prestataires, Factbook… chargés par la page elle-même, parfois après ce script : lus une fois la page entière connue
+    const late = (document.readyState === 'loading' ? new Promise(ok => document.addEventListener('DOMContentLoaded', ok, { once: true })) : Promise.resolve())
+      .then(() => Promise.all([...document.querySelectorAll('script[src*="data/"]')].map(s => loadTr(relOf(s.src)))));
+    const extra = need.map(f => () => loadTr(f));
     if (!active) {   // comptes non configurés ou fichiers locaux : comme avant
       await Promise.all(need.map(f => tag('data/' + f).then(() => done.add(f), () => { if (MISSING[f]) window[MISSING[f]] = true; })));
+      await Promise.all([...extra.map(f => f()), late]);
       return;
     }
     await Promise.all(need.filter(f => !isPrivate(f)).map(f => tag('data/' + f).then(() => done.add(f), () => {})));
@@ -125,7 +172,7 @@
         else api.mode = p ? 'pending' : 'guest';
       }
       if (api.mode === 'member') {
-        await Promise.all(priv.slice(1).map(f => loadPrivate(f).catch(() => { if (MISSING[f]) window[MISSING[f]] = true; })));
+        await Promise.all([...priv.slice(1).map(f => loadPrivate(f).catch(() => { if (MISSING[f]) window[MISSING[f]] = true; })), ...extra.map(f => f()), late]);
       }
     } else if (A.session && !priv.length) {
       api.mode = 'member';

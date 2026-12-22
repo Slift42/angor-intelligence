@@ -276,7 +276,7 @@ def run_org(db, org, events, now, log, *, profile, lang_of, send, new_token, sit
         body = {"org_id": org["id"], "source": SOURCE, "nature": "fait", "status": "new",
                 "title": " ".join(str(e.get("title_fr") or e["title"]).split())[:300], "family": model.CATEGORIES[e["category"]]["fr"],
                 "place": (e.get("place") or e.get("country") or "")[:120],
-                "evidence": {"event_id": e["id"], "category": e["category"], "severity": e.get("severity"), "sources": int((e.get("corroboration") or {}).get("independent") or 1), "countries": [e.get("country")],
+                "evidence": {"event_id": e["id"], "title_en": " ".join(str(e.get("title_en") or "").split())[:300] or None, "category": e["category"], "severity": e.get("severity"), "sources": int((e.get("corroboration") or {}).get("independent") or 1), "countries": [e.get("country")],
                              "lat": None if e.get("precision") == "country" else e.get("lat"), "lon": None if e.get("precision") == "country" else e.get("lon"),
                              "risks": [e["category"]], "url": e.get("url"), "auto": True, "desks": [d.get("code") for d, _ in hits]}}
         try:

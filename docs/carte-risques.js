@@ -58,7 +58,7 @@
       foot: 'Source: Angor Intelligence, from open sources. Decision-support tool, not exhaustive; cross-check with up-to-date analysis before any travel.',
       cta: 'Daily monitoring, alerts and analysis: angor.fr', vClients: 'Client edition', vMkt: 'Public edition' },
   };
-  const S = { version: 'clients', lang: 'fr', cmp: 30, size: 'A3', title: '', sites: [] };
+  const S = { version: 'clients', lang: window.AngorLang === 'en' ? 'en' : 'fr', cmp: 30, size: 'A3', title: '', sites: [] };
   let D = {}, G = { features: [] }, CAL = { events: [] }, HIST = null;
 
   // ------------------------------------------------------------------ projection Equal Earth
@@ -90,8 +90,8 @@
   // ------------------------------------------------------------------ données
   const name = iso => { const f = G.features.find(x => x.properties.iso2 === iso); return f ? (S.lang === 'en' ? f.properties.name_en : f.properties.name_fr) || iso : iso; };
   const level = iso => ((D.countries || {})[iso] || {}).level || 0;
-  const fmtD = (d, l) => new Date(d).toLocaleDateString(l === 'en' ? 'en-GB' : 'fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-  const monthY = (d, l) => new Date(d).toLocaleDateString(l === 'en' ? 'en-GB' : 'fr-FR', { month: 'long', year: 'numeric' });
+  const fmtD = (d, l) => new Date(d).toLocaleDateString(l === 'en' ? 'en-GB' : 'fr-BE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const monthY = (d, l) => new Date(d).toLocaleDateString(l === 'en' ? 'en-GB' : 'fr-BE', { month: 'long', year: 'numeric' });
 
   function hotspots(now) {
     const n = {};
@@ -297,16 +297,16 @@
         <div class="ctrl">
           <div><div class="meta">Version</div>${seg('o-version', [['clients', 'Clients'], ['marketing', 'Marketing']], S.version)}</div>
           <div><div class="meta">Langue</div>${seg('o-lang', [['fr', 'FR'], ['en', 'EN']], S.lang)}</div>
-          <div><div class="meta">Évolutions depuis</div>${seg('o-cmp', [[30, '30 j'], [90, '90 j'], [365, '1 an']], S.cmp)}</div>
+          <div><div class="meta">Évolutions depuis</div>${seg('o-cmp', window.AngorLang === 'en' ? [[30, '30 d'], [90, '90 d'], [365, '1 y']] : [[30, '30 j'], [90, '90 j'], [365, '1 an']], S.cmp)}</div>
           <div><div class="meta">Format</div>${seg('o-size', [['A3', 'A3'], ['A2', 'A2']], S.size)}</div>
-          <label class="f">Titre<input class="i" id="f-title" maxlength="70" placeholder="${esc(T[S.lang].title(monthY(Date.now(), S.lang)))}" value="${esc(S.title)}"></label>
+          <label class="f">Titre<input class="i" id="f-title" maxlength="70" translate="no" placeholder="${esc(T[S.lang].title(monthY(Date.now(), S.lang)))}" value="${esc(S.title)}"></label>
           <button class="btn primary" id="b-print" type="button">Imprimer / PDF</button>
           <button class="btn" id="b-png" type="button">Télécharger en PNG</button>
         </div>
-        <p class="hint" style="margin:10px 0 0">${S.version === 'marketing' ? 'Version Marketing : à diffuser (LinkedIn, présentations). Elle ne montre ni vos sites ni de chiffres internes.' : 'Version Clients : avec vos sites et leur niveau. Réservée à vos destinataires.'} Pour le PDF : « Enregistrer au format PDF », format ${S.size} paysage, marges « Aucune ».</p>
+        <p class="hint" style="margin:10px 0 0"><span>${S.version === 'marketing' ? 'Version Marketing : à diffuser (LinkedIn, présentations). Elle ne montre ni vos sites ni de chiffres internes.' : 'Version Clients : avec vos sites et leur niveau. Réservée à vos destinataires.'}</span> Pour le PDF : « Enregistrer au format PDF », format ${S.size} paysage, marges « Aucune ».</p>
         <p class="msg warn" id="msg" hidden></p>
       </div>
-      <div class="poster-box"><div id="poster">${build()}</div></div>`;
+      <div class="poster-box"><div id="poster" translate="no">${build()}</div></div>`;
     const bind = (id, key, num) => main.querySelectorAll(`#${id} button`).forEach(b => { b.onclick = () => { S[key] = num ? +b.dataset.v : b.dataset.v; render(); }; });
     bind('o-version', 'version'); bind('o-lang', 'lang'); bind('o-cmp', 'cmp', true);
     main.querySelectorAll('#o-size button').forEach(b => { b.onclick = () => { S.size = b.dataset.v; $('#page-size').textContent = `@page { size: ${S.size} landscape; margin: 0; }`; render(); }; });

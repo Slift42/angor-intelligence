@@ -100,7 +100,7 @@
     const opts = [['', 'Tous les plateaux'], ['general', 'Liste générale'], ...desks.map(d => [d.id, `${d.code} · ${d.name}`])];
     const delays = fb.map(delay).filter(x => x != null && x >= 0);
     const T2 = { noans: T.mails - T.answered, delay: median(delays) };
-    el.innerHTML = `<div class="card"><div class="orgbar"><div><h2 style="margin:0">Rapports & Analytics</h2><span class="hint">${esc(sc.label)} · ${days} derniers jours</span></div>
+    el.innerHTML = `<div class="card"><div class="orgbar"><div><h2 style="margin:0">Rapports & Analytics</h2><span class="hint"><span>${esc(sc.label)}</span> · ${days} <span>derniers jours</span></span></div>
         <div class="row" style="margin:0">${ctx.onKind ? `<label class="kp-pick"><span class="hint">Type d'alerte</span><select class="i" id="kp-kind" aria-label="Type d'alerte affiché"><option value="prealert" ${EVK ? '' : 'selected'}>Pré-alertes de pics d'appels</option><option value="events" ${EVK ? 'selected' : ''}>Alertes événements Angor</option></select></label>` : ''}<label class="kp-pick"><span class="hint">Plateau</span><select class="i" id="kp-desk" aria-label="Plateau affiché">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === (ctx.desk || '') ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
         <div class="seg" id="kp-days">${[30, 90, 365].map(d => `<button data-d="${d}" aria-pressed="${days === d}">${d} j</button>`).join('')}</div>
         <button class="btn small" id="kp-csv">Exporter (CSV)</button></div></div>

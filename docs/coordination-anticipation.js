@@ -38,6 +38,7 @@
   const has = (txt, words) => { const t = norm(txt); return (words || []).some(w => t.includes(norm(w))); };
   const ts = d => { const x = new Date(d).getTime(); return Number.isFinite(x) ? x : null; };
 
+  const LOC = (s, l) => (globalThis.AngorLoc ? globalThis.AngorLoc(s, l) : s);   // v0.185 : traduction du robot (page seulement)
   /* ------------------------------------------------ 1. indices */
   function indices(input, now) {
     now = now || Date.now();
@@ -52,7 +53,8 @@
       push({ origin: 'event', kind: prevision ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(e) : e.title_fr || e.title, source: e.source || 'Angor',
         category: e.category, severity: +e.severity || 1, country: e.country, place: e.place, ref: e.id,
         outlets: [...new Set((e.sources || []).map(s => s.site || s.name).filter(Boolean))],
-        label_en: e.title_en || null, strike: e.strike, url: e.url, summary: globalThis.AngorLang === 'en' ? e.summary_en || e.summary : e.summary_fr || e.summary,
+        label_fr: e.title_fr || null, label_en: e.title_en || null, strike: e.strike, url: e.url, summary: globalThis.AngorLang === 'en' ? e.summary_en || e.summary : e.summary_fr || e.summary,
+        summary_fr: e.summary_fr || null, summary_en: e.summary_en || null,   // v0.185 : les deux langues suivent la preuve
         lat: e.lat, lon: e.lon, precision: e.precision, admiralty: e.admiralty });   // v0.169 : position, pour la carte de la pré-alerte
     }
     for (const n of D.news || []) {
@@ -61,14 +63,14 @@
       // qui annonce → prévision ; qui décrit une perturbation opérationnelle en cours → fait ; le reste (politique…) est écarté
       if (!announce && !n.strike && !OPERATIONAL.includes(n.category)) continue;
       push({ origin: 'news', kind: announce ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(n) : n.title_fr || n.title, source: n.source || 'presse', category: n.category,
-        severity: +n.severity || 1, country: n.country, place: n.place, ref: n.id, url: n.url, label_en: n.title_en || null, strike: n.strike, lat: n.lat, lon: n.lon, precision: n.precision });
+        severity: +n.severity || 1, country: n.country, place: n.place, ref: n.id, url: n.url, label_fr: n.title_fr || null, label_en: n.title_en || null, strike: n.strike, lat: n.lat, lon: n.lon, precision: n.precision });
     }
     const today = new Date(now); today.setHours(0, 0, 0, 0);
     for (const c of (input.calendar || {}).events || []) {
       const at = ts(c.d + 'T08:00:00'); if (at == null) continue;
       const end = ts((c.e || c.d) + 'T23:59:00');
       if (end < today.getTime() || at > now + 14 * 24 * H) continue;
-      push({ origin: 'calendar', kind: 'prevision', at, label: (globalThis.AngorLang === 'en' ? c.t_en || c.t_fr : c.t_fr || c.t_en), source: 'Agenda', category: c.type, severity: 1,
+      push({ origin: 'calendar', kind: 'prevision', at, label: LOC(globalThis.AngorLang === 'en' ? c.t_en || c.t_fr : c.t_fr || c.t_en), label_fr: LOC(c.t_fr, 'fr') || null, label_en: LOC(c.t_en, 'en') || null, source: 'Agenda', category: c.type, severity: 1,
         country: c.iso, calendar_type: c.type, strike: c.strike, url: c.url, outlets: c.outlets || [], ref: 'cal-' + c.d + '-' + (c.iso || '') + '-' + c.type });
     }
     for (const s of input.signals || []) {

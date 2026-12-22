@@ -40,7 +40,7 @@
     const table = rows => `<div class="scroll"><table class="fb"><thead><tr><th>${esc(T('Mesure'))}</th><th>${esc(T('Taux'))}</th><th class="num">${esc(T('Fiches'))}</th><th class="num">${esc(T('Marge à 95 %'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     const months = (J.historique || []).slice(-12);
     const trend = months.length > 1 ? `<p class="hint">${esc(T('Tri juste, mois par mois :'))} ${months.map(h => `${esc(h.mois)} : <b>${esc(pct(h.tri))}</b>`).join(' · ')}</p>` : '';
-    const gaps = (J.erreurs || []).map(e => `<li><div class="t" translate="no">${esc(String(e.titre || '').slice(0, 140))}</div>
+    const gaps = (J.erreurs || []).map(e => `<li><div class="t" translate="no">${esc(AngorLoc(e.titre).slice(0, 140))}</div>
       <div class="s">${(e.ecarts || []).map(g => `${esc(T(GAP[g.type] || g.type))} : <span>${esc(gapValue(g, g.angor))}</span> → <b>${esc(gapValue(g, g.relu))}</b>`).join(' · ')}</div></li>`).join('');
     return `<div class="card" id="jeu-test">${head}
       <p class="hint">${esc(T('Fiches variées (pays, langues, familles, sources) jugées une à une par un analyste. Elles sont choisies pour leur variété, pas au hasard : ces taux ne sont pas ceux de l’ensemble des fiches. Nombre de fiches relues :'))} ${J.n}</p>
@@ -96,10 +96,10 @@
       <td>${c.mesure ? esc(pct(c.detection)) : '—'}</td><td>${c.mesure && c.competence != null ? esc((c.competence > 0 ? '+' : '') + Math.round(c.competence * 100) + ' pts') : '—'}</td>
       <td>${c.validee ? `<span class="tag ok">${esc(T('fiable'))}</span>` : ''}</td></tr>`).join('');
     const list = (items, fn) => items && items.length ? `<ul class="ex">${items.map(fn).join('')}</ul>` : `<p class="empty">${esc(T('Rien sur la période.'))}</p>`;
-    const conf = list(D.confirmees, x => `<li><div class="t">${esc(x.nom_chaine || '')} · ${esc(x.point || '')}</div>
-      <div class="s">${esc(day(x.debut))}${(x.preuves || [])[0] ? ` · « ${esc(String(x.preuves[0].titre || '').slice(0, 110))} »` : ''}</div></li>`);
-    const fausses = list(D.non_confirmees, x => `<li><div class="t">${esc(x.nom_chaine || '')} · ${esc(x.point || '')}</div><div class="s">${esc(day(x.debut))} · ${esc(T('aucun incident constaté'))}</div></li>`);
-    const manques = list(D.manques, x => `<li><div class="t">${esc(String(x.titre || '').slice(0, 120))}</div><div class="s">${esc(day(x.date))} · ${esc(x.nom_chaine || '')}${x.point ? ' · ' + esc(x.point) : ''}</div></li>`);
+    const conf = list(D.confirmees, x => `<li><div class="t">${esc(T(x.nom_chaine || ''))} · ${esc(x.point || '')}</div>
+      <div class="s">${esc(day(x.debut))}${(x.preuves || [])[0] ? ` · « ${esc(AngorLoc(x.preuves[0].titre).slice(0, 110))} »` : ''}</div></li>`);
+    const fausses = list(D.non_confirmees, x => `<li><div class="t">${esc(T(x.nom_chaine || ''))} · ${esc(x.point || '')}</div><div class="s">${esc(day(x.debut))} · ${esc(T('aucun incident constaté'))}</div></li>`);
+    const manques = list(D.manques, x => `<li><div class="t">${esc(AngorLoc(x.titre).slice(0, 120))}</div><div class="s">${esc(day(x.date))} · ${esc(T(x.nom_chaine || ''))}${x.point ? ' · ' + esc(x.point) : ''}</div></li>`);
     main.innerHTML = `<div class="card fb-head"><h1>${esc(T('Fiabilité mesurée'))}</h1>
         <p class="lede">${esc(T('Chaque pré-alerte d’Angor est vérifiée après coup contre les incidents réellement constatés par nos sources (les vigilances ne comptent pas comme preuve). Voici les chiffres des 60 derniers jours, erreurs comprises.'))}</p>
         <div class="meta">${esc(T('Mis à jour le'))} ${esc(new Date(D.generated).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}</div>

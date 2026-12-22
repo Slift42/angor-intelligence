@@ -75,9 +75,9 @@
   // Texte dans une langue différente de celle du rapport : marqué pour la traduction (déjà traduit s'il est en mémoire)
   function tx(text, src) {
     if (!text) return '';
-    if (src === lang) return esc(text);
-    const done = TRMEM[trKey(lang, text)];
+    const done = (window.AngorMem && window.AngorMem(text, lang)) || (src !== lang && TRMEM[trKey(lang, text)]);
     if (done) return `<span class="tr-done" title="${esc(L('Texte original', 'Original text'))} : ${esc(text)}">${esc(done)}</span>`;
+    if (src === lang) return esc(text);
     return `<span class="tr" data-src="${src}" lang="${src}">${esc(text)}</span>`;
   }
   async function translateAll(btn) {
@@ -213,6 +213,7 @@
   const ACT_COL = ['#C9C1B1', '#B5B35A', '#D9A441', '#C66A28', '#A93A2E'];
   const actBars = l => `<span class="act" title="${esc(L('Activité incidents 90 j', 'Incident activity 90 d'))} : ${esc(ACT_LBL()[l])}">${[1, 2, 3, 4].map(i => `<span style="${i <= l ? `background:${ACT_COL[l]};height:${4 + i * 3}px` : `height:${4 + i * 3}px`}"></span>`).join('')}</span>`;
   const cityName = c => lang === 'fr' ? (c.name_fr || c.name) : c.name;
+  const loc = x => (window.AngorLoc ? window.AngorLoc(x, lang) : x || '');   // v0.185 : traduction du robot, sinon texte d'origine
   const evTitle = e => lang === 'fr' ? (e.tf || e.t) : (e.te || e.t);
   function hospitalsIn(city) {
     const h = (PRACT[ISO] || {}).hospitals || [];
@@ -291,7 +292,7 @@
       const a = advs[src];
       if (!a) return { src, mode, who, a: null };
       const lvl = mode === 'us' ? a.level : (a.max || a.level);
-      let label = mode === 'us' ? a.label : MIN_LBL[lvl];
+      let label = mode === 'us' ? loc(a.label) : MIN_LBL[lvl];
       if (a.parts && lvl > 1 && mode !== 'us') label += L(' (certaines zones)', ' (some areas)');
       return { src, mode, who, a, lvl, label };
     });
@@ -394,7 +395,7 @@
     if (us.length) keys.push(['landmark', L('Le Département d\'État américain cite : ', 'The US State Department cites: ') + us.map(k => esc(US_REASONS()[k] || k)).join(', ') + '.']);
     keys.push(['activity', L(`${n7} incident(s) détecté(s) sur 7 jours et ${n90} sur 90 jours${severe ? `, dont ${severe} grave(s) ou critique(s) sur 30 jours` : ''} — tendance ${trend > 0 ? 'en hausse' : trend < 0 ? 'en baisse' : 'stable'}.`, `${n7} incident(s) detected in 7 days and ${n90} in 90 days${severe ? `, including ${severe} serious or critical in 30 days` : ''} — trend ${trend > 0 ? 'rising' : trend < 0 ? 'falling' : 'stable'}.`)]);
     if (hot.length) keys.push(['building', L('Villes à suivre : ', 'Cities to watch: ') + hot.map(c => `<b>${esc(cityName(c))}</b>${c.note ? ` (${L('niveau', 'level')} ${c.note.level})` : ` (${L('activité', 'activity')} ${esc(ACT_LBL()[c.stats.level])})`}`).join(', ') + '.']);
-    if (next.length) keys.push(['calendar', L('À venir : ', 'Coming up: ') + next.map(e => `${esc(lang === 'fr' ? e.t_fr : (e.t_en || e.t_fr))} (${fmtDate(e.d)})`).join(' ; ') + '.']);
+    if (next.length) keys.push(['calendar', L('À venir : ', 'Coming up: ') + next.map(e => `${esc(loc(lang === 'fr' ? e.t_fr : (e.t_en || e.t_fr)))} (${fmtDate(e.d)})`).join(' ; ') + '.']);
     const pr = P[ISO] || {};
     const kpis = [[n7, L('incidents · 7 j', 'incidents · 7 d'), trend > 0 ? '↑' : trend < 0 ? '↓' : '→'], [n90, L('incidents · 90 j', 'incidents · 90 d'), ''],
       [severe, L('graves · 30 j', 'serious · 30 d'), ''], [val(pr, 'wgi_stability') != null ? num(val(pr, 'wgi_stability'), 0) : '—', L('stabilité politique /100', 'political stability /100'), '']];
@@ -510,7 +511,7 @@
     const recent = EVENTS.filter(e => e.country === iso).sort((a, b) => b.severity - a.severity || (b.date > a.date ? 1 : -1)).slice(0, 18);
     const title = e => lang === 'fr' ? (e.title_fr || e.title) : (e.title_en || e.title);
     return sec('incidents', recent.length ? `<table><thead><tr><th></th><th>${esc(L('Date', 'Date'))}</th><th>${esc(L('Incident', 'Incident'))}</th><th>${esc(L('Catégorie · source', 'Category · source'))}</th></tr></thead><tbody>
-      ${recent.map(e => `<tr><td><span class="dot" style="background:${SEV[e.severity]};margin-top:5px"></span></td><td class="nowrap small">${fmtDate(e.date)}</td><td><b>${tx(title(e), (lang === 'fr' && e.title_fr) || (lang === 'en' && e.title_en) ? lang : (e.lang || 'xx'))}</b>${e.place ? `<br><span class="small">${esc(e.place)}</span>` : ''}</td><td class="small">${esc(catName(e.category))}<br>${esc(e.source)}${e.admiralty ? ` · <span class="mono">${esc(e.admiralty)}</span>` : ''}${(e.tags || []).includes('auto-detected') ? ` · ${esc(L('auto', 'auto'))}` : ''}</td></tr>`).join('')}</tbody></table>
+      ${recent.map(e => `<tr><td><span class="dot" style="background:${SEV[e.severity]};margin-top:5px"></span></td><td class="nowrap small">${fmtDate(e.date)}</td><td><b>${tx(title(e), (lang === 'fr' && e.title_fr) || (lang === 'en' && e.title_en) ? lang : (e.lang || 'xx'))}</b>${e.place ? `<br><span class="small">${esc(loc(e.place))}</span>` : ''}</td><td class="small">${esc(catName(e.category))}<br>${esc(e.source)}${e.admiralty ? ` · <span class="mono">${esc(e.admiralty)}</span>` : ''}${(e.tags || []).includes('auto-detected') ? ` · ${esc(L('auto', 'auto'))}` : ''}</td></tr>`).join('')}</tbody></table>
       <p class="hint">${esc(L('Classés par gravité puis par date. Détections automatiques non vérifiées signalées « auto » ; cotation de l\'Amirauté (fiabilité de la source A–F, crédibilité 1–6).', 'Sorted by severity then date. Unverified automated detections flagged “auto”; Admiralty rating (source reliability A–F, credibility 1–6).'))}</p>`
       : `<p class="empty">${esc(L('Aucun incident enregistré sur les 30 derniers jours.', 'No incident recorded in the last 30 days.'))}</p>`);
   }
@@ -540,7 +541,7 @@
     return `<h3>${icon('plane', 13)} ${esc(L('Transport : espace aérien et routes maritimes', 'Transport: airspace and sea lanes'))}</h3>
       <table><thead><tr><th>${esc(L('Avis', 'Advisory'))}</th><th>${esc(L('Émetteur', 'Issuer'))}</th><th>${esc(L('Jusqu\'au', 'Until'))}</th></tr></thead><tbody>
       ${items.map(i => `<tr><td><b>${esc(i.kind === 'air' ? L('Espace aérien à éviter', 'Airspace to avoid') : L('Avis de sûreté maritime', 'Maritime security advisory'))}</b><br>
-        <a href="${esc(i.url)}" target="_blank" rel="noopener">${esc([i.ref, i.title].filter(Boolean).join(' – '))}</a>${(i.regions || []).length ? `<br><span class="small">${esc(i.regions.map(z => z[lang] || z.en).join(' · '))}</span>` : ''}</td>
+        <a href="${esc(i.url)}" target="_blank" rel="noopener">${esc([i.ref, loc(i.title)].filter(Boolean).join(' – '))}</a>${(i.regions || []).length ? `<br><span class="small">${esc(i.regions.map(z => z[lang] || z.en).join(' · '))}</span>` : ''}</td>
         <td>${esc(i.source || '')}</td><td>${esc(day(i.until))}</td></tr>`).join('')}</tbody></table>
       <p class="small">${esc(L('Avis officiels destinés aux compagnies aériennes et aux navires ; ils ne modifient pas le niveau de risque du pays.', 'Official advisories for airlines and shipping; they do not change the country risk level.'))}</p>`;
   }
@@ -618,7 +619,7 @@
     if (!window.VS_CALENDAR) return sec('calendrier', `<p class="empty">${esc(L('Calendrier en cours de chargement…', 'Calendar loading…'))}</p>`);
     const items = agenda(iso, 365);
     const TYPE = { holiday: L('Jour férié', 'Public holiday'), election: L('Élection', 'Election'), religious: L('Fête religieuse', 'Religious'), other: L('Échéance', 'Key date') };
-    return sec('calendrier', items.length ? `<ul class="cal">${items.map(e => `<li><div class="d"><span class="dot ag-${agType(e)}"></span> ${e.prec === 'year' ? esc(e.d.slice(0, 4)) : esc(fmtDate(e.d))}${e.e && e.e !== e.d ? `<br>→ ${esc(fmtDate(e.e))}` : ''}</div><div><div class="t">${esc(lang === 'fr' ? e.t_fr : (e.t_en || e.t_fr))} <span class="chip" style="margin-left:4px">${esc(TYPE[agType(e)])}</span></div>${(lang === 'fr' ? e.note_fr : (e.note_en || e.note_fr)) ? `<div class="x">${esc(lang === 'fr' ? e.note_fr : (e.note_en || e.note_fr))}</div>` : ''}</div></li>`).join('')}</ul>
+    return sec('calendrier', items.length ? `<ul class="cal">${items.map(e => `<li><div class="d"><span class="dot ag-${agType(e)}"></span> ${e.prec === 'year' ? esc(e.d.slice(0, 4)) : esc(fmtDate(e.d))}${e.e && e.e !== e.d ? `<br>→ ${esc(fmtDate(e.e))}` : ''}</div><div><div class="t">${esc(loc(lang === 'fr' ? e.t_fr : (e.t_en || e.t_fr)))} <span class="chip" style="margin-left:4px">${esc(TYPE[agType(e)])}</span></div>${(lang === 'fr' ? e.note_fr : (e.note_en || e.note_fr)) ? `<div class="x">${esc(lang === 'fr' ? e.note_fr : (e.note_en || e.note_fr))}</div>` : ''}</div></li>`).join('')}</ul>
       <p class="hint">${esc(L('Jours fériés (Nager.Date / Wikidata), élections (Wikidata) et fêtes religieuses calculées (dates indicatives ± 1-2 jours).', 'Public holidays (Nager.Date / Wikidata), elections (Wikidata) and computed religious festivals (indicative dates ± 1-2 days).'))}</p>`
       : `<p class="empty">${esc(L('Aucune échéance connue sur les 12 prochains mois.', 'No known key date in the next 12 months.'))}</p>`);
   }
@@ -648,7 +649,7 @@
       </div>
       ${pr.wb_projects && pr.wb_projects.top && pr.wb_projects.top.length ? `<h3>${icon('landmark', 13)} ${esc(L('Principaux projets financés par la Banque mondiale', 'Main World Bank-funded projects'))}</h3>
         <table><tbody>${pr.wb_projects.top.map(p => `<tr><td><a href="${esc(p.url)}">${esc(p.name)}</a></td><td class="small">${esc(p.sector)}</td><td class="nowrap r">${money(p.amount_usd)}</td></tr>`).join('')}</tbody></table>` : ''}
-      ${econ.length ? `<h3>${icon('newspaper', 13)} ${esc(L('Actualité économique récente', 'Recent business news'))}</h3><ul class="plain">${econ.map(e => `<li style="margin:5px 0"><a href="${esc(e.url)}">${esc(e.title)}</a> <span class="small">— ${esc(e.source)}, ${fmtDate(e.date)}</span></li>`).join('')}</ul>` : ''}`);
+      ${econ.length ? `<h3>${icon('newspaper', 13)} ${esc(L('Actualité économique récente', 'Recent business news'))}</h3><ul class="plain">${econ.map(e => `<li style="margin:5px 0"><a href="${esc(e.url)}">${tx(e.title, e.lang || 'xx')}</a> <span class="small">— ${esc(e.source)}, ${fmtDate(e.date)}</span></li>`).join('')}</ul>` : ''}`);
   }
 
   function contextHtml(iso) {
@@ -691,7 +692,7 @@
     return sec('prestataires', `
       <div class="cols">
         ${kv([[L('Indicatif téléphonique', 'Calling code'), esc((x.calling_code || []).map(c => c.startsWith('+') ? c : '+' + c).join(', '))],
-              [L('Prises électriques', 'Plug types'), esc((x.plugs || []).join(', '))], [L('Tension', 'Voltage'), (x.voltage || []).length ? esc(x.voltage.join(' / ')) + ' V' : ''],
+              [L('Prises électriques', 'Plug types'), esc((x.plugs || []).map(loc).join(', '))], [L('Tension', 'Voltage'), (x.voltage || []).length ? esc(x.voltage.join(' / ')) + ' V' : ''],
               [L('Accès à l\'électricité', 'Access to electricity'), pct('electricity_access', ' %')], [L('Internautes', 'Internet users'), pct('internet_users', ' %')]])}
         ${kv([[L('Opérateurs mobiles', 'Mobile operators'), esc((x.operators || []).join(', '))],
               [L('Abonnements mobiles', 'Mobile subscriptions'), val(pr, 'mobile_subs') != null ? `${num(val(pr, 'mobile_subs'), 0)} ${L('pour 100 hab.', 'per 100 people')}` : ''],
@@ -699,9 +700,9 @@
       </div>
       <h3>${icon('shield-check', 13)} ${esc(L('Prestataires de services aux voyageurs', 'Travel service providers'))}${region ? ` — ${esc(region)}` : ''}</h3>
       <table><thead><tr><th>${esc(L('Prestataire', 'Provider'))}</th><th>${esc(L('Services', 'Services'))}</th><th>${esc(L('Liens', 'Links'))}</th></tr></thead><tbody>
-        ${provs.map(p => `<tr><td><b>${esc(p.name)}</b>${tierTag(p)}<br><span class="small">${esc(p.hq || '')}${p.note ? ' · ' + esc(p.note) : ''}</span></td>
+        ${provs.map(p => `<tr><td><b>${esc(p.name)}</b>${tierTag(p)}<br><span class="small">${esc(p.hq || '')}${p.note ? ' · ' + tx(p.note, 'fr') : ''}</span></td>
           <td class="small">${(p.categories || p.services || []).map(svc).map(esc).join(' · ')}</td><td class="small nowrap">${p.source === 'self' && p.id ? `<a href="prestataire.html?id=${esc(p.id)}">${esc(L('Fiche Angor', 'Angor profile'))}</a><br>` : ''}${p.web ? `<a href="${esc(p.web)}">${esc(L('Site web', 'Website'))}</a>` : ''}${p.linkedin ? `<br><a href="${esc(p.linkedin)}">LinkedIn</a>` : ''}</td></tr>`).join('')}</tbody></table>
-      <p class="hint">${esc(PROV.note || '')}</p>`);
+      <p class="hint">${tx(PROV.note, 'fr')}</p>`);
   }
 
   function sourcesHtml() {
@@ -828,7 +829,7 @@
   window.addEventListener('hashchange', () => { const iso = decodeURIComponent(location.hash.slice(1)).split('/')[0].toUpperCase(); if (iso && iso !== ISO) { $('#tb-country').value = iso; load(iso); } });
   $('#tb-print').addEventListener('click', () => { if (cmap) cmap.invalidateSize(); setTimeout(() => window.print(), 150); });
   $('#tb-tr').addEventListener('click', ev => translateAll(ev.currentTarget));
-  $('#tb-lang').addEventListener('click', () => { lang = lang === 'fr' ? 'en' : 'fr'; store.set('vs-lang', lang); init(); });
+  $('#tb-lang').addEventListener('click', () => { lang = lang === 'fr' ? 'en' : 'fr'; store.set('vs-lang', lang); init(); if (window.AngorVault) window.AngorVault.setLang(lang).then(init); });
   $('#tb-sec').addEventListener('click', ev => { ev.stopPropagation(); $('#sec-pop').hidden = !$('#sec-pop').hidden; });
   document.addEventListener('click', ev => { if (!ev.target.closest('#sec-pop') && !ev.target.closest('#tb-sec')) $('#sec-pop').hidden = true; });
   $('#sec-pop').addEventListener('change', ev => {
