@@ -1144,11 +1144,22 @@
   /* Profils d'affichage (v0.87, plan P0 n° 15, idée reprise des « variantes » de World Monitor) : un même outil, trois
      métiers. Chaque profil choisit les espaces de la barre (les autres passent derrière « Plus »), l'onglet d'ouverture,
      l'ordre des rubriques du briefing et, au moment du choix seulement, la couche des pays. Rien n'est caché pour de bon. */
+  // v0.177 : accueil par métier – quatre métiers de l'assistance, avec leurs risques (cats) et leur zone par défaut (geo) ; la
+  // carte se filtre au moment du choix seulement, et « Mon briefing » s'ouvre sur les incidents du métier
+  const JOB_WEU = ['AD', 'AT', 'BE', 'CH', 'DE', 'ES', 'FR', 'GB', 'GG', 'IE', 'IM', 'IT', 'JE', 'LI', 'LU', 'MC', 'MT', 'NL', 'PT', 'SM', 'VA'];
   const PROFILES_UI = {
     complet: { spaces: ['veille', 'pays', 'sites', 'anticipation', 'prestataires'], start: null, brief: ['hot', 'sites', 'countries', 'serious'] },
     plateau: { spaces: ['veille', 'anticipation', 'pays'], start: 'brief', brief: ['hot', 'countries', 'serious', 'sites'], layer: 'risk' },
     sites: { spaces: ['sites', 'veille', 'pays'], start: 'sites', brief: ['sites', 'serious', 'hot', 'countries'], layer: 'risk' },
     voyageurs: { spaces: ['pays', 'veille', 'prestataires'], start: 'countries', brief: ['countries', 'serious', 'hot', 'sites'], layer: 'meae' },
+    habitation: { spaces: ['veille', 'anticipation', 'pays'], start: 'brief', brief: ['job', 'hot', 'serious', 'countries', 'sites'], layer: 'risk', geo: JOB_WEU,
+      cats: ['storm', 'flood', 'wildfire', 'extreme_temp', 'cyclone', 'earthquake', 'landslide', 'infrastructure'] },
+    automobile: { spaces: ['veille', 'anticipation', 'pays'], start: 'brief', brief: ['job', 'hot', 'serious', 'countries', 'sites'], layer: 'risk', geo: JOB_WEU,
+      cats: ['storm', 'flood', 'extreme_temp', 'landslide', 'wildfire', 'infrastructure', 'unrest'] },
+    travel: { spaces: ['veille', 'pays', 'anticipation', 'prestataires'], start: 'brief', brief: ['job', 'countries', 'hot', 'serious', 'sites'], layer: 'meae',
+      cats: ['storm', 'cyclone', 'volcano', 'earthquake', 'health', 'unrest', 'terrorism', 'attack', 'political', 'armed_conflict', 'infrastructure', 'diplomatic'] },
+    surete: { spaces: ['veille', 'pays', 'sites', 'anticipation'], start: 'brief', brief: ['job', 'hot', 'sites', 'countries', 'serious'], layer: 'risk',
+      cats: ['armed_conflict', 'terrorism', 'attack', 'political', 'unrest', 'crime', 'diplomatic', 'earthquake', 'cyclone', 'volcano'] },
   };
   state.profile = (v => PROFILES_UI[v] ? v : 'complet')(new URLSearchParams(location.search).get('profil') || store.get('vs-profile', 'complet'));
   const PROF = () => PROFILES_UI[state.profile] || PROFILES_UI.complet;
@@ -1201,6 +1212,13 @@
     }
     return { since, visit, follow, near, serious, changes };
   }
+  /** Incidents du métier (v0.177) : ses risques, dans les pays suivis, à défaut sa zone, à défaut partout ; 72 h, les plus graves d'abord. */
+  function jobEvents() {
+    const P = PROF(), follow = briefCountries(), geo = follow.size ? follow : P.geo ? new Set(P.geo) : null, since = Date.now() - 72 * 36e5;
+    const sc = geo && window.VS_COUNTRIES ? geo : null;
+    return EVENTS.filter(e => (P.cats || []).includes(e.category) && e.severity >= 2 && !e._false && !hiddenByReliable(e) && Date.parse(e.date) >= since && (!sc || sc.has(e.country)))
+      .sort((a, b) => b.severity - a.severity || Date.parse(b.date) - Date.parse(a.date));
+  }
   function briefCount() {
     if (!BRIEF.ref) return 0;
     const b = briefData();
@@ -1222,7 +1240,10 @@
     HOT.forEach(h => { h.follow = b.follow.has(h.iso) ? 1 : 0; });   // pays suivis et pays des sites d'abord
     const hotFollow = HOT.filter(h => h.follow).length;
     const sec = (title, body) => `<div class="brief-sec"><h3>${esc(title)}</h3>${body}</div>`;
+    const job = PROF().cats ? jobEvents() : [];
     const parts = {   // v0.87 : rubriques dans l'ordre du profil d'affichage
+      job: PROF().cats ? sec(t('br_job', t('prof')[state.profile]), `<p class="hint">${esc(t('br_job_d', job.length, b.follow.size ? 'follow' : PROF().geo ? 'weu' : 'all'))}</p>`
+        + (job.length ? `<ol class="alert-list">${job.slice(0, 8).map(briefItem).join('')}</ol>` : `<p class="empty">${esc(t('br_job_none'))}</p>`)) : '',
       hot: HOT.length ? sec(t('hot_title'), `<ul class="brief-changes">${HOT.slice().sort((a, b) => b.follow - a.follow || b.score - a.score).slice(0, 6)
         .map(h => `<li data-iso="${esc(h.iso)}"><span class="lvl hot">${icon('flame', 14)}</span><div><div class="n">${flagImg(h.iso)}${esc(countryName(h.iso) || h.iso)}</div><div class="s">${esc(h.families.map(f => (t('hot_fam') || {})[f.kind] || f.kind).join(' · '))}</div></div></li>`).join('')}</ul>`) : '',
       sites: sec(t('br_sites'), !hasSites ? `<p class="empty">${esc(t('br_no_sites'))}</p>` : b.near.length ? `<ol class="alert-list">${b.near.map(briefItem).join('')}</ol>` : `<p class="empty">${esc(t('br_sites_none'))}</p>`),
@@ -1304,7 +1325,8 @@
     const P = PROF();
     if (P.layer && P.layer !== state.countryLayer) { state.countryLayer = P.layer; const sel = $('#country-layer'); if (sel) sel.value = P.layer; persist(); refreshRiskStyle(); renderLegend(); }
     if (P.start) state.tab = P.start;
-    renderTabs(); renderBrief(); toast(t('prof_set', t('prof')[k]));
+    state.cats = new Set(P.cats ? P.cats.filter(c => TAX.categories[c]) : Object.keys(TAX.categories));   // v0.177 : un métier filtre ses risques ; les autres profils rétablissent tout
+    refresh(); renderTabs(); renderBrief(); toast(t('prof_set', t('prof')[k]));
   }
   function renderTabs() {
     if (!Object.values(SPACES).flat().includes(state.tab)) state.tab = 'alerts';

@@ -181,6 +181,8 @@
       <fieldset class="sec"><legend>${ic('plan')}<span>Anticipation automatique et e-mails</span></legend>
         <label class="desks sw"><input type="checkbox" role="switch" id="o-auto" ${st.auto_anticipation ? 'checked' : ''}> Anticipation automatique</label>
         <p class="hint" style="margin:4px 0">Toutes les 30 minutes, le robot d'Angor évalue les scénarios (Réglages, onglet Scénarios & plan de réponse). En cas de pré-alerte, il crée un signal d'anticipation (état B, une seule fois par scénario et par horizon) et l'envoie par e-mail aux listes ci-dessous. Rien n'est créé tant que la case n'est pas cochée.</p>
+        <label class="desks sw"><input type="checkbox" role="switch" id="o-monthly" ${st.monthly_review ? 'checked' : ''}> Bilan mensuel par e-mail</label>
+        <p class="hint" style="margin:4px 0">Au début de chaque mois, chaque liste reçoit le bilan du mois écoulé : alertes envoyées, réponses, pertinence, risques les plus fréquents et réglages à revoir.</p>
         <div class="dk-mails"><label class="f" style="margin:0">Liste de diffusion générale (une adresse par ligne)<textarea class="i" id="o-mails" rows="3" placeholder="cellule.crise@exemple.fr">${esc((st.alert_emails || []).join('\n'))}</textarea></label>
         <label class="f" style="margin:0">Langue des e-mails<select class="i" id="o-lang"><option value="fr" ${st.alert_lang !== 'en' ? 'selected' : ''}>Français</option><option value="en" ${st.alert_lang === 'en' ? 'selected' : ''}>English</option></select></label></div>
         <p class="hint" id="o-mails-msg" style="margin:4px 0 0"></p>
@@ -213,7 +215,7 @@
       const fam = $('#o-fam').value.split('\n').map(s => s.trim()).filter(Boolean);
       const zr = zonesChecked(document, 'o-zones'), countries = zoneCountries(zr);   // v0.141 : régions + pays, développés pour le robot
       const settings = Object.assign({}, st, { families: fam, chat_notice: $('#o-notice').value.trim(), watch_countries: countries.length ? countries : ['FR'], watch_regions: zr.regions, watch_countries_pick: zr.countries, watch_min_severity: +$('#o-sev').value,
-        auto_anticipation: $('#o-auto').checked, alert_emails: emails($('#o-mails').value), alert_lang: $('#o-lang').value });   // listes des plateaux : fenêtre Plateau (v0.126)
+        auto_anticipation: $('#o-auto').checked, monthly_review: $('#o-monthly').checked, alert_emails: emails($('#o-mails').value), alert_lang: $('#o-lang').value });   // listes des plateaux : fenêtre Plateau (v0.126)
       const bad = [...document.querySelectorAll('#o-mails')].reduce((n, t) => n + t.value.split(/[\s,;]+/).filter(x => x && !MAIL.test(x)).length, 0);
       $('#o-mails-msg').textContent = bad ? `${bad} adresse(s) non valable(s) ignorée(s).` : '';
       act(ev.submitter, () => A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { name: $('#o-name').value.trim(), case_prefix: $('#o-prefix').value.trim().toUpperCase(), settings } }), 'Enregistré.');

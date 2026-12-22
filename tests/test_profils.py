@@ -15,7 +15,7 @@ def _profiles():
 
 def test_quatre_profils_et_tous_les_espaces_restent_accessibles():
     prof = _profiles()
-    assert set(prof) == {"complet", "plateau", "sites", "voyageurs"}
+    assert set(prof) == {"complet", "plateau", "sites", "voyageurs", "habitation", "automobile", "travel", "surete"}
     spaces = set(re.findall(r"'(\w+)'", prof["complet"]))
     assert spaces == set(re.findall(r"(\w+): \[", APP[APP.index("const SPACES = {"):APP.index("\n", APP.index("const SPACES = {"))]))
     for k, v in prof.items():
@@ -41,3 +41,14 @@ def test_textes_bilingues_et_mobile():
         assert APP.count(f" {k}: ") == 2, k
     assert "...PROF().spaces.slice(0, 4).map(k => [k, SPACE_ICON[k], 'sp_' + k])" in APP
     assert "k.startsWith('prof:')" in APP and "k.startsWith('sp:')" in APP
+
+
+def test_accueil_par_metier_v0177():
+    from veille import model
+    block = APP[APP.index("const PROFILES_UI = {"):APP.index("  };", APP.index("const PROFILES_UI = {"))]
+    cats = re.findall(r"cats: \[([^\]]*)\]", block)
+    assert len(cats) == 4 and all(c in model.CATEGORIES for x in cats for c in re.findall(r"'(\w+)'", x))
+    demo = Path("docs/coordination-demo.js").read_text(encoding="utf-8")
+    assert [set(re.findall(r"'(\w+)'", x)) for x in cats] == [set(re.findall(r"'(\w+)'", x)) for x in re.findall(r"risks: \[([^\]]+)\]", demo)][:4]   # mêmes risques que les 4 plateaux
+    assert block.count("brief: ['job'") == 4 and "function jobEvents()" in APP
+    assert all(f'value="{k}"' in COMPTE for k in ("habitation", "automobile", "travel", "surete"))

@@ -4,6 +4,18 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.178 – Parcours d'usage testés à chaque envoi, relecture en un double-clic
+
+**Utilisateur.** Pour mesurer la fiabilité du tri, il suffit maintenant de double-cliquer sur relire.bat : le classeur des 100 fiches s'ouvre ; une fois corrigé, glissez-le sur le même fichier pour l'importer. Rien d'autre ne change à l'écran.
+
+**Développeur.** tests/e2e/usage.mjs : 22 contrôles sur données et compte fictifs (pré-alerte par zone, accueil par métier, suivi d'un incident, titre et lien piégés, anglais, aucun débordement sur 10 pages en 390 px), lancés par `npm test` après le test de fumée, donc par GitHub à chaque envoi ; ils échouent bien sur la v0.171. Point 3 de la liste (incidents « au pays près ») clos après mesure : 754 des 825 cas sont des coupures Internet nationales (IODA), bien situées par nature ; il en reste 71 sur 10 128. relire.bat remplace les trois commandes du jeu de test.
+
+## v0.177 – Accueil par métier et bilan mensuel des plateaux
+
+**Utilisateur.** Accueil par métier : dans « Plus » → Profil d'affichage (ou « Mon compte »), quatre nouveaux profils, Habitation, Automobile, Travel et Sûreté. La carte se filtre sur les risques du métier, et « Mon briefing » s'ouvre sur ses incidents des 72 dernières heures, dans les pays suivis ou, à défaut, sa zone habituelle. Bilan mensuel : si vous cochez la case dans Réglages → Organisation & e-mails, chaque liste reçoit au début du mois ce qu'Angor lui a envoyé, ses réponses, la pertinence, et les réglages à revoir.
+
+**Développeur.** docs/app.js : `PROFILES_UI` (cats, geo), `jobEvents()`, rubrique `job` du briefing ; mêmes risques que les 4 plateaux de démonstration (test). veille/coordination_mensuel.py : `due()` (option `settings.monthly_review`, du 1er au 7, après 7 h), `tally()`, `advice()` (règles simples, jamais appliquées seules), envoi noté dans `monthly_done` avant de partir. Aucun SQL.
+
 ## v0.176 – Alertes plus claires et suivi des incidents
 
 **Utilisateur.** Les alertes événements sont plus claires : l'objet commence par la gravité, puis cinq lignes (risque, gravité, lieu, heure, fiabilité en clair) et un résumé. Un incident déjà signalé est maintenant suivi pendant 3 jours : s'il s'aggrave, est démenti ou se confirme, les plateaux déjà prévenus reçoivent une « Mise à jour », au plus trois par incident. La fiche de l'incident a une rubrique « Suivi » : première détection, évolution de la situation, incidents voisins depuis.

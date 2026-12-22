@@ -44,7 +44,7 @@ from urllib.parse import quote
 
 import requests
 
-from . import coordination_bilan, coordination_events
+from . import coordination_bilan, coordination_events, coordination_mensuel
 from . import model
 from .accounts import headers
 from .config import redact, secret
@@ -698,6 +698,11 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
     for org in every:   # v0.89 : e-mail d'essai demandé depuis le back-office (avec ou sans anticipation automatique)
         if test_due(org.get("settings") or {}, now):
             send_test(db, org, now, log)
+    for org in every:   # v0.177 : bilan mensuel par plateau (si coché dans les réglages)
+        try:
+            coordination_mensuel.run_org(db, org, now, log, lists=all_lists, lang_of=list_lang, send=send_email, site=SITE, tr_en=to_en)
+        except Exception as exc:
+            log(f"  Coordination « {org.get('name')} » : bilan mensuel impossible ({type(exc).__name__})")
     ev_created = ev_sent = 0
     for org in every:   # v0.135 : alertes événements des plateaux (avec ou sans anticipation automatique)
         try:
