@@ -1,4 +1,8 @@
 {
+ "Autres zones au même niveau": "Other areas at the same level",
+ "sans lieu": "no location",
+ "× force": "× strength",
+ "Chaque scénario additionne, zone par zone, des indicateurs faibles (vigilances, annonces, agenda, signaux internes, hausse naissante d'un plateau) : seuls comptent ensemble les indices d'un même lieu (300 km) ou d'un même pays, et chacun pèse selon sa source, sa gravité et leur nombre. Les scénarios « composés » suivent une chaîne de risque : conditions prévues réunies au même lieu, dans la même fenêtre (rafales, pluie puis gel, brouillard…), avec le pourquoi critère par critère (carte :": "Each scenario adds up, area by area, weak indicators (warnings, announcements, calendar, internal signals, an emerging rise on a desk): only clues from the same place (300 km) or the same country count together, and each weighs according to its source, its severity and their number. “Compound” scenarios follow a risk chain: forecast conditions coming together at the same place, in the same window (gusts, rain then frost, fog…), with the why, criterion by criterion (map:",
  "_note": "Dictionnaire français → anglais des pages hors carte (tools/i18n_build.py). Clé = texte français normalisé (espaces simples), valeur = traduction. _keep : textes laissés tels quels (noms propres, mots-clés techniques, textes déjà en anglais).",
  "_keep": [
   "(Angor Coordination). Internal operational document.",

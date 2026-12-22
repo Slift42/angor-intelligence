@@ -37,7 +37,7 @@
 </div>
 <main class="incident doc">
   <article class="inc-card">
-    <p class="inc-h"><span data-l="fr">Méthode · version du 21/12/2026</span><span data-l="en">Method · version of 21 Dec 2026</span></p>
+    <p class="inc-h"><span data-l="fr">Méthode · version du 22/12/2026</span><span data-l="en">Method · version of 22 Dec 2026</span></p>
     <h1 data-l="fr">Comment Angor passe d'un signal à une pré-alerte</h1>
     <h1 data-l="en">How Angor turns signals into a pre-alert</h1>
     <p data-l="fr">Une pré-alerte n'est pas une prédiction certaine. C'est un raisonnement en trois temps, toujours le même, que chaque e-mail détaille : <b>ce qui est observé</b>, <b>ce qui est anticipé</b>, puis <b>les impacts estimés</b> pour chaque plateau. Votre retour corrige ensuite la méthode.</p>
@@ -55,22 +55,32 @@
     <h2><span data-l="fr">1. Ce qui est observé</span><span data-l="en">1. What we observe</span></h2>
     <p data-l="fr">Angor lit en continu plus de 1 800 médias, les alertes officielles (vigilances météo, séismes, volcans, avis aux voyageurs, alertes sanitaires), l'agenda (fêtes, élections, grands événements), les chaînes de risque (ex. « tempête → habitation » : vent et pluie prévus au même lieu) et, si vous les importez, les volumes d'appels de vos plateaux. Chaque élément devient un <b>indice</b> daté et, si possible, localisé.</p>
     <p data-l="en">Angor continuously reads over 1,800 media, official alerts (weather warnings, earthquakes, volcanoes, travel advisories, health alerts), the calendar (holidays, elections, major events), risk chains (e.g. “storm → home”: wind and rain forecast in the same place) and, if you import them, your desks' call volumes. Each item becomes a dated, located where possible, <b>clue</b>.</p>
-    <p data-l="fr">L'e-mail liste les indicateurs du faisceau qui sont « allumés », leur poids (+1 à +3) et un ou deux exemples avec leur source, pour que vous puissiez vérifier d'un coup d'œil.</p>
-    <p data-l="en">The email lists the bundle's indicators that are “on”, their weight (+1 to +3) and one or two examples with their source, so you can check at a glance.</p>
+    <p data-l="fr">L'e-mail liste les indicateurs du faisceau qui sont « allumés », leurs points (poids × force) et un ou deux exemples avec leur source, pour que vous puissiez vérifier d'un coup d'œil.</p>
+    <p data-l="en">The email lists the bundle's indicators that are “on”, their points (weight × strength) and one or two examples with their source, so you can check at a glance.</p>
   </section>
 
   <section class="inc-card">
     <h2><span data-l="fr">2. Ce qui est anticipé</span><span data-l="en">2. What we anticipate</span></h2>
-    <p data-l="fr">Un <b>scénario</b> (ex. « Vols perturbés », « Tempête », « Dégradation sécuritaire ») décrit un risque par un faisceau d'indicateurs pondérés, une fenêtre de temps et un seuil. Angor additionne les poids des indicateurs trouvés dans la fenêtre :</p>
-    <p data-l="en">A <b>scenario</b> (e.g. “Flight disruption”, “Windstorm”, “Security deterioration”) describes a risk through a bundle of weighted indicators, a time window and a threshold. Angor adds up the weights of the indicators found within the window:</p>
-    <div class="formula"><span data-l="fr">score = Σ poids · </span><span data-l="en">score = Σ weights · </span><span data-l="fr">pré-alerte si score ≥ seuil ; « à surveiller » dès la moitié du seuil</span><span data-l="en">pre-alert if score ≥ threshold; “to watch” from half the threshold</span></div>
+    <p data-l="fr">Un <b>scénario</b> (ex. « Vols perturbés », « Tempête », « Dégradation sécuritaire ») décrit un risque par un faisceau d'indicateurs pondérés, une fenêtre de temps et un seuil. Angor additionne les points des indicateurs trouvés dans la fenêtre <b>et dans la même zone</b> :</p>
+    <p data-l="en">A <b>scenario</b> (e.g. “Flight disruption”, “Windstorm”, “Security deterioration”) describes a risk through a bundle of weighted indicators, a time window and a threshold. Angor adds up the points of the indicators found within the window <b>and in the same area</b>:</p>
+    <div class="formula"><span data-l="fr">score d'une zone = Σ (poids × force) · </span><span data-l="en">area score = Σ (weight × strength) · </span><span data-l="fr">pré-alerte si score ≥ seuil ; « à surveiller » dès la moitié du seuil</span><span data-l="en">pre-alert if score ≥ threshold; “to watch” from half the threshold</span></div>
+    <ul data-l="fr">
+      <li><b>Même zone.</b> Deux indices localisés comptent ensemble s'ils sont à moins de 300 km l'un de l'autre, frontière comprise. Un indice connu au pays près (jour férié, actualité, vigilance nationale) vaut pour tout ce pays. Un signal interne ou une hausse d'appels d'un plateau n'a pas de lieu : il renforce chaque zone.</li>
+      <li><b>Force de l'indice (0,3 à 1,3).</b> Elle dépend de la fiabilité de la source et de la crédibilité de l'information (cotation de l'Amirauté), de la gravité, et du nombre d'incidents ou de médias différents. Une source officielle compte pleinement ; une source peu fiable, à moitié ou moins ; trois incidents distincts, 30 % de plus.</li>
+      <li><b>Jamais un indice seul.</b> Un seul indicateur, même très fort, reste « à surveiller » : il en faut au moins deux qui convergent (sauf si le scénario lui donne, à lui seul, un poids égal au seuil).</li>
+    </ul>
+    <ul data-l="en">
+      <li><b>Same area.</b> Two located clues count together if they are less than 300 km apart, borders included. A clue known only to country level (public holiday, news item, nationwide warning) applies to that whole country. An internal signal or a rise in a desk's calls has no location: it strengthens every area.</li>
+      <li><b>Strength of the clue (0.3 to 1.3).</b> It depends on the reliability of the source and the credibility of the information (Admiralty rating), on severity, and on the number of incidents or of different media. An official source counts in full; an unreliable one, half or less; three separate incidents, 30% more.</li>
+      <li><b>Never a single clue.</b> One indicator alone, however strong, stays “to watch”: at least two must converge (unless the scenario itself gives it a weight equal to the threshold).</li>
+    </ul>
     <table class="tbl"><thead><tr><th><span data-l="fr">Intensité</span><span data-l="en">Intensity</span></th><th><span data-l="fr">Règle</span><span data-l="en">Rule</span></th></tr></thead><tbody>
       <tr><td><span data-l="fr">à surveiller</span><span data-l="en">to watch</span></td><td><span data-l="fr">score entre la moitié du seuil et le seuil</span><span data-l="en">score between half the threshold and the threshold</span></td></tr>
       <tr><td><span data-l="fr">marquée</span><span data-l="en">marked</span></td><td><span data-l="fr">score ≥ seuil (pré-alerte)</span><span data-l="en">score ≥ threshold (pre-alert)</span></td></tr>
       <tr><td><span data-l="fr">forte</span><span data-l="en">strong</span></td><td><span data-l="fr">score ≥ 1,5 × seuil</span><span data-l="en">score ≥ 1.5 × threshold</span></td></tr>
     </tbody></table>
-    <p data-l="fr">La <b>période</b> va de la première prévision retenue (ou de maintenant) à la fin de la fenêtre, ou à la fin de la période d'impact d'une chaîne de risque. La <b>zone</b> est celle des indices localisés ; un même scénario n'est pas relancé tant qu'une pré-alerte de la même famille est ouverte.</p>
-    <p data-l="en">The <b>period</b> runs from the first forecast retained (or now) to the end of the window, or to the end of a risk chain's impact period. The <b>area</b> is that of the located clues; the same scenario is not re-sent while a pre-alert of the same family is still open.</p>
+    <p data-l="fr">La <b>période</b> va de la première prévision retenue (ou de maintenant) à la fin de la fenêtre, ou à la fin de la période d'impact d'une chaîne de risque. La <b>zone</b> est celle qui atteint seule le seuil (la plus forte parmi les pays que suit votre plateau) ; les autres zones au-dessus du seuil sont citées à la suite. Un même scénario n'est pas relancé tant qu'une pré-alerte de la même famille est ouverte.</p>
+    <p data-l="en">The <b>period</b> runs from the first forecast retained (or now) to the end of the window, or to the end of a risk chain's impact period. The <b>area</b> is the one that reaches the threshold on its own (the strongest among the countries your desk follows); other areas above the threshold are listed after it. The same scenario is not re-sent while a pre-alert of the same family is still open.</p>
   </section>
 
   <section class="inc-card">

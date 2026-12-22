@@ -11,8 +11,9 @@
       n° 80), les CHAÎNES DE RISQUE COMPOSÉES (docs/foresight-chains.js, résultats data/chains.js) : une chaîne qui n'est pas
       calme devient un indice « prévision » (origine `chain`, catégorie = code de la chaîne, gravité 1 à surveiller, 3
       pré-alerte, 4 alerte) qui porte son « pourquoi » critère par critère et ses impacts par plateau.
-   2. FAISCEAUX : un scénario de pic (tempête, crue, grève…) additionne le poids de ses indicateurs présents. Score ≥ seuil
-      → pré-alerte ; ≥ moitié du seuil → à surveiller. Chaque indicateur ne compte qu'une fois ; les indices retenus sont
+   2. FAISCEAUX : un scénario de pic (tempête, crue, grève…) additionne le poids de ses indicateurs présents AU MÊME
+      ENDROIT, chacun multiplié par sa force (v0.172, voir evaluate). Score ≥ seuil → pré-alerte ; ≥ moitié du seuil → à
+      surveiller. Chaque indicateur ne compte qu'une fois ; les indices retenus sont
       montrés (explicable).
    3. PROJECTION : hausse attendue par plateau (apprise sur les dossiers passés dès 3 cas, sinon paramétrée), pic estimé
       = référence (3e quartile des 7 derniers jours) × (1 + hausse), manque face à la capacité, leviers qui le couvrent.
@@ -50,7 +51,7 @@
       if (prevision ? at < now - 24 * H : at < now - 24 * H || at > now + H) continue;
       push({ origin: 'event', kind: prevision ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(e) : e.title_fr || e.title, source: e.source || 'Angor',
         category: e.category, severity: +e.severity || 1, country: e.country, place: e.place, ref: e.id,
-        lat: e.lat, lon: e.lon, precision: e.precision });   // v0.169 : position, pour la carte de la pré-alerte
+        lat: e.lat, lon: e.lon, precision: e.precision, admiralty: e.admiralty });   // v0.169 : position, pour la carte de la pré-alerte
     }
     for (const n of D.news || []) {
       const at = ts(n.date); if (at == null || at < now - 36 * H) continue;
@@ -127,26 +128,91 @@
     if (src === 'kpi' && ind.desk) { const d = (desks || []).find(z => z.id === x.desk); if (!d || d.code !== ind.desk) return false; }
     return true;
   }
+  /* v0.172 (demande de Stef du 22/12) : deux règles pour qu'une pré-alerte soit défendable.
+     A. MÊME ZONE. Avant, le score additionnait des indices sans lien (un jour férié à Åland et une route fermée en
+        Dordogne). Désormais il est calculé zone par zone, et la pré-alerte porte sur la ou les zones qui atteignent
+        seules le seuil :
+        - deux indices localisés vont ensemble s'ils sont à moins de ZONE_KM l'un de l'autre (frontière comprise) ;
+        - un indice connu au pays près (agenda, actualité, chaîne) vaut pour tout ce pays ;
+        - un indice interne (signal, KPI d'un plateau) n'a pas de lieu : il s'ajoute à chaque zone.
+     B. FORCE DE L'INDICE. Le poids du scénario est multiplié par une force de 0,3 à 1,3 : fiabilité de la source et
+        crédibilité (cotation de l'Amirauté), gravité, nombre d'incidents (ou de médias différents pour l'actualité).
+        Un seul indicateur, même très fort, ne déclenche jamais seul un scénario qui en demande plusieurs. */
+  const ZONE_KM = 300, FORCE_MAX = 1.3;
+  const REL = { A: 1, B: 1, C: 0.8, D: 0.6, E: 0.4, F: 0.4 }, CRED = { 4: 0.9, 5: 0.5 };
+  const PLACELESS = ['signal', 'kpi'];
+  // sans lieu : signaux internes, KPI, échéance mondiale de l'agenda (sans pays) ; ils renforcent n'importe quelle zone
+  const placeless = x => PLACELESS.includes(x.origin) || (x.origin === 'calendar' && !x.country);
+  const precise = x => typeof x.lat === 'number' && typeof x.lon === 'number' && x.precision !== 'country';
+  function km(a, b) {
+    const r = Math.PI / 180, s = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2;
+    return 12742 * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+  function quality(ind, x) {
+    if (x.origin === 'chain') return x.severity >= 4 ? 1.2 : 1;
+    if (x.origin !== 'event') return 1;                        // agenda, signal interne, KPI ; presse : poids déjà bas dans les scénarios
+    const a = String(x.admiralty || ''), rel = a ? (REL[a[0]] || 0.4) * (CRED[a[1]] || 1) : 1;
+    const sev = ind.max_severity ? 1 : x.severity >= 4 ? 1.2 : x.severity <= 1 ? 0.8 : 1;
+    return rel * sev;
+  }
+  function strength(ind, items) {
+    const best = Math.max(...items.map(x => quality(ind, x))), o = items[0].origin;
+    const n = o === 'news' ? new Set(items.map(x => x.source)).size : o === 'event' ? new Set(items.map(x => x.ref || x.label)).size : 1;
+    return Math.max(0.3, Math.min(FORCE_MAX, best * (n >= 3 ? 1.3 : n === 2 ? 1.15 : 1)));
+  }
+  // un point d'ancrage par indice localisé (un seul par case d'un demi-degré) et un par pays
+  function anchors(found) {
+    const out = new Map();
+    for (const x of found) {
+      if (placeless(x)) continue;
+      if (precise(x)) { const k = Math.round(x.lat * 2) + '|' + Math.round(x.lon * 2) + '|' + x.country; if (!out.has(k)) out.set(k, { lat: x.lat, lon: x.lon, country: x.country || null }); }
+      else out.set('c|' + (x.country || ''), { country: x.country || null });
+    }
+    return out.size ? [...out.values()] : [{ country: null, internal: true }];
+  }
+  function inZone(z, x) {
+    if (placeless(x)) return true;
+    if (precise(x)) return z.lat != null && km(z, x) <= ZONE_KM;
+    return !z.internal && (x.country || null) === z.country;
+  }
   function evaluate(pattern, all, opts, now) {
     now = now || Date.now(); opts = opts || {};
-    const win = (pattern.window_h || 48) * H;
+    const win = (pattern.window_h || 48) * H, thr = +pattern.threshold || 4;
     const pool = all.filter(x => x.kind === 'fait' ? x.at >= now - 24 * H : x.at <= now + win && x.at >= now - 24 * H);
-    const hits = [];
-    let score = 0;
-    (pattern.indicators || []).forEach((ind, i) => {
-      const m = pool.filter(x => matches(ind, x, opts.desks));
-      if (m.length) { score += +ind.weight || 1; hits.push({ i, label: ind.label, weight: +ind.weight || 1, items: m.slice(0, 5), more: Math.max(0, m.length - 5) }); }
-    });
-    const thr = +pattern.threshold || 4;
-    const level = score >= thr ? 'alert' : score >= thr / 2 ? 'watch' : 'calm';
-    // fenêtre du pic attendu : de la première prévision retenue (ou maintenant) à + horizon
-    const prev = hits.flatMap(h => h.items).filter(x => x.kind === 'prevision' && x.at > now);
-    const from = prev.length ? Math.min(...prev.map(x => x.at)) : now;
-    // scénario composé : la chaîne la plus grave retenue donne la fin de la période d'impact et la hausse estimée
-    const chain = hits.flatMap(h => h.items).filter(x => x.origin === 'chain').sort((a, b) => b.severity - a.severity)[0] || null;
-    const fins = chain ? chain.impacts.map(i => i.fin).filter(x => x != null && x > from) : [];
-    return { pattern, score, threshold: thr, level, hits, from, until: fins.length ? Math.max(...fins) : from + win, chain,
-      composed: isComposed(pattern), impacts: projection(pattern, opts, now, chain) };
+    const found = (pattern.indicators || []).map(ind => pool.filter(x => matches(ind, x, opts.desks)));
+    const score = z => {
+      const hits = [];
+      found.forEach((m, i) => {
+        const items = m.filter(x => inZone(z, x)); if (!items.length) return;
+        const ind = pattern.indicators[i], weight = +ind.weight || 1, force = strength(ind, items);
+        items.sort((a, b) => quality(ind, b) - quality(ind, a) || (b.severity || 0) - (a.severity || 0) || a.at - b.at);
+        hits.push({ i, label: ind.label, weight, force: Math.round(force * 100) / 100, points: Math.round(weight * force * 10) / 10, n: items.length,
+          items: items.slice(0, 5), more: Math.max(0, items.length - 5) });
+      });
+      const s = Math.round(hits.reduce((a, h) => a + h.points, 0) * 10) / 10;
+      const enough = hits.length > 1 || (hits.length === 1 && hits[0].weight >= thr);
+      return { country: z.country, lat: z.lat, lon: z.lon, score: s, level: s >= thr && enough ? 'alert' : s >= thr / 2 ? 'watch' : 'calm', hits };
+    };
+    const rank = { alert: 2, watch: 1, calm: 0 };
+    const cand = anchors(found.flat()).map(score).sort((a, b) => rank[b.level] - rank[a.level] || b.score - a.score || b.hits.reduce((n, h) => n + h.n, 0) - a.hits.reduce((n, h) => n + h.n, 0));
+    // zones distinctes : la meilleure par pays, et pas deux zones voisines qui partagent les mêmes indices
+    const zones = [];
+    for (const z of cand) {
+      if (zones.some(o => o.country === z.country || (o.lat != null && z.lat != null && km(o, z) <= ZONE_KM))) continue;
+      const items = z.hits.flatMap(h => h.items);
+      const prev = items.filter(x => x.kind === 'prevision' && x.at > now);
+      z.from = prev.length ? Math.min(...prev.map(x => x.at)) : now;
+      // scénario composé : la chaîne la plus grave retenue donne la fin de la période d'impact et la hausse estimée
+      z.chain = items.filter(x => x.origin === 'chain').sort((a, b) => b.severity - a.severity)[0] || null;
+      const fins = z.chain ? z.chain.impacts.map(i => i.fin).filter(x => x != null && x > z.from) : [];
+      z.until = fins.length ? Math.max(...fins) : z.from + win;
+      z.countries = [...new Set(items.filter(x => !placeless(x) && x.country).map(x => x.country))].sort();
+      zones.push(z);
+    }
+    const top = zones[0] || { score: 0, level: 'calm', hits: [], from: now, until: now + win, chain: null };
+    return { pattern, score: top.score, threshold: thr, level: top.level, hits: top.hits, from: top.from, until: top.until, chain: top.chain,
+      zones: zones.filter(z => z.level === top.level && z.level !== 'calm'),
+      composed: isComposed(pattern), impacts: projection(pattern, opts, now, top.chain) };
   }
   function projection(pattern, opts, now, chain) {
     const out = [];
@@ -364,7 +430,7 @@
       effect: p.effect || 'demande' }));
   }
 
-  root.AngorAnticipation = { indices, evaluate, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
+  root.AngorAnticipation = { indices, evaluate, strength, ZONE_KM, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
     isComposed, CHAINS_FR, CHAIN_FAMILIES, mergeLearned, measuredSamples, recalage, RECAL_MIN, patternRisks, ANGOR_RISKS: ANGOR };
   if (typeof module !== 'undefined') module.exports = root.AngorAnticipation;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -57,7 +57,7 @@ def test_moteur_donne_les_risques_du_scenario():
     out = json.loads(subprocess.run([NODE, "-e", code, str(ROOT / "docs" / "coordination-anticipation.js")], capture_output=True, text=True,
                                     check=True).stdout)
     assert out == {"g": ["unrest"], "f": ["wildfire"], "d": ["attack"]}
-    assert "risks: A.patternRisks(p, r.hits)" in (ROOT / "tools" / "anticipation_eval.js").read_text(encoding="utf-8")
+    assert "risks: A.patternRisks(p, r.zones.length" in (ROOT / "tools" / "anticipation_eval.js").read_text(encoding="utf-8")
 
 
 def test_infobulle_de_chaque_risque():

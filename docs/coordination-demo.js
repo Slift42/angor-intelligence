@@ -31,7 +31,7 @@
   const ZONES = { HAB: ['weu'], AUTO: ['weu'], TRAV: [], SUR: [] };
   const PATTERNS = [
     { code: 'DEMO_COUPURE', name: 'Coupures d\'électricité et de réseaux étendues', family: 'Demande · coupure d\'électricité', window_h: 48, threshold: 4, impacts: { HAB: 30 }, indicators: [
-      I('Panne d\'électricité ou de réseau en cours', 'event', 'any', { scope: 'all', categories: ['infrastructure'], words: ['électricité', 'coupure', 'panne', 'blackout', 'power outage', 'power cut', 'apagón', 'apagao'], min_severity: 2 }, 3),
+      I('Panne d\'électricité ou de réseau en cours', 'event', 'any', { scope: 'all', categories: ['infrastructure'], words: ['électricité', 'coupure de courant', 'panne de courant', 'panne d\'électricité', 'blackout', 'power outage', 'power cut', 'apagón', 'apagao'], min_severity: 2 }, 3),
       I('Tempête ou vague de froid ou de chaleur qui menace le réseau', 'event', 'prevision', { scope: 'all', categories: ['storm', 'extreme_temp', 'cyclone'], min_severity: 3 }, 2),
       I('Coupures annoncées dans l\'actualité', 'news', 'any', { scope: 'all', words: ['coupure d\'électricité', 'foyers privés d\'électricité', 'power outage', 'without power', 'load shedding', 'sin luz'] }, 1)] },
     { code: 'DEMO_ROUTES', name: 'Routes coupées, travaux, blocages', family: 'Demande · routes coupées', window_h: 48, threshold: 4, impacts: { AUTO: 35 }, indicators: [
