@@ -8,7 +8,8 @@
  *
  * Installation (10 min) : voir GUIDE_MISE_EN_LIGNE.md, partie E.
  * v0.76 : consigne enrichie (sites anonymes SITE A…, événements à venir, avis aériens et maritimes, « Que faire ? »).
- * Recopier ce fichier dans le Worker est conseillé mais pas indispensable : le contexte envoyé par la carte se décrit seul.
+ * v0.183 : réflexion interne coupée (réponses vides sinon). RECOPIER CE FICHIER DANS LE WORKER EST NÉCESSAIRE : sans cela, la
+ *   synthèse du brief, le Travel buddy et l'avis go/no-go restent sans réponse.
  * Variables du Worker (Settings → Variables and Secrets) :
  *   ANTHROPIC_API_KEY  (secret)            clé Anthropic
  *   ALLOWED_ORIGINS    https://angor.fr,https://www.angor.fr
@@ -54,6 +55,12 @@ situation sécuritaire de la destination et de la ville pour les dates indiquée
 posture recommandée. Cite tes appuis entre crochets. N'invente rien.` },
 };
 
+// v0.183 : la réflexion interne compte dans max_tokens. Sur une vraie question, elle consommait tout et la réponse arrivait vide
+// (« AI unavailable » le 22/12/2026) : elle est coupée, inutile pour une synthèse courte. Haiku 5.x l'accepte ; un autre modèle
+// reçoit une requête simple.
+const request = (model, t, messages) => ({ model, max_tokens: t.max_tokens, system: t.system, messages,
+  ...(/^claude-haiku-5/.test(model) ? { thinking: { type: 'disabled' } } : {}) });
+
 const json = (obj, status, headers) => new Response(JSON.stringify(obj), { status, headers: { ...headers, 'Content-Type': 'application/json' } });
 
 export default {
@@ -96,11 +103,12 @@ export default {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: env.MODEL || 'claude-haiku-5-5', max_tokens: TASKS[task].max_tokens, system: TASKS[task].system, messages: msgs }),
+      body: JSON.stringify(request(env.MODEL || 'claude-haiku-5-5', TASKS[task], msgs)),
     });
     if (!r.ok) return json({ error: 'upstream_' + r.status }, 502, cors);
     const data = await r.json();
     const answer = (data.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n').trim();
+    if (!answer) return json({ error: data.stop_reason === 'max_tokens' ? 'empty_max_tokens' : 'empty_answer', usage: data.usage || {} }, 502, cors);
     return json({ answer, usage: data.usage || {} }, 200, cors);
   },
 };
