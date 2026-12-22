@@ -322,6 +322,46 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Afghanistan, Éthiopie, Niger (v0.171, séance autonome du 22/12, 12 h 36)
+
+Suite de la couverture pilotée : 6e, 7e et 10e pays du tableau de couverture du 20/12 (le tableau du jour n'a pas pu
+être lu : adresse angor.fr refusée à la séance ; l'Australie et l'Irlande, 8e et 9e, sont laissées : la presse
+anglophone y est déjà dense). Ces trois pays n'étaient lus que par Google News (catalogue des médias) et par 3, 1
+et 1 flux directs (KabulNow, Khaama, Etilaatroz ; Wazema ; Studio Kalangou). 12 flux RSS ajoutés au connecteur
+générique `rss` (robots.txt toujours respecté, `filter: security`, `max_items: 40`) et 1 canal Telegram.
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `pajhwok` | AF | `pajhwok.com/feed/` (agence indépendante, Kaboul) | C | adresse répertoriée par Feedspot |
+| `amu_tv` | AF | `amu.tv/feed/` (chaîne indépendante, correspondants en province) | B | site WordPress, adresse standard |
+| `rukhshana` | AF | `rukhshana.com/en/feed/` (journalistes femmes, provinces) | B | site WordPress, adresse standard |
+| `zan_times` | AF | `zantimes.com/feed/` (enquête, droits humains) | C | adresse standard supposée |
+| `bbc_pashto` | — | `feeds.bbci.co.uk/pashto/rss.xml` | B | même forme que les flux BBC déjà lus |
+| `ethiopia_insight` | ET | `ethiopia-insight.com/feed/` | B | adresse répertoriée par Feedspot |
+| `zehabesha` | ET | `zehabesha.com/feed/` (diaspora, anglais et amharique) | C | adresse répertoriée par Feedspot |
+| `reporter_et` | ET | `www.thereporterethiopia.com/feed/` | C | adresse standard supposée |
+| `bbc_amharic` | — | `feeds.bbci.co.uk/amharic/rss.xml` | B | même forme que les flux BBC déjà lus |
+| `bbc_afaanoromoo` | — | `feeds.bbci.co.uk/afaanoromoo/rss.xml` (oromo) | B | même forme que les flux BBC déjà lus |
+| `air_info` | NE | `airinfoagadez.com/feed/` (Agadez, nord du Niger) | B | adresse répertoriée par Feedspot |
+| `bbc_hausa` | — | `feeds.bbci.co.uk/hausa/rss.xml` (Niger, Nigeria, Sahel) | B | même forme que les flux BBC déjà lus |
+| Telegram `borkena` | ET | `t.me/s/borkena` (site Borkena, anglais et amharique) | D | canal public actif le 22/12 (7 500 abonnés) |
+
+Les services de la BBC n'ont pas de pays par défaut : ils couvrent aussi les pays voisins (Pakistan, Nigeria,
+Érythrée, Somalie) ; seul le pays cité dans le titre compte. Écartés : VOA en amharique (flux figé depuis mars 2025),
+canal Telegram d'Ethiopia Insight (figé depuis 2021), Ariana News (le site a changé de domaine, flux non confirmé),
+radio Gandhara de RFE/RL (l'adresse renvoie désormais vers la page générale de RFE/RL). Licence : titre, lien et
+chapeau du flux public, cités avec attribution, jamais le texte des articles. Familles : sécurité, terrorisme,
+conflits armés, troubles, inondations, épidémies ; preuves pour les blocs `verification` des chaînes mondiales à mots
+(violence armée, troubles, inondations, épidémies) dans ces pays.
+**Tri de la presse** : les groupes armés d'Éthiopie et d'Afghanistan sont reconnus en anglais (« Fano militia »,
+« OLA fighters », « Oromo Liberation Army », « Taliban fighters », « National Resistance Front », « ISKP » ; « Fano »
+seul reste une ville italienne) ; l'amharique lit les tués, morts et blessés (ተገደሉ, ገደሉ, ሞቱ, ቆሰሉ), les militants et
+forces armées (ታጣቂዎች, የታጠቁ ኃይሎች, ፋኖ) et les bilans chiffrés (« 15 ሰዎች ተገደሉ » → gravité 3) ; l'**oromo** devient une
+langue du tri (attaques, tirs, enlèvements, manifestations, inondations, sécheresse, morts et blessés). Les accidents
+de la route restent hors carte comme dans les autres langues. **À vérifier sur le PC** : `python collecte.py --only
+pajhwok` (de même pour les 11 autres, et `--only telegram`), puis dans « État des sources » que chaque flux répond ; un
+flux en échec part dans « À réparer ou désactiver » et sera traité par la séance suivante.
+
 ## Couverture pilotée : Cameroun et Chine (v0.170, séance autonome du 22/12, 2 h 36)
 
 Suite de la couverture pilotée du 21/12 : 4e et 5e pays du tableau de couverture du 20/12 (le tableau du jour n'a
