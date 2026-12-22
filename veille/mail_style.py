@@ -91,10 +91,13 @@ def incident_url(event_id, lang="fr", site=SITE):
     return f"{site}/incident.html?e={quote(str(event_id), safe='')}" + ("&lang=en" if lang == "en" else "")
 
 
-def minimap_html(lang="fr"):
+def minimap_html(lang="fr", href=None):
     """Balise de la mini-carte jointe à l'e-mail (pièce « inline » MAP_CID)."""
-    return (f'<img src="cid:{MAP_CID}" width="560" alt="{escape(DETAIL[lang][2])}" '
+    # une messagerie n'exécute aucun programme : la carte zoomable s'ouvre d'un clic sur l'image (v0.180)
+    note = {"fr": "Cliquez sur la carte pour l'ouvrir et zoomer", "en": "Click the map to open it and zoom"}[lang]
+    img = (f'<img src="cid:{MAP_CID}" width="560" alt="{escape(DETAIL[lang][2])}" '
             f'style="display:block;width:100%;max-width:560px;height:auto;border:1px solid {LINE};border-radius:8px;margin:14px 0 6px">')
+    return f'<a href="{escape(href)}">{img}</a><p style="{SMALL};margin:0 0 6px">{note}</p>' if href else img
 
 
 def actions_html(detail_url, map_url, lang="fr"):

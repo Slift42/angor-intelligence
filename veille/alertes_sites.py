@@ -106,7 +106,7 @@ def email(msg):
     text = [f"Angor Intelligence – {msg['title']}", ""] + [f"• {i['title']}\n  {i['detail']}\n  {i['url']}" for i in items]
     html = [f'<h1 style="{M.H1};margin-bottom:14px">{escape(msg["title"])}</h1>']
     if msg.get("map"):   # v0.165 : mini-carte de l'alerte la plus grave (événement, cercle de vigilance du site)
-        html.append(M.minimap_html(msg["lang"]))
+        html.append(M.minimap_html(msg["lang"], items[0]["url"] if items else None))
     if len(items) == 1:
         html.append(M.actions_html(items[0]["url"], items[0]["map_url"], msg["lang"]))
     for i in items:

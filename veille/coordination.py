@@ -103,9 +103,9 @@ def _calendar(agenda_events):
 
 
 def _data(payload):
-    keep_e = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "tags", "sources",
+    keep_e = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "tags", "sources", "url", "summary", "summary_fr",
               "lat", "lon", "precision", "admiralty")   # v0.172 : zone et force des indices, carte de l'e-mail (oubliés en v0.169)
-    keep_n = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "lat", "lon", "precision")
+    keep_n = ("id", "source", "title", "title_fr", "category", "severity", "date", "country", "place", "lat", "lon", "precision", "url")
     return {"events": [{k: e[k] for k in keep_e if k in e} for e in payload.get("events", [])],
             "news": [{k: n[k] for k in keep_n if k in n} for n in payload.get("news", [])]}
 
@@ -134,6 +134,12 @@ def fresh(r):
             for z in out[:MAX_ZONES]]
 
 
+def _named(x):
+    """Preuve gardée dans le signal : catégorie en clair, pour la page de preuves (docs/prealerte.js)."""
+    c = model.CATEGORIES.get(x.get("category"))
+    return {**x, "category_fr": c["fr"], "category_en": c["en"]} if c else x
+
+
 def signal_body(org_id, r):
     capa = r["effect"] == "capacite"
     top = sorted([i for i in r["impacts"] if i.get("peak") is not None], key=lambda i: -(i.get("gap") or -10**9)) or r["impacts"]
@@ -149,7 +155,7 @@ def signal_body(org_id, r):
             "evidence": {"pattern": r["code"], "until": r.get("until"), "window_h": r.get("window_h"), "score": r["score"], "threshold": r["threshold"], "level": r["level"], "auto": True,
                          "countries": r.get("countries") or [],
                          "zones": [{k: z.get(k) for k in ("country", "countries", "lat", "lon", "score")} for z in r.get("zones") or []],
-                         "effect": r["effect"], "indicators": r["hits"], "chain": r.get("chain"),
+                         "effect": r["effect"], "indicators": [{**h, "items": [_named(x) for x in h.get("items") or []]} for h in r["hits"]], "chain": r.get("chain"),
                          "impacts": [{k: i.get(k) for k in ("desk", "uplift", "learned", "from_chain", "peak", "capacity", "gap")}
                                      for i in r["impacts"]]}}
 
@@ -173,17 +179,22 @@ TXT = {
            "verdicts": {"acted": "Utile – actions engagées en conséquence", "known": "Déjà connu – actions déjà engagées",   # v0.155
                         "irrelevant": "Non pertinent – à prendre en compte pour les prochaines pré-alertes"}, "general": "liste générale",
            # v0.167 : pré-alerte en trois temps (demande de Stef du 21/12) – observé → anticipé → impacts estimés
-           "obs_h": "1. Ce qui est observé", "obs_lead": "Faisceau d'indices : {s} points pour un seuil de déclenchement de {t}.",
-           "hit": "• {label} (+{w}) : {n} signal(aux)", "ex": "   ex. « {t} » ({src})", "more": "   et {n} autre(s)",
+           "obs_h": "1. Ce qui est observé", "obs_lead": "Score : {s} points. La pré-alerte se déclenche à partir de {t} points (un seuil, pas une note sur {t}).",
+           "hit": "• {label} : +{w} points", "facts": "   {n} {what}, {when}{where}. {src}{sev}.", "more": "   et {n} autre(s) : voir toutes les preuves",
+           "what": {"event": ("incident relevé", "incidents relevés"), "news": ("article", "articles"), "calendar": ("échéance", "échéances"),
+                    "signal": ("signal saisi par vos équipes", "signaux saisis par vos équipes"), "kpi": ("hausse mesurée sur vos appels", "hausses mesurées sur vos appels"), "chain": ("chaîne de risque", "chaînes de risque")},
+           "w1": "le {a}", "w2": "du {a} au {b}", "at": " ({p})", "srcs": "Source : {s}", "srcn": "Sources : {s}", "sevmax": " · gravité maximale : {v}",
+           "sevs": ("faible", "modérée", "élevée", "critique"), "fmt": "%d/%m à %H:%M", "why_c": "catégorie « {c} »", "why_w": "mot « {w} »", "kept": "Retenu pour : {x}.", "rating": "cotation {a}",
+           "proof": "Voir les preuves et la carte interactive", "proof_t": "Preuves, sources et carte interactive : {url}",
            "pts": "Points les plus touchés :",
            "ant_h": "2. Ce qui est anticipé", "risk": "Risque : {name}",
            "eff_d": "Effet attendu : hausse des appels sur les plateaux concernés", "eff_c": "Effet attendu : baisse de nos moyens (la demande reste habituelle)",
-           "intens": "Intensité : {lvl} ({s} / {t})", "lvl": {"strong": "forte", "marked": "marquée", "watch": "à surveiller"},
+           "intens": "Intensité : {lvl} (score {s}, soit {x} fois le seuil de déclenchement)", "lvl": {"strong": "forte", "marked": "marquée", "watch": "à surveiller"},
            "period": "Période : du {a:%d/%m %H:%M} au {b:%d/%m %H:%M} (heure de Paris)", "zone": "Zone : {z}", "nozone": "Zone : non localisée (indices nationaux ou d'agenda)",
            "others": "Autres zones au-dessus du seuil : {z}", "sector": " · secteur de {c}",
            "imp_h": "3. Les impacts potentiels estimés",
            "imp_noref": "• {desk} : {sign}{up} % {what} attendus (volume de référence non renseigné)", "calls": "d'appels", "means": "de moyens",
-           "basis": {"param": "paramètre du scénario", "learned": "appris de vos retours", "chain": "chaîne de risque"},
+           "basis": {"param": "hypothèse du scénario, pas une mesure", "learned": "appris de vos retours", "chain": "chaîne de risque"},
            "noimp": "Aucun plateau rattaché à ce scénario : à paramétrer dans les Réglages.",
            "open": "Ouvrir dans Angor", "method": "Comprendre la méthode", "open_t": "Dans Angor : {url}", "method_t": "Méthode : {url}"},
     "en": {"pre": "⚠️ Pre-alert · {org}", "capa": " (drop in our capacity)",
@@ -200,17 +211,22 @@ TXT = {
            "legal": "Decision-support tool – information not exhaustive, to be checked.",
            "verdicts": {"acted": "Useful – Actions have been taken accordingly", "known": "Already known – Actions were already taken",
                         "irrelevant": "Not relevant – Take into consideration for the next forecast alert"}, "general": "general list",
-           "obs_h": "1. What we observe", "obs_lead": "Clue bundle: {s} points against a trigger threshold of {t}.",
-           "hit": "• {label} (+{w}): {n} signal(s)", "ex": "   e.g. “{t}” ({src})", "more": "   and {n} more",
+           "obs_h": "1. What we observe", "obs_lead": "Score: {s} points. The pre-alert triggers from {t} points (a threshold, not a mark out of {t}).",
+           "hit": "• {label}: +{w} points", "facts": "   {n} {what}, {when}{where}. {src}{sev}.", "more": "   and {n} more: see all the evidence",
+           "what": {"event": ("recorded incident", "recorded incidents"), "news": ("article", "articles"), "calendar": ("calendar date", "calendar dates"),
+                    "signal": ("signal entered by your teams", "signals entered by your teams"), "kpi": ("measured rise in your calls", "measured rises in your calls"), "chain": ("risk chain", "risk chains")},
+           "w1": "on {a}", "w2": "from {a} to {b}", "at": " ({p})", "srcs": "Source: {s}", "srcn": "Sources: {s}", "sevmax": " · highest severity: {v}",
+           "sevs": ("low", "moderate", "high", "critical"), "fmt": "%d/%m at %H:%M", "why_c": "category “{c}”", "why_w": "word “{w}”", "kept": "Selected for: {x}.", "rating": "rating {a}",
+           "proof": "See the evidence and the interactive map", "proof_t": "Evidence, sources and interactive map: {url}",
            "pts": "Most affected points:",
            "ant_h": "2. What we anticipate", "risk": "Risk: {name}",
            "eff_d": "Expected effect: more calls on the desks concerned", "eff_c": "Expected effect: drop in our capacity (demand stays normal)",
-           "intens": "Intensity: {lvl} ({s} / {t})", "lvl": {"strong": "strong", "marked": "marked", "watch": "to watch"},
+           "intens": "Intensity: {lvl} (score {s}, {x} times the trigger threshold)", "lvl": {"strong": "strong", "marked": "marked", "watch": "to watch"},
            "period": "Period: {a:%d/%m %H:%M} to {b:%d/%m %H:%M} (Paris time)", "zone": "Area: {z}", "nozone": "Area: not located (national or calendar clues)",
            "others": "Other areas above the threshold: {z}", "sector": " · around {c}",
            "imp_h": "3. Estimated potential impact",
            "imp_noref": "• {desk}: {sign}{up} % {what} expected (reference volume not set)", "calls": "calls", "means": "capacity",
-           "basis": {"param": "scenario setting", "learned": "learned from your feedback", "chain": "risk chain"},
+           "basis": {"param": "scenario assumption, not a measurement", "learned": "learned from your feedback", "chain": "risk chain"},
            "noimp": "No desk linked to this scenario: set it up in Settings.",
            "open": "Open in Angor", "method": "Understand the method", "open_t": "In Angor: {url}", "method_t": "Method: {url}"},
 }
@@ -291,6 +307,57 @@ def _zone(r, lang):
     return ", ".join(names[:6]) + (" …" if len(names) > 6 else "")
 
 
+class Line(str):
+    """Ligne d'e-mail avec un lien vers la source et une info-bulle (HTML) ; le texte seul suffit partout ailleurs."""
+    url = tip = None
+
+    @classmethod
+    def of(cls, text, url=None, tip=None):
+        out = cls(text)
+        out.url, out.tip = url, tip
+        return out
+
+
+MAX_PROOFS = 3
+
+
+def evidence_lines(h, T, lang):
+    """v0.180 (demande de Stef du 22/12) : ce que l'indicateur a réellement trouvé. Une ligne de synthèse (combien, quand, où,
+    qui le dit, gravité), puis les faits datés, chacun avec le lien de sa source ; l'extrait et le motif sont en info-bulle."""
+    items = h.get("items") or []
+    if not items:
+        return []
+    total = h.get("n") or len(items) + (h.get("more") or 0)
+    day = lambda x: _when(x.get("at")).astimezone(PARIS).strftime(T["fmt"]) if _when(x.get("at")) else "?"  # noqa: E731
+    dated = sorted((x for x in items if _when(x.get("at"))), key=lambda x: _when(x["at"]))
+    a, b = (day(dated[0]), day(dated[-1])) if dated else ("?", "?")
+    kind = T["what"].get(items[0].get("origin") or "event", T["what"]["event"])
+    names = lambda x: x.get("outlets") or [x.get("source") or "Angor"]  # noqa: E731
+    src = list(dict.fromkeys(n for x in items for n in names(x)))
+    places = list(dict.fromkeys(str(x.get("place") or "").split(",")[0].strip() for x in items if x.get("place")))
+    sev = max((x.get("severity") or 0 for x in items if x.get("origin") == "event"), default=0)
+    out = [T["facts"].format(n=total, what=kind[total > 1], when=T["w1"].format(a=a) if a == b else T["w2"].format(a=a, b=b),
+                             where=T["at"].format(p=", ".join(places[:3]) + (" …" if len(places) > 3 else "")) if places else "",
+                             src=T["srcn" if len(src) > 1 else "srcs"].format(s=", ".join(src[:4]) + (" …" if len(src) > 4 else "")),
+                             sev=T["sevmax"].format(v=T["sevs"][min(sev, 4) - 1]) if sev else "")]
+    for x in items[:MAX_PROOFS]:
+        cat = (model.CATEGORIES.get(x.get("category")) or {}).get(lang)
+        why = ", ".join(([T["why_c"].format(c=cat)] if cat else []) + ([T["why_w"].format(w=x["word"])] if x.get("word") else []))
+        tip = " ".join(p for p in (str(x.get("summary") or "").strip(), T["kept"].format(x=why) if why else "") if p)
+        rate = f", {T['rating'].format(a=x['admiralty'])}" if x.get("admiralty") else ""
+        out.append(Line.of(f"   – {day(x)} · {' '.join(str(x.get('label') or '').split())[:130]} ({', '.join(names(x)[:2])}{rate})", x.get("url"), tip))
+    if total > MAX_PROOFS:
+        out.append(T["more"].format(n=total - MAX_PROOFS))
+    return out
+
+
+def proof_url(r, lang="fr"):
+    """Page de preuves de la pré-alerte (docs/prealerte.html), ou l'onglet Anticipation si le signal n'a pas d'identifiant."""
+    if not r.get("signal_id"):
+        return f"{SITE}/coordination.html#antic"
+    return f"{SITE}/prealerte.html?s={quote(str(r['signal_id']))}" + ("&lang=en" if lang == "en" else "")
+
+
 def sections(org, r, lang="fr"):
     """Pré-alerte en trois temps (v0.167) : [(titre, [lignes])] – observé, anticipé, impacts estimés ; textes traduits."""
     T, tr = TXT[lang], (to_en if lang == "en" else (lambda x: x))
@@ -300,14 +367,8 @@ def sections(org, r, lang="fr"):
         return f"{v or 0:g}".replace(".", "," if lang == "fr" else ".")
     obs = [T["obs_lead"].format(s=num(r["score"]), t=num(r["threshold"]))]
     for h in r["hits"][:5]:
-        items = h.get("items") or []
-        obs.append(T["hit"].format(label=tr(h["label"]), w=num(h.get("points") or h.get("weight") or 1),
-                                   n=h.get("n") or len(items) + (h.get("more") or 0)))
-        for x in items[:2]:
-            obs.append(T["ex"].format(t=" ".join(str(x.get("label") or "").split())[:110], src=x.get("source") or "Angor"))
-        total = h.get("n") or len(items) + (h.get("more") or 0)
-        if total > 2:
-            obs.append(T["more"].format(n=total - 2))
+        obs.append(T["hit"].format(label=tr(h["label"]), w=num(h.get("points") or h.get("weight") or 1)))
+        obs += evidence_lines(h, T, lang)
     why = (r.get("chain") or {}).get("why") or []
     if why:   # faisceau composé : critère par critère, aux points les plus touchés (lieux publics, jamais de personne)
         obs += [T["pts"]] + [f"• {w}" for w in why[:3]]
@@ -317,7 +378,7 @@ def sections(org, r, lang="fr"):
         b = a + timedelta(hours=r.get("window_h") or 48)
     z = _zone(r, lang)
     ant = [T["risk"].format(name=tr(r["name"])), T["eff_c"] if capa else T["eff_d"],
-           T["intens"].format(lvl=T["lvl"][_intensity(r)], s=num(r["score"]), t=num(r["threshold"])),
+           T["intens"].format(lvl=T["lvl"][_intensity(r)], s=num(r["score"]), x=num(round((r["score"] or 0) / (r["threshold"] or 1), 1))),
            T["period"].format(a=a, b=b), T["zone"].format(z=z + (T["sector"].format(c=r["sector"]) if r.get("sector") else "")) if z else T["nozone"]]
     if r.get("others"):
         ant.append(T["others"].format(z=_zone({"countries": r["others"]}, lang)))
@@ -336,14 +397,14 @@ def sections(org, r, lang="fr"):
     return [(T["obs_h"], obs), (T["ant_h"], ant), (T["imp_h"], imp or [T["noimp"]])]
 
 
-def message(org, r, lang="fr"):
+def message(org, r, lang="fr", links=True):
     """Texte de la pré-alerte (e-mail, Telegram) : court, sans donnée personnelle ; v0.167 : observé → anticipé →
     impacts estimés, puis les liens vers Angor et vers la méthode."""
     T, tr = TXT[lang], (to_en if lang == "en" else (lambda x: x))
     lines = [T["pre"].format(org=org["name"]), tr(r["name"]) + (T["capa"] if r["effect"] == "capacite" else "")]
     for title, body in sections(org, r, lang):
-        lines += ["", title] + body
-    lines += ["", T["open_t"].format(url=f"{SITE}/coordination.html#antic"), T["method_t"].format(url=method_url(lang))]
+        lines += ["", title] + [f"{x}\n     {x.url}" if links and getattr(x, "url", None) else str(x) for x in body]
+    lines += ["", T["proof_t"].format(url=proof_url(r, lang)), T["open_t"].format(url=f"{SITE}/coordination.html#antic"), T["method_t"].format(url=method_url(lang))]
     return "\n".join(lines)
 
 
@@ -533,15 +594,20 @@ def prealert_html(org, r, lang="fr", with_map=False):
     out = [f'<p style="{M.SMALL};margin:0 0 6px">{escape(T["pre"].format(org=org["name"]))}</p>',
            f'<h1 style="{M.H1};margin:0 0 14px">{escape(tr(r["name"]) + (T["capa"] if r["effect"] == "capacite" else ""))}</h1>']
     for k, (title, body) in enumerate(sections(org, r, lang)):
-        rows = "".join(f'<div style="margin:3px 0;{"color:#6B6558;font-size:13px;padding-left:14px" if ln.startswith("   ") else ""}">'
-                       f'{escape(ln.strip())}</div>' for ln in body)
-        figure = M.minimap_html(lang).replace(escape(M.DETAIL[lang][2]), escape(ZONE_ALT[lang])) if with_map and k == 1 else ""
+        def cell(ln):
+            txt, tip = escape(ln.strip()), f' title="{escape(ln.tip)}"' if getattr(ln, "tip", None) else ""
+            if getattr(ln, "url", None):
+                txt = f'<a href="{escape(ln.url)}"{tip} style="color:{M.INK};text-decoration:underline">{txt}</a>'
+            style = "color:#6B6558;font-size:13px;padding-left:14px" if ln.startswith("   ") else ""
+            return f'<div style="margin:3px 0;{style}"{tip}>{txt}</div>'
+        rows = "".join(cell(ln) for ln in body)
+        figure = M.minimap_html(lang, proof_url(r, lang)).replace(escape(M.DETAIL[lang][2]), escape(ZONE_ALT[lang])) if with_map and k == 1 else ""
         out.append(f'<div style="border:1px solid {M.LINE};border-left:4px solid {cols[k]};border-radius:8px;padding:12px 14px;margin:0 0 10px;background:#fff">'
                    f'<div style="font-weight:700;color:{cols[k]};margin-bottom:6px">{escape(title)}</div>{rows}{figure}</div>')
         if k < 2:
             out.append('<div style="text-align:center;color:#B0A898;font-size:16px;line-height:1;margin:-4px 0 6px">↓</div>')
-    out.append(M.actions_html(f"{SITE}/coordination.html#antic", method_url(lang), lang).replace(
-        escape(M.DETAIL[lang][0]), escape(T["open"])).replace(escape(M.DETAIL[lang][1]), escape(T["method"])))
+    out.append(M.actions_html(proof_url(r, lang), method_url(lang), lang).replace(
+        escape(M.DETAIL[lang][0]), escape(T["proof"])).replace(escape(M.DETAIL[lang][1]), escape(T["method"])))
     return "".join(out)
 
 
@@ -572,24 +638,44 @@ def send_email(recipients, subject, text, html_doc, log, smtp=None, images=None)
         return False
 
 
-def notify_lists(db, org, st, r, signal_id, desks, log, smtp=None):
-    """Envoie la pré-alerte à chaque liste ; crée d'abord la ligne de retour (sans elle, l'e-mail part sans lien)."""
+MAX_SEPARATE = 2   # au-delà, les zones d'un même scénario partent dans un seul e-mail
+MAX_PER_DAY = 3    # pré-alertes envoyées par scénario et par 24 h ; ensuite, seules les intensités « fortes » partent
+
+
+def mailable(signals, zones, now):
+    """v0.180 : zones à envoyer par e-mail. Au-delà de MAX_PER_DAY pré-alertes du même scénario en 24 h, seules les plus fortes
+    (1,5 fois le seuil) partent ; les autres restent visibles dans Angor."""
+    done = 0
+    for s in signals:
+        at = _when(s.get("created_at"))
+        if str(s.get("source") or "") == f"Anticipation · {zones[0]['code']}" and at and at >= now - timedelta(hours=24):
+            done += 1
+    room = max(0, MAX_PER_DAY - done)
+    return [z for i, z in enumerate(zones) if i < room or _intensity(z) == "strong"]
+
+
+def notify_zones(db, org, st, zones, desks, log, smtp=None):
+    """Envoie les pré-alertes d'un scénario à chaque liste : un e-mail par zone, ou un seul qui cite les autres au-delà de deux."""
+    lists = {}
+    for z in zones:
+        for desk_id, name, emails in mailing_lists(st, z, desks):
+            lists.setdefault(desk_id, (name, emails, []))[2].append(z)
     sent = 0
-    for desk_id, name, emails in mailing_lists(st, r, desks):
-        token = None
-        if signal_id:
-            tok, digest = new_token()
-            try:
-                db.post("ops_signal_feedback", {"org_id": org["id"], "signal_id": signal_id, "desk_id": desk_id,
-                                                "token_hash": digest})
-                token = tok
-            except Exception as exc:   # table absente (coordination.sql pas relancé) : l'alerte part quand même
-                log(f"  Coordination : lien de retour non créé ({type(exc).__name__})")
-        lang = list_lang(st, desk_id)
-        mine = focus(r, desk_profile(st, desk_id)["countries"] if desk_id else None)   # v0.172 : la zone de ce plateau
-        subject, text, html_doc, images = email_content_full(org, mine, TXT[lang]["general"] if desk_id is None else name, token, lang=lang)
-        if send_email(emails, subject, text, html_doc, log, smtp=smtp, images=images):
-            sent += 1
+    for desk_id, (name, emails, mine) in lists.items():
+        batch = [(z, []) for z in mine] if len(mine) <= MAX_SEPARATE else [(mine[0], [z["area"] or c for z in mine[1:] for c in (z["countries"] or [None])[:1] if z.get("area") or c])]
+        for z, others in batch:
+            token = None
+            if z.get("signal_id"):
+                tok, digest = new_token()
+                try:   # sans cette ligne de retour, l'e-mail part sans lien
+                    db.post("ops_signal_feedback", {"org_id": org["id"], "signal_id": z["signal_id"], "desk_id": desk_id, "token_hash": digest})
+                    token = tok
+                except Exception as exc:   # table absente (coordination.sql pas relancé) : l'alerte part quand même
+                    log(f"  Coordination : lien de retour non créé ({type(exc).__name__})")
+            lang = list_lang(st, desk_id)
+            subject, text, html_doc, images = email_content_full(org, {**z, "others": list(dict.fromkeys(others))}, TXT[lang]["general"] if desk_id is None else name, token, lang=lang)
+            if send_email(emails, subject, text, html_doc, log, smtp=smtp, images=images):
+                sent += 1
     return sent
 
 
@@ -761,16 +847,22 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
             if r["level"] != "alert":
                 continue
             out["alerts"] += 1
+            zones = []
             for z in fresh(r):   # v0.173 : une pré-alerte par zone pas encore annoncée
                 try:
                     rows = db.post("ops_signals", signal_body(org["id"], z))
-                    signal_id = (rows[0] if isinstance(rows, list) and rows else rows if isinstance(rows, dict) else {}).get("id")
-                    out["created"] += 1
                 except Exception as exc:
                     log(f"  Coordination « {org['name']} » : signal non créé ({type(exc).__name__})")
                     continue
-                out["emails"] += notify_lists(db, org, st, z, signal_id, desks, log)
-                if _telegram(st.get("telegram_chat_id"), message(org, focus(z)), log, session):
+                signal_id = (rows[0] if isinstance(rows, list) and rows else rows if isinstance(rows, dict) else {}).get("id")
+                out["created"] += 1
+                zones.append({**focus(z), "signal_id": signal_id})
+            send = mailable(signals, zones, now) if zones else []
+            if len(send) < len(zones):
+                log(f"  Coordination « {org['name']} » : {len(zones) - len(send)} pré-alerte(s) de plus visible(s) dans Angor seulement (plafond de {MAX_PER_DAY} e-mails par scénario et par jour)")
+            out["emails"] += notify_zones(db, org, st, send, desks, log)
+            for z in send[:MAX_SEPARATE]:
+                if _telegram(st.get("telegram_chat_id"), message(org, z, links=False), log, session):
                     out["notified"] += 1
     log(f"  Coordination : {out['orgs']} organisation(s) en anticipation automatique · {out['alerts']} pré-alerte(s) · "
         f"{out['created']} signal(aux) créé(s) · {out['emails']} e-mail(s) · {out['notified']} message(s) Telegram · "

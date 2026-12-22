@@ -161,7 +161,7 @@ def content_full(org, e, desk, token, lang, site, verdicts, with_map=True, updat
              f'<h1 style="{M.H1};margin:0 0 8px">{escape(title)}</h1>'
              + banner + (f'<p style="margin:0 0 10px;color:{M.INK}">{escape(summary)}</p>' if summary else "")
              + f'<table role="presentation" style="border-collapse:collapse;font:14px/1.45 Arial,sans-serif;color:{M.INK}">{rows}</table>'
-             + (M.minimap_html(lang) if png else "")
+             + (M.minimap_html(lang, url_detail) if png else "")
              + M.actions_html(url_detail, url_map, lang)
              + f'<p style="{M.NOTE};margin:10px 0 0">{escape(why)}</p>{src}'
              + f'{fb_html}<p style="{M.SMALL};margin-top:14px">{escape(legal)}</p>')

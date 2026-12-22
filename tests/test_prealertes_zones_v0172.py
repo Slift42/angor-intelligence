@@ -82,9 +82,9 @@ def test_zones_du_moteur_a_l_e_mail():
     assert ph["countries"] == ["PH"] and ph["others"] == [] and ph["score"] == 5
     assert all(x["country"] == "PH" for h in ph["hits"] for x in h["items"])
     txt = C.message({"name": "O"}, C.focus(r), "fr")
-    assert "(+3,6) : 1 signal" in txt and "Zone : France" in txt and "Autres zones au-dessus du seuil : Philippines" in txt
+    assert " : +3,6 points" in txt and "1 incident relevé, le 21/12 à 07:00" in txt and "Zone : France" in txt and "Autres zones au-dessus du seuil : Philippines" in txt
     en = C.message({"name": "O"}, C.focus(r), "en")
-    assert "(+3.6): 1 signal" in en and "Other areas above the threshold: Philippines" in en
+    assert ": +3.6 points" in en and "Other areas above the threshold: Philippines" in en
     assert [z["country"] for z in C.signal_body("o", r)["evidence"]["zones"]] == ["FR", "PH"]
 
 

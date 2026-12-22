@@ -39,7 +39,11 @@ const DB = { ops_orgs: [{ id: 'o', name: 'Centre fictif', case_prefix: 'TEST', s
   ops_patterns: [{ id: 'p', org_id: 'o', code: 'ROUTES', name: 'Routes coupées', family: 'Demande · routes', window_h: 48, threshold: 4, impacts: { AUTO: 35 }, active: true, effect: 'demande',
     indicators: [I('Route coupée', ['infrastructure'], ['route', 'autoroute'], 3), I('Blocage', ['unrest'], ['blocage'], 2)] }],
   ops_signals: [{ id: 's1', org_id: 'o', source: 'Anticipation · ROUTES', nature: 'prevision', status: 'watch', family: 'Demande · routes', title: 'Pic attendu : Routes coupées · France, secteur de Paris', created_at: iso(-5), expected_at: iso(-4),
-    evidence: { pattern: 'ROUTES', auto: true, score: 5, threshold: 4, level: 'alert', countries: ['FR'], zones: [{ country: 'FR', countries: ['FR'], lat: 48.85, lon: 2.35, score: 5 }], indicators: [], impacts: [{ desk: 'AUTO', uplift: 35 }] } }] };
+    evidence: { pattern: 'ROUTES', auto: true, score: 5, threshold: 4, level: 'alert', countries: ['FR'], zones: [{ country: 'FR', countries: ['FR'], lat: 48.85, lon: 2.35, score: 5 }], indicators: [], impacts: [{ desk: 'AUTO', uplift: 35 }] } },
+    { id: 's2', org_id: 'o', source: 'Anticipation · CRUE', nature: 'prevision', status: 'ignored', family: 'x', title: 'Pic attendu : Crue', created_at: iso(-90), evidence: { pattern: 'CRUE', score: 5.3, threshold: 4, countries: ['FR'],
+      zones: [{ country: 'FR', lat: 43.1, lon: 6.1 }], indicators: [{ label: 'Inondation', weight: 3, force: 1.1, points: 3.3, n: 1, items: [{ kind: 'fait', origin: 'event', ref: 'x1', source: 'Press', outlets: ['média a'], label: 'Le Gapeau déborde', at: iso(-92),
+        url: 'https://exemple.org/g', place: 'Hyères', country: 'FR', severity: 3, admiralty: 'B2', category: 'flood', category_fr: 'Inondation', category_en: 'Flood', word: 'déborde', lat: 43.12, lon: 6.13, precision: 'city' }] },
+        { label: 'Vent', weight: 2, force: 1, points: 2, n: 1, items: [{ kind: 'fait', origin: 'event', ref: 'x2', source: 'Press', outlets: ['média b'], label: 'Vent', at: iso(-93), url: 'javascript:window.PIEGE=1', country: 'FR', severity: 2, lat: 43.2, lon: 6.4, precision: 'city' }] }] } }] };
 // compte fictif servi à la place d'account.js : lecture, écriture et filtres « colonne=eq.valeur » suffisent aux pages
 const ACCOUNT = `(function(){const DB=window.__DB=${JSON.stringify(DB)};const f=(r,q)=>{for(const p of q.split('&')){const m=p.match(/^([a-z_]+)=eq\\.(.*)$/);if(m)r=r.filter(x=>String(x[m[1]])===decodeURIComponent(m[2]));}return r;};
 const c=x=>JSON.parse(JSON.stringify(x));window.AngorAccount={enabled:true,session:{user:{id:'u',email:'a@exemple.org'}},profile:async()=>({id:'u',role:'admin',status:'approved',full_name:'Compte fictif'}),updateProfile:async()=>null,consumeHash:()=>null,
@@ -81,11 +85,19 @@ await run('pré-alerte par zone', async () => {
   check(/Pré-alerte/i.test(body) && /Zone : France/.test(body), 'pré-alerte : la zone est nommée');
   check(await p.locator('[data-anticipate]').count() === 1, 'Paris déjà annoncé, Bordeaux non : le bouton reste proposé');
   await p.locator('[data-anticipate]').click(); await p.waitForTimeout(800);
-  const made = await p.evaluate(() => window.__DB.ops_signals.slice(1).map(s => s.evidence.zones[0]));
+  const made = await p.evaluate(() => window.__DB.ops_signals.slice(2).map(s => s.evidence.zones[0]));
   check(made.length === 1 && Math.abs(made[0].lat - 44.8) < 0.5, 'le signal créé porte sur Bordeaux, pas sur Paris');
   await p.waitForTimeout(500);
   check(await p.locator('[data-anticipate]').count() === 0, 'les deux zones annoncées : plus rien à créer');
   check(!p.errors.length, `coordination sans erreur ${p.errors.join(' | ')}`); await p.context().close();
+});
+await run('preuves', async () => {
+  const p = await open('/prealerte.html?s=s2');
+  const s = await text(p, '#incident');
+  check(/Le Gapeau déborde/.test(s) && /média a/.test(s) && /1,3 fois le seuil/.test(s) && /Total/.test(s), 'page de preuves : fait, source, calcul du score');
+  check(await p.locator('#inc-map .leaflet-control-zoom-in').count() === 1 && await p.locator('#incident a[href^="javascript"]').count() === 0, 'page de preuves : carte zoomable, lien piégé écarté');
+  check(!p.errors.length, `page de preuves sans erreur ${p.errors.join(' | ')}`); await p.context().close();
+  const e = await open('/prealerte.html?s=s2', { lang: 'en' }); check(/Road closed|How the score/i.test(await text(e, '#incident')) && !/Retenu pour/.test(await text(e, '#incident')), 'page de preuves en anglais'); await e.context().close();
 });
 await run('accueil par métier', async () => {
   const p = await open('/index.html?profil=surete');
@@ -111,7 +123,7 @@ await run('anglais', async () => {
   const s = await text(p, '#body');
   check(/Other areas at the same level|Area/.test(s) && !/Aucun indicateur|Autres zones/.test(s), 'anticipation en anglais, sans reste de français'); await p.context().close();
 });
-for (const url of ['/index.html', '/coordination.html', '/coordination.html#antic', '/coordination-admin.html', '/brief.html#FR', '/report.html#FR', '/incident.html?e=attaque-niamey', '/risques.html', '/methode-prealertes.html', '/retour.html?t=x'])
+for (const url of ['/index.html', '/coordination.html', '/coordination.html#antic', '/coordination-admin.html', '/brief.html#FR', '/report.html#FR', '/incident.html?e=attaque-niamey', '/prealerte.html?s=s2', '/risques.html', '/methode-prealertes.html', '/retour.html?t=x'])
   await run(url, async () => { const p = await open(url, { width: 390, height: 844 });
     const w = await p.evaluate(() => document.documentElement.scrollWidth); check(w <= 390, `téléphone ${url} : pas de débordement (${w}px)`); await p.context().close(); });
 

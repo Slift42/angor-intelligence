@@ -77,7 +77,7 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before { transition: back
   #vs-lang-toggle, #tb-lang, #btn-lang, #btn-refresh, #btn-share, #health { min-width: 38px; min-height: 40px; }
   header.top { gap: 4px; padding-left: 8px; padding-right: 8px; }
   header.top .btn.small { padding: 0 7px; }
-  .leaflet-control-zoom { display: none; }   /* pincement à deux doigts ; les boutons passaient sous le Travel buddy */
+  #map .leaflet-control-zoom { display: none; }   /* pincement à deux doigts ; les boutons passaient sous le Travel buddy */
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; min-height: 40px; }
   .facts .k, .c-kicker, .brief-form span, .ref.mono { font-size: 12px; }
 }

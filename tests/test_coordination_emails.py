@@ -177,7 +177,7 @@ def test_prealerte_trois_temps_bilingue_et_methode_v0167():
                      {"desk": "SUR", "desk_name": "Sûreté", "uplift": 25, "peak": 18, "capacity": 20, "gap": 0, "levers": [], "learned": 4}]}
     s, t, h = C.email_content({"name": "Centre"}, r, C.TXT["en"]["general"], "t" * 40, lang="en")
     for frag in ("1. What we observe", "2. What we anticipate", "3. Estimated potential impact", "Flight disruption: storms, volcanoes, airspace",
-                 "Storm, cyclone or volcanic eruption (+2): 1 signal(s)", "Intensity: marked (5 / 4)", "Area: United Arab Emirates",
+                 "Storm, cyclone or volcanic eruption: +2 points", "Source: GDACS", "Intensity: marked (score 5, 1.2 times the trigger threshold)", "Area: United Arab Emirates",
                  "Travel: +50 % calls expected", "Security +25 %", "[learned from your feedback]", "methode-prealertes.html?lang=en"):
         assert frag in t, frag
     assert "Understand the method" in h and "Open in Angor" in h and s == "[Angor] Pre-alert · Flight disruption: storms, volcanoes, airspace · United Arab Emirates"

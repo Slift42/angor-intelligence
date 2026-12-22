@@ -52,6 +52,7 @@
       push({ origin: 'event', kind: prevision ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(e) : e.title_fr || e.title, source: e.source || 'Angor',
         category: e.category, severity: +e.severity || 1, country: e.country, place: e.place, ref: e.id,
         outlets: [...new Set((e.sources || []).map(s => s.site || s.name).filter(Boolean))],
+        url: e.url, summary: globalThis.AngorLang === 'en' ? e.summary_en || e.summary : e.summary_fr || e.summary,
         lat: e.lat, lon: e.lon, precision: e.precision, admiralty: e.admiralty });   // v0.169 : position, pour la carte de la pré-alerte
     }
     for (const n of D.news || []) {
@@ -60,7 +61,7 @@
       // qui annonce → prévision ; qui décrit une perturbation opérationnelle en cours → fait ; le reste (politique…) est écarté
       if (!announce && !OPERATIONAL.includes(n.category)) continue;
       push({ origin: 'news', kind: announce ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(n) : n.title_fr || n.title, source: n.source || 'presse', category: n.category,
-        severity: +n.severity || 1, country: n.country, place: n.place, ref: n.id, lat: n.lat, lon: n.lon, precision: n.precision });
+        severity: +n.severity || 1, country: n.country, place: n.place, ref: n.id, url: n.url, lat: n.lat, lon: n.lon, precision: n.precision });
     }
     const today = new Date(now); today.setHours(0, 0, 0, 0);
     for (const c of (input.calendar || {}).events || []) {
@@ -122,6 +123,8 @@
   }
 
   /* ------------------------------------------------ 2. scénarios */
+  // v0.180 : le mot du scénario trouvé dans le titre (pour dire pourquoi l'indice a été retenu)
+  const matchedWord = (ind, x) => (ind.words || []).find(w => has(x.label, [w])) || null;
   function matches(ind, x, desks) {
     const src = ind.source || 'event';
     if (src !== 'any' && src !== x.origin) return false;
@@ -481,7 +484,7 @@
       effect: p.effect || 'demande' }));
   }
 
-  root.AngorAnticipation = { indices, evaluate, strength, ZONE_KM, covers, openAreas, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
+  root.AngorAnticipation = { indices, evaluate, matchedWord, strength, ZONE_KM, covers, openAreas, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
     isComposed, CHAINS_FR, CHAIN_FAMILIES, mergeLearned, measuredSamples, recalage, RECAL_MIN, patternRisks, ANGOR_RISKS: ANGOR };
   if (typeof module !== 'undefined') module.exports = root.AngorAnticipation;
 })(typeof window !== 'undefined' ? window : globalThis);

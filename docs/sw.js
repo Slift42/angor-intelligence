@@ -8,7 +8,7 @@ const CACHE = 'angor-v17';  // v17 : app.js découpé, bibliothèques à la dema
    (situation du jour, agenda, rapports…) sont aussi recopiés à chaque lecture réussie (réseau d'abord, ci-dessous). */
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'app-textes.js', 'lib-lazy.js', 'page-theme.js', 'methodologie.js', 'gonogo.js', 'foresight.js', 'ew.js', 'account.js', 'vault.js', 'providers-lib.js',
   'import-sites.js', 'i18n-pages.js', 'compte.html', 'aide.html', 'help.html', 'methodologie.html', 'methodology.html', 'legal.html',
-  'fiabilite.html', 'fiabilite.js', 'risques.html', 'risques.js', 'brief.html', 'brief.js', 'report.html', 'report.js',
+  'fiabilite.html', 'fiabilite.js', 'risques.html', 'risques.js', 'incident.html', 'incident.js', 'prealerte.html', 'prealerte.js', 'brief.html', 'brief.js', 'report.html', 'report.js',
   'rapport-sites.html', 'rapport-sites.js', 'vendor/fonts/fonts.css', 'brand.css', 'vendor/icons.js', 'vendor/leaflet/leaflet.js',
   'vendor/leaflet/leaflet.css', 'vendor/markercluster/leaflet.markercluster.js', 'vendor/markercluster/MarkerCluster.css',
   'vendor/chartjs/chart.umd.min.js', 'data/countries.js', 'data/config.js', 'data/legal.js', 'data/i18n_en.js', 'data/data.js',
