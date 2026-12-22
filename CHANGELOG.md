@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.182 – Grèves : deux réglages après un premier passage réel
+
+**Utilisateur.** Deux erreurs de tri corrigées dans les grèves : une profession seule qui annonce une « grève générale » (internes) et les pilotes de fret ne comptent plus.
+
+**Développeur.** veille/greves.py : `SECTORAL` contrôlé sur toutes les versions du titre, fret ajouté à `MINOR`. Limite connue : une grève générale limitée à une ville reste vue comme massive ; il faut de toute façon deux sources pour déclencher.
+
 ## v0.181 – Grèves : transports ou risque d'émeutes, rien d'autre
 
 **Utilisateur.** Les grèves ne déclenchent plus que deux scénarios. « Grosse grève dans les transports » : aérien, rail, métro d'une grande ville, ferries, routiers au niveau national. « Mobilisation massive : risque d'émeutes » : grève générale ou nationale, ou au moins 50 000 manifestants ou 100 interpellations. Tout le reste (supermarchés, écoles, usines, bus d'une ville, une seule ligne de train…) est écarté des pré-alertes et de l'agenda. Un même article lu par l'agenda et par la presse ne compte plus deux fois.
