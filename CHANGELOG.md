@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.174 – Revue de sécurité
+
+**Utilisateur.** Revue de sécurité. Les pages n'acceptent plus que les scripts d'Angor : un lien ou un texte piégé, venu d'un flux de presse ou d'une fiche prestataire, ne peut plus rien exécuter. Les liens publiés qui ne sont pas des adresses web normales sont vidés. Les données réservées sont lues comme de simples données, jamais comme du programme. Rien ne change à l'usage.
+
+**Développeur.** Politique de sécurité de contenu (balise meta) sur les 28 pages, sans script en ligne ni eval : scripts des pages d'aide et de méthode sortis dans page-theme.js et methodologie.js, attributs `onerror` retirés, `vault.js` lit les fichiers `window.VS_X = …` par JSON.parse (repli par blob:). `publish.clean_links()` et `AngorProviders.web()` n'acceptent que http(s). Contrôlé aussi : aucun secret dans le dépôt ni son historique, fonctions SQL à privilèges avec search_path fixé, webhooks (adresse publique obligatoire), dépendances (une alerte Pillow sans effet ici : ImageMath n'est pas utilisé). Limite de GitHub Pages : pas d'en-têtes, donc pas de protection contre l'inclusion du site dans un cadre. Le test de fumée échoue désormais à toute violation.
+
 ## v0.173 – Pré-alertes : une par zone, blocage dans un rayon de 300 km
 
 **Utilisateur.** Une pré-alerte ouverte ne bloque plus que sa zone, dans un rayon de 300 km : l'Île-de-France couvre la Picardie, mais pas Bordeaux ni Montpellier, et Gaza ne masque plus le Niger. Chaque zone nouvelle a son propre e-mail, dont l'objet nomme le lieu (« Niger, secteur de Niamey »). Un indice national (jour férié, grève nationale) n'est pas répété région par région. Sur les 28 jours rejoués : environ 53 pré-alertes, contre 27 quand une seule bloquait tout le scénario (et 43 avec la règle d'origine, qui mélangeait les pays).

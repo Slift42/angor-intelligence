@@ -61,5 +61,5 @@ def test_methode_memes_ancres_et_liens_croises():
     assert re.findall(r'id="([^"]+)"', fr) == re.findall(r'id="([^"]+)"', en)
     assert '<html lang="en">' in en and 'href="methodologie.html" hreflang="fr"' in en
     assert 'href="methodology.html" hreflang="en"' in fr
-    assert "const EN = document.documentElement.lang === 'en'" in fr      # tableaux remplis dans la langue de la page
+    assert "const EN = document.documentElement.lang === 'en'" in (ROOT / "docs" / "methodologie.js").read_text(encoding="utf-8")      # tableaux remplis dans la langue de la page
     assert "METHOD()" in (ROOT / "docs" / "foresight.js").read_text(encoding="utf-8")

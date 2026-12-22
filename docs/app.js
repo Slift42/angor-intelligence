@@ -585,6 +585,8 @@
   const $$ = s => Array.from(document.querySelectorAll(s));
   const t = (k, ...a) => { const v = I18N[state.lang][k]; return typeof v === 'function' ? v(...a) : (v ?? k); };
   const helpPage = () => (state.lang === 'en' ? 'help.html' : 'aide.html');   // aide en anglais générée (v0.29)
+  // v0.174 : image introuvable (drapeau, carte officielle) retirée ; gestionnaire unique, les pages interdisent les scripts en ligne
+  document.addEventListener('error', e => { const i = e.target; if (i.matches && i.matches('img.flag, img[data-fig]')) (i.hasAttribute('data-fig') ? i.parentNode : i).remove(); }, true);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icon = (n, size) => `<svg viewBox="0 0 24 24"${size ? ` width="${size}" height="${size}"` : ''} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ICONS['circle-alert'] || ''}</svg>`;
   const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -603,7 +605,7 @@
   const pulseColor = v => state.theme === 'dark' ? (v < 25 ? '#E5544A' : v < 45 ? '#E8813C' : v < 65 ? '#E6B84E' : v < 80 ? '#B9BE5A' : '#5FAE8C')
     : (v < 25 ? '#8E1F1F' : v < 45 ? '#C66A28' : v < 65 ? '#B8862F' : v < 80 ? '#7E8C3A' : '#3C7A57');   // v0.151 : charte
   const pulseLabel = v => t('pulse_scale')[v < 25 ? 0 : v < 45 ? 1 : v < 65 ? 2 : v < 80 ? 3 : 4];
-  const flagImg = (iso, w = 20) => iso && iso.length === 2 ? `<img class="flag" src="vendor/flags/${iso.toLowerCase()}.svg" width="${w}" alt="" loading="lazy" onerror="this.remove()">` : '';
+  const flagImg = (iso, w = 20) => iso && iso.length === 2 ? `<img class="flag" src="vendor/flags/${iso.toLowerCase()}.svg" width="${w}" alt="" loading="lazy">` : '';
   /* Couverture des sources : incidents sûreté des 30 derniers jours comparés à la moyenne mensuelle
      de la base historique (12 derniers mois). Indicatif : signale les zones probablement sous-couvertes. */
   const SEC_CATS = new Set(['armed_conflict', 'attack', 'terrorism', 'crime', 'unrest', 'political']);

@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' blob: https: wss:; media-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Fiche incident – Angor Intelligence</title>
@@ -21,9 +22,9 @@
 <main id="incident" class="incident" aria-live="polite"></main>
 <script src="vendor/icons.js?v=9f7f6cd8"></script>
 <script src="data/countries.js"></script>
-<script src="data/config.js" onerror="window.VS_CONFIG=null"></script>
+<script src="data/config.js"></script>
 <script src="account.js?v=62aee198"></script>
-<script src="vault.js?v=6d51eeb8" data-need="data.js data_older.js"></script>
+<script src="vault.js?v=2f497b43" data-need="data.js data_older.js"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="incident.js?v=3622db5e"></script>
 </body>

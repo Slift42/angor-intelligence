@@ -2,6 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' blob: https: wss:; media-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rapport pays – Angor Intelligence</title>
 <link rel="icon" href="icons/favicon-32.png">
@@ -28,13 +29,13 @@
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/icons.js?v=9f7f6cd8"></script>
 <script src="data/countries.js"></script>
-<script src="data/config.js" onerror="window.VS_CONFIG=null"></script>
+<script src="data/config.js"></script>
 <script src="account.js?v=62aee198"></script>
-<script src="vault.js?v=6d51eeb8" data-need="data.js data_older.js profiles.js econ.js practical.js health.js"></script>
+<script src="vault.js?v=2f497b43" data-need="data.js data_older.js profiles.js econ.js practical.js health.js"></script>
 <script src="data/factbook.js"></script>
-<script src="data/guides.js" onerror="window.VS_GUIDES=null"></script>
-<script src="data/providers.js" onerror="window.VS_PROVIDERS=null"></script>
-<script src="providers-lib.js?v=78206833"></script>
-<script src="report.js?v=3345d411"></script>
+<script src="data/guides.js"></script>
+<script src="data/providers.js"></script>
+<script src="providers-lib.js?v=f17705ef"></script>
+<script src="report.js?v=974f4ed1"></script>
 </body>
 </html>
