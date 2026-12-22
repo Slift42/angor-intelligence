@@ -124,3 +124,9 @@ def test_aucun_titre_brut_dans_les_pages():
             for m in re.findall(r"esc\((?:e|n|x\.e|r\.attn\.e|ev)\.(?:title|headline|snippet|summary)(?: \|\| '')?\)", line):
                 bad.append(f"{name}.js:{n} {m}")
     assert not bad, bad
+
+
+def test_ia_repond_dans_la_langue_de_la_page():
+    """22/12/2026 : la synthèse IA d'un brief anglais arrivait en français (le relais ne lit pas « lang »)."""
+    for name in ("app", "brief"):
+        assert "Answer entirely in English" in (ROOT / "docs" / f"{name}.js").read_text(encoding="utf-8")

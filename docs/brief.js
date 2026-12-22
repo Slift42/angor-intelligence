@@ -358,7 +358,7 @@
         const text = $('#report').innerText.slice(0, 12000);
         try {
           const r = await fetch(ai, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ task: 'brief', lang,
-            q: L(`Synthèse du brief : ${cname(f.iso)}${f.city ? ' (' + f.city + ')' : ''}, du ${f.from} au ${f.to}, profil ${f.profile}.`, `Brief summary: ${cname(f.iso)}${f.city ? ' (' + f.city + ')' : ''}, ${f.from} to ${f.to}, profile ${f.profile}.`), context: text }) });
+            q: L(`Synthèse du brief : ${cname(f.iso)}${f.city ? ' (' + f.city + ')' : ''}, du ${f.from} au ${f.to}, profil ${f.profile}.`, `Brief summary: ${cname(f.iso)}${f.city ? ' (' + f.city + ')' : ''}, ${f.from} to ${f.to}, profile ${f.profile}.`) + L(' Réponds entièrement en français.', ' Answer entirely in English, even if the context is in French.'), context: text }) });
           const j = await r.json(); if (!r.ok || !j.answer) throw new Error(j.error || r.status);
           window._briefAi = j.answer; render();
           b.textContent = L('Synthèse IA', 'AI summary');
@@ -375,6 +375,6 @@
   $('#brief-form').addEventListener('input', ev => { if (ev.target.id === 'f-country') { $('#f-city').value = ''; cityList(); } render(); saveState(); });
   $('#brief-form').addEventListener('submit', ev => ev.preventDefault());
   $('#tb-print').addEventListener('click', () => window.print());
-  $('#tb-lang').addEventListener('click', () => { lang = lang === 'fr' ? 'en' : 'fr'; try { localStorage.setItem('vs-lang', JSON.stringify(lang)); } catch (e) { /* */ } fillForm(); render(); if (window.AngorVault) window.AngorVault.setLang(lang).then(render); });
+  $('#tb-lang').addEventListener('click', () => { window._briefAi = ''; lang = lang === 'fr' ? 'en' : 'fr'; try { localStorage.setItem('vs-lang', JSON.stringify(lang)); } catch (e) { /* */ } fillForm(); render(); if (window.AngorVault) window.AngorVault.setLang(lang).then(render); });
   init();
 });

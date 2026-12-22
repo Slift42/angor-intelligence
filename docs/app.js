@@ -73,7 +73,7 @@
   async function aiCall(task, q, context, history) {
     if (!AI_URL) throw new Error('no_ai');
     const r = await fetch(AI_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ task, q, lang: state.lang, context: String(context || '').slice(0, 14000), history: history || [] }) });
+      body: JSON.stringify({ task, q: task === 'buddy' ? q : `${q} ${state.lang === 'fr' ? 'Réponds entièrement en français.' : 'Answer entirely in English, even if the context is in French.'}`, lang: state.lang, context: String(context || '').slice(0, 14000), history: history || [] }) });
     const j = await r.json();
     if (!r.ok || !j.answer) throw new Error(j.error || r.status);
     return j.answer;
@@ -2776,7 +2776,7 @@
     const cats = Object.entries(evs.reduce((m, e) => (m[e.category] = (m[e.category] || 0) + 1, m), {})).sort((a, b) => b[1] - a[1]).slice(0, 3)
       .map(([c]) => catLabel(c)).join(', ');
     const auto = evs.length ? t('wk_auto', evs.length, evs.filter(e => e.severity >= 3).length, peak ? wkDay(days[peakI], true) : '', cats) : t('wk_none');
-    const cached = WEEK_AI[iso];
+    const cached = WEEK_AI[iso + state.lang];
     return `<div class="d-sec wk-sec" id="wk-${iso}"><h3>${icon('calendar', 14)} ${t('wk_title')}</h3>
       <div class="wk-strip">${cells}</div><p class="small wk-auto">${esc(auto)}</p>
       <div class="wk-list">${evs.length ? weekList(evs, t('wk_top')) : ''}</div>
@@ -2800,9 +2800,9 @@
   async function weekAi(iso, btn) {
     btn.disabled = true; btn.textContent = t('wk_ai_busy');
     try {
-      WEEK_AI[iso] = await aiCall('brief', t('wk_q', countryName(iso) || iso), weekContext(iso));
+      WEEK_AI[iso + state.lang] = await aiCall('brief', t('wk_q', countryName(iso) || iso), weekContext(iso));
       const box = btn.closest('.wk-ai-box');
-      if (box) box.innerHTML = `<div class="wk-ai">${weekAiHtml(WEEK_AI[iso])}</div><div class="hint">${esc(t('wk_ai_note'))}</div>`;
+      if (box) box.innerHTML = `<div class="wk-ai">${weekAiHtml(WEEK_AI[iso + state.lang])}</div><div class="hint">${esc(t('wk_ai_note'))}</div>`;
     } catch (e) { btn.textContent = t('wk_ai_fail'); }
   }
   function trendSection(iso) {
