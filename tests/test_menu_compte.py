@@ -12,7 +12,7 @@ def test_menu_present_sur_la_carte():
 
 
 def test_menu_mene_aux_pages_operations_selon_les_droits():
-    js = (DOCS / "app.js").read_text(encoding="utf-8")
+    js = (DOCS / "app-textes.js").read_text(encoding="utf-8") + (DOCS / "app.js").read_text(encoding="utf-8")
     for page in ("coordination.html", "coordination-admin.html", "admin.html", "compte.html"):
         assert page in js
     assert "ACC.ops.rank >= 5" in js                       # back-office : administrateur des opérations
@@ -21,7 +21,7 @@ def test_menu_mene_aux_pages_operations_selon_les_droits():
 
 
 def test_libelles_dans_les_deux_langues():
-    js = (DOCS / "app.js").read_text(encoding="utf-8")
+    js = (DOCS / "app-textes.js").read_text(encoding="utf-8") + (DOCS / "app.js").read_text(encoding="utf-8")
     for k in ("am_center", "am_bo", "am_logout", "am_roles", "am_platform", "m_ops"):
         assert len(re.findall(rf"\b{k}:", js)) == 2, k
 

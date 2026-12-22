@@ -2,7 +2,7 @@
 événements et rapports ; raccourcis clavier."""
 from pathlib import Path
 
-APP = Path("docs/app.js").read_text(encoding="utf-8")
+APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + Path("docs/app.js").read_text(encoding="utf-8")
 
 
 def test_raccourcis_et_navigation_clavier():

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from collecte import site_alerts
 
-APP = Path("docs/app.js").read_text(encoding="utf-8")
+APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + Path("docs/app.js").read_text(encoding="utf-8")
 FS = Path("docs/foresight.js").read_text(encoding="utf-8")
 HTML = Path("docs/index.html").read_text(encoding="utf-8")
 CSS = Path("docs/app.css").read_text(encoding="utf-8")

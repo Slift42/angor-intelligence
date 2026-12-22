@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-APP = Path("docs/app.js").read_text(encoding="utf-8")
+APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + Path("docs/app.js").read_text(encoding="utf-8")
 HTML = Path("docs/index.html").read_text(encoding="utf-8")
 NODE = shutil.which("node")
 

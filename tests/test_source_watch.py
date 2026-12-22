@@ -119,5 +119,5 @@ def test_brancher_dans_la_collecte_et_l_etat_des_sources():
     col = (root / "collecte.py").read_text(encoding="utf-8")
     assert "source_watch.track(status, count, now)" in col and '"sources_watch": sources_watch' in col
     assert 'k != "produced_days"' in col      # l'historique des jours n'alourdit pas data.js
-    app = (root / "docs" / "app.js").read_text(encoding="utf-8")
+    app = (root / "docs" / "app-textes.js").read_text(encoding="utf-8") + (root / "docs" / "app.js").read_text(encoding="utf-8")
     assert "D.sources_watch" in app and "sw_title: 'À réparer ou désactiver'" in app and "sw_title: 'To fix or disable'" in app

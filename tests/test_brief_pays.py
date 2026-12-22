@@ -2,7 +2,7 @@
 marquants et synthèse rédigée par le relais IA (tâche « brief » existante), sources citées, rien de l'utilisateur envoyé."""
 from pathlib import Path
 
-APP = Path("docs/app.js").read_text(encoding="utf-8")
+APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + Path("docs/app.js").read_text(encoding="utf-8")
 CSS = Path("docs/app.css").read_text(encoding="utf-8")
 WORKER = Path("tools/buddy-worker.js").read_text(encoding="utf-8")
 

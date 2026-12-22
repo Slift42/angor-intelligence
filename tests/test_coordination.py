@@ -93,7 +93,7 @@ def test_kpi_du_plateau_lot4():
         assert k in js
     assert "Voir les chiffres" in js                                   # chiffres lisibles sans la courbe
     html = (root / "docs" / "coordination.html").read_text(encoding="utf-8")
-    assert html.index("vendor/chartjs/chart.umd.min.js") < html.index("coordination.js")
+    assert html.index("lib-lazy.js") < html.index("coordination.js")
 
 
 def test_anticipation_faisceaux_lot6():

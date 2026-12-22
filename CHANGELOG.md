@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.175 – Plus rapide, plus confortable au téléphone
+
+**Utilisateur.** La carte s'ouvre environ 15 % plus vite sur un téléphone moyen (3,2 s au lieu de 3,9 s, mesuré ici) : le moteur du fond de carte et les graphiques ne se chargent que lorsqu'ils servent. Sur téléphone : boutons plus grands, plus d'agrandissement intempestif à la saisie sur iPhone, le brief de mission ne déborde plus, les boutons + et − (cachés sous le Travel buddy) laissent la place au pincement.
+
+**Développeur.** app.js découpé, première étape : textes FR/EN dans app-textes.js (79 Ko, `window.AngorTextes`), app.js passe de 377 à 298 Ko. `AngorLib(src)` (lib-lazy.js) charge Chart.js (index, coordination, kpi) et MapLibre (index) à la demande, une seule fois. Règles tactiles dans brand.css. Copie hors ligne v17. Légende des catégories limitée à 9 lignes (elle était coupée).
+
 ## v0.174 – Revue de sécurité
 
 **Utilisateur.** Revue de sécurité. Les pages n'acceptent plus que les scripts d'Angor : un lien ou un texte piégé, venu d'un flux de presse ou d'une fiche prestataire, ne peut plus rien exécuter. Les liens publiés qui ne sont pas des adresses web normales sont vidés. Les données réservées sont lues comme de simples données, jamais comme du programme. Rien ne change à l'usage.

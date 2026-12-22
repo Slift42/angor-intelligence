@@ -582,7 +582,7 @@
       <details style="margin-top:8px"><summary class="hint">Voir les chiffres</summary><div class="scroll"><table class="t"><thead><tr><th>Tranche</th><th>Reçus</th><th>Traités</th><th>Réponse %</th><th>Attente s</th><th>Abandon %</th><th>File</th></tr></thead><tbody>
         ${pts.slice().reverse().slice(0, 48).map(p => `<tr><td>${hm(p.at)}</td><td>${fmtN(p.incoming)}</td><td>${fmtN(p.handled)}</td><td>${fmtN(p.answer_rate)}</td><td>${fmtN(p.avg_wait_s)}</td><td>${fmtN(p.abandon_rate)}</td><td>${fmtN(p.backlog)}</td></tr>`).join('')}</tbody></table></div></details>`;
     bindKpi();
-    if (!window.Chart) return;
+    if (!window.Chart) { window.AngorLib('vendor/chartjs/chart.umd.min.js').then(() => { if (window.Chart && $('#kpi-chart')) paintKpi(); }, () => {}); return; }   // v0.175 : à la demande
     const col = vizColors(), labels = pts.map(p => hhmm(p.at)), line = (label, data, c, extra) => Object.assign({ label, data, borderColor: c, backgroundColor: c, borderWidth: 2, pointRadius: 0, pointHoverRadius: 5, tension: 0.25, spanGaps: true }, extra || {});
     const sets = [line('Reçus', pts.map(p => p.incoming), col.a), line('Traités', pts.map(p => p.handled), col.b)];
     if (cap != null) sets.push(line('Capacité normale', pts.map(() => cap), col.ref, { borderDash: [6, 4], borderWidth: 1.5, pointHoverRadius: 0 }));

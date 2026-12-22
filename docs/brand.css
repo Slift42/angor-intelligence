@@ -70,3 +70,23 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before { transition: back
   .boot { display: none; }
   html.theme-anim, html.theme-anim * { transition: none !important; }
 }
+/* v0.175 : au doigt (téléphone, tablette) – cibles d'au moins 40 px, champs en 16 px (sinon l'iPhone agrandit la page à la
+   saisie), petites mentions lisibles, barre d'outils des dossiers sur plusieurs lignes au lieu de déborder. */
+@media (max-width: 860px) and (pointer: coarse), (max-width: 480px) {
+  body .btn.small, header.top .btn.small, .tb-btn, .seg button, header.top button, .top .icon-btn, .period-btn { min-height: 40px; }
+  #vs-lang-toggle, #tb-lang, #btn-lang, #btn-refresh, #btn-share, #health { min-width: 38px; min-height: 40px; }
+  header.top { gap: 4px; padding-left: 8px; padding-right: 8px; }
+  header.top .btn.small { padding: 0 7px; }
+  .leaflet-control-zoom { display: none; }   /* pincement à deux doigts ; les boutons passaient sous le Travel buddy */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea { font-size: 16px !important; min-height: 40px; }
+  .facts .k, .c-kicker, .brief-form span, .ref.mono { font-size: 12px; }
+}
+@media (max-width: 700px) {
+  .toolbar { flex-wrap: wrap; row-gap: 8px; }
+  .brief-page .page, .page.brief { width: auto; max-width: 100%; }
+  .brief-head { flex-wrap: wrap; }
+  .page h1 { overflow-wrap: anywhere; }
+  .brief-page table.list { display: block; max-width: 100%; overflow-x: auto; }
+  .brief-page .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brief-page .page, .page.brief { padding: 18px 16px; min-width: 0; }
+}
