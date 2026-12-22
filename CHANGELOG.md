@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.176 – Alertes plus claires et suivi des incidents
+
+**Utilisateur.** Les alertes événements sont plus claires : l'objet commence par la gravité, puis cinq lignes (risque, gravité, lieu, heure, fiabilité en clair) et un résumé. Un incident déjà signalé est maintenant suivi pendant 3 jours : s'il s'aggrave, est démenti ou se confirme, les plateaux déjà prévenus reçoivent une « Mise à jour », au plus trois par incident. La fiche de l'incident a une rubrique « Suivi » : première détection, évolution de la situation, incidents voisins depuis.
+
+**Développeur.** veille/coordination_events.py : `reliability()`, `change()`, `follow()` (evidence.sources et evidence.updates, enregistrés avant l'envoi pour ne jamais répéter un e-mail) ; une fiche fusionnée dans une autre n'est plus alertée deux fois ; signaux « écartés » non suivis ; pas de boutons de retour dans une mise à jour (les statistiques ne bougent pas). docs/incident.js : `followUp()`. Tests : tests/test_suivi_incident_v0176.py.
+
 ## v0.175 – Plus rapide, plus confortable au téléphone
 
 **Utilisateur.** La carte s'ouvre environ 15 % plus vite sur un téléphone moyen (3,2 s au lieu de 3,9 s, mesuré ici) : le moteur du fond de carte et les graphiques ne se chargent que lorsqu'ils servent. Sur téléphone : boutons plus grands, plus d'agrandissement intempestif à la saisie sur iPhone, le brief de mission ne déborde plus, les boutons + et − (cachés sous le Travel buddy) laissent la place au pincement.

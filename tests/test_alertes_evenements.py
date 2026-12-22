@@ -63,7 +63,7 @@ def test_signal_retour_et_email_une_seule_fois():
     assert t2 == "ops_signal_feedback" and fb["desk_id"] == "d1"
     to, subj, text, images = mails[0]
     assert images and images[0][0] == "angor-minimap" and images[0][1][:8] == b"\x89PNG\r\n\x1a\n"   # v0.165 : mini-carte jointe
-    assert to == ["sur@x.fr"] and subj.startswith("[Angor] Alerte Attaque / attentat · Lyon") and "retour.html?t=" in text
+    assert to == ["sur@x.fr"] and subj.startswith("[Angor] Élevée · Attaque / attentat · Lyon") and "retour.html?t=" in text
     assert "Ce plateau (SUR) suit ce risque" in text
 
 
@@ -80,7 +80,7 @@ def test_plafond_par_passage():
 def test_email_en_anglais():
     subj, text, html = ce.content({"name": "Pilot"}, ev(1), {"code": "SUR"}, "t" * 40, "en", "https://angor.fr",
                                   {k: coordination.TXT[k]["verdicts"] for k in coordination.TXT})
-    assert subj.startswith("[Angor] Alert Attack / bombing") and "severity high" in text and "&lang=en" in text and "Useful – Actions have been taken accordingly" in html and "&amp;r=10" in html
+    assert subj.startswith("[Angor] High · Attack / bombing") and "Severity: high" in text and "&lang=en" in text and "Useful – Actions have been taken accordingly" in html and "&amp;r=10" in html
 
 
 def test_page_et_rapports():
