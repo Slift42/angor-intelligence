@@ -75,7 +75,7 @@
   }
   main.innerHTML = `
     <article class="inc-card">
-      <div class="inc-tags"><span class="inc-sev" style="background:${SEV[e.severity] || SEV[2]}">${esc(sev)}</span><span>${esc(cat)}</span>${e.place ? `<span>· ${esc(e.place)}</span>` : ''}</div>
+      <div class="inc-tags"><span class="inc-sev" style="background:${SEV[e.severity] || SEV[2]}">${esc(sev)}</span><span>${esc(cat)}</span>${e.place ? `<span>· ${esc(window.AngorLoc ? AngorLoc(e.place, lang) : e.place)}</span>` : ''}</div>
       <h1 translate="no">${esc(title)}</h1>
       ${summary ? `<p class="inc-summary">${esc(summary)}</p>` : ''}
       ${auto ? `<p class="inc-auto">${esc(L('Détection automatique à partir de la presse, non vérifiée : lieu et nature de l\'événement à confirmer avant toute décision.',
@@ -86,14 +86,14 @@
         : esc(L('Lieu connu au pays près.', 'Location known to country level.'))}</div></section>` : ''}
     <section class="inc-card"><p class="inc-h">${esc(L('Fiche', 'Details'))}</p><dl class="inc-kv">
       <dt>${esc(L('Date de l\'incident', 'Incident date'))}</dt><dd>${esc(fmt(e.date))} <span class="hint">(${esc(ago(e.date))})</span></dd>
-      <dt>${esc(L('Lieu', 'Place'))}</dt><dd>${esc(e.place || '—')}</dd>
+      <dt>${esc(L('Lieu', 'Place'))}</dt><dd>${esc((window.AngorLoc ? AngorLoc(e.place, lang) : e.place) || '—')}</dd>
       <dt>${esc(L('Pays', 'Country'))}</dt><dd>${esc(c ? c['name_' + lang] : e.country || '—')}${lvl ? ` <span class="lvl" style="background:${RISK[lvl] || '#999'}">${esc(lvl)}</span> <span class="hint">${esc(((TAX.risk_levels || {})[lvl] || {})[lang] || '')}</span>` : ''}</dd>
       <dt>${esc(L('Précision', 'Precision'))}</dt><dd>${esc(PREC[e.precision] || '—')}</dd>
       ${adm ? `<dt>${esc(L('Cotation', 'Rating'))}</dt><dd><span class="adm">${esc(adm)}</span>${esc(ADM_REL[adm[0]] || '')}, ${esc(ADM_CRED[adm[1]] || '')}</dd>` : ''}
       ${corr.independent ? `<dt>${esc(L('Recoupement', 'Cross-check'))}</dt><dd>${esc(L(`${corr.independent} source(s) indépendante(s)`, `${corr.independent} independent source(s)`))}${(corr.kinds || []).length ? ' · ' + esc(corr.kinds.map(k => EN ? ({ presse: 'press', capteur: 'sensor', officiel: 'official', 'réseau social': 'social media' }[k] || k) : k).join(', ')) : ''}</dd>` : ''}
     </dl></section>
     ${followUp()}
-    <section class="inc-card"><p class="inc-h">${esc(L('Sources', 'Sources'))}</p><ul class="inc-src">${srcs.map(s => `<li>${s.url ? `<a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${esc(s.name || s.site || s.url)}</a>` : esc(s.name || '—')}${s.title && s.title !== title ? ` <span class="hint">· ${esc(s.title)}</span>` : ''}</li>`).join('')}</ul></section>
+    <section class="inc-card"><p class="inc-h">${esc(L('Sources', 'Sources'))}</p><ul class="inc-src">${srcs.map(s => `<li>${s.url ? `<a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${esc(s.name || s.site || s.url)}</a>` : esc(s.name || '—')}${s.title && s.title !== title ? ` <span class="hint" title="${esc(s.title)}">· ${esc(window.AngorLoc ? AngorLoc(s.title, lang) : s.title)}</span>` : ''}</li>`).join('')}</ul></section>
     <div class="inc-actions"><a class="tb-btn primary" href="${esc(mapUrl)}">${esc(L('Ouvrir sur la carte', 'Open on the map'))}</a>
       ${e.country ? `<a class="tb-btn" href="report.html#${encodeURIComponent(e.country)}">${esc(L('Rapport pays (PDF)', 'Country report (PDF)'))}</a>` : ''}</div>
     <p class="inc-foot">${esc(L('Angor Intelligence · outil d\'aide à la décision : informations non exhaustives, à vérifier.', 'Angor Intelligence · decision-support tool: information not exhaustive, to be checked.'))}</p>`;

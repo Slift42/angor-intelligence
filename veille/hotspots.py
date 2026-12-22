@@ -85,7 +85,8 @@ def compute(events, state, now, data_dir=None):
             if strong:
                 top = max(strong, key=lambda e: (int(e.get("severity") or 0), e.get("date") or ""))
                 countries.setdefault(iso, {})[kind] = {"kind": kind, "n": len(strong), "sev": int(top.get("severity") or 0),
-                                                       "top": {"id": top.get("id"), "title": top.get("title")}}
+                                                       "top": {"id": top.get("id"), "title": top.get("title"),
+                                                               **{k: top[k] for k in ("title_fr", "title_en") if top.get(k)}}}
     day = (now - timedelta(hours=WINDOW_H)).strftime("%Y-%m-%d")
     for iso, changes in ((state or {}).get("pulse_adv_changes") or {}).items():
         raised = [c for c in changes if c.get("date", "") >= day and (c.get("to") or 0) > (c.get("from") or 0)]

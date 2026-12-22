@@ -55,7 +55,7 @@
       const whole = meae.parts ? Math.max(1, (meae.max || meae.level) - 1) : (meae.max || meae.level);
       const m = { 1: 1, 2: 2, 3: 4, 4: 5 }[whole] || 2;
       if (m > T) T = m;
-      factors.push(L(lang, `MEAE : ${meae.label}`, `French MFA: ${meae.label}`));
+      factors.push(L(lang, `MEAE : ${meae.label}`, `French MFA: ${window.AngorLoc ? AngorLoc(meae.label, 'en') : meae.label}`));
     }
     const us = adv['US State Dept'];
     if (us && us.level >= 4 && T < 4) { T = 4; factors.push(L(lang, 'US State Dept : Do not travel', 'US State Dept: Do not travel')); }

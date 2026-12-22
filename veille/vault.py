@@ -57,7 +57,7 @@ def guest_config(settings):
     raw = (settings or {}).get("guest_map") or {}
     mode = raw.get("mode") if raw.get("mode") in GUEST_MODES else "teaser"
     return {**GUEST_MODES[mode], **{k: raw[k] for k in ("days", "min_severity", "max") if k in raw}, "mode": mode}
-GUEST_FIELDS = ("id", "category", "severity", "title", "title_en", "headline", "date", "lat", "lon", "place", "country",
+GUEST_FIELDS = ("id", "category", "severity", "title", "title_fr", "title_en", "headline", "date", "lat", "lon", "place", "country",
                 "precision", "confidence", "tags", "admiralty", "source")
 TYPES = {".js": "text/javascript; charset=utf-8", ".json": "application/json", ".geojson": "application/geo+json"}
 
@@ -71,6 +71,8 @@ def enabled(settings):
 def is_public(rel):
     """rel : chemin relatif à docs/data, avec des « / »."""
     first = rel.split("/", 1)[0]
+    if first == "tr":   # v0.185 : traductions d'un fichier, publiques si le fichier l'est
+        return rel[3:].rsplit(".", 2)[0] + ".js" in PUBLIC
     return rel in PUBLIC or first in PUBLIC_DIRS
 
 

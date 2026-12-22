@@ -19,7 +19,7 @@ from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
 from veille import (__version__, accounts, agenda, ai, analyste, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, greves, foresight, geoloc, indicators, jeu_test, legal, notify, providers, robots,
-                    hotspots, practical, press, profiles, reports, transport,
+                    hotspots, practical, press, profiles, reports, traduction, transport,
                     publish, pulse, quality, relecture, risk, risk_history, seuils, alertes_sites, source_watch, triage, vault, webhooks)
 from veille.connectors import REGISTRY, Context, bison_fute, ioda
 from veille.dedupe import dedupe
@@ -333,6 +333,12 @@ def main():
     # 30 derniers jours dans data.js (chargement rapide) ; au-delà, archives mensuelles chargées à la demande
     map_limit = to_iso(now - timedelta(days=settings.get("map_days", 30)))
     events = [e for e in all_events if e["date"] >= map_limit]
+    # v0.185 : chaque incident et chaque article en français ET en anglais, avant les crises, les alertes et les e-mails
+    tr = traduction.Translator(store, settings, now, log)
+    try:
+        traduction.events(tr, events, store["news"].values())
+    except Exception as exc:   # jamais bloquant : les textes d'origine restent
+        log(f"✘ traduction : {type(exc).__name__}: {exc}")
     archives = publish.write_archives([e for e in all_events if e["date"] < map_limit])
 
     if not args.no_profiles and (args.profiles or profiles.is_stale(now)):
@@ -357,7 +363,7 @@ def main():
     pulse.explain(pulse_idx, events, store, settings, now, log, countries)
     crisis_list = crises.build(events, now, store=store, settings=settings, log=log, countries=countries)
     try:
-        agenda_events = agenda.update(countries, store, settings, log, now) if not args.no_profiles else []
+        agenda_events = traduction.calendar(tr, agenda.update(countries, store, settings, log, now) if not args.no_profiles else [])
     except Exception as exc:
         agenda_events = []
         log(f"✘ agenda : {type(exc).__name__}: {exc}")
@@ -469,7 +475,8 @@ def main():
     publish.write_towns()  # import des sites en CSV (v0.104)
     acc = settings.get("accounts") or {}
     publish.write_js("config.js", "VS_CONFIG", {  # réglages publics lus par les pages Compte et Administration
-        "product_name": product, "ai_url": settings.get("ai_url") or settings.get("buddy_url", ""),
+        "product_name": product, "tr": 1,   # traductions publiées dans data/tr/ (docs/vault.js)
+        "ai_url": settings.get("ai_url") or settings.get("buddy_url", ""),
         "accounts": {k: acc.get(k, "") for k in ("supabase_url", "supabase_anon_key", "vapid_public_key")},
         # flux de trafic : seul le nom du fournisseur est publié, jamais une clé
         # coffre : les pages lisent les données réservées dans Supabase Storage (comptes validés uniquement)
@@ -496,6 +503,11 @@ def main():
         coordination.run(payload, agenda_events, settings, log)
     except Exception as exc:  # ne fait jamais échouer la collecte
         log(f"  Coordination : sautée ({type(exc).__name__})")
+    try:   # v0.185 : traductions des autres textes affichés (titres des sources, rapports, agenda, avis officiels, guides…)
+        traduction.files(tr)
+        tr.save()
+    except Exception as exc:
+        log(f"✘ traduction des fichiers : {type(exc).__name__}: {exc}")
     publish.bust_cache()
     vault.publish_private(settings, log)  # en ligne : données réservées → Supabase, retirées du site public
     for msg in robots.messages():

@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.185 – Tout en français et en anglais, partout
+
+**Utilisateur.** Tout ce qu'affiche Angor existe maintenant en français et en anglais, sans dépendre du navigateur : carte, fiches d'incident, titres des sources, chronologies de crise, rapports pays, briefs, agenda, conseils officiels, guides pays, prestataires, publications, actualité économique, signaux et preuves d'Angor Coordination, page Fiabilité, e-mails. Le texte d'origine reste au survol sur la carte et dans les rapports. La carte des risques suit enfin la langue choisie. Les traductions se remplissent en quelques heures après la mise en ligne, les incidents les plus récents d'abord.
+
+**Développeur.** veille/traduction.py : étape unique du robot. `events` pose title_fr/en et summary_fr/en avant les crises, les alertes et les e-mails ; `files` lit les textes affichés (SPEC) et écrit docs/data/tr/<fichier>.<langue>.js ; mémoire data/traductions.json (un texte n'est payé qu'une fois), contrôle des nombres, 60 appels et 170 s par collecte, 6 $ par mois, réserve gardée pour la lecture de presse. docs/vault.js : chargement des traductions, `AngorMem` / `AngorLoc`, `setLang`, ?lang= retenu. Affichages branchés dessus (app, brief, report, incident, coordination, prealerte, fiabilite, risques, rapport-sites, carte-risques). Preuves de pré-alerte avec label_fr/label_en et summary_en ; signaux d'événement avec title_en. Garde-fou : tests/test_traduction_v0185.py refuse un titre ou un résumé affiché brut.
+
 ## v0.184 – Un incident, un e-mail, un objet clair
 
 **Utilisateur.** Un incident ne donne plus qu'un e-mail, avec un objet qui dit de quoi il s'agit : « Alerte (ou Pré-alerte) - type de risque - niveau - descriptif ». L'accident de la RN 59 à Saint-Dié du 22 décembre avait déclenché 18 messages : Bison Futé l'avait découpé en plusieurs fiches, et trois plateaux partageaient la même adresse. Les fiches d'une même situation sont maintenant réunies, chaque adresse reçoit un seul message qui cite tous ses plateaux, et un incident de même type à moins de 10 km et de 6 h du premier ne renvoie pas d'e-mail, sauf s'il est plus grave. Il reste visible dans Angor.

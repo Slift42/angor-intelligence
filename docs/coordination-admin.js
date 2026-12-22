@@ -131,7 +131,7 @@
     const fmt = v => new Date(v).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
     const req = st.test_email_at, done = st.test_email_done_at;
     if (req && (!done || Date.parse(done) < Date.parse(req))) return Date.now() - Date.parse(req) > 864e5 ? `Essai du ${fmt(req)} non traité : le robot ne tourne pas ? Redemandez-le.` : `Essai demandé le ${fmt(req)} : envoi au prochain passage du robot.`;
-    return done ? `Dernier essai le ${fmt(done)} : ${st.test_email_result || 'résultat inconnu'}.` : '';
+    return done ? `Dernier essai le ${fmt(done)} : ${window.AngorLang === 'en' ? String(st.test_email_result || 'unknown result').replace(/(\d+) liste\(s\) sur (\d+) envoyée\(s\)/, '$1 of $2 list(s) sent').replace(', sans boutons de retour', ', without feedback buttons') : st.test_email_result || 'résultat inconnu'}.` : '';
   }
   // v0.91 : liens de lecture seule des « KPI alertes » (kpi.html?t=…), créés et révoqués ici ; jeton montré une seule fois
   async function loadShares() {

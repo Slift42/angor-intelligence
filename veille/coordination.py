@@ -103,7 +103,7 @@ def _calendar(agenda_events):
 
 
 def _data(payload):
-    keep_e = ("id", "source", "title", "title_fr", "title_en", "category", "severity", "date", "country", "place", "tags", "sources", "url", "summary", "strike", "summary_fr",
+    keep_e = ("id", "source", "title", "title_fr", "title_en", "category", "severity", "date", "country", "place", "tags", "sources", "url", "summary", "strike", "summary_fr", "summary_en",
               "lat", "lon", "precision", "admiralty")   # v0.172 : zone et force des indices, carte de l'e-mail (oubliés en v0.169)
     keep_n = ("id", "source", "title", "title_fr", "title_en", "category", "severity", "date", "country", "place", "lat", "lon", "precision", "url", "strike")
     return {"events": [{k: e[k] for k in keep_e if k in e} for e in payload.get("events", [])],
@@ -369,7 +369,7 @@ def evidence_lines(h, T, lang):
     for x in items[:MAX_PROOFS]:
         cat = (model.CATEGORIES.get(x.get("category")) or {}).get(lang)
         why = ", ".join(([T["why_c"].format(c=cat)] if cat else []) + ([T["why_w"].format(w=x["word"])] if x.get("word") else []))
-        tip = " ".join(p for p in (str(x.get("summary") or "").strip(), T["kept"].format(x=why) if why else "") if p)
+        tip = " ".join(p for p in (str((x.get("summary_en") if lang == "en" else None) or x.get("summary") or "").strip(), T["kept"].format(x=why) if why else "") if p)
         rate = f", {T['rating'].format(a=x['admiralty'])}" if x.get("admiralty") else ""
         out.append(Line.of(f"   – {day(x)} · {' '.join(str((x.get('label_en') if lang == 'en' else None) or x.get('label') or '').split())[:130]} ({', '.join(names(x)[:2])}{rate})", x.get("url"), tip))
     if total > MAX_PROOFS:

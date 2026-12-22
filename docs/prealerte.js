@@ -40,15 +40,16 @@
   const ev = s.evidence, hits = ev.indicators, ratio = ev.threshold ? ev.score / ev.threshold : 0, facts = hits.flatMap(h => (h.items || []).map(x => ({ x, h })));
   const lines = new Set(facts.map(f => f.x.ref || f.x.label)).size, srcs = new Set(facts.flatMap(f => (f.x.outlets && f.x.outlets.length ? f.x.outlets : [f.x.source]))).size;
   const why = x => [x.category && L('catégorie « ', 'category “') + (x['category_' + lang] || x.category) + L(' »', '”'), x.word && L('mot « ', 'word “') + x.word + L(' »', '”')].filter(Boolean).join(', ');
+  const lab = x => (EN ? x.label_en : x.label_fr) || x.label;   // v0.185 : le fait dans la langue de la page
   const fact = x => { const u = web(x.url), adm = String(x.admiralty || '');
-    return `<li><div><strong>${u ? `<a href="${esc(u)}" rel="noopener noreferrer" target="_blank" translate="no">${esc(x.label)} ↗</a>` : `<span translate="no">${esc(x.label)}</span>`}</strong></div>
-      <div class="hint">${esc(fmt(x.at))}${x.place ? ' · ' + esc(x.place) : ''}${x.country ? ' · ' + esc(cname(x.country)) : ''} · ${esc((x.outlets && x.outlets.length ? x.outlets : [x.source]).join(', '))}${x.severity && x.origin === 'event' ? ' · ' + esc(L('gravité ', 'severity ') + SEV[Math.min(x.severity, 4) - 1]) : ''}</div>
+    return `<li><div><strong>${u ? `<a href="${esc(u)}" rel="noopener noreferrer" target="_blank" translate="no">${esc(lab(x))} ↗</a>` : `<span translate="no">${esc(lab(x))}</span>`}</strong></div>
+      <div class="hint">${esc(fmt(x.at))}${x.place ? ' · ' + esc(window.AngorLoc ? AngorLoc(x.place) : x.place) : ''}${x.country ? ' · ' + esc(cname(x.country)) : ''} · ${esc((x.outlets && x.outlets.length ? x.outlets : [x.source]).join(', '))}${x.severity && x.origin === 'event' ? ' · ' + esc(L('gravité ', 'severity ') + SEV[Math.min(x.severity, 4) - 1]) : ''}</div>
       ${adm ? `<div class="hint"><span class="adm">${esc(adm)}</span> ${esc(L('source ', '') + (REL[adm[0]] || '') + L('', ' source') + ', ' + L('fait ', 'fact ') + (CRED[adm[1]] || ''))}</div>` : ''}
-      ${x.summary ? `<div>${esc(x.summary)}</div>` : ''}${why(x) ? `<div class="hint">${esc(L('Retenu pour : ', 'Selected for: ') + why(x))}</div>` : ''}
+      ${x.summary ? `<div>${esc((EN && x.summary_en) || x.summary)}</div>` : ''}${why(x) ? `<div class="hint">${esc(L('Retenu pour : ', 'Selected for: ') + why(x))}</div>` : ''}
       ${x.origin === 'event' && x.ref ? `<div><a href="incident.html?e=${encodeURIComponent(x.ref)}${EN ? '&lang=en' : ''}">${esc(L('Fiche de l\'incident dans Angor', 'Incident record in Angor'))}</a></div>` : ''}</li>`; };
   main.innerHTML = `
     <article class="inc-card"><div class="inc-tags"><span class="inc-sev" style="background:${ratio >= 1.5 ? COL[3] : COL[2]}">${esc(L('Pré-alerte', 'Pre-alert'))}</span><span>${esc(fmt(s.created_at))}</span>${(ev.countries || []).length ? `<span>· ${esc(ev.countries.slice(0, 6).map(cname).join(', '))}</span>` : ''}</div>
-      <h1>${esc(p && p.name ? tr(p.name) : s.title)}</h1>
+      <h1>${esc(p && p.name ? tr(p.name) : tr(s.title))}</h1>
       <p class="inc-summary">${esc(L(`Score : ${num(ev.score)} points, soit ${num(Math.round(ratio * 10) / 10)} fois le seuil de déclenchement (${num(ev.threshold)}). Ce seuil n'est pas une note maximale.`, `Score: ${num(ev.score)} points, ${num(Math.round(ratio * 10) / 10)} times the trigger threshold (${num(ev.threshold)}). The threshold is not a maximum mark.`))}</p>
       <p class="hint">${esc(L(`${lines} fait(s) distinct(s), ${srcs} source(s).`, `${lines} distinct fact(s), ${srcs} source(s).`))}</p></article>
     <section class="inc-card"><p class="inc-h">${esc(L('Carte', 'Map'))}</p><div class="inc-map" id="inc-map" style="height:420px"></div>
@@ -67,7 +68,7 @@
   (ev.zones || []).filter(z => typeof z.lat === 'number' && typeof z.lon === 'number').forEach(z => window.L.circle([z.lat, z.lon], { radius: 300000, color: '#2F5D62', weight: 1.5, dashArray: '6 6', fill: false, interactive: false }).addTo(m));
   facts.filter(f => typeof f.x.lat === 'number' && f.x.precision !== 'country').forEach(({ x }) => { const u = web(x.url);
     group.push(window.L.circleMarker([x.lat, x.lon], { radius: 8, color: '#fff', weight: 2.5, fillColor: COL[Math.min(x.severity || 2, 4) - 1], fillOpacity: 1 }).addTo(m)
-      .bindPopup(`<b translate="no">${esc(x.label)}</b><br>${esc(fmt(x.at))} · ${esc(x.source)}${u ? `<br><a href="${esc(u)}" rel="noopener noreferrer" target="_blank">${esc(L('Ouvrir la source', 'Open the source'))} ↗</a>` : ''}`)); });
+      .bindPopup(`<b translate="no">${esc(lab(x))}</b><br>${esc(fmt(x.at))} · ${esc(x.source)}${u ? `<br><a href="${esc(u)}" rel="noopener noreferrer" target="_blank">${esc(L('Ouvrir la source', 'Open the source'))} ↗</a>` : ''}`)); });
   facts.flatMap(f => f.x.pts || []).forEach(t => group.push(window.L.circleMarker([t.lat, t.lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#B8862F', fillOpacity: 1 }).addTo(m).bindPopup(esc(t.nom))));
   if (group.length) m.fitBounds(window.L.featureGroup(group).getBounds().pad(0.25), { maxZoom: 9 });
 });

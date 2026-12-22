@@ -5,6 +5,8 @@
   'use strict';
   const D = window.VS_DATA || {};
   const P = (window.VS_PROFILES || {}).countries || {};
+  const loc = x => (window.AngorLoc ? window.AngorLoc(x, lang) : x || '');   // v0.185 : traduction du robot, sinon texte d'origine
+  const evT = e => (lang === 'fr' ? e.title_fr : e.title_en) || loc(e.title);
   const GUIDES = (window.VS_GUIDES || {}).countries || {};
   const PRACT = (window.VS_PRACTICAL || {}).countries || {};
   const PROV = window.VS_PROVIDERS || { providers: [], services: {}, local: {} };
@@ -201,7 +203,7 @@
     const hospitals = (hosp.length ? hosp : (x.hospitals || [])).slice(0, 5);
     const region = (c => !c ? '' : c.region === 'Western Asia' ? 'Moyen-Orient' : { Africa: 'Afrique', Europe: 'Europe', Asia: 'Asie', 'North America': 'Amériques', 'South America': 'Amériques', Oceania: 'Océanie' }[c.continent] || '')(COUNTRIES.find(c => c.iso2 === iso));
     const provs = ((PROV.local || {})[iso] || []).concat((PROV.providers || []).filter(pv => !region || (pv.regions || []).includes(region))).slice(0, 5);
-    const advRow = (src, a, lvl, lab) => a ? `<tr><td><strong>${esc(src)}</strong></td><td><span class="dot" style="background:${MIN_COLORS[lvl] || '#9AA5B1'}"></span> ${esc(lab)}</td><td class="small">${a.url ? `<a href="${esc(a.url)}">${esc(a.url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 48))}</a>` : ''}</td></tr>` : '';
+    const advRow = (src, a, lvl, lab) => a ? `<tr><td><strong>${esc(src)}</strong></td><td><span class="dot" style="background:${MIN_COLORS[lvl] || '#9AA5B1'}"></span> ${esc(loc(lab))}</td><td class="small">${a.url ? `<a href="${esc(a.url)}">${esc(a.url.replace(/^https?:\/\/(www\.)?/, '').slice(0, 48))}</a>` : ''}</td></tr>` : '';
     const sources = [
       meae && meae.url ? ['MEAE – Conseils aux voyageurs', meae.url] : null, fc && fc.url ? ['FCDO – Foreign travel advice', fc.url] : null,
       us && us.url ? ['US State Department – Travel advisory', us.url] : null,
@@ -238,7 +240,7 @@
         ${advRow('FCDO (UK)', fc, fc && (fc.max || fc.level), fc && fc.label)}
         ${advRow('US State Dept', us, us && us.level, us && us.label)}
       </tbody></table>
-      ${meae && (meae.excerpt || []).length ? `<blockquote class="quote">${meae.excerpt.slice(0, 4).map(q => `<p>« ${esc(q)} »</p>`).join('')}<footer>${L('Extraits MEAE – la page officielle fait foi.', 'French MFA excerpts – the official page prevails.')}</footer></blockquote>` : ''}
+      ${meae && (meae.excerpt || []).length ? `<blockquote class="quote">${meae.excerpt.slice(0, 4).map(q => `<p>« ${esc(loc(q))} »</p>`).join('')}<footer>${L('Extraits MEAE – la page officielle fait foi.', 'French MFA excerpts, machine-translated – the official page prevails.')}</footer></blockquote>` : ''}
       ${gng ? `<h2>${icon('clipboard-check', 18)} ${L('Évaluation go / no-go guidée', 'Guided go / no-go assessment')}</h2>
         <div class="gng-brief">${G.matrix(gng.res.T, gng.res.V, lang, 170)}
           <div><p><strong>${esc(gng.res.label)}</strong> — ${L('menace', 'threat')} ${gng.res.T}/5 × ${L('vulnérabilité', 'vulnerability')} ${gng.res.V}/5 = ${gng.res.R}/25</p>
@@ -253,13 +255,13 @@
 
     <section class="page">
       ${during.length ? `<h2>${icon('calendar', 18)} ${L('Pendant votre séjour', 'During your stay')}</h2>
-        <table class="list"><tbody>${during.map(e => `<tr><td class="nowrap">${fmtShort(e.d)}${e.e && e.e !== e.d ? ' → ' + fmtShort(e.e) : ''}</td><td class="nowrap small">${esc(TYPE[e.type] || TYPE.other)}</td><td>${esc(lang === 'fr' ? e.t_fr : e.t_en || e.t_fr)}${e.type === 'religious' ? ` <span class="small">(${L('date indicative', 'indicative date')})</span>` : ''}${e.prec === 'month' ? ` <span class="small">(${L('date à préciser', 'date tbc')})</span>` : ''}</td></tr>`).join('')}</tbody></table>
+        <table class="list"><tbody>${during.map(e => `<tr><td class="nowrap">${fmtShort(e.d)}${e.e && e.e !== e.d ? ' → ' + fmtShort(e.e) : ''}</td><td class="nowrap small">${esc(TYPE[e.type] || TYPE.other)}</td><td>${esc(loc(lang === 'fr' ? e.t_fr : e.t_en || e.t_fr))}${e.type === 'religious' ? ` <span class="small">(${L('date indicative', 'indicative date')})</span>` : ''}${e.prec === 'month' ? ` <span class="small">(${L('date à préciser', 'date tbc')})</span>` : ''}</td></tr>`).join('')}</tbody></table>
         <p class="hint">${L('Jours fériés, élections et fêtes : fermetures d\'administrations, rassemblements, contrôles renforcés, transports perturbés.', 'Holidays, elections and festivals: closures, gatherings, reinforced checks, disrupted transport.')}</p>` : ''}
       <h2>${icon('siren', 18)} 2. ${L('Situation sécuritaire', 'Security situation')} ${pt ? `– ${esc(pt.name)} (${radius} km)` : `– ${esc(name)}`}, 30 ${L('jours', 'days')}</h2>
       ${crises.length ? `<p class="small"><strong>${L('Chronologies de crise', 'Crisis timelines')} :</strong></p><ul class="small">${crises.map(c => `<li><strong>${esc(lang === 'fr' ? c.title : c.title_en || c.title)}</strong> — ${c.n} incidents, ${TREND[c.trend] || ''}${c.status !== 'active' ? L(' (apaisée)', ' (calmed)') : ''}. ${esc(lang === 'fr' ? c.summary_fr : c.summary_en)}</li>`).join('')}</ul>` : ''}
       ${focus.length ? `<table class="list"><thead><tr><th>${L('Date', 'Date')}</th><th>${L('Gravité', 'Severity')}</th><th>${L('Incident', 'Incident')}</th><th>${L('Lieu', 'Place')}</th><th title="${L('Cotation de l\'Amirauté', 'Admiralty rating')}">${L('Cot.', 'Rating')}</th></tr></thead><tbody>
         ${focus.slice(0, 14).map(e => `<tr><td class="nowrap">${fmtShort(e.date)}</td><td class="nowrap"><span class="dot" style="background:${SEV_COLORS[e.severity]}"></span> ${esc(sevName(e.severity))}</td>
-          <td>${esc(e.title)}${e.verified ? ` <span class="tag">✔ ${L('Vérifié Angor', 'Angor verified')}</span>` : ''}<br><span class="small">${esc(catName(e.category))}${e._d != null ? ` · ${Math.round(e._d)} km` : ''}</span></td><td class="small">${esc(e.place || '')}</td><td class="mono small">${esc(e.admiralty || '')}</td></tr>`).join('')}</tbody></table>
+          <td>${esc(evT(e))}${e.verified ? ` <span class="tag">✔ ${L('Vérifié Angor', 'Angor verified')}</span>` : ''}<br><span class="small">${esc(catName(e.category))}${e._d != null ? ` · ${Math.round(e._d)} km` : ''}</span></td><td class="small">${esc(loc(e.place))}</td><td class="mono small">${esc(e.admiralty || '')}</td></tr>`).join('')}</tbody></table>
         <p class="hint">${L('Incidents de confiance moyenne ou haute. Cotation de l\'Amirauté : lettre = fiabilité de la source (A à F), chiffre = crédibilité de l\'information (1 à 6).', 'Medium or high confidence incidents. Admiralty rating: letter = source reliability (A–F), digit = information credibility (1–6).')}</p>`
         : `<p>${L('Aucun incident fiable recensé sur la période dans cette zone.', 'No reliable incident recorded in this area over the period.')}</p><p class="hint">${L('L\'absence d\'incident dans nos sources ne garantit pas l\'absence de risque.', 'No incident in our sources does not mean no risk.')}</p>`}
 
@@ -269,11 +271,11 @@
 
     <section class="page">
       <h2>${icon('heart-pulse', 18)} 4. ${L('Santé, urgences et appuis', 'Health, emergency and support')}</h2>
-      ${meae && (meae.health || []).length ? `<blockquote class="quote">${meae.health.slice(0, 4).map(q => `<p>« ${esc(q)} »</p>`).join('')}<footer>${L('MEAE – rubrique Santé.', 'French MFA – health section.')}</footer></blockquote>` : `<p class="small">${L('Vaccins et prévention : consulter un centre de vaccinations internationales.', 'Vaccines and prevention: consult a travel clinic.')}</p>`}
+      ${meae && (meae.health || []).length ? `<blockquote class="quote">${meae.health.slice(0, 4).map(q => `<p>« ${esc(loc(q))} »</p>`).join('')}<footer>${L('MEAE – rubrique Santé.', 'French MFA – health section, machine-translated.')}</footer></blockquote>` : `<p class="small">${L('Vaccins et prévention : consulter un centre de vaccinations internationales.', 'Vaccines and prevention: consult a travel clinic.')}</p>`}
       <div class="cols">
         <dl class="kv"><dt>${L('Urgences', 'Emergency')}</dt><dd>${esc((x.emergency || []).join(' · ') || '—')}</dd>
           <dt>${L('Indicatif', 'Calling code')}</dt><dd>${esc((x.calling_code || []).map(c => c.startsWith('+') ? c : '+' + c).join(', ') || '—')}</dd>
-          <dt>${L('Prises / tension', 'Plugs / voltage')}</dt><dd>${esc((x.plugs || []).join(', ') || '—')}${(x.voltage || []).length ? ' · ' + esc(x.voltage.join('/')) + ' V' : ''}</dd>
+          <dt>${L('Prises / tension', 'Plugs / voltage')}</dt><dd>${esc((x.plugs || []).map(loc).join(', ') || '—')}${(x.voltage || []).length ? ' · ' + esc(x.voltage.join('/')) + ' V' : ''}</dd>
           <dt>${L('Opérateurs', 'Operators')}</dt><dd>${esc((x.operators || []).slice(0, 4).join(', ') || '—')}</dd></dl>
         <dl class="kv"><dt>${L('Ambassade / consulat', 'Embassy / consulate')}</dt><dd class="fill-line"></dd>
           <dt>${L('Assisteur (24/7)', 'Assistance (24/7)')}</dt><dd class="fill-line"></dd>
@@ -285,7 +287,7 @@
       ${(r && r.level >= 3) || f.profile === 'exec' ? `<h3>${L('Prestataires de sécurité et d\'assistance', 'Security and assistance providers')}</h3><p class="small">${provs.map(pv => `<strong>${esc(pv.name)}</strong>${pv.web ? ` (${esc(pv.web.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))})` : ''}`).join(' · ')}</p>` : ''}
       ${(g.tenue || g.interdits || g.voyageuses) ? `<h2>${icon('users', 18)} 5. ${L('Usages à respecter', 'Customs to respect')}</h2>
         <div class="measures">${[['tenue', L('Tenue', 'Dress')], ['interdits', L('Interdits et sujets sensibles', 'Red lines')], ['affaires', L('Affaires', 'Business')], ...(f.profile === 'woman' ? [['voyageuses', L('Voyageuses', 'Women travellers')]] : [])]
-          .filter(([k]) => (g[k] || []).length).map(([k, lab]) => `<div class="mcard"><h3>${esc(lab)}</h3><ul>${g[k].slice(0, 4).map(i => `<li>${esc(i)}</li>`).join('')}</ul></div>`).join('')}</div>` : ''}
+          .filter(([k]) => (g[k] || []).length).map(([k, lab]) => `<div class="mcard"><h3>${esc(lab)}</h3><ul>${g[k].slice(0, 4).map(i => `<li>${esc(loc(i))}</li>`).join('')}</ul></div>`).join('')}</div>` : ''}
     </section>
 
     <section class="page trace">
@@ -373,6 +375,6 @@
   $('#brief-form').addEventListener('input', ev => { if (ev.target.id === 'f-country') { $('#f-city').value = ''; cityList(); } render(); saveState(); });
   $('#brief-form').addEventListener('submit', ev => ev.preventDefault());
   $('#tb-print').addEventListener('click', () => window.print());
-  $('#tb-lang').addEventListener('click', () => { lang = lang === 'fr' ? 'en' : 'fr'; try { localStorage.setItem('vs-lang', JSON.stringify(lang)); } catch (e) { /* */ } fillForm(); render(); });
+  $('#tb-lang').addEventListener('click', () => { lang = lang === 'fr' ? 'en' : 'fr'; try { localStorage.setItem('vs-lang', JSON.stringify(lang)); } catch (e) { /* */ } fillForm(); render(); if (window.AngorVault) window.AngorVault.setLang(lang).then(render); });
   init();
 });

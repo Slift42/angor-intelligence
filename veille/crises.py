@@ -173,7 +173,7 @@ def _update_text(u):
         return "Nouvelle chronologie détectée.", "New timeline detected."
     if k == "incidents":
         t = f" Dernier : « {u['title']} »." if u.get("title") else ""
-        te = f" Latest: “{u['title']}”." if u.get("title") else ""
+        te = f" Latest: “{u.get('title_en') or u['title']}”." if u.get("title") else ""
         return f"+{u['n']} incident(s), {u['total']} au total.{t}", f"+{u['n']} incident(s), {u['total']} in total.{te}"
     if k == "severity":
         return f"Gravité en hausse : {u['from']}/4 → {u['to']}/4.", f"Severity up: {u['from']}/4 → {u['to']}/4."
@@ -229,7 +229,8 @@ def lifecycle(crises, store, now, by_id=None):
             if fresh and c["n"] > m.get("n", 0):
                 latest = max((by_id[e] for e in fresh if e in by_id), key=lambda e: e["date"], default=None)
                 new.append({"kind": "incidents", "n": len(fresh), "total": c["n"],
-                            "title": (latest.get("title_fr") or latest.get("title") or "")[:140] if latest else ""})
+                            "title": (latest.get("title_fr") or latest.get("title") or "")[:140] if latest else "",
+                            "title_en": (latest.get("title_en") or latest.get("title") or "")[:140] if latest else ""})
             if c["max_severity"] > m.get("max", 0):
                 new.append({"kind": "severity", "from": m.get("max", 0), "to": c["max_severity"]})
             if c["status"] == "active" and c["trend"] != m.get("trend") and c["trend"] in ("escalating", "declining"):

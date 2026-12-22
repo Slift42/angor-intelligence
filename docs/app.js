@@ -144,12 +144,15 @@
     return out;
   }
 
+  /* v0.185 : tout texte venu des données passe par ici : traduction du robot (docs/data/tr), sinon texte d'origine */
+  const loc = x => (window.AngorLoc ? window.AngorLoc(x, state.lang) : x || '');
+  const evT = e => (state.lang === 'fr' ? e.title_fr : e.title_en) || loc(e.title);
   /** Description lisible (liste) : résumé IA dans la langue choisie, chapeau de la source, titre d'article. */
   function describe(e) {
     const fr = state.lang === 'fr';
-    let s = (fr && e.summary_fr) || (e.summary && !/^(Auto-detected|Detected in)/.test(e.summary) ? e.summary : '');
-    if (!s && e.snippet) s = e.snippet;
-    if (!s && e.headline && e.headline !== e.title) s = e.headline;
+    let s = (fr ? e.summary_fr : e.summary_en) || (e.summary && !/^(Auto-detected|Detected in)/.test(e.summary) ? e.summary : '');
+    if (!s && e.snippet) s = loc(e.snippet);
+    if (!s && e.headline && e.headline !== e.title) s = loc(e.headline);
     return s || '';
   }
   /** Résumé de 2 à 4 lignes pour la fiche : { text, kind } (kind = ai | source | auto). */
@@ -163,7 +166,7 @@
   }
   function autoSummary(e) {
     const fr = state.lang === 'fr';
-    const where = [e.place, e.country && countryName(e.country) !== e.place ? countryName(e.country) : ''].filter(Boolean).join(', ') || t('at_sea');
+    const where = [loc(e.place), e.country && countryName(e.country) !== e.place ? countryName(e.country) : ''].filter(Boolean).join(', ') || t('at_sea');
     const day = new Date(e.date).toLocaleDateString(fr ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     const outlets = [...new Set((e.sources || []).map(x => x.name === 'Press (via GDELT)' ? hostOf(x.url) : x.name).filter(Boolean))];
     let who;
@@ -443,7 +446,7 @@
   const minLevel = (a, mode) => mode === 'us' ? a.level : (a.max || a.level);
   function minLabel(a, mode) {
     const lvl = minLevel(a, mode);
-    if (mode === 'fcdo' && a.label) return a.label;
+    if (mode === 'fcdo' && a.label) return loc(a.label);
     const base = mode === 'us' ? t('us_levels')[lvl] : t('min_levels')[lvl];
     return base + (a.parts && lvl > 1 ? ` (${t('parts')})` : '');
   }
@@ -728,7 +731,7 @@
       ${c.updates && c.updates.length ? `<div class="d-sec"><h3>${icon('refresh-cw', 14)} ${esc(t('cr_upd_title'))}</h3><ul class="cr-updates">${c.updates.map(u => `<li class="k-${esc(u.kind)}"><span class="w">${esc(ago(u.at))}</span><span>${esc(crUpd(u))}</span></li>`).join('')}</ul>${c.tracked_since ? `<div class="hint">${esc(t('cr_tracked', fmtDay(c.tracked_since.slice(0, 10))))}</div>` : ''}</div>` : ''}
       <div class="d-sec"><h3>${t('chrono_daily')}</h3>${dailyBars(c, 320, 60)}<div class="hint">${esc(t('peak'))} : ${esc(fmtDay(c.peak))} · ${esc((c.places || []).join(', '))}</div></div>
       <div class="d-sec"><h3>${t('chrono_timeline')}</h3><div class="timeline">${Object.entries(byDay).map(([d, list]) => `<div class="tl-day"><div class="tl-date">${esc(fmtDay(d))}</div>
-        <ul class="mini-list">${list.map(e => `<li data-event="${esc(e.id)}"><span class="dot" style="background:${sevColor(e.severity)}"></span><span class="t">${ttl(e)}<br><span class="muted small">${esc(new Date(e.date).toLocaleTimeString(state.lang === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' }))} · ${esc(e.place || '')}</span></span><span class="w">${admBadge(e)}</span></li>`).join('')}</ul></div>`).join('')}</div></div>`, 'crisis', id);
+        <ul class="mini-list">${list.map(e => `<li data-event="${esc(e.id)}"><span class="dot" style="background:${sevColor(e.severity)}"></span><span class="t">${ttl(e)}<br><span class="muted small">${esc(new Date(e.date).toLocaleTimeString(state.lang === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' }))} · ${esc(loc(e.place))}</span></span><span class="w">${admBadge(e)}</span></li>`).join('')}</ul></div>`).join('')}</div></div>`, 'crisis', id);
   }
   function focusCrisis(id) {
     state.crisisFocus = id; state.tab = 'alerts'; renderTabs(); renderAll();
@@ -745,7 +748,7 @@
   const MUSLIM = new Set('AF AL AZ BH BD BN BF TD KM DJ EG GM GN ID IR IQ JO KZ XK KW KG LB LY MY MV ML MR MA NE NG OM PK PS QA SA SN SL SO SD SY TJ TN TR TM AE UZ EH YE'.split(' '));
   const agTypeOf = e => ['holiday', 'election', 'religious'].includes(e.type) ? e.type : 'other';
   const agPlace = e => e.iso ? flagImg(e.iso) + esc(countryName(e.iso) || e.iso) : esc(e.type === 'religious' ? t('ag_muslim') : t('ag_world'));
-  const agTitle = e => state.lang === 'fr' ? e.t_fr : (e.t_en || e.t_fr);
+  const agTitle = e => loc(state.lang === 'fr' ? e.t_fr : (e.t_en || e.t_fr));
   function agendaItems(from, to, isos) {
     return (((window.VS_CALENDAR || {}).events) || []).filter(e => (e.e || e.d) >= from && e.d <= to && (!isos || !e.iso || isos.has(e.iso)));
   }
@@ -782,7 +785,7 @@
       const meta = [i.source, zones, i.until ? t('tr_until', fmt(i.until)) : ''].filter(Boolean).join(' · ');
       return `<li class="adv"><span class="dot" style="background:${i.kind === 'air' ? '#2F6FB3' : '#0E7C86'}"></span><span>
         <strong>${esc(t(i.kind === 'air' ? 'tr_air' : 'tr_sea'))}</strong>
-        <a href="${esc(i.url)}" target="_blank" rel="noopener">${esc([i.ref, i.title].filter(Boolean).join(' – '))}</a>
+        <a href="${esc(i.url)}" target="_blank" rel="noopener">${esc([i.ref, loc(i.title)].filter(Boolean).join(' – '))}</a>
         <span style="color:var(--muted)">${esc(meta)}</span></span></li>`;
     };
     return `<div class="d-sec"><h3>${icon('route', 14)} ${esc(t('tr_title'))}</h3><ul class="mini-list">${items.map(li).join('')}</ul>
@@ -860,7 +863,7 @@
             <div class="pb-m"><span class="pb-scope-b s-${p.scope}">${esc(t('pb_scope1')[p.scope])}</span>${p.city ? `<span>${icon('map-pin', 11)} ${esc(p.city)}</span>` : ''}${p.hq ? `<span>${esc(t('pb_hq'))} : ${esc(p.hq.length === 2 ? countryName(p.hq) || p.hq : p.hq)}</span>` : ''}${self ? `<span>${p.score}/100</span>` : `<span class="pb-unv">${esc(t('pv_unverified'))}</span>`}</div></div></div>
         <div class="pb-cats">${p.categories.slice(0, 5).map(c => `<span class="pb-cat${c === st.cat ? ' on' : ''}">${esc(AP.catLabel(c, lang))}</span>`).join('')}${p.categories.length > 5 ? `<span class="pb-cat more">+${p.categories.length - 5}</span>` : ''}</div>
         ${cover(p) ? `<div class="pb-cov">${icon('globe', 13)}<span>${cover(p)}</span></div>` : ''}
-        ${p.note ? `<div class="pb-note">${esc(p.note)}</div>` : ''}
+        ${p.note ? `<div class="pb-note">${esc(loc(p.note))}</div>` : ''}
         <div class="pb-a">${href ? `<a class="btn small" href="${esc(href)}" target="_blank" rel="noopener">${esc(self ? t('pb_sheet') : t('pb_site'))} ${icon('external-link', 12)}</a>` : ''}${p.linkedin ? `<a class="btn small ghost" href="${esc(p.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>` : ''}</div></li>`;
     }).join('') + (list.length > st.shown ? `<li><button class="more" type="button" data-pb-more>${t('show_more', Math.min(60, list.length - st.shown))}</button></li>` : '')
       : `<li class="empty">${esc(t('pb_empty'))}</li>`;
@@ -905,6 +908,8 @@
     if (robot) return esc(robot);
     if (!text) return '';
     const tgt = state.lang;
+    const known = TR.enabled && window.AngorMem ? window.AngorMem(text, tgt) : '';
+    if (known) return `<span class="trd" title="${esc(t('tr_original'))} : ${esc(text)}">${esc(known)}</span>`;
     if (!TR.enabled || src === tgt) return esc(text);
     const k = tgt + '|' + text;
     if (TR.mem[k]) return `<span class="trd" title="${esc(t('tr_original'))} : ${esc(text)}">${esc(TR.mem[k])}</span>`;
@@ -1410,7 +1415,7 @@
     }
     if (e.verified && e.verified.status !== 'false') return { cls: '', icon: 'badge-check', text: t('why_verified') };
     const ri = e.relu_ia;   // v0.101 : seconde lecture par l'IA des fiches graves non recoupées
-    if (ri && ri.doute) return { cls: '', icon: 'circle-help', text: t('why_doubt_ia', ri.motif || '') };
+    if (ri && ri.doute) return { cls: '', icon: 'circle-help', text: t('why_doubt_ia', loc(ri.motif)) };
     if (ri && ri.gravite_avant && ri.gravite !== ri.gravite_avant) return { cls: '', icon: 'circle-help', text: t('why_relu', ri.gravite_avant, ri.gravite) };
     const cr = CRISIS_OF[e.id];
     if (cr && (cr.events || []).length >= 3) return { cls: '', icon: 'activity', text: cr.status === 'ended' ? t('why_crisis_end', cr.events.length) : cr.updated ? t('why_crisis_upd', cr.events.length, t('cr_st')[cr.status] || '', ago(cr.updated)) : t('why_crisis', cr.events.length) };
@@ -1440,7 +1445,7 @@
           <div class="m"><span>${esc(catLabel(e.category))}</span><span>${esc(place)}</span><span>${esc(when(e))}</span><span class="rel">${e.verified && e.verified.status !== 'false' ? verBadge(e) : admBadge(e)}</span></div></div></li>`;
   }
   function sitLine(g) {
-    const places = [...new Set(g.items.map(e => e.place || countryName(e.country)).filter(Boolean))];
+    const places = [...new Set(g.items.map(e => loc(e.place) || countryName(e.country)).filter(Boolean))];
     const span = Math.max(1, Math.round((Math.max(...g.items.map(e => e._t)) - Math.min(...g.items.map(e => e._t))) / 3600e3));
     const open = state.openSits.has(g.id);
     return `<li class="sit-bar"><button type="button" class="sit-toggle" data-sit="${esc(g.id)}" aria-expanded="${open}">${icon('layers', 13)}<span>${esc(t('sit_line', g.items.length - 1, places.slice(0, 3).join(', ') + (places.length > 3 ? '…' : ''), span))}</span><span class="chev">${open ? '▴' : '▾'}</span></button></li>`;
@@ -1465,7 +1470,7 @@
     Object.keys(markers).forEach(k => delete markers[k]);
     const ms = list.map(e => {
       const m = L.marker([e.lat, e.lon], { icon: markerIcon(e, e.id === state.selected), sev: e.severity, cat: e.category, eid: e.id, riseOnHover: true, zIndexOffset: e.severity * 100 });
-      m.bindTooltip(`<strong>${esc(e.title)}</strong><br>${esc(sevLabel(e.severity))} · ${esc(when(e))} · ${esc(sourceLabel(e))}`, { className: 'vs-tip', direction: 'top', offset: [0, -14] });
+      m.bindTooltip(`<strong>${esc(evT(e))}</strong><br>${esc(sevLabel(e.severity))} · ${esc(when(e))} · ${esc(sourceLabel(e))}`, { className: 'vs-tip', direction: 'top', offset: [0, -14] });
       m.on('click', () => { if (GUEST.on) { m.closeTooltip(); guestPopup(e); } else openEvent(e.id, false); });
       markers[e.id] = m;
       return m;
@@ -1620,7 +1625,7 @@
     const cats = Object.entries(x.c || {}).slice(0, 4).map(([c, n]) => `<span class="chip">${icon(cat(c).icon, 12)}${esc(catLabel(c))} · ${n}</span>`).join('');
     const prev = (x.ids || []).map(id => EVENTS.find(o => o.id === id)).filter(Boolean);
     const rows = prev.map(o => `<li data-event="${esc(o.id)}"><span class="dot" style="background:${sevColor(o.severity)}"></span>`
-      + `<span class="t">${esc((state.lang === 'fr' ? o.title_fr : o.title_en) || o.title)}</span><span class="w">${esc(fmtDay(o.date.slice(0, 10)))}</span></li>`).join('');
+      + `<span class="t">${esc(evT(o))}</span><span class="w">${esc(fmtDay(o.date.slice(0, 10)))}</span></li>`).join('');
     const more = prev.length < (x.ids || []).length && olderPending()
       ? `<button class="btn small ghost" data-ctxload="${esc(e.id)}">${icon('clock', 13)}${esc(t('pc_load'))}</button>` : '';
     return `<div class="d-sec place-ctx"><h3>${esc(t('pc_title'))}</h3><p>${esc(t('pc_count', x.n))}</p>
@@ -1646,7 +1651,7 @@
     const sum = summaryOf(e);
     const srcs = (e.sources || []).map(s => {
       const outlet = s.name === 'Press (via GDELT)' ? hostOf(s.url) : s.name;
-      return `<li><strong>${esc(outlet)}</strong>${s.title ? ` — ${esc(s.title)}` : ''}<br><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(shortUrl(s.url))} ${icon('external-link', 11)}</a></li>`;
+      return `<li><strong>${esc(outlet)}</strong>${s.title ? ` — ${trHtml(s.title, '')}` : ''}<br><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(shortUrl(s.url))} ${icon('external-link', 11)}</a></li>`;
     }).join('');
     const near = e._near.length ? `<div class="d-sec"><h3>${t('near_sites')}</h3><ul class="mini-list">${e._near.map(n => `<li><span class="dot" style="background:var(--accent)"></span><span class="t">${esc(n.site.name)}</span><span class="w">${Math.round(n.d)} ${t('km')}</span></li>`).join('')}</ul></div>` : '';
     openDrawer(`
@@ -1722,7 +1727,7 @@
         const mode = modeOf[src];
         const lvl = mode ? minLevel(a, mode) : a.level;
         const color = mode ? MIN_COLORS[lvl] : riskColor(Math.min(5, a.level + 1));
-        const label = mode ? minLabel(a, mode) : a.label || '';
+        const label = mode ? minLabel(a, mode) : loc(a.label);
         return `<li class="adv"><span class="dot" style="background:${color}"></span><span><strong>${esc(src)}</strong> · ${t('level')} ${lvl} ${t('of')} ${a.scale || 4}<br><span style="color:var(--muted)">${esc(label)}${a.updated ? ` · ${t('updated_on')} ${esc(String(a.updated).slice(0, 10))}` : ''}</span>
           ${a.map ? `<a class="adv-map" href="${esc(a.map)}" target="_blank" rel="noopener" title="${esc(t('official_map'))}"><img src="${esc(a.map)}" alt="${esc(t('official_map'))} – ${esc(src)}" loading="lazy" referrerpolicy="no-referrer"></a>` : ''}</span><a class="w" href="${esc(a.url)}" target="_blank" rel="noopener">↗</a></li>`;
       }).join('') : '';
@@ -1792,7 +1797,7 @@
         <li><span class="t">${esc(t('tg_mem'))}</span><span class="w">${fmt(T.last.all) || '—'}</span></li></ul>
       ${(T.alarms || []).length ? `<ul class="mini-list tg-alarms">${[...new Set(T.alarms)].map(a => `<li>${icon('triangle-alert', 13)} ${esc(a)}</li>`).join('')}</ul>` : ''}
       ${rec.length ? `<details class="tg-recent"><summary>${esc(t('tg_recent', rec.length))}</summary>${state.analyst ? `<div class="hint">${esc(t('tg_an_hint'))}</div>` : ''}<ul class="mini-list">${rec.map(r =>
-        `<li><span class="t"><a href="${esc(r.url || '#')}" target="_blank" rel="noopener">${esc(r.title || r.id)}</a><br><span class="tg-why">${esc(r.source || '')}${r.country ? ' · ' + esc(countryName(r.country) || r.country) : ''} · ${esc((t('tg_st')[r.status]) || r.status)}${r.reason ? ' : ' + esc(r.reason) : ''} · ${esc(ago(r.date))}</span></span>${state.analyst ? (LOCAL_V[r.id]
+        `<li><span class="t"><a href="${esc(r.url || '#')}" target="_blank" rel="noopener">${esc(loc(r.title) || r.id)}</a><br><span class="tg-why">${esc(r.source || '')}${r.country ? ' · ' + esc(countryName(r.country) || r.country) : ''} · ${esc((t('tg_st')[r.status]) || r.status)}${r.reason ? ' : ' + esc(r.reason) : ''} · ${esc(ago(r.date))}</span></span>${state.analyst ? (LOCAL_V[r.id]
           ? `<span class="w tg-ok">${icon('check', 12)} ${esc(t('tg_restored'))}</span>` : `<button class="btn small" data-tg-restore="${esc(r.id)}">${esc(t('tg_restore'))}</button>`) : ''}</li>`).join('')}</ul></details>` : ''}</div>`;
   }
 
@@ -1800,9 +1805,9 @@
     const swLabel = w => `${esc((t('sw_st') || {})[w.state] || w.state)}${w.days && w.state !== 'never' ? ' ' + esc(t('sw_days', w.days)) : ''}`;
     const SW = (D && D.sources_watch) || [];
     const swSec = SW.length ? `<div class="d-sec" id="sources-watch"><h3>${icon('triangle-alert', 14)} ${esc(t('sw_title'))} (${SW.length})</h3><div class="hint">${esc(t('sw_hint'))}</div>
-      <ul class="mini-list">${SW.slice(0, 40).map(w => `<li><span class="t"><strong>${esc(w.name || w.id)}</strong> · ${swLabel(w)}<br><span class="tg-why">${esc(w.reason || '')}</span></span></li>`).join('')}</ul></div>` : '';
+      <ul class="mini-list">${SW.slice(0, 40).map(w => `<li><span class="t"><strong>${esc(loc(w.name) || w.id)}</strong> · ${swLabel(w)}<br><span class="tg-why">${esc(loc(w.reason))}</span></span></li>`).join('')}</ul></div>` : '';
     const rows = STATUS.map(s => `<li><span class="dot" style="background:${s.paused ? 'var(--muted)' : s.watch && s.ok ? 'var(--sev3)' : s.ok ? 'var(--risk1)' : 'var(--sev4)'}"></span>
-      <span><strong>${esc(s.name)}</strong> <span style="color:var(--muted)">· ${esc(s.license || '')}</span>${(s.robots_exempt || []).length ? ` <span class="tg-why" title="${esc(t('robots_exempt_hint'))}">${esc(t('robots_exempt'))}</span>` : ''}<br>
+      <span><strong>${esc(loc(s.name))}</strong> <span style="color:var(--muted)">· ${esc(loc(s.license))}</span>${(s.robots_exempt || []).length ? ` <span class="tg-why" title="${esc(t('robots_exempt_hint'))}">${esc(t('robots_exempt'))}</span>` : ''}<br>
       <span style="color:var(--muted)">${s.paused ? t('paused') : s.ok ? `${s.count} ${t('items')}` : esc(s.error || t('error'))}${s.last_success ? ` · ${t('last_success')} ${esc(ago(s.last_success))}` : ''}${s.watch ? ` · <strong>${swLabel(s.watch)}</strong>` : ''}</span></span></li>`).join('');
     openDrawer(`<div class="d-head"><h2 class="d-title">${t('source_status')}</h2>
       <div class="hint">${t('updated')} ${esc(fmtDate(D.generated))} · v${esc(D.version)}</div>
@@ -1943,8 +1948,8 @@
      chargées : rien de plus n'est publié, les données restent derrière le compte. */
   const EXP_COLS = ['date_utc', 'titre', 'categorie', 'gravite', 'pays', 'lieu', 'lat', 'lon', 'cote', 'verification', 'detection_auto', 'sources', 'lien'];
   function expRow(e) {
-    return { date_utc: new Date(e.date).toISOString(), titre: (state.lang === 'fr' ? e.title_fr : e.title_en) || e.title, categorie: catLabel(e.category),
-      gravite: e.severity, pays: e.country || '', lieu: e.place || '', lat: e.lat, lon: e.lon, cote: e.admiralty || '',
+    return { date_utc: new Date(e.date).toISOString(), titre: evT(e), categorie: catLabel(e.category),
+      gravite: e.severity, pays: e.country || '', lieu: loc(e.place), lat: e.lat, lon: e.lon, cote: e.admiralty || '',
       verification: (e.verified && e.verified.status) || '', detection_auto: isAuto(e) ? 'oui' : 'non', sources: sourceLabel(e), lien: e.url || '' };
   }
   function exportEvents(list, fmt, name) {
@@ -1982,7 +1987,7 @@
       <div class="p-meta">${t('print_generated')} ${esc(fmtDate(new Date().toISOString()))} · ${t('n_alerts', list.length)} · ${t('print_filters')} : ${esc(cats)} / ${esc(sevs)}${state.hideAuto ? ' / ' + esc(t('hide_auto')) : ''}</div></header>
       <table class="p-table"><thead><tr><th>${t('legend_sev')}</th><th>${t('date')}</th><th>${t('description')}</th><th>${t('place')}</th><th>${t('sources')}</th></tr></thead><tbody>
       ${list.map(e => `<tr><td><span class="p-sev" style="background:${sevColor(e.severity)}"></span>${esc(sevLabel(e.severity))}</td><td>${esc(fmtUTC(e.date))}</td>
-        <td><strong>${esc(e.title)}</strong>${describe(e) ? `<br>${esc(describe(e))}` : ''}<br><em>${esc(catLabel(e.category))}${isAuto(e) ? ' · auto' : ''}</em></td>
+        <td><strong>${esc(evT(e))}</strong>${describe(e) ? `<br>${esc(describe(e))}` : ''}<br><em>${esc(catLabel(e.category))}${isAuto(e) ? ' · auto' : ''}</em></td>
         <td>${esc(e.place || '')}${e.country ? `<br>${esc(countryName(e.country))}` : ''}</td><td>${esc(sourceLabel(e))}<br><span class="p-url">${esc(shortUrl(e.url || ''))}</span></td></tr>`).join('')}
       </tbody></table>`;
     document.body.classList.add('printing');
@@ -2277,7 +2282,7 @@
         const d = $('#drawer .tg-recent'); if (d) d.open = true; return;
       }
       const wtd = ev.target.closest('[data-wtd]');
-      if (wtd) { const e = EVENTS.find(x => x.id === wtd.dataset.wtd); if (e) { toggleBuddy(true); buddy.focus = e; sendBuddy(t('wtd_q', e.title, e.place || countryName(e.country) || '')); } return; }
+      if (wtd) { const e = EVENTS.find(x => x.id === wtd.dataset.wtd); if (e) { toggleBuddy(true); buddy.focus = e; sendBuddy(t('wtd_q', evT(e), loc(e.place) || countryName(e.country) || '')); } return; }
       const exc = ev.target.closest('[data-exp-country]');
       if (exc) { const iso = exc.dataset.expCountry, since = Date.now() - 7 * 864e5;
         exportEvents(EVENTS.filter(e => e.country === iso && e._t >= since && !hiddenByReliable(e)).sort((a, b) => b._t - a._t), exc.dataset.fmt, countryName(iso) || iso); return; }
@@ -2338,7 +2343,7 @@
       else return;
       renderAnalytics();
     });
-    $('#btn-lang').addEventListener('click', () => { state.lang = state.lang === 'fr' ? 'en' : 'fr'; persist(); applyI18n(); renderAll(); reopenDrawer(); if (window.AngorEW) window.AngorEW.refresh(); if (window.AngorFS) window.AngorFS.refresh();
+    $('#btn-lang').addEventListener('click', () => { state.lang = state.lang === 'fr' ? 'en' : 'fr'; persist(); applyI18n(); renderAll(); reopenDrawer(); if (window.AngorVault && window.AngorVault.setLang) window.AngorVault.setLang(state.lang).then(() => { renderAll(); reopenDrawer(); }); if (window.AngorEW) window.AngorEW.refresh(); if (window.AngorFS) window.AngorFS.refresh();
       const gl = baseLayer && baseLayer.getMaplibreMap && baseLayer.getMaplibreMap(); if (gl) tuneLabels(gl); });
     $('#btn-theme').addEventListener('click', () => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; persist(); applyTheme(true); renderAll(); reopenDrawer(); if (window.AngorEW) window.AngorEW.refresh(); if (window.AngorFS) window.AngorFS.refresh(); });
     $('#btn-panel').addEventListener('click', () => $('#app').classList.toggle('panel-open'));
@@ -2727,7 +2732,7 @@
   function hotFamLine(f) {
     const label = (t('hot_fam') || {})[f.kind] || f.kind, top = f.top || {};
     const detail = f.kind === 'avis' ? t('hot_adv', String(top.source || '').split(' ')[0], top.from, top.to)
-      : f.kind === 'chaine' ? t('hot_chain', top.code || '', top.place || '') : (top.title || '');
+      : f.kind === 'chaine' ? t('hot_chain', top.code || '', top.place || '') : (top.id ? evT(top) : '');
     const link = top.id && EVENTS.some(e => e.id === top.id);
     return `<li><strong>${esc(label)}</strong>${f.n > 1 ? ` <span class="muted">×${f.n}</span>` : ''} — ${link ? `<a href="#" data-hot-ev="${esc(top.id)}">${esc(detail)}</a>` : esc(detail)}</li>`;
   }
@@ -2783,12 +2788,12 @@
     const d = x => x.toLocaleDateString(wkLoc(), { day: '2-digit', month: '2-digit' });
     const lines = [`${fr ? 'PAYS' : 'COUNTRY'} : ${countryName(iso) || iso}.` + (r ? ` ${fr ? 'Niveau de risque Angor' : 'Angor risk level'} : ${r.level}/5 (${riskLabel(r.level)}).` : '')
       + (tr ? ` ${fr ? 'Tendance' : 'Trend'} : ${t('trend_' + tr.kind)} (${fr ? 'variation du risque' : 'risk change'} ${tr.d7 > 0 ? '-' : '+'}${Math.abs(tr.d7)} ${fr ? 'points sur 7 jours' : 'points over 7 days'}).` : '')];
-    const adv = Object.entries((r && r.advisories) || {}).map(([src, a]) => `[${src}] ${fr ? 'niveau' : 'level'} ${a.level}/${a.scale || 4}${a.label ? ' – ' + a.label : ''}`);
+    const adv = Object.entries((r && r.advisories) || {}).map(([src, a]) => `[${src}] ${fr ? 'niveau' : 'level'} ${a.level}/${a.scale || 4}${a.label ? ' – ' + loc(a.label) : ''}`);
     if (adv.length) lines.push((fr ? 'AVIS OFFICIELS : ' : 'OFFICIAL ADVISORIES: ') + adv.join(' ; '));
     lines.push(`${fr ? 'FAITS DES 7 DERNIERS JOURS' : 'EVENTS OF THE LAST 7 DAYS'} (${d(days[0])} – ${d(days[6])}), ${fr ? 'du plus grave au moins grave' : 'most serious first'} :`);
     evs.slice().sort((a, b) => b.severity - a.severity || b._t - a._t).slice(0, 40).forEach(e => {
-      const title = (fr ? e.title_fr : e.title_en) || e.title;
-      lines.push(`- ${d(new Date(e._t))} · ${sevLabel(e.severity)} · ${catLabel(e.category)}${e.place ? ' · ' + e.place : ''} · « ${String(title).slice(0, 200)} » [${srcNames(e).slice(0, 3).join(', ') || e.source || 'Angor'}]`);
+      const title = evT(e);
+      lines.push(`- ${d(new Date(e._t))} · ${sevLabel(e.severity)} · ${catLabel(e.category)}${e.place ? ' · ' + loc(e.place) : ''} · « ${String(title).slice(0, 200)} » [${srcNames(e).slice(0, 3).join(', ') || e.source || 'Angor'}]`);
     });
     return lines.join('\n');
   }
@@ -2921,8 +2926,8 @@
         <div class="hint">${esc(t('aq_stats', items.length, late, decidedToday()))}</div><p class="hint">${esc(t('aq_hint'))}</p></div>
       <div class="d-sec">${items.length ? `<ul class="aq-list">${items.slice(0, 80).map(({ e, sugg, ageH, late }) => `<li class="aq-item${late ? ' late' : ''}">
         <button class="aq-t" data-event="${esc(e.id)}"><span class="dot" style="background:${sevColor(e.severity)}"></span>${ttl(e)}</button>
-        <div class="aq-m">${esc([sourceLabel(e), e.admiralty, e.place || countryName(e.country), ago(e.first_seen || e.date)].filter(Boolean).join(' · '))}${late ? ` · <strong class="aq-late">${esc(t('aq_late'))}</strong>` : ''}</div>
-        <div class="aq-s ${sugg}">${esc(t('aq_sugg')[sugg])}${e.relu_ia && e.relu_ia.motif ? ` · ${esc(t('aq_ia'))} <span class="aq-ia" translate="no">${esc(e.relu_ia.motif)}</span>` : ''}</div>
+        <div class="aq-m">${esc([sourceLabel(e), e.admiralty, loc(e.place) || countryName(e.country), ago(e.first_seen || e.date)].filter(Boolean).join(' · '))}${late ? ` · <strong class="aq-late">${esc(t('aq_late'))}</strong>` : ''}</div>
+        <div class="aq-s ${sugg}">${esc(t('aq_sugg')[sugg])}${e.relu_ia && e.relu_ia.motif ? ` · ${esc(t('aq_ia'))} <span class="aq-ia" translate="no">${esc(loc(e.relu_ia.motif))}</span>` : ''}</div>
         <div class="aq-b"><button class="btn small primary" data-aq="verified" data-id="${esc(e.id)}">${icon('check', 13)}${esc(t('an_valid'))}</button>
           <button class="btn small danger" data-aq="false" data-id="${esc(e.id)}">${icon('circle-x', 13)}${esc(t('an_false'))}</button>
           <button class="btn small ghost" data-event="${esc(e.id)}">${icon('pencil', 13)}${esc(t('an_fix'))}</button></div></li>`).join('')}</ul>`
@@ -3292,8 +3297,8 @@
       const g = c.guide, p = c.practical, meae = c.adv['MEAE (France)'];
       const parts = [`<h4>${flagImg(iso)}${esc(c.name)} — ${t('risk_level')} ${c.level || '?'} · ${esc(c.levelLabel)}</h4>`];
       if (all.includes('security') || all.includes('route')) {
-        parts.push(li(Object.entries(c.adv).map(([s, a]) => `<strong>${esc(s)}</strong> : ${esc(a.label || '')}`)));
-        if (meae && (meae.excerpt || []).length) parts.push(`<blockquote>${meae.excerpt.slice(0, 3).map(x => `« ${esc(x)} »`).join('<br>')}</blockquote>`);
+        parts.push(li(Object.entries(c.adv).map(([s, a]) => `<strong>${esc(s)}</strong> : ${esc(loc(a.label))}`)));
+        if (meae && (meae.excerpt || []).length) parts.push(`<blockquote>${meae.excerpt.slice(0, 3).map(x => `« ${esc(loc(x))} »`).join('<br>')}</blockquote>`);
       }
       if (all.includes('route')) {
         if (c.corridor) parts.push(`<p><strong>${esc(c.corridor.from)} → ${esc(c.corridor.to)}</strong> (~${c.corridor.km} km ${fr ? 'à vol d\'oiseau' : 'as the crow flies'})</p>`);
@@ -3301,10 +3306,10 @@
       }
       if (all.includes('security') || all.includes('route')) {
         parts.push(`<p><strong>${fr ? 'Incidents récents' : 'Recent incidents'} (30 ${fr ? 'j' : 'd'}${c.corridor ? (fr ? ', le long de l\'axe' : ', along the route') : ''}) : ${c.nEvents}</strong></p>`
-          + li(c.events.slice(0, 5).map(e => `<a href="#" data-buddy-event="${esc(e.id)}">${esc(e.title)}</a> <span class="muted">— ${esc(e.place || '')}, ${esc(when(e))}</span>`)));
+          + li(c.events.slice(0, 5).map(e => `<a href="#" data-buddy-event="${esc(e.id)}">${esc(evT(e))}</a> <span class="muted">— ${esc(loc(e.place))}, ${esc(when(e))}</span>`)));
       }
-      if (all.includes('dress') || all.includes('women')) parts.push(`<p><strong>${fr ? 'Tenue' : 'Dress'}</strong></p>` + li((g.tenue || []).map(esc)));
-      if (all.includes('women')) parts.push(`<p><strong>${fr ? 'Voyageuses' : 'Women travellers'}</strong></p>` + li((g.voyageuses || []).map(esc)));
+      if (all.includes('dress') || all.includes('women')) parts.push(`<p><strong>${fr ? 'Tenue' : 'Dress'}</strong></p>` + li((g.tenue || []).map(x => esc(loc(x)))));
+      if (all.includes('women')) parts.push(`<p><strong>${fr ? 'Voyageuses' : 'Women travellers'}</strong></p>` + li((g.voyageuses || []).map(x => esc(loc(x)))));
       if (all.includes('culture')) ['religion', 'gestes', 'salutations', 'affaires', 'interdits'].forEach(k => {
         if ((g[k] || []).length && (intents.length === 0 || new RegExp({ religion: 'religion|ramadan', gestes: 'geste', salutations: 'salu|greet|poignee', affaires: 'affaire|business|cadeau|gift', interdits: 'interdit|alcool|photo|loi' }[k]).test(norm(q)) || !/religion|ramadan|geste|salu|greet|affaire|business|cadeau|gift|interdit|alcool|photo/.test(norm(q))))
           parts.push(`<p><strong>${esc({ religion: 'Religion', gestes: fr ? 'Gestes à éviter' : 'Gestures', salutations: fr ? 'Salutations' : 'Greetings', affaires: fr ? 'Affaires' : 'Business', interdits: fr ? 'Interdits' : 'Red lines' }[k])}</strong></p>` + li(g[k].map(esc)));
@@ -3323,7 +3328,7 @@
           : esc(fr ? 'rien de signalé en 7 j' : 'nothing reported in 7 d')}`)));
       }
       if (all.includes('upcoming') && c.upcoming.length) parts.push(`<p><strong>${fr ? 'À venir (annonces et vigilances)' : 'Coming up (announcements and warnings)'}</strong></p>`
-        + li(c.upcoming.map(e => `${esc(fmtDay(e.date.slice(0, 10)))} — <a href="#" data-buddy-event="${esc(e.id)}">${esc(e.title)}</a>`)));
+        + li(c.upcoming.map(e => `${esc(fmtDay(e.date.slice(0, 10)))} — <a href="#" data-buddy-event="${esc(e.id)}">${esc(evT(e))}</a>`)));
       if (all.includes('agenda') || all.includes('upcoming')) {
         const today = new Date().toISOString().slice(0, 10), end = new Date(Date.now() + 120 * 864e5).toISOString().slice(0, 10);
         const items = agendaItems(today, end, new Set([iso])).filter(e => e.iso === iso || (e.type === 'religious' && MUSLIM.has(iso))).slice(0, 10);
@@ -3350,7 +3355,7 @@
   function wtdLocal(e) {
     const fr = state.lang === 'fr', w = WTD[wtdFamily(e.category)][fr ? 'fr' : 'en'];
     const near = (e._near || []).slice(0, 3).map(n => `${esc(n.site.name)} (${Math.round(n.d)} km)`).join(', ');
-    return `<h4>${esc(fr ? 'Que faire ?' : 'What to do?')} — ${esc(e.title)}</h4>${near ? `<p>${esc(fr ? 'Vos sites concernés : ' : 'Your sites affected: ')}${near}</p>` : ''}${li(w.map(esc))}`
+    return `<h4>${esc(fr ? 'Que faire ?' : 'What to do?')} — ${esc(evT(e))}</h4>${near ? `<p>${esc(fr ? 'Vos sites concernés : ' : 'Your sites affected: ')}${near}</p>` : ''}${li(w.map(esc))}`
       + `<p class="muted">${esc(fr ? 'Conduite générale, à adapter aux consignes des autorités et de votre employeur.' : 'General guidance, to adapt to instructions from the authorities and your employer.')}</p><hr>`;
   }
   /** Sous une réponse IA : la correspondance des repères cités (SITE A…) avec les vrais noms, visible ici seulement. */

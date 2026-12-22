@@ -23,7 +23,7 @@
     return (EN ? o.en || o.fr : o.fr || o.en) || '';
   };
   // titre d'un événement : en anglais, la traduction anglaise si elle existe, sinon le titre d'origine
-  window.AngorTitle = e => (e && (EN ? e.title_en || e.title : e.title_fr || e.title)) || '';
+  window.AngorTitle = e => (e && ((EN ? e.title_en : e.title_fr) || (window.AngorMem && window.AngorMem(e.title, lang)) || e.title)) || '';
 
   function toggle() {
     if (document.getElementById('vs-lang-toggle')) return;
@@ -76,6 +76,8 @@
     const n = norm(s);
     const e = D.exact[n];
     if (e != null) return s.match(/^\s*/)[0] + e + s.match(/\s*$/)[0];
+    const m = window.AngorMem ? window.AngorMem(n, 'en') : '';   // v0.185 : texte de données traduit par le robot
+    if (m) return s.match(/^\s*/)[0] + m + s.match(/\s*$/)[0];
     let out = s, hit = false;
     for (const [fr, re, en] of PARTS) {
       if (out.indexOf(fr) < 0) continue;

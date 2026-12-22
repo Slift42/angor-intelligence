@@ -22,6 +22,7 @@
   const rank = l => LEVELS.indexOf(l);
   const fmtT = d => new Date(d).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const fmtDay = d => new Date(d).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
+  const EN = window.AngorLang === 'en';
   const T = s => (window.AngorTr ? window.AngorTr(s) : s);
   const nom = o => (window.AngorPick ? AngorPick(o) : o && (o.fr || o.en)) || '';
   const S = { day: 0, sector: '', chain: null, data: null, map: null, layer: null, zone: 'FR', fam: '' };
@@ -119,7 +120,7 @@
       <h3><span>${esc(nom(c.nom))}</span><span class="lv ${esc(c.level)}">${esc(LV_FR[c.level])}</span></h3>
       <p>${esc(nom(c.consequence))}</p>
       <p class="meta">Jour choisi : ${l === 'calme' ? 'calme' : `${esc(LV_FR[l])} (${Math.round(m * 100)} %)`} · sur 7 jours : ${ex.prealerte || 0} point(s) en pré-alerte, ${ex.surveiller || 0} à surveiller${(ex.departements || []).length ? ` · ${world() ? 'pays' : 'dép.'} ${esc(ex.departements.slice(0, 15).join(', '))}${ex.departements.length > 15 ? '…' : ''}` : ''}${ex.population ? ` · ${Number(ex.population).toLocaleString('fr-FR')} hab. dans les ${world() ? 'villes' : 'communes'} en pré-alerte` : ''}</p>
-      ${imp.length ? `<ul class="imp">${imp.map(i => `<li><span>${esc(sector(i.secteur))}${i.plateau ? ` <span class="meta">(${esc(i.plateau)})</span>` : ''}</span><span>${i.hausse_estimee ? `<b>+${i.hausse_estimee} %</b> <span class="meta">${i.debut ? `du ${esc(fmtT(i.debut))}` : ''}${i.fin ? ` au ${esc(fmtT(i.fin))}` : ''}</span>` : `<span class="meta">jusqu’à +${esc(i.hausse)} % si pré-alerte</span>`}</span></li>`).join('')}</ul>` : ''}
+      ${imp.length ? `<ul class="imp">${imp.map(i => `<li><span>${esc(sector(i.secteur))}${i.plateau ? ` <span class="meta">(${esc(i.plateau)})</span>` : ''}</span><span>${i.hausse_estimee ? `<b>+${i.hausse_estimee} %</b> <span class="meta">${i.debut ? `${EN ? 'from' : 'du'} ${esc(fmtT(i.debut))}` : ''}${i.fin ? ` ${EN ? 'to' : 'au'} ${esc(fmtT(i.fin))}` : ''}</span>` : `<span class="meta">jusqu’à +${esc(i.hausse)} % si pré-alerte</span>`}</span></li>`).join('')}</ul>` : ''}
       ${fiab(c)}
       ${(c.cascade || []).length ? `<p class="meta">Peut entraîner : ${c.cascade.map(x => esc(nom(x) || x.code)).join(' ; ')}</p>` : ''}
     </div>`;
@@ -144,10 +145,10 @@
     return `<div class="card"><h3 style="margin:0 0 6px;font-size:15px">Bilan des prévisions : ce que nous avions vu venir</h3>
       <p class="meta" style="margin:0 0 8px">Chaque pré-alerte est confrontée aux incidents réellement constatés par la veille une fois sa fenêtre passée. Une prévision dans un pays où nos sources ne relèvent presque rien est « non vérifiable » et ne compte pas.</p>
       ${rows.length ? `<table class="rk-bilan" style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px"><tr><th style="text-align:left">Chaîne</th><th>Confirmées</th><th>Précision</th><th>Compétence</th><th>Manqués</th></tr>${rows.map(([k, v]) => `<tr><td>${esc(nom(((S.data.chains || []).find(c => c.code === k) || {}).nom) || k)}${v.validee ? ' ✓' : ''}</td><td style="text-align:center">${v.pre_ok}/${v.pre}</td><td style="text-align:center">${pct(v.precision)}</td><td style="text-align:center">${v.competence == null ? '—' : (v.competence > 0 ? '+' : '') + v.competence}</td><td style="text-align:center">${v.manques}</td></tr>`).join('')}</table>` : ''}
-      ${ok.length ? `<p style="margin:6px 0 2px"><strong>Vu venir</strong></p><ul class="why">${ok.map(x => li(x, x.preuves && x.preuves[0] ? `« ${esc(x.preuves[0].titre)} »` : '')).join('')}</ul>` : ''}
+      ${ok.length ? `<p style="margin:6px 0 2px"><strong>Vu venir</strong></p><ul class="why">${ok.map(x => li(x, x.preuves && x.preuves[0] ? `« ${esc(AngorLoc(x.preuves[0].titre))} »` : '')).join('')}</ul>` : ''}
       ${ko.length ? `<p style="margin:6px 0 2px"><strong>Non confirmé</strong></p><ul class="why">${ko.map(x => li(x, esc(fmtT(x.debut)))).join('')}</ul>` : ''}
-      ${ms.length ? `<p style="margin:6px 0 2px"><strong>Non anticipé</strong></p><ul class="why">${ms.map(x => li(x, `« ${esc(x.titre || '')} »`)).join('')}</ul>` : ''}
-      ${(B.pistes || []).filter(x => codes.has(x.chaine)).length ? `<p style="margin:6px 0 2px"><strong>Pistes d’amélioration</strong></p><ul class="why">${(B.pistes || []).filter(x => codes.has(x.chaine)).slice(0, 5).map(x => `<li>${nm(x)} · ${esc(x.pays)} : ${esc(x.piste)}</li>`).join('')}</ul>` : ''}
+      ${ms.length ? `<p style="margin:6px 0 2px"><strong>Non anticipé</strong></p><ul class="why">${ms.map(x => li(x, `« ${esc(AngorLoc(x.titre))} »`)).join('')}</ul>` : ''}
+      ${(B.pistes || []).filter(x => codes.has(x.chaine)).length ? `<p style="margin:6px 0 2px"><strong>Pistes d’amélioration</strong></p><ul class="why">${(B.pistes || []).filter(x => codes.has(x.chaine)).slice(0, 5).map(x => `<li>${nm(x)} · ${esc(x.pays)} : ${esc(AngorLoc(x.piste))}</li>`).join('')}</ul>` : ''}
       ${ANALYST ? `<p style="margin:8px 0 0"><button type="button" class="btn small" id="rk-export-verdicts">Exporter verdicts.json (${Object.keys(MINE).length})</button> <span class="meta">puis remplacez config/foresight/verdicts.json et lancez publier.bat ; votre verdict prime et compte double.</span></p>` : ''}
       <p class="meta" style="margin:6px 0 0">Compétence : gain par rapport à une prévision naïve (le rythme habituel des incidents au même endroit) ; au-dessus de 0, la chaîne apporte une information.</p></div>`;
   }
@@ -186,7 +187,7 @@
       const m = L.circleMarker([p.lat, p.lon], { radius: 5 + rank(l) * 2.5, color: '#fff', weight: 2, fillColor: LV_COLOR[l], fillOpacity: 0.92 }).addTo(map);
       m.bindPopup(`<h4>${esc(p.nom)} <span class="lv ${l}">${esc(LV_FR[l])}</span></h4>
         <div><strong>${esc(nom(c.nom))}</strong> · ${Math.round(d * 100)} % ce jour-là</div>
-        ${p.pic ? `<div class="meta">Pic prévu : ${esc(fmtT(p.pic))}${p.debut ? ` · pré-alerte du ${esc(fmtT(p.debut))} au ${esc(fmtT(p.fin))}` : ''}</div>` : ''}
+        ${p.pic ? `<div class="meta">Pic prévu : ${esc(fmtT(p.pic))}${p.debut ? ` · <span>pré-alerte du</span> ${esc(fmtT(p.debut))} ${EN ? 'to' : 'au'} ${esc(fmtT(p.fin))}` : ''}</div>` : ''}
         ${p.explication ? `<div style="margin-top:6px"><strong>Pourquoi</strong> (au pic)</div><ul class="why">${why(p.explication)}</ul>` : ''}`);
       m.bindTooltip(`${esc(p.nom)} · ${esc(nom(c.nom))}`);
       bounds.push([p.lat, p.lon]);
