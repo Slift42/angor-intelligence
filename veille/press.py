@@ -267,9 +267,20 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                            "bandits kill", "bandits killed", "bandits attack", "bandits attacked", "bandits abduct",
                            "bandits abducted", "bandits kidnap", "bandits kidnapped", "bandits raid", "bandits invade",
                            "bandits storm", "armed bandits", "suspected bandits", "gangs armes", "gang armes",
-                           "gangs lourdement armes", "bandits armes"],
+                           "gangs lourdement armes", "bandits armes",
+                           # v0.187 : Mexique (« Balacera en Juárez deja tres muertos », « Secuestran a 10 personas ») ;
+                           # Bangladesh (lynchages, incendies volontaires des hartals) ; bengali : par balles, blessé par
+                           # balle, lynchage, battu ou tailladé à mort, coups de couteau, incendie volontaire
+                           "balacera", "balaceras", "balean a", "ejecutan a", "asesinan a", "secuestran a",
+                           "privan de la libertad",
+                           "beaten to death", "beat to death", "hacked to death", "mob beats", "mob beat", "mob lynch",
+                           "set on fire", "set ablaze", "set fire to",
+                           "গুলিতে", "গুলিবিদ্ধ", "গণপিটুনি", "পিটিয়ে হত্যা", "কুপিয়ে হত্যা", "ছুরিকাঘাত", "অগ্নিসংযোগ"],
                 "unrest": ["riots", "rioting", "rioters"], "cyber": ["hacked", "hackers", "hacking"],
-                "crime": ["gangs", "mordes", "raububerfall"], "flood": ["crues"], "diplomatic": ["wahlen"],
+                "crime": ["gangs", "mordes", "raububerfall",
+                          # v0.187 : Mexique, découvertes de corps (« Hallan fosa clandestina con 15 cuerpos »)
+                          "fosa clandestina", "fosas clandestinas", "crematorio clandestino", "cuerpos desmembrados"],
+                "flood": ["crues"], "diplomatic": ["wahlen"],
                 # v0.186 : Nigeria (« ISWAP fighters overrun military base ») ; Pakistan (« Fitna al-Khawarij »,
                 # nom officiel du TTP depuis 2024)
                 "terrorism": ["iswap", "islamic state west africa", "fitna al-khawarij", "khawarij"],
@@ -352,7 +363,9 @@ PUBLIC_CRIME_WORDS = ["cartel", "gang", "narco", "trafic", "traffick", "mafia", 
                       "piraterie", "piracy", "pirates", "enlevement", "kidnap", "secuestro", "rapt", "rancon", "ransom",
                       "pillage", "looting", "saqueo", "bandit", "banditisme", "hold-up", "narcotrafico", "sicario",
                       "coupeurs de route", "embuscade", "ambush", "crime organise", "organized crime", "criminal group",
-                      "gangs", "viv ansanm", "gran grif"]   # v0.186 : « gang » est un mot court (mot entier seulement)
+                      "gangs", "viv ansanm", "gran grif",   # v0.186 : « gang » est un mot court (mot entier seulement)
+                      # v0.187 : charniers et crématoires des cartels mexicains
+                      "fosa clandestina", "fosas clandestinas", "crematorio clandestino", "cuerpos desmembrados"]
 _PUBLIC_CRIME_RE = _word_re(PUBLIC_CRIME_WORDS)
 
 # ------------------------------------------------------------------ pertinence des « attaques » (v0.11)
@@ -396,9 +409,15 @@ VIOLENCE_WORDS = ["kill", "killed", "killing", "kills", "dead", "death", "died",
                   "refem", "kidnap", "abduct", "enlev", "secuestr", "sequestr", "entfuhr", "rapt", "arson", "incendiaire",
                   "incendiario", "sabotage", "sabotaje", "terror", "jihad", "militant", "insurg", "rebel", "bandit",
                   "gang", "cartel", "sicario", "massacre", "masacre", "tuerie", "chacina", "lynch", "fusillade",
-                  "shooting", "tiroteo", "tiroteio", "sparatoria", "schiesserei", "strzelanin", "стрельб"]
+                  "shooting", "tiroteo", "tiroteio", "sparatoria", "schiesserei", "strzelanin", "стрельб",
+                  # v0.187 : Mexique (exécutions, tirs), Bangladesh (incendies volontaires, lynchages) ; bengali : tué,
+                  # blessé, par balles, lynchage, brûlé
+                  "ejecutan", "ejecutado", "ejecutados", "balean", "baleados", "set on fire", "set ablaze",
+                  "to death", "নিহত", "আহত", "গুলিতে", "গুলিবিদ্ধ", "গণপিটুনি", "দগ্ধ"]
 MASS_WORDS = ["massacre", "masacre", "tuerie", "mass shooting", "chacina", "carnage", "bain de sang", "matanza",
-              "strage", "blutbad", "katliam", "бойня", "مجزرة"]
+              "strage", "blutbad", "katliam", "бойня", "مجزرة",
+              # v0.187 : charniers et crématoires des cartels mexicains (« Hallan fosa clandestina con 15 cuerpos »)
+              "fosa clandestina", "fosas clandestinas", "crematorio clandestino", "cuerpos desmembrados"]
 PUBLIC_TARGET_WORDS = [
     # lieux publics et transports
     "school", "elementary", "secundaria", "preparatoria", "primaria", "juez", "jueza", "judge", "juge$", "magistrat", "funcionario", "funcionaria", "truck", "trucks", "lorry", "camion", "camiones", "caminhao", "driver", "drivers", "chauffeur", "chofer", "conductor", "transportista", "taxi", "mototaxi", "colectivo", "aid convoy", "aid truck", "aid trucks", "crew", "equipage", "tripulacion", "centro de salud", "health centre", "health center", "centre de sante", "educativa", "students", "estudiantes", "alumnos", "eleves", "etudiants", "estudantes", "ecole", "lycee", "college$", "university", "universite", "universidad", "universidade", "campus",
