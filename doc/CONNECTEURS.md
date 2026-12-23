@@ -322,6 +322,49 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Pakistan, Nigeria, Haïti (v0.186, séance autonome du 23/12, 2 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu (adresse angor.fr refusée à la séance). Le
+**Pakistan** est le pays suivant du tableau du 20/12 hors d'Europe (Australie, Irlande, Royaume-Uni et Canada laissés :
+presse anglophone déjà dense) ; le **Nigeria** et **Haïti**, pays à risque élevé, n'étaient lus que par 1 et 0 flux
+directs (Premium Times ; aucun pour Haïti) en plus de Google News. 14 flux RSS ajoutés au connecteur générique `rss`
+(robots.txt toujours respecté, `filter: security`, `max_items: 40`, le pays cité dans le titre l'emporte) et 1 canal
+Telegram.
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `tribune_pk` | PK | `tribune.com.pk/feed/pakistan/` (The Express Tribune) | B | **flux lu** le 23/12 (articles du 22/12) |
+| `dawn_balochistan` | PK | `www.dawn.com/feeds/pakistan/balochistan` (rubrique Balouchistan) | B | **flux lu** (copie du 11/12) |
+| `frontier_post` | PK | `thefrontierpost.com/feed/` (Peshawar, Khyber Pakhtunkhwa) | C | adresse répertoriée par Feedspot |
+| `independent_urdu` | PK | `www.independenturdu.com/rss.xml` (ourdou) | C | adresse répertoriée par Feedspot |
+| `arabnews_pk` | PK | `www.arabnews.pk/rss.xml` | C | adresse répertoriée par Feedspot |
+| `vanguard_ng` | NG | `www.vanguardngr.com/feed/` | C | adresse répertoriée par Feedspot |
+| `dailypost_ng` | NG | `dailypost.ng/feed/` | C | adresse répertoriée par Feedspot |
+| `channelstv_ng` | NG | `www.channelstv.com/feed/` | B | adresse répertoriée par Feedspot |
+| `guardian_ng` | NG | `guardian.ng/feed/` | C | adresse répertoriée par Feedspot |
+| `leadership_ng` | NG | `leadership.ng/feed/` (Abuja, Nord du pays) | C | adresse répertoriée par Feedspot |
+| `lenouvelliste_ht` | HT | `lenouvelliste.com/rss.xml` (quotidien de référence) | B | adresse répertoriée par Feedspot |
+| `haitilibre_en` | HT | `haitilibre.com/rss-flash-en.php` (brèves en anglais) | C | adresse répertoriée par Feedspot |
+| `juno7_ht` | HT | `juno7.ht/feed/` | C | adresse répertoriée par Feedspot |
+| `haitian_times` | HT | `haitiantimes.com/feed/` | B | adresse répertoriée par Feedspot |
+| Telegram `PunchNewspaper` | NG | `t.me/s/PunchNewspaper` (canal officiel de Punch) | C | aperçu public lu (coche de vérification, 27 500 abonnés) |
+
+Écartés : canal Telegram de The Balochistan Post (relaie les communiqués des séparatistes armés : règle « jamais de canal de
+belligérant ni de propagande » ; le média reste lu par Google News, cotation D), Punch et Daily Trust en RSS (pas d'adresse de flux publiée trouvée), Rezo Nòdwès
+(créole haïtien, pas de flux trouvé). Licence : titre, lien et chapeau du flux public, cités avec attribution, jamais
+le texte des articles. Familles : sécurité, terrorisme, conflits armés, criminalité organisée, troubles,
+inondations ; preuves pour les blocs `verification` des chaînes mondiales à mots (violence armée, troubles,
+inondations, épidémies) dans ces trois pays.
+**Tri de la presse** : les **bandits** du Nigeria comptent avec un verbe d'attaque ou « armed » (« Bandits kill 20
+villagers in Zamfara » ; « Bandits » seul reste une équipe de sport ou un film), l'**ISWAP** et « Fitna al-Khawarij »
+(nom officiel du TTP au Pakistan) sont du terrorisme, Lakurawa et Ansaru des groupes armés ; en Haïti, « gangs armés »,
+les coalitions **Viv Ansanm** et **Gran Grif** ; en **ourdou**, les agents des forces de l'ordre tués (« 3 پولیس اہلکار
+شہید »), les attaques de drone (« ڈرون حملہ »), les groupes interdits (« کالعدم », « خوارج ») et les bilans chiffrés
+(« 5 افراد جاں بحق », chiffres latins ou arabo-persans) ; les querelles et braquages locaux en ourdou restent hors carte.
+**À vérifier sur le PC** : `python collecte.py --only tribune_pk` (de même pour les 13 autres, et `--only telegram`),
+puis dans « État des sources » que chaque flux répond ; un flux en échec part dans « À réparer ou désactiver » et sera
+traité par la séance suivante.
+
 ## Couverture pilotée : Afghanistan, Éthiopie, Niger (v0.171, séance autonome du 22/12, 12 h 36)
 
 Suite de la couverture pilotée : 6e, 7e et 10e pays du tableau de couverture du 20/12 (le tableau du jour n'a pas pu

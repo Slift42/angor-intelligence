@@ -177,6 +177,8 @@ BASE_SEVERITY = {"terrorism": 3, "armed_conflict": 2, "attack": 2, "political": 
                  "diplomatic": 1}
 ESCALATE = ["coup", "golpe", "putsch", "massacre", "masacre", "carnage", "mass shooting", "suicide bomb",
             "kamikaze", "state of emergency", "état d'urgence", "martial law", "loi martiale", "riot", "émeute"]
+# ourdou (v0.186) : morts (« جاں بحق »), tués, « martyrs » (forces de sécurité et victimes d'attentats), puis blessés
+UR_DEAD = ["جاں بحق", "جان بحق", "ہلاک", "شہید", "زخمی"]   # 4 premiers : morts
 # amharique (v0.171) : tués, morts (les 6 premiers : bilans chiffrés), puis blessés
 AM_DEAD = ["ተገደሉ", "ተገድለዋል", "ገደሉ", "ገድለዋል", "ሞቱ", "ሞተዋል", "ቆሰሉ", "ቆስለዋል", "ህይወታቸው አለፈ"]
 DEATH_RE = re.compile(r"(\d{1,5})\s*(?:people\s+|personnes\s+|personas\s+|pessoas\s+|persone\s+|menschen\s+)?"
@@ -259,9 +261,18 @@ def _word_re(words):
 # Variantes des racines courtes (≤ 4 lettres = mot entier) : « gunm » ne trouvait pas « gunmen ».
 for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abduct", "tue par balle", "tues par balle",
                            "tuee par balle", "abattu", "abattus", "narchomicide", "ataku", "ataki", "enlevent", "enleves",
-                           "enlevees", "rapt"],
+                           "enlevees", "rapt",
+                           # v0.186 : groupes armés du Nigeria et d'Haïti ; « bandits » seul reste ambigu (équipes de
+                           # sport, films) et ne compte qu'avec un verbe d'attaque ou « armed »
+                           "bandits kill", "bandits killed", "bandits attack", "bandits attacked", "bandits abduct",
+                           "bandits abducted", "bandits kidnap", "bandits kidnapped", "bandits raid", "bandits invade",
+                           "bandits storm", "armed bandits", "suspected bandits", "gangs armes", "gang armes",
+                           "gangs lourdement armes", "bandits armes"],
                 "unrest": ["riots", "rioting", "rioters"], "cyber": ["hacked", "hackers", "hacking"],
                 "crime": ["gangs", "mordes", "raububerfall"], "flood": ["crues"], "diplomatic": ["wahlen"],
+                # v0.186 : Nigeria (« ISWAP fighters overrun military base ») ; Pakistan (« Fitna al-Khawarij »,
+                # nom officiel du TTP depuis 2024)
+                "terrorism": ["iswap", "islamic state west africa", "fitna al-khawarij", "khawarij"],
                 "wildfire": ["feux de foret", "incendie de vegetation", "incendies de foret", "feu de broussailles",
                              "brush fire"]}.items():
     CATEGORY_WORDS[_c] = CATEGORY_WORDS[_c] + _ws
@@ -340,7 +351,8 @@ PUBLIC_CRIME_WORDS = ["cartel", "gang", "narco", "trafic", "traffick", "mafia", 
                       "robo a mano armada", "car-jacking", "carjacking", "home-jacking", "extorsion", "extortion", "racket",
                       "piraterie", "piracy", "pirates", "enlevement", "kidnap", "secuestro", "rapt", "rancon", "ransom",
                       "pillage", "looting", "saqueo", "bandit", "banditisme", "hold-up", "narcotrafico", "sicario",
-                      "coupeurs de route", "embuscade", "ambush", "crime organise", "organized crime", "criminal group"]
+                      "coupeurs de route", "embuscade", "ambush", "crime organise", "organized crime", "criminal group",
+                      "gangs", "viv ansanm", "gran grif"]   # v0.186 : « gang » est un mot court (mot entier seulement)
 _PUBLIC_CRIME_RE = _word_re(PUBLIC_CRIME_WORDS)
 
 # ------------------------------------------------------------------ pertinence des « attaques » (v0.11)
@@ -476,6 +488,7 @@ _FIREWORK_RE = _word_re(FIREWORK_WORDS)
 _ANIMAL_RE = _word_re(ANIMAL_WORDS)
 VIOLENCE_WORDS += langs.words("dead")
 VIOLENCE_WORDS += AM_DEAD   # amharique (v0.171)
+VIOLENCE_WORDS += UR_DEAD   # ourdou (v0.186)
 _VIOLENCE_RE = _word_re(VIOLENCE_WORDS)
 _MASS_RE = _word_re(MASS_WORDS)
 _PUBLIC_TARGET_RE = _word_re(PUBLIC_TARGET_WORDS)
@@ -488,7 +501,10 @@ ARMED_GROUP_WORDS += ["gängen", "gängkonflikt", "bandekonflikt", "'yan bindiga
                       "fano militia", "fano fighters", "fano forces", "fano militants", "ola fighters", "ola militants",
                       "oromo liberation army", "ola-shene", "national resistance front", "afghanistan freedom front",
                       "iskp", "is-k", "isis-k", "islamic state khorasan", "islamic state-khorasan",
-                      "ታጣቂዎች", "ታጣቂዎቹ", "የታጠቁ ኃይሎች", "ፋኖ", "የፋኖ"]
+                      "ታጣቂዎች", "ታጣቂዎቹ", "የታጠቁ ኃይሎች", "ፋኖ", "የፋኖ",
+                      # v0.186 : Nigeria (Lakurawa, Ansaru), Haïti (coalitions de gangs), Pakistan (TTP, groupes interdits)
+                      "lakurawa", "ansaru", "viv ansanm", "gran grif", "5 segonn", "village de dieu", "gangs armes",
+                      "fitna al-khawarij", "khawarij", "خوارج", "کالعدم"]
 _ARMED_GROUP_RE = _word_re(ARMED_GROUP_WORDS)
 _AFTERMATH_RE = _word_re(AFTERMATH_WORDS)
 _THREAT_RE = _word_re(THREAT_WORDS)
@@ -540,6 +556,12 @@ _AM_DEAD_RE = re.compile(r"(?<!\d)(\d{1,5})\s+(?:\S+\s+){0,2}?(?:" + _AM_DEAD + 
 _AM_TOLL_RE = re.compile(r"(?<!\d)(\d{1,5})\s+(?:\S+\s+){0,2}?(?:" + "|".join(AM_DEAD[:8]) + r")")   # + blessés
 
 
+# ourdou (v0.186) : « 5 افراد جاں بحق » (5 personnes mortes), « 3 پولیس اہلکار شہید » ; chiffres latins ou
+# arabo-persans (int() les lit), deux mots au plus entre le nombre et le verbe.
+_UR_DEAD_RE = re.compile(r"(?<!\d)(\d{1,5})\s+(?:\S+\s+){0,2}?(?:" + "|".join(UR_DEAD[:4]) + r")")
+_UR_TOLL_RE = re.compile(r"(?<!\d)(\d{1,5})\s+(?:\S+\s+){0,2}?(?:" + "|".join(UR_DEAD) + r")")   # + blessés
+
+
 _BOTH_RE = re.compile(r"(?:muert[oa]s?|killed|dead|mort|tue)\W+(?:\w+\W+){0,2}?(?:herid[oa]s?|lesionad[oa]s?|injured|wounded|blesse)")
 
 
@@ -562,6 +584,8 @@ def casualty_toll(t, dead_only=False):
     for m in (_ZH_DEAD_RE if dead_only else _ZH_TOLL_RE).finditer(t):   # chinois (v0.170)
         best = max(best, int(m.group(1)))
     for m in (_AM_DEAD_RE if dead_only else _AM_TOLL_RE).finditer(t):   # amharique (v0.171)
+        best = max(best, int(m.group(1)))
+    for m in (_UR_DEAD_RE if dead_only else _UR_TOLL_RE).finditer(t):   # ourdou (v0.186)
         best = max(best, int(m.group(1)))
     if not dead_only:   # « un muerto y dos heridos » : morts et blessés s'additionnent
         best = max(best, sum(_NUM_NORM.get(m.group(1), 0) if not m.group(1).isdigit() else
@@ -632,7 +656,7 @@ _CONFLICT_EVENT_RE = _word_re(["airstrike", "airstrikes", "air strike", "air str
                                "captur", "seize", "seized", "advance", "avance", "fighting", "combats", "battle", "bataille",
                                "ambush", "embuscade", "raid", "incursion", "invasion", "ceasefire", "cessez-le-feu",
                                "enfrentamientos", "confrontos", "gefecht", "kampfe", "удар", "обстрел", "бой", "غارة", "قصف",
-                               "اشتباك"])
+                               "اشتباك", "حملہ", "حملے"])   # v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
 _LOCAL_POLITICS_RE = _word_re(["municipal", "municipales", "maire", "mayor", "alcalde", "conseil municipal", "city council",
                                "mla", "state assembly", "assembly election", "election petition", "la justice annule",
                                "high court", "supreme court", "cour supreme", "cour d'appel"])
@@ -708,7 +732,7 @@ FRESH_WORDS = ["killed", "kills", "kill", "dead", "dies", "died", "wounded", "in
                "heridos", "herido", "asesinad", "mortos", "morto", "feridos", "ferito", "feriti", "morti", "tote",
                "verletzt", "verletzte", "olu", "yarali", "tewas", "luka",
                "死亡", "遇难", "遇難", "身亡", "丧生", "喪生", "罹难", "罹難", "受伤", "受傷"]   # chinois (v0.170)
-FRESH_WORDS += langs.words("dead") + AM_DEAD
+FRESH_WORDS += langs.words("dead") + AM_DEAD + UR_DEAD
 _FRESH_RE = _word_re(FRESH_WORDS)
 FOILED_WORDS = ["dejoue", "dejouee", "dejoues", "foil", "foiled", "foils", "thwart", "thwarted", "thwarts", "frustra ",
                 "frustran", "frustro", "frustrado", "frustrada", "neutraliza", "neutralizan", "neutralizo", "vereitelt",
@@ -1080,7 +1104,10 @@ _FACTCHECK_RE = re.compile(r"\bson de (?:enero|febrero|marzo|abril|mayo|junio|ju
                            r"noviembre|diciembre)\b|fact[- ]check|verificacion|desinformacion|imagenes antiguas|old video")
 _URDU_RE = re.compile(r"[ٹڈڑںھہے]")
 _URDU_SECURITY_RE = _word_re(["دہشت", "دھماک", "بم", "خودکش", "مسلح افراد", "عسکریت", "حملہ آور", "پولیس پارٹی",
-                              "ایف سی", "سیکیورٹی فورسز", "فتنۃ", "فتنہ", "اغوا"])
+                              "ایف سی", "سیکیورٹی فورسز", "فتنۃ", "فتنہ", "اغوا",
+                              # v0.186 : agents des forces de l'ordre (« 3 پولیس اہلکار شہید »), « martyrs », drones,
+                              # groupes interdits et « khawarij » (TTP), Levies, orthographes de « security forces »
+                              "اہلکار", "شہید", "ڈرون", "خوارج", "کالعدم", "لیویز", "سیکورٹی فورسز", "سکیورٹی فورسز"])
 _HINDI_SECURITY_RE = _word_re(["आतंक", "उग्रवाद", "नक्सल", "बम", "विस्फोट", "ब्लास्ट", "दंगा", "दंगे", "सांप्रदायिक",
                                "आंसू गैस", "प्रदर्शन", "ड्रोन", "मिसाइल", "सेना"])
 _PROTEST_MINE_RE = _word_re(["minerii", "minerilor", "mineri", "mina", "minei", "exploatarea", "subteran", "protest",
@@ -1501,7 +1528,8 @@ def classify(title):
     deaths = [int(m.group(1)) for m in DEATH_RE.finditer(title)] + \
              [int(m.group(1)) for m in KILLS_RE.finditer(title)] + \
              [int(m.group(1)) for m in _ZH_DEAD_RE.finditer(title)] + \
-             [int(m.group(1)) for m in _AM_DEAD_RE.finditer(title)]   # chinois (v0.170), amharique (v0.171)
+             [int(m.group(1)) for m in _AM_DEAD_RE.finditer(title)] + \
+             [int(m.group(1)) for m in _UR_DEAD_RE.finditer(title)]   # chinois (v0.170), amharique (v0.171), ourdou (v0.186)
     if deaths:
         d = max(deaths)
         sev = max(sev, 4 if d >= 50 else 3 if d >= 10 else 2)
