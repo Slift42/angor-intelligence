@@ -322,6 +322,43 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Bangladesh et Mexique (v0.187, séance autonome du 23/12, 12 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Le **Bangladesh** et le
+**Mexique**, pays à risque élevé lus jusqu'ici seulement par Google News (`site:` du catalogue), sans aucun flux direct,
+sont les pays signalés par la séance précédente ; le **Yémen** est reporté (aucun flux de média fiable et indépendant
+trouvé : les flux répertoriés sont des sites partisans). 11 flux RSS ajoutés au connecteur générique `rss` (robots.txt
+toujours respecté, `filter: security`, `max_items: 40`, le pays cité dans le titre l'emporte).
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `prothomalo_en` | BD | `en.prothomalo.com/feed/` (Prothom Alo English) | B | **flux lu** le 23/12 (articles du jour) |
+| `banglatribune_bd` | BD | `www.banglatribune.com/feed/` (bengali) | C | adresse répertoriée par Feedspot |
+| `jagonews24_bd` | BD | `www.jagonews24.com/rss/rss.xml` (bengali) | C | adresse répertoriée par Feedspot |
+| `dhakapost_bd` | BD | `thedhakapost.com/rss.xml` (bengali) | C | adresse répertoriée par Feedspot |
+| `reforma_mx` | MX | `www.reforma.com/rss/portada.xml` (une ; articles réservés aux abonnés, seul le flux est lu) | B | adresse répertoriée par Feedspot |
+| `elnorte_mx` | MX | `www.elnorte.com/rss/portada.xml` (Monterrey, Nord-Est) | B | adresse répertoriée par Feedspot |
+| `informador_mx` | MX | `www.informador.mx/rss/mexico.xml` (Guadalajara, rubrique nationale) | C | adresse répertoriée par Feedspot |
+| `sinembargo_mx` | MX | `www.sinembargo.mx/feed/` | C | adresse répertoriée par Feedspot |
+| `diario_juarez` | MX | `diario.mx/jrz/media/sitemaps/rss.xml` (Ciudad Juárez, frontière) | B | adresse répertoriée par Feedspot |
+| `siglo_torreon` | MX | `www.elsiglodetorreon.com.mx/index.xml` (Coahuila, Durango) | B | adresse répertoriée par Feedspot |
+| `mexiconewsdaily` | MX | `mexiconewsdaily.com/feed/` (anglais) | C | adresse répertoriée par Feedspot |
+
+Écartés : The Daily Star (pas de flux public), Dhaka Tribune (le flux renvoie une erreur aux robots), Saba et les sites
+houthis ou partisans du Yémen (règle « jamais de propagande »). Licence : titre, lien et chapeau du flux public, cités
+avec attribution, jamais le texte des articles (Reforma et El Norte sont payants : on ne lit que le flux public, jamais
+l'article). Familles : sécurité, criminalité organisée, troubles, terrorisme, inondations et cyclones ; preuves pour les
+blocs `verification` des chaînes mondiales à mots (violence armée, troubles, inondations, épidémies) dans ces deux pays.
+**Tri de la presse** : au Mexique, « balacera », « ejecutan a », « asesinan a », « secuestran a », « privan de la
+libertad » et les **fosses clandestines** (charniers des cartels, comptés comme un fait de masse) ; au Bangladesh,
+« set on fire » et « set ablaze » (incendies des hartals), « beaten » ou « hacked to death », lynchages ; en **bengali**,
+« গুলিতে » (par balles), « গুলিবিদ্ধ » (blessé par balle), « গণপিটুনি » (lynchage), « কুপিয়ে হত্যা » (tué à la
+machette), « অগ্নিসংযোগ » (incendie volontaire), « নিহত » et « আহত » (tués, blessés). Les règles du fait divers
+restent : un seul mort sans cible publique reste hors carte (« Mob beats man to death in Gazipur »).
+**À vérifier sur le PC** : `python collecte.py --only prothomalo_en` (de même pour les 10 autres), puis dans « État des
+sources » que chaque flux répond ; un flux en échec part dans « À réparer ou désactiver » et sera traité par la séance
+suivante.
+
 ## Couverture pilotée : Pakistan, Nigeria, Haïti (v0.186, séance autonome du 23/12, 2 h 36)
 
 Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu (adresse angor.fr refusée à la séance). Le
