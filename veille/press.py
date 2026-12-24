@@ -278,14 +278,25 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                            "গুলিতে", "গুলিবিদ্ধ", "গণপিটুনি", "পিটিয়ে হত্যা", "কুপিয়ে হত্যা", "ছুরিকাঘাত", "অগ্নিসংযোগ",
                            # v0.188 : Soudan du Sud (razzias de bétail, « Armed youth attack Tonj ») et Tchad
                            "cattle raid", "cattle raids", "cattle raiders", "cattle raiding", "cattle rustlers",
-                           "cattle rustling", "armed youth", "armed youths", "vol de betail", "voleurs de betail"],
+                           "cattle rustling", "armed youth", "armed youths", "vol de betail", "voleurs de betail",
+                           # v0.189 : Équateur et Salvador (massacres en prison, « Atentado con explosivos contra un
+                           # puente », extorsion : « Extorsionadores queman bus », « Banda criminal secuestra a… »)
+                           "masacre carcelaria", "masacres carcelarias", "reos asesinados", "reos muertos",
+                           "atentado con explosivos", "atentado explosivo", "explosivos detonados",
+                           "queman bus", "queman un bus", "incendian bus", "incendian un bus", "secuestra a",
+                           "secuestraron a"],
                 # v0.188 : Soudan du Sud (« SSPDF, SPLA-IO clash in Upper Nile » : « clash » seul reste trop ambigu),
                 # Tchad (« Conflit agriculteurs-éleveurs : 12 morts »)
                 "armed_conflict": ["spla-io", "splm-io", "sspdf", "white army", "nas fighters", "nas forces",
                                    "national salvation front", "conflit agriculteurs-eleveurs",
                                    "affrontements agriculteurs-eleveurs", "conflit intercommunautaire",
                                    "conflits intercommunautaires", "intercommunal violence", "communal violence"],
-                "unrest": ["riots", "rioting", "rioters"], "cyber": ["hacked", "hackers", "hacking"],
+                # v0.189 : mutineries de prison en espagnol (« Amotinamiento en la cárcel de Turi » ; « motín » seul reste
+                # ambigu : « motín en el vestuario ») ; blocages de routes des grèves nationales
+                "unrest": ["riots", "rioting", "rioters", "motin carcelario", "motines carcelarios", "motin en la carcel",
+                           "motin en carcel", "motin en la penitenciaria", "motin en el centro penitenciario",
+                           "amotinamiento", "reos amotinados", "presos amotinados",
+                           "bloquean vias", "bloquea vias", "bloqueos de vias"], "cyber": ["hacked", "hackers", "hacking"],
                 "crime": ["gangs", "mordes", "raububerfall",
                           # v0.187 : Mexique, découvertes de corps (« Hallan fosa clandestina con 15 cuerpos »)
                           "fosa clandestina", "fosas clandestinas", "crematorio clandestino", "cuerpos desmembrados"],
@@ -373,6 +384,8 @@ PUBLIC_CRIME_WORDS = ["cartel", "gang", "narco", "trafic", "traffick", "mafia", 
                       "pillage", "looting", "saqueo", "bandit", "banditisme", "hold-up", "narcotrafico", "sicario",
                       "coupeurs de route", "embuscade", "ambush", "crime organise", "organized crime", "criminal group",
                       "gangs", "viv ansanm", "gran grif",   # v0.186 : « gang » est un mot court (mot entier seulement)
+                      # v0.189 : Équateur et Salvador
+                      "los lobos", "los choneros", "banda criminal", "bandas criminales", "extorsionadores", "vacunadores",
                       # v0.187 : charniers et crématoires des cartels mexicains
                       "fosa clandestina", "fosas clandestinas", "crematorio clandestino", "cuerpos desmembrados"]
 _PUBLIC_CRIME_RE = _word_re(PUBLIC_CRIME_WORDS)
@@ -436,6 +449,7 @@ PUBLIC_TARGET_WORDS = [
     "discoteca", "festival", "bus", "autobus", "omnibus", "combi", "minibus", "train", "tren", "metro", "subway",
     "tram", "station", "gare", "estacion", "bahnhof", "hauptbahnhof", "airport", "aeroport", "aeropuerto", "aeroporto",
     "flughafen", "port ", "ferry", "highway", "autoroute", "carretera", "rodovia", "axe ",
+    "puente", "puentes", "peaje", "torre electrica", "torres electricas",   # v0.189 : sabotages en Équateur
     "church", "eglise", "iglesia", "igreja", "kirche", "mosque", "mosquee", "mezquita", "moschee", "synagog", "temple",
     "pagoda", "shrine", "pilgrim", "pelerin", "crowd", "foule", "multitud", "rassemblement", "parade", "defile",
     # cibles institutionnelles, économiques, humanitaires
@@ -474,7 +488,11 @@ ARMED_GROUP_WORDS = ["gang", "gangs", "cartel", "narco", "sicario", "sicarios", 
                      "rancon", "rescate", "piracy", "pirates", "piraterie", "extorsion", "extortion",
                      # v0.188 : Soudan du Sud et Tchad (razzias de bétail, jeunes armés, armée et opposition armée)
                      "cattle raiders", "cattle rustlers", "armed youth", "armed youths", "spla-io", "splm-io", "sspdf",
-                     "white army", "nas fighters", "voleurs de betail"]
+                     "white army", "nas fighters", "voleurs de betail",
+                     # v0.189 : Équateur (groupes déclarés terroristes en 2024) et Salvador
+                     "los lobos", "los choneros", "los tiguerones", "chone killers", "los lagartos",
+                     "grupos de delincuencia organizada", "grupo de delincuencia organizada", "banda criminal",
+                     "bandas criminales", "mara salvatrucha", "pandilleros", "extorsionadores", "vacunadores"]
 AFTERMATH_WORDS = [
     "arrested", "arrests", "arrest ", "charged", "charges", "suspect identified", "identified", "arraign", "indictment",
     "accused", "accuse ", "accusee", "remand", "custody", "detains", "detained", "sentencing", "lawyer", "captured",

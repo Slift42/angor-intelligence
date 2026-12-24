@@ -322,6 +322,43 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Équateur et Salvador (v0.189, séance autonome du 24/12, 12 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays choisis parmi les pays à
+risque élevé sans aucun flux direct dans `config/sources.json` (liste notée par la séance de 2 h 36) : l'**Équateur**
+(crime organisé, massacres en prison, état d'urgence répété) et le **Salvador** (régime d'exception, séismes, tempêtes),
+lus jusqu'ici seulement par Google News (`site:` du catalogue). 9 flux RSS ajoutés au connecteur générique `rss`
+(robots.txt toujours respecté, `filter: security`, `max_items: 40`, le pays cité dans le titre l'emporte).
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `eluniverso_ec` | EC | `www.eluniverso.com/arc/outboundfeeds/rss/?outputType=xml` (Guayaquil) | B | adresse répertoriée par Feedspot |
+| `elcomercio_ec` | EC | `www.elcomercio.com/feed/` (Quito) | B | adresse répertoriée par Feedspot |
+| `lahora_ec` | EC | `www.lahora.com.ec/feed/` (éditions régionales) | B | adresse répertoriée par Feedspot |
+| `elmercurio_ec` | EC | `elmercurio.com.ec/feed/` (Cuenca, Azuay) | C | adresse répertoriée par Feedspot |
+| `ecuadortimes_ec` | EC | `www.ecuadortimes.net/feed/` (anglais) | C | adresse répertoriée par Feedspot |
+| `colatino_sv` | SV | `www.diariocolatino.com/feed/` (San Salvador) | C | adresse répertoriée par Feedspot |
+| `lapagina_sv` | SV | `lapagina.com.sv/feed/` | C | adresse répertoriée par Feedspot |
+| `elsalvadortimes_sv` | SV | `www.elsalvadortimes.com/rss/` | C | adresse répertoriée par Feedspot |
+| `diario1_sv` | SV | `diario1.com/feed/` | C | adresse répertoriée par Feedspot |
+
+Écartés ou reportés : Primicias, Expreso, La Prensa Gráfica, El Faro et elsalvador.com (aucun flux public répertorié ;
+lus par Google News), Honduras (aucune adresse de flux vérifiable trouvée par la recherche web), Liban (flux trouvés :
+blogs d'opinion seulement ; Naharnet ne publie qu'un flux « Moyen-Orient » sans pays). Aucun flux n'a pu être ouvert
+depuis la séance (l'outil de lecture du web refuse les adresses non trouvées par la recherche). Licence : titre, lien et
+chapeau du flux public, cités avec attribution, jamais le texte des articles. Familles : sécurité, criminalité
+organisée, troubles, séismes, volcans, inondations, coupures d'électricité ; preuves pour les blocs `verification` des
+chaînes mondiales à mots (violence armée, troubles, inondations, épidémies, pannes électriques) dans ces deux pays.
+**Tri de la presse** : massacres et mutineries de prison (« masacre carcelaria », « reos asesinados », « motín
+carcelario », « amotinamiento » ; « motín » seul reste ambigu), groupes criminels équatoriens déclarés terroristes en
+2024 (Los Lobos, Los Choneros, Los Tiguerones, Chone Killers, Los Lagartos), « atentado con explosivos » contre un pont,
+un péage ou un pylône (nouvelles cibles publiques), bus incendiés par les extorqueurs (« vacunadores queman bus »),
+« banda criminal secuestra a… », blocages de routes (« bloquean vías »). Les arrestations (« Capturan a 20
+pandilleros ») restent des suites, hors carte.
+**À vérifier sur le PC** : `python collecte.py --only eluniverso_ec` (de même pour les 8 autres), puis dans « État des
+sources » que chaque flux répond ; un flux en échec part dans « À réparer ou désactiver » et sera traité par la séance
+suivante.
+
 ## Couverture pilotée : Soudan du Sud, Libye, Tchad (v0.188, séance autonome du 24/12, 2 h 36)
 
 Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Le **Soudan du Sud**, la
