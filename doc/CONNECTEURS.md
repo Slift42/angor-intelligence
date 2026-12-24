@@ -322,6 +322,41 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Soudan du Sud, Libye, Tchad (v0.188, séance autonome du 24/12, 2 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Le **Soudan du Sud**, la
+**Libye** et le **Tchad**, pays à risque élevé lus jusqu'ici seulement par Google News (`site:` du catalogue), sans aucun
+flux direct, ont été choisis d'après le décompte des flux directs de `config/sources.json` (le Yémen reste reporté :
+aucun flux de média fiable et indépendant). 8 flux RSS ajoutés au connecteur générique `rss` (robots.txt toujours
+respecté, `filter: security`, `max_items: 40`, le pays cité dans le titre l'emporte). Les 8 flux ont été **lus depuis la
+séance** le 24/12 (RSS 2.0, articles des 22 et 23/12).
+
+| Identifiant | Pays | Flux | Cotation |
+|---|---|---|---|
+| `eyeradio_ss` | SS | `www.eyeradio.org/feed/` (Eye Radio, Juba) | B |
+| `sudanspost_ss` | SS | `www.sudanspost.com/feed/` | C |
+| `catholicradio_ss` | SS | `catholicradionetwork.org/feed/` (radios des États reculés) | C |
+| `libyaherald_ly` | LY | `www.libyaherald.com/rss.xml` (Libya Herald) | B |
+| `eanlibya_ly` | LY | `www.eanlibya.com/feed/` (arabe) | C |
+| `lana_ly` | LY | `lana.gov.ly/rss/ar/` (agence officielle du gouvernement de Tripoli, arabe ; `utc_offset: 2`) | C |
+| `tchadinfos_td` | TD | `tchadinfos.com/feed` | C |
+| `lepays_td` | TD | `lepaystchad.com/feed` | C |
+
+Écartés : 218 News et Journal du Tchad (robots.txt refuse les robots), Zoom Tchad (robots.txt illisible), Radio
+Tamazuj (pas de flux trouvé), Al-Marsad (média aligné sur un camp armé, règle « jamais de propagande »). Licence :
+titre, lien et chapeau du flux public, cités avec attribution, jamais le texte des articles ; LANA est une source d'État
+d'un seul des deux gouvernements libyens, d'où la cotation C. **Option nouvelle `utc_offset`** du connecteur `rss` :
+LANA date ses articles sans fuseau (« 2026-12-23 08:12:17 », heure de Tripoli) ; sans correction, un fait paraissait
+venir du futur de deux heures. Le décalage ne touche jamais une date qui porte son fuseau. Familles : sécurité,
+conflit armé, criminalité, troubles, épidémies, inondations, famine ; preuves pour les blocs `verification` des
+chaînes mondiales à mots (violence armée, troubles, inondations, épidémies) dans ces trois pays. **Tri de la presse** :
+au Soudan du Sud, razzias de bétail (« cattle raid », « cattle raiders », « cattle rustlers »), « armed youth »,
+l'armée et l'opposition armée (SSPDF, SPLA-IO, SPLM-IO, White Army, NAS) ; au Tchad, conflits agriculteurs-éleveurs,
+violences intercommunautaires, vols de bétail. « Clash » seul reste trop ambigu (sport, diplomatie) : il ne compte
+qu'avec le nom d'une force armée. **À vérifier sur le PC** : `python collecte.py --only eyeradio_ss` (de même pour
+les 7 autres), puis dans « État des sources » que chaque flux répond, et dans le Fil, filtre Libye, que les fiches de
+LANA ne sont pas datées dans le futur.
+
 ## Couverture pilotée : Bangladesh et Mexique (v0.187, séance autonome du 23/12, 12 h 36)
 
 Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Le **Bangladesh** et le
