@@ -11,6 +11,8 @@ Options (config/sources.json) :
   "drop"     : expression régulière (v0.62) ; un titre qui la contient est écarté avant tout tri (ex. CIDRAP :
                articles de recherche, de vaccin ou de politique, qui ne sont pas des incidents)
   "lang"     : langue du flux (information)
+  "utc_offset": décalage horaire du flux en heures (v0.188), appliqué seulement aux dates écrites sans fuseau
+               (ex. 2 pour l'agence libyenne LANA, « 2026-12-23 08:12:17 » à l'heure de Tripoli)
 Titre, lien et chapeau (300 caractères maximum, publié par le média dans son flux) – jamais le texte
 des articles (droit d'auteur).
 """
@@ -19,6 +21,7 @@ import html
 import re
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
+from datetime import timedelta
 
 from .. import http
 from ..model import parse_iso, to_iso
@@ -55,6 +58,9 @@ def _date(value):
             return None
 
 
+# v0.188 : date sans fuseau (« 2026-12-23 08:12:17 », agence libyenne LANA) : lue comme UTC par défaut ; l'option
+# `utc_offset` (heures) d'un flux la ramène en UTC, pour qu'un fait ne paraisse pas venir du futur.
+_NAIVE = re.compile(r"^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2})?$")
 _BAD_AMP = re.compile(r"&(?!#?\w+;)")
 _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
@@ -87,8 +93,9 @@ def _items(root):
         kind = _local(el.tag)
         if kind == "item":
             link = _text(el, "link") or el.get("{http://www.w3.org/1999/02/22-rdf-syntax-ns#}about", "")
+            raw = _text(el, "pubDate") or _text(el, "date")
             yield {"title": _text(el, "title"), "link": link, "desc": _text(el, "description"),
-                   "date": _date(_text(el, "pubDate") or _text(el, "date"))}
+                   "date": _date(raw), "naive": bool(_NAIVE.match(raw))}
         elif kind == "entry":
             link_el = _child(el, "link")
             yield {"title": _text(el, "title"), "link": link_el.get("href") if link_el is not None else "",
@@ -112,6 +119,8 @@ def fetch(cfg, ctx):
         if not title or (keywords and not any(k in title.lower() for k in keywords)) or (drop and drop.search(title)):
             continue
         date = it["date"] or ctx.now
+        if it["date"] and it.get("naive") and cfg.get("utc_offset"):
+            date = date - timedelta(hours=float(cfg["utc_offset"]))
         snippet = html.unescape(re.sub(r"\s+", " ", TAG_RE.sub(" ", html.unescape(it.get("desc") or "")))).strip()
         if snippet.lower().startswith(title.lower()[:40]):
             snippet = snippet[len(title):].strip(" .:-–")

@@ -275,7 +275,16 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                            "privan de la libertad",
                            "beaten to death", "beat to death", "hacked to death", "mob beats", "mob beat", "mob lynch",
                            "set on fire", "set ablaze", "set fire to",
-                           "গুলিতে", "গুলিবিদ্ধ", "গণপিটুনি", "পিটিয়ে হত্যা", "কুপিয়ে হত্যা", "ছুরিকাঘাত", "অগ্নিসংযোগ"],
+                           "গুলিতে", "গুলিবিদ্ধ", "গণপিটুনি", "পিটিয়ে হত্যা", "কুপিয়ে হত্যা", "ছুরিকাঘাত", "অগ্নিসংযোগ",
+                           # v0.188 : Soudan du Sud (razzias de bétail, « Armed youth attack Tonj ») et Tchad
+                           "cattle raid", "cattle raids", "cattle raiders", "cattle raiding", "cattle rustlers",
+                           "cattle rustling", "armed youth", "armed youths", "vol de betail", "voleurs de betail"],
+                # v0.188 : Soudan du Sud (« SSPDF, SPLA-IO clash in Upper Nile » : « clash » seul reste trop ambigu),
+                # Tchad (« Conflit agriculteurs-éleveurs : 12 morts »)
+                "armed_conflict": ["spla-io", "splm-io", "sspdf", "white army", "nas fighters", "nas forces",
+                                   "national salvation front", "conflit agriculteurs-eleveurs",
+                                   "affrontements agriculteurs-eleveurs", "conflit intercommunautaire",
+                                   "conflits intercommunautaires", "intercommunal violence", "communal violence"],
                 "unrest": ["riots", "rioting", "rioters"], "cyber": ["hacked", "hackers", "hacking"],
                 "crime": ["gangs", "mordes", "raububerfall",
                           # v0.187 : Mexique, découvertes de corps (« Hallan fosa clandestina con 15 cuerpos »)
@@ -462,7 +471,10 @@ ARMED_GROUP_WORDS = ["gang", "gangs", "cartel", "narco", "sicario", "sicarios", 
                      "silahli saldiri", "vooraad", "coupeurs de route", "con drones", "drones explosivos", "drone attack",
                      "fuerza publica", "fuerzas armadas", "force publique", "embuscade", "ambush", "emboscada",
                      "kidnap", "enlev", "secuestr", "sequestr", "entfuhr", "rapt", "hostage", "otage", "rehen", "ransom",
-                     "rancon", "rescate", "piracy", "pirates", "piraterie", "extorsion", "extortion"]
+                     "rancon", "rescate", "piracy", "pirates", "piraterie", "extorsion", "extortion",
+                     # v0.188 : Soudan du Sud et Tchad (razzias de bétail, jeunes armés, armée et opposition armée)
+                     "cattle raiders", "cattle rustlers", "armed youth", "armed youths", "spla-io", "splm-io", "sspdf",
+                     "white army", "nas fighters", "voleurs de betail"]
 AFTERMATH_WORDS = [
     "arrested", "arrests", "arrest ", "charged", "charges", "suspect identified", "identified", "arraign", "indictment",
     "accused", "accuse ", "accusee", "remand", "custody", "detains", "detained", "sentencing", "lawyer", "captured",
