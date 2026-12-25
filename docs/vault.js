@@ -161,6 +161,8 @@
     await Promise.all(need.filter(f => !isPrivate(f)).map(f => tag('data/' + f).then(() => done.add(f), () => {})));
     const priv = need.filter(isPrivate);
     if (A.session && priv.length) {
+      const rest = priv.slice(1).map(f => privText(f).then(x => ({ x }), () => ({})));   // demandés en même temps que le premier (v0.195)
+      const moreTr = need.map(f => loadTr(f));
       try {
         await loadPrivate(priv[0]);          // le premier fichier tranche : la base ne le donne qu'à un compte validé
         api.mode = 'member';
@@ -172,7 +174,8 @@
         else api.mode = p ? 'pending' : 'guest';
       }
       if (api.mode === 'member') {
-        await Promise.all([...priv.slice(1).map(f => loadPrivate(f).catch(() => { if (MISSING[f]) window[MISSING[f]] = true; })), ...extra.map(f => f()), late]);
+        await Promise.all([...priv.slice(1).map((f, i) => rest[i].then(async r => { if (r.x == null) throw new Error(f); await runText(r.x); done.add(f); })
+          .catch(() => { if (MISSING[f]) window[MISSING[f]] = true; })), ...moreTr, late]);
       }
     } else if (A.session && !priv.length) {
       api.mode = 'member';

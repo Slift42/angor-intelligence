@@ -97,6 +97,16 @@ def regions(countries, iso, log=None):
     return out
 
 
+_LOCATIVE = "in|at|near|outside|around|across|within|a|au|en|dans|pres de|em|no|na|cerca de|province of|region of"
+_SPEECH = "says?|said|warns?|warned|accuses?|accused|denies|denied|vows?|condemns?|condemned|orders?|urges?|calls?|dit|accuse|dice"
+
+
+def _capital_key(iso):
+    from .geo import capitals
+    c = capitals().get(iso)
+    return (_key(c[0]) or _norm(c[0])) if c else ""
+
+
 def find(text, iso, countries, log=None):
     """Région citée dans le texte (mot entier) : {place, lat, lon, precision: "region"} ou None."""
     if not text or not iso:
@@ -107,7 +117,13 @@ def find(text, iso, countries, log=None):
     raw = re.sub(r"\b(nord|sud|ouest)-(\w+)", lambda m: f"{d[m.group(1)]} {m.group(2)} {m.group(0)}", raw)
     raw = re.sub(r"\b(\w+)-(nord|sud|est|ouest)\b", lambda m: f"{d[m.group(2)]} {m.group(1)} {m.group(0)}", raw)
     t = " " + re.sub(r"\s+", " ", _norm(raw)) + " "
+    capital = _capital_key(iso)
     for k, name, lat, lon in regions(countries, iso, log):
         if f" {k} " in t:
+            # « Baghdad says… », « pressure on Baghdad » : le gouvernement, pas le lieu (v0.195). La province qui porte le
+            # nom de la capitale n'est retenue qu'après une préposition de lieu, comme la ville elle-même (press._match).
+            if capital and k == capital and len(t.split()) > 4 and not re.search(
+                    rf" (?:{_LOCATIVE}) (?:\w+ )?{re.escape(k)} (?!(?:{_SPEECH})\b)", t):
+                continue
             return {"place": name, "lat": lat, "lon": lon, "precision": "region"}
     return None

@@ -4,6 +4,22 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' blob: https: wss:; media-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- préchargement -->
+<link rel="preload" as="script" href="i18n-pages.js?v=4668fe64">
+<link rel="preload" as="script" href="data/config.js">
+<link rel="preload" as="script" href="data/legal.js">
+<link rel="preload" as="script" href="account.js?v=62aee198">
+<link rel="preload" as="script" href="vault.js?v=bd55e049">
+<link rel="preload" as="script" href="coordination-anticipation.js?v=6b6ad904">
+<link rel="preload" as="script" href="lib-lazy.js">
+<link rel="preload" as="script" href="kpi-lib.js?v=7ed8af3b">
+<link rel="preload" as="script" href="coordination-risks.js?v=b56859f2">
+<link rel="preload" as="script" href="coordination-tips.js?v=446a2a15">
+<link rel="preload" as="script" href="coordination-zones.js?v=6e831fb7">
+<link rel="preload" as="script" href="coord-ui.js?v=5563dcbf">
+<link rel="preload" as="script" href="coordination-kpi-import.js?v=9747fe31">
+<link rel="preload" as="script" href="coordination.js?v=01281a7b">
+<!-- /préchargement -->
 <meta name="theme-color" content="#14171C">
 <meta name="robots" content="noindex">
 <title>Angor Coordination</title>
@@ -41,6 +57,15 @@
   #body, #kpi-import { display: grid; gap: 14px; min-width: 0; }   /* v0.125 : cartes espacées */
   .kpi-prev { font-size: 13px; } .kpi-prev .bad td { color: var(--bad); }
   .ladder input:checked + .state { outline: 2px solid var(--ink); outline-offset: 1px; }
+  /* v0.195 : astreinte au téléphone. Les signaux d'abord : le schéma du circuit et les textes d'aide restent sur grand écran. */
+  .to-list { display: none; }
+  @media (max-width: 700px) {
+    #flow, .wrap > .tab-help, .antic-how, .hero .ava, .hero .hint { display: none; }
+    header.top span.brand { font-size: 0; flex: 0 0 auto; overflow: visible; }
+    .wrap > .card:first-child { padding: 10px 14px; margin-bottom: 8px; } .hero h1 { font-size: 18px; } .hero .kps { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .hero .kp { white-space: nowrap; }
+    #detail:has(> h2:first-child) { display: none; }   /* aucun signal choisi */
+    .to-list { display: inline-flex; margin-bottom: 8px; } #detail { scroll-margin-top: 70px; }
+  }
 </style>
 <script src="i18n-pages.js?v=4668fe64"></script>
 <link rel="stylesheet" href="brand.css?v=ca0b735c">
@@ -52,15 +77,15 @@
 <script src="data/config.js"></script>
 <script src="data/legal.js"></script>
 <script src="account.js?v=62aee198"></script>
-<script src="vault.js?v=3b414637" data-need="data.js data_older.js calendar.js chains.js" data-guest="guest.js"></script>
+<script src="vault.js?v=bd55e049" data-need="data.js data_older.js calendar.js chains.js" data-guest="guest.js"></script>
 <script src="coordination-anticipation.js?v=6b6ad904"></script>
 <script src="lib-lazy.js"></script>
 <script src="kpi-lib.js?v=7ed8af3b"></script>
 <script src="coordination-risks.js?v=b56859f2"></script>
 <script src="coordination-tips.js?v=446a2a15"></script>
 <script src="coordination-zones.js?v=6e831fb7"></script>
-<script src="coord-ui.js?v=de4fa243"></script>
+<script src="coord-ui.js?v=5563dcbf"></script>
 <script src="coordination-kpi-import.js?v=9747fe31"></script>
-<script src="coordination.js?v=931c90b6"></script>
+<script src="coordination.js?v=01281a7b"></script>
 </body>
 </html>

@@ -101,7 +101,16 @@ causes or consequences that are not stated. For irrelevant items, titles and sum
 
 def _parse(text):
     m = re.search(r"\[.*\]", text, re.S)
-    return json.loads(m.group(0)) if m else []
+    try:
+        return json.loads(m.group(0)) if m else []
+    except ValueError:   # réponse coupée ou abîmée : l'appel est facturé, il doit être compté, et les fiches entières gardées (v0.195)
+        out = []
+        for x in re.findall(r"\{[^{}]*\}", text):
+            try:
+                out.append(json.loads(x))
+            except ValueError:
+                continue
+        return out
 
 
 def config(settings):

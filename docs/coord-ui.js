@@ -78,7 +78,7 @@
         t.classList.add('has-ink'); t.appendChild(ink);
         if (prev && prev.w && !reduced()) { ink.style.transition = 'none'; go(prev.x, prev.w); ink.getBoundingClientRect(); ink.style.transition = ''; }
         requestAnimationFrame(() => go(b.offsetLeft, b.offsetWidth));
-        if (prev && prev.enter && b.scrollIntoView && t.scrollWidth > t.clientWidth) b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+        if (t.scrollWidth > t.clientWidth) t.scrollLeft = Math.max(0, b.offsetLeft - (t.clientWidth - b.offsetWidth) / 2);   // v0.195 : onglet ouvert toujours visible (téléphone)
       }
     }
     if (prev && prev.enter) ['#body', '.tab-help'].forEach(s => { const el = root.querySelector(s); if (el) el.classList.add('enter'); });

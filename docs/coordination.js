@@ -195,7 +195,7 @@
     };
     const row = x => `<div class="ev"><div><div class="meta">${kindBadge(x)} ${esc(x.source)}${x.country ? ' · ' + esc(x.country) : ''}${x.place ? ' · ' + esc(placeOf(x.place)) : ''}</div><div style="font-size:14px">${esc(factLabel(x))}</div></div><span class="meta">${x.kind === 'prevision' ? when(x.at) : hm(x.at)}</span></div>`;
     $('#body').innerHTML = `<div class="card"><h2>Anticipation des pics d'activité</h2>
-        <p class="hint">Chaque scénario additionne, zone par zone, des indicateurs faibles (vigilances, annonces, agenda, signaux internes, hausse naissante d'un plateau) : seuls comptent ensemble les indices d'un même lieu (300 km) ou d'un même pays, et chacun pèse selon sa source, sa gravité et leur nombre. Les scénarios « composés » suivent une chaîne de risque : conditions prévues réunies au même lieu, dans la même fenêtre (rafales, pluie puis gel, brouillard…), avec le pourquoi critère par critère (carte : <a href="risques.html">Risques à venir</a>). Un indice seul met « à surveiller » ; plusieurs indices qui convergent déclenchent la pré-alerte. La hausse attendue est apprise dès 3 cas sur vos dossiers passés et sur les hausses mesurées après chaque pré-alerte (onglet Bilan), sinon elle vient du paramétrage (back-office, onglet Scénarios). <a href="methode-prealertes.html">Méthode détaillée des pré-alertes</a>.</p>
+        <p class="hint antic-how">Chaque scénario additionne, zone par zone, des indicateurs faibles (vigilances, annonces, agenda, signaux internes, hausse naissante d'un plateau) : seuls comptent ensemble les indices d'un même lieu (300 km) ou d'un même pays, et chacun pèse selon sa source, sa gravité et leur nombre. Les scénarios « composés » suivent une chaîne de risque : conditions prévues réunies au même lieu, dans la même fenêtre (rafales, pluie puis gel, brouillard…), avec le pourquoi critère par critère (carte : <a href="risques.html">Risques à venir</a>). Un indice seul met « à surveiller » ; plusieurs indices qui convergent déclenchent la pré-alerte. La hausse attendue est apprise dès 3 cas sur vos dossiers passés et sur les hausses mesurées après chaque pré-alerte (onglet Bilan), sinon elle vient du paramétrage (back-office, onglet Scénarios). <a href="methode-prealertes.html">Méthode détaillée des pré-alertes</a>.</p>
         ${settings().auto_anticipation ? '<div class="msg info"><span>Anticipation automatique active : le robot crée les signaux de pré-alerte toutes les 30 minutes</span>' + (((settings().alert_emails || []).length || Object.keys(settings().desk_emails || {}).length) ? ' <span>et les envoie par e-mail aux listes de diffusion</span>' : '') + '.</div>' : ''}
         ${limited ? '<div class="msg warn">Données détaillées indisponibles : seuls les événements publics sont lus (pas le fil ni l\'agenda).</div>' : ''}
         ${!AN.patterns.length ? '<div class="msg info">Aucun scénario paramétré : Réglages → Scénarios & plan de réponse → « Charger les scénarios types ».</div>' : ''}</div>
@@ -406,14 +406,14 @@
         : `<p class="empty">Aucun signal dans cette liste.${S.filter === 'open' ? ' Les signaux viennent de la veille Angor ou de la saisie manuelle.' : ''}</p>`}</div>
       <div class="card" id="detail">${detail()}</div></div>`;
     $('#flt').onclick = ev => { const b = ev.target.closest('[data-f]'); if (b) { S.filter = b.dataset.f; renderSignals(); } };
-    $('#body').querySelector('.split > .card').addEventListener('click', ev => { const b = ev.target.closest('[data-s]'); if (b) { S.sel = b.dataset.s; renderSignals(); } });
+    $('#body').querySelector('.split > .card').addEventListener('click', ev => { const b = ev.target.closest('[data-s]'); if (b) { S.sel = b.dataset.s; renderSignals(); if (window.innerWidth <= 860) $('#detail').scrollIntoView({ block: 'start' }); } });
     bindDetail();
   }
   function detail() {
     const s = S.signals.find(x => x.id === S.sel);
     if (!s) return '<h2>Qualification</h2><p class="empty">Choisissez un signal dans la liste pour le qualifier : le surveiller, l\'écarter ou ouvrir un dossier.</p>';
     const c = s.case_id && S.cases.find(x => x.id === s.case_id);
-    const head = `<div class="meta">${hm(s.created_at)} · ${esc(s.source)}${s.angor_event ? ' · événement Angor' : ''}</div><h2 style="margin:4px 0 6px"><span translate="no">${esc(sigTitle(s))}</span></h2>
+    const head = `<button type="button" class="btn small to-list" data-to-list>← Retour à la liste</button><div class="meta">${hm(s.created_at)} · ${esc(s.source)}${s.angor_event ? ' · événement Angor' : ''}</div><h2 style="margin:4px 0 6px"><span translate="no">${esc(sigTitle(s))}</span></h2>
       <p class="hint">${[s.nature === 'prevision' ? 'prévision' + (s.expected_at ? ', attendue ' + hm(s.expected_at) : '') : 'fait survenu', placeOf(s.place), s.desk_id && 'plateau ' + deskName(s.desk_id), s.dimension && DIMS[s.dimension], s.family].filter(Boolean).map(esc).join(' · ')}</p>
       ${s.evidence && s.evidence.indicators && s.evidence.pattern ? `<p><a class="btn small" href="prealerte.html?s=${encodeURIComponent(s.id)}">Preuves, sources et carte</a></p>` : ''}
       ${s.evidence && s.evidence.indicators ? `<details><summary class="hint">Indices du scénario (score ${esc(s.evidence.score)}, <span>seuil ${esc(s.evidence.threshold)}</span>)${s.evidence.auto ? ' · créé automatiquement par le robot' : ''}</summary><ul style="margin:4px 0;padding-left:18px">${s.evidence.indicators.map(i => `<li>${esc(i.label)}<div class="meta">${(i.items || []).map(x => esc(x.source + ' · ' + factLabel(x)) + (x.why && x.why.length ? '<br>Pourquoi : ' + x.why.map(esc).join('<br>') : '')).join('<br>')}</div></li>`).join('')}</ul>
@@ -435,6 +435,7 @@
   }
   function bindDetail() {
     const s = S.signals.find(x => x.id === S.sel); if (!s) return;
+    $('#detail [data-to-list]').onclick = () => { const b = $('#body .sig[aria-current="true"]'); (b || $('#body')).scrollIntoView({ block: 'center' }); };
     const oc = $('#detail [data-open-case]'); if (oc) oc.onclick = () => openCase(oc.dataset.openCase);
     $('#detail').querySelectorAll('[data-to]').forEach(b => { b.onclick = () => act(b, () => A.rest(`ops_signals?id=eq.${q(s.id)}`, { method: 'PATCH', body: { status: b.dataset.to } }), 'Signal mis à jour.'); });
     const f = $('#f-case'); if (!f) return;

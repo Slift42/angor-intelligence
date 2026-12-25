@@ -20,6 +20,9 @@ from .config import ROOT
 
 GEONAMES_URL = "https://download.geonames.org/export/dump/cities15000.zip"
 GEONAMES_DIR = ROOT / "data" / "geonames"
+GEONAMES_FINE_URL = "https://download.geonames.org/export/dump/cities500.zip"   # v0.195 : localités de plus de 500 habitants
+FINE_HOMONYM_KM = 40    # deux localités du même nom plus éloignées que cela : on ne choisit pas au hasard
+FINE_REGION_KM = 350    # une localité trop loin de la province citée n'est pas la bonne
 
 # ------------------------------------------------------------------ mots-clés
 # Chaque entrée : racines de mots (début de mot), toutes langues confondues.
@@ -1631,6 +1634,7 @@ class Gazetteer:
         self.by_country = {}       # iso2 → {nom normalisé: (nom, lat, lon, population, capitale?)}
         self.country_names = []    # (regex, iso2)
         self.ready = False
+        self.fine = None           # petites localités, chargées au premier besoin (v0.195)
         self.min_pop = min_pop
         self.big = {}              # grandes villes (> 1 M hab.) : nom → (ville, iso2)
         self.big_ambiguous = set()
@@ -1772,6 +1776,61 @@ class Gazetteer:
         d = self.by_country.get(iso) or {}
         hit = d.get(norm(place)) or next((v for k, v in d.items() if k.startswith(norm(place) + " ")), None)
         return {"place": hit[0], "lat": hit[1], "lon": hit[2]} if hit else None
+
+    def _load_fine(self):
+        """Petites localités (GeoNames, plus de 500 habitants), seulement pour un lieu nommé par l'IA dans un pays connu
+        (v0.195) : dans un titre, ces noms seraient trop souvent des mots courants ou des patronymes."""
+        if self.fine is not None:
+            return self.fine
+        self.fine = {}
+        path = GEONAMES_DIR / "localites500.tsv"
+        try:
+            if not path.exists():
+                GEONAMES_DIR.mkdir(parents=True, exist_ok=True)
+                self.log("  Téléchargement des petites localités GeoNames (une seule fois, ~12 Mo)…")
+                raw = http.get(GEONAMES_FINE_URL, timeout=180).content
+                with zipfile.ZipFile(io.BytesIO(raw)) as z, z.open("cities500.txt") as fh:
+                    rows = []
+                    for line in io.TextIOWrapper(fh, encoding="utf-8"):
+                        f = line.rstrip("\n").split("\t")
+                        if len(f) < 15:
+                            continue
+                        alts = {norm(a) for a in [f[1], f[2], *f[3].split(",")] if a and not _NOSPACE.search(a)}
+                        alts = sorted(k for k in alts if len(k) >= 4 and not k.isdigit() and k not in STOP_PLACES and len(k.split()) <= 4)
+                        if alts:
+                            rows.append("\t".join([f[8], f[1], f[4], f[5], "|".join(alts)]))
+                tmp = path.with_suffix(".tmp")
+                tmp.write_text("\n".join(rows), encoding="utf-8")
+                tmp.replace(path)
+            with open(path, encoding="utf-8") as fh:   # lignes gardées par pays, index bâti pour les seuls pays demandés
+                for line in fh:
+                    self.fine.setdefault(line[:2], []).append(line)
+        except Exception as exc:   # hors ligne, fichier abîmé : la province ou le pays suffisent, réessayé au passage suivant
+            self.log(f"  Petites localités indisponibles ({type(exc).__name__})")
+        return self.fine
+
+    def geocode_fine(self, place, iso, near=None):
+        """Petite localité nommée par l'IA. Plusieurs homonymes éloignés : on garde celle de la province citée (`near`),
+        sinon aucune."""
+        from .geo import haversine_km
+        rows = self._load_fine().get(iso) or []
+        if isinstance(rows, list):   # premier appel pour ce pays : lignes → {nom normalisé: [localités]}
+            idx = {}
+            for line in rows:
+                _, name, lat, lon, alts = line.rstrip("\n").split("\t")
+                for k in alts.split("|"):
+                    idx.setdefault(k, []).append((name, float(lat), float(lon)))
+            self.fine[iso] = rows = idx
+        found = rows.get(norm(place or "")) or []
+        if near:
+            found = sorted((f for f in found if haversine_km(near["lat"], near["lon"], f[1], f[2]) <= FINE_REGION_KM),
+                           key=lambda f: haversine_km(near["lat"], near["lon"], f[1], f[2]))
+        if not found:
+            return None
+        e = found[0]
+        if any(haversine_km(e[1], e[2], f[1], f[2]) > FINE_HOMONYM_KM for f in found[1:]):
+            return None
+        return {"place": e[0], "lat": e[1], "lon": e[2]}
 
     def _match(self, title, d, allow_capital_bare, prep_langs=False):
         t = norm(title)
@@ -2144,6 +2203,7 @@ def ai_location(ai, it, iso, cat, gaz, countries, log=None):
 
     1. le lieu nommé par l'IA, s'il est une ville connue de ce pays ;
     2. sinon une province du même nom (l'IA donne souvent « Balochistan », « North Kivu ») ;
+    2 bis. sinon une petite localité de ce nom, près de la province citée par le titre ou le résumé (v0.195) ;
     3. sinon une ville citée dans le titre, à condition qu'elle soit dans ce pays (jamais Albany pour l'Albanie) ;
     4. sinon le pays seul : refine_location cherche ensuite dans le chapeau puis les provinces.
     """
@@ -2158,6 +2218,12 @@ def ai_location(ai, it, iso, cat, gaz, countries, log=None):
         reg = admin1.find(place, iso, countries, log)
         if reg:
             return dict(reg, country=iso)
+        if gaz:
+            near = admin1.find(f"{it.get('title', '')} {it.get('snippet') or ''} {ai.get('summary_en') or ''}", iso, countries, log)
+            for name in dict.fromkeys([place, place.split(",")[0].strip()]):
+                small = gaz.geocode_fine(name, iso, near)
+                if small:
+                    return dict(loc, **small, precision="city", geo_from="localite")
     if gaz:
         k = gaz.locate(it["title"], iso, cat, it.get("lang", ""))
         if k and k.get("country") == iso and "lat" in k:
