@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.193 – Traductions longues : rattrapage relancé et étalé
+
+**Utilisateur.** Le rattrapage des traductions longues (guides pays, conseils officiels, titres des sources) était presque à l'arrêt : 3 à 6 textes par collecte pour près de 40 000 en attente. Il reprendra le 1er janvier, étalé sur une dizaine de jours, pour ne pas dépasser le budget de décembre. Les incidents, eux, sont déjà traduits à chaque collecte.
+
+**Développeur.** traduction.py : délai par étape (`t0` remis à zéro dans `run`), plafond quotidien `files_per_day_usd` et date de départ `files_from` pour l'étape des fichiers, appels à 150 s sans relance immédiate (une réponse trop longue est facturée quand même). Réglages dans settings.json, ai.translation.
+
 ## v0.192 – Pré-alertes : seuils par type de risque et bilan honnête
 
 **Utilisateur.** Pré-alertes plus justes, d'après la revue des 54 premières. Une « coupure » de courant n'est plus prise pour un « coup » d'État (cinq pré-alertes d'évacuation à tort). Un même incident raconté par deux médias ne compte plus deux fois. Le seuil dépend du type de risque : 5 pour l'évacuation et les grands départs ; pour les tempêtes et les crues, 4 en France et dans les pays de vos équipes, 4,5 ailleurs. L'onglet Bilan ne confirme plus une pré-alerte que si l'événement est arrivé après l'envoi et dans la zone annoncée ; il signale aussi les situations déjà en cours à l'envoi.
