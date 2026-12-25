@@ -57,6 +57,13 @@ min_severity, max_severity, scope: watch|abroad|all, desk, weight}`. Un indicate
 pré-alerte ; ≥ seuil / 2 : à surveiller. Faisceaux types : bouton du back-office (tempête, crue, neige et verglas,
 canicule, grands départs, grèves, crise à l'étranger), une famille de dossier par scénario.
 
+**Pré-alerte ou situation en cours (v0.194)** : `stageOf` compare les points des indices annoncés (prévisions) et des faits constatés ;
+si les faits pèsent plus, `stage = now` : objet « Situation en cours - … », titre du signal, page de preuves et onglet Anticipation.
+
+**Périmètres (v0.194, back-office, sans SQL)** : un impact vise un métier (`HAB`, `AUTO`…). Il s'applique au plateau qui porte ce code et
+à ceux dont c'est le métier (`settings.desk_alerts[id].trade`), si la zone touche leurs pays (`regions`, `countries` ; vide = partout).
+Un centre d'appels par pays = un plateau par pays (bouton « Dupliquer »). `settings.pattern_zones[code]` limite un scénario à des zones.
+
 **Seuils par type de risque (v0.192)**, planchers appliqués quel que soit le réglage (un réglage plus haut reste maître) : évacuation 5,
 grands départs 5, panne téléphonique 5 ; tempête et crue 4 dans les pays des équipes (`base_countries`), 4,5 ailleurs ; autres : 4.
 Origine, revue des 54 premières pré-alertes (21 au 25/12/2026) : 15 « panne téléphonique » sans objet (corrigées en v0.179), 11 de

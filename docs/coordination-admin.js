@@ -300,7 +300,7 @@
     const st = S.org.settings || {}, p = (st.desk_alerts || {})[id] || {};
     const legacy = (p.patterns || []).length + (p.sets || []).length;
     const pickN = (p.bundles || []).length + (p.families || []).length + (p.risks || []).length;
-    return { emails: p.emails || (st.desk_emails || {})[id] || [], regions: p.regions || [], countries: p.countries || [], lang: p.lang || '',
+    return { emails: p.emails || (st.desk_emails || {})[id] || [], regions: p.regions || [], countries: p.countries || [], lang: p.lang || '', trade: p.trade || '',
       mode: p.mode || (pickN || legacy ? 'pick' : 'auto'), bundles: p.bundles || [], families: p.families || [], risks: p.risks || [],
       impact: p.impact !== false, legacy, events: Object.assign({ on: false, min_sev: 3 }, p.events || {}) };
   }
@@ -342,12 +342,13 @@
     $('#body').innerHTML = `<div class="card"><div class="orgbar"><h2 style="margin:0">Plateaux et ce qu'ils reçoivent</h2><button class="btn primary" id="d-add">+ Ajouter un plateau</button></div>
       <p class="hint">Chaque plateau reçoit par e-mail les alertes qui le concernent : vous choisissez ses adresses, ses risques suivis (bundles, familles ou risques un par un, créés dans l'onglet Risques & bundles) et ses zones dans sa fenêtre de paramétrage. Un plateau n'est jamais supprimé, pour garder son historique : décochez « actif ».</p>
       ${S.desks.length ? `<div class="scroll"><table class="t"><thead><tr><th>Plateau</th><th>E-mails</th><th>Risques suivis</th><th>Zones</th><th>Capacité / 30 min</th><th>État</th><th></th></tr></thead><tbody>
-      ${S.desks.map(d => { const p = deskProfile(d.id); return `<tr><td><strong>${esc(d.code)}</strong> · ${esc(d.name)}</td>
+      ${S.desks.map(d => { const p = deskProfile(d.id); return `<tr><td><strong>${esc(d.code)}</strong> · ${esc(d.name)}${p.trade ? ` <span class="hint"><span>métier</span> ${esc(p.trade)}</span>` : ''}</td>
         <td>${p.emails.length ? `${p.emails.length} adresse(s)${p.lang === 'en' ? ' · EN' : ''}` : '<span class="hint">aucune</span>'}</td><td>${esc(risksTxt(p))}</td><td>${esc(zonesTxt(p))}</td>
         <td>${esc(d.base_capacity ?? '—')}</td><td>${d.active !== false ? 'actif' : '<span class="hint">inactif</span>'}</td>
-        <td><button class="btn small" data-edit="${esc(d.id)}">Paramétrer</button></td></tr>`; }).join('')}</tbody></table></div>`
+        <td class="nowrap"><button class="btn small" data-edit="${esc(d.id)}">Paramétrer</button> <button class="btn small" data-dup="${esc(d.id)}" data-tip="Créer un autre centre du même métier : mêmes risques et seuils, avec ses propres zones et adresses.">Dupliquer</button></td></tr>`; }).join('')}</tbody></table></div>`
       : '<p class="empty">Aucun plateau. Ajoutez-en un, ou chargez le paramétrage type (onglet Organisation & e-mails).</p>'}</div>`;
     $('#d-add').onclick = () => deskDialog(null);
+    $('#body').querySelectorAll('[data-dup]').forEach(b => { b.onclick = () => { const o = S.desks.find(d => d.id === b.dataset.dup); deskDialog({ active: true, thresholds: o.thresholds || {}, base_capacity: o.base_capacity }, o); }; });
     $('#body').querySelectorAll('[data-edit]').forEach(b => { b.onclick = () => deskDialog(S.desks.find(d => d.id === b.dataset.edit)); });
   }
   /* ------------------------------------------------ v0.134 : onglet Risques & bundles */
@@ -452,12 +453,16 @@
     return { dlg, close, err: m => { dlg.querySelector('[data-m]').innerHTML = `<div class="msg err">${esc(m)}</div>`; } };
   }
   const FOOT = (del) => `${del ? `<button type="button" class="btn bad" data-del style="margin-right:auto">${del}</button>` : ''}<button type="button" class="btn" data-close>Annuler</button><button class="btn primary" data-save>Enregistrer</button>`;
-  function deskDialog(d) {
+  // v0.194 : métiers connus = codes visés par les hausses des scénarios, plus les plateaux qui n'ont pas de métier
+  const trades = () => [...new Set([...S.patterns.flatMap(p => Object.keys(p.impacts || {})), ...S.desks.filter(x => !deskProfile(x.id).trade).map(x => x.code)])].sort();
+  function deskDialog(d, from) {
     d = d || { active: true, thresholds: {} };
-    const p = d.id ? deskProfile(d.id) : deskProfile('__new__'), t = d.thresholds || {}, auto = p.mode !== 'pick';
+    const p = from ? Object.assign(deskProfile(from.id), { regions: [], countries: [], emails: [], trade: deskProfile(from.id).trade || from.code }) : d.id ? deskProfile(d.id) : deskProfile('__new__'), t = d.thresholds || {}, auto = p.mode !== 'pick';
     const { dlg, close, err } = openDialog('f-desk', d.id ? `Plateau ${esc(d.code)}` : 'Nouveau plateau', `
         <div class="grid2"><label class="f">Nom du plateau<input class="i" id="dk-name" required maxlength="80" value="${esc(d.name || '')}" placeholder="Ex. Habitation Sud-Ouest"></label>
           <label class="f">Code (2 à 12 caractères)<input class="i" id="dk-code" required maxlength="12" pattern="[A-Za-z0-9_\\-]{2,12}" value="${esc(d.code || '')}" placeholder="HAB"></label></div>
+        <label class="f">Métier du plateau<select class="i" id="dk-trade"><option value="">Son propre code</option>${trades().filter(c => c !== d.code).map(c => `<option value="${esc(c)}" ${p.trade === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
+        <p class="hint" style="margin:0">Pour un centre d'appels par pays : créez un plateau par centre (HAB-ES, HAB-IT…), donnez-leur le même métier (HAB) et leurs propres zones. Chacun reprend les hausses prévues pour ce métier, seulement quand la zone touchée est dans son périmètre.</p>
         <label class="desks"><input type="checkbox" id="dk-active" ${d.active !== false ? 'checked' : ''}> Plateau actif</label>
         <h3>Qui reçoit les alertes</h3>
         <div class="dk-mails"><label class="f">Adresses e-mail (une par ligne)<textarea class="i" id="dk-mails" rows="3" placeholder="plateau@exemple.fr">${esc(p.emails.join('\n'))}</textarea></label>
@@ -508,6 +513,7 @@
       const prof = Object.assign({}, old, pk, { emails: list, mode, impact: mode === 'pick' ? dlg.querySelector('#dk-impact').checked : true,
         events: { on: mode === 'pick' && dlg.querySelector('#dk-ev').checked, min_sev: +dlg.querySelector('#dk-evsev').value },   // v0.135
         regions: zonesChecked(dlg, 'dk-zones').regions, countries: zonesChecked(dlg, 'dk-zones').countries, patterns: [], sets: [] });   // anciens choix par scénario remplacés
+      delete prof.trade; if (dlg.querySelector('#dk-trade').value) prof.trade = dlg.querySelector('#dk-trade').value;
       delete prof.lang; if (dlg.querySelector('#dk-lang').value) prof.lang = dlg.querySelector('#dk-lang').value;
       const btn = dlg.querySelector('[data-save]'); btn.disabled = true;
       try {
@@ -667,6 +673,9 @@
       <td><input class="i code" data-k="desk" maxlength="12" value="${esc(x.desk || '')}" placeholder="HAB" aria-label="Plateau (hausse)"></td>
       <td><input class="i num" data-k="weight" type="number" min="0.5" step="0.5" value="${esc(x.weight ?? 1)}" aria-label="Poids"></td>
       <td><button type="button" class="btn small" data-rm-ind>✕</button></td></tr>`;
+    // une case par métier : les plateaux rattachés à un métier suivent sa hausse, sauf s'ils ont déjà la leur
+    const impactCodes = p => [...new Set([...S.desks.filter(d => d.active && (!deskProfile(d.id).trade || (p.impacts || {})[d.code] != null)).map(d => d.code), ...S.desks.filter(d => d.active).map(d => deskProfile(d.id).trade).filter(Boolean)])];
+    const pz = code => ((S.org.settings || {}).pattern_zones || {})[code] || {};
     const card = p => `<div class="card" data-p="${esc(p.id || '')}"><div class="grid2">
         <label class="f">Nom<input class="i" data-f="name" required maxlength="120" value="${esc(p.name || '')}"></label>
         <label class="f">Code<input class="i" data-f="code" required maxlength="16" value="${esc(p.code || '')}"></label>
@@ -675,7 +684,9 @@
           <label class="f" style="flex:1">Seuil de pré-alerte<input class="i" data-f="threshold" type="number" min="0.5" step="0.5" value="${esc(p.threshold ?? 4)}"></label>
           <label class="desks" style="margin-top:18px"><input type="checkbox" data-f="active" ${p.active !== false ? 'checked' : ''}> actif</label></div></div>
       <label class="f">Effet du scénario<select class="i" data-f="effect"><option value="demande" ${p.effect !== 'capacite' ? 'selected' : ''}>Hausse de la demande (afflux d'appels)</option><option value="capacite" ${p.effect === 'capacite' ? 'selected' : ''}>Baisse de nos moyens (capacité réduite)</option></select></label>
-      <h3>${p.effect === 'capacite' ? 'Baisse de capacité par plateau (%)' : 'Hausse attendue par plateau (%)'}</h3><div class="row">${S.desks.filter(d => d.active).map(d => `<label class="f" style="margin:0">${esc(d.code)}<input class="i num" data-impact="${esc(d.code)}" type="number" min="0" max="500" value="${esc((p.impacts || {})[d.code] ?? '')}"></label>`).join('')}</div>
+      <h3>${p.effect === 'capacite' ? 'Baisse de capacité par plateau (%)' : 'Hausse attendue par plateau (%)'}</h3><div class="row">${impactCodes(p).map(c => `<label class="f" style="margin:0">${esc(c)}<input class="i num" data-impact="${esc(c)}" type="number" min="0" max="500" value="${esc((p.impacts || {})[c] ?? '')}"></label>`).join('')}</div>
+      <h3>Zones où ce scénario s'applique</h3>${multiZones('pz-' + (p.id || 'new'), 'Régions puis pays', pz(p.code).regions || [], pz(p.code).countries || [])}
+      <p class="hint" style="margin:4px 0 0">Aucune zone : partout. Sinon, seuls les indices situés dans ces pays comptent. Exemple : tempête limitée à la France tant que vos plateaux Habitation et Auto ne couvrent qu'elle.</p>
       <h3>Indicateurs faibles</h3><div class="scroll"><table class="t ed"><thead><tr><th>Indicateur</th><th>Source</th><th>Nature</th><th>Catégories</th><th>Mots</th><th>Grav. min.</th><th>Grav. max.</th><th>Zone</th><th>Plateau</th><th>Poids</th><th></th></tr></thead>
       <tbody>${(p.indicators || []).map(indRow).join('')}</tbody></table></div>
       <div class="row" style="margin-top:8px"><button type="button" class="btn small" data-add-ind>+ Indicateur</button><span class="sp" style="flex:1"></span>
@@ -693,6 +704,7 @@
         <div id="h-prev"></div></div>
       <datalist id="fam-dl">${((S.org.settings || {}).families || []).map(f => `<option value="${esc(f)}">`).join('')}</datalist>
       ${S.patterns.map(card).join('')}${card({ indicators: [{ label: '', source: 'event', kind: 'prevision', weight: 1 }] })}`;
+    [...S.patterns, {}].forEach(p => bindZones(el, 'pz-' + (p.id || 'new'), 'Partout'));
     $('#h-check').onclick = () => {
       const codes = new Set(S.desks.map(d => d.code.toUpperCase())), fams = new Set([...S.patterns.map(p => p.family), ...(((S.org.settings || {}).families) || [])].filter(Boolean));
       const rows = $('#h-txt').value.replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^debut/i.test(l)).map((l, i) => {
@@ -737,7 +749,12 @@
         window_h: num(f('window_h').value, 48), threshold: num(f('threshold').value, 4), indicators, impacts, updated_at: new Date().toISOString() };
       if (!body.name || !body.code) return msg('Nom et code obligatoires.');
       if (!indicators.length) return msg('Au moins un indicateur.');
-      act(b, () => id ? A.rest(`ops_patterns?id=eq.${q(id)}`, { method: 'PATCH', body }) : A.rest('ops_patterns', { method: 'POST', body: Object.assign({ org_id: S.org.id }, body) }), 'Scénario enregistré.');
+      const zs = zonesChecked(box, 'pz-' + (id || 'new')), all = Object.assign({}, (S.org.settings || {}).pattern_zones || {});
+      if (zs.regions.length + zs.countries.length) all[body.code] = zs; else delete all[body.code];
+      act(b, async () => {
+        await (id ? A.rest(`ops_patterns?id=eq.${q(id)}`, { method: 'PATCH', body }) : A.rest('ops_patterns', { method: 'POST', body: Object.assign({ org_id: S.org.id }, body) }));
+        await saveSettings(Object.assign({}, S.org.settings || {}, { pattern_zones: all }));
+      }, 'Scénario enregistré.');
     };
   }
 

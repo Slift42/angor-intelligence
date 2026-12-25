@@ -155,7 +155,8 @@ def fresh(r):
     if not zones:
         return []
     out = [z for z in zones if not z.get("open")]
-    return [{**r, **{k: z.get(k) for k in ("score", "level", "from", "until", "chain", "hits")}, "threshold": z.get("threshold") or r.get("threshold"), "zones": [z],
+    return [{**r, **{k: z.get(k) for k in ("score", "level", "from", "until", "chain", "hits")}, "threshold": z.get("threshold") or r.get("threshold"),
+              "stage": z.get("stage") or r.get("stage") or "pre", "impacts": r["impacts"] if z.get("impacts") is None else z["impacts"], "zones": [z],
              "countries": z.get("countries") or [], "unlocated": not z.get("countries")}
             for z in out[:MAX_ZONES]]
 
@@ -171,14 +172,15 @@ def signal_body(org_id, r):
     top = sorted([i for i in r["impacts"] if i.get("peak") is not None], key=lambda i: -(i.get("gap") or -10**9)) or r["impacts"]
     top = top[0] if top else None
     sign = "−" if capa else "+"
-    head = "Baisse de capacité attendue" if capa else "Pic attendu"
+    now_ = r.get("stage") == "now"   # v0.194 : la situation a déjà commencé
+    head = ("Situation en cours" if now_ else "Baisse de capacité attendue" if capa else "Pic attendu")
     r = focus(r)
     area = _area(r, "fr")
     title = f"{head} : {r['name']}" + (f" · {area}" if area else "") + (f" · {top['desk']} {sign}{round(top['uplift'])} %" if top else "")
     return {"org_id": org_id, "source": f"Anticipation · {r['code']}", "nature": "prevision", "status": "watch",
             "expected_at": r["from"], "family": r.get("family"), "dimension": "capacite" if capa else "demande",
             "desk_id": top["desk_id"] if top else None, "title": title[:300],
-            "evidence": {"pattern": r["code"], "until": r.get("until"), "window_h": r.get("window_h"), "score": r["score"], "threshold": r["threshold"], "level": r["level"], "auto": True,
+            "evidence": {"pattern": r["code"], "until": r.get("until"), "window_h": r.get("window_h"), "score": r["score"], "threshold": r["threshold"], "level": r["level"], "stage": r.get("stage") or "pre", "auto": True,
                          "countries": r.get("countries") or [],
                          "zones": [{k: z.get(k) for k in ("country", "countries", "lat", "lon", "score")} for z in r.get("zones") or []],
                          "effect": r["effect"], "indicators": [{**h, "items": [_named(x) for x in h.get("items") or []]} for h in r["hits"]], "chain": r.get("chain"),
@@ -190,7 +192,7 @@ def signal_body(org_id, r):
 # Les textes fixes sont traduits ici ; noms de faisceaux et libellés d'indicateurs par le dictionnaire des pages
 # (tools/i18n_en.json, le même que le site) ; titres d'articles, noms de plateaux et de leviers : tels quels (données).
 TXT = {
-    "fr": {"pre": "⚠️ Pré-alerte · {org}", "capa": " (baisse de nos moyens)",
+    "fr": {"pre": "⚠️ Pré-alerte · {org}", "now": "🔴 Situation en cours · {org} : elle a déjà commencé, l'effet sur les plateaux peut suivre", "capa": " (baisse de nos moyens)",
            "from": "À partir du {d:%d/%m à %H:%M} (heure de Paris) · indices {s:g} / {t:g}", "clues": "Indices :",
            "why": "Pourquoi :", "impact": "Impact estimé :", "gap": ", manque ≈ {g} appels / 30 min", "covered": ", couvert",
            "imp": "• {desk} {sign}{up} % : {what} ≈ {peak} pour {cap}{gap}{lev}", "demand": "demande", "peak": "pic",
@@ -223,7 +225,7 @@ TXT = {
            "basis": {"param": "hypothèse du scénario, pas une mesure", "learned": "appris de vos retours", "chain": "chaîne de risque"},
            "noimp": "Aucun plateau rattaché à ce scénario : à paramétrer dans les Réglages.",
            "open": "Ouvrir dans Angor", "method": "Comprendre la méthode", "open_t": "Dans Angor : {url}", "method_t": "Méthode : {url}"},
-    "en": {"pre": "⚠️ Pre-alert · {org}", "capa": " (drop in our capacity)",
+    "en": {"pre": "⚠️ Pre-alert · {org}", "now": "🔴 Ongoing situation · {org}: it has already started, the effect on desks may follow", "capa": " (drop in our capacity)",
            "from": "From {d:%d/%m at %H:%M} (Paris time) · clues {s:g} / {t:g}", "clues": "Clues:",
            "why": "Why:", "impact": "Estimated impact:", "gap": ", shortfall ≈ {g} calls / 30 min", "covered": ", covered",
            "imp": "• {desk} {sign}{up} %: {what} ≈ {peak} for {cap}{gap}{lev}", "demand": "demand", "peak": "peak",
@@ -427,7 +429,7 @@ def message(org, r, lang="fr", links=True):
     """Texte de la pré-alerte (e-mail, Telegram) : court, sans donnée personnelle ; v0.167 : observé → anticipé →
     impacts estimés, puis les liens vers Angor et vers la méthode."""
     T, tr = TXT[lang], (to_en if lang == "en" else (lambda x: x))
-    lines = [T["pre"].format(org=org["name"]), tr(r["name"]) + (T["capa"] if r["effect"] == "capacite" else "")]
+    lines = [_lead(T, r, org), tr(r["name"]) + (T["capa"] if r["effect"] == "capacite" else "")]
     for title, body in sections(org, r, lang):
         lines += ["", title] + [f"{x}\n     {x.url}" if links and getattr(x, "url", None) else str(x) for x in body]
     lines += ["", T["proof_t"].format(url=proof_url(r, lang)), T["open_t"].format(url=f"{SITE}/coordination.html#antic"), T["method_t"].format(url=method_url(lang))]
@@ -513,7 +515,7 @@ def desk_profile(st, desk_id):
     zones |= {str(c).upper() for c in p.get("countries") or [] if re.fullmatch(r"[A-Za-z]{2}", str(c))}
     ev = p.get("events") or {}
     impact = bool(p["impact"]) if "impact" in p else "mode" in p   # choix d'avant la v0.134 : seulement les scénarios choisis
-    return {"emails": emails, "mode": mode, "risks": risks, "impact": impact, "patterns": patterns,
+    return {"emails": emails, "mode": mode, "risks": risks, "impact": impact, "patterns": patterns, "trade": str(p.get("trade") or "").strip().upper()[:12],   # v0.194 : métier
             "countries": sorted(zones), "events": {"on": bool(ev.get("on")), "min_sev": int(ev.get("min_sev") or 3)}}
 
 
@@ -533,7 +535,21 @@ def effective_watch(st, desks):
         for c in desk_profile(st, d["id"])["countries"]:
             if c not in out:
                 out.append(c)
+    for code in st.get("pattern_zones") or {}:   # v0.194 : pays des scénarios limités à des zones
+        out += [c for c in pattern_zones(st, code) if c not in out]
     return out
+
+
+def pattern_zones(st, code):
+    """v0.194 : pays où un scénario s'applique (settings.pattern_zones[code] = {regions, countries}) ; vide = partout."""
+    z = (st.get("pattern_zones") or {}).get(code) or {}
+    out = {c for r in z.get("regions") or [] for c in region_countries().get(r, [])}
+    return sorted(out | {str(c).upper() for c in z.get("countries") or [] if re.fullmatch(r"[A-Za-z]{2}", str(c))})
+
+
+def scoped_desks(st, desks):
+    """Plateaux tels que le moteur les lit : avec leur métier et leurs pays (v0.194)."""
+    return [{**d, **{k: desk_profile(st, d["id"])[k] for k in ("trade", "countries")}} for d in desks or []]
 
 
 def desk_wants(prof, r, desk_id):
@@ -599,7 +615,7 @@ def email_content_full(org, r, list_name, token, test=False, lang="fr", with_map
     lang = "en" if lang == "en" else "fr"
     main = test_message(org, list_name, lang) if test else message(org, r, lang)
     from . import mail_style as M
-    subject = T["t_subject"] if test else M.subject("pre", to_en(r["name"]) if lang == "en" else r["name"], T["lvl_s"][_intensity(r)], _headline(r, lang), lang)
+    subject = T["t_subject"] if test else M.subject("now" if r.get("stage") == "now" else "pre", to_en(r["name"]) if lang == "en" else r["name"], T["lvl_s"][_intensity(r)], _headline(r, lang), lang)
     # v0.153 : charte ; v0.155 : bloc de retour commun (réponses, note 1-10, commentaire)
     fb_text, fb_html = M.feedback(token, lang, T["verdicts"], SITE, list_name) if token else ("", "")
     text = main + ("\n\n" + fb_text if fb_text else "") + "\n\n" + T["legal"]
@@ -612,7 +628,7 @@ def email_content_full(org, r, list_name, token, test=False, lang="fr", with_map
             png = minimap.render_zone(r, lang)
         body = prealert_html(org, r, lang, with_map=bool(png))
     inner = f'{body}{fb_html}<p style="{M.SMALL};margin-top:14px">{escape(T["legal"])}</p>'
-    kicker = ("Essai" if lang == "fr" else "Test") if test else ("Pré-alerte" if lang == "fr" else "Pre-alert")
+    kicker = ("Essai" if lang == "fr" else "Test") if test else M.KINDS[lang]["now" if r.get("stage") == "now" else "pre"]
     html_doc = M.shell(inner, lang, kicker)
     return subject, text, html_doc, ([(M.MAP_CID, png)] if png else [])
 
@@ -621,12 +637,17 @@ ZONE_ALT = {"fr": "Carte : zone de la pré-alerte, indices localisés et leur ra
             "en": "Map: pre-alert area, located clues and their radius"}
 
 
+def _lead(T, r, org):
+    """Première ligne : pré-alerte, ou situation déjà commencée (v0.194)."""
+    return T["now" if r.get("stage") == "now" else "pre"].format(org=org["name"])
+
+
 def prealert_html(org, r, lang="fr", with_map=False):
     """Corps HTML de la pré-alerte (v0.167) : trois blocs numérotés, puis « Ouvrir dans Angor » et « Comprendre la méthode »."""
     from . import mail_style as M
     T, tr = TXT[lang], (to_en if lang == "en" else (lambda x: x))
     cols = ("#2F5D62", "#C8452C", "#14171C")   # observé (sarcelle), anticipé (vermillon), impacts (encre)
-    out = [f'<p style="{M.SMALL};margin:0 0 6px">{escape(T["pre"].format(org=org["name"]))}</p>',
+    out = [f'<p style="{M.SMALL};margin:0 0 6px">{escape(_lead(T, r, org))}</p>',
            f'<h1 style="{M.H1};margin:0 0 14px">{escape(tr(r["name"]) + (T["capa"] if r["effect"] == "capacite" else ""))}</h1>']
     for k, (title, body) in enumerate(sections(org, r, lang)):
         def cell(ln):
@@ -885,7 +906,8 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
             except Exception:
                 measured = []
             results = evaluate({"now": _iso(now), "data": data, "calendar": cal, "watch": effective_watch(st, desks),
-                                "signals": signals, "desks": desks, "kpi": kpi, "patterns": patterns, "learned": learned, "measured": measured,
+                                "signals": signals, "desks": scoped_desks(st, desks), "kpi": kpi,
+                                "patterns": [{**p, "zones": pattern_zones(st, p["code"])} for p in patterns], "learned": learned, "measured": measured,
                                 "levers": levers, "chains": chains, "base": st.get("base_countries") or []}, node=node)
         except Exception as exc:
             log(f"  Coordination « {org['name']} » : évaluation impossible ({type(exc).__name__}: {redact(str(exc))[:160]})")

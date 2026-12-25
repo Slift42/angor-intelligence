@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.194 – Situation en cours, périmètres par plateau et par scénario
+
+**Utilisateur.** Les e-mails distinguent deux cas : « Pré-alerte » quand quelque chose est annoncé, « Situation en cours » quand elle a déjà commencé. Le périmètre se règle au back-office : chaque plateau a un métier et ses propres zones (bouton « Dupliquer » pour créer un centre par pays), et chaque scénario peut être limité à des pays ou régions. Un plateau n'est plus annoncé en hausse pour une zone qu'il ne couvre pas. Le rattrapage des traductions longues démarre maintenant.
+
+**Développeur.** Moteur : `stageOf`, `pattern.zones`, `projection` par zone et par métier (`trade`, `countries`), `z.stage` et `z.impacts` transmis par anticipation_eval.js. Robot : `pattern_zones`, `scoped_desks`, `fresh` reprend l'étape et les impacts de la zone, objet « now » dans mail_style.KINDS. Back-office : champ métier, duplication, zones par scénario ; aucun SQL (settings de l'organisation). Tests : test_perimetres_v0194.py, parcours « périmètres au back-office » dans tests/e2e/usage.mjs. Réglage ai.translation : 0,30 $ par jour, sans date de départ.
+
 ## v0.193 – Traductions longues : rattrapage relancé et étalé
 
 **Utilisateur.** Le rattrapage des traductions longues (guides pays, conseils officiels, titres des sources) était presque à l'arrêt : 3 à 6 textes par collecte pour près de 40 000 en attente. Il reprendra le 1er janvier, étalé sur une dizaine de jours, pour ne pas dépasser le budget de décembre. Les incidents, eux, sont déjà traduits à chaque collecte.

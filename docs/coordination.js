@@ -149,8 +149,12 @@
       (p.regions || []).forEach(r => ((regs.find(x => x.id === r) || {}).countries || []).forEach(add));
       (p.countries || []).map(c => String(c).toUpperCase()).forEach(add);
     }
+    Object.keys(st.pattern_zones || {}).forEach(k => zonesOf(st.pattern_zones[k]).forEach(add));
     return out;
   }
+  // v0.194 : pays d'un choix {regions, countries} ; métier et pays des plateaux, zones des scénarios (comme veille/coordination.py)
+  const zonesOf = z => [...new Set([...((z || {}).regions || []).flatMap(r => (((window.AngorZones || {}).regions || []).find(x => x.id === r) || {}).countries || []), ...((z || {}).countries || []).map(c => String(c).toUpperCase())])];
+  const scopedDesks = () => S.desks.filter(d => d.active).map(d => { const p = (settings().desk_alerts || {})[d.id] || {}; return Object.assign({}, d, { trade: p.trade || '', countries: zonesOf(p) }); });
   function anticIndices() {
     const st = settings();
     return window.AngorAnticipation.indices({ data: window.VS_DATA || {}, calendar: window.VS_CALENDAR || {}, watch: effectiveWatch(st),
@@ -164,8 +168,8 @@
   async function renderAntic() {
     if (!window.AngorAnticipation) { $('#body').innerHTML = '<div class="card"><p>Module d\'anticipation absent.</p></div>'; return; }
     if (AN.loaded !== S.org.id) { $('#body').innerHTML = '<div class="card"><p class="hint">Calcul des scénarios…</p></div>'; try { await loadAntic(); } catch (e) { msg(e.message); } }
-    const xs = anticIndices(), opts = { desks: S.desks.filter(d => d.active), kpi: AN.kpi, learned: AN.learned, levers: AN.levers, base: settings().base_countries || [] };
-    const res = AN.patterns.map(p => window.AngorAnticipation.evaluate(p, xs, opts)).sort((a, b) => (b.score / b.threshold) - (a.score / a.threshold));
+    const xs = anticIndices(), opts = { desks: scopedDesks(), kpi: AN.kpi, learned: AN.learned, levers: AN.levers, base: settings().base_countries || [] };
+    const res = AN.patterns.map(p => window.AngorAnticipation.evaluate(Object.assign({}, p, { zones: zonesOf((settings().pattern_zones || {})[p.code]) }), xs, opts)).sort((a, b) => (b.score / b.threshold) - (a.score / a.threshold));
     // un signal d'anticipation par zone et par scénario, ou par famille (même scénario : scénario type et scénario composé)
     // v0.173 : un signal ouvert ne couvre que sa zone (300 km, ou le pays) ; zone encore à annoncer, sinon le signal qui couvre
     const status = r => {
@@ -177,7 +181,7 @@
     const prev = xs.filter(x => x.kind === 'prevision' && x.at >= Date.now() - 24 * 3600000).sort((a, b) => a.at - b.at), done = xs.filter(x => x.kind === 'fait').sort((a, b) => b.at - a.at);
     const limited = window.AngorVault && window.AngorVault.mode === 'guest';
     const card = r => {
-      const p = r.pattern, [lab, col] = LEVEL[r.level], tk = status(r).signal, pct = Math.min(100, Math.round(r.score / r.threshold * 100)), capa = p.effect === 'capacite';
+      const p = r.pattern, [lab, col] = r.level === 'alert' && r.stage === 'now' ? ['Situation en cours', 'E'] : LEVEL[r.level], tk = status(r).signal, pct = Math.min(100, Math.round(r.score / r.threshold * 100)), capa = p.effect === 'capacite';
       return `<div class="card"${r.level === 'alert' ? ' style="border-color:var(--bad)"' : ''}><div class="orgbar"><div><span class="state ${col}">${esc(lab)}</span> <strong>${esc(p.name)}</strong>
           <div class="meta">${r.composed ? '<strong>composé</strong> (chaîne de risque) · ' : ''}${capa ? '<strong>baisse de nos moyens</strong> · ' : ''}${esc(p.family || '')} · score ${fmtN(r.score)} <span>(seuil de déclenchement : ${fmtN(r.threshold)})</span>${r.level !== 'calm' ? ` · pic attendu ${r.from > Date.now() + 3600000 ? 'à partir de ' + hm(r.from) : 'dès maintenant'}, jusqu'à ${hm(r.until)}` : ''}</div></div>
           ${r.level !== 'calm' && S.rank >= 3 ? (tk ? `<span class="meta">signal créé ${hm(tk.created_at)}</span>` : `<button class="btn small ${r.level === 'alert' ? 'ok' : ''}" data-anticipate="${esc(p.code)}">Créer un signal d'anticipation</button>`) : ''}</div>
@@ -203,7 +207,7 @@
       const r0 = res.find(x => x.pattern.code === b.dataset.anticipate); if (!r0) return;
       const z0 = status(r0).zone || r0.zones[0], r = Object.assign({}, r0, z0, { pattern: r0.pattern, zones: [z0] }), zname = z0.country ? ' · ' + zoneName(z0).replace(/ \([^)]*\)$/, '') : '';   // la zone pas encore annoncée
       const top = r.impacts.filter(i => i.peak != null).sort((a, c) => (c.gap || -1e9) - (a.gap || -1e9))[0] || r.impacts[0];
-      const evidence = { pattern: r.pattern.code, until: new Date(r.until).toISOString(), window_h: r.pattern.window_h || 48, score: r.score, threshold: r.threshold, level: r.level,
+      const evidence = { pattern: r.pattern.code, until: new Date(r.until).toISOString(), window_h: r.pattern.window_h || 48, score: r.score, threshold: r.threshold, level: r.level, stage: r.stage || 'pre',
         countries: [...new Set(r.zones.flatMap(z => z.countries))].sort(), zones: r.zones.slice(0, 20).map(z => ({ country: z.country, countries: z.countries, lat: z.lat, lon: z.lon, score: z.score })),
         indicators: r.hits.map(h => ({ label: h.label, weight: h.weight, force: h.force, points: h.points, n: h.n, items: h.items.map(x => Object.assign({ kind: x.kind, source: x.source, label: String(x.label_fr || x.label).slice(0, 200), label_fr: x.label_fr ? String(x.label_fr).slice(0, 200) : null, label_en: x.label_en ? String(x.label_en).slice(0, 200) : null, summary_en: x.summary_en ? String(x.summary_en).slice(0, 260) : null, at: new Date(x.at).toISOString(), origin: x.origin, ref: x.ref || null, url: x.url || null,
           place: x.place || null, country: x.country || null, severity: x.severity || null, admiralty: x.admiralty || null, outlets: (x.outlets || []).slice(0, 4), summary: x.summary_fr || x.summary ? String(x.summary_fr || x.summary).slice(0, 260) : null,
@@ -212,7 +216,7 @@
         effect: r.pattern.effect || 'demande', impacts: r.impacts.map(i => ({ desk: i.desk.code, uplift: i.uplift, learned: i.learned, from_chain: i.from_chain, peak: i.peak, capacity: i.capacity, gap: i.gap })) };
       act(b, () => A.rest('ops_signals', { method: 'POST', body: { org_id: S.org.id, source: 'Anticipation · ' + r.pattern.code, nature: 'prevision', status: 'watch',
         expected_at: new Date(r.from).toISOString(), family: r.pattern.family || null, dimension: r.pattern.effect === 'capacite' ? 'capacite' : 'demande', desk_id: top ? top.desk.id : null, evidence,
-        title: (r.pattern.effect === 'capacite' ? `Baisse de capacité attendue : ${r.pattern.name}${zname}${top ? ` · ${top.desk.code} −${Math.round(top.uplift)} %` : ''}` : `Pic attendu : ${r.pattern.name}${zname}${top ? ` · ${top.desk.code} +${Math.round(top.uplift)} %` : ''}`).slice(0, 300) } }),
+        title: (r.stage === 'now' ? `Situation en cours : ${r.pattern.name}${zname}${top ? ` · ${top.desk.code} ${r.pattern.effect === 'capacite' ? '−' : '+'}${Math.round(top.uplift)} %` : ''}` : r.pattern.effect === 'capacite' ? `Baisse de capacité attendue : ${r.pattern.name}${zname}${top ? ` · ${top.desk.code} −${Math.round(top.uplift)} %` : ''}` : `Pic attendu : ${r.pattern.name}${zname}${top ? ` · ${top.desk.code} +${Math.round(top.uplift)} %` : ''}`).slice(0, 300) } }),
         'Signal d\'anticipation créé (état B, surveillance) : à qualifier dans l\'onglet Signaux, éventuellement en dossier préventif.');
     };
   }

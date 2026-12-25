@@ -54,7 +54,7 @@ def _st(**alerts):
 
 def test_profil_par_defaut_et_ancien_reglage():
     st = {"desk_emails": {"d1": ["hab@exemple.fr", "pasbon"]}}
-    assert coordination.desk_profile(st, "d1") == {"emails": ["hab@exemple.fr"], "mode": "auto", "risks": [], "impact": False,
+    assert coordination.desk_profile(st, "d1") == {"emails": ["hab@exemple.fr"], "mode": "auto", "risks": [], "impact": False, "trade": "",
                                                     "patterns": [], "countries": [], "events": {"on": False, "min_sev": 3}}
     p = coordination.desk_profile(_st(d1={"emails": ["a@x.fr"], "regions": ["bal"], "countries": ["ma", "XXX"]}), "d1")
     assert "MA" in p["countries"] and "RS" in p["countries"] and "XXX" not in p["countries"]
