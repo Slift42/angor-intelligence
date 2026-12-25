@@ -271,14 +271,15 @@
         hits.push({ i, label: ind.label, weight, force: Math.round(force * 100) / 100, points: Math.round(weight * force * 10) / 10, n: items.length,
           items: items.slice(0, 5), more: Math.max(0, items.length - 5), all: items });
       });
-      // v0.192 : un fait ne rapporte ses points qu'une fois, à l'indice où il pèse le plus. Un indice qui ne fait que répéter les
-      // faits déjà comptés (même article dans la carte et dans le fil, même incident vu par deux médias) est retiré.
-      const counted = [];
-      for (const h of hits.slice().sort((a, b) => b.points - a.points)) {
-        const own = h.all.slice(0, 40).filter(x => placeless(x) || !counted.some(y => sameFact(x, y)));
-        if (own.length || !counted.length) counted.push(...h.all.slice(0, 40)); else hits.splice(hits.indexOf(h), 1);
-        delete h.all;
+      // v0.192 : chaque indice doit reposer sur un fait qui lui est propre (couplage : les plus forts d'abord). Un indice qui ne fait
+      // que répéter le fait d'un autre (même article dans la carte et dans le fil, même incident vu par deux médias) est retiré.
+      if (hits.length > 1) {
+        const reps = [], taken = {}, idOf = x => { let k = reps.findIndex(y => sameFact(x, y)); if (k < 0) k = reps.push(x) - 1; return k; };
+        const facts = new Map(hits.map(h => [h, [...new Set(h.all.slice(0, 12).map(idOf))]]));
+        const claim = (h, seen) => facts.get(h).some(f => { if (seen.has(f)) return false; seen.add(f); if (!taken[f] || claim(taken[f], seen)) { taken[f] = h; return true; } return false; });
+        for (const h of hits.slice().sort((a, b) => b.points - a.points)) if (!claim(h, new Set())) hits.splice(hits.indexOf(h), 1);
       }
+      hits.forEach(h => { delete h.all; });
       const s = Math.round(hits.reduce((a, h) => a + h.points, 0) * 10) / 10;
       const enough = s >= thr && (hits.length > 1 && independent(found.map(m => m.filter(x => inZone(z, x))).filter(m => m.length))) || (hits.length === 1 && hits[0].weight >= thr);
       // tient-elle par des indices localisés (au moins deux, ou le seul qu'elle ait) ?

@@ -45,6 +45,15 @@ def test_meme_incident_compte_une_fois():
 
 
 @node
+def test_manifestation_massive_puis_heurts_compte_deux_fois():
+    """L'indice large voit les deux faits, l'indice précis un seul : les deux comptent (sinon une émeute passerait inaperçue)."""
+    m = ev("m", "unrest", "GE", 41.7, 44.8, sev=3, title="Cent mille personnes défilent à Tbilissi contre le gouvernement")
+    h = ev("h", "unrest", "GE", 41.7, 44.8, sev=3, title="Heurts et barricades devant le parlement géorgien, dix policiers blessés")
+    large, precis = {**GRAVE, "categories": ["unrest"], "weight": 2}, {**GRAVE, "categories": ["unrest"], "words": ["heurts"], "weight": 2, "label": "Heurts"}
+    assert run("X", [m, h], [large, precis])["level"] == "alert" and run("X", [h], [large, precis])["level"] != "alert"
+
+
+@node
 def test_meme_article_dans_la_carte_et_dans_le_fil():
     a = ev("a", "infrastructure", "AR", -26.8, -65.2, title="Coupure à Tucumán", url="https://e.org/x")
     ind = {"label": "Panne", "source": "event", "kind": "any", "scope": "all", "categories": ["infrastructure"], "weight": 3.5}
