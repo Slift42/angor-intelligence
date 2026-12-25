@@ -158,7 +158,7 @@
     const f = c.fiabilite, a = c.apprentissage;
     if (!f && !a) return '<p class="meta">Fiabilité : en cours de mesure (prévisions confrontées aux incidents constatés).</p>';
     const pct = x => x == null ? '—' : `${Math.round(x * 100)} %`;
-    return `<p class="meta">${f ? `Fiabilité sur 60 jours : <b>${f.pre_ok}/${f.pre}</b> pré-alertes confirmées par des incidents (${pct(f.precision)}), ${f.manques} incident(s) non anticipé(s)${f.competence != null ? `, compétence ${f.competence > 0 ? '+' : ''}${f.competence}` : ''}${f.non_verifiables ? `, ${f.non_verifiables} non vérifiable(s)` : ''}${f.validee ? ' · <b>validée par les faits</b>' : ''}` : ''}${a ? ` · seuils ajustés le ${esc(a.dernier.date)} (pré-alerte ${esc(a.niveaux.prealerte)}) : ${esc(a.dernier.raison)}` : ''}</p>`;
+    return `<p class="meta">${f ? `Fiabilité sur 60 jours : <b>${f.pre_ok}/${f.pre}</b> pré-alertes confirmées par des incidents (${pct(f.precision)}), ${f.manques} incident(s) non anticipé(s)${f.competence != null ? `, compétence ${f.competence > 0 ? '+' : ''}${f.competence}` : ''}${f.non_verifiables ? `, ${f.non_verifiables} non vérifiable(s)` : ''}${f.validee ? ' · <b>validée par les faits</b>' : ''}${f.non_confirmee ? ' · <b>pas encore confirmée par les faits : elle ne déclenche plus de pré-alerte par e-mail</b>' : ''}` : ''}${a ? ` · seuils ajustés le ${esc(a.dernier.date)} (pré-alerte ${esc(a.niveaux.prealerte)}) : ${esc(a.dernier.raison)}` : ''}</p>`;
   }
 
   function drawMap(chains) {

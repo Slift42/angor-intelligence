@@ -181,6 +181,7 @@ def signal_body(org_id, r):
             "expected_at": r["from"], "family": r.get("family"), "dimension": "capacite" if capa else "demande",
             "desk_id": top["desk_id"] if top else None, "title": title[:300],
             "evidence": {"pattern": r["code"], "until": r.get("until"), "window_h": r.get("window_h"), "score": r["score"], "threshold": r["threshold"], "level": r["level"], "stage": r.get("stage") or "pre", "auto": True,
+                         **({"record": r["record"]} if r.get("record") else {}),
                          "countries": r.get("countries") or [],
                          "zones": [{k: z.get(k) for k in ("country", "countries", "lat", "lon", "score")} for z in r.get("zones") or []],
                          "effect": r["effect"], "indicators": [{**h, "items": [_named(x) for x in h.get("items") or []]} for h in r["hits"]], "chain": r.get("chain"),
@@ -219,6 +220,7 @@ TXT = {
            "eff_d": "Effet attendu : hausse des appels sur les plateaux concernés", "eff_c": "Effet attendu : baisse de nos moyens (la demande reste habituelle)",
            "intens": "Intensité : {lvl} (score {s}, soit {x} fois le seuil de déclenchement)", "lvl": {"strong": "forte", "marked": "marquée", "watch": "à surveiller"}, "lvl_s": {"strong": "fort", "marked": "marqué", "watch": "à surveiller"},
            "period": "Période : du {a:%d/%m %H:%M} au {b:%d/%m %H:%M} (heure de Paris)", "zone": "Zone : {z}", "nozone": "Zone : non localisée (indices nationaux ou d'agenda)",
+           "record": "Bilan de ce scénario sur 90 jours : événement constaté dans la zone pour {ok} pré-alerte(s) sur {n} vérifiées.",
            "others": "Autres zones au-dessus du seuil : {z}", "sector": " · secteur de {c}",
            "imp_h": "3. Les impacts potentiels estimés",
            "imp_noref": "• {desk} : {sign}{up} % {what} attendus (volume de référence non renseigné)", "calls": "d'appels", "means": "de moyens",
@@ -251,6 +253,7 @@ TXT = {
            "eff_d": "Expected effect: more calls on the desks concerned", "eff_c": "Expected effect: drop in our capacity (demand stays normal)",
            "intens": "Intensity: {lvl} (score {s}, {x} times the trigger threshold)", "lvl": {"strong": "strong", "marked": "marked", "watch": "to watch"}, "lvl_s": {"strong": "strong", "marked": "marked", "watch": "watch"},
            "period": "Period: {a:%d/%m %H:%M} to {b:%d/%m %H:%M} (Paris time)", "zone": "Area: {z}", "nozone": "Area: not located (national or calendar clues)",
+           "record": "Track record of this scenario over 90 days: event observed in the area for {ok} of {n} verified pre-alerts.",
            "others": "Other areas above the threshold: {z}", "sector": " · around {c}",
            "imp_h": "3. Estimated potential impact",
            "imp_noref": "• {desk}: {sign}{up} % {what} expected (reference volume not set)", "calls": "calls", "means": "capacity",
@@ -408,6 +411,8 @@ def sections(org, r, lang="fr"):
     ant = [T["risk"].format(name=tr(r["name"])), T["eff_c"] if capa else T["eff_d"],
            T["intens"].format(lvl=T["lvl"][_intensity(r)], s=num(r["score"]), x=num(round((r["score"] or 0) / (r["threshold"] or 1), 1))),
            T["period"].format(a=a, b=b), T["zone"].format(z=z + (T["sector"].format(c=r["sector"]) if r.get("sector") else "")) if z else T["nozone"]]
+    if r.get("record"):   # v0.198 : ce que valent les pré-alertes passées de ce scénario
+        ant.append(T["record"].format(**r["record"]))
     if r.get("others"):
         ant.append(T["others"].format(z=_zone({"countries": r["others"]}, lang)))
     imp = []
@@ -916,6 +921,7 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
         for r in sorted(results, key=lambda x: not x.get("composed")):
             if r["level"] != "alert":
                 continue
+            r["record"] = coordination_bilan.record_of(measured, r["code"])
             out["alerts"] += 1
             zones = []
             for z in fresh(r):   # v0.173 : une pré-alerte par zone pas encore annoncée

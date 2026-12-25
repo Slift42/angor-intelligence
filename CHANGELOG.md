@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.198 – Prévisions jugées sur les faits
+
+**Utilisateur.** Moins de fausses alertes : une prévision que les faits n'ont jamais confirmée (verglas en France : 0 sur 316) reste visible « à surveiller », mais n'envoie plus d'e-mail. Le bilan des pré-alertes s'écrit dès 6 h après la période annoncée, sans attendre vos chiffres d'appels. Dès cinq pré-alertes vérifiées, l'e-mail et la page de preuves indiquent combien de fois le scénario s'est confirmé.
+
+**Développeur.** foresight_verif : `episodes` (une chaîne large mais juste n'est pas pénalisée point par point), `unproven` → `fiabilite.non_confirmee` ; chains.py réécrit data/chains.json avec la fiabilité ; le moteur plafonne la gravité de l'indice à 1. coordination_bilan : `kpi_pending` (faits écrits tout de suite, impact complété pendant 7 jours, une seule lecture quand aucun KPI n'est importé), `record_of` → `evidence.record`. Tests : test_fiabilite_v0198.py.
+
 ## v0.197 – Analyste IA : message clair avant branchement
 
 **Utilisateur.** Administration → Analyste IA : tant que l'agent n'est pas branché, l'onglet affiche la marche à suivre au lieu de « serveur injoignable ».
