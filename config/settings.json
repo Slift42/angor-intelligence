@@ -22,7 +22,12 @@
       "digest_editorial": true,
       "pulse_explanations": true
     },
-    "max_calls_per_run": 12
+    "max_calls_per_run": 12,
+    "translation": {
+      "_comment": "Traduction des textes longs (guides pays, conseils officiels, titres des sources) : étalée à 0,25 $ par jour, à partir du 1er janvier 2027 (budget de décembre presque atteint). Les incidents sont traduits à chaque collecte, sans attendre.",
+      "files_from": "2027-01-01",
+      "files_per_day_usd": 0.25
+    }
   },
   "alerts": {
     "_comment": "Alertes Telegram/e-mail pour tout nouvel incident (plus de critère de rayon). countries/categories vides = tout. Ex. countries: [\"FR\",\"ML\"], categories: [\"terrorism\",\"unrest\"].",

@@ -22,7 +22,7 @@ def ia(monkeypatch):
     monkeypatch.setattr(T.llm, "available", lambda s, t: True)
     monkeypatch.setattr(T, "secret", lambda n: "cle")
 
-    def post(url, body, headers=None):
+    def post(url, body, headers=None, **k):
         text = body["messages"][0]["content"]
         langs = re.search(r": (.*)\n", text)[1].split(", ")
         rows = [json.loads(m) for m in re.findall(r'^\d+\. (?:\(place\) )?(".*")$', text, re.M)]
@@ -130,3 +130,28 @@ def test_ia_repond_dans_la_langue_de_la_page():
     """22/12/2026 : la synthèse IA d'un brief anglais arrivait en français (le relais ne lit pas « lang »)."""
     for name in ("app", "brief"):
         assert "Answer entirely in English" in (ROOT / "docs" / f"{name}.js").read_text(encoding="utf-8")
+
+
+def test_seconde_etape_a_son_propre_delai(ia, tmp_path):
+    """25/12/2026 : 39 841 textes en attente, 3 à 6 traduits par collecte. Le délai courait depuis la première étape."""
+    tr = translator(tmp_path)
+    T.events(tr, [ev("Chuva forte em Recife hoje")])
+    tr.t0 -= 1000                                       # crises, alertes, e-mails : plusieurs minutes entre les deux étapes
+    tr.need("Navidad")
+    assert tr.run() == 1
+
+
+def test_fichiers_etales_et_dates(ia, tmp_path):
+    out = tmp_path / "data"
+    out.mkdir()
+    (out / "calendar.js").write_text('window.VS_CALENDAR = {"events":[{"t_fr":"Navidad","t_en":"Navidad"}]};\n', encoding="utf-8")
+    tr = translator(tmp_path)
+    tr.cfg["files_from"] = "2027-01-01"
+    T.files(tr, out)
+    assert not ia
+    tr.cfg.update(files_from="", files_per_day_usd=0)
+    T.files(tr, out)
+    assert not ia                                       # plafond du jour atteint
+    tr.cfg["files_per_day_usd"] = 0.25
+    T.files(tr, out)
+    assert len(ia) == 1

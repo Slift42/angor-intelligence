@@ -22,7 +22,7 @@ from .config import ROOT, redact, secret
 
 MEMORY = ROOT / "data" / "traductions.json"
 TASK = "translation"
-DEFAULTS = {"max_calls": 60, "max_seconds": 170, "monthly_usd": 6.0, "reserve_usd": 0.75, "parallel": 6, "batch": 40, "chars": 5000}
+DEFAULTS = {"max_calls": 60, "max_seconds": 170, "monthly_usd": 6.0, "reserve_usd": 0.75, "files_per_day_usd": 0.25, "files_from": "", "parallel": 6, "batch": 40, "chars": 5000}
 KEEP_DAYS, TRIES = 45, 3
 LANGS = ("fr", "en")
 AUTO = re.compile(r"^(Auto-detected|Detected in)")
@@ -163,17 +163,19 @@ class Translator:
 
     def _ask(self, langs, rows, cfg, key):
         lines = "\n".join(f"{i + 1}. {'(place) ' if p else ''}{json.dumps(t, ensure_ascii=False)}" for i, (_, t, p) in enumerate(rows))
-        r = http.post_json(llm.API, llm.request(cfg, SYSTEM, f"Requested language(s): {', '.join(langs)}\n\n{lines}", 12000), headers=llm.headers(key))
+        r = http.post_json(llm.API, llm.request(cfg, SYSTEM, f"Requested language(s): {', '.join(langs)}\n\n{lines}", 12000), headers=llm.headers(key),
+                           timeout=150, retries=0)   # un appel trop long est facturé quand même : pas de relance immédiate
         return parse(llm.text_of(r), rows, langs), r.get("usage", {})
 
-    def run(self, share=1.0):
+    def run(self, share=1.0, day_cap=None):
         """Traduit la file, dans la limite des plafonds. share : part des appels de la collecte ouverte à cette étape."""
         if not self.queue:
             return 0
-        self.t0 = self.t0 or time.time()
+        self.t0 = time.time()   # v0.193 : par étape. Avant, le temps passé entre les deux étapes épuisait le délai de la seconde
         n0, cfg, limit = self.done, llm.config(self.settings), int(self.cfg["max_calls"] * share)
         batches = self._batches()
-        while batches and self.calls < limit and self._open():
+        day = self._month().setdefault("day", {})
+        while batches and self.calls < limit and self._open() and (day_cap is None or day.get(self.day, 0) < day_cap):
             wave = batches[:min(self.cfg["parallel"], limit - self.calls)]
             batches = batches[len(wave):]
             self.calls += len(wave)
@@ -189,6 +191,8 @@ class Translator:
                 llm.account(self.store, self.settings, self.now, usage, cfg)
                 m = self._month()
                 m["usd"] = round(m["usd"] + llm.cost(cfg, usage), 5)
+                if day_cap is not None:   # étalement du rattrapage des fichiers
+                    day[self.day] = round(day.get(self.day, 0) + llm.cost(cfg, usage), 5)
                 for k, *_ in rows:
                     for lang, value in got.get(k, {}).items():
                         self.mem[k][LANGS.index(lang)] = value
@@ -342,7 +346,8 @@ def files(tr, out_dir=None):
                 if text not in seen:
                     seen[text] = lang
                     tr.need(text, lang if lang in (*LANGS, "place") else None)
-    tr.run()
+    if tr.day >= str(tr.cfg["files_from"] or ""):
+        tr.run(day_cap=tr.cfg["files_per_day_usd"])
     n = {}
     for name, seen in texts.items():
         for lang in LANGS:
