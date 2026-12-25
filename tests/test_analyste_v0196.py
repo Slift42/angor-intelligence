@@ -30,3 +30,9 @@ def test_memes_missions_des_deux_cotes():
     page = (ROOT / "docs/analyste.js").read_text(encoding="utf-8")
     keys = set(re.findall(r"^  (\w+): \{ label:", SRC, re.M))
     assert keys == {"hebdo", "question", "prealerte"} and all(f'data-ask="{k}"' in page for k in keys)
+
+
+def test_page_et_guide_citent_la_meme_fonction():
+    page = (ROOT / "docs/analyste.js").read_text(encoding="utf-8")
+    name = re.search(r"const FN = '([a-z0-9-]+)'", page).group(1)
+    assert f"/functions/v1/{name}" in (ROOT / "GUIDE_MISE_EN_LIGNE.md").read_text(encoding="utf-8")

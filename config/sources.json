@@ -2355,7 +2355,7 @@
       "name": "Vigilances CAP du monde (registre OMM) – orange et rouge",
       "license": "Vigilances officielles publiées pour diffusion par chaque service national (registre OMM SWIC 3.0) ; attribution au service émetteur",
       "_comment": "v0.108 : relit data/cap_monde.json (écrit par les chaînes mondiales) ; aucun téléchargement. Pays exclus : Meteoalarm (Europe), US (NWS), BR (INMET). Liste modifiable par « exclude ». v0.201 : une fiche par zone qui se tient (portee.clusters) ; « zones » change la signature pour reconstruire l'historique, dont les anciennes fiches étaient mal placées.",
-      "zones": 2,
+      "zones": 3,
       "exclude": null
     },
     {

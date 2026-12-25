@@ -568,10 +568,11 @@ est celui créé dans la Console Claude. Tant que cette partie n'est pas faite, 
    l'agent, réglez les outils de recherche web sur « toujours autoriser », sinon il s'arrête pour demander.
 3. **Secrets** : Supabase → **Edge Functions → Secrets** → ajoutez `ANGOR_AGENT_KEY`, `ANGOR_AGENT_ID`, `ANGOR_ENV_ID`.
    Facultatif : `ANGOR_MONTHLY_CENTS` (budget du mois en cents, 1000 par défaut, soit 10 $).
-4. **Fonction** : Supabase → **Edge Functions → Deploy a new function → Via Editor**, nom `angor-analyst` exactement ; remplacez le
+4. **Fonction** : Supabase → **Edge Functions → Deploy a new function → Via Editor**, nom `smart-api` exactement ; remplacez le
    code d'exemple par tout le contenu de `supabase/functions/angor-analyst/index.ts`, puis **Deploy**. (Ou, dans un terminal :
-   `supabase functions deploy angor-analyst`.) Tapez le nom **avant** de cliquer sur Deploy : Supabase propose un nom au hasard, et
-   l'adresse garde ce premier nom même si vous le changez ensuite. Vérifiez qu'elle finit par `/functions/v1/angor-analyst`.
+   dossier renommé `smart-api`, puis `supabase functions deploy smart-api`.) Tapez le nom **avant** de cliquer sur Deploy : Supabase propose un nom au hasard, et
+   l'adresse garde ce premier nom même si vous le changez ensuite. Vérifiez qu'elle finit par `/functions/v1/smart-api`
+   (nom donné par Supabase au premier dépôt, le 25/12/2026 ; pour en changer : `FN` dans docs/analyste.js).
 5. Ouvrez **Administration → Analyste IA** et posez une question courte.
 
 Garde-fous : réservé aux administrateurs ; 0,15 $ au plus par question ou lecture, 0,60 $ par note (Anthropic arrête l'agent à ce
