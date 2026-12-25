@@ -48,6 +48,7 @@
     'Pays': "Pays couverts, en plus des régions. Tapez le début du nom pour filtrer la liste.",
     'Capacité et seuils KPI du plateau': "Les chiffres qui permettent de chiffrer un pic annoncé et de déclencher l'alerte KPI du plateau quand ses indicateurs se dégradent.",
     'Capacité normale (appels traités / 30 min)': "Le nombre d'appels que le plateau traite en une demi-heure quand tout va bien. Sert à estimer le manque d'agents face au pic annoncé (« manque ≈ 36 appels / 30 min »).",
+    'Métier du plateau': "L'activité du centre (ex. HAB pour l'habitation). Plusieurs plateaux peuvent partager un métier : chacun reçoit alors les hausses prévues pour ce métier, dans ses propres zones.",
     'Taux de réponse minimal (%)': "En dessous de ce pourcentage d'appels décrochés sur une demi-heure, le plateau passe en alerte KPI.",
     'Attente moyenne maximale (s)': "Au-delà de ce temps d'attente moyen avant décroché (en secondes), le plateau passe en alerte KPI.",
     'Abandon maximal (%)': "Au-delà de ce pourcentage d'appelants qui raccrochent avant d'être servis, le plateau passe en alerte KPI.",

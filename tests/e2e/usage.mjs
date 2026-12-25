@@ -91,6 +91,20 @@ await run('pré-alerte par zone', async () => {
   check(await p.locator('[data-anticipate]').count() === 0, 'les deux zones annoncées : plus rien à créer');
   check(!p.errors.length, `coordination sans erreur ${p.errors.join(' | ')}`); await p.context().close();
 });
+await run('périmètres au back-office', async () => {   // v0.194 : un centre par pays, scénario limité à des zones
+  const p = await open('/coordination-admin.html#desks');
+  await p.locator('[data-dup]').first().click(); await p.waitForTimeout(300);
+  check(await p.locator('#dk-trade').inputValue() === 'AUTO', 'dupliquer : le nouveau centre garde le métier AUTO');
+  await p.fill('#dk-name', 'Automobile Espagne'); await p.fill('#dk-code', 'AUTO-ES');
+  await p.locator('#dk-zones summary').click(); await p.locator('#dk-zones input[data-kind=c][value=ES]').check();
+  await p.locator('[data-save]').click(); await p.waitForTimeout(1200);
+  const d = await p.evaluate(() => { const o = window.__DB, n = o.ops_desks.find(x => x.code === 'AUTO-ES'); return n && o.ops_orgs[0].settings.desk_alerts[n.id]; });
+  check(d && d.trade === 'AUTO' && d.countries.join() === 'ES', 'métier et zones du nouveau centre enregistrés');
+  await p.locator('[data-tab=dispositif]').click(); await p.waitForTimeout(800);
+  await p.locator('#pz-p summary').click(); await p.locator('#pz-p input[data-kind=c][value=FR]').check(); await p.locator('[data-p=p] [data-save-p]').click(); await p.waitForTimeout(1000);
+  check(await p.evaluate(() => (window.__DB.ops_orgs[0].settings.pattern_zones || {}).ROUTES.countries.join()) === 'FR', 'zones du scénario enregistrées');
+  check(!p.errors.length, `back-office sans erreur ${p.errors.join(' | ')}`); await p.context().close();
+});
 await run('preuves', async () => {
   const p = await open('/prealerte.html?s=s2');
   const s = await text(p, '#incident');

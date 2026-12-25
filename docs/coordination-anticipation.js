@@ -259,8 +259,12 @@
   function evaluate(pattern, all, opts, now) {
     now = now || Date.now(); opts = opts || {};
     const win = (pattern.window_h || 48) * H, asked = +pattern.threshold || 4, home = new Set(opts.base && opts.base.length ? opts.base : ['FR']);
+    // v0.194 : pattern.zones = pays où le scénario s'applique (réglé au back-office) ; vide = partout
+    const only = pattern.zones && pattern.zones.length ? new Set(pattern.zones) : null;
     const base = pattern.effect === 'capacite' ? new Set(opts.base && opts.base.length ? opts.base : ['FR']) : null;
-    const pool = (base ? all.filter(x => placeless(x) || base.has(x.country)).map(x => Object.assign({}, x, { scope: 'watch' })) : all).filter(x => x.kind === 'fait' ? x.at >= now - 24 * H : x.at <= now + win && x.at >= now - 24 * H);
+    const pool = (base ? all.filter(x => placeless(x) || base.has(x.country)).map(x => Object.assign({}, x, { scope: 'watch' })) : all)
+      .filter(x => !only || placeless(x) || only.has(x.country))   // v0.194 : zones du scénario
+      .filter(x => x.kind === 'fait' ? x.at >= now - 24 * H : x.at <= now + win && x.at >= now - 24 * H);
     const found = (pattern.indicators || []).map(ind => pool.filter(x => matches(ind, x, opts.desks)));
     const score = z => {
       const hits = [], thr = Math.max(asked, floorOf(pattern.code, z.country, home));
@@ -301,17 +305,29 @@
       const fins = z.chain ? z.chain.impacts.map(i => i.fin).filter(x => x != null && x > z.from) : [];
       z.until = fins.length ? Math.max(...fins) : z.from + win;
       z.countries = [...new Set(items.filter(x => !placeless(x) && x.country).map(x => x.country))].sort();
+      z.stage = stageOf(z.hits, now);
+      z.impacts = projection(pattern, opts, now, z.chain, z.countries);
       zones.push(z);
     }
     const top = zones[0] || { score: 0, level: 'calm', hits: [], from: now, until: now + win, chain: null };
     return { pattern, score: top.score, threshold: top.threshold || Math.max(asked, floorOf(pattern.code, null, home)), level: top.level, hits: top.hits, from: top.from, until: top.until, chain: top.chain,
       zones: zones.filter(z => z.level === top.level && z.level !== 'calm'),
-      composed: isComposed(pattern), impacts: projection(pattern, opts, now, top.chain) };
+      composed: isComposed(pattern), stage: top.stage || 'pre', impacts: top.impacts || projection(pattern, opts, now, top.chain) };
   }
-  function projection(pattern, opts, now, chain) {
+  /* v0.194 (décision de Stef du 25/12) : « pre » = quelque chose est annoncé ; « now » = la situation a déjà commencé (les faits
+     constatés pèsent plus que les prévisions). Dans 7 des 8 premières pré-alertes confirmées, elle avait commencé à l'envoi. */
+  function stageOf(hits, now) {
+    let past = 0, next = 0;
+    for (const h of hits || []) if (h.items.some(x => x.kind === 'prevision')) next += h.points; else past += h.points;
+    return past > next ? 'now' : 'pre';
+  }
+  /* v0.194 : un impact vise un métier (HAB, AUTO…). Il s'applique au plateau qui porte ce code et à tous ceux dont c'est le métier
+     (d.trade), à condition que la zone touche leurs pays (d.countries ; vide = partout). Un centre d'appels par pays = un plateau
+     par pays, sans dupliquer les scénarios. */
+  const covered = (d, countries) => !(d.countries && d.countries.length) || !(countries && countries.length) || countries.some(c => d.countries.includes(c));
+  function projection(pattern, opts, now, chain, countries) {
     const out = [];
-    for (const [code, pct] of Object.entries(pattern.impacts || {})) {
-      const d = (opts.desks || []).find(x => x.code === code); if (!d) continue;
+    for (const [code, pct] of Object.entries(pattern.impacts || {})) for (const d of (opts.desks || []).filter(x => (x.code === code || (x.trade === code && (pattern.impacts || {})[x.code] == null)) && covered(x, countries))) {
       const capa = pattern.effect === 'capacite';   // scénario « capacité » : la demande reste habituelle, nos moyens baissent
       const l = capa ? null : (opts.learned || []).find(x => x.family === pattern.family && x.desk_id === d.id && x.n >= 3);
       // hausse de la chaîne pondérée par son intensité (pré-alerte seulement), sinon hausse paramétrée
@@ -531,7 +547,7 @@
       effect: p.effect || 'demande' }));
   }
 
-  root.AngorAnticipation = { indices, evaluate, matchedWord, strength, ZONE_KM, covers, openAreas, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
+  root.AngorAnticipation = { stageOf, indices, evaluate, matchedWord, strength, ZONE_KM, covers, openAreas, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
     isComposed, CHAINS_FR, CHAIN_FAMILIES, mergeLearned, measuredSamples, recalage, RECAL_MIN, patternRisks, ANGOR_RISKS: ANGOR };
   if (typeof module !== 'undefined') module.exports = root.AngorAnticipation;
 })(typeof window !== 'undefined' ? window : globalThis);

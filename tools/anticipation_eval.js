@@ -24,6 +24,9 @@ process.stdin.on('end', () => {
   const learned = A.mergeLearned(inp.learned || [], inp.measured || [], inp.desks || []);
   const opts = { desks: inp.desks || [], kpi: inp.kpi || [], learned, levers: inp.levers || [], base: inp.base || [] };
   const chainOf = c => c ? { code: c.chain, level: c.chain_level, why: c.why, exposition: c.exposition } : null;
+  const impactsOf = list => (list || []).map(i => ({ desk_id: i.desk.id, desk: i.desk.code, desk_name: i.desk.name, effect: i.effect, uplift: i.uplift,
+    learned: i.learned, from_chain: i.from_chain, base: i.base, peak: i.peak, capacity: i.capacity, normal_capacity: i.normal_capacity, gap: i.gap,
+    levers: i.levers.map(l => ({ name: l.name, gain: +l.capacity_gain })) }));
   const hitsOf = (hits, p) => hits.map(h => ({ label: h.label, weight: h.weight, force: h.force, points: h.points, n: h.n, more: h.more,
     items: h.items.map(x => Object.assign({ kind: x.kind, source: x.source, label: String(x.label).slice(0, 200), at: new Date(x.at).toISOString(),
       // v0.180 : preuve vérifiable (lien, lieu, cotation, médias, extrait, motif)
@@ -52,15 +55,13 @@ process.stdin.on('end', () => {
     return { code: p.code, name: p.name, family: p.family || null, effect: p.effect || 'demande', window_h: p.window_h || 48, composed: r.composed,
       countries, unlocated: r.zones.length ? r.zones.some(z => !z.countries.length) : items.some(x => !LOCATED.has(x.origin) || !x.country),
       // v0.172 : une entrée par zone au-dessus du seuil, la plus forte d'abord (l'e-mail d'un plateau montre celle de ses pays)
-      zones: r.zones.slice(0, 20).map((z, i) => ({ country: z.country, countries: z.countries, lat: z.lat, lon: z.lon, local: z.local, open: open[i], score: z.score, threshold: z.threshold, level: z.level,
+      zones: r.zones.slice(0, 20).map((z, i) => ({ country: z.country, countries: z.countries, lat: z.lat, lon: z.lon, local: z.local, open: open[i], score: z.score, threshold: z.threshold, level: z.level, stage: z.stage, impacts: impactsOf(z.impacts),
         from: new Date(z.from).toISOString(), until: new Date(z.until).toISOString(), chain: chainOf(z.chain), hits: hitsOf(z.hits, p) })),
       risks: A.patternRisks(p, r.zones.length ? r.zones.flatMap(z => z.hits) : r.hits),   // v0.134 : risques Angor en jeu, pour les plateaux qui suivent ces risques
       chain: chainOf(r.chain),
       level: r.level, score: r.score, threshold: r.threshold, from: new Date(r.from).toISOString(), until: new Date(r.until).toISOString(),
       hits: hitsOf(r.hits, p),
-      impacts: r.impacts.map(i => ({ desk_id: i.desk.id, desk: i.desk.code, desk_name: i.desk.name, effect: i.effect, uplift: i.uplift,
-        learned: i.learned, from_chain: i.from_chain, base: i.base, peak: i.peak, capacity: i.capacity, normal_capacity: i.normal_capacity, gap: i.gap,
-        levers: i.levers.map(l => ({ name: l.name, gain: +l.capacity_gain })) })) };
+      stage: r.stage, impacts: impactsOf(r.impacts) };
   });
   process.stdout.write(JSON.stringify({ indices: xs.length, results: out }));
 });

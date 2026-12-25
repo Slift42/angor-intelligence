@@ -91,7 +91,7 @@ def incident_url(event_id, lang="fr", site=SITE):
     return f"{site}/incident.html?e={quote(str(event_id), safe='')}" + ("&lang=en" if lang == "en" else "")
 
 
-KINDS = {"fr": {"alert": "Alerte", "pre": "Pré-alerte", "update": "Mise à jour d'alerte"}, "en": {"alert": "Alert", "pre": "Pre-alert", "update": "Alert update"}}
+KINDS = {"fr": {"alert": "Alerte", "pre": "Pré-alerte", "now": "Situation en cours", "update": "Mise à jour d'alerte"}, "en": {"alert": "Alert", "pre": "Pre-alert", "now": "Ongoing situation", "update": "Alert update"}}
 
 
 def subject(kind, risk, level, what, lang="fr", size=170):

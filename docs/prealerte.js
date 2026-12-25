@@ -48,7 +48,7 @@
       ${x.summary ? `<div>${esc((EN && x.summary_en) || x.summary)}</div>` : ''}${why(x) ? `<div class="hint">${esc(L('Retenu pour : ', 'Selected for: ') + why(x))}</div>` : ''}
       ${x.origin === 'event' && x.ref ? `<div><a href="incident.html?e=${encodeURIComponent(x.ref)}${EN ? '&lang=en' : ''}">${esc(L('Fiche de l\'incident dans Angor', 'Incident record in Angor'))}</a></div>` : ''}</li>`; };
   main.innerHTML = `
-    <article class="inc-card"><div class="inc-tags"><span class="inc-sev" style="background:${ratio >= 1.5 ? COL[3] : COL[2]}">${esc(L('Pré-alerte', 'Pre-alert'))}</span><span>${esc(fmt(s.created_at))}</span>${(ev.countries || []).length ? `<span>· ${esc(ev.countries.slice(0, 6).map(cname).join(', '))}</span>` : ''}</div>
+    <article class="inc-card"><div class="inc-tags"><span class="inc-sev" style="background:${ratio >= 1.5 ? COL[3] : COL[2]}">${esc(ev.stage === 'now' ? L('Situation en cours', 'Ongoing situation') : L('Pré-alerte', 'Pre-alert'))}</span><span>${esc(fmt(s.created_at))}</span>${(ev.countries || []).length ? `<span>· ${esc(ev.countries.slice(0, 6).map(cname).join(', '))}</span>` : ''}</div>
       <h1>${esc(p && p.name ? tr(p.name) : tr(s.title))}</h1>
       <p class="inc-summary">${esc(L(`Score : ${num(ev.score)} points, soit ${num(Math.round(ratio * 10) / 10)} fois le seuil de déclenchement (${num(ev.threshold)}). Ce seuil n'est pas une note maximale.`, `Score: ${num(ev.score)} points, ${num(Math.round(ratio * 10) / 10)} times the trigger threshold (${num(ev.threshold)}). The threshold is not a maximum mark.`))}</p>
       <p class="hint">${esc(L(`${lines} fait(s) distinct(s), ${srcs} source(s).`, `${lines} distinct fact(s), ${srcs} source(s).`))}</p></article>

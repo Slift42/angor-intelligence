@@ -24,9 +24,9 @@
     },
     "max_calls_per_run": 12,
     "translation": {
-      "_comment": "Traduction des textes longs (guides pays, conseils officiels, titres des sources) : étalée à 0,25 $ par jour, à partir du 1er janvier 2027 (budget de décembre presque atteint). Les incidents sont traduits à chaque collecte, sans attendre.",
-      "files_from": "2027-01-01",
-      "files_per_day_usd": 0.25
+      "_comment": "Traduction des textes longs (guides pays, conseils officiels, titres des sources) : étalée à 0,30 $ par jour (files_from : date de départ, vide = tout de suite). Les incidents sont traduits à chaque collecte, sans attendre.",
+      "files_from": "",
+      "files_per_day_usd": 0.3
     }
   },
   "alerts": {
