@@ -157,7 +157,7 @@ def fresh(r):
     out = [z for z in zones if not z.get("open")]
     return [{**r, **{k: z.get(k) for k in ("score", "level", "from", "until", "chain", "hits")}, "threshold": z.get("threshold") or r.get("threshold"),
               "stage": z.get("stage") or r.get("stage") or "pre", "impacts": r["impacts"] if z.get("impacts") is None else z["impacts"], "zones": [z],
-             "countries": z.get("countries") or [], "unlocated": not z.get("countries")}
+             "countries": z.get("countries") or [], "fr": z.get("fr") or [], "unlocated": not z.get("countries")}
             for z in out[:MAX_ZONES]]
 
 
@@ -183,7 +183,7 @@ def signal_body(org_id, r):
             "evidence": {"pattern": r["code"], "until": r.get("until"), "window_h": r.get("window_h"), "score": r["score"], "threshold": r["threshold"], "level": r["level"], "stage": r.get("stage") or "pre", "auto": True,
                          **({"record": r["record"]} if r.get("record") else {}),
                          "countries": r.get("countries") or [],
-                         "zones": [{k: z.get(k) for k in ("country", "countries", "lat", "lon", "score")} for z in r.get("zones") or []],
+                         "zones": [{k: z.get(k) for k in ("country", "countries", "fr", "lat", "lon", "score")} for z in r.get("zones") or []],
                          "effect": r["effect"], "indicators": [{**h, "items": [_named(x) for x in h.get("items") or []]} for h in r["hits"]], "chain": r.get("chain"),
                          "impacts": [{k: i.get(k) for k in ("desk", "uplift", "learned", "from_chain", "peak", "capacity", "gap")}
                                      for i in r["impacts"]]}}
@@ -310,7 +310,7 @@ def focus(r, countries=None):
         for c in [x["country"]] if x.get("country") else []:
             if x is not z and c not in mine and c not in others and (not want or c in want):
                 others.append(c)
-    return {**r, **{k: z.get(k) for k in ("score", "level", "from", "until", "chain", "hits")}, "countries": sorted(mine), "others": others,
+    return {**r, **{k: z.get(k) for k in ("score", "level", "from", "until", "chain", "hits")}, "countries": sorted(mine), "fr": z.get("fr") or [], "others": others,
             "sector": _sector(z), "area": z.get("country")}
 
 
@@ -502,6 +502,35 @@ def expand_risks(st, pick):
     return [c for c in ANGOR_RISKS if c in out]
 
 
+ZONE_CODE = re.compile(r"[A-Z]{2}(-[A-Z]{3})?")   # pays, ou région française « FR-BRE » (v0.199)
+_FRANCE = None
+
+
+def fr_region(lat, lon):
+    """Région française d'une position : celle du point de veille le plus proche, à moins de 150 km (docs/coordination-zones.js,
+    même règle que frRegion du moteur). None hors de France ou sans position."""
+    global _FRANCE
+    from .geo import haversine_km
+    if _FRANCE is None:
+        try:
+            raw = (ROOT / "docs" / "coordination-zones.js").read_text(encoding="utf-8")
+            _FRANCE = json.loads(raw.split("window.AngorZones = ", 1)[1].rstrip().rstrip(";"))["france"]
+        except (OSError, ValueError, KeyError, IndexError):
+            _FRANCE = {"regions": [], "points": []}
+    near = min(((haversine_km(lat, lon, p[0], p[1]), p[2]) for p in _FRANCE["points"] if abs(p[0] - lat) <= 1.5), default=None)
+    return _FRANCE["regions"][near[1]]["id"] if near and near[0] < 150 else None
+
+
+def in_scope(zones, countries, fr=()):
+    """Le périmètre d'un plateau (pays, régions françaises ; vide = partout) touche-t-il ces pays ? `fr` = régions des faits
+    localisés en France, « FR-* » pour un fait national."""
+    mine, seen = set(zones or []), set(countries or [])
+    if not mine or mine & seen:
+        return True
+    local = {z for z in mine if z.startswith("FR-")}
+    return bool(local) and "FR" in seen and (not fr or "FR-*" in fr or bool(local & set(fr)))
+
+
 def desk_profile(st, desk_id):
     """Profil d'alerte d'un plateau : {emails, mode, risks, impact, patterns, countries, events}.
     v0.134 : mode « auto » (pré-alertes qui annoncent un impact sur lui) ou « pick » : risques Angor de ses bundles, familles
@@ -517,7 +546,7 @@ def desk_profile(st, desk_id):
     risks = expand_risks(st, p)
     mode = p.get("mode") or ("pick" if risks or patterns else "auto")
     zones = {c for r in p.get("regions") or [] for c in region_countries().get(r, [])}
-    zones |= {str(c).upper() for c in p.get("countries") or [] if re.fullmatch(r"[A-Za-z]{2}", str(c))}
+    zones |= {str(c).upper() for c in p.get("countries") or [] if ZONE_CODE.fullmatch(str(c).upper())}
     ev = p.get("events") or {}
     impact = bool(p["impact"]) if "impact" in p else "mode" in p   # choix d'avant la v0.134 : seulement les scénarios choisis
     return {"emails": emails, "mode": mode, "risks": risks, "impact": impact, "patterns": patterns, "trade": str(p.get("trade") or "").strip().upper()[:12],   # v0.194 : métier
@@ -537,7 +566,7 @@ def effective_watch(st, desks):
     """Pays suivis pour l'évaluation : ceux de l'organisation et ceux des zones de ses plateaux actifs (v0.127)."""
     out = org_watch(st)
     for d in desks or []:
-        for c in desk_profile(st, d["id"])["countries"]:
+        for c in (z[:2] for z in desk_profile(st, d["id"])["countries"]):   # « FR-BRE » → la France est suivie
             if c not in out:
                 out.append(c)
     for code in st.get("pattern_zones") or {}:   # v0.194 : pays des scénarios limités à des zones
@@ -571,7 +600,7 @@ def desk_wants(prof, r, desk_id):
     zones = set(prof["countries"])
     if not zones or r.get("unlocated") or "countries" not in r:
         return True    # partout, indice sans lieu (signal interne, KPI) ou résultat d'avant la v0.127
-    return bool(zones & set(r.get("countries") or []))
+    return in_scope(zones, r.get("countries") or [], r.get("fr"))
 
 
 def mailing_lists(st, r, desks):

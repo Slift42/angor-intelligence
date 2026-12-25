@@ -64,6 +64,13 @@ si les faits pèsent plus, `stage = now` : objet « Situation en cours - … »,
 à ceux dont c'est le métier (`settings.desk_alerts[id].trade`), si la zone touche leurs pays (`regions`, `countries` ; vide = partout).
 Un centre d'appels par pays = un plateau par pays (bouton « Dupliquer »). `settings.pattern_zones[code]` limite un scénario à des zones.
 
+**Régions françaises (v0.199)** : `desk_alerts[id].countries` accepte « FR-BRE »… (13 régions de métropole). Une position appartient à la
+région du point de veille le plus proche (`frRegion` / `fr_region`, docs/coordination-zones.js) ; un fait national (« FR-* ») vaut pour
+toutes. « Essayer ce périmètre » (`replay`) rejoue 30 jours de pré-alertes et les événements en mémoire, sans rien enregistrer.
+
+**Fiabilité (v0.198)** : une chaîne que les faits ne confirment jamais (`unproven`) est plafonnée à « à surveiller ». Le bilan des faits est
+écrit 6 h après la période, même sans KPI (`kpi_pending`, complété pendant 7 jours).
+
 **Seuils par type de risque (v0.192)**, planchers appliqués quel que soit le réglage (un réglage plus haut reste maître) : évacuation 5,
 grands départs 5, panne téléphonique 5 ; tempête et crue 4 dans les pays des équipes (`base_countries`), 4,5 ailleurs ; autres : 4.
 Origine, revue des 54 premières pré-alertes (21 au 25/12/2026) : 15 « panne téléphonique » sans objet (corrigées en v0.179), 11 de

@@ -143,7 +143,7 @@
   // veille/coordination.py, effective_watch)
   function effectiveWatch(st) {
     const out = [...(st.watch_countries && st.watch_countries.length ? st.watch_countries : ['FR'])];
-    const regs = (window.AngorZones || {}).regions || [], add = c => { if (/^[A-Z]{2}$/.test(c) && !out.includes(c)) out.push(c); };
+    const regs = (window.AngorZones || {}).regions || [], add = c => { c = c.slice(0, 2); if (/^[A-Z]{2}$/.test(c) && !out.includes(c)) out.push(c); };
     for (const d of S.desks.filter(x => x.active !== false)) {
       const p = (st.desk_alerts || {})[d.id] || {};
       (p.regions || []).forEach(r => ((regs.find(x => x.id === r) || {}).countries || []).forEach(add));
