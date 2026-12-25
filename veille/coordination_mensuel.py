@@ -69,7 +69,7 @@ def tally(signals, feedback, desk_id, start, end):
     ans = [(s, fb[s["id"]]) for s in mine if fb[s["id"]].get("verdict")]
     v = Counter(f["verdict"] for _, f in ans)
     grades = [f["relevance"] for s in mine if (f := fb[s["id"]]).get("relevance")]
-    facts = [x for s in mine if (x := (((s.get("evidence") or {}).get("outcome") or {}).get("facts") or {}).get("status")) in ("confirme", "non")]
+    facts = [x for s in mine if (x := (((s.get("evidence") or {}).get("outcome") or {}).get("facts") or {}).get("status")) in ("confirme", "ailleurs", "non")]
     kind = Counter(s.get("family") or "?" for s in mine)
     irr = Counter(s.get("family") or "?" for s, f in ans if f["verdict"] == "irrelevant")
     seen = Counter(s.get("family") or "?" for s, _ in ans)

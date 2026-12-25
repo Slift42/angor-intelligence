@@ -8,7 +8,8 @@ annoncée close (+ WAIT_H, le temps que les KPI soient importés), il écrit dan
    - faisceau « composé » (chaîne de risque) : verdict du registre des chaînes (data/foresight_ledger.json, écrit par
      veille/foresight_verif.py juste avant), pour la même chaîne et une fenêtre qui se recoupe, avec ses preuves ;
    - autre faisceau : incident **constaté** (pas une vigilance) d'une des catégories de ses indicateurs « événement »,
-     dans les pays suivis, de gravité ≥ 2, entre le début de la période moins 6 h et sa fin plus 24 h.
+     dans la zone annoncée (300 km ou le pays), de gravité ≥ 2, après l'envoi et jusqu'à 24 h après la fin de la période.
+     Ailleurs dans le même pays : « ailleurs », compté comme non confirmé (v0.192).
 2. **L'impact mesuré**, plateau par plateau, sur les KPI importés (ops_kpi_points) : pic d'appels reçus pendant la
    période comparé au pic des mêmes heures 1, 2 et 3 semaines plus tôt (médiane) ; pour un faisceau « capacité »,
    creux de la capacité (à défaut, des appels traités) comparé de la même façon. Verdict : « confirmé » si la hausse
@@ -28,6 +29,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from . import foresight_verif as fv
+from .geo import haversine_km
 
 LEDGER = Path(__file__).resolve().parents[1] / "data" / "foresight_ledger.json"
 WAIT_H = 6            # après la fin de la période : KPI importés en différé
@@ -36,6 +38,7 @@ LOOKBACK_D = 30
 REF_WEEKS = (1, 2, 3)
 MAX_PER_RUN = 10      # quatre lectures de KPI par signal : on étale sur plusieurs collectes
 CONFIRM_MIN, WEAK_MIN = 10, 5
+ZONE_KM = 300         # même rayon que le moteur (docs/coordination-anticipation.js)
 OUTCOME_VERSION = 1
 
 
@@ -121,15 +124,40 @@ def facts_from_ledger(chain_code, ledger, t0, t1):
             "places": places, "via": "chaine"}
 
 
-def facts_from_events(pattern, incidents, watch, t0, t1):
+def _where(inc, ev):
+    """« ici » (à moins de 300 km de la zone annoncée, ou dans le pays si la zone est un pays), « ailleurs » (même pays) ou None."""
+    zones = [z for z in ev.get("zones") or [] if isinstance(z, dict)]
+    countries = {c for z in zones for c in (z.get("countries") or [z.get("country")]) if c} | set(ev.get("countries") or [])
+    if not countries and not zones:
+        return "ici"          # ancien signal, sans zone
+    for z in zones:
+        if z.get("lat") is not None and not inc.get("pays_seul"):
+            if haversine_km(z["lat"], z["lon"], inc["lat"], inc["lon"]) <= ZONE_KM:
+                return "ici"
+        elif z.get("lat") is None and inc["pays"] in (z.get("countries") or [z.get("country")]):
+            return "ici"
+    if not zones and inc["pays"] in countries:
+        return "ici"
+    return "ailleurs" if inc["pays"] in countries else None
+
+
+def facts_from_events(pattern, incidents, watch, t0, t1, ev=None, created=None):
+    """v0.192 : l'événement doit être arrivé APRÈS l'envoi, DANS la zone annoncée, et ne pas être un des indices qui ont déclenché
+    la pré-alerte (avant : n'importe où dans les pays suivis, donc toujours confirmé). « deja » : la situation avait déjà
+    commencé à l'envoi (l'alerte constate, elle n'anticipe pas)."""
+    ev = ev or {}
+    items = [x for h in ev.get("indicators") or [] for x in h.get("items") or []]
+    used = {x.get("ref") for x in items if x.get("ref")}
+    deja = any(x.get("kind") == "fait" and x.get("origin") == "event" for x in items)
     specs = [i for i in (pattern or {}).get("indicators") or [] if i.get("source") == "event" and i.get("categories")]
     if not specs:
         return {"status": "inconnu", "proofs": [], "via": "evenements"}
-    a, b = (t0 - timedelta(hours=6)).timestamp(), (t1 + timedelta(hours=24)).timestamp()
+    start = max(t0 - timedelta(hours=6), created) if created else t0 - timedelta(hours=6)
+    a, b = start.timestamp(), (t1 + timedelta(hours=24)).timestamp()
     abroad = any(i.get("scope") == "abroad" for i in specs)
-    hits = []
+    hits, away = [], []
     for inc in incidents:
-        if not a <= inc["t"] <= b or inc["sev"] < 2 or (not abroad and watch and inc["pays"] not in watch):
+        if inc["id"] in used or not a <= inc["t"] <= b or inc["sev"] < 2 or (not abroad and watch and inc["pays"] not in watch):
             continue
         for sp in specs:
             words = sp.get("words") or []
@@ -139,10 +167,12 @@ def facts_from_events(pattern, incidents, watch, t0, t1):
                 continue
             if inc["sev"] < int(sp.get("min_severity") or 2):
                 continue
-            hits.append(inc)
+            place = _where(inc, ev)
+            (hits if place == "ici" else away if place else []).append(inc)
             break
-    hits.sort(key=lambda i: (-i["sev"], i["t"]))
-    return {"status": "confirme" if hits else "non", "first_at": _iso(datetime.fromtimestamp(min(i["t"] for i in hits), timezone.utc))
+    status = "confirme" if hits else "ailleurs" if away else "non"
+    hits = sorted(hits or away, key=lambda i: (-i["sev"], i["t"]))
+    return {"status": status, "deja": deja, "first_at": _iso(datetime.fromtimestamp(min(i["t"] for i in hits), timezone.utc))
             if hits else None, "proofs": [{"title": i["title"], "source": i["source"], "id": i["id"]} for i in hits[:3]],
             "via": "evenements"}
 
@@ -175,7 +205,7 @@ def assess(sig, pattern, desk_ids, kpi_rows, ledger, incidents, watch, now):
             continue
         desks[code] = desk_outcome(effect, imp.get("uplift"), [r for r in kpi_rows if r.get("desk_id") == did], t0, t1, created)
     chain = (ev.get("chain") or {}).get("code")
-    facts = facts_from_ledger(chain, ledger, t0, t1) if chain else facts_from_events(pattern, incidents, watch, t0, t1)
+    facts = facts_from_ledger(chain, ledger, t0, t1) if chain else facts_from_events(pattern, incidents, watch, t0, t1, ev, created)
     late = now >= t1 + timedelta(days=GIVE_UP_D)
     if facts is None and not late:
         return None

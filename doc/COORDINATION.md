@@ -57,6 +57,15 @@ min_severity, max_severity, scope: watch|abroad|all, desk, weight}`. Un indicate
 pré-alerte ; ≥ seuil / 2 : à surveiller. Faisceaux types : bouton du back-office (tempête, crue, neige et verglas,
 canicule, grands départs, grèves, crise à l'étranger), une famille de dossier par scénario.
 
+**Seuils par type de risque (v0.192)**, planchers appliqués quel que soit le réglage (un réglage plus haut reste maître) : évacuation 5,
+grands départs 5, panne téléphonique 5 ; tempête et crue 4 dans les pays des équipes (`base_countries`), 4,5 ailleurs ; autres : 4.
+Origine, revue des 54 premières pré-alertes (21 au 25/12/2026) : 15 « panne téléphonique » sans objet (corrigées en v0.179), 11 de
+l'ancienne formule mondiale, non évaluables ; sur les 28 autres, 8 suivies du même risque dans la zone, 7 ailleurs dans le même
+pays, 13 sans suite constatée (10 fenêtres encore ouvertes ce jour-là). Rejouées avec ces règles : 13 envois, dont 7 des 8 confirmées.
+Mots des indicateurs : début de mot obligatoire, mot entier jusqu'à 4 lettres. Un fait ne rapporte ses points qu'une fois.
+**Bilan** : l'événement doit arriver après l'envoi, dans la zone annoncée (300 km ou le pays), hors indices déclencheurs ;
+« ailleurs » = même pays, compté comme non confirmé ; « déjà en cours » = la situation avait commencé à l'envoi.
+
 **Projection** : référence d'un plateau = 3e quartile des appels reçus sur 7 jours ; pic = référence × (1 + hausse) ;
 manque = pic − capacité normale ; leviers proposés par gain décroissant jusqu'à couvrir le manque.
 

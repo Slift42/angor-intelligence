@@ -27,7 +27,7 @@
     const sent = new Set(fbs.map(f => f.signal_id));
     const ans = fbs.filter(f => f.verdict);
     const out = s => (s.evidence && s.evidence.outcome) || {};
-    const facts = sigs.map(s => (out(s).facts || {}).status).filter(x => x === 'confirme' || x === 'non');
+    const facts = sigs.map(s => (out(s).facts || {}).status).filter(x => x === 'confirme' || x === 'ailleurs' || x === 'non');
     const imp = sigs.map(s => out(s).verdict).filter(v => v && v !== 'sans_kpi');
     return { n: sigs.length, sent: sigs.filter(s => sent.has(s.id)).length, mails: fbs.length, answered: ans.length,
       acted: ans.filter(f => f.verdict === 'acted').length, known: ans.filter(f => f.verdict === 'known').length, irrelevant: ans.filter(f => f.verdict === 'irrelevant').length,
@@ -91,7 +91,7 @@
       const dl = f.map(delay).filter(x => x != null && x >= 0);
       const com = ctx.shared ? [] : f.filter(x => x.comment).map(x => `<div class="hint" translate="no">« ${esc(x.comment)} »</div>`);
       const fs = (o.facts || {}).status;
-      const bil = o.verdict ? `<span>${esc(OUT[o.verdict] || o.verdict)}</span>${fs === 'confirme' || fs === 'non' ? ` · <span>${fs === 'confirme' ? 'événement constaté' : 'aucun événement constaté'}</span>` : ''}` : '<span class="hint">en attente</span>';
+      const bil = o.verdict ? `<span>${esc(OUT[o.verdict] || o.verdict)}</span>${fs === 'confirme' || fs === 'non' || fs === 'ailleurs' ? ` · <span>${fs === 'confirme' ? 'événement constaté' : fs === 'ailleurs' ? 'constaté ailleurs dans le pays' : 'aucun événement constaté'}</span>` : ''}` : '<span class="hint">en attente</span>';
       return `<tr><td class="nowrap">${esc(new Date(s.created_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</td>
         <td>${esc(names[ev.pattern] || ev.pattern || '')}</td><td>${esc((ev.countries || []).join(' ') || '—')}</td><td>${f.length ? [...new Set(f.map(x => listName(x.desk_id)))].map(n => `<span>${esc(n)}</span>`).join(', ') : '—'}</td>
         <td>${ret}${com.join('')}</td><td>${imp || '—'}</td>${ctx.shared ? '' : `<td class="nowrap">${dl.length ? hoursTxt(Math.min(...dl)) : '—'}</td>`}<td>${bil}</td></tr>`; }).join('');
