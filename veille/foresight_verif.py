@@ -439,13 +439,41 @@ def reliability_lines(stats, per_line=10):
 
 
 # ------------------------------------------------------------------ 4. fiabilité et 5. ajustement
+def episodes(preds, gap_h=24):
+    """v0.198 : prévisions d'une chaîne regroupées en épisodes (même pays, fenêtres à moins de `gap_h`). Une tempête annoncée sur
+    quarante points et constatée sur six est UN épisode confirmé, pas 34 fausses alertes. → (épisodes, confirmés)"""
+    n = ok = 0
+    by_country = {}
+    for p in preds:
+        by_country.setdefault(p.get("pays") or "FR", []).append(p)
+    for ps in by_country.values():
+        end, hit = None, False
+        for p in sorted(ps, key=lambda x: x["debut"]):
+            if end is None or p["debut"] > end + gap_h * 3600:
+                n, ok, end, hit = n + (end is not None), ok + hit, p["fin"], False
+            end, hit = max(end, p["fin"]), hit or p["issue"] == "confirmee"
+        n, ok = n + 1, ok + hit
+    return n, ok
+
+
+UNPROVEN_PRE, UNPROVEN_EP = 30, 8
+
+
+def unproven(s):
+    """v0.198 : chaîne que les faits ne confirment jamais (aucune pré-alerte sur 30, ou moins d'un épisode sur dix sur 8) : elle
+    reste affichée, plafonnée à « à surveiller », et ne déclenche plus d'e-mail (docs/coordination-anticipation.js)."""
+    return bool((s["pre"] >= UNPROVEN_PRE and not s["pre_ok"]) or (s["episodes"] >= UNPROVEN_EP and s["episodes_ok"] / s["episodes"] < 0.1))
+
+
 def reliability(ledger, now):
     """{code: {verifiees, confirmees, precision, manques, detection, brier, validee}} sur 60 jours."""
     since = now.timestamp() - KEEP_DAYS * 86400
-    out = {}
+    out, sent = {}, {}
     for p in ledger.get("predictions") or []:
         if p.get("issue") is None or p["fin"] < since:
             continue
+        if p["issue"] != "non_verifiable" and p["level"] in ("prealerte", "alerte"):
+            sent.setdefault(p["chain"], []).append(p)
         s = out.setdefault(p["chain"], {"verifiees": 0, "confirmees": 0, "pre": 0, "pre_ok": 0, "brier_sum": 0.0,
                                          "manques": 0, "non_verifiables": 0, "base_sum": 0.0, "base_n": 0})
         if p["issue"] == "non_verifiable":
@@ -467,7 +495,9 @@ def reliability(ledger, now):
         if m["t"] >= since:
             out.setdefault(m["chain"], {"verifiees": 0, "confirmees": 0, "pre": 0, "pre_ok": 0, "brier_sum": 0.0,
                                         "manques": 0, "non_verifiables": 0, "base_sum": 0.0, "base_n": 0})["manques"] += 1
-    for s in out.values():
+    for code, s in out.items():
+        s["episodes"], s["episodes_ok"] = episodes(sent.get(code) or [])
+        s["non_confirmee"] = unproven(s)
         s["precision"] = round(s["pre_ok"] / s["pre"], 2) if s["pre"] else None
         s["detection"] = round(s["pre_ok"] / (s["pre_ok"] + s["manques"]), 2) if (s["pre_ok"] + s["manques"]) else None
         s["brier"] = round(s.pop("brier_sum") / s["verifiees"], 3) if s["verifiees"] else None
@@ -524,7 +554,8 @@ def annotate(results, stats, learning):
         s = stats.get(r["code"])
         if s:
             r["fiabilite"] = {k: s[k] for k in ("verifiees", "confirmees", "pre", "pre_ok", "precision", "manques",
-                                                 "detection", "brier", "validee", "non_verifiables", "naive", "competence")}
+                                                 "detection", "brier", "validee", "non_verifiables", "naive", "competence",
+                                                 "episodes", "episodes_ok", "non_confirmee")}
         L = (learning or {}).get(r["code"]) or {}
         if L.get("historique"):
             r["apprentissage"] = {"niveaux": L["niveaux"], "dernier": L["historique"][-1]}

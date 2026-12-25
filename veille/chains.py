@@ -416,6 +416,9 @@ def run(events, agenda_events, settings, log, now=None, data_dir=DATA, publish_p
                 pbc.update({c["code"]: points_for(c, wpts) for c in wch})
                 pbc.update({c["code"]: points_for(c, spts) for c in sch})
                 _, _, bilan = foresight_verif.run(results + world, defs, pbc, events, now, log, data_dir)
+                # v0.198 : la fiabilité mesurée accompagne les résultats lus par le robot de coordination, juste après
+                (data_dir / "chains.json").write_text(json.dumps({"generated": now.isoformat(), "points": len(series),
+                                                                  "results": results}, ensure_ascii=False), encoding="utf-8")
                 if publish_page and bilan:   # v0.82 : page « Fiabilité » (docs/data/fiabilite.js, réservé aux comptes)
                     from . import fiabilite
                     names = {c["code"]: (c.get("nom") or {}).get("fr") for c in defs}

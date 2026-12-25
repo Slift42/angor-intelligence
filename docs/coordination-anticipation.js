@@ -114,12 +114,14 @@
         const pts = (r.points || []).filter(p => p.level && p.level !== 'calme');
         const starts = pts.map(p => ts(p.debut)).filter(x => x != null), pics = pts.map(p => ts(p.pic)).filter(x => x != null);
         const at = starts.length ? Math.min(...starts) : pics.length ? Math.min(...pics) : null;
+        // v0.198 : chaîne que les faits n'ont jamais confirmée (veille/foresight_verif.py, unproven) : visible, plafonnée à « à surveiller »
+        const F = r.fiabilite || {}, weak = !!F.non_confirmee;
         const e = r.exposition || {}, nb = r.level === 'surveiller' ? e.surveiller : e.prealerte;
         // v0.173 : chaîne groupée (tous ses points à moins de ZONE_KM du centre) = zone localisée ; dispersée = tout le pays
         const loc = pts.filter(p => p.lat != null && p.lon != null), mid = loc.length ? { lat: loc.reduce((a, p) => a + +p.lat, 0) / loc.length, lon: loc.reduce((a, p) => a + +p.lon, 0) / loc.length } : null;
         const spot = mid && loc.every(p => km(mid, { lat: +p.lat, lon: +p.lon }) <= ZONE_KM) ? { lat: mid.lat, lon: mid.lon, precision: 'zone' } : {};
         push({ ...spot, origin: 'chain', kind: 'prevision', at, label: `${chainName(r)} : ${CHAIN_LEVEL_FR[r.level]} · ${nb || pts.length} point(s)${pts.length ? ' (' + pts.slice(0, 3).map(p => p.nom).join(', ') + ')' : ''}`,
-          source: 'Chaînes de risque', category: r.code, severity: CHAIN_SEV[r.level], country: r.pays || 'FR', chain: r.code, chain_level: r.level,
+          source: 'Chaînes de risque', category: r.code, severity: weak ? 1 : CHAIN_SEV[r.level], unproven: weak ? { ok: F.pre_ok || 0, n: F.pre || 0 } : undefined, country: r.pays || 'FR', chain: r.code, chain_level: r.level,
           pts: pts.filter(p => p.lat != null && p.lon != null).slice(0, 12).map(p => ({ lat: +p.lat, lon: +p.lon, nom: p.nom, level: p.level })),   // v0.169
           why: chainWhy(r, 3), exposition: { points: e.points, surveiller: e.surveiller, prealerte: e.prealerte, alerte: e.alerte, departements: e.departements || [], population: e.population || 0 },
           impacts: (r.impacts || []).map(i => ({ plateau: i.plateau || null, secteur: i.secteur, hausse: +i.hausse || 0, hausse_estimee: +i.hausse_estimee || 0, debut: ts(i.debut), fin: ts(i.fin) })),

@@ -209,14 +209,23 @@ def assess(sig, pattern, desk_ids, kpi_rows, ledger, incidents, watch, now):
     late = now >= t1 + timedelta(days=GIVE_UP_D)
     if facts is None and not late:
         return None
-    if not any(desks.values()) and desks and not late:
-        return None   # KPI pas encore importés : on attend jusqu'à GIVE_UP_D
+    # v0.198 : KPI pas encore importés → les faits sont écrits tout de suite, l'impact est complété s'il arrive avant GIVE_UP_D
+    pending = bool(desks) and not any(desks.values()) and not late
     facts = facts or {"status": "inconnu", "proofs": [], "via": "chaine"}
     leads = [d["lead_h"] for d in desks.values() if d and d["verdict"] != "non" and d.get("lead_h") is not None]
     if not leads and facts.get("first_at") and created:
         leads = [round((_dt(facts["first_at"]) - created).total_seconds() / 3600, 1)]
     return {"v": OUTCOME_VERSION, "assessed_at": _iso(now), "from": _iso(t0), "until": _iso(t1), "effect": effect,
-            "verdict": overall(desks, facts), "facts": facts, "desks": desks, "lead_h": min(leads) if leads else None}
+            "verdict": overall(desks, facts), "facts": facts, "desks": desks, "lead_h": min(leads) if leads else None,
+            **({"kpi_pending": True} if pending else {})}
+
+
+def record_of(signals, code, min_n=5):
+    """v0.198 : bilan d'un scénario, {ok, n} : pré-alertes dont l'événement a été constaté dans la zone, parmi celles que le
+    robot a pu vérifier. None sous `min_n` : trop peu pour en dire quelque chose."""
+    seen = [f for s in signals or [] if (e := s.get("evidence") or {}).get("pattern") == code
+            and (f := ((e.get("outcome") or {}).get("facts") or {}).get("status")) in ("confirme", "non", "ailleurs")]
+    return {"ok": seen.count("confirme"), "n": len(seen)} if len(seen) >= min_n else None
 
 
 # ------------------------------------------------------------------ robot
@@ -244,7 +253,7 @@ def run_org(db, org, events, now, log, ledger=None, incidents=None):
     since = quote(_iso(now - timedelta(days=LOOKBACK_D)))
     sigs = [s for s in db.get(f"ops_signals?select=id,source,created_at,expected_at,evidence,status&org_id=eq.{o}"
                               f"&nature=eq.prevision&created_at=gte.{since}&order=created_at.asc&limit=500")
-            if is_anticipation(s) and not (s.get("evidence") or {}).get("outcome")]
+            if is_anticipation(s) and (not (s.get("evidence") or {}).get("outcome") or s["evidence"]["outcome"].get("kpi_pending"))]
     if not sigs:
         return 0
     patterns = {p["code"]: p for p in db.get(f"ops_patterns?select=code,window_h,indicators,effect&org_id=eq.{o}")}
@@ -254,6 +263,10 @@ def run_org(db, org, events, now, log, ledger=None, incidents=None):
     from .coordination import org_watch   # import local : coordination importe déjà ce module
     watch = set(org_watch(st))
     done = 0
+    try:   # une seule lecture : sans aucun chiffre d'appels récent, inutile de relire les KPI signal par signal
+        fed = bool(db.get(f"ops_kpi_points?select=at&org_id=eq.{o}&at=gte.{since}&limit=1"))
+    except Exception:
+        fed = True
     for s in sigs:
         if done >= MAX_PER_RUN:
             break
@@ -261,12 +274,17 @@ def run_org(db, org, events, now, log, ledger=None, incidents=None):
         t0, t1 = window(s, p)
         if t0 is None or now < t1 + timedelta(hours=WAIT_H):
             continue
+        first = (s["evidence"].get("outcome") or {})   # bilan des faits déjà écrit, impact encore attendu
+        if first and not fed and now < t1 + timedelta(days=GIVE_UP_D):
+            continue
         ids = [desks[i["desk"]] for i in s["evidence"].get("impacts") or [] if i.get("desk") in desks]
         try:
-            rows = _kpi(db, org["id"], ids, t0, t1) if ids else []
+            rows = _kpi(db, org["id"], ids, t0, t1) if ids and fed else []
             out = assess(s, p, desks, rows, ledger, incidents, watch, now)
-            if out is None:
+            if out is None or (first and out.get("kpi_pending")):
                 continue
+            if first:   # les faits jugés à chaud restent : les incidents de la période ne sont plus tous chargés une semaine après
+                out["facts"] = first["facts"]
             db.patch(f"ops_signals?id=eq.{quote(s['id'])}", {"evidence": {**s["evidence"], "outcome": out}})
             done += 1
         except Exception as exc:

@@ -56,7 +56,8 @@ def test_faisceau_capacite_mesure_le_creux():
 def test_trop_tot_puis_kpi_attendus_puis_bilan_sans_kpi():
     s = sig()
     assert B.assess(s, STORM, {"HAB": "d1"}, [], {}, [], {"FR"}, T1 + timedelta(hours=2)) is None   # fenêtre à peine close
-    assert B.assess(s, STORM, {"HAB": "d1"}, [], {}, [], {"FR"}, NOW) is None                        # KPI pas encore importés
+    first = B.assess(s, STORM, {"HAB": "d1"}, [], {}, [], {"FR"}, NOW)   # v0.198 : faits écrits, KPI encore attendus
+    assert first["kpi_pending"] and first["facts"]["status"] == "non"
     out = B.assess(s, STORM, {"HAB": "d1"}, [], {}, [], {"FR"}, T1 + timedelta(days=8))
     assert out["verdict"] == "sans_kpi" and out["desks"] == {"HAB": None} and out["facts"]["status"] == "non"
 
@@ -131,5 +132,5 @@ def test_robot_ecrit_le_bilan_une_seule_fois():
     assert n == 2 and [p for p, _ in db.patched] == ["ops_signals?id=eq.s1", "ops_signals?id=eq.s2"]
     body = db.patched[0][1]["evidence"]
     assert body["pattern"] == "TEMPETE" and body["outcome"]["desks"]["HAB"]["observed"] == 75
-    assert sum(1 for c in db.calls if c.startswith("ops_kpi_points")) == 8   # 4 lectures par signal
-    assert all("limit=1000" in c for c in db.calls if c.startswith("ops_kpi_points"))
+    assert sum(1 for c in db.calls if c.startswith("ops_kpi_points")) == 9   # 4 lectures par signal, et une pour savoir si des KPI existent
+    assert sum("limit=1000" in c for c in db.calls if c.startswith("ops_kpi_points")) == 8

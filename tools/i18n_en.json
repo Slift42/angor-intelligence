@@ -1,4 +1,6 @@
 {
+ "; bilan des faits 6 h après la fin, impact dès que les chiffres d'appels sont importés.": "; review of the facts 6 h after the end, impact as soon as call figures are imported.",
+ "pas encore confirmée par les faits : elle ne déclenche plus de pré-alerte par e-mail": "not yet confirmed by the facts: it no longer triggers pre-alert emails",
  "Agent ou environnement introuvable. Vérifiez ANGOR_AGENT_ID et ANGOR_ENV_ID dans Supabase.": "Agent or environment not found. Check ANGOR_AGENT_ID and ANGOR_ENV_ID in Supabase.",
  "Analyste IA": "AI analyst",
  "Aucun texte reçu.": "No text received.",
