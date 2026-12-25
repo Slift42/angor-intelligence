@@ -35,7 +35,19 @@
   const OPERATIONAL = ['storm', 'flood', 'extreme_temp', 'wildfire', 'earthquake', 'cyclone', 'volcano', 'landslide', 'drought',
     'infrastructure', 'cyber', 'health', 'unrest', 'attack', 'terrorism'];
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const has = (txt, words) => { const t = norm(txt); return (words || []).some(w => t.includes(norm(w))); };
+  /* v0.192 : début de mot obligatoire ; un mot de 4 lettres ou moins doit être entier (pluriel admis). Avant, « coup » (d'État)
+     reconnaissait « coupure » de courant et « coups de feu » : 5 pré-alertes d'évacuation à tort du 22 au 24/12/2026. */
+  const WORD_RX = {};
+  function wordRx(w) {
+    const k = norm(w).trim();
+    if (!(k in WORD_RX)) {
+      const e = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      WORD_RX[k] = !k ? null : !/^[a-z0-9]/.test(k) ? { test: t => t.includes(k) } : k === 'coup' ? /(^|[^a-z0-9])coup(?! de |[a-z0-9])/
+        : new RegExp('(^|[^a-z0-9])' + e + (k.length <= 4 ? '[sx]?(?![a-z0-9])' : ''));
+    }
+    return WORD_RX[k];
+  }
+  const has = (txt, words) => { const t = norm(txt); return (words || []).some(w => { const r = wordRx(w); return !!r && r.test(t); }); };
   const ts = d => { const x = new Date(d).getTime(); return Number.isFinite(x) ? x : null; };
 
   const LOC = (s, l) => (globalThis.AngorLoc ? globalThis.AngorLoc(s, l) : s);   // v0.185 : traduction du robot (page seulement)
@@ -155,10 +167,24 @@
      moins deux faits distincts venant de deux sources différentes. D. CAPACITÉ. Un scénario « baisse de nos moyens » ne lit que
      les pays où travaillent les équipes (opts.base, France par défaut) : une panne à Saint-Marin ne coupe pas nos téléphones.
      E. SEUIL PLANCHER par scénario, quel que soit le réglage. */
-  const MIN_THRESHOLD = { CAPA_TEL: 5 };
+  /* v0.192, F. SEUIL PAR TYPE DE RISQUE, d'après la revue des 54 premières pré-alertes (doc/COORDINATION.md) :
+     - mise à l'abri ou évacuation : 5, le scénario le plus lourd (+70 % pour la sûreté) demande deux indices pleins ;
+     - grands départs : 5, un jour férié et des pannes de voiture ordinaires ne suffisent plus ;
+     - tempête et crue : 4 en France et dans les pays où travaillent les équipes (prévenir tôt), 4,5 ailleurs (une vigilance orange
+       et une dépêche ne suffisent plus). */
+  const MIN_THRESHOLD = { CAPA_TEL: 5, DEMO_EVAC: 5, DEPARTS: 5 }, MIN_ABROAD = { TEMPETE: 4.5, CRUE: 4.5 };
+  const floorOf = (code, country, home) => Math.max(MIN_THRESHOLD[code] || 0, country && !home.has(country) ? MIN_ABROAD[code] || 0 : 0);
   const outletsOf = x => x.outlets && x.outlets.length ? x.outlets : [x.origin === 'signal' ? 'interne' : x.origin === 'kpi' ? 'kpi' : x.source];
   // v0.181 : un même article lu par l'agenda et par le fil est un seul fait (même adresse, ou même titre)
-  const sameFact = (x, y) => (x.ref || x.label) === (y.ref || y.label) || !!(x.url && x.url === y.url) || (x.origin === 'calendar') !== (y.origin === 'calendar') && String(x.label).toLowerCase() === String(y.label).toLowerCase();
+  // v0.192 : ou deux articles sur le même incident (même pays, 36 h, l'essentiel des mots et des nombres en commun)
+  const STOP = /^(dans|avec|pour|apres|avant|contre|selon|entre|leurs?|sont|sous|vers|plus|moins|fait|font|etat|jours?|personnes?)$/;
+  const gist = x => x._gist || (x._gist = new Set(norm(x.label_fr || x.label).split(/[^a-z0-9]+/).filter(w => (w.length > 3 || /^\d{2,}$/.test(w)) && !STOP.test(w)).map(w => w.replace(/s$/, ''))));
+  function sameStory(x, y) {
+    if (!['event', 'news'].includes(x.origin) || !['event', 'news'].includes(y.origin) || x.country !== y.country || x.kind !== y.kind || Math.abs(x.at - y.at) > 36 * H) return false;
+    const a = gist(x), b = gist(y), n = Math.min(a.size, b.size);
+    return n >= 3 && [...a].filter(w => b.has(w)).length / n >= 0.6;
+  }
+  const sameFact = (x, y) => sameStory(x, y) || (x.ref || x.label) === (y.ref || y.label) || !!(x.url && x.url === y.url) || (x.origin === 'calendar') !== (y.origin === 'calendar') && String(x.label).toLowerCase() === String(y.label).toLowerCase();
   function independent(all) {
     // trois faits par source suffisent à trancher (des milliers de fiches routières partagent la même source)
     const lists = all.map(m => { const n = {}; return m.filter(x => { const k = outletsOf(x).join('|'); n[k] = (n[k] || 0) + 1; return n[k] <= 3; }); });
@@ -232,24 +258,33 @@
   }
   function evaluate(pattern, all, opts, now) {
     now = now || Date.now(); opts = opts || {};
-    const win = (pattern.window_h || 48) * H, thr = Math.max(+pattern.threshold || 4, MIN_THRESHOLD[pattern.code] || 0);
+    const win = (pattern.window_h || 48) * H, asked = +pattern.threshold || 4, home = new Set(opts.base && opts.base.length ? opts.base : ['FR']);
     const base = pattern.effect === 'capacite' ? new Set(opts.base && opts.base.length ? opts.base : ['FR']) : null;
     const pool = (base ? all.filter(x => placeless(x) || base.has(x.country)).map(x => Object.assign({}, x, { scope: 'watch' })) : all).filter(x => x.kind === 'fait' ? x.at >= now - 24 * H : x.at <= now + win && x.at >= now - 24 * H);
     const found = (pattern.indicators || []).map(ind => pool.filter(x => matches(ind, x, opts.desks)));
     const score = z => {
-      const hits = [];
+      const hits = [], thr = Math.max(asked, floorOf(pattern.code, z.country, home));
       found.forEach((m, i) => {
         const items = m.filter(x => inZone(z, x)); if (!items.length) return;
         const ind = pattern.indicators[i], weight = +ind.weight || 1, force = strength(ind, items);
         items.sort((a, b) => quality(ind, b) - quality(ind, a) || (b.severity || 0) - (a.severity || 0) || a.at - b.at);
         hits.push({ i, label: ind.label, weight, force: Math.round(force * 100) / 100, points: Math.round(weight * force * 10) / 10, n: items.length,
-          items: items.slice(0, 5), more: Math.max(0, items.length - 5) });
+          items: items.slice(0, 5), more: Math.max(0, items.length - 5), all: items });
       });
+      // v0.192 : chaque indice doit reposer sur un fait qui lui est propre (couplage : les plus forts d'abord). Un indice qui ne fait
+      // que répéter le fait d'un autre (même article dans la carte et dans le fil, même incident vu par deux médias) est retiré.
+      if (hits.length > 1) {
+        const reps = [], taken = {}, idOf = x => { let k = reps.findIndex(y => sameFact(x, y)); if (k < 0) k = reps.push(x) - 1; return k; };
+        const facts = new Map(hits.map(h => [h, [...new Set(h.all.slice(0, 12).map(idOf))]]));
+        const claim = (h, seen) => facts.get(h).some(f => { if (seen.has(f)) return false; seen.add(f); if (!taken[f] || claim(taken[f], seen)) { taken[f] = h; return true; } return false; });
+        for (const h of hits.slice().sort((a, b) => b.points - a.points)) if (!claim(h, new Set())) hits.splice(hits.indexOf(h), 1);
+      }
+      hits.forEach(h => { delete h.all; });
       const s = Math.round(hits.reduce((a, h) => a + h.points, 0) * 10) / 10;
       const enough = s >= thr && (hits.length > 1 && independent(found.map(m => m.filter(x => inZone(z, x))).filter(m => m.length))) || (hits.length === 1 && hits[0].weight >= thr);
       // tient-elle par des indices localisés (au moins deux, ou le seul qu'elle ait) ?
       const near = found.filter(m => m.some(x => !placeless(x) && precise(x) && inZone(z, x))).length;
-      return { country: z.country, lat: z.lat, lon: z.lon, local: near >= Math.min(2, hits.length), score: s, level: s >= thr && enough ? 'alert' : s >= thr / 2 ? 'watch' : 'calm', hits };
+      return { country: z.country, lat: z.lat, lon: z.lon, local: near >= Math.min(2, hits.length), score: s, threshold: thr, level: s >= thr && enough ? 'alert' : s >= thr / 2 ? 'watch' : 'calm', hits };
     };
     const rank = { alert: 2, watch: 1, calm: 0 };
     const cand = anchors(found.flat()).map(score).sort((a, b) => rank[b.level] - rank[a.level] || b.score - a.score || b.hits.reduce((n, h) => n + h.n, 0) - a.hits.reduce((n, h) => n + h.n, 0));
@@ -269,7 +304,7 @@
       zones.push(z);
     }
     const top = zones[0] || { score: 0, level: 'calm', hits: [], from: now, until: now + win, chain: null };
-    return { pattern, score: top.score, threshold: thr, level: top.level, hits: top.hits, from: top.from, until: top.until, chain: top.chain,
+    return { pattern, score: top.score, threshold: top.threshold || Math.max(asked, floorOf(pattern.code, null, home)), level: top.level, hits: top.hits, from: top.from, until: top.until, chain: top.chain,
       zones: zones.filter(z => z.level === top.level && z.level !== 'calm'),
       composed: isComposed(pattern), impacts: projection(pattern, opts, now, top.chain) };
   }

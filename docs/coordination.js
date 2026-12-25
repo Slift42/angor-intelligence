@@ -219,7 +219,7 @@
 
   /* ------------------------------------------------ bilan des anticipations (v0.70) : annoncé → arrivé → impact mesuré → retour */
   const VERDICT = { confirme: ['Impact confirmé', 'ok'], faible: ['Hausse faible', 'weak'], non: ['Pas d\'impact mesuré', 'no'], sans_kpi: ['KPI absents', 'na'] };
-  const FACTS = { confirme: 'Événement constaté', non: 'Aucun événement constaté', inverifiable: 'Invérifiable (zone peu couverte)', inconnu: 'Non vérifiable automatiquement' };
+  const FACTS = { confirme: 'Événement constaté', non: 'Aucun événement constaté', ailleurs: 'Constaté ailleurs dans le pays', inverifiable: 'Invérifiable (zone peu couverte)', inconnu: 'Non vérifiable automatiquement' };
   const FB = { acted: 'utile, on a agi', known: 'déjà su', irrelevant: 'pas pertinent' };
   const FBI = { none: 'aucun', low: 'faible', medium: 'moyen', high: 'fort' };
   const BL = { loaded: null, sigs: [], fb: [], names: {}, pats: [] };
@@ -286,11 +286,11 @@
     const fbOf = id => BL.fb.filter(f => f.signal_id === id);
     const done = BL.sigs.filter(s => s.evidence.outcome), wait = BL.sigs.filter(s => !s.evidence.outcome);
     const measured = done.filter(s => s.evidence.outcome.verdict !== 'sans_kpi');
-    const facts = done.filter(s => ['confirme', 'non'].includes((s.evidence.outcome.facts || {}).status));
+    const facts = done.filter(s => ['confirme', 'ailleurs', 'non'].includes((s.evidence.outcome.facts || {}).status));
     const answered = BL.fb.filter(f => f.verdict);
     const stat = (n, l) => `<div class="stat"><div class="n">${n}</div><div class="meta">${l}</div></div>`;
     const tally = list => {
-      const o = list.map(s => s.evidence.outcome), m = o.filter(x => x.verdict !== 'sans_kpi'), f = o.filter(x => ['confirme', 'non'].includes((x.facts || {}).status));
+      const o = list.map(s => s.evidence.outcome), m = o.filter(x => x.verdict !== 'sans_kpi'), f = o.filter(x => ['confirme', 'ailleurs', 'non'].includes((x.facts || {}).status));
       const fbs = list.flatMap(s => fbOf(s.id)).filter(x => x.verdict);
       return `<td>${list.length}</td><td>${pctOf(f.filter(x => x.facts.status === 'confirme').length, f.length)} <span class="meta">(${f.length})</span></td>
         <td>${pctOf(m.filter(x => x.verdict === 'confirme').length, m.length)} <span class="meta">(${m.length})</span></td><td>${leadTxt(median(o.map(x => x.lead_h)))}</td>
@@ -315,7 +315,7 @@
       const proofs = (f.proofs || []).map(p => `<div class="meta">« ${esc(String(p.title || '').slice(0, 120))} » · ${esc(p.source || '')}</div>`).join('');
       const imp = Object.entries(o.desks || {}).map(([k, d]) => d ? `${esc(k)} : <strong>${sgn(d.observed)} %</strong> <span class="meta">(annoncé ${capa ? '−' : '+'}${fmtN(d.predicted)} %, ${d.metric === 'incoming' ? 'pic' : 'creux'} ${fmtN(d.value)} pour ${fmtN(d.ref)} habituellement, ${leadTxt(d.lead_h)})</span>` : `${esc(k)} : <span class="meta">KPI absents</span>`).join('<br>');
       return `<tr><td class="meta">${hm(s.created_at)}</td><td><strong>${esc(name)}</strong><div class="meta">du ${hm(o.from)} au ${hm(o.until)} · annoncé ${ann}</div></td>
-        <td>${esc(FACTS[f.status] || f.status || '—')}${f.places && f.places.length ? ` <span class="meta">(${f.places.map(esc).join(', ')})</span>` : ''}${proofs}</td><td>${imp || '<span class="meta">aucun plateau</span>'}</td><td>${fbHtml}</td><td><span class="vd ${vc}">${esc(vl)}</span></td></tr>`;
+        <td>${esc(FACTS[f.status] || f.status || '—')}${f.deja && f.status === 'confirme' ? ' <span class="meta">Situation déjà en cours à l\'envoi</span>' : ''}${f.places && f.places.length ? ` <span class="meta">(${f.places.map(esc).join(', ')})</span>` : ''}${proofs}</td><td>${imp || '<span class="meta">aucun plateau</span>'}</td><td>${fbHtml}</td><td><span class="vd ${vc}">${esc(vl)}</span></td></tr>`;
     };
     $('#body').innerHTML = `<div class="card"><h2>Bilan des anticipations, 60 jours</h2>
         <p class="hint">Pour chaque pré-alerte envoyée, le robot vérifie après coup, sans attendre un appel : l'événement annoncé a-t-il eu lieu (incidents constatés par nos sources, pas les vigilances) et quel impact a-t-il eu sur chaque plateau (pic d'appels reçus comparé aux mêmes heures des trois semaines précédentes ; creux de capacité pour une baisse de nos moyens) ? L'impact est « confirmé » quand la hausse mesurée atteint la moitié de la hausse annoncée et au moins 10 %. L'avance compte les heures entre le signal et le pic. Les retours des plateaux (boutons de l'e-mail) complètent la mesure.</p>

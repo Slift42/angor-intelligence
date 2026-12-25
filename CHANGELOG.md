@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.192 – Pré-alertes : seuils par type de risque et bilan honnête
+
+**Utilisateur.** Pré-alertes plus justes, d'après la revue des 54 premières. Une « coupure » de courant n'est plus prise pour un « coup » d'État (cinq pré-alertes d'évacuation à tort). Un même incident raconté par deux médias ne compte plus deux fois. Le seuil dépend du type de risque : 5 pour l'évacuation et les grands départs ; pour les tempêtes et les crues, 4 en France et dans les pays de vos équipes, 4,5 ailleurs. L'onglet Bilan ne confirme plus une pré-alerte que si l'événement est arrivé après l'envoi et dans la zone annoncée ; il signale aussi les situations déjà en cours à l'envoi.
+
+**Développeur.** coordination-anticipation.js : `wordRx` (début de mot, mot entier jusqu'à 4 lettres, cas « coup »), `sameStory` et un fait propre par indice (couplage) dans `score`, planchers MIN_THRESHOLD / MIN_ABROAD par zone (`threshold` porté par la zone, repris par anticipation_eval.js et coordination.fresh). coordination_bilan.facts_from_events : zone (300 km ou pays), après l'envoi, hors indices déclencheurs, statut « ailleurs », drapeau `deja`. Affichage dans coordination.js, kpi-lib.js et le bilan mensuel. doc/COORDINATION.md mis à jour ; tests/test_revue_prealertes_v0192.py.
+
 ## v0.191 – Sources : Zimbabwe, Sri Lanka et Bolivie lus directement
 
 **Utilisateur.** Plus d'incidents remontés au Zimbabwe, au Sri Lanka et en Bolivie, jusqu'ici lus seulement par Google News : 10 sources sont lues directement (Daily News, 263Chat, allAfrica Zimbabwe ; Ada Derana, EconomyNext, Daily News, The Island, Uthayan en tamoul ; Los Tiempos, eju.tv). Des incidents graves passaient à travers le tri et sont désormais sur la carte : les embuscades contre la police et l'armée (« Emboscada a policías en el Chapare deja tres muertos », « Police ambushed… »), les prises de terres armées en Bolivie (« Avasalladores armados toman predio »), les heurts avec la police et les « cachorros de dinamita » des mineurs, et en tamoul les attaques au sabre de Jaffna et les fusillades. Le sport (« Bolívar tiende una emboscada a The Strongest »), la politique et le cinéma restent hors carte.

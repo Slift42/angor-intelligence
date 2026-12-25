@@ -52,7 +52,7 @@ process.stdin.on('end', () => {
     return { code: p.code, name: p.name, family: p.family || null, effect: p.effect || 'demande', window_h: p.window_h || 48, composed: r.composed,
       countries, unlocated: r.zones.length ? r.zones.some(z => !z.countries.length) : items.some(x => !LOCATED.has(x.origin) || !x.country),
       // v0.172 : une entrée par zone au-dessus du seuil, la plus forte d'abord (l'e-mail d'un plateau montre celle de ses pays)
-      zones: r.zones.slice(0, 20).map((z, i) => ({ country: z.country, countries: z.countries, lat: z.lat, lon: z.lon, local: z.local, open: open[i], score: z.score, level: z.level,
+      zones: r.zones.slice(0, 20).map((z, i) => ({ country: z.country, countries: z.countries, lat: z.lat, lon: z.lon, local: z.local, open: open[i], score: z.score, threshold: z.threshold, level: z.level,
         from: new Date(z.from).toISOString(), until: new Date(z.until).toISOString(), chain: chainOf(z.chain), hits: hitsOf(z.hits, p) })),
       risks: A.patternRisks(p, r.zones.length ? r.zones.flatMap(z => z.hits) : r.hits),   // v0.134 : risques Angor en jeu, pour les plateaux qui suivent ces risques
       chain: chainOf(r.chain),

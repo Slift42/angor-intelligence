@@ -155,7 +155,7 @@ def fresh(r):
     if not zones:
         return []
     out = [z for z in zones if not z.get("open")]
-    return [{**r, **{k: z.get(k) for k in ("score", "level", "from", "until", "chain", "hits")}, "zones": [z],
+    return [{**r, **{k: z.get(k) for k in ("score", "level", "from", "until", "chain", "hits")}, "threshold": z.get("threshold") or r.get("threshold"), "zones": [z],
              "countries": z.get("countries") or [], "unlocated": not z.get("countries")}
             for z in out[:MAX_ZONES]]
 

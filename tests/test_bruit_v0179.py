@@ -54,6 +54,8 @@ def test_deux_faits_et_deux_sources():
     assert run([out("SM")], pattern=P)["level"] == "watch"                        # un seul fait
     assert run([out("SM"), out("SM", 5)], pattern=P)["level"] == "watch"          # deux faits, une seule source
     a, b = (out("SM", h, source="Press", sources=[{"name": n}]) for h, n in ((3, "Rai"), (5, "Ansa")))
+    assert run([a, b], pattern=P)["level"] == "watch"                             # v0.192 : même incident vu par deux médias
+    a["title"] = "Panne d'électricité dans le centre de Saint-Marin"
     assert run([a, b], pattern=P)["level"] == "alert"
 
 
