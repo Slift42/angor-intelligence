@@ -12,6 +12,7 @@ class Resp(SimpleNamespace):
 
 def _setup(monkeypatch, status=200, desc=""):
     sent = []
+    monkeypatch.setattr(notify, "TELEGRAM_ON", True)   # v0.201 : envois en veille par défaut
     monkeypatch.setattr(notify, "secret", lambda k: {"TELEGRAM_BOT_TOKEN": "123:SECRETTOKEN", "TELEGRAM_CHAT_ID": "-1001"}.get(k))
 
     def post(url, json=None, timeout=None):

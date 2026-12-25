@@ -20,7 +20,8 @@ const EVENTS = [
   ev('blocage-paris', 'unrest', 3, 'FR', 'Amiens', 49.9, 2.3, -3, 'Blocage de la rocade'),
   ev('route-bordeaux', 'infrastructure', 3, 'FR', 'Bordeaux', 44.84, -0.58, -2, 'Route fermée près de Bordeaux'),
   ev('blocage-bordeaux', 'unrest', 3, 'FR', 'Bordeaux', 44.9, -0.5, -4, 'Blocage du dépôt'),
-  ev('tempete-lyon', 'storm', 3, 'FR', 'Lyon', 45.76, 4.84, -5, 'Tempête sur Lyon'),
+  ev('tempete-lyon', 'storm', 3, 'FR', 'Lyon', 45.76, 4.84, -5, 'Tempête sur Lyon', { reach: { km: 90, basis: 'official' }, reach_check: { n: 5, inside: 4, far: 112, announced: 90 },
+    zone: { km: 90, by: 'Météo-France', p: [[[45.1, 4.2], [45.3, 5.6], [46.4, 5.5], [46.5, 4.3]]] } }),   // v0.201
   ev('attaque-niamey', 'attack', 4, 'NE', 'Niamey', 13.51, 2.11, -20, 'Attaque près de Niamey'),
   ev('attaque-niamey-2', 'attack', 3, 'NE', 'Niamey', 13.55, 2.2, -6, 'Deuxième attaque près de Niamey'),
   ev('piege', 'crime', 2, 'FR', '<img src=x onerror=alert(1)>', 43.3, 5.4, -1, '<script>window.PIEGE=1</script>Titre piégé', { url: 'javascript:window.PIEGE=1', sources: [{ name: 'x', url: 'javascript:window.PIEGE=1' }] })];
@@ -140,8 +141,20 @@ await run('analyste IA', async () => {   // v0.196
   await p.locator('[data-ask=hebdo]').click(); await p.waitForTimeout(1000);
   check(await p.evaluate(() => /PRE-ALERTS SENT/.test(window.__FN.filter(b => b.mission === 'hebdo')[0].context)), 'analyste : la note reçoit incidents et pré-alertes');
   await p.evaluate(() => { window.__NOFN = 1; }); await p.locator('[data-tab=users]').click(); await p.locator('[data-tab=analyst]').click(); await p.waitForTimeout(500);
-  check(/pas encore branché/.test(await text(p, '#body')), 'analyste : marche à suivre tant que la fonction n’est pas déposée');
+  check(/introuvable dans Supabase/.test(await text(p, '#body')), 'analyste : fonction absente, dite comme telle');
   check(!p.errors.length, `analyste sans erreur ${p.errors.join(' | ')}`); await p.context().close();
+});
+await run('rayon d’action', async () => {   // v0.201
+  const p = await open('/index.html?e=tempete-lyon'); await p.waitForTimeout(2500);
+  check(/Zone publiée par le service officiel \(Météo-France\)/.test(await text(p, '#drawer')) && /5 dégât\(s\).*4 dans le rayon/.test(await text(p, '#drawer')), 'carte : rayon d’action et contrôle dans la fiche');
+  check(await p.evaluate(() => [...document.querySelectorAll('#map path.leaflet-interactive, #map svg path')].some(x => x.getAttribute('fill-opacity') === '0.13')), 'carte : zone officielle dessinée');
+  await p.locator('#drawer-close').click(); await p.waitForTimeout(300);
+  check(!(await p.evaluate(() => [...document.querySelectorAll('#map svg path')].some(x => x.getAttribute('fill-opacity') === '0.13'))), 'carte : zone effacée à la fermeture');
+  check(!p.errors.length, `carte (rayon) sans erreur ${p.errors.join(' | ')}`); await p.context().close();
+  const q = await open('/incident.html?e=tempete-lyon');
+  check(/Rayon d'action/.test(await text(q, 'main')) && !q.errors.length, 'fiche : rayon d’action'); await q.context().close();
+  const m = await open('/methode-rayon.html?lang=en');
+  check(/How far can an incident reach/.test(await text(m, 'main')) && !/Jusqu'où/.test(await text(m, 'main')) && !m.errors.length, 'méthode du rayon en anglais'); await m.context().close();
 });
 await run('preuves', async () => {
   const p = await open('/prealerte.html?s=s2');

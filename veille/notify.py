@@ -24,8 +24,8 @@ from datetime import timedelta
 from urllib.parse import quote
 from email.message import EmailMessage
 
-from . import http
-from .config import secret
+from . import http, portee
+from .config import load_json, secret
 from .geo import distance_to
 from .model import CATEGORIES, parse_iso
 
@@ -62,7 +62,7 @@ def _nearest_site(ev, sites):
         d = distance_to(s, ev["lat"], ev["lon"])
         if s.get("kind") == "poi" and s.get("categories") and ev.get("category") not in s["categories"]:
             continue   # v0.67 : point d'intérêt limité à certains types de risques
-        if d <= s.get("radius_km", 50) and (best is None or d < best[1]):
+        if (d <= s.get("radius_km", 50) or portee.covers_target(ev, s)) and (best is None or d < best[1]):
             best = (("trajet " if s.get("kind") == "corridor" else "") + s["name"], round(d, 1))
     return best
 
@@ -116,7 +116,12 @@ def send(events, sites, store, settings, log, now):
     return 0
 
 
+TELEGRAM_ON = bool((load_json("settings.json", {}).get("telegram_sending") or {}).get("enabled"))
+
+
 def _telegram(texts, log):
+    if not TELEGRAM_ON:   # v0.201 : envois en veille (décision de Stef du 25/12/2026, l'e-mail les remplace) ; la LECTURE des canaux
+        return False      # publics (veille/connectors/telegram.py) n'est pas concernée
     token, chat = secret("TELEGRAM_BOT_TOKEN"), secret("TELEGRAM_CHAT_ID")
     if not (token and chat):
         return False

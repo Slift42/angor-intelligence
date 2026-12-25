@@ -858,8 +858,9 @@ def send_test(db, org, now, log, smtp=None):
 
 
 def _telegram(chat, text, log, session=None):
+    from .notify import TELEGRAM_ON   # v0.201 : envois Telegram en veille
     token = secret("TELEGRAM_BOT_TOKEN")
-    if not (token and chat):
+    if not (TELEGRAM_ON and token and chat):
         return False
     try:
         (session or requests).post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=20,

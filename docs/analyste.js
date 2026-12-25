@@ -75,6 +75,11 @@ window.AngorAnalyst = (function () {
   const call = body => A.fn('angor-analyst', body);
   const say = (t, kind) => { const m = $('#an-msg'); if (m) m.innerHTML = t ? `<div class="msg ${kind || 'err'}">${esc(T(t))}</div>` : ''; };
 
+  // v0.201 : la fonction elle-même manque (404) : ses secrets ne sont pas en cause, ne pas les afficher comme manquants
+  function absent() {
+    box.innerHTML = `<div class="card"><h2>Analyste IA</h2><p>La fonction de l'analyste est introuvable dans Supabase. Vos secrets ne sont pas en cause : elle n'est pas déposée, ou elle porte un autre nom.</p>
+      <ol><li>Supabase, Edge Functions : l'adresse de la fonction doit finir par <code translate="no">/functions/v1/angor-analyst</code></li><li>Sinon, supprimez-la et déposez-la de nouveau, en tapant ce nom avant de cliquer sur Deploy : l'adresse garde le premier nom, même après un changement de nom.</li></ol></div>`;
+  }
   function setup(missing) {
     box.innerHTML = `<div class="card"><h2>Analyste IA</h2><p>L'agent n'est pas encore branché. Trois valeurs sont à placer dans Supabase ; la marche à suivre est dans le guide de mise en ligne, partie L.</p>
       <ul>${(missing || ['ANGOR_AGENT_KEY', 'ANGOR_AGENT_ID', 'ANGOR_ENV_ID']).map(x => `<li><code translate="no">${esc(x)}</code></li>`).join('')}</ul></div>`;
@@ -137,7 +142,7 @@ window.AngorAnalyst = (function () {
     try { await refresh(preId); } catch (e) {
       // fonction pas encore déposée dans Supabase : 404 sans en-tête CORS, que le navigateur présente comme une panne de réseau.
       // Si la base répond, le réseau va bien : on affiche la marche à suivre (v0.197).
-      if (e.status === 404 || (e.network && await A.profile().then(p => !!p, () => false))) return setup();
+      if (e.status === 404 || (e.network && await A.profile().then(p => !!p, () => false))) return absent();
       box.innerHTML = `<div class="card"><h2>Analyste IA</h2><div class="msg err">${esc(T(errText(e)))}</div></div>`;
     }
   }

@@ -29,6 +29,10 @@
       "files_per_day_usd": 0.3
     }
   },
+  "telegram_sending": {
+    "_comment": "v0.201 : envois Telegram (alertes, point quotidien, pré-alertes) en veille, décision de Stef du 25/12/2026 : tout part par e-mail. true pour les réactiver (secrets TELEGRAM_BOT_TOKEN et TELEGRAM_CHAT_ID). La lecture des canaux publics Telegram n'est pas concernée.",
+    "enabled": false
+  },
   "alerts": {
     "_comment": "Alertes Telegram/e-mail pour tout nouvel incident (plus de critère de rayon). countries/categories vides = tout. Ex. countries: [\"FR\",\"ML\"], categories: [\"terrorism\",\"unrest\"].",
     "min_severity": 3,

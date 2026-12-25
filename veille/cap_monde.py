@@ -185,20 +185,22 @@ def parse_cap(text, max_v=120):
     sev = SEVERITY.get(_text(info, "severity").lower())
     start = _ts(_text(info, "onset") or _text(info, "effective") or _text(root, "sent"))
     end = _ts(_text(info, "expires"))
-    polys, circles, names = [], [], []
+    polys, circles, names, owner, c_owner = [], [], [], [], []   # owner : rang du nom de zone de chaque polygone (v0.201)
     for area in _find(info, "area"):
         names.append(_text(area, "areaDesc"))
         for p in _find(area, "polygon"):
             g = _polygon(p.text, max_v)
             if g:
                 polys.append(g)
+                owner.append(len(names) - 1)
         for c in _find(area, "circle"):
             g = _circle(c.text)
             if g:
                 circles.append(g)
+                c_owner.append(len(names) - 1)
     box = _bbox(polys, circles)
     return {"id": ident, "type": msg, "ref": refs, "var": var, "niveau": sev, "debut": start, "fin": end, "bbox": box,
-            "zones": [n for n in names if n][:40], "polygones": polys, "cercles": circles,
+            "zones": [n for n in names if n][:40], "noms": [names[i] for i in owner + c_owner], "polygones": polys, "cercles": circles,
             "emetteur": _text(info, "senderName") or _text(root, "sender"), "titre": _text(info, "headline") or _text(info, "event")}
 
 

@@ -68,6 +68,20 @@
       ${spark}${top(G.sources, 'Sources les plus concernées :')}${top(G.pays, 'Pays les plus concernés :')}</div>`;
   }
 
+  // v0.201 : rayons d'action comparés aux dégâts recensés ensuite (veille/portee.py)
+  const HAZARD = { storm: 'Tempête, neige', flood: 'Inondation', wildfire: 'Feu de forêt', landslide: 'Glissement de terrain', volcano: 'Volcan', extreme_temp: 'Température extrême', cyclone: 'Cyclone', earthquake: 'Séisme' };
+  const BASIS = { official: 'zone officielle', zones: 'zones officielles (cercle)', model: 'calcul', estimate: 'estimation' };
+  function reachCard(P) {
+    if (!P) return '';
+    const rows = (P.rows || []).map(r => { const fixed = r.basis === 'official' || r.basis === 'zones';
+      return `<tr><td>${esc(T(HAZARD[r.category] || r.category))}</td><td>${esc(T(BASIS[r.basis] || r.basis))}</td><td class="num">${r.events}</td><td class="num">${r.n}</td><td>${esc(pct(r.n ? r.inside / r.n : null))}</td>
+        <td>${fixed ? esc(T('jamais corrigée')) : r.used !== 1 ? `×${esc(String(r.used).replace('.', ','))}` : r.n < P.min || r.events < P.min_events ? `<span class="tag">${esc(T('trop tôt pour conclure'))}</span>` : '×1'}</td></tr>`; }).join('');
+    return `<div class="card" id="portee"><h2>${esc(T('Rayon d’action des incidents'))}</h2>
+      <p class="hint">${esc(T('Les dégâts recensés après un aléa naturel étaient-ils dans le rayon annoncé ? La cible est de 80 %. Les estimations sont corrigées à partir de 10 dégâts et de 5 aléas.'))} <a href="methode-rayon.html">${esc(T('Méthode du rayon d’action'))}</a></p>
+      ${rows ? `<div class="scroll"><table class="fb"><thead><tr><th>${esc(T('Aléa'))}</th><th>${esc(T('Origine du rayon'))}</th><th>${esc(T('Aléas suivis de dégâts'))}</th><th>${esc(T('Dégâts recensés'))}</th><th>${esc(T('Dans le rayon'))}</th><th>${esc(T('Correction'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`
+        : `<p class="empty">${esc(T('Pas encore de dégât rattaché à un aléa.'))}</p>`}</div>`;
+  }
+
   // v0.101 (P0 n° 11) : seconde lecture par l'IA des fiches graves qu'une seule source porte (veille/relecture.py)
   function relCard(R) {
     if (!R || !R.relues) return '';
@@ -111,6 +125,7 @@
       <div class="cols"><div class="card"><h2>${esc(T('Vu venir'))}</h2>${conf}</div><div class="card"><h2>${esc(T('Fausses alertes'))}</h2>${fausses}</div><div class="card"><h2>${esc(T('Non anticipés'))}</h2>${manques}</div></div>
       ${testSet(D.jeu_test)}
       ${geoCard(D.geoloc)}
+      ${reachCard(D.portee)}
       ${relCard(D.relecture)}
       ${langCard(D.langues)}
       <div class="card"><p class="hint">${esc(T('Méthode complète, sources et limites :'))} <a href="methodologie.html">${esc(T('page Méthode'))}</a>. ${esc(T('Angor est un outil d’aide à la décision : il ne garantit pas l’exhaustivité.'))}</p></div>`;

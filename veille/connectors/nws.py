@@ -8,7 +8,7 @@ Les alertes maritimes (houle, embruns verglaçants…) sont ignorées.
 import hashlib
 import re
 
-from .. import http
+from .. import http, portee
 from ..model import make_event, parse_iso, to_iso
 
 KIND = "events"
@@ -74,6 +74,14 @@ def _centroid(geom):
     return sum(p[1] for p in pts) / len(pts), sum(p[0] for p in pts) / len(pts)
 
 
+def _rings(geom):
+    """Contours extérieurs [[lat, lon], …] d'un polygone GeoJSON."""
+    geom = geom or {}
+    polys = geom.get("coordinates") or []
+    polys = polys if geom.get("type") == "MultiPolygon" else [polys] if geom.get("type") == "Polygon" else []
+    return [[[p[1], p[0]] for p in poly[0]] for poly in polys if poly]
+
+
 def _state_point(props):
     gc = props.get("geocode") or {}
     codes = [u[:2] for u in gc.get("UGC") or []] + [FIPS.get(s[1:3]) for s in gc.get("SAME") or [] if len(s) == 6]
@@ -121,13 +129,20 @@ def fetch(cfg, ctx):
             # « Evacuate Now! », « Pre Evacuation Notice » : l'aléa est dans le texte (feu, crue…)
             guess = category(f"{p.get('headline') or ''} {desc}")
             cat = guess if guess not in ("other", "extreme_temp") else "infrastructure"
-        out.append(make_event(
+        ev = make_event(
             id=f"nws-{uid}-{sent:%Y%m%d}", source="NWS", category=cat, severity=SEV[p["severity"]],
             title=f"{ev_name} – {area[:110]}{'…' if len(area) > 110 else ''}", summary=summary,
             date=to_iso(sent), start=to_iso(parse_iso(p.get("onset")) or sent), lat=lat, lon=lon,
             url=p.get("@id") or "https://www.weather.gov/", source_url="https://alerts.weather.gov/",
             place=area[:160], precision=precision, country=ctx.countries.locate(lat, lon) or "US",
             confidence="high" if p.get("certainty") in ("Observed", "Likely") else "medium",
-        ))
+        )
+        zone = portee.zone_of(_rings(f.get("geometry")), (lat, lon)) if c else None   # v0.201 : zone officielle dessinée
+        if zone:
+            ev["zone"] = {"km": zone["km"], "p": zone["p"], "by": (p.get("senderName") or "NWS")[:80]}
+        end = parse_iso(p.get("ends") or p.get("expires"))
+        if end:
+            ev["end"] = to_iso(end)
+        out.append(ev)
     ctx.log(f"  NWS : {len(out)} alerte(s) sévère(s) ou extrême(s)")
     return out

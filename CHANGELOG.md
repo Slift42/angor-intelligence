@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.201 – Rayon d'action des incidents
+
+**Utilisateur.** Chaque aléa naturel a maintenant un rayon d'action, dessiné sur la carte, dans la fiche et dans l'e-mail : la zone officielle quand le service météo la publie, un calcul pour les séismes, une estimation en pointillé pour le reste. Une vigilance qui couvre des régions éloignées donne une fiche par région, au bon endroit. Un site situé dans une zone officielle ou calculée est signalé, même loin du centre. Les dégâts recensés ensuite mesurent et corrigent les rayons (page « Fiabilité mesurée » et page de méthode). Les envois Telegram sont en veille.
+
+**Développeur.** veille/portee.py : `initial` (official, zones, model, estimate), `quake_km` (Allen, Wald et Worden 2012), `covers`, `learn` (dégâts rattachés à l'aléa actif le plus proche, bruit de fond retiré, facteur borné 0,5-2 revu chaque semaine, state.portee). Connecteurs : `ev.zone` pour CAP (portee.clusters, une fiche par groupe), NWS, INMET, Meteoalarm France, JTWC (vents de 34 nœuds). docs/portee.js commun à la carte et à la fiche ; minimap dessine la zone. refine_regional ne déplace plus une fiche qui a une zone. `telegram_sending.enabled` = false. Analyste : « fonction introuvable » distingué des secrets absents. Tests : test_rayon_action_v0201.py.
+
 ## v0.200 – Point du matin et ménage des sources
 
 **Utilisateur.** Point du matin, facultatif : un seul e-mail par jour et par plateau, après 7 h, avec les pré-alertes auxquelles personne n'a répondu et les scénarios qui approchent de leur seuil dans ses zones. Rien à signaler : pas d'e-mail. À cocher dans la fenêtre du plateau, ou dans l'onglet Organisation & e-mails pour la liste générale. Vingt sources qui refusent les robots ou n'existent plus sont désactivées, avec leur motif ; un flux camerounais illisible est réparé.
