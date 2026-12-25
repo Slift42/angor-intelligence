@@ -72,13 +72,15 @@ window.AngorAnalyst = (function () {
   /* ---------------------------------------------------------------- écran */
   let box = null, timer = null, st = null;
   const $ = s => box.querySelector(s);
-  const call = body => A.fn('angor-analyst', body);
+  // adresse de la fonction dans Supabase : nom automatique donné au premier dépôt (code : supabase/functions/angor-analyst)
+  const FN = 'smart-api';
+  const call = body => A.fn(FN, body);
   const say = (t, kind) => { const m = $('#an-msg'); if (m) m.innerHTML = t ? `<div class="msg ${kind || 'err'}">${esc(T(t))}</div>` : ''; };
 
   // v0.201 : la fonction elle-même manque (404) : ses secrets ne sont pas en cause, ne pas les afficher comme manquants
   function absent() {
     box.innerHTML = `<div class="card"><h2>Analyste IA</h2><p>La fonction de l'analyste est introuvable dans Supabase. Vos secrets ne sont pas en cause : elle n'est pas déposée, ou elle porte un autre nom.</p>
-      <ol><li>Supabase, Edge Functions : l'adresse de la fonction doit finir par <code translate="no">/functions/v1/angor-analyst</code></li><li>Sinon, supprimez-la et déposez-la de nouveau, en tapant ce nom avant de cliquer sur Deploy : l'adresse garde le premier nom, même après un changement de nom.</li></ol></div>`;
+      <ol><li>Supabase, Edge Functions : l'adresse de la fonction doit finir par <code translate="no">/functions/v1/${FN}</code></li><li>Sinon, supprimez-la et déposez-la de nouveau, en tapant ce nom avant de cliquer sur Deploy : l'adresse garde le premier nom, même après un changement de nom.</li></ol></div>`;
   }
   function setup(missing) {
     box.innerHTML = `<div class="card"><h2>Analyste IA</h2><p>L'agent n'est pas encore branché. Trois valeurs sont à placer dans Supabase ; la marche à suivre est dans le guide de mise en ligne, partie L.</p>
