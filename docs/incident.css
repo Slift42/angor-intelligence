@@ -22,3 +22,5 @@
 .pr-facts { list-style: none; padding: 0; display: grid; gap: 14px; }
 .pr-facts li { border-left: 3px solid var(--line); padding-left: 12px; font-size: 14px; line-height: 1.5; }
 .pr-facts .adm { display: inline-block; padding: 0 6px; border-radius: 5px; background: #14171C; color: #fff; font: 600 12px var(--mono); }
+/* v0.195 : téléphone, barre sur une seule ligne */
+@media (max-width: 700px) { .incident-page .toolbar { flex-wrap: nowrap; } .incident-page .tb-btn { white-space: nowrap; flex: 0 0 auto; } .incident-page .tb-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }

@@ -187,6 +187,22 @@ def write_towns(alt_pop=200000):
     return len(rows)
 
 
+PRELOAD_RX = re.compile(r"\n<!-- préchargement -->.*?<!-- /préchargement -->", re.S)
+
+
+def preload_scripts(text):
+    """Bloc <link rel="preload"> des scripts de la page, en tête (v0.195). La politique de sécurité (CSP) écrite en <meta>
+    empêche le navigateur de repérer les scripts à l'avance : il les demandait un par un (4 s d'attente sur la carte).
+    Mêmes adresses que les balises, sinon le fichier serait téléchargé deux fois. Idempotent."""
+    bare = PRELOAD_RX.sub("", text)
+    srcs = [x for x in dict.fromkeys(re.findall(r'<script\b[^>]*\bsrc="([^"]+)"', bare)) if "://" not in x]
+    m = re.search(r"<meta name=\"viewport\"[^>]*>", bare)
+    if len(srcs) < 2 or not m or "Content-Security-Policy" not in bare[:m.start()]:
+        return bare
+    block = "\n<!-- préchargement -->\n" + "\n".join(f'<link rel="preload" as="script" href="{x}">' for x in srcs) + "\n<!-- /préchargement -->"
+    return bare[:m.end()] + block + bare[m.end():]
+
+
 def bust_cache():
     """Ajoute l'empreinte de chaque fichier de code dans les pages (app.js?v=1a2b3c4d) : après une mise à jour,
     le navigateur recharge le nouveau code au lieu de garder l'ancien en cache. Idempotent."""
@@ -200,6 +216,6 @@ def bust_cache():
             f = docs / m.group(2)
             v = hashlib.sha1(f.read_bytes()).hexdigest()[:8] if f.exists() else "0"
             return f'{m.group(1)}{m.group(2)}?v={v}"'
-        new = rx.sub(sub, text)
+        new = preload_scripts(rx.sub(sub, text))
         if new != text:
             page.write_text(new, encoding="utf-8")

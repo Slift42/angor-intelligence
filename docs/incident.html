@@ -4,13 +4,22 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' blob: https: wss:; media-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- préchargement -->
+<link rel="preload" as="script" href="vendor/icons.js?v=9f7f6cd8">
+<link rel="preload" as="script" href="data/countries.js">
+<link rel="preload" as="script" href="data/config.js">
+<link rel="preload" as="script" href="account.js?v=62aee198">
+<link rel="preload" as="script" href="vault.js?v=bd55e049">
+<link rel="preload" as="script" href="vendor/leaflet/leaflet.js">
+<link rel="preload" as="script" href="incident.js?v=0058a35d">
+<!-- /préchargement -->
 <meta name="robots" content="noindex">
 <title>Fiche incident – Angor Intelligence</title>
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="report.css?v=518d0318">
 <link rel="stylesheet" href="brand.css?v=ca0b735c">
-<link rel="stylesheet" href="incident.css?v=26eb871f">
+<link rel="stylesheet" href="incident.css?v=de842f9e">
 </head>
 <body class="incident-page">
 <div class="toolbar">
@@ -24,7 +33,7 @@
 <script src="data/countries.js"></script>
 <script src="data/config.js"></script>
 <script src="account.js?v=62aee198"></script>
-<script src="vault.js?v=3b414637" data-need="data.js data_older.js"></script>
+<script src="vault.js?v=bd55e049" data-need="data.js data_older.js"></script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="incident.js?v=0058a35d"></script>
 </body>

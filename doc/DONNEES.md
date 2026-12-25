@@ -152,7 +152,7 @@ planter (l'historique se reconstitue en quelques collectes, les référentiels s
 | `fcdo/<ISO2>.json` | Texte FCDO découpé (voir `fcdo.py`) |
 | `admin1/<ISO2>.json` | Centres des régions administratives (geoBoundaries) |
 | `ne_places.json`, `airports.json`, `hotlines.json` | Référentiels hebdomadaires (Natural Earth, OurAirports, worldhotlines.org) |
-| `geonames/` | Dictionnaire de villes GeoNames |
+| `geonames/` | Dictionnaire de villes GeoNames (plus de 15 000 habitants) ; `localites500.tsv` : localités de plus de 500 habitants, seulement pour un lieu nommé par l'IA (v0.195) |
 | `early_warning.json` | Mémoire de l'alerte précoce (v3) : climat compact par subdivision (`y0`, séries `P`, `T`, `W`), comptages mensuels par famille (`[sec, res, unrest, pol, haz, infra, health]`), humanitaire par pays, validation |
 | `ew_units/<ISO2>.json` | Limites simplifiées des subdivisions d'un pays (geoBoundaries), chargées une fois |
 | `indicators.json` | Indicateurs structurels (FMI, Banque mondiale, BCE) et dates de mise à jour |

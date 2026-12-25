@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' blob: https: wss:; media-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- préchargement -->
+<link rel="preload" as="script" href="i18n-pages.js?v=4668fe64">
+<link rel="preload" as="script" href="data/config.js">
+<link rel="preload" as="script" href="account.js?v=62aee198">
+<link rel="preload" as="script" href="vault.js?v=bd55e049">
+<link rel="preload" as="script" href="fiabilite.js?v=3cbd460e">
+<!-- /préchargement -->
 <meta name="theme-color" content="#14171C">
 <meta name="robots" content="noindex">
 <title>Fiabilité mesurée – Angor Intelligence</title>
@@ -46,7 +53,7 @@
 <footer class="foot-legal"><a href="legal.html">Informations légales</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="cgu.html">CGU</a> · <a href="confidentialite.html">Confidentialité</a></footer>
 <script src="data/config.js"></script>
 <script src="account.js?v=62aee198"></script>
-<script src="vault.js?v=3b414637" data-need="fiabilite.js"></script>
+<script src="vault.js?v=bd55e049" data-need="fiabilite.js"></script>
 <script src="fiabilite.js?v=3cbd460e"></script>
 </body>
 </html>

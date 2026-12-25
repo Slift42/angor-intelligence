@@ -105,6 +105,19 @@ await run('périmètres au back-office', async () => {   // v0.194 : un centre p
   check(await p.evaluate(() => (window.__DB.ops_orgs[0].settings.pattern_zones || {}).ROUTES.countries.join()) === 'FR', 'zones du scénario enregistrées');
   check(!p.errors.length, `back-office sans erreur ${p.errors.join(' | ')}`); await p.context().close();
 });
+await run('astreinte au téléphone', async () => {   // v0.195
+  const p = await open('/coordination.html#signals', { width: 390, height: 844 });
+  check((await p.locator('.sig').first().boundingBox()).y < 420, 'téléphone : le premier signal est visible sans défiler');
+  await p.locator('.sig').first().click(); await p.waitForTimeout(300);
+  const y = await p.evaluate(() => document.querySelector('#detail').getBoundingClientRect().top);
+  check(y >= 0 && y < 300, 'téléphone : toucher un signal amène à sa fiche');
+  await p.locator('[data-to-list]').click(); await p.waitForTimeout(200);
+  check(await p.locator('.sig').first().evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), 'téléphone : retour à la liste');
+  await p.locator('[data-tab=kpi]').click(); await p.waitForTimeout(800);
+  check(await p.locator('[data-tab=kpi]').evaluate(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }), 'téléphone : l’onglet ouvert reste visible');
+  check(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'téléphone : pas de défilement latéral');
+  check(!p.errors.length, `téléphone sans erreur ${p.errors.join(' | ')}`); await p.context().close();
+});
 await run('preuves', async () => {
   const p = await open('/prealerte.html?s=s2');
   const s = await text(p, '#incident');

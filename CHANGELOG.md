@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.195 – Chargement plus rapide, téléphone d'astreinte, petites localités
+
+**Utilisateur.** La carte et la coordination s'ouvrent plus vite : les fichiers de la page arrivent ensemble au lieu d'un par un. Au téléphone, la coordination montre tout de suite les signaux à trier ; toucher un signal ouvre sa fiche, un bouton ramène à la liste, et l'onglet ouvert reste visible. Les incidents survenus dans de petites localités (à partir de 500 habitants) sont placés au bon endroit au lieu du centre de la province. « Bagdad annonce… » ne place plus un incident à Bagdad.
+
+**Développeur.** Vitesse : `publish.preload_scripts` écrit en tête un `<link rel="preload">` par script (la CSP en <meta> désactive l'anticipation du navigateur ; mesure locale avec 250 ms de latence : carte 4,8 s → 1,7 s, coordination 3,9 s → 1,1 s) ; vault.js demande les fichiers réservés en parallèle. Lieux : `Gazetteer.geocode_fine` (GeoNames cities500, seulement pour un lieu nommé par l'IA, homonymes éloignés refusés sauf province citée), `admin1.find` exige une préposition de lieu pour la province de la capitale. Téléphone : règles sous 700 px dans coordination.html et incident.css, `settle` centre l'onglet ouvert. IA : une réponse coupée est comptée et ses fiches entières gardées. Tests : test_localites_v0195.py, test_prechargement_v0195.py, parcours « astreinte au téléphone ».
+
 ## v0.194 – Situation en cours, périmètres par plateau et par scénario
 
 **Utilisateur.** Les e-mails distinguent deux cas : « Pré-alerte » quand quelque chose est annoncé, « Situation en cours » quand elle a déjà commencé. Le périmètre se règle au back-office : chaque plateau a un métier et ses propres zones (bouton « Dupliquer » pour créer un centre par pays), et chaque scénario peut être limité à des pays ou régions. Un plateau n'est plus annoncé en hausse pour une zone qu'il ne couvre pas. Le rattrapage des traductions longues démarre maintenant.
