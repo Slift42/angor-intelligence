@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.196 – Onglet « Analyste IA »
+
+**Utilisateur.** Nouvel onglet Administration → Analyste IA, réservé aux administrateurs : poser une question, faire lire une pré-alerte d'un œil critique, écrire la note de la semaine. L'agent reçoit les incidents et les pré-alertes d'Angor, cherche sur le web si besoin et répond en quelques minutes ; le coût s'affiche à chaque réponse. Un bouton sur la page de preuves d'une pré-alerte y mène directement. L'onglet reste inactif tant que l'agent n'est pas branché (guide de mise en ligne, partie L).
+
+**Développeur.** `supabase/functions/angor-analyst` (Deno, SDK Anthropic 1.25.0, Managed Agents) : contrôle `is_admin` avant tout appel, trois missions fermées, `budget.max_list_cost` par séance (0,15 $ / 0,15 $ / 0,60 $), 10 demandes par jour, budget du mois (`ANGOR_MONTHLY_CENTS`, 10 $) calculé sur les séances de l'agent ; aucune table ajoutée. Page : docs/analyste.js prépare la matière (30 000 caractères au plus, sans compte ni e-mail), suit la séance toutes les 6 s, échappe la réponse. Secrets : ANGOR_AGENT_KEY, ANGOR_AGENT_ID, ANGOR_ENV_ID. Tests : test_analyste_v0196.py, parcours « analyste IA ».
+
 ## v0.195 – Chargement plus rapide, téléphone d'astreinte, petites localités
 
 **Utilisateur.** La carte et la coordination s'ouvrent plus vite : les fichiers de la page arrivent ensemble au lieu d'un par un. Au téléphone, la coordination montre tout de suite les signaux à trier ; toucher un signal ouvre sa fiche, un bouton ramène à la liste, et l'onglet ouvert reste visible. Les incidents survenus dans de petites localités (à partir de 500 habitants) sont placés au bon endroit au lieu du centre de la province. « Bagdad annonce… » ne place plus un incident à Bagdad.

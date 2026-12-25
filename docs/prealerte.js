@@ -60,6 +60,12 @@
       <p class="hint">${esc(L('La force (0,3 à 1,3) dépend de la fiabilité de la source, de la gravité et du nombre de faits. Il faut au moins deux faits distincts, de deux sources différentes.', 'Strength (0.3 to 1.3) depends on the reliability of the source, severity and number of facts. At least two distinct facts from two different sources are required.'))} <a href="methode-prealertes.html${EN ? '?lang=en' : ''}">${esc(L('Méthode', 'Method'))}</a></p></section>
     ${hits.map(h => `<section class="inc-card"><p class="inc-h">${esc(tr(h.label))}</p><ul class="inc-src pr-facts">${(h.items || []).map(fact).join('')}</ul>${(h.n || 0) > (h.items || []).length ? `<p class="hint">${esc(L(`Et ${h.n - h.items.length} autre(s) fait(s) du même type, visibles sur la carte Angor.`, `And ${h.n - h.items.length} more fact(s) of the same kind, visible on the Angor map.`))}</p>` : ''}</section>`).join('')}
     <p class="inc-foot">${esc(L('Angor Intelligence · outil d\'aide à la décision : informations non exhaustives, à vérifier.', 'Angor Intelligence · decision-support tool: information not exhaustive, to be checked.'))}</p>`;
+  A.profile().then(u => {   // v0.196 : lecture critique par l'agent, réservée aux administrateurs
+    if (!u || u.role !== 'admin' || u.status !== 'approved') return;
+    const foot = main.querySelector('.inc-foot'), a = document.createElement('p');
+    a.innerHTML = `<a class="tb-btn" href="admin.html?tab=analyst&s=${encodeURIComponent(s.id)}">${esc(L('Faire lire cette pré-alerte à l\'analyste IA', 'Ask the AI analyst to read this pre-alert'))}</a>`;
+    if (foot) foot.before(a);
+  }).catch(() => {});
   if (!window.L) return;
   const m = window.L.map('inc-map', { scrollWheelZoom: true, zoomControl: true, worldCopyJump: true }).setView([30, 10], 2), group = [], svc = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
   window.L.tileLayer(svc + 'World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Tiles &copy; Esri — Esri, HERE, Garmin, &copy; OpenStreetMap' }).addTo(m);

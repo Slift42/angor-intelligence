@@ -41,9 +41,14 @@
     main.innerHTML = `<div class="tabs" role="tablist"><button data-tab="users" aria-selected="${tab === 'users'}">Utilisateurs${pending ? `<span class="badge">${pending}</span>` : ''}</button>
       <button data-tab="providers" aria-selected="${tab === 'providers'}">Prestataires${pdocs.filter(d => d.status === 'pending').length + provs.filter(x => x.status === 'submitted').length ? `<span class="badge">${pdocs.filter(d => d.status === 'pending').length + provs.filter(x => x.status === 'submitted').length}</span>` : ''}</button>
       <button data-tab="checks" aria-selected="${tab === 'checks'}">Safety checks${checks.some(c => c.status === 'open') ? `<span class="badge">${checks.filter(c => c.status === 'open').length}</span>` : ''}</button>
-      <button data-tab="quality" aria-selected="${tab === 'quality'}">Qualité du tri</button></div>
+      <button data-tab="quality" aria-selected="${tab === 'quality'}">Qualité du tri</button>
+      <button data-tab="analyst" aria-selected="${tab === 'analyst'}">Analyste IA</button></div>
       <div id="body"></div>`;
     main.querySelector('.tabs').addEventListener('click', ev => { const b = ev.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; render(); } });
+    if (window.AngorAnalyst) window.AngorAnalyst.stop();
+    const on = main.querySelector('.tabs [aria-selected="true"]'), bar = on.parentElement;
+    if (bar.scrollWidth > bar.clientWidth) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
+    if (tab === 'analyst') return window.AngorAnalyst.render($('#body'), Q.get('s') || '');
     tab === 'users' ? renderUsers() : tab === 'providers' ? renderProviders() : tab === 'quality' ? renderQuality() : renderChecks();
   }
 
