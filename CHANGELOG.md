@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.199 – Régions françaises et essai d'un périmètre
+
+**Utilisateur.** Un plateau peut se limiter à une ou plusieurs régions de France (Bretagne, Occitanie…), en plus des pays. Dans sa fenêtre de réglage, « Essayer ce périmètre » montre ce qu'il aurait reçu avec ces réglages : pré-alertes des 30 derniers jours et événements récents, sans rien enregistrer ni envoyer.
+
+**Développeur.** coordination-zones.js : `france` (13 régions, 300 points de veille), écrit par tools/coord_zones_build.py. Moteur : `frRegion`, `frRegions`, `covered` à trois paramètres, `replay` ; zones avec `fr`. Robot : `fr_region`, `in_scope`, codes « FR-XXX » acceptés dans le profil, alertes événements filtrées par région. Back-office : vault.js chargé à la demande pour l'essai. Tests : test_regions_v0199.py et parcours « périmètres au back-office ».
+
 ## v0.198 – Prévisions jugées sur les faits
 
 **Utilisateur.** Moins de fausses alertes : une prévision que les faits n'ont jamais confirmée (verglas en France : 0 sur 316) reste visible « à surveiller », mais n'envoie plus d'e-mail. Le bilan des pré-alertes s'écrit dès 6 h après la période annoncée, sans attendre vos chiffres d'appels. Dès cinq pré-alertes vérifiées, l'e-mail et la page de preuves indiquent combien de fois le scénario s'est confirmé.

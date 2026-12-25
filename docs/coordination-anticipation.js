@@ -308,7 +308,8 @@
       z.until = fins.length ? Math.max(...fins) : z.from + win;
       z.countries = [...new Set(items.filter(x => !placeless(x) && x.country).map(x => x.country))].sort();
       z.stage = stageOf(z.hits, now);
-      z.impacts = projection(pattern, opts, now, z.chain, z.countries);
+      z.fr = frRegions(items);
+      z.impacts = projection(pattern, opts, now, z.chain, z.countries, z.fr);
       zones.push(z);
     }
     const top = zones[0] || { score: 0, level: 'calm', hits: [], from: now, until: now + win, chain: null };
@@ -326,10 +327,45 @@
   /* v0.194 : un impact vise un métier (HAB, AUTO…). Il s'applique au plateau qui porte ce code et à tous ceux dont c'est le métier
      (d.trade), à condition que la zone touche leurs pays (d.countries ; vide = partout). Un centre d'appels par pays = un plateau
      par pays, sans dupliquer les scénarios. */
-  const covered = (d, countries) => !(d.countries && d.countries.length) || !(countries && countries.length) || countries.some(c => d.countries.includes(c));
-  function projection(pattern, opts, now, chain, countries) {
+  /* v0.199 : un périmètre peut aussi se limiter à des régions françaises (d.countries contient « FR-BRE »). frRegions = régions des
+     faits localisés en France d'une zone ; « FR-* » si la France n'est touchée que par un fait national (il vaut pour toutes). */
+  const FRANCE = () => (root.AngorZones || {}).france || null;
+  function frRegion(lat, lon) {
+    const F = FRANCE(); if (!F) return null;
+    let best = null, min = 150;   // au large ou à l'étranger : aucune région
+    for (const p of F.points) { if (Math.abs(p[0] - lat) > 1.5) continue; const d = km({ lat, lon }, { lat: p[0], lon: p[1] }); if (d < min) { min = d; best = p[2]; } }
+    return best == null ? null : F.regions[best].id;
+  }
+  function frRegions(items) {
+    const fr = (items || []).filter(x => !placeless(x) && x.country === 'FR'), out = new Set();
+    fr.forEach(x => (x.pts && x.pts.length ? x.pts : precise(x) ? [x] : []).forEach(p => { const r = frRegion(+p.lat, +p.lon); if (r) out.add(r); }));
+    return out.size ? [...out].sort() : fr.length ? ['FR-*'] : [];
+  }
+  function covered(d, countries, fr) {
+    const mine = d.countries || [];
+    if (!mine.length || !(countries && countries.length) || countries.some(c => mine.includes(c))) return true;
+    const local = mine.filter(c => c.startsWith('FR-'));
+    return !!local.length && countries.includes('FR') && (!(fr && fr.length) || fr.includes('FR-*') || fr.some(c => local.includes(c)));
+  }
+  /* v0.199 : essai d'un périmètre au back-office. Rejoue les pré-alertes déjà créées et les événements en mémoire pour un plateau, avec les
+     règles d'envoi du robot (veille/coordination.py, desk_wants ; veille/coordination_events.py, desks_for). */
+  function replay(d, input) {
+    const watch = new Set(input.watch || ['FR']), pats = Object.fromEntries((input.patterns || []).map(p => [p.code, p]));
+    const pre = (input.signals || []).filter(s => {
+      const e = s.evidence || {}, p = pats[e.pattern]; if (!p) return false;
+      let items = (e.indicators || []).flatMap(h => h.items || []);
+      if (!items.length) items = (e.zones || []).map(z => Object.assign({ origin: 'event' }, z));   // signal sans détail : le centre de sa zone
+      const imp = p.impacts || {}, impacted = +imp[d.code] > 0 || (imp[d.code] == null && d.trade && +imp[d.trade] > 0);
+      const wants = d.mode !== 'pick' ? impacted : (d.impact && impacted) || patternRisks(p, e.indicators || []).some(r => (d.risks || []).includes(r));
+      return wants && covered(d, e.countries || [], frRegions(items));
+    });
+    const E = d.events || {}, evt = d.mode !== 'pick' || !E.on ? [] : (input.events || []).filter(e => (d.risks || []).includes(e.category) && (+e.severity || 1) >= (+E.min_sev || 3)
+      && e.confidence !== 'low' && ((d.countries || []).length ? covered(d, [e.country || '?'], frRegions([Object.assign({ origin: 'event' }, e)])) : watch.has(e.country)));
+    return { pre, evt };
+  }
+  function projection(pattern, opts, now, chain, countries, fr) {
     const out = [];
-    for (const [code, pct] of Object.entries(pattern.impacts || {})) for (const d of (opts.desks || []).filter(x => (x.code === code || (x.trade === code && (pattern.impacts || {})[x.code] == null)) && covered(x, countries))) {
+    for (const [code, pct] of Object.entries(pattern.impacts || {})) for (const d of (opts.desks || []).filter(x => (x.code === code || (x.trade === code && (pattern.impacts || {})[x.code] == null)) && covered(x, countries, fr))) {
       const capa = pattern.effect === 'capacite';   // scénario « capacité » : la demande reste habituelle, nos moyens baissent
       const l = capa ? null : (opts.learned || []).find(x => x.family === pattern.family && x.desk_id === d.id && x.n >= 3);
       // hausse de la chaîne pondérée par son intensité (pré-alerte seulement), sinon hausse paramétrée
@@ -549,7 +585,7 @@
       effect: p.effect || 'demande' }));
   }
 
-  root.AngorAnticipation = { stageOf, indices, evaluate, matchedWord, strength, ZONE_KM, covers, openAreas, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
+  root.AngorAnticipation = { stageOf, frRegion, frRegions, covered, replay, indices, evaluate, matchedWord, strength, ZONE_KM, covers, openAreas, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
     isComposed, CHAINS_FR, CHAIN_FAMILIES, mergeLearned, measuredSamples, recalage, RECAL_MIN, patternRisks, ANGOR_RISKS: ANGOR };
   if (typeof module !== 'undefined') module.exports = root.AngorAnticipation;
 })(typeof window !== 'undefined' ? window : globalThis);

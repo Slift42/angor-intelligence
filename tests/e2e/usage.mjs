@@ -100,6 +100,15 @@ await run('périmètres au back-office', async () => {   // v0.194 : un centre p
   await p.locator('[data-save]').click(); await p.waitForTimeout(1200);
   const d = await p.evaluate(() => { const o = window.__DB, n = o.ops_desks.find(x => x.code === 'AUTO-ES'); return n && o.ops_orgs[0].settings.desk_alerts[n.id]; });
   check(d && d.trade === 'AUTO' && d.countries.join() === 'ES', 'métier et zones du nouveau centre enregistrés');
+  await p.locator('[data-edit]').first().click(); await p.waitForTimeout(300);   // v0.199 : régions françaises et essai
+  await p.locator('#dk-try').click(); await p.waitForTimeout(1500);
+  const all = +(await p.locator('#dk-try-out strong').first().innerText());
+  await p.locator('#dk-zones summary').click(); await p.locator('#dk-zones [data-clear]').click(); await p.locator('#dk-zones input[value=FR-COR]').check(); await p.locator('#dk-zones summary').click();
+  check(/Corse/.test(await text(p, '#dk-zones summary')), 'région française choisie dans les zones');
+  await p.locator('#dk-try').click(); await p.waitForTimeout(800);
+  const cor = +(await p.locator('#dk-try-out strong').first().innerText());
+  check(all >= 1 && cor < all, `essai du périmètre : ${all} pré-alerte(s) partout, ${cor} en Corse`);
+  await p.locator('[data-close]').first().click();
   await p.locator('[data-tab=dispositif]').click(); await p.waitForTimeout(800);
   await p.locator('#pz-p summary').click(); await p.locator('#pz-p input[data-kind=c][value=FR]').check(); await p.locator('[data-p=p] [data-save-p]').click(); await p.waitForTimeout(1000);
   check(await p.evaluate(() => (window.__DB.ops_orgs[0].settings.pattern_zones || {}).ROUTES.countries.join()) === 'FR', 'zones du scénario enregistrées');

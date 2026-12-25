@@ -83,7 +83,7 @@ def fresh(events, now):
 
 def desks_for(e, st, desks, profile):
     """Plateaux qui veulent cet événement : [(plateau, profil)]."""
-    from .coordination import org_watch   # import local, comme brief_mail (pas d'import circulaire)
+    from .coordination import fr_region, in_scope, org_watch   # import local, comme brief_mail (pas d'import circulaire)
     watch = set(org_watch(st))
     out = []
     for d in desks or []:
@@ -93,8 +93,16 @@ def desks_for(e, st, desks, profile):
             continue
         if int(e.get("severity") or 1) < int(ev.get("min_sev") or 3):
             continue
-        if e.get("country") not in (set(p.get("countries") or []) or watch):
-            continue
+        zones, where = p.get("countries") or [], e.get("country")
+        if not zones:
+            if where not in watch:
+                continue
+        else:   # v0.199 : régions françaises du plateau ; un fait placé au pays près vaut pour toutes
+            fr = None
+            if where == "FR" and e.get("precision") != "country" and e.get("lat") is not None and e.get("lon") is not None:
+                fr = [fr_region(float(e["lat"]), float(e["lon"])) or "?"]
+            if not in_scope(zones, [where], fr):
+                continue
         out.append((d, p))
     return out
 
