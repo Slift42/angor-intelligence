@@ -1,4 +1,7 @@
 {
+ "Point du matin": "Morning update",
+ "Point du matin à la liste générale": "Morning update to the general list",
+ "Un seul e-mail par jour, après 7 h : les pré-alertes auxquelles personne n'a répondu, et les scénarios qui approchent de leur seuil dans ses zones. Rien à signaler : pas d'e-mail.": "One email per day at most, after 7 am: pre-alerts nobody answered, and scenarios getting close to their threshold in its areas. Nothing to report: no email.",
  "Beaucoup d'e-mails : relevez la gravité minimale ou resserrez les zones.": "A lot of emails: raise the minimum severity or narrow the areas.",
  "Essayer ce périmètre": "Try this scope",
  "Pour un centre local, cochez une ou plusieurs régions de France : un fait national (grève, jour férié) compte pour toutes. Aucune zone : partout. Sinon, le plateau ne reçoit que les pré-alertes dont au moins un indice est situé dans ses zones (les indices sans lieu, comme une hausse de ses propres appels, comptent toujours). Les pays choisis ici s'ajoutent aux pays suivis de l'organisation pour l'évaluation des scénarios.": "For a local centre, tick one or more regions of France: a national fact (strike, public holiday) counts for all of them. No area: everywhere. Otherwise, the desk only receives pre-alerts with at least one clue located in its areas (clues without a location, such as a rise in its own calls, always count). The countries chosen here are added to the countries followed by the organisation when scenarios are evaluated.",

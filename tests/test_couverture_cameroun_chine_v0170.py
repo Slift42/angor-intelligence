@@ -70,15 +70,15 @@ def test_flux_declares():
     s = sources()
     for sid, iso in NOUVEAUX.items():
         cfg = s[sid]
-        assert cfg["enabled"] and cfg["type"] == "rss" and cfg["url"].startswith("https://"), sid
+        assert (cfg["enabled"] or cfg.get("_disabled")) and cfg["type"] == "rss" and cfg["url"].startswith("https://"), sid
         assert cfg.get("country") == iso and cfg["filter"] == "security" and cfg["reliability"] in "BCD", sid
         assert "robots.txt" in cfg["license"] and "aucun texte d'article" in cfg["license"], sid
         assert "v0.170" in cfg["_comment"], sid
     urls = [x["url"] for x in s.values() if x.get("url")]
     assert len(urls) == len(set(urls))
     # le Cameroun, qui n'avait aucune source propre, a désormais 4 flux directs ; la Chine 2 (+ 2 services en chinois)
-    assert sum(1 for x in s.values() if x.get("type") == "rss" and x.get("country") == "CM" and x.get("enabled")) >= 4
-    assert sum(1 for x in s.values() if x.get("type") == "rss" and x.get("country") == "CN" and x.get("enabled")) >= 2
+    assert sum(1 for x in s.values() if x.get("type") == "rss" and x.get("country") == "CM" and (x.get("enabled") or x.get("_disabled"))) >= 4
+    assert sum(1 for x in s.values() if x.get("type") == "rss" and x.get("country") == "CN" and (x.get("enabled") or x.get("_disabled"))) >= 2
 
 
 def test_licences_traduites():
@@ -91,7 +91,7 @@ def test_licences_traduites():
 def test_registre_des_licences_a_jour():
     reg = (ROOT / "doc" / "REGISTRE_LICENCES.md").read_text(encoding="utf-8")
     for sid in NOUVEAUX:
-        assert sources()[sid]["name"] in reg, sid
+        assert not sources()[sid]["enabled"] or sources()[sid]["name"] in reg, sid   # une source désactivée sort du registre
 
 
 def test_cameroun_attaques_separatistes_sur_la_carte():

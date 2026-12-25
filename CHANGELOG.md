@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.200 – Point du matin et ménage des sources
+
+**Utilisateur.** Point du matin, facultatif : un seul e-mail par jour et par plateau, après 7 h, avec les pré-alertes auxquelles personne n'a répondu et les scénarios qui approchent de leur seuil dans ses zones. Rien à signaler : pas d'e-mail. À cocher dans la fenêtre du plateau, ou dans l'onglet Organisation & e-mails pour la liste générale. Vingt sources qui refusent les robots ou n'existent plus sont désactivées, avec leur motif ; un flux camerounais illisible est réparé.
+
+**Développeur.** veille/coordination_matin.py : `wanted`, `due` (7 h à midi, `settings.digest_done`), `unanswered` (6 à 72 h), `rising` (60 à 100 % du seuil, `desk_wants`). Réglages `desk_alerts[id].digest` et `daily_digest`, aucun SQL. Sources : 10 robots.txt, 8 refus 403, 1 flux supprimé, 1 domaine inexistant ; `rss.parse_xml` tolère un attribut en double ; CCCS et HKCERT ajoutés à QUIET_OK. Tests : test_point_du_matin_v0200.py, test_sources_v0200.py.
+
 ## v0.199 – Régions françaises et essai d'un périmètre
 
 **Utilisateur.** Un plateau peut se limiter à une ou plusieurs régions de France (Bretagne, Occitanie…), en plus des pays. Dans sa fenêtre de réglage, « Essayer ce périmètre » montre ce qu'il aurait reçu avec ces réglages : pré-alertes des 30 derniers jours et événements récents, sans rien enregistrer ni envoyer.

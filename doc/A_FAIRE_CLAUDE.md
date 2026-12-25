@@ -47,6 +47,9 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 ## Restant, par priorité
 
+**Sources refusées (v0.200, 25/12/2026)** : ne pas remettre un flux dont `_disabled` dit « robots.txt » ou « refuse le robot (403) » sans
+nouvelle preuve ; avant d'ajouter un flux, vérifier le robots.txt du site (10 des 33 flux ajoutés du 22 au 25/12 étaient interdits).
+
 **Veille des sources (v0.78) – à faire au début de chaque séance autonome** : lire la rubrique « À réparer ou
 désactiver » d'« État des sources » (ou le message du lundi transmis par Stef). Pour chaque source signalée : la réparer
 (adresse, format, robots.txt) avec un test sur une réponse simulée, ou la désactiver (`"enabled": false`) avec un motif

@@ -64,6 +64,9 @@ si les faits pèsent plus, `stage = now` : objet « Situation en cours - … »,
 à ceux dont c'est le métier (`settings.desk_alerts[id].trade`), si la zone touche leurs pays (`regions`, `countries` ; vide = partout).
 Un centre d'appels par pays = un plateau par pays (bouton « Dupliquer »). `settings.pattern_zones[code]` limite un scénario à des zones.
 
+**Point du matin (v0.200)** : `veille/coordination_matin.py`, un e-mail par jour au plus et par liste qui l'a coché
+(`desk_alerts[id].digest`, `daily_digest`) : pré-alertes de 6 à 72 h sans retour, scénarios entre 60 et 100 % de leur seuil.
+
 **Régions françaises (v0.199)** : `desk_alerts[id].countries` accepte « FR-BRE »… (13 régions de métropole). Une position appartient à la
 région du point de veille le plus proche (`frRegion` / `fr_region`, docs/coordination-zones.js) ; un fait national (« FR-* ») vaut pour
 toutes. « Essayer ce périmètre » (`replay`) rejoue 30 jours de pré-alertes et les événements en mémoire, sans rien enregistrer.
