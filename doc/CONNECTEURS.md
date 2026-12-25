@@ -322,6 +322,51 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Ouganda, Tanzanie, Indonésie (v0.190, séance autonome du 25/12, 2 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays choisis dans la liste
+notée par la séance précédente, parmi les pays à risque élevé sans aucun flux direct dans `config/sources.json`
+(Honduras et Liban restent reportés faute d'adresse de flux vérifiable) : l'**Ouganda** (ADF, razzias du Karamoja,
+manifestations, glissements de terrain), la **Tanzanie** (attaques de la région de Kibiti, frontière du Cabo Delgado,
+choléra, inondations) et l'**Indonésie** (séismes, volcans, inondations, groupes armés de Papouasie, terrorisme), lus
+jusqu'ici seulement par Google News. 12 flux RSS ajoutés au connecteur générique `rss` (robots.txt toujours respecté,
+`filter: security`, `max_items: 40`, le pays cité dans le titre l'emporte) et 1 canal Telegram officiel.
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `nilepost_ug` | UG | `nilepost.co.ug/feed/` (Kampala) | C | site WordPress (plan Yoast du 25/12), adresse standard |
+| `ankoletimes_ug` | UG | `ankoletimes.co.ug/feed` (Mbarara) | C | lu le 25/12 par rss-parrot (articles du 24/12) |
+| `watchdog_ug` | UG | `www.watchdoguganda.com/feed` | C | adresse répertoriée par Feedspot |
+| `allafrica_ug` | UG | `allafrica.com/tools/headlines/rdf/uganda/headlines.rdf` | C | modèle des flux allAfrica |
+| Telegram `DailyMonitor` | UG | `t.me/s/DailyMonitor` (Daily Monitor) | B | aperçu public lu le 25/12 (4 700 abonnés) |
+| `thecitizen_tz` | TZ | `www.thecitizen.co.tz/service/rss/tanzania/2486554/feed.rss` | B | adresse répertoriée par Feedspot |
+| `mwananchi_tz` | TZ | `www.mwananchi.co.tz/service/rss/mw/2733734/feed.rss` (swahili) | B | adresse répertoriée par Feedspot |
+| `allafrica_tz` | TZ | `allafrica.com/tools/headlines/rdf/tanzania/headlines.rdf` | C | adresse répertoriée par Feedspot |
+| `antara_en` | ID | `en.antaranews.com/rss/news.xml` (agence nationale) | B | adresse répertoriée par Feedspot |
+| `detiknews_id` | ID | `news.detik.com/rss` | B | adresse répertoriée par Feedspot |
+| `jpnn_id` | ID | `www.jpnn.com/index.php?mib=rss&id=215` (rubrique nationale) | C | page des flux de JPNN lue le 25/12 |
+| `jpnn_papua` | ID | `papua.jpnn.com/feed/rss` (Papouasie) | C | page des flux de JPNN lue le 25/12 |
+| `waspada_id` | ID | `waspada.co.id/feed/` (Medan, Aceh) | C | adresse répertoriée par Feedspot |
+
+Écartés ou reportés : Daily Monitor et New Vision en RSS (aucune adresse de flux publique trouvée ; le Daily Monitor est
+lu par son canal Telegram), Kompas (pas de flux propre), The Independent Uganda et ChimpReports (adresse de flux non
+vérifiable), « Ugandan News » sur Telegram (agrégateur de 5 abonnés). Seul le flux de The Ankole Times a pu être lu
+(par un service tiers) : la veille des sources contrôlera les autres. Licence : titre, lien et chapeau du flux public,
+cités avec attribution, jamais le texte des articles ; allAfrica : titre et lien (comme le flux « latest » existant).
+Familles : sécurité, conflit armé, terrorisme, troubles, santé (choléra), séismes, volcans, inondations, glissements
+de terrain ; preuves pour les blocs `verification` des chaînes mondiales à mots (violence armée, troubles,
+inondations, épidémies) dans ces trois pays.
+**Tri de la presse** : indonésien (groupes armés de Papouasie « KKB », « TPNPB », « kelompok kriminal bersenjata »,
+« orang tak dikenal » ; « tembak mati », « kontak tembak », « baku tembak », « bentrok antarwarga », « ledakan bom » ;
+morts et blessés « tewas », « gugur », « meninggal dunia », « terluka » ; nombres « dua » à « sepuluh », « lima » écarté
+car c'est aussi Lima ; cibles « prajurit », « TNI », « Polri », « pos polisi », « gereja », « masjid », « pasar ») ;
+Ouganda (« Karimojong warriors ») ; swahili (« wauawa », « wafariki », « yaua », nombres « wawili » à « kumi » ;
+« mlipuko » = explosion ou flambée : « mlipuko wa kipindupindu » reste un fait de santé). Les accidents de la route
+(« ajali ya basi ») restent hors carte, comme dans les autres langues.
+**À vérifier sur le PC** : `python collecte.py --only nilepost_ug` (de même pour les 11 autres flux), puis dans « État
+des sources » que chaque flux répond ; un flux en échec part dans « À réparer ou désactiver ». Canal Telegram :
+`python collecte.py --only telegram`, puis dans le Fil, filtre Ouganda : messages « Telegram · Daily Monitor ».
+
 ## Couverture pilotée : Équateur et Salvador (v0.189, séance autonome du 24/12, 12 h 36)
 
 Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays choisis parmi les pays à

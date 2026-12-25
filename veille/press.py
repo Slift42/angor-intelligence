@@ -179,6 +179,8 @@ ESCALATE = ["coup", "golpe", "putsch", "massacre", "masacre", "carnage", "mass s
             "kamikaze", "state of emergency", "état d'urgence", "martial law", "loi martiale", "riot", "émeute"]
 # ourdou (v0.186) : morts (« جاں بحق »), tués, « martyrs » (forces de sécurité et victimes d'attentats), puis blessés
 UR_DEAD = ["جاں بحق", "جان بحق", "ہلاک", "شہید", "زخمی"]   # 4 premiers : morts
+# indonésien (v0.190) : tués, morts, soldat tombé, blessés ; « luka » seul est écarté (prénom, ville de Bosnie)
+ID_DEAD = ["tewas", "meninggal dunia", "gugur", "tembak mati", "ditembak mati", "korban jiwa", "terluka", "luka-luka", "luka berat"]
 # amharique (v0.171) : tués, morts (les 6 premiers : bilans chiffrés), puis blessés
 AM_DEAD = ["ተገደሉ", "ተገድለዋል", "ገደሉ", "ገድለዋል", "ሞቱ", "ሞተዋል", "ቆሰሉ", "ቆስለዋል", "ህይወታቸው አለፈ"]
 DEATH_RE = re.compile(r"(\d{1,5})\s*(?:people\s+|personnes\s+|personas\s+|pessoas\s+|persone\s+|menschen\s+)?"
@@ -284,13 +286,19 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                            "masacre carcelaria", "masacres carcelarias", "reos asesinados", "reos muertos",
                            "atentado con explosivos", "atentado explosivo", "explosivos detonados",
                            "queman bus", "queman un bus", "incendian bus", "incendian un bus", "secuestra a",
-                           "secuestraron a"],
+                           "secuestraron a",
+                           # v0.190 : Ouganda (razzias des guerriers karimojong) ; Indonésie (« KKB tembak mati dua
+                           # prajurit », « Ledakan bom di Makassar ») ; swahili (« wauawa katika shambulio »)
+                           "karimojong warriors", "karamojong warriors", "armed karimojong", "tembak mati",
+                           "ditembak mati", "penyerangan", "pembacokan", "dibacok", "ledakan bom", "bom rakitan"],
                 # v0.188 : Soudan du Sud (« SSPDF, SPLA-IO clash in Upper Nile » : « clash » seul reste trop ambigu),
                 # Tchad (« Conflit agriculteurs-éleveurs : 12 morts »)
                 "armed_conflict": ["spla-io", "splm-io", "sspdf", "white army", "nas fighters", "nas forces",
                                    "national salvation front", "conflit agriculteurs-eleveurs",
                                    "affrontements agriculteurs-eleveurs", "conflit intercommunautaire",
-                                   "conflits intercommunautaires", "intercommunal violence", "communal violence"],
+                                   "conflits intercommunautaires", "intercommunal violence", "communal violence",
+                                   # v0.190 : Indonésie (échanges de tirs en Papouasie, heurts entre villages)
+                                   "kontak tembak", "baku tembak", "bentrok antarwarga", "perang suku"],
                 # v0.189 : mutineries de prison en espagnol (« Amotinamiento en la cárcel de Turi » ; « motín » seul reste
                 # ambigu : « motín en el vestuario ») ; blocages de routes des grèves nationales
                 "unrest": ["riots", "rioting", "rioters", "motin carcelario", "motines carcelarios", "motin en la carcel",
@@ -397,14 +405,16 @@ _PUBLIC_CRIME_RE = _word_re(PUBLIC_CRIME_WORDS)
 GENERIC_ATTACK = ["attack", "attacks", "attacked", "attaque", "attaques", "attaqué", "ataque", "ataques", "atacan",
                   "atacado", "attacco", "angriff", "aanval", "atak", "saldırı", "saldiri", "saldırıya", "напад", "нападение",
                   "هجوم"]
-EXPLOSION_WORDS = ["explos", "blast", "explosie", "patlama", "взрыв", "انفجار", "פיצוץ", "爆炸", "ระเบิด", "ledakan"]
+EXPLOSION_WORDS = ["explos", "blast", "explosie", "patlama", "взрыв", "انفجار", "פיצוץ", "爆炸", "ระเบิด", "ledakan",
+                   "mlipuko", "milipuko"]   # v0.190 : swahili « mlipuko » = explosion OU flambée (« mlipuko wa kipindupindu »)
 INTENT_WORDS = ["bomb", "bombs", "bombe$", "bombes$", "bombing", "attentat", "atentado", "attentato", "anschlag", "terror", "ied",
                 "engin explosif", "artefacto explosivo", "explosive device", "car bomb", "voiture piegee", "coche bomba",
                 "grenade", "granada", "molotov", "drone", "missile", "rocket", "roquette", "suicide bomber", "kamikaze",
                 "sabotage", "sabotaje", "attack", "attaque", "ataque", "angriff", "saldiri", "militant", "jihad",
                 "insurg", "rebel", "rebelle", "gunmen", "hommes armes", "hombres armados", "shelling", "strike", "target", "targets",
                 "targeted", "targeting", "visant", "vise", "cible", "ciblant", "contra ", "against",
-                "بمب", "انتحاری"]   # persan (v0.168) : bombe, kamikaze
+                "بمب", "انتحاری",   # persan (v0.168) : bombe, kamikaze
+                "ledakan bom", "bom rakitan", "bom bunuh diri", "bomu"]   # v0.190 : indonésien, swahili
 ACCIDENT_WORDS = ["gas", "gaz", "fuite", "leak", "combustiv", "combustible", "carburant", "fuel", "station-service",
                   "gas station", "gasolinera", "petrol", "tanker truck", "camion-citerne", "fuga", "vazamento", "pirotecnia", "cohete", "fireworks", "feu d'artifice",
                   "feux d'artifice", "petard", "boller", "transformador", "transformer", "transformateur", "chaudiere",
@@ -450,6 +460,7 @@ PUBLIC_TARGET_WORDS = [
     "tram", "station", "gare", "estacion", "bahnhof", "hauptbahnhof", "airport", "aeroport", "aeropuerto", "aeroporto",
     "flughafen", "port ", "ferry", "highway", "autoroute", "carretera", "rodovia", "axe ",
     "puente", "puentes", "peaje", "torre electrica", "torres electricas",   # v0.189 : sabotages en Équateur
+    "prajurit", "tni", "polri", "brimob", "pos polisi", "polsek", "polres", "gereja", "masjid", "pasar",   # v0.190
     "church", "eglise", "iglesia", "igreja", "kirche", "mosque", "mosquee", "mezquita", "moschee", "synagog", "temple",
     "pagoda", "shrine", "pilgrim", "pelerin", "crowd", "foule", "multitud", "rassemblement", "parade", "defile",
     # cibles institutionnelles, économiques, humanitaires
@@ -526,7 +537,8 @@ SECURITY_TARGET_WORDS = ["security post", "checkpoint", "police", "policier", "g
                          "university", "universite", "mall", "hotel", "restaurant", "cafe", "stadium", "crowd", "foule",
                          "rally", "meeting", "embassy", "pipeline", "oleoduc", "gazoduc", "rail", "railway", "via ferrea",
                          "voie ferree", "bridge", "pont", "airport", "aeroport", "checkpoint", "office of", "headquarters",
-                         "siege"]
+                         "siege",
+                         "pos polisi", "polsek", "polres", "markas", "gereja", "masjid", "pasar", "prajurit"]   # v0.190
 THREAT_WORDS = ["threat", "threats", "menace", "menaces", "amenaza", "amenazas", "ameaca", "drohung", "tehdit", "угроз",
                 "hoax", "canular", "alerte a la bombe", "bomb threat", "alerta de bomba", "fausse alerte"]
 _GENERIC_ATTACK_RE = _word_re(GENERIC_ATTACK)
@@ -538,6 +550,7 @@ _ANIMAL_RE = _word_re(ANIMAL_WORDS)
 VIOLENCE_WORDS += langs.words("dead")
 VIOLENCE_WORDS += AM_DEAD   # amharique (v0.171)
 VIOLENCE_WORDS += UR_DEAD   # ourdou (v0.186)
+VIOLENCE_WORDS += ID_DEAD   # indonésien (v0.190)
 _VIOLENCE_RE = _word_re(VIOLENCE_WORDS)
 _MASS_RE = _word_re(MASS_WORDS)
 _PUBLIC_TARGET_RE = _word_re(PUBLIC_TARGET_WORDS)
@@ -553,7 +566,12 @@ ARMED_GROUP_WORDS += ["gängen", "gängkonflikt", "bandekonflikt", "'yan bindiga
                       "ታጣቂዎች", "ታጣቂዎቹ", "የታጠቁ ኃይሎች", "ፋኖ", "የፋኖ",
                       # v0.186 : Nigeria (Lakurawa, Ansaru), Haïti (coalitions de gangs), Pakistan (TTP, groupes interdits)
                       "lakurawa", "ansaru", "viv ansanm", "gran grif", "5 segonn", "village de dieu", "gangs armes",
-                      "fitna al-khawarij", "khawarij", "خوارج", "کالعدم"]
+                      "fitna al-khawarij", "khawarij", "خوارج", "کالعدم",
+                      # v0.190 : Indonésie (séparatistes armés de Papouasie, réseaux jihadistes), Ouganda (guerriers
+                      # karimojong des razzias de bétail), Tanzanie (insurgés du Mozambique voisin)
+                      "kkb", "kelompok kriminal bersenjata", "kelompok separatis teroris", "tpnpb", "tpnpb-opm",
+                      "orang tak dikenal", "otk", "jamaah ansharut daulah", "mit poso", "karimojong warriors",
+                      "karamojong warriors", "armed karimojong", "ahlu sunna wal jamaa"]
 _ARMED_GROUP_RE = _word_re(ARMED_GROUP_WORDS)
 _AFTERMATH_RE = _word_re(AFTERMATH_WORDS)
 _THREAT_RE = _word_re(THREAT_WORDS)
@@ -571,12 +589,15 @@ _NUM_WORDS = {"två": 2, "fyra": 4, "fem": 5, "két": 2, "három": 3, "négy": 4
               "dozens": 24, "trois": 3, "quatre": 4, "cinq": 5, "sept": 7, "huit": 8, "neuf": 9, "dix": 10,
               "dizaine": 10, "dizaines": 20, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6, "siete": 7, "ocho": 8,
               "nueve": 9, "diez": 10, "decena": 10, "decenas": 20, "quatro": 4, "sete": 7, "oito": 8, "dez": 10,
-              "tre": 3, "quattro": 4, "cinque": 5, "drei": 3, "vier": 4, "funf": 5, "sechs": 6, "zehn": 10}
+              "tre": 3, "quattro": 4, "cinque": 5, "drei": 3, "vier": 4, "funf": 5, "sechs": 6, "zehn": 10,
+              # v0.190 : indonésien (« lima » écarté : Lima, Pérou) et swahili (« watu watano wauawa »)
+              "dua": 2, "tiga": 3, "empat": 4, "enam": 6, "tujuh": 7, "delapan": 8, "sepuluh": 10, "puluhan": 20,
+              "wawili": 2, "watatu": 3, "wanne": 4, "watano": 5, "kumi": 10}
 _NUM_NORM = {norm(k): v for k, v in _NUM_WORDS.items()}
 # morts et blessés des langues ajoutées en v0.25 (« 5 dræbte », « 3 morți », « 10 halott »…), écritures alphabétiques
 _RU_DEAD = ["погибли", "погибло", "погибших", "погиб", "убиты", "убитых", "ранены", "раненых", "пострадали", "пострадавших",
             "загинули", "загиблих", "поранені", "поранених", "постраждали"]
-_LANG_DEAD = "|".join(sorted({re.escape(norm(w)) for w in langs.words("dead") + _RU_DEAD if not _NONLATIN.search(w)},
+_LANG_DEAD = "|".join(sorted({re.escape(norm(w)) for w in langs.words("dead") + _RU_DEAD + ID_DEAD if not _NONLATIN.search(w)},
                              key=len, reverse=True))
 _TOLL_RE = re.compile(r"(?<!\w)(\d{1,4}|" + "|".join(norm(w) for w in _NUM_WORDS) + r")(?!\w)"
                       r"(?!\s*-?\s*(?:year|yr|ans?\b|anos|ano\b|jahr|yas|month|mois|meses))(?:\W+\w+){0,3}?\W+"
@@ -781,7 +802,7 @@ FRESH_WORDS = ["killed", "kills", "kill", "dead", "dies", "died", "wounded", "in
                "heridos", "herido", "asesinad", "mortos", "morto", "feridos", "ferito", "feriti", "morti", "tote",
                "verletzt", "verletzte", "olu", "yarali", "tewas", "luka",
                "死亡", "遇难", "遇難", "身亡", "丧生", "喪生", "罹难", "罹難", "受伤", "受傷"]   # chinois (v0.170)
-FRESH_WORDS += langs.words("dead") + AM_DEAD + UR_DEAD
+FRESH_WORDS += langs.words("dead") + AM_DEAD + UR_DEAD + ID_DEAD
 _FRESH_RE = _word_re(FRESH_WORDS)
 FOILED_WORDS = ["dejoue", "dejouee", "dejoues", "foil", "foiled", "foils", "thwart", "thwarted", "thwarts", "frustra ",
                 "frustran", "frustro", "frustrado", "frustrada", "neutraliza", "neutralizan", "neutralizo", "vereitelt",
