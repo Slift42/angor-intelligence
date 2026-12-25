@@ -213,13 +213,16 @@ def is_damage(ev):
     return bool(DAMAGE.search(" ".join(str(ev.get(k) or "") for k in ("title", "title_en", "title_fr", "summary"))))
 
 
+EDGE_KM = 100   # au-delà du bord d'une zone officielle, « proche » veut dire 100 km au plus, même pour une zone grande comme un État
+
+
 def rho(ev, base, lat, lon):
-    """Distance rapportée au rayon : ≤ 1 à l'intérieur ; pour un polygone, 1 + distance au bord / rayon."""
+    """Distance rapportée au rayon : ≤ 1 à l'intérieur ; pour un polygone, 1 + distance au bord / rayon (EDGE_KM au plus)."""
     polys = (ev.get("zone") or {}).get("p")
     if polys:
         if any(in_ring(lat, lon, p) for p in polys):
             return 0.5
-        return 1 + min(_edge_km(lat, lon, p) for p in polys) / base["km"]
+        return 1 + min(_edge_km(lat, lon, p) for p in polys) / min(EDGE_KM, base["km"])
     return haversine_km(ev["lat"], ev["lon"], lat, lon) / base["km"]
 
 

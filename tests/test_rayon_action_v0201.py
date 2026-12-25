@@ -166,3 +166,14 @@ def test_carte_de_l_email_et_telegram_en_veille(monkeypatch):
     assert minimap.radius_for(e) == 70 and (minimap.render(e) or b"\x89PNG").startswith(b"\x89PNG")
     monkeypatch.setattr(notify, "secret", lambda k: "x")
     assert notify.TELEGRAM_ON is False and notify._telegram(["a"], print) is False
+
+
+def test_tres_grande_zone_et_anciennes_fiches():
+    """v0.202 : constaté en production. Un dégât à 300 km du bord d'une zone de 600 km n'est pas « proche » ; les fiches CAP d'avant
+    la v0.201, mal placées, sont bien effacées quand la signature de la source change."""
+    big = {**_ev(1, "storm", 0.0, 0.0), "zone": {"km": 600, "p": [_box(0, 0, 4)]}}
+    b = P.initial(big)
+    assert P.rho(big, b, 3.9, 0) <= 1 < P.rho(big, b, 4.5, 0) < 2 and P.rho(big, b, 6.8, 0) > 3
+    import collecte
+    src = next(s for s in json.loads((ROOT / "config/sources.json").read_text(encoding="utf-8"))["sources"] if s["id"] == "cap_carte")
+    assert collecte.id_prefix(src) == "capmonde-"

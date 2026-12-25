@@ -36,7 +36,7 @@ def id_prefix(src):
     """Préfixe des identifiants produits par une source (pour reconstruire son historique)."""
     return {"usgs": "usgs-", "gdacs": "gdacs-", "eonet": "eonet-", "gdelt_events": "gdelt-",
             "who_don": "who-", "rss": f"rss-{src['id']}-", "jsonapi": f"{src['id']}-",
-            "acled": "acled-", "gnews": "gnews-"}.get(src["type"], f"{src['id']}-")
+            "acled": "acled-", "gnews": "gnews-", "cap_carte": "capmonde-"}.get(src["type"], f"{src['id']}-")
 
 
 def config_signature(src):

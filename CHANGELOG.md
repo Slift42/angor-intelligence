@@ -6,9 +6,9 @@ est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sou
 
 ## v0.202 – Analyste IA branché
 
-**Utilisateur.** L'onglet Administration → Analyste IA est branché sur la fonction déposée dans Supabase.
+**Utilisateur.** L'onglet Administration → Analyste IA est branché sur la fonction déposée dans Supabase. Les anciennes vigilances mal placées (par exemple au milieu du Québec) disparaissent de la carte.
 
-**Développeur.** analyste.js : constante `FN` = « smart-api », nom donné par Supabase au premier dépôt. Le guide (partie L) et un test suivent ce nom.
+**Développeur.** analyste.js : constante `FN` = « smart-api », nom donné par Supabase au premier dépôt. Le guide (partie L) et un test suivent ce nom. `id_prefix` connaît cap_carte (« capmonde- ») : l'historique est vraiment reconstruit. `portee.rho` : au plus 100 km au-delà du bord d'une zone officielle.
 
 ## v0.201 – Rayon d'action des incidents
 
