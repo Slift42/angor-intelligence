@@ -135,7 +135,9 @@ window.AngorAnalyst = (function () {
     box = el; clearTimeout(timer);
     box.innerHTML = '<div class="card"><p class="hint">Chargement…</p></div>';
     try { await refresh(preId); } catch (e) {
-      if (e.status === 404) return setup();   // fonction pas encore déposée dans Supabase
+      // fonction pas encore déposée dans Supabase : 404 sans en-tête CORS, que le navigateur présente comme une panne de réseau.
+      // Si la base répond, le réseau va bien : on affiche la marche à suivre (v0.197).
+      if (e.status === 404 || (e.network && await A.profile().then(p => !!p, () => false))) return setup();
       box.innerHTML = `<div class="card"><h2>Analyste IA</h2><div class="msg err">${esc(T(errText(e)))}</div></div>`;
     }
   }
