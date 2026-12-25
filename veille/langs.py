@@ -885,7 +885,9 @@ LANGS = {
             "landslide": ["maporomoko ya ardhi"],
             "drought": ["ukame"],
         },
-        "dead": ["wamefariki", "wameuawa", "waliuawa", "kuuawa", "wamejeruhiwa", "majeruhi"],
+        "dead": ["wamefariki", "wameuawa", "waliuawa", "kuuawa", "wamejeruhiwa", "majeruhi",
+                 # v0.190 : « Watu watano wauawa », « Watu 8 wafariki dunia », « Mafuriko yaua watu 10 »
+                 "wauawa", "wafariki", "wajeruhiwa", "yaua", "waua"],
         "arrest": ["wakamatwa", "wamekamatwa", "kukamatwa", "mbaroni"],
         "judicial": ["mahakamani", "hukumu"],
         "noise": ["ligi kuu", "soka"],
