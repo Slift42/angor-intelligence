@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.202 – Analyste IA branché
+
+**Utilisateur.** L'onglet Administration → Analyste IA est branché sur la fonction déposée dans Supabase.
+
+**Développeur.** analyste.js : constante `FN` = « smart-api », nom donné par Supabase au premier dépôt. Le guide (partie L) et un test suivent ce nom.
+
 ## v0.201 – Rayon d'action des incidents
 
 **Utilisateur.** Chaque aléa naturel a maintenant un rayon d'action, dessiné sur la carte, dans la fiche et dans l'e-mail : la zone officielle quand le service météo la publie, un calcul pour les séismes, une estimation en pointillé pour le reste. Une vigilance qui couvre des régions éloignées donne une fiche par région, au bon endroit. Un site situé dans une zone officielle ou calculée est signalé, même loin du centre. Les dégâts recensés ensuite mesurent et corrigent les rayons (page « Fiabilité mesurée » et page de méthode). Les envois Telegram sont en veille.
