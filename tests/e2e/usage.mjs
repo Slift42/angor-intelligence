@@ -97,9 +97,10 @@ await run('périmètres au back-office', async () => {   // v0.194 : un centre p
   check(await p.locator('#dk-trade').inputValue() === 'AUTO', 'dupliquer : le nouveau centre garde le métier AUTO');
   await p.fill('#dk-name', 'Automobile Espagne'); await p.fill('#dk-code', 'AUTO-ES');
   await p.locator('#dk-zones summary').click(); await p.locator('#dk-zones input[data-kind=c][value=ES]').check();
+  await p.locator('#dk-digest').check();   // v0.200
   await p.locator('[data-save]').click(); await p.waitForTimeout(1200);
   const d = await p.evaluate(() => { const o = window.__DB, n = o.ops_desks.find(x => x.code === 'AUTO-ES'); return n && o.ops_orgs[0].settings.desk_alerts[n.id]; });
-  check(d && d.trade === 'AUTO' && d.countries.join() === 'ES', 'métier et zones du nouveau centre enregistrés');
+  check(d && d.trade === 'AUTO' && d.digest === true && d.countries.join() === 'ES', 'métier, point du matin et zones du nouveau centre enregistrés');
   await p.locator('[data-edit]').first().click(); await p.waitForTimeout(300);   // v0.199 : régions françaises et essai
   await p.locator('#dk-try').click(); await p.waitForTimeout(1500);
   const all = +(await p.locator('#dk-try-out strong').first().innerText());

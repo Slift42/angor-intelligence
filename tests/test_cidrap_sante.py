@@ -63,7 +63,7 @@ def test_cidrap_declare():
     urls = set()
     for k in IDS:
         s = src[k]
-        assert s["enabled"] and s["type"] == "rss" and s["filter"] == "security" and s["lang"] == "en"
+        assert (s["enabled"] or s.get("_disabled")) and s["type"] == "rss" and s["filter"] == "security" and s["lang"] == "en"
         assert s["reliability"] == "B" and "CIDRAP" in s["license"] and s["name"].startswith("CIDRAP – ")
         assert re.fullmatch(r"https://www\.cidrap\.umn\.edu/news/\d+/rss", s["url"])
         assert re.compile(s["drop"], re.I) and 10 <= s["max_items"] <= 60

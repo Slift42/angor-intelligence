@@ -65,6 +65,16 @@ _BAD_AMP = re.compile(r"&(?!#?\w+;)")
 _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 
+_TAG = re.compile(r"<[A-Za-z][^<>]*>")
+_ATTR = re.compile(r"\s+([\w:.-]+)\s*=\s*(?:\"[^\"]*\"|'[^']*')")
+
+
+def _one_of_each(tag):
+    """v0.200 : un attribut écrit deux fois dans une balise (Le Bled Parle) rend le flux illisible ; on garde le premier."""
+    seen = set()
+    return _ATTR.sub(lambda a: "" if a.group(1) in seen else (seen.add(a.group(1)) or a.group(0)), tag.group(0))
+
+
 def parse_xml(content):
     """Analyse un flux, en réparant les défauts courants (texte avant l'en-tête, « & » non échappé,
     caractères de contrôle) qui font échouer un analyseur strict."""
@@ -79,7 +89,12 @@ def parse_xml(content):
         fixed = _CTRL.sub("", _BAD_AMP.sub("&amp;", text[start:]))
         fixed = re.sub(r"^<\?xml[^>]*\?>", "", fixed)  # l'encodage déclaré ne s'applique plus à une chaîne
         try:
-            root = ET.fromstring(fixed)
+            try:
+                root = ET.fromstring(fixed)
+            except ET.ParseError as exc:
+                if "duplicate attribute" not in str(exc):
+                    raise
+                root = ET.fromstring(_TAG.sub(_one_of_each, fixed))
         except ET.ParseError as exc:
             raise ValueError(f"XML illisible ({exc}) : {http.snippet(text)}") from None
     if _local(root.tag).lower() == "html":

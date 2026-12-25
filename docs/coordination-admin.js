@@ -184,6 +184,7 @@
         <div class="fz">${multiZones('o-base', 'Pays où travaillent vos équipes (France si vide)', [], st.base_countries || [])}</div>
         <p class="hint" style="margin:4px 0">Les scénarios « baisse de nos moyens » (panne de téléphonie, grève des transports, épidémie…) ne regardent que ces pays.</p>
         <label class="desks sw"><input type="checkbox" role="switch" id="o-monthly" ${st.monthly_review ? 'checked' : ''}> Bilan mensuel par e-mail</label>
+        <label class="desks sw"><input type="checkbox" role="switch" id="o-digest" ${st.daily_digest ? 'checked' : ''}> Point du matin à la liste générale</label>
         <p class="hint" style="margin:4px 0">Au début de chaque mois, chaque liste reçoit le bilan du mois écoulé : alertes envoyées, réponses, pertinence, risques les plus fréquents et réglages à revoir.</p>
         <div class="dk-mails"><label class="f" style="margin:0">Liste de diffusion générale (une adresse par ligne)<textarea class="i" id="o-mails" rows="3" placeholder="cellule.crise@exemple.fr">${esc((st.alert_emails || []).join('\n'))}</textarea></label>
         <label class="f" style="margin:0">Langue des e-mails<select class="i" id="o-lang"><option value="fr" ${st.alert_lang !== 'en' ? 'selected' : ''}>Français</option><option value="en" ${st.alert_lang === 'en' ? 'selected' : ''}>English</option></select></label></div>
@@ -217,7 +218,7 @@
       const fam = $('#o-fam').value.split('\n').map(s => s.trim()).filter(Boolean);
       const zr = zonesChecked(document, 'o-zones'), countries = zoneCountries(zr);   // v0.141 : régions + pays, développés pour le robot
       const settings = Object.assign({}, st, { families: fam, chat_notice: $('#o-notice').value.trim(), watch_countries: countries.length ? countries : ['FR'], watch_regions: zr.regions, watch_countries_pick: zr.countries, watch_min_severity: +$('#o-sev').value,
-        auto_anticipation: $('#o-auto').checked, monthly_review: $('#o-monthly').checked, base_countries: zoneCountries(zonesChecked(document, 'o-base')), alert_emails: emails($('#o-mails').value), alert_lang: $('#o-lang').value });   // listes des plateaux : fenêtre Plateau (v0.126)
+        auto_anticipation: $('#o-auto').checked, monthly_review: $('#o-monthly').checked, daily_digest: $('#o-digest').checked, base_countries: zoneCountries(zonesChecked(document, 'o-base')), alert_emails: emails($('#o-mails').value), alert_lang: $('#o-lang').value });   // listes des plateaux : fenêtre Plateau (v0.126)
       const bad = [...document.querySelectorAll('#o-mails')].reduce((n, t) => n + t.value.split(/[\s,;]+/).filter(x => x && !MAIL.test(x)).length, 0);
       $('#o-mails-msg').textContent = bad ? `${bad} adresse(s) non valable(s) ignorée(s).` : '';
       act(ev.submitter, () => A.rest(`ops_orgs?id=eq.${q(S.org.id)}`, { method: 'PATCH', body: { name: $('#o-name').value.trim(), case_prefix: $('#o-prefix').value.trim().toUpperCase(), settings } }), 'Enregistré.');
@@ -301,7 +302,7 @@
     const st = S.org.settings || {}, p = (st.desk_alerts || {})[id] || {};
     const legacy = (p.patterns || []).length + (p.sets || []).length;
     const pickN = (p.bundles || []).length + (p.families || []).length + (p.risks || []).length;
-    return { emails: p.emails || (st.desk_emails || {})[id] || [], regions: p.regions || [], countries: p.countries || [], lang: p.lang || '', trade: p.trade || '',
+    return { emails: p.emails || (st.desk_emails || {})[id] || [], regions: p.regions || [], countries: p.countries || [], lang: p.lang || '', trade: p.trade || '', digest: !!p.digest,
       mode: p.mode || (pickN || legacy ? 'pick' : 'auto'), bundles: p.bundles || [], families: p.families || [], risks: p.risks || [],
       impact: p.impact !== false, legacy, events: Object.assign({ on: false, min_sev: 3 }, p.events || {}) };
   }
@@ -469,6 +470,8 @@
         <div class="dk-mails"><label class="f">Adresses e-mail (une par ligne)<textarea class="i" id="dk-mails" rows="3" placeholder="plateau@exemple.fr">${esc(p.emails.join('\n'))}</textarea></label>
           <label class="f">Langue des e-mails<select class="i" id="dk-lang"><option value="">Comme la liste générale</option><option value="fr" ${p.lang === 'fr' ? 'selected' : ''}>Français</option><option value="en" ${p.lang === 'en' ? 'selected' : ''}>English</option></select></label></div>
         <p class="hint" style="margin:0">Adresses professionnelles uniquement. La liste générale (onglet Organisation & e-mails) reçoit déjà toutes les pré-alertes : une adresse présente dans les deux ne reçoit qu'un e-mail.</p>
+        <label class="desks"><input type="checkbox" id="dk-digest" ${p.digest ? 'checked' : ''}> Point du matin</label>
+        <p class="hint" style="margin:0">Un seul e-mail par jour, après 7 h : les pré-alertes auxquelles personne n'a répondu, et les scénarios qui approchent de leur seuil dans ses zones. Rien à signaler : pas d'e-mail.</p>
         <h3>Risques suivis par ce plateau</h3>
         <div class="dk-mode" role="radiogroup" aria-label="Risques suivis">
           <label><input type="radio" name="dk-mode" value="auto" ${auto ? 'checked' : ''}> <span><strong>Automatique</strong><br><span class="hint">les pré-alertes de pics d'appels qui annoncent un impact sur ce plateau</span></span></label>
@@ -520,6 +523,7 @@
       const prof = Object.assign({}, old, pk, { emails: list, mode, impact: mode === 'pick' ? dlg.querySelector('#dk-impact').checked : true,
         events: { on: mode === 'pick' && dlg.querySelector('#dk-ev').checked, min_sev: +dlg.querySelector('#dk-evsev').value },   // v0.135
         regions: zonesChecked(dlg, 'dk-zones').regions, countries: zonesChecked(dlg, 'dk-zones').countries, patterns: [], sets: [] });   // anciens choix par scénario remplacés
+      prof.digest = dlg.querySelector('#dk-digest').checked;
       delete prof.trade; if (dlg.querySelector('#dk-trade').value) prof.trade = dlg.querySelector('#dk-trade').value;
       delete prof.lang; if (dlg.querySelector('#dk-lang').value) prof.lang = dlg.querySelector('#dk-lang').value;
       const btn = dlg.querySelector('[data-save]'); btn.disabled = true;

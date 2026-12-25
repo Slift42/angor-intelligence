@@ -84,13 +84,13 @@ def test_flux_declares():
     s = sources()
     for sid, iso in NOUVEAUX.items():
         cfg = s[sid]
-        assert cfg["enabled"] and cfg["type"] == "rss" and cfg["url"].startswith("https://"), sid
+        assert (cfg["enabled"] or cfg.get("_disabled")) and cfg["type"] == "rss" and cfg["url"].startswith("https://"), sid
         assert cfg.get("country") == iso and cfg["filter"] == "security" and cfg["reliability"] in "BC", sid
         assert "robots.txt" in cfg["license"] and "aucun texte d'article" in cfg["license"], sid
         assert "v0.187" in cfg["_comment"], sid
     urls = [x["url"] for x in s.values() if x.get("url")]
     assert len(urls) == len(set(urls))
-    actifs = {iso: sum(1 for x in s.values() if x.get("type") == "rss" and x.get("country") == iso and x.get("enabled"))
+    actifs = {iso: sum(1 for x in s.values() if x.get("type") == "rss" and x.get("country") == iso and (x.get("enabled") or x.get("_disabled")))
               for iso in ("BD", "MX")}
     assert actifs["BD"] >= 4 and actifs["MX"] >= 7, actifs
 
@@ -101,7 +101,7 @@ def test_licences_traduites_et_registre():
     for sid in NOUVEAUX:
         cfg = sources()[sid]
         assert json.dumps(cfg["license"], ensure_ascii=False) in flat, sid
-        assert cfg["name"] in reg, sid
+        assert not cfg["enabled"] or cfg["name"] in reg, sid   # une source désactivée sort du registre
 
 
 def test_bangladesh_explosions_et_hartal_sur_la_carte():

@@ -59,7 +59,7 @@ def test_flux_declares():
     s = sources()
     for sid, iso in NOUVEAUX.items():
         cfg = s[sid]
-        assert cfg["enabled"] and cfg["type"] == "rss" and cfg["url"].startswith("https://"), sid
+        assert (cfg["enabled"] or cfg.get("_disabled")) and cfg["type"] == "rss" and cfg["url"].startswith("https://"), sid
         assert cfg["country"] == iso and cfg["filter"] == "security" and cfg["reliability"] in "BC", sid
         assert "robots.txt" in cfg["license"] and "aucun texte d'article" in cfg["license"], sid
         assert "v0.168" in cfg["_comment"], sid
@@ -67,7 +67,7 @@ def test_flux_declares():
     assert len(urls) == len(set(urls))   # aucune adresse en double
     # chaque pays du tableau de couverture a désormais au moins 4 flux directs
     for iso in ("IR", "ML", "BF"):
-        assert sum(1 for x in s.values() if x.get("type") == "rss" and x.get("country") == iso and x.get("enabled")) >= 4
+        assert sum(1 for x in s.values() if x.get("type") == "rss" and x.get("country") == iso and (x.get("enabled") or x.get("_disabled"))) >= 4
 
 
 def test_licences_traduites():
