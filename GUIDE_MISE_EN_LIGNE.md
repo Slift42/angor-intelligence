@@ -554,3 +554,25 @@ de dépense de la console Anthropic.
 - **Pour tous les navigateurs** (Firefox, Safari, mobile) : dès que la clé Anthropic est branchée (partie G), le robot traduit
   chaque titre en français et en anglais pendant l'analyse (coût négligeable : même appel que le résumé).
 - Sinon, la fiche d'un incident propose un lien « Traduire avec Google ».
+
+---
+
+## Partie L – Analyste IA (≈ 15 min, une fois ; nécessite la partie H)
+
+Onglet **Administration → Analyste IA** : poser une question, faire lire une pré-alerte, écrire la note de la semaine. L'agent
+est celui créé dans la Console Claude. Tant que cette partie n'est pas faite, l'onglet affiche seulement « pas encore branché ».
+
+1. **Clé** : Console Claude → **API Keys → Create key**, nom `angor-analyste`, dans l'espace de travail de l'agent. Elle ne se colle
+   qu'à l'étape 3.
+2. **Identifiants** : Console → **Agents** → votre agent → identifiant `agent_…` ; **Environments** → identifiant `env_…`. Dans
+   l'agent, réglez les outils de recherche web sur « toujours autoriser », sinon il s'arrête pour demander.
+3. **Secrets** : Supabase → **Edge Functions → Secrets** → ajoutez `ANGOR_AGENT_KEY`, `ANGOR_AGENT_ID`, `ANGOR_ENV_ID`.
+   Facultatif : `ANGOR_MONTHLY_CENTS` (budget du mois en cents, 1000 par défaut, soit 10 $).
+4. **Fonction** : Supabase → **Edge Functions → Deploy a new function → Via Editor**, nom `angor-analyst` exactement ; remplacez le
+   code d'exemple par tout le contenu de `supabase/functions/angor-analyst/index.ts`, puis **Deploy**. (Ou, dans un terminal :
+   `supabase functions deploy angor-analyst`.)
+5. Ouvrez **Administration → Analyste IA** et posez une question courte.
+
+Garde-fous : réservé aux administrateurs ; 0,15 $ au plus par question ou lecture, 0,60 $ par note (Anthropic arrête l'agent à ce
+montant) ; 10 demandes par jour ; 10 $ par mois. L'agent reçoit des incidents et des pré-alertes, jamais de comptes ni d'e-mails.
+Les demandes et les réponses restent dans la Console Claude.

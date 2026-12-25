@@ -47,7 +47,7 @@ const DB = { ops_orgs: [{ id: 'o', name: 'Centre fictif', case_prefix: 'TEST', s
 // compte fictif servi à la place d'account.js : lecture, écriture et filtres « colonne=eq.valeur » suffisent aux pages
 const ACCOUNT = `(function(){const DB=window.__DB=${JSON.stringify(DB)};const f=(r,q)=>{for(const p of q.split('&')){const m=p.match(/^([a-z_]+)=eq\\.(.*)$/);if(m)r=r.filter(x=>String(x[m[1]])===decodeURIComponent(m[2]));}return r;};
 const c=x=>JSON.parse(JSON.stringify(x));window.AngorAccount={enabled:true,session:{user:{id:'u',email:'a@exemple.org'}},profile:async()=>({id:'u',role:'admin',status:'approved',full_name:'Compte fictif'}),updateProfile:async()=>null,consumeHash:()=>null,
-rpc:async()=>[],rest:async(path,o)=>{o=o||{};const [t,q='']=path.split('?'),T=DB[t]=DB[t]||[];if(o.method==='POST'){const r=[].concat(o.body).map((b,i)=>Object.assign({id:t+T.length+i,created_at:new Date().toISOString()},b));T.push(...r);return c(r);}
+legalRequired:()=>[],rpc:async()=>[],fn:async(n,b)=>{const L=window.__FN=window.__FN||[];L.push(b);if(window.__NOFN){const e=new Error('x');e.status=404;throw e;}if(b.action==='ask')return {id:'sesn_essai0001',state:'running'};if(b.action==='get')return {state:'done',stop:'end_turn',mission:'question',created_at:new Date().toISOString(),cents:7,text:'## Constat\\n- **Fait** : [source](https://exemple.org/a) <img src=x onerror=window.PIEGE=1>\\n- [piège](javascript:window.PIEGE=1)'};return {configured:true,spent:120,monthly:1000,today:2,per_day:10,missions:{hebdo:60,question:15,prealerte:15},sessions:[]};},rest:async(path,o)=>{o=o||{};const [t,q='']=path.split('?'),T=DB[t]=DB[t]||[];if(o.method==='POST'){const r=[].concat(o.body).map((b,i)=>Object.assign({id:t+T.length+i,created_at:new Date().toISOString()},b));T.push(...r);return c(r);}
 if(o.method==='PATCH'){f(T,q).forEach(r=>Object.assign(r,o.body));return [];}return c(f(T,q));}};})();`;
 
 const server = createServer(async (req, res) => {
@@ -118,6 +118,21 @@ await run('astreinte au téléphone', async () => {   // v0.195
   check(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'téléphone : pas de défilement latéral');
   check(!p.errors.length, `téléphone sans erreur ${p.errors.join(' | ')}`); await p.context().close();
 });
+await run('analyste IA', async () => {   // v0.196
+  const p = await open('/admin.html?tab=analyst&s=s2');
+  check(/1,20/.test(await text(p, '#body')) && await p.locator('#an-s').inputValue() === 's2', 'analyste : dépense du mois et pré-alerte demandée déjà choisie');
+  await p.fill('#an-q', 'Que se passe-t-il au Niger ?'); await p.locator('[data-ask=question]').click(); await p.waitForTimeout(1200);
+  const sent = await p.evaluate(() => window.__FN.find(b => b.action === 'ask'));
+  check(sent && /Niamey/.test(sent.context) && !/@/.test(sent.context), 'analyste : les incidents du pays partent avec la question, sans adresse e-mail');
+  check(await p.locator('.an-text li').count() === 2 && await p.locator('.an-text a').count() === 1 && await p.locator('.an-text img').count() === 0 && !(await p.evaluate(() => window.PIEGE)), 'analyste : réponse mise en forme, contenu piégé neutralisé');
+  await p.locator('[data-ask=prealerte]').click(); await p.waitForTimeout(1000);
+  check(await p.evaluate(() => /Le Gapeau déborde/.test(window.__FN.filter(b => b.mission === 'prealerte')[0].context)), 'analyste : la pré-alerte part avec ses preuves');
+  await p.locator('[data-ask=hebdo]').click(); await p.waitForTimeout(1000);
+  check(await p.evaluate(() => /PRE-ALERTS SENT/.test(window.__FN.filter(b => b.mission === 'hebdo')[0].context)), 'analyste : la note reçoit incidents et pré-alertes');
+  await p.evaluate(() => { window.__NOFN = 1; }); await p.locator('[data-tab=users]').click(); await p.locator('[data-tab=analyst]').click(); await p.waitForTimeout(500);
+  check(/pas encore branché/.test(await text(p, '#body')), 'analyste : marche à suivre tant que la fonction n’est pas déposée');
+  check(!p.errors.length, `analyste sans erreur ${p.errors.join(' | ')}`); await p.context().close();
+});
 await run('preuves', async () => {
   const p = await open('/prealerte.html?s=s2');
   const s = await text(p, '#incident');
@@ -150,7 +165,7 @@ await run('anglais', async () => {
   const s = await text(p, '#body');
   check(/Other areas at the same level|Area/.test(s) && !/Aucun indicateur|Autres zones/.test(s), 'anticipation en anglais, sans reste de français'); await p.context().close();
 });
-for (const url of ['/index.html', '/coordination.html', '/coordination.html#antic', '/coordination-admin.html', '/brief.html#FR', '/report.html#FR', '/incident.html?e=attaque-niamey', '/prealerte.html?s=s2', '/risques.html', '/methode-prealertes.html', '/retour.html?t=x'])
+for (const url of ['/index.html', '/coordination.html', '/coordination.html#antic', '/coordination-admin.html', '/admin.html?tab=analyst', '/brief.html#FR', '/report.html#FR', '/incident.html?e=attaque-niamey', '/prealerte.html?s=s2', '/risques.html', '/methode-prealertes.html', '/retour.html?t=x'])
   await run(url, async () => { const p = await open(url, { width: 390, height: 844 });
     const w = await p.evaluate(() => document.documentElement.scrollWidth); check(w <= 390, `téléphone ${url} : pas de débordement (${w}px)`); await p.context().close(); });
 
