@@ -29,7 +29,7 @@ import unicodedata
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 
-from .. import http
+from .. import http, portee
 from ..model import make_event, to_iso
 
 KIND = "events"
@@ -165,6 +165,28 @@ def states_in(text):
     return [uf for _, uf in sorted(found)]
 
 
+def cap_rings(xml_text):
+    """Polygones [[lat, lon], …] d'un avis CAP, au Brésil et dans ses eaux seulement (v0.201)."""
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return []
+    out = []
+    for el in root.iter():
+        if el.tag.split("}")[-1] != "polygon" or not el.text:
+            continue
+        ring = []
+        for pair in el.text.split():
+            try:
+                lat, lon = (float(x) for x in pair.split(",")[:2])
+            except ValueError:
+                continue
+            if -35 <= lat <= 6 and -75 <= lon <= -28:
+                ring.append([lat, lon])
+        out.append(ring)
+    return out
+
+
 def cap_centroid(xml_text):
     """Centre (lat, lon) des polygones d'un avis CAP (moyenne des sommets), ou None ; accepte CAP 1.1 et 1.2."""
     try:
@@ -225,15 +247,16 @@ def parse(rss_text, now, cap_text=None, cap_max=20, max_age_h=72):
         area = f.get("area", "")
         num = re.search(r"(\d+)\s*$", it["link"] or it["guid"])
         uid = num.group(1) if num else hashlib.sha1((it["title"] + area + str(start)).encode()).hexdigest()[:10]
-        point = None
+        point, rings = None, []
         if cap_text and it["link"] and cap_read < cap_max:
             cap_read += 1
             try:
-                point = cap_centroid(cap_text(it["link"]))
+                cap = cap_text(it["link"])
+                point, rings = cap_centroid(cap), cap_rings(cap)
             except Exception:
                 point = None
         out.append({"uid": uid, "level": lvl, "label": ph[0], "category": ph[1], "start": start, "end": end,
-                    "area": area, "states": states_in(area), "point": point, "link": it["link"],
+                    "area": area, "states": states_in(area), "point": point, "rings": rings, "link": it["link"],
                     "desc": f.get("descricao", "")})
     return out
 
@@ -273,6 +296,9 @@ def fetch(cfg, ctx):
         )
         ev["areas"] = names           # comme Meteoalarm : zones et fin de validité, lues par les chaînes
         ev["end"] = to_iso(a["end"]) if a["end"] else None
+        zone = portee.zone_of(a["rings"], (lat, lon)) if a["point"] else None
+        if zone:
+            ev["zone"] = {"km": zone["km"], "p": zone["p"], "by": "INMET"}
         events.append(ev)
     ctx.log(f"  INMET : {len(events)} avis orange/rouge en cours au Brésil"
             f" ({sum(1 for a in alerts if a['point'])} placé(s) par le polygone CAP)")

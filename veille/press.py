@@ -2088,7 +2088,7 @@ def refine_regional(events, countries, log):
     gaz = None
     moved = {"titre": 0, "resume": 0}
     for ev in events:
-        if ev.get("precision") not in ("region", "country") or not ev.get("country"):
+        if ev.get("precision") not in ("region", "country") or not ev.get("country") or ev.get("zone"):   # v0.201 : zone officielle
             continue
         texts = _texts(ev)
         if not texts:

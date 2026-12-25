@@ -82,7 +82,7 @@
         'Automatic detection from the press, not verified: confirm the place and nature of the event before any decision.'))}</p>` : ''}
     </article>
     ${e.lat != null && e.lon != null ? `<section class="inc-card"><p class="inc-h">${esc(L('Localisation', 'Location'))}</p><div class="inc-map" id="inc-map"></div>
-      <div class="inc-legend">${r ? esc(L(`Cercle : rayon de l'alerte ≈ ${r} km (précision du lieu : ${PREC[e.precision].toLowerCase()})`, `Circle: alert radius ≈ ${r} km (location precision: ${PREC[e.precision].toLowerCase()})`))
+      <div class="inc-legend">${e.reach ? `<b>${esc(L('Rayon d\'action', 'Action radius'))}</b> : ${esc(AngorReach.text(e, EN))}. <a href="methode-rayon.html${EN ? '?lang=en' : ''}">${esc(L('Méthode', 'Method'))}</a>${e.reach_check ? `<br>${esc(AngorReach.check(e, EN))}.` : ''}` : r ? esc(L(`Cercle : rayon de l'alerte ≈ ${r} km (précision du lieu : ${PREC[e.precision].toLowerCase()})`, `Circle: alert radius ≈ ${r} km (location precision: ${PREC[e.precision].toLowerCase()})`))
         : esc(L('Lieu connu au pays près.', 'Location known to country level.'))}</div></section>` : ''}
     <section class="inc-card"><p class="inc-h">${esc(L('Fiche', 'Details'))}</p><dl class="inc-kv">
       <dt>${esc(L('Date de l\'incident', 'Incident date'))}</dt><dd>${esc(fmt(e.date))} <span class="hint">(${esc(ago(e.date))})</span></dd>
@@ -102,7 +102,9 @@
     const m = window.L.map(box, { scrollWheelZoom: false, attributionControl: true }).setView([e.lat, e.lon], r ? (r <= 5 ? 12 : r <= 20 ? 9 : 7) : 5);
     window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
       { maxZoom: 16, attribution: 'Tiles &copy; Esri — Esri, HERE, Garmin, &copy; OpenStreetMap' }).addTo(m);
-    if (r) window.L.circle([e.lat, e.lon], { radius: r * 1000, color: '#C8452C', weight: 2, fillOpacity: 0.12 }).addTo(m);
+    const zone = e.reach && AngorReach.draw(window.L, e, '#C8452C');   // v0.201
+    if (zone) { zone.addTo(m); m.fitBounds(zone.getBounds(), { padding: [20, 20], maxZoom: 12 }); }
+    else if (r) window.L.circle([e.lat, e.lon], { radius: r * 1000, color: '#C8452C', weight: 2, fillOpacity: 0.12 }).addTo(m);
     window.L.circleMarker([e.lat, e.lon], { radius: 8, color: '#fff', weight: 3, fillColor: SEV[e.severity] || SEV[2], fillOpacity: 1 }).addTo(m);
   }
 });

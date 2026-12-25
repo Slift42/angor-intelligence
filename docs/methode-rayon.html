@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' blob: https: wss:; media-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Méthode du rayon d'action – Angor Intelligence</title>
+<meta name="description" content="Comment Angor calcule jusqu'où un incident peut porter, et comment ce rayon est corrigé par les dégâts constatés.">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="report.css?v=518d0318">
+<link rel="stylesheet" href="brand.css?v=ca0b735c">
+<link rel="stylesheet" href="incident.css?v=de842f9e">
+<style>
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 6px 0 4px; }
+  .step { border: 1px solid var(--line); border-top: 4px solid; border-radius: 10px; padding: 12px; background: #fff; position: relative; }
+  .step b { display: block; font-size: 15px; margin-bottom: 4px; }
+  .step span { font-size: 13px; color: var(--ink-2); line-height: 1.45; display: block; }
+  .step .n { font: 600 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 4px; }
+  .s1 { border-top-color: #2F5D62; } .s1 .n { color: #2F5D62; } .s2 { border-top-color: #C8452C; } .s2 .n { color: #C8452C; }
+  .s3 { border-top-color: #14171C; } .s4 { border-top-color: #B8862F; } .s4 .n { color: #8A6420; }
+  .loop { font-size: 12.5px; color: var(--muted); text-align: right; margin-top: 4px; }
+  .doc h2 { font-family: Newsreader, Georgia, serif; font-size: 22px; border: 0; margin: 4px 0 8px; padding: 0; }
+  .doc p, .doc li { font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+  .doc ul { padding-left: 20px; margin: 6px 0; }
+  .formula { font: 500 14px var(--mono); background: #F6F2E9; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 8px 0; overflow-x: auto; }
+  .tbl { width: 100%; border-collapse: collapse; font-size: 14px; } .tbl td, .tbl th { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: left; vertical-align: top; }
+  .tbl th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  html[lang=fr] [data-l=en], html[lang=en] [data-l=fr] { display: none !important; }
+  @media (max-width: 720px) { .flow { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body class="incident-page">
+<div class="toolbar">
+  <a class="tb-btn" href="index.html"><span data-l="fr">← Angor</span><span data-l="en">← Angor</span></a>
+  <span class="tb-title"><span data-l="fr">Méthode du rayon d'action</span><span data-l="en">Action radius method</span></span>
+  <span class="tb-space"></span>
+  <button class="tb-btn" id="tb-lang" type="button">EN</button>
+</div>
+<main class="incident doc">
+  <article class="inc-card">
+    <p class="inc-h"><span data-l="fr">Méthode · version du 25/12/2026</span><span data-l="en">Method · version of 25 Dec 2026</span></p>
+    <h1 data-l="fr">Jusqu'où un incident peut-il porter ?</h1>
+    <h1 data-l="en">How far can an incident reach?</h1>
+    <p data-l="fr">Le rayon d'action est la distance à laquelle un aléa peut encore toucher un site ou un voyageur. Il ne dit pas où se trouve l'incident : c'est le rôle de la « précision du lieu » (ville, région, pays).</p>
+    <p data-l="en">The action radius is the distance at which a hazard can still affect a site or a traveller. It does not say where the incident is: that is what “location precision” (city, region, country) is for.</p>
+    <div class="flow">
+      <div class="step s1"><div class="n">1</div><b data-l="fr">Zone officielle</b><b data-l="en">Official area</b><span data-l="fr">Si le service météo publie un contour, Angor le dessine tel quel.</span><span data-l="en">If the weather service publishes an outline, Angor draws it as is.</span></div>
+      <div class="step s2"><div class="n">2</div><b data-l="fr">Calcul</b><b data-l="en">Computation</b><span data-l="fr">Séismes : magnitude et profondeur, dans une équation publiée.</span><span data-l="en">Earthquakes: magnitude and depth, in a published equation.</span></div>
+      <div class="step s3"><div class="n">3</div><b data-l="fr">Estimation</b><b data-l="en">Estimate</b><span data-l="fr">Sinon, un ordre de grandeur par type d'aléa et par gravité, en pointillé.</span><span data-l="en">Otherwise, an order of magnitude by hazard and severity, dashed.</span></div>
+      <div class="step s4"><div class="n">4</div><b data-l="fr">Correction</b><b data-l="en">Correction</b><span data-l="fr">Les dégâts recensés ensuite corrigent les rayons 2 et 3.</span><span data-l="en">Damage recorded afterwards corrects radii 2 and 3.</span></div>
+    </div>
+  </article>
+  <section class="inc-card">
+    <h2><span data-l="fr">1. Zones officielles</span><span data-l="en">1. Official areas</span></h2>
+    <p data-l="fr">Vigilances météo du monde (format CAP), des États-Unis (NWS) et du Brésil (INMET) : le contour publié est dessiné. Une vigilance qui couvre des zones éloignées de plus de 100 km donne une fiche par zone. En France, la vigilance est connue par département : Angor trace le cercle qui les contient. Cyclones suivis par le JTWC : rayon des vents de plus de 63 km/h. Ces zones ne sont jamais corrigées.</p>
+    <p data-l="en">Weather warnings worldwide (CAP format), in the United States (NWS) and Brazil (INMET): the published outline is drawn. A warning covering areas more than 100 km apart gives one record per area. In France, warnings are known by département: Angor draws the circle containing them. Cyclones tracked by JTWC: radius of winds above 63 km/h. These areas are never corrected.</p>
+  </section>
+  <section class="inc-card">
+    <h2><span data-l="fr">2. Séismes</span><span data-l="en">2. Earthquakes</span></h2>
+    <p data-l="fr">Équation d'atténuation d'Allen, Wald et Worden (2012), établie sur des séismes superficiels du monde entier. Le grand cercle s'arrête à l'intensité V (secousse forte), le petit à l'intensité VI (dégâts légers et plus). La nature du sol et la forme de la faille ne sont pas prises en compte.</p>
+    <p data-l="en">Attenuation equation by Allen, Wald and Worden (2012), built on shallow earthquakes worldwide. The large circle stops at intensity V (strong shaking), the small one at intensity VI (light damage and above). Soil type and fault shape are not taken into account.</p>
+    <div class="formula">I = 2,085 + 1,428·M − 1,402·ln √(R² + r²) + 0,078·ln(R/50) [R &gt; 50 km] ; r = −0,209 + 2,042·e^(M−5)</div>
+    <table class="tbl"><thead><tr><th><span data-l="fr">Magnitude (10 km de profondeur)</span><span data-l="en">Magnitude (10 km deep)</span></th><th><span data-l="fr">Secousse forte</span><span data-l="en">Strong shaking</span></th><th><span data-l="fr">Dégâts possibles</span><span data-l="en">Damage possible</span></th></tr></thead><tbody><tr><td>M 5</td><td>18 km</td><td>—</td></tr><tr><td>M 5.5</td><td>32 km</td><td>13 km</td></tr><tr><td>M 6</td><td>56 km</td><td>25 km</td></tr><tr><td>M 6.5</td><td>96 km</td><td>44 km</td></tr><tr><td>M 7</td><td>166 km</td><td>76 km</td></tr></tbody></table>
+    <p class="hint">Allen, T. I., Wald, D. J., Worden, C. B. (2012), <i>Intensity attenuation for active crustal regions</i>, Journal of Seismology 16, 409-433.</p>
+  </section>
+  <section class="inc-card">
+    <h2><span data-l="fr">3. Estimations de départ</span><span data-l="en">3. Starting estimates</span></h2>
+    <p data-l="fr">Pour un incident connu par la presse, sans zone publiée. Ce sont des hypothèses d'Angor, pas des mesures : la carte les trace en pointillé, et elles ne déclenchent aucune alerte de site à elles seules.</p>
+    <p data-l="en">For an incident known from the press, with no published area. These are Angor's assumptions, not measurements: the map draws them dashed, and they trigger no site alert on their own.</p>
+    <div style="overflow-x:auto"><table class="tbl"><thead><tr><th><span data-l="fr">Aléa</span><span data-l="en">Hazard</span></th><th><span data-l="fr">Faible</span><span data-l="en">Low</span></th><th><span data-l="fr">Modérée</span><span data-l="en">Moderate</span></th><th><span data-l="fr">Élevée</span><span data-l="en">High</span></th><th><span data-l="fr">Critique</span><span data-l="en">Critical</span></th></tr></thead><tbody><tr><td><span data-l="fr">Tempête, orages, neige</span><span data-l="en">Storm, thunderstorms, snow</span></td><td>10 km</td><td>20 km</td><td>40 km</td><td>80 km</td></tr><tr><td><span data-l="fr">Inondation</span><span data-l="en">Flood</span></td><td>5 km</td><td>10 km</td><td>20 km</td><td>40 km</td></tr><tr><td><span data-l="fr">Feu de forêt</span><span data-l="en">Wildfire</span></td><td>3 km</td><td>5 km</td><td>10 km</td><td>25 km</td></tr><tr><td><span data-l="fr">Glissement de terrain, avalanche</span><span data-l="en">Landslide, avalanche</span></td><td>1 km</td><td>2 km</td><td>3 km</td><td>5 km</td></tr><tr><td><span data-l="fr">Volcan</span><span data-l="en">Volcano</span></td><td>5 km</td><td>10 km</td><td>20 km</td><td>50 km</td></tr><tr><td><span data-l="fr">Canicule, grand froid</span><span data-l="en">Heatwave, extreme cold</span></td><td>30 km</td><td>50 km</td><td>100 km</td><td>150 km</td></tr><tr><td><span data-l="fr">Cyclone</span><span data-l="en">Cyclone</span></td><td>100 km</td><td>200 km</td><td>300 km</td><td>350 km</td></tr></tbody></table></div>
+    <p data-l="fr">Pas de rayon pour les conflits, attaques, crimes, crises politiques, cyberattaques, épidémies, pannes et sécheresses, ni pour un lieu connu au pays près.</p>
+    <p data-l="en">No radius for conflicts, attacks, crime, political crises, cyberattacks, epidemics, outages and droughts, nor for a place known to country level only.</p>
+  </section>
+  <section class="inc-card">
+    <h2><span data-l="fr">4. Correction par les dégâts constatés</span><span data-l="en">4. Correction from observed damage</span></h2>
+    <ul data-l="fr"><li>Chaque dégât recensé ensuite (incident situé à la ville, avec victimes, destructions ou coupures) est rattaché à l'aléa le plus proche encore actif, jusqu'à trois rayons.</li><li>Les dégâts sans rapport sont estimés entre 2 et 3 rayons, puis retirés.</li><li>Le bon rayon contient 80 % des dégâts restants. L'écart avec le rayon annoncé donne un facteur de correction, prudent tant qu'il y a peu de cas.</li><li>Correction à partir de 10 dégâts et de 5 aléas différents, entre ×0,5 et ×2, revue une fois par semaine au plus.</li></ul>
+    <ul data-l="en"><li>Each damage report recorded afterwards (incident located to a city, with casualties, destruction or outages) is linked to the nearest hazard still active, up to three radii away.</li><li>Unrelated damage is estimated between 2 and 3 radii, then removed.</li><li>The right radius contains 80% of the remaining damage. The gap with the announced radius gives a correction factor, cautious while cases are few.</li><li>Correction from 10 damage reports and 5 different hazards, between ×0.5 and ×2, reviewed at most once a week.</li></ul>
+    <p data-l="fr">Les chiffres à jour sont sur la page <a href="fiabilite.html#portee">Fiabilité mesurée</a>.</p>
+    <p data-l="en">Up-to-date figures are on the <a href="fiabilite.html#portee">Measured reliability</a> page.</p>
+    <p data-l="fr">Limite : la presse couvre mal les zones peu peuplées. L'absence de dégât recensé n'est donc jamais comptée comme une erreur.</p>
+    <p data-l="en">Limit: the press covers sparsely populated areas poorly. The absence of recorded damage is therefore never counted as an error.</p>
+  </section>
+  <p class="inc-foot"><span data-l="fr">Angor Intelligence · outil d'aide à la décision : informations non exhaustives, à vérifier.</span><span data-l="en">Angor Intelligence · decision-support tool: information not exhaustive, to be checked.</span></p>
+</main>
+<script src="methode-rayon.js?v=d7a2736b"></script>
+</body>
+</html>

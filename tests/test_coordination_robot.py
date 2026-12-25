@@ -21,6 +21,7 @@ pytestmark = pytest.mark.skipif(not NODE, reason="node absent")
 def _sans_chaines_locales(monkeypatch, tmp_path):
     """Ne jamais lire le data/chains.json d'une collecte locale : chaque test fournit le sien."""
     monkeypatch.setattr(coordination, "CHAINS", tmp_path / "absent.json")
+    monkeypatch.setattr("veille.notify.TELEGRAM_ON", True)   # v0.201 : envois en veille par défaut
 
 
 def _defaults():

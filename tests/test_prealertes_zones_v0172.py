@@ -97,7 +97,7 @@ def test_la_carte_recoit_les_positions():
 
 
 def test_meteoalarm_place_sur_les_zones():
-    lat, lon = meteoalarm.locate(["Var", "Alpes-Maritimes"], "FR", None)
+    lat, lon, _km = meteoalarm.locate(["Var", "Alpes-Maritimes"], "FR", None)
     assert abs(lat - 43.5) < 0.3 and abs(lon - 6.6) < 0.4
     assert meteoalarm.locate(["Calvados", "Landes", "Somme"], "FR", None) is None       # dispersées : pays
     assert meteoalarm.locate(["Zone inconnue"], "FR", None) is None

@@ -263,7 +263,7 @@
     EVENTS.forEach(e => {
       e._t = Math.min(Date.parse(e.date), Date.now());
       e._near = e.lat == null ? [] : sites.map(s => ({ site: s, d: s.points ? routeKm(e.lat, e.lon, s.points) : haversine(s.lat, s.lon, e.lat, e.lon) }))
-        .filter(x => x.d <= (x.site.radius_km || 50) && siteFollows(x.site, e)).sort((a, b) => a.d - b.d);
+        .filter(x => (x.d <= (x.site.radius_km || 50) || (x.reach = AngorReach.covers(e, x.site))) && siteFollows(x.site, e)).sort((a, b) => a.d - b.d);
     });
   }
 
@@ -1607,6 +1607,7 @@
   /* ------------------------------------------------------------------ fiches */
   function openDrawer(html, kind, id) { state.drawer = { kind, id }; $('#drawer-body').innerHTML = html; $('#drawer').hidden = false; $('#drawer').scrollTop = 0; }
   function closeDrawer() {
+    showReach(null);
     $('#drawer').hidden = true; state.drawer = null;
     if (state.selected && markers[state.selected]) {
       const e = EVENTS.find(x => x.id === state.selected);
@@ -1631,6 +1632,14 @@
     return `<div class="d-sec place-ctx"><h3>${esc(t('pc_title'))}</h3><p>${esc(t('pc_count', x.n))}</p>
       <div class="pc-cats">${cats}</div>${rows ? `<ul class="mini-list">${rows}</ul>` : ''}${more}</div>`;
   }
+  /* v0.201 : zone d'action de l'incident ouvert, dessinée au-dessus de la teinte des pays, sous les repères ; une grande zone (plus de 60 km) cadre la vue */
+  let reachLayer = null;
+  function showReach(e, fly) {
+    if (reachLayer) { reachLayer.remove(); reachLayer = null; }
+    if (!e || !e.reach) return;
+    reachLayer = AngorReach.draw(L, e, sevColor(e.severity)).addTo(map);
+    if (fly && e.reach.km > 60) map.flyToBounds(reachLayer.getBounds(), { paddingTopLeft: [50, 50], paddingBottomRight: [window.innerWidth > 860 ? 420 : 30, window.innerWidth > 860 ? 50 : Math.round(window.innerHeight * 0.45)], maxZoom: 8, duration: 0.8 });
+  }
   function openEvent(id, fly = true) {
     const e = EVENTS.find(x => x.id === id);
     if (!e) { if (olderPending()) ensureOlder(() => { if (EVENTS.some(x => x.id === id)) openEvent(id, fly); }); return; }
@@ -1642,18 +1651,19 @@
     state.selected = id;
     $$('.alert').forEach(el => el.classList.toggle('active', el.dataset.id === id));
     const m = markers[id];
-    if (fly) map.flyTo([e.lat, e.lon], Math.max(map.getZoom(), e.precision === 'country' ? 5 : 7), { duration: 0.8 });
+    if (fly && !(e.reach && e.reach.km > 60)) map.flyTo([e.lat, e.lon], Math.max(map.getZoom(), e.precision === 'country' ? 5 : 7), { duration: 0.8 });
     if (m) {
       const show = () => { if (markers[id]) markers[id].setIcon(markerIcon(e, true)); };
       if (fly) cluster.zoomToShowLayer(m, show); else show();
     }
+    showReach(e, fly);
     const r = RISK[e.country];
     const sum = summaryOf(e);
     const srcs = (e.sources || []).map(s => {
       const outlet = s.name === 'Press (via GDELT)' ? hostOf(s.url) : s.name;
       return `<li><strong>${esc(outlet)}</strong>${s.title ? ` — ${trHtml(s.title, '')}` : ''}<br><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(shortUrl(s.url))} ${icon('external-link', 11)}</a></li>`;
     }).join('');
-    const near = e._near.length ? `<div class="d-sec"><h3>${t('near_sites')}</h3><ul class="mini-list">${e._near.map(n => `<li><span class="dot" style="background:var(--accent)"></span><span class="t">${esc(n.site.name)}</span><span class="w">${Math.round(n.d)} ${t('km')}</span></li>`).join('')}</ul></div>` : '';
+    const near = e._near.length ? `<div class="d-sec"><h3>${t('near_sites')}</h3><ul class="mini-list">${e._near.map(n => `<li><span class="dot" style="background:var(--accent)"></span><span class="t">${esc(n.site.name)}</span><span class="w">${Math.round(n.d)} ${t('km')}${n.reach ? ' · ' + esc(t('in_reach')) : ''}</span></li>`).join('')}</ul></div>` : '';
     openDrawer(`
       <div class="d-head">
         <div class="d-kicker"><span class="pill" style="background:${sevColor(e.severity)}">${esc(sevLabel(e.severity))}</span>
@@ -1682,6 +1692,8 @@
         ${e.start && e.start.slice(0, 10) !== e.date.slice(0, 10) ? `<dt>${t('start')}</dt><dd>${esc(lateRep(e) ? dayShort(e.start) : fmtDate(e.start))}</dd>` : ''}
         <dt>${t('place')}</dt><dd>${esc(e.place || '—')}</dd>
         <dt>${t('country')}</dt><dd>${e.country ? `<a href="#" data-country="${e.country}">${esc(countryName(e.country))}</a>${r ? ` <span class="pill" style="background:${riskColor(r.level)}">${r.level} · ${esc(riskLabel(r.level))}</span>` : ''}` : esc(t('at_sea'))}</dd>
+        ${e.reach ? `<dt>${t('reach_l')}</dt><dd>${esc(AngorReach.text(e, state.lang === 'en'))} <a href="methode-rayon.html?lang=${state.lang}" target="_blank" rel="noopener" title="${esc(t('reach_l'))}">?</a></dd>` : ''}
+        ${e.reach_check ? `<dt>${t('reach_c')}</dt><dd>${esc(AngorReach.check(e, state.lang === 'en'))}</dd>` : ''}
         <dt>${t('precision')}</dt><dd>${esc(t('prec')[e.precision] || e.precision)}</dd>
         <dt>${t('coords')}</dt><dd class="mono">${e.lat.toFixed(3)}, ${e.lon.toFixed(3)}</dd>
         <dt>${t('confidence')}</dt><dd>${esc(t('conf')[e.confidence] || e.confidence)}</dd>

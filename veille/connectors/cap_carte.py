@@ -15,6 +15,7 @@ import hashlib
 import json
 from datetime import datetime, timezone
 
+from .. import portee
 from ..model import make_event, to_iso
 from . import meteoalarm
 
@@ -33,11 +34,39 @@ def _path():
     return DATA / "cap_monde.json"
 
 
-def _centre(a):
-    box = a.get("bbox")
-    if box and (box[2] - box[0]) < 25 and (box[3] - box[1]) < 40:   # une zone, pas la moitié d'un continent
-        return round((box[0] + box[2]) / 2, 3), round((box[1] + box[3]) / 2, 3), "region"
-    return None
+MAX_CARDS = 30   # fiches au plus par service, phénomène et niveau (les plus grandes zones d'abord)
+
+
+def _shapes(al):
+    """v0.201 : zones dessinées des alertes, une par une : [(contour, nom, alerte)]. Le nom suit son polygone (`noms`) ; pour une
+    alerte mise en mémoire avant la v0.201, il n'est repris que si l'alerte n'a qu'une zone."""
+    out = []
+    for a in al:
+        rings = list(a.get("polygones") or []) + [portee.circle_ring(c[0], c[1], c[2]) for c in a.get("cercles") or [] if c[2] > 0]
+        zones, names = a.get("zones") or [], a.get("noms") or []
+        for i, r in enumerate(rings):
+            if len(r) >= 3:
+                out.append((r, names[i] if i < len(names) else zones[0] if len(zones) == 1 else "", a))
+    return out
+
+
+def _parts(al):
+    """Vigilance découpée en zones qui se tiennent : [(zone dessinée ou None, noms, alertes)].
+
+    Avant la v0.201, une vigilance pour le Labrador, le Nunavik et le sud de l'Ontario était UNE fiche posée à la moyenne des
+    trois, au milieu du Québec, où il n'y avait rien. Les alertes sans géométrie restent ensemble, au pays près."""
+    shapes, out = _shapes(al), []
+    boxes = [[min(y for y, _ in r), min(x for _, x in r), max(y for y, _ in r), max(x for _, x in r)] for r, _, _ in shapes]
+    for g in portee.clusters(boxes):
+        mine = list({id(shapes[i][2]): shapes[i][2] for i in g}.values())
+        names = sorted({shapes[i][1] for i in g if shapes[i][1]}) or sorted({z for a in mine for z in a.get("zones") or [] if z})
+        ys, xs = [v for i in g for v in boxes[i][::2]], [v for i in g for v in boxes[i][1::2]]
+        wide = max(ys) - min(ys) >= 25 or max(xs) - min(xs) >= 40   # la moitié d'un continent : au pays près, pas de contour
+        out.append((None if wide else portee.zone_of([shapes[i][0] for i in g]), names, mine))
+    bare = [a for a in al if not a.get("polygones") and not a.get("cercles")]
+    if bare:
+        out.append((None, sorted({z for a in bare for z in a.get("zones") or [] if z}), bare))
+    return out
 
 
 def events_from(alerts, ctx, cfg):
@@ -53,16 +82,17 @@ def events_from(alerts, ctx, cfg):
         key = (a.get("source") or iso, a["var"], a["niveau"])
         g = groups.setdefault(key, {"iso": iso, "alerts": []})
         g["alerts"].append(a)
-    out = []
-    for (src, var, lvl), g in groups.items():
-        iso, al = g["iso"], g["alerts"]
+    out, parts = [], []
+    for key, g in groups.items():
+        cut = _parts(g["alerts"])
+        if len(cut) > MAX_CARDS:
+            ctx.log(f"  Vigilances CAP (carte) : {key[0]} {key[1]}, {len(cut) - MAX_CARDS} petite(s) zone(s) non affichée(s)")
+        parts += [(key, g["iso"], *p) for p in cut[:MAX_CARDS]]
+    for (src, var, lvl), iso, zone, zones, al in parts:
         cat, label = CATEGORY[var]
         sev, colour = LEVEL[lvl]
-        zones = sorted({z for a in al for z in a.get("zones") or [] if z})
-        pts = [c for c in (_centre(a) for a in al) if c]
-        if pts:
-            lat, lon = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
-            prec = "region"
+        if zone:
+            (lat, lon), prec = zone["centre"], "region"
         else:
             pt = ctx.countries.label_point(iso)
             if not pt:
@@ -76,7 +106,8 @@ def events_from(alerts, ctx, cfg):
         n = len(zones)
         areas = ", ".join(zones[:12]) + (f" (+{n - 12})" if n > 12 else "")
         until = f" jusqu'au {datetime.fromtimestamp(end, timezone.utc):%d/%m %H:%M} UTC" if end else ""
-        uid = hashlib.sha1(f"{src}{var}{lvl}{datetime.fromtimestamp(start, timezone.utc):%Y%m%d}".encode()).hexdigest()[:10]
+        where = f"{round(lat)},{round(lon)}" if zone else ""   # une fiche par zone, stable d'une collecte à l'autre
+        uid = hashlib.sha1(f"{src}{var}{lvl}{datetime.fromtimestamp(start, timezone.utc):%Y%m%d}{where}".encode()).hexdigest()[:10]
         ev = make_event(
             id=f"capmonde-{iso}-{uid}", source=SOURCE, category=cat, severity=sev,
             title=f"Vigilance {colour} {label} – {name}" + (f" ({n} zone{'s' if n > 1 else ''})" if n else ""),
@@ -86,6 +117,8 @@ def events_from(alerts, ctx, cfg):
             lat=lat, lon=lon, url="https://severeweather.wmo.int", source_url="https://severeweather.wmo.int",
             place=(areas or name)[:160], precision=prec, country=iso)
         ev["areas"] = zones
+        if zone:
+            ev["zone"] = {"km": zone["km"], "p": zone["p"], "by": sender[:80]}
         ev["end"] = to_iso(datetime.fromtimestamp(end, timezone.utc)) if end else None
         ev["tags"] = list(ev.get("tags") or []) + ["vigilance"]
         out.append(ev)

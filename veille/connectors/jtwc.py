@@ -96,6 +96,10 @@ def storms(description, basins=None):
     return out
 
 
+# v0.201 : rayon des vents de 34 nœuds (63 km/h), un à quatre quadrants : « RADIUS OF 034 KT WINDS - 110 NM NORTHEAST QUADRANT »
+R34 = re.compile(r"RADIUS OF 034 KT WINDS\s*-(?:\s*\d{2,3}\s+NM\s+(?:(?:NORTH|SOUTH)(?:EAST|WEST)\s+QUADRANT|SEMICIRCLE)?){1,4}", re.I)
+
+
 def warning_text(text):
     """Position, vent et déplacement lus dans le texte de l'avis (« wp2624web.txt »)."""
     out = {}
@@ -107,6 +111,9 @@ def warning_text(text):
     w = WINDS.search(text or "")
     if w:
         out["wind"], out["gust"] = int(w.group(1)), int(w.group(2)) if w.group(2) else None
+    r = R34.search(text or "")   # premier bloc : position actuelle (les prévisions viennent après)
+    if r:
+        out["r34"] = max(int(x) for x in re.findall(r"(\d{2,3})\s+NM", r.group(0)))
     mv = MOVE.search(text or "")
     if mv:
         out["heading"], out["speed"] = int(mv.group(1)), int(mv.group(2))
@@ -177,12 +184,15 @@ def fetch(cfg, ctx):
         lat_s = f"{abs(info['lat']):.1f}{'N' if info['lat'] >= 0 else 'S'}"
         lon_s = f"{abs(info['lon']):.1f}{'E' if info['lon'] >= 0 else 'W'}"
         bits.append(f"centre near {lat_s} {lon_s} ({BASINS.get(basin, basin)})")
-        out.append(make_event(
+        ev = make_event(
             id=f"{cfg.get('id', 'jtwc')}-{date.year}-{num}{basin}", source=SOURCE, category="cyclone",
             severity=severity(s["kind"], info.get("wind")), title=f"{label} – JTWC warning {s['warning']}",
             summary=("; ".join(bits) + ".")[:280], date=to_iso(date), lat=info["lat"], lon=info["lon"],
             url=_abs(s["text_url"]), place=(ctx.countries.name(iso) if iso else BASINS.get(basin, "At sea")),
-            precision="exact", country=iso, source_url=SITE))
+            precision="exact", country=iso, source_url=SITE)
+        if info.get("r34"):
+            ev["zone"] = {"km": round(info["r34"] * 1.852), "exact": True, "by": "JTWC"}
+        out.append(ev)
     if skipped:
         ctx.log(f"  JTWC : {skipped} cyclone(s) sans position lisible")
     return out

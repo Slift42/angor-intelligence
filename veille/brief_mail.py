@@ -30,6 +30,7 @@ from urllib.parse import quote
 
 from .config import secret
 from . import mail_style as M
+from . import portee
 from .coordination import EMAIL_RE, PARIS, SITE, Base
 from .geo import distance_to
 from .model import CATEGORIES, RISK_LEVELS, SEVERITY, parse_iso
@@ -136,7 +137,7 @@ def nearest(ev, sites):
         if s["kind"] == "poi" and (ev["severity"] < s["min_severity"] or (s["categories"] and ev.get("category") not in s["categories"])):
             continue
         d = distance_to(s, ev["lat"], ev["lon"])
-        if d <= s["radius_km"] and (best is None or d < best[0]):
+        if (d <= s["radius_km"] or portee.covers_target(ev, s)) and (best is None or d < best[0]):
             best = (d, s["name"])
     return best
 

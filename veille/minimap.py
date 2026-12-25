@@ -23,9 +23,9 @@ INK, MUTED, RED, TEAL = (20, 23, 28), (107, 101, 88), (200, 69, 44), (47, 93, 98
 SEV = {1: (111, 159, 152), 2: (184, 134, 47), 3: (198, 106, 40), 4: (168, 50, 42)}
 # rayon de l'alerte selon la précision du lieu (km) : ordre de grandeur de l'incertitude, pas une zone d'impact mesurée
 PRECISION_KM = {"exact": 3, "city": 15, "region": 60}
-TXT = {"fr": {"zone": "Rayon de l'alerte ≈ {r} km", "country": "Lieu connu au pays près", "site": "Votre site · rayon {r} km",
+TXT = {"fr": {"zone": "Rayon de l'alerte ≈ {r} km", "country": "Lieu connu au pays près", "reach": "Rayon d'action ≈ {r} km", "official": "Zone officielle de l'alerte", "site": "Votre site · rayon {r} km",
               "credit": "Fond : Natural Earth · villes : GeoNames"},
-       "en": {"zone": "Alert radius ≈ {r} km", "country": "Location known to country level", "site": "Your site · {r} km radius",
+       "en": {"zone": "Alert radius ≈ {r} km", "country": "Location known to country level", "reach": "Action radius ≈ {r} km", "official": "Official alert area", "site": "Your site · {r} km radius",
               "credit": "Basemap: Natural Earth · cities: GeoNames"}}
 
 
@@ -77,6 +77,8 @@ def near_city(lat, lon):
 
 def radius_for(e):
     """Rayon de l'alerte (km) d'un événement, ou None s'il n'est situé qu'au pays près."""
+    if (e.get("reach") or {}).get("km"):   # v0.201 : rayon d'action de l'aléa (veille/portee.py), pas la précision du lieu
+        return float(e["reach"]["km"])
     if e.get("radius_km"):
         return float(e["radius_km"])
     return PRECISION_KM.get(e.get("precision") or "city")
@@ -170,7 +172,7 @@ def _render(Image, ImageDraw, e, lat, lon, lang, site):
     T, S = TXT[lang], SCALE
     r_km = radius_for(e)
     cx, cy = lon, lat
-    span = max(4 * (r_km or 0), 130.0)                           # demi-largeur de la vue (km)
+    span = max((2.2 if (r_km or 0) > 60 else 4) * (r_km or 0), 130.0)                           # demi-largeur de la vue (km)
     if site:
         cx, cy = (lon + float(site["lon"])) / 2, (lat + float(site["lat"])) / 2
         d = math.hypot((lon - float(site["lon"])) * 111.32 * math.cos(math.radians(cy)), (lat - float(site["lat"])) * 110.57)
@@ -214,7 +216,12 @@ def _render(Image, ImageDraw, e, lat, lon, lang, site):
         dr.rectangle((sx - 4 * S, sy - 4 * S, sx + 4 * S, sy + 4 * S), fill=TEAL, outline=(255, 255, 255), width=S)
     # rayon de l'alerte et point de l'événement
     col = SEV.get(int(e.get("severity") or 1), SEV[2])
-    if r_km:
+    polys = (e.get("zone") or {}).get("p") if (e.get("reach") or {}).get("basis") == "official" else None
+    if polys:
+        for ring in polys:
+            dr.polygon([px(x, y) for y, x in ring], fill=RED + (40,), outline=RED + (235,))
+            dr.line([px(x, y) for y, x in [*ring, ring[0]]], fill=RED + (235,), width=2 * S)
+    elif r_km:
         rr = max(r_km * ppk, 10 * S)
         dr.ellipse((ex - rr, ey - rr, ex + rr, ey + rr), fill=RED + (40,), outline=RED + (235,), width=2 * S)
     dr.ellipse((ex - 7 * S, ey - 7 * S, ex + 7 * S, ey + 7 * S), fill=col, outline=(255, 255, 255), width=3 * S)
@@ -226,7 +233,7 @@ def _render(Image, ImageDraw, e, lat, lon, lang, site):
         dr.rounded_rectangle((lx - 6 * S, ly - 3 * S, lx + tw + 6 * S, ly + 17 * S), 5 * S, fill=(255, 255, 255, 235), outline=BORDER)
         dr.text((lx, ly), place, font=f_lab, fill=INK)
     # légende (haut gauche), échelle (bas gauche), crédits (bas droite)
-    leg = [(RED, T["zone"].format(r=round(r_km)) if r_km else T["country"])]
+    leg = [(RED, T["official"] if polys else T["reach" if e.get("reach") else "zone"].format(r=round(r_km)) if r_km else T["country"])]
     if site:
         leg.append((TEAL, T["site"].format(r=round(float(site.get("radius_km") or 25)))))
     y = 8 * S

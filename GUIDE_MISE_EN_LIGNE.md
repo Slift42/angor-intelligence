@@ -570,7 +570,8 @@ est celui créé dans la Console Claude. Tant que cette partie n'est pas faite, 
    Facultatif : `ANGOR_MONTHLY_CENTS` (budget du mois en cents, 1000 par défaut, soit 10 $).
 4. **Fonction** : Supabase → **Edge Functions → Deploy a new function → Via Editor**, nom `angor-analyst` exactement ; remplacez le
    code d'exemple par tout le contenu de `supabase/functions/angor-analyst/index.ts`, puis **Deploy**. (Ou, dans un terminal :
-   `supabase functions deploy angor-analyst`.)
+   `supabase functions deploy angor-analyst`.) Tapez le nom **avant** de cliquer sur Deploy : Supabase propose un nom au hasard, et
+   l'adresse garde ce premier nom même si vous le changez ensuite. Vérifiez qu'elle finit par `/functions/v1/angor-analyst`.
 5. Ouvrez **Administration → Analyste IA** et posez une question courte.
 
 Garde-fous : réservé aux administrateurs ; 0,15 $ au plus par question ou lecture, 0,60 $ par note (Anthropic arrête l'agent à ce

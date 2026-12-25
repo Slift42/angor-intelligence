@@ -25,7 +25,8 @@ class Ctx:
 
 
 def _a(i, var="vigilance_orages", niveau=2, pays="AR", box=(-35, -60, -33, -58), zones=("Buenos Aires",), src="smn-ar", fin=T + 3600):
-    return {"id": i, "var": var, "niveau": niveau, "pays": pays, "bbox": list(box) if box else None, "zones": list(zones),
+    return {"id": i, "var": var, "niveau": niveau, "pays": pays, "bbox": list(box) if box else None,
+            "polygones": [[[box[0], box[1]], [box[0], box[3]], [box[2], box[3]], [box[2], box[1]]]] if box else [], "cercles": [], "zones": list(zones),
             "source": src, "debut": T - 3600, "fin": fin, "emetteur": "SMN Argentina", "titre": "Tormentas fuertes"}
 
 

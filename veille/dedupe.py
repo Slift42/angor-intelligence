@@ -254,6 +254,14 @@ def _combine(group):
         primary["dating"] = {k: v for k, v in primary["dating"].items() if k != "late"}   # une source récente : fait récent
     if not primary.get("headline"):
         primary["headline"] = next((g.get("headline") for g in group if g.get("headline")), "")
+    zones = [g for g in group if (g.get("zone") or {}).get("p") and g["source"] == primary["source"]]
+    if len(zones) > 1:   # v0.201 : vigilances voisines réunies en une fiche : leurs zones aussi, et le point au centre de l'ensemble
+        from .portee import zone_of
+        z = zone_of([r for g in zones for r in g["zone"]["p"]])
+        primary["zone"] = {"km": z["km"], "p": z["p"], "by": zones[0]["zone"].get("by", "")}
+        primary["lat"], primary["lon"] = z["centre"]
+        if all(g.get("end") for g in zones):
+            primary["end"] = max(g["end"] for g in zones)
     primary["merged"] = list(dict.fromkeys(list(primary.get("merged") or []) +
                                            [i for g in group[1:] for i in [g["id"]] + list(g.get("merged") or [])]))
     return primary

@@ -47,6 +47,7 @@ def marine_only(areas):
     return bool(areas) and all(MARINE_AREA.search(a or "") for a in areas)
 
 
+DEP_KM = 45             # rayon moyen d'un département (≈ 5 700 km²)
 ZONE_SPREAD_KM = 200   # au-delà, les zones sont trop dispersées pour qu'un centre ait un sens
 POINTS_FR = Path(__file__).resolve().parents[2] / "config" / "foresight" / "chains" / "points_fr.json"
 
@@ -63,6 +64,7 @@ def _departements():
 def locate(areas, iso, countries):
     """v0.172 : (lat, lon) au centre des zones touchées, ou None si on ne sait pas les situer ou si elles sont dispersées.
 
+    v0.201 : renvoie aussi le rayon (km) du cercle qui contient ces zones, chacune comptée comme un département moyen.
     Avant, toute vigilance était posée au centre du pays avec la précision « région » : une vigilance du Var se trouvait
     dans le Cher. Les régions des autres pays ne sont lues que si elles sont déjà en mémoire (aucun téléchargement ici)."""
     pts = []
@@ -77,7 +79,8 @@ def locate(areas, iso, countries):
     if not pts or len(pts) * 2 < len(areas):
         return None
     c = (round(sum(p[0] for p in pts) / len(pts), 3), round(sum(p[1] for p in pts) / len(pts), 3))
-    return c if all(haversine_km(c[0], c[1], p[0], p[1]) <= ZONE_SPREAD_KM for p in pts) else None
+    far = max(haversine_km(c[0], c[1], p[0], p[1]) for p in pts)
+    return (*c, round(far + (DEP_KM if iso == "FR" else 60))) if far <= ZONE_SPREAD_KM else None
 
 
 def _param(info, name):
@@ -155,7 +158,7 @@ def fetch(cfg, ctx):
             name = ctx.countries.name(iso, "fr")
             until = f" jusqu'au {g['expires']:%d/%m %H:%M} UTC" if g["expires"] else ""
             spot = locate(g["areas"], iso, ctx.countries)
-            lat, lon = spot or pt
+            lat, lon = (spot or pt)[:2]
             uid = hashlib.sha1(f"{iso}{typ}{sev}{g['onset']:%Y%m%d}".encode()).hexdigest()[:10] if g["onset"] else typ
             ev = make_event(
                 id=f"meteoalarm-{iso}-{uid}", source="Meteoalarm", category=g["category"], severity=sev,
@@ -167,6 +170,8 @@ def fetch(cfg, ctx):
             )
             # v0.33 (chaînes de risque) : liste complète des zones et fin de validité, lues par veille/chains.py
             ev["areas"] = g["areas"]
+            if spot:
+                ev["zone"] = {"km": spot[2], "by": (g["sender"] or "Meteoalarm")[:80]}
             ev["end"] = to_iso(g["expires"]) if g["expires"] else None
             out.append(ev)
     if not done:

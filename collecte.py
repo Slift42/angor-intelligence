@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
-from veille import (__version__, accounts, agenda, ai, analyste, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, greves, foresight, geoloc, indicators, jeu_test, legal, notify, providers, robots,
+from veille import (__version__, accounts, agenda, ai, analyste, analytics, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, greves, foresight, geoloc, indicators, jeu_test, legal, notify, portee, providers, robots,
                     hotspots, practical, press, profiles, reports, traduction, transport,
                     publish, pulse, quality, relecture, risk, risk_history, seuils, alertes_sites, source_watch, triage, vault, webhooks)
 from veille.connectors import REGISTRY, Context, bison_fute, ioda
@@ -53,8 +53,10 @@ def site_alerts(events, sites, min_severity):
             if site.get("kind") == "poi" and site.get("categories") and ev.get("category") not in site["categories"]:
                 continue   # v0.67 : un point d'intérêt ne suit que les types de risques cochés
             d = distance_to(site, ev["lat"], ev["lon"])
-            if d <= site.get("radius_km", 50):
-                hits.append({"site": site["name"], "kind": site.get("kind", "site"), "event": ev["id"],
+            inside = portee.covers_target(ev, site)   # v0.201 : site dans la zone d'action de l'aléa, même loin de son centre
+            if d <= site.get("radius_km", 50) or inside:
+                hits.append({**({"in_reach": True} if inside else {}),
+                             "site": site["name"], "kind": site.get("kind", "site"), "event": ev["id"],
                              "distance_km": round(d, 1), "severity": ev["severity"], "title": ev["title"]})
     return sorted(hits, key=lambda h: (-h["severity"], h["distance_km"]))
 
@@ -339,6 +341,11 @@ def main():
         traduction.events(tr, events, store["news"].values())
     except Exception as exc:   # jamais bloquant : les textes d'origine restent
         log(f"✘ traduction : {type(exc).__name__}: {exc}")
+    reach_table = None
+    try:   # v0.201 : rayon d'action de chaque aléa naturel, corrigé par les dégâts recensés ensuite
+        reach_table = portee.run(all_events, store["state"], now, log)
+    except Exception as exc:   # jamais bloquant : les fiches restent sans rayon
+        log(f"✘ rayon d'action : {type(exc).__name__}: {exc}")
     archives = publish.write_archives([e for e in all_events if e["date"] < map_limit])
 
     if not args.no_profiles and (args.profiles or profiles.is_stale(now)):
@@ -496,6 +503,7 @@ def main():
                             "news": payload["news"],     # v0.49 : alertes des CERT nationaux (chaîne cyber)
                             "source_quality": payload.get("source_quality"),   # v0.82 : page « Fiabilité »
                             "jeu_test": _safe_jeu_test(store, now),   # v0.84 : fiches relues à la main (même page)
+                            "portee": reach_table,                    # v0.201 : rayons d'action comparés aux dégâts
                             "geoloc": geo_quality,                    # v0.99 : part des incidents « pays seul »
                             "relecture": relecture.stats(store["state"].get("relecture") or {}),   # v0.101
                             "indicators": ind})          # v0.63 : prix du PAM (chaîne vie chère)
