@@ -322,6 +322,47 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Zimbabwe, Sri Lanka, Bolivie (v0.191, séance autonome du 25/12, 12 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays choisis dans la liste
+notée par la séance précédente, parmi les pays sans aucun flux direct dans `config/sources.json` : le **Zimbabwe**
+(violences politiques, gangs de mineurs, choléra, coupures d'électricité), le **Sri Lanka** (fusillades de la pègre,
+inondations et glissements de terrain de la mousson, Nord tamoul) et la **Bolivie** (blocages de routes, heurts du
+Chapare, prises de terres armées, incendies de forêt, pénuries de carburant), lus jusqu'ici seulement par Google News.
+10 flux RSS ajoutés au connecteur générique `rss` (robots.txt toujours respecté, `filter: security`, `max_items: 40`,
+le pays cité dans le titre l'emporte).
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `dailynews_zw` | ZW | `dailynews.co.zw/feed/` (Harare) | C | adresse répertoriée par Feedspot |
+| `chat263_zw` | ZW | `www.263chat.com/feed/` | C | adresse répertoriée par Feedspot |
+| `allafrica_zw` | ZW | `allafrica.com/tools/headlines/rdf/zimbabwe/headlines.rdf` | C | modèle des flux allAfrica |
+| `adaderana_lk` | LK | `www.adaderana.lk/rss.php` (Derana TV) | B | adresse répertoriée par Feedspot |
+| `economynext_lk` | LK | `economynext.com/feed/` | B | adresse répertoriée par Feedspot |
+| `dailynews_lk` | LK | `www.dailynews.lk/feed/` (Lake House, presse d'État) | C | adresse répertoriée par Feedspot |
+| `island_lk` | LK | `island.lk/feed/` | C | adresse répertoriée par Feedspot |
+| `uthayan_lk` | LK | `newuthayan.com/feed/` (Jaffna, tamoul) | C | adresse répertoriée par Feedspot |
+| `lostiempos_bo` | BO | `www.lostiempos.com/rss/ultimas` (Cochabamba) | B | page des flux de l'éditeur lue le 25/12 |
+| `eju_bo` | BO | `eju.tv/feed/` (Santa Cruz) | C | site WordPress, adresse standard |
+
+Écartés ou reportés : NewsDay (Zimbabwe) et Daily Mirror (Sri Lanka) (« Generate RSS » chez Feedspot : pas de flux
+public), ZimEye et iHarare (sensationnalistes), El Deber (pas de flux propre), Opinión (seul un flux de sport figé
+depuis novembre 2025 est connu), IPS Bolivie (figé depuis août 2025) ; le cinghalais n'est pas encore lu par le tri.
+Aucun flux n'a pu être ouvert depuis la séance : la veille des sources les contrôlera. Licence : titre, lien et chapeau
+du flux public, cités avec attribution, jamais le texte des articles ; allAfrica : titre et lien.
+Familles : sécurité, conflit armé, troubles, santé (choléra, dengue), inondations, glissements de terrain, cyclones,
+incendies de forêt, coupures d'électricité ; preuves pour les blocs `verification` des chaînes mondiales à mots
+(violence armée, troubles, inondations, épidémies) dans ces trois pays.
+**Tri de la presse** : embuscades contre la police et l'armée en formes ciblées (« emboscada a policías / militares /
+efectivos », « emboscada contra », « en una emboscada », « emboscan a », « ambush on », « ambushed by », « police
+ambushed », « killed in an ambush ») ; « emboscada » et « ambush » seuls restent hors carte (sport : « Bolívar tiende una
+emboscada a The Strongest », politique, marketing, cinéma) ; prises de terres armées (« avasalladores armados »,
+« avasallamiento armado / violento ») ; heurts avec la police (« se enfrentan con policías ») et « cachorros de
+dinamita » (troubles) ; « shooting incident » ; tamoul : « வாள்வெட்டு » (attaque au sabre), « துப்பாக்கிச் சூட்டில் »
+(fusillade, forme fléchie). Un seul blessé reste un fait divers (« Avasallamiento armado deja un herido »).
+**À vérifier sur le PC** : `python collecte.py --only adaderana_lk` (de même pour les 9 autres flux), puis dans « État
+des sources » que chaque flux répond ; un flux en échec part dans « À réparer ou désactiver ».
+
 ## Couverture pilotée : Ouganda, Tanzanie, Indonésie (v0.190, séance autonome du 25/12, 2 h 36)
 
 Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays choisis dans la liste

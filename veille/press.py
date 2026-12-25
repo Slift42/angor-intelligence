@@ -290,7 +290,17 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                            # v0.190 : Ouganda (razzias des guerriers karimojong) ; Indonésie (« KKB tembak mati dua
                            # prajurit », « Ledakan bom di Makassar ») ; swahili (« wauawa katika shambulio »)
                            "karimojong warriors", "karamojong warriors", "armed karimojong", "tembak mati",
-                           "ditembak mati", "penyerangan", "pembacokan", "dibacok", "ledakan bom", "bom rakitan"],
+                           "ditembak mati", "penyerangan", "pembacokan", "dibacok", "ledakan bom", "bom rakitan",
+                           # v0.191 : Bolivie (« Emboscada a policías en el Chapare », prises de terres armées :
+                           # « Avasalladores armados toman predio ») ; Sri Lanka (« Shooting incident in Ambalangoda »,
+                           # tamoul : attaques au sabre de Jaffna « வாள்வெட்டு », « துப்பாக்கிச் சூட்டில் »)
+                           # « emboscada » / « ambush » seuls sont trop ambigus (sport, politique, cinéma) : formes ciblées
+                           "emboscada a policias", "emboscada a militares", "emboscada a soldados", "emboscada a efectivos",
+                           "emboscada contra", "emboscan a", "emboscaron a", "en una emboscada", "ambush on",
+                           "ambushed by", "ambush kills", "ambush kill", "killed in ambush", "killed in an ambush",
+                           "police ambushed", "soldiers ambushed", "officers ambushed", "avasallamiento armado",
+                           "avasallamiento violento", "avasalladores armados", "shooting incident", "shooting incidents",
+                           "வாள்வெட்டு", "வாள் வெட்டு", "துப்பாக்கிச் சூட்டில்", "துப்பாக்கிச்சூட்டில்", "துப்பாக்கிச்சூடு"],
                 # v0.188 : Soudan du Sud (« SSPDF, SPLA-IO clash in Upper Nile » : « clash » seul reste trop ambigu),
                 # Tchad (« Conflit agriculteurs-éleveurs : 12 morts »)
                 "armed_conflict": ["spla-io", "splm-io", "sspdf", "white army", "nas fighters", "nas forces",
@@ -304,7 +314,10 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                 "unrest": ["riots", "rioting", "rioters", "motin carcelario", "motines carcelarios", "motin en la carcel",
                            "motin en carcel", "motin en la penitenciaria", "motin en el centro penitenciario",
                            "amotinamiento", "reos amotinados", "presos amotinados",
-                           "bloquean vias", "bloquea vias", "bloqueos de vias"], "cyber": ["hacked", "hackers", "hacking"],
+                           "bloquean vias", "bloquea vias", "bloqueos de vias",
+                           # v0.191 : Bolivie (heurts avec la police, « cachorros de dinamita » des mineurs en marche)
+                           "se enfrentan con policias", "se enfrentan a policias", "se enfrentan con la policia",
+                           "se enfrentan a la policia", "cachorros de dinamita"], "cyber": ["hacked", "hackers", "hacking"],
                 "crime": ["gangs", "mordes", "raububerfall",
                           # v0.187 : Mexique, découvertes de corps (« Hallan fosa clandestina con 15 cuerpos »)
                           "fosa clandestina", "fosas clandestinas", "crematorio clandestino", "cuerpos desmembrados"],
