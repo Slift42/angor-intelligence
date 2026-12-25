@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.197 – Analyste IA : message clair avant branchement
+
+**Utilisateur.** Administration → Analyste IA : tant que l'agent n'est pas branché, l'onglet affiche la marche à suivre au lieu de « serveur injoignable ».
+
+**Développeur.** analyste.js : une fonction Supabase absente répond 404 sans en-tête CORS, lue comme une panne de réseau ; on vérifie que la base répond avant d'afficher la marche à suivre. Parcours « analyste IA » adapté.
+
 ## v0.196 – Onglet « Analyste IA »
 
 **Utilisateur.** Nouvel onglet Administration → Analyste IA, réservé aux administrateurs : poser une question, faire lire une pré-alerte d'un œil critique, écrire la note de la semaine. L'agent reçoit les incidents et les pré-alertes d'Angor, cherche sur le web si besoin et répond en quelques minutes ; le coût s'affiche à chaque réponse. Un bouton sur la page de preuves d'une pré-alerte y mène directement. L'onglet reste inactif tant que l'agent n'est pas branché (guide de mise en ligne, partie L).
