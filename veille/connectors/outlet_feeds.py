@@ -98,6 +98,30 @@ def discover(domain, get=None):
     return "", "aucun flux" if answered else "injoignable"
 
 
+def overflow(content, last, max_items):
+    """Le flux a-t-il débordé depuis la dernière lecture ? Oui si même son article le plus ancien est plus récent : il en est
+    sorti d'autres entre-temps, que personne n'a lus (v0.204). Sans dates lisibles, on ne sait pas : non."""
+    dates = [it["date"] if it["date"].tzinfo else it["date"].replace(tzinfo=timezone.utc) for it in list(_items(parse_xml(content)))[:max_items] if it.get("date")]
+    return bool(last) and len(dates) >= 5 and min(dates) > last
+
+
+def choose(feeds, mem, cursor, per_run, watch, priority_max):
+    """Flux à lire ce passage : d'abord les prioritaires (pays mal couverts ou à risque élevé, flux qui débordent), par roulement
+    entre eux s'ils sont trop nombreux, puis les autres à tour de rôle. Renvoie (flux, curseur suivant, nombre de prioritaires)."""
+    first = [r for r in feeds if r[0] in watch or mem[r[2]].get("o")]
+    first.sort(key=lambda r: mem[r[2]].get("r") or "")           # le plus anciennement lu d'abord
+    first = first[:min(priority_max, per_run)]
+    taken = {r[2] for r in first}
+    rest, i = [], 0
+    while len(rest) < per_run - len(first) and i < len(feeds):
+        r = feeds[(cursor + i) % len(feeds)]
+        i += 1
+        if r[2] not in taken:
+            rest.append(r)
+            taken.add(r[2])
+    return first + rest, (cursor + i) % len(feeds), len(first)
+
+
 def _parse_items(content, iso, name, domain, lang, rel, now, max_age, max_items):
     out = []
     for it in list(_items(parse_xml(content)))[:max_items]:
@@ -170,7 +194,7 @@ def fetch(cfg, ctx):
         return []
     per_run = int(cfg.get("feeds_per_run", 150))
     start = int(ctx.state.get("outlet_feeds_cursor", 0)) % len(feeds)
-    batch = [feeds[(start + i) % len(feeds)] for i in range(min(per_run, len(feeds)))]
+    batch, cursor, n_first = choose(feeds, mem, start, per_run, set(ctx.state.get("watch_countries") or []), int(cfg.get("priority_max", 150)))
     max_age = timedelta(hours=int(cfg.get("max_age_hours", 48)))
     max_items = int(cfg.get("max_items", 30))
 
@@ -195,10 +219,16 @@ def fetch(cfg, ctx):
                     m.update(f="", t=stamp, w="robots.txt" if isinstance(err, RobotsDisallowed) else "flux en échec")
                 continue
             m["k"] = 0
+            last = m.get("r")
+            try:
+                m["o"] = int(overflow(content, datetime.fromisoformat(last) if last else None, max_items))
+            except Exception:
+                m["o"] = 0
+            m["r"] = stamp
             ok += 1
             titles += len(items)
             ctx.press.extend(items)
-    ctx.state["outlet_feeds_cursor"] = (start + len(batch)) % len(feeds)
+    ctx.state["outlet_feeds_cursor"] = cursor
     ctx.log(f"  Flux des médias : {ok}/{len(batch)} flux lus ({len(feeds)} connus), {titles} titre(s) récent(s), "
-            f"{fails} échec(s) ({time.time() - t1:.0f} s)")
+            f"{fails} échec(s) ({time.time() - t1:.0f} s) ; {n_first} lus en priorité, {sum(1 for r in feeds if mem[r[2]].get('o'))} qui débordent")
     return []

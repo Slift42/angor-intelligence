@@ -1246,3 +1246,19 @@ input[type="checkbox"]:checked, input[type="radio"]:checked { animation: vs-tick
 .d-more { margin-top: 4px; }
 .d-more summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 4px 0; }
 .d-more[open] summary { margin-bottom: 6px; }
+
+/* v0.204 : lisibilité des listes et de la carte */
+.hot-why { display: grid; grid-template-columns: 8px 1fr; gap: 7px; align-items: start; }
+.hot-why .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; }
+.hot-why .hw-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.brief-changes .s.muted { color: var(--muted); }
+.exp-menu { position: relative; }
+.exp-menu summary { list-style: none; cursor: pointer; }
+.exp-menu summary::-webkit-details-marker { display: none; }
+.exp-pop { position: absolute; left: 0; top: calc(100% + 4px); z-index: 30; display: flex; gap: 4px; align-items: center; padding: 8px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); width: max-content; }
+.exp-pop .exp-row { flex-wrap: nowrap; }
+.list-actions { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.list-head select { max-width: 170px; }
+.map-stack { max-width: min(400px, calc(100% - 24px)); }   /* la légende ne passe plus sous le bouton d'aide ni sous le zoom */
+@media (min-width: 861px) and (max-width: 1250px) { .map-stack { max-width: 340px; } }

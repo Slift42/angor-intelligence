@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.204 – Zones officielles et pays mal couverts
+
+**Utilisateur.** Trois nouvelles sources officielles avec le contour réel des zones : nuages de cendres volcaniques signalés à l'aviation (monde), avis de crue et de submersion en Angleterre, alertes de la protection civile allemande. Les médias des pays mal couverts ou à risque élevé sont désormais lus à chaque collecte, au lieu de toutes les trois heures environ, ainsi que les flux qui publient trop vite pour un tour de rôle. Les points chauds disent pourquoi un pays est chaud (les deux faits les plus graves, avec leur bilan). Les avis officiels d'un pays tiennent en une ligne, les exports sont réunis dans un menu, la liste des alertes ne défile plus de côté et la légende ne passe plus sous les boutons.
+
+**Développeur.** Connecteurs `sigmet_cendres`, `uk_floods` (contours gardés dans state.uk_flood_areas) et `de_mowas`, tous avec `zone` pour veille/portee.py. outlet_feeds : `choose` (priorité = state.watch_countries, posé par couverture + niveau ≥ 4, et flux marqués « o ») et `overflow` (tous les articles plus récents que la dernière lecture) ; 280 flux par passage au lieu de 150, 150 prioritaires au plus. docs/app.js : `hotWhy`, `adv_line`, menu `#exp-menu`. Écarté après vérification : ODIN (coupures électriques aux États-Unis), données figées depuis le 08/12/2026.
+
 ## v0.203 – Incidents retrouvés, bilans chiffrés
 
 **Utilisateur.** Des incidents réels étaient rejetés à tort par le contrôle d'entrée, surtout quand leur titre n'était ni en anglais ni en français : 33 sur les 80 derniers rejets relus à la main. Ils entrent maintenant sur la carte. Chaque incident affiche l'essentiel en quatre cases : bilan, moment, lieu, fiabilité. Le bilan est chiffré source par source, avec la fourchette quand les sources divergent, et la liste peut être triée par bilan humain. Deux nouvelles sources officielles mondiales : les bilans des rapports de terrain de la Croix-Rouge et du Croissant-Rouge, et les contours et dégâts mesurés par satellite (Copernicus).

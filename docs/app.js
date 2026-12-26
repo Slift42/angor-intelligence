@@ -1231,11 +1231,19 @@
     return b.near.length + b.changes.length + b.serious.length + HOT.filter(h => b.follow.has(h.iso)).length;
   }
   function briefItem(e) {
-    const place = e.place || countryName(e.country) || t('at_sea'), n = e._near && e._near[0];
+    const place = loc(e.place) || countryName(e.country) || t('at_sea'), n = e._near && e._near[0];
     return `<li class="alert${e._false ? ' is-false' : ''}" data-id="${esc(e.id)}"><span class="stripe" style="background:${sevColor(e.severity)}"></span>
       <span class="ico" style="background:${sevColor(e.severity)}">${icon(cat(e.category).icon)}</span>
       <div><div class="t">${ttl(e)}</div>${n ? `<div class="why near">${icon('map-pin', 13)}<span>${esc(t('br_near', Math.round(n.d), n.site.name || ''))}</span></div>` : ''}
         <div class="m">${(x => x ? `<span class="toll-chip">${esc(x)}</span>` : '')(AngorFacts.chip(e, state.lang === 'en'))}<span>${esc(catLabel(e.category))}</span><span>${esc(place)}</span><span>${esc(when(e))}</span><span class="rel">${e.verified && e.verified.status !== 'false' ? verBadge(e) : admBadge(e)}</span></div></div></li>`;
+  }
+  /* v0.204 : pourquoi ce pays est chaud : les deux faits les plus graves, pas seulement le nom des familles */
+  function hotWhy(h) {
+    const fam = f => (t('hot_fam') || {})[f.kind] || f.kind, facts = h.families.filter(f => f.top && f.top.title).sort((a, b) => b.sev - a.sev).slice(0, 2);
+    const rest = h.families.filter(f => !facts.includes(f)).map(fam);
+    return facts.map(f => { const e = EVENTS.find(x => x.id === f.top.id), c = e ? AngorFacts.chip(e, state.lang === 'en') : '';
+      return `<div class="s hot-why"><span class="dot" style="background:${sevColor(f.sev)}"></span><span class="hw-t">${c ? `<b class="toll-chip">${esc(c)}</b> · ` : ''}${esc((state.lang === 'fr' ? f.top.title_fr : f.top.title_en) || loc(f.top.title))}</span></div>`; }).join('')
+      + (rest.length ? `<div class="s muted">${esc(t('hot_also', rest.join(', ')))}</div>` : '');
   }
   function renderBrief() {
     const el = $('#brief'); if (!el) return;
@@ -1251,7 +1259,7 @@
       job: PROF().cats ? sec(t('br_job', t('prof')[state.profile]), `<p class="hint">${esc(t('br_job_d', job.length, b.follow.size ? 'follow' : PROF().geo ? 'weu' : 'all'))}</p>`
         + (job.length ? `<ol class="alert-list">${job.slice(0, 8).map(briefItem).join('')}</ol>` : `<p class="empty">${esc(t('br_job_none'))}</p>`)) : '',
       hot: HOT.length ? sec(t('hot_title'), `<ul class="brief-changes">${HOT.slice().sort((a, b) => b.follow - a.follow || b.score - a.score).slice(0, 6)
-        .map(h => `<li data-iso="${esc(h.iso)}"><span class="lvl hot">${icon('flame', 14)}</span><div><div class="n">${flagImg(h.iso)}${esc(countryName(h.iso) || h.iso)}</div><div class="s">${esc(h.families.map(f => (t('hot_fam') || {})[f.kind] || f.kind).join(' · '))}</div></div></li>`).join('')}</ul>`) : '',
+        .map(h => `<li data-iso="${esc(h.iso)}"><span class="lvl hot">${icon('flame', 14)}</span><div><div class="n">${flagImg(h.iso)}${esc(countryName(h.iso) || h.iso)}</div>${hotWhy(h)}</div></li>`).join('')}</ul>`) : '',
       sites: sec(t('br_sites'), !hasSites ? `<p class="empty">${esc(t('br_no_sites'))}</p>` : b.near.length ? `<ol class="alert-list">${b.near.map(briefItem).join('')}</ol>` : `<p class="empty">${esc(t('br_sites_none'))}</p>`),
       countries: sec(t('br_countries'), !b.visit ? `<p class="empty">${esc(t('br_visit_only'))}</p>` : b.changes.length ? `<ul class="brief-changes">${b.changes.map(c => `<li data-iso="${esc(c.iso)}"><span class="lvl" style="background:${riskColor(c.level)}">${c.level}</span><div><div class="n">${flagImg(c.iso)}${esc(countryName(c.iso) || c.iso)}</div>${c.items.map(x => `<div class="s ${x.kind}">${x.kind === 'up' ? '▲' : '▼'} ${esc(x.text)}</div>`).join('')}</div></li>`).join('')}</ul>` : `<p class="empty">${esc(t('br_countries_none'))}</p>`),
       serious: sec(t('br_serious'), !b.follow.size ? `<p class="empty">${esc(t('br_watch_hint'))}</p>` : b.serious.length ? `<ol class="alert-list">${b.serious.map(briefItem).join('')}</ol>` : `<p class="empty">${esc(t('br_serious_none'))}</p>`) };
@@ -1436,7 +1444,7 @@
     el.title = t('rel_title'); el.setAttribute('aria-pressed', String(state.reliable));
   }
   function alertItem(e, child) {
-    const place = e.place || countryName(e.country) || t('at_sea');
+    const place = loc(e.place) || countryName(e.country) || t('at_sea');
     const why = whyLine(e);
     return `<li class="alert${child ? ' sit-child' : ''}${state.selected === e.id ? ' active' : ''}${e._false ? ' is-false' : ''}" data-id="${esc(e.id)}" title="${esc(sourceLabel(e))}">
         <span class="stripe" style="background:${sevColor(e.severity)}"></span>
@@ -1526,9 +1534,12 @@
       // niveau du pays entier, puis celui des zones les plus sensibles s'il est plus élevé (« FR 2/4 (4*) ») (v0.31)
       const adv = Object.entries(x.r.advisories || {}).map(([src, a]) => { const b = a.base != null ? a.base : a.level;
         return `${esc(src.split(' ')[0])} ${b}/${a.scale || 4}${a.max > b ? ` (${a.max}*)` : ''}`; }).join(' · ');
+      // v0.204 : une ligne lisible ; le détail par pays émetteur reste au survol et dans la fiche
+      const av = Object.values(x.r.advisories || {}), lv = av.map(a => (a.max || a.level || 0)), sc = av.length && av.every(a => (a.scale || 4) === 4);
+      const advLine = !av.length ? '' : sc ? t('adv_line', Math.min(...lv), Math.max(...lv), av.length) : t('adv_n', av.length);
       const n = (c.security || 0) + (c.hazards || 0);
       return `<li class="country-row" data-iso="${x.iso}"><span class="lvl" style="background:${riskColor(x.r.level)}">${x.r.level}</span>
-        <div><div class="n">${flagImg(x.iso)}${esc(x.name)}${state.watch.has(x.iso) ? `<span class="star-mini">${icon('star', 11)}</span>` : ''}${cov[x.iso] && cov[x.iso].level === 'low' ? ` <span class="cov-low" title="${esc(t('cov_low_tip'))}">${esc(t('cov_low'))}</span>` : ''}</div><div class="s">${esc(riskLabel(x.r.level))}${adv ? ` · ${adv}` : ''}</div></div>
+        <div><div class="n">${flagImg(x.iso)}${esc(x.name)}${state.watch.has(x.iso) ? `<span class="star-mini">${icon('star', 11)}</span>` : ''}${cov[x.iso] && cov[x.iso].level === 'low' ? ` <span class="cov-low" title="${esc(t('cov_low_tip'))}">${esc(t('cov_low'))}</span>` : ''}</div><div class="s" title="${adv}">${esc(riskLabel(x.r.level))}${advLine ? ` · ${esc(advLine)}` : ''}</div></div>
         <div class="s">${hotChip(x.iso)}${riskTrendChip(x.iso)}${n ? `<div>${esc(t('n_alerts', n))}</div>` : ''}</div></li>`;
     }).join('') : `<li class="empty">${state.countryWatch && !state.watch.size ? t('watch_empty') : t('no_data')}</li>`;
   }
@@ -1712,6 +1723,7 @@
         ${e.severity >= 3 ? `<button class="btn primary" data-wtd="${esc(e.id)}">${icon('message-circle')}${esc(t('wtd_btn'))}</button>` : ''}</div></div>`, 'event', id);
   }
 
+  document.addEventListener('click', ev => { const m = $('#exp-menu'); if (m && m.open && (!m.contains(ev.target) || ev.target.closest('.exp-pop button'))) m.open = false; });   // menu Exporter
   document.addEventListener('toggle', ev => { if (ev.target.classList && ev.target.classList.contains('d-more')) state.moreOpen = ev.target.open; }, true);   // garde le choix d'une fiche à l'autre
   function reopenDrawer() {
     const d = state.drawer; if (!d || $('#drawer').hidden) return;
@@ -3502,7 +3514,7 @@
     return false;
   }
   function guestPopup(e) {
-    const place = e.place || countryName(e.country) || t('at_sea');
+    const place = loc(e.place) || countryName(e.country) || t('at_sea');
     L.popup({ className: 'vs-gpop', maxWidth: 300, minWidth: 240, offset: [0, -10], autoPanPadding: [20, 70] }).setLatLng([e.lat, e.lon]).setContent(`
       <div class="gp"><div class="gp-k"><span class="gp-ico" style="--c:${sevColor(e.severity)}">${icon(cat(e.category).icon, 14)}</span><span>${esc(catLabel(e.category))}</span>
         <span class="gp-sev" style="--c:${sevColor(e.severity)}">${esc(sevLabel(e.severity))}</span></div>

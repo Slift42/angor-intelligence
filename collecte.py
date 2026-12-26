@@ -473,7 +473,9 @@ def main():
         except Exception as exc:
             log(f"  Notifications ({name}) : sautées ({type(exc).__name__}: {exc})")
     # v0.88 : couverture pilotée (docs/data/couverture.js, public) : les pays mal couverts que les séances autonomes traitent d'abord
-    couverture.run(events, country_risk, settings, now, log, countries)
+    weak = couverture.run(events, country_risk, settings, now, log, countries)
+    # v0.204 : leurs médias sont lus à chaque collecte (veille/connectors/outlet_feeds.py), pas à tour de rôle
+    store["state"]["watch_countries"] = sorted({r["iso"] for r in weak} | {iso for iso, r in country_risk.items() if (r or {}).get("level", 0) >= 4})
     log(f"  Grèves : {greves.tag(payload['events']) + greves.tag(payload['news'])} fiche(s) sur une grosse grève de transport ou une mobilisation massive")
     split = publish.write_outputs(payload)
     log(f"  Chargement par période : {split['recent']} incident(s) dans data.js, {split['older']} chargé(s) à la demande ; "

@@ -35,7 +35,7 @@ HAZARD_SAME_KM, HAZARD_SAME_HOURS = 30, 48   # deux articles sur la crue d'une m
 # plus le chiffre est petit, plus la source fait référence pour la fiche fusionnée
 # Sources dont deux fiches peuvent décrire le même événement : presse (plusieurs médias, plusieurs jours),
 # GDELT, et alertes météo découpées par zone (un même épisode d'inondation couvre des dizaines de comtés).
-SAME_SOURCE_OK = {"Press", "GDELT", "NWS", "Meteoalarm", "INMET", "Vigilances CAP (OMM)"}
+SAME_SOURCE_OK = {"Environment Agency", "Press", "GDELT", "NWS", "Meteoalarm", "INMET", "Vigilances CAP (OMM)"}
 STOP = set("the and for with from after amid over into near dans pour avec apres contre des les une sur par".split())
 
 
@@ -122,7 +122,7 @@ def _same_event(a, b, fam):
     return fam == "unrest" and a.get("place") and (a.get("place") or "").lower() == (b.get("place") or "").lower()
 
 
-PRIORITY = {"USGS": 0, "WHO": 0, "IFRC GO": 1, "Copernicus EMS": 1, "NWS": 1, "Meteoalarm": 1, "INMET": 1, "Vigilances CAP (OMM)": 1, "Vigicrues": 1, "Bison Futé": 1, "GDACS": 1, "NASA EONET": 2,
+PRIORITY = {"USGS": 0, "WHO": 0, "IFRC GO": 1, "Copernicus EMS": 1, "NWS": 1, "Meteoalarm": 1, "INMET": 1, "Vigilances CAP (OMM)": 1, "Vigicrues": 1, "SIGMET (AWC NOAA)": 2, "Environment Agency": 1, "BBK MoWaS": 1, "Bison Futé": 1, "GDACS": 1, "NASA EONET": 2,
             "GDELT": 3, "Press": 4}
 
 
@@ -335,7 +335,7 @@ def story_merge(events):
     return [replace.get(e["id"], e) for e in events if e["id"] not in gone]
 
 
-WARNINGS = {"NWS", "Meteoalarm", "Vigicrues", "INMET", "Vigilances CAP (OMM)"}   # alertes météo par zone : des avis de vigilance, pas des récits d'événement
+WARNINGS = {"NWS", "Meteoalarm", "Vigicrues", "INMET", "Vigilances CAP (OMM)", "Environment Agency"}   # alertes météo par zone : des avis de vigilance, pas des récits d'événement
 
 
 def _cross_source_ok(a, b, fam, strict=False):

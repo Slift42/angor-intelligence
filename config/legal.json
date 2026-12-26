@@ -339,6 +339,24 @@
    "url": "https://mapping.emergency.copernicus.eu/terms-and-conditions/"
   },
   {
+   "nom": "Environment Agency (Angleterre)",
+   "licence": "Open Government Licence v3.0",
+   "mention": "This uses Environment Agency flood and river level data from the real-time data API (Beta)",
+   "url": "https://environment.data.gov.uk/flood-monitoring/doc/reference"
+  },
+  {
+   "nom": "NOAA Aviation Weather Center",
+   "licence": "Domaine public (États-Unis)",
+   "mention": "SIGMET cendres volcaniques : NOAA Aviation Weather Center",
+   "url": "https://aviationweather.gov"
+  },
+  {
+   "nom": "BBK – MoWaS (Allemagne)",
+   "licence": "Interface publique, conditions de réutilisation non publiées",
+   "mention": "Alertes de protection civile : Bundesamt für Bevölkerungsschutz und Katastrophenhilfe (MoWaS)",
+   "url": "https://warnung.bund.de"
+  },
+  {
    "nom": "IFRC GO (Croix-Rouge et Croissant-Rouge)",
    "licence": "API publique ; textes protégés, seuls les chiffres et les dates sont repris",
    "mention": "Bilans chiffrés des rapports de terrain : Fédération internationale des Sociétés de la Croix-Rouge et du Croissant-Rouge (IFRC GO)",

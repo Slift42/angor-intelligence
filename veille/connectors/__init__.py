@@ -9,10 +9,10 @@ Chaque connecteur est un module qui expose :
 Pour ajouter une source : créer un module ici, l'ajouter à REGISTRY,
 puis déclarer la source dans config/sources.json (avec "enabled": true).
 """
-from . import (acled, au_advisories, bison_fute, bmkg, ca_advisories, cap_carte, cems, cisa_kev, cloudflare_radar, de_advisories, easa_czib, embassy_alerts,
+from . import (acled, au_advisories, bison_fute, bmkg, ca_advisories, cap_carte, cems, cisa_kev, cloudflare_radar, de_advisories, de_mowas, easa_czib, embassy_alerts,
                emsc, eonet, faa_restrictions, fr_advisories, gdacs, gdelt_events, geonet, gnews, ifrc_go, inmet, ioda, jsonapi, jtwc, marad_msci,
                meteoalarm, nga_asam, nws, official_rss, outlet_feeds, outlets, paho_alerts, recaap_alerts, reliefweb,
-               bluesky, mastodon, rss, telegram, tw_cdc, wikipedia_events, youtube, uk_advisories, us_advisories, usgs, vigicrues, who_don)
+               bluesky, mastodon, rss, sigmet_cendres, telegram, tw_cdc, wikipedia_events, youtube, uk_advisories, uk_floods, us_advisories, usgs, vigicrues, who_don)
 
 REGISTRY = {
     "usgs": usgs,
@@ -33,6 +33,9 @@ REGISTRY = {
     "tw_cdc": tw_cdc,                # santé, monde : veille internationale et avis aux voyageurs du CDC de Taïwan (v0.51)
     "nws": nws,                # alertes météo officielles États-Unis (Severe/Extreme)
     "meteoalarm": meteoalarm,  # vigilances orange/rouge des services météo européens
+    "sigmet_cendres": sigmet_cendres,  # monde : nuages de cendres volcaniques signalés à l'aviation (v0.204)
+    "uk_floods": uk_floods,    # Angleterre : avis de crue et de submersion avec contour (v0.204)
+    "de_mowas": de_mowas,      # Allemagne : alertes de la protection civile, NINA (v0.204)
     "ifrc_go": ifrc_go,        # monde : bilans chiffrés des rapports de terrain Croix-Rouge / Croissant-Rouge (v0.203)
     "cems": cems,              # monde : contours et dégâts mesurés par satellite (Copernicus EMS, v0.203)
     "inmet": inmet,            # Brésil : avis météo orange/rouge de l'INMET (séance autonome du 09/12/2026)

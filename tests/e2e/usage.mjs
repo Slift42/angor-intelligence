@@ -27,7 +27,8 @@ const EVENTS = [
   ev('piege', 'crime', 2, 'FR', '<img src=x onerror=alert(1)>', 43.3, 5.4, -1, '<script>window.PIEGE=1</script>Titre piégé', { url: 'javascript:window.PIEGE=1', sources: [{ name: 'x', url: 'javascript:window.PIEGE=1' }] })];
 const CATS = { infrastructure: ['Infrastructure', 'Infrastructure', 'infrastructure'], unrest: ['Troubles civils', 'Civil unrest', 'political'], storm: ['Tempête', 'Severe storm', 'natural'],
   attack: ['Attaque / attentat', 'Attack / bombing', 'security'], crime: ['Criminalité', 'Crime', 'security'] };
-const DATA = { generated: iso(0), events: EVENTS, news: [], countries: { FR: { level: 2, score: 2 }, NE: { level: 4, score: 4 } }, status: [], settings: {},
+const DATA = { generated: iso(0), events: EVENTS, news: [], countries: { FR: { level: 2, score: 2 }, NE: { level: 4, score: 4, counts: { security: 2 }, advisories: { 'MEAE (France)': { level: 4, scale: 4 }, 'FCDO (UK)': { level: 1, max: 3, scale: 4 }, 'US State Dept': { level: 4, scale: 4 } } } },
+  hotspots: [{ iso: 'NE', n: 3, score: 34, families: [{ kind: 'securite', n: 2, sev: 4, top: { id: 'attaque-niamey', title: 'Attaque près de Niamey', title_fr: 'Attaque près de Niamey' } }, { kind: 'sante', n: 1, sev: 3, top: { id: 'x', title: 'Cholera in Niamey', title_fr: 'Choléra à Niamey' } }, { kind: 'chaine', n: 1, sev: 3, top: { code: 'X', place: 'Niamey' } }] }], status: [], settings: {},
   crises: [{ id: 'c1', country: 'NE', family: 'security', category: 'attack', title: 'Attaques – Niger', title_en: 'Attacks – Niger', start: iso(-20), last: iso(-6), n: 2, n_sources: 2, max_severity: 4, places: ['Niamey'],
     daily: {}, status: 'active', trend: 'escalating', bbox: [13, 2, 14, 3], events: ['attaque-niamey', 'attaque-niamey-2'], updates: [{ at: iso(-6), kind: 'incidents', fr: 'Un nouvel incident', en: 'One new incident' }] }],
   taxonomy: { categories: Object.fromEntries(Object.entries(CATS).map(([k, [fr, en, group]]) => [k, { fr, en, group, icon: 'zap' }])),
@@ -188,6 +189,18 @@ await run('essentiel et bilan', async () => {   // v0.203
   check(/13–27 dead/.test(await text(q, '#incident')) && !q.errors.length, 'fiche en anglais : bilan'); await q.context().close();
   const r = await open('/incident.html?e=route-paris');
   check(/Non chiffré/.test(await text(r, '#incident')), 'fiche sans chiffre : dit, pas inventé'); await r.context().close();
+});
+await run('listes lisibles', async () => {   // v0.204
+  const p = await open('/index.html?profil=surete'); await p.waitForTimeout(1500);
+  const s = await text(p, '#brief');
+  check(/13–27 morts/.test(s) && /Choléra à Niamey/.test(s) && /aussi : Chaîne de risque/.test(s), 'point chaud : les faits, pas seulement les familles');
+  await p.evaluate(() => { document.querySelector('[data-space="veille"]')?.click(); [...document.querySelectorAll('#subtabs button')].find(b => /Alertes/.test(b.textContent))?.click(); }); await p.waitForTimeout(500);
+  const box = await p.evaluate(() => { const b = document.querySelector('[data-body="alerts"]'), par = b.closest('.panel') || b.parentElement; return { w: par.scrollWidth, c: par.clientWidth }; });
+  check(box.w <= box.c + 1, `liste des alertes : pas de défilement horizontal (${box.w}/${box.c})`);
+  await p.locator('#exp-menu summary').click(); check(await p.locator('#btn-export').isVisible() && await p.locator('[data-exp-list]').first().isVisible(), 'exports réunis dans un menu');
+  await p.evaluate(() => document.querySelector('[data-space="pays"]').click()); await p.waitForTimeout(500);
+  check(/3 avis officiels, de 3 à 4\/4/.test(await text(p, '#country-list')), 'pays : avis officiels résumés en une ligne');
+  check(!p.errors.length, `listes sans erreur ${p.errors.join(' | ')}`); await p.context().close();
 });
 await run('contenu piégé', async () => {
   const p = await open('/incident.html?e=piege');

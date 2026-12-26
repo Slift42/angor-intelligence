@@ -273,7 +273,8 @@
       "license": "Titre + lien + chapeau publié par le média",
       "discover_per_run": 40,
       "recheck_days": 30,
-      "feeds_per_run": 150,
+      "feeds_per_run": 280,
+      "priority_max": 150,
       "max_age_hours": 48,
       "max_items": 30,
       "workers": 8,
@@ -3547,6 +3548,39 @@
       "days": 45,
       "limit": 20,
       "_comment": "v0.203 – API publique : contours des zones analysées et dégâts mesurés. Remplace le flux RSS de la v0.11 (titre seul)."
+    },
+    {
+      "id": "sigmet_cendres",
+      "type": "sigmet_cendres",
+      "enabled": true,
+      "name": "SIGMET – cendres volcaniques en vol (monde)",
+      "source": "SIGMET (AWC NOAA)",
+      "license": "Domaine public (NOAA Aviation Weather Center)",
+      "url": "https://aviationweather.gov/api/data/isigmet",
+      "_comment": "v0.204 – un nuage par volcan, contours réunis ; lu en direct le 26/12/2026 (143 avis, 18 de cendres)."
+    },
+    {
+      "id": "uk_floods",
+      "type": "uk_floods",
+      "enabled": true,
+      "name": "Environment Agency – crues et submersions (Angleterre)",
+      "source": "Environment Agency",
+      "license": "Open Government Licence v3.0 – citer la source (Environment Agency flood and river level data)",
+      "url": "https://environment.data.gov.uk/flood-monitoring/id/floods",
+      "shapes_per_run": 40,
+      "max_items": 150,
+      "_comment": "v0.204 – niveaux 1 et 2 seulement ; contour de chaque zone, gardé en mémoire."
+    },
+    {
+      "id": "de_mowas",
+      "type": "de_mowas",
+      "enabled": true,
+      "name": "BBK MoWaS – protection civile (Allemagne)",
+      "source": "BBK MoWaS",
+      "license": "Interface publique du BBK, conditions non publiées : titre, dates, zone et lien seulement ; à demander avant toute vente",
+      "url": "https://warnung.bund.de/api31/mowas/mapData.json",
+      "max_items": 60,
+      "_comment": "v0.204 – alertes de l'application NINA, sans la météo (déjà dans Meteoalarm)."
     },
     {
       "id": "ifrc_go",
