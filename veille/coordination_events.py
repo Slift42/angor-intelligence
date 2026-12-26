@@ -47,7 +47,7 @@ TXT = {
            "why": "Ce plateau ({desk}) suit ce risque sur cette zone.", "map": "Sur la carte Angor : {url}", "src": "Source : {url}",
            "detail": "Détail de l'incident : {url}",
            "facts": ("Risque", "Gravité", "Lieu", "Quand", "Fiabilité"), "paris": "heure de Paris", "sources": "{n} sources indépendantes",
-           "one": "une seule source", "to_check": "à confirmer avant de décider",
+           "one": "une seule source", "to_check": "à confirmer avant de décider", "unread": "non relue par l'IA",
            "rel": {"A": "source officielle ou très fiable", "B": "source fiable", "C": "source assez fiable", "D": "source peu sûre", "E": "source peu fiable", "F": "fiabilité inconnue"},
            "up_short": {"worse": "aggravation", "withdrawn": "alerte retirée", "false": "démenti", "confirmed": "confirmé"}, "whys": "Ces plateaux ({desk}) suivent ce risque sur cette zone.", "up_head": "🔁 Mise à jour d'un incident déjà signalé · {org}", "since": "Premier signalement : {when}",
            "up": {"worse": "gravité relevée de « {a} » à « {b} »", "withdrawn": "alerte retirée : ce n'est pas un nouvel incident", "false": "information démentie", "confirmed": "information confirmée ({n} sources indépendantes)"},
@@ -56,7 +56,7 @@ TXT = {
            "why": "This desk ({desk}) follows this risk in this area.", "map": "On the Angor map: {url}", "src": "Source: {url}",
            "detail": "Incident details: {url}",
            "facts": ("Risk", "Severity", "Place", "When", "Reliability"), "paris": "Paris time", "sources": "{n} independent sources",
-           "one": "single source", "to_check": "to be confirmed before deciding",
+           "one": "single source", "to_check": "to be confirmed before deciding", "unread": "not reviewed by the AI",
            "rel": {"A": "official or very reliable source", "B": "reliable source", "C": "fairly reliable source", "D": "uncertain source", "E": "unreliable source", "F": "unknown reliability"},
            "up_short": {"worse": "worsening", "withdrawn": "alert withdrawn", "false": "denied", "confirmed": "confirmed"}, "whys": "These desks ({desk}) follow this risk in this area.", "up_head": "🔁 Update on an incident already reported · {org}", "since": "First reported: {when}",
            "up": {"worse": "severity raised from “{a}” to “{b}”", "withdrawn": "alert withdrawn: this is not a new incident", "false": "information denied", "confirmed": "information confirmed ({n} independent sources)"},
@@ -114,6 +114,8 @@ def reliability(e, lang):
     out = [T["rel"].get(adm[:1], T["rel"]["F"]), T["sources"].format(n=n) if n > 1 else T["one"]]
     if n < 2 and adm[:1] not in ("A", "B"):
         out.append(T["to_check"])
+    if e.get("unread_ok"):
+        out.append(T["unread"])
     return " · ".join(out)
 
 

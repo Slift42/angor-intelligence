@@ -198,6 +198,22 @@ def check(events, now, verified=None):
     return counts
 
 
+def degraded(events, state):
+    """IA arrêtée (crédit épuisé, panne : du 26/12 à 03 h 37, sans que personne ne le voie) : une fiche de presse non lue peut
+    encore alerter si deux sources indépendantes la rapportent et que son titre dit un fait concret (bilan ou attaque). L'e-mail
+    précise qu'elle n'a pas été relue. Renvoie le nombre de fiches ainsi admises ; le champ est refait à chaque passage."""
+    n = 0
+    for e in events:
+        e.pop("unread_ok", None)
+        if not (state or {}).get("ai_down") or "press" not in (e.get("tags") or []) or e.get("physical") is not None or e.get("read"):
+            continue
+        t = press.norm(f"{e.get('title') or ''} {e.get('title_en') or ''}")
+        if int((e.get("corroboration") or {}).get("independent") or 1) > 1 and (press.casualty_toll(t) or press._CONCRETE_ATTACK_RE.search(t)):
+            e["unread_ok"] = True
+            n += 1
+    return n
+
+
 def alertable(e):
     """v0.209 : cette fiche peut-elle déclencher un message (e-mail, webhook) ? Une fiche de presse attend que l'IA l'ait lue et y
     ait vu un fait physique, ou au moins 4 médias, ou la validation de l'analyste. Mesure du 26/12 sur 46 fiches graves : les 27 lues
@@ -207,7 +223,7 @@ def alertable(e):
     if (e.get("verified") or {}).get("status") in ("verified", "corrected"):
         return True
     if "press" in tags:
-        return e.get("physical") is True or e.get("read") is True or e.get("confidence") == "high"
+        return e.get("physical") is True or e.get("read") is True or e.get("unread_ok") is True or e.get("confidence") == "high"
     if e.get("source") == "GDELT":   # codage automatique : jamais seul
         return int((e.get("corroboration") or {}).get("independent") or 1) > 1
     return True

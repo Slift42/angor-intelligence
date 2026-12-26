@@ -73,6 +73,36 @@ def test_l_ia_lit_d_abord_les_titres_graves(monkeypatch):
     assert not seen or seen[0] == "dix tués"
 
 
+def test_ia_arretee_les_vraies_alertes_partent_encore(monkeypatch):
+    """Constaté le 26/12 : crédit épuisé à 03 h 37, aucun titre lu ensuite."""
+    logs, calls = [], []
+
+    def refus(batch, cfg, key):
+        calls.append(1)
+        raise RuntimeError("400 Your credit balance is too low to access the Anthropic API")
+    monkeypatch.setattr(ai, "secret", lambda k: "x")
+    monkeypatch.setattr(ai.llm, "available", lambda *a: True)
+    monkeypatch.setattr(ai.llm, "month_usage", lambda *a: {"usd": 0})
+    monkeypatch.setattr(ai, "ask", refus)
+    store = {}
+    items = [{"title": f"Gunmen kill {i + 2} people in Kano attack"} for i in range(200)]
+    ai.analyze(items, store, {"ai": {"enabled": True}}, logs.append, NOW)
+    assert store["state"]["ai_down"] == {"since": NOW.isoformat(), "reason": "crédit Anthropic épuisé"} and any("IA ARRÊTÉE" in x for x in logs)
+    assert len(calls) <= 8 and sum("lot ignoré" in x for x in logs) == 1
+    ai.analyze(items, store, {"ai": {"enabled": True}}, logs.append, NOW + timedelta(hours=5))
+    assert store["state"]["ai_down"]["since"] == NOW.isoformat()
+    two = {"corroboration": {"independent": 2}, "tags": ["press"]}
+    vrai, seul = ev("v", "attack", "NG", 12, 8.5, "Gunmen kill nine people in Kano attack"), ev("s", "attack", "NG", 12, 8.5, "Gunmen kill nine people in Kano attack", tags=("press",))
+    vague = {**ev("w", "terrorism", "NG", 12, 8.5, "Army chief briefs governor on terrorism"), **two}
+    vrai.update(two)
+    assert triage.degraded([vrai, seul, vague], store["state"]) == 1 and [x["id"] for x in CE.fresh([vrai, seul, vague], NOW)] == ["v"]
+    assert "not reviewed by the AI" in CE.reliability(vrai, "en")
+    monkeypatch.setattr(ai.llm, "account", lambda *a: None)
+    monkeypatch.setattr(ai, "ask", lambda batch, cfg, key: ([{"relevant": True}] * len(batch), {}))
+    ai.analyze(items, store, {"ai": {"enabled": True}}, logs.append, NOW)
+    assert "ai_down" not in store["state"] and triage.degraded([vrai], store["state"]) == 0 and not triage.alertable(vrai)
+
+
 # ------------------------------------------------------------------ 2. cartes
 class Tuile:
     def __init__(self):

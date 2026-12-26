@@ -63,7 +63,7 @@
       const at = ts(e.date); if (at == null) continue;
       const prevision = WARNING_SOURCES.includes(e.source) || (e.tags || []).includes('warning');
       // v0.209 : un titre de presse que l'IA n'a pas encore lu et que personne ne recoupe ne fonde pas une pré-alerte
-      const tg = e.tags || []; if (tg.includes('press') && !tg.includes('ai') && !e.read && e.confidence !== 'high' && !(e.verified && e.verified.status !== 'false')) continue;
+      const tg = e.tags || []; if (tg.includes('press') && !tg.includes('ai') && !e.read && !e.unread_ok && e.confidence !== 'high' && !(e.verified && e.verified.status !== 'false')) continue;
       // prévision : valable de 24 h avant à l'horizon ; fait : seulement les 24 dernières heures
       if (prevision ? at < now - 24 * H : at < now - 24 * H || at > now + H) continue;
       push({ origin: 'event', kind: prevision ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(e) : e.title_fr || e.title, source: e.source || 'Angor',

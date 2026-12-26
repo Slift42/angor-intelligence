@@ -327,6 +327,9 @@ def main():
         relecture.run(all_events, store, settings, now, log, verified, press.gazetteer(countries, log))
     except Exception as exc:   # jamais bloquant
         log(f"  Seconde lecture : sautée ({type(exc).__name__}: {exc})")
+    spared = triage.degraded(all_events, store["state"])
+    if store["state"].get("ai_down"):
+        log(f"  Alertes sans IA : {spared} fiche(s) de presse recoupée(s) et concrète(s) peuvent encore alerter")
     # validations de l'analyste (config/verified.json) + cotation de l'Amirauté sur chaque incident
     source_quality = quality.learn(store, all_events, verified)  # sources souvent infirmées : lettre abaissée
     # v0.71 : pondération apprise sans l'analyste (recoupements, démentis), poids dans la note de risque des pays

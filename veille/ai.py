@@ -165,6 +165,16 @@ def _allowed(cfg, now):
     return cfg["monthly_budget_usd"] * min(1.0, (now.day + 1) / days)
 
 
+def note_state(store, down, worked, now, log):
+    """Retient depuis quand l'IA ne lit plus rien (store.state.ai_down) ; veille/triage.py, degraded, en tient compte."""
+    st = store.setdefault("state", {})
+    if down:
+        st["ai_down"] = {"since": (st.get("ai_down") or {}).get("since") or now.replace(microsecond=0).isoformat(), "reason": down}
+        log(f"  ✘ IA ARRÊTÉE depuis le {st['ai_down']['since'][:16]} ({down}) : presse triée aux seuls mots-clés, alertes de presse limitées aux faits recoupés")
+    elif worked:
+        st.pop("ai_down", None)
+
+
 def analyze(items, store, settings, log, now):
     """items : liste de titres de presse ({title, outlet, country_hint, lang}). Renvoie {titre: fiche}."""
     cfg = config(settings)
@@ -187,6 +197,7 @@ def analyze(items, store, settings, log, now):
     from .press import classify as _classify
     todo.sort(key=lambda it: int(_classify(it["title"])[1] or 0) < 3)
     todo = todo[: int(cfg["max_items_per_run"])]
+    down = None   # v0.209 : pourquoi l'IA n'a rien pu lire (crédit épuisé, budget du jour, panne)
     done, size = 0, int(cfg["batch_size"])
     batches = [todo[i:i + size] for i in range(0, len(todo), size)]
     workers = max(1, int(cfg.get("parallel", PARALLEL)))
@@ -196,6 +207,7 @@ def analyze(items, store, settings, log, now):
         if month["usd"] >= _allowed(cfg, now):
             log(f"  IA : budget atteint pour l'instant ({month['usd']:.2f} $ sur {_allowed(cfg, now):.2f} $ autorisés"
                 " à ce jour) – retour aux mots-clés jusqu'à demain")
+            down = "budget du jour atteint"
             break
         wave = batches[w:w + workers]
         with ThreadPoolExecutor(max_workers=len(wave)) as pool:
@@ -204,16 +216,22 @@ def analyze(items, store, settings, log, now):
             try:
                 fiches, usage = fut.result()
             except Exception as exc:
-                log(f"  IA : lot ignoré ({type(exc).__name__}: {redact(exc)[:200]})")
+                credit = "credit balance" in str(exc)
+                if not (credit and down):   # une seule ligne : 16 lots en échec disent la même chose
+                    log(f"  IA : lot ignoré ({type(exc).__name__}: {redact(exc)[:200]})")
+                down = "crédit Anthropic épuisé" if credit else down or "panne"
                 continue
             llm.account(store, settings, now, usage, cfg)
             for b, f in zip(batch, fiches):
                 if f is not None:
                     cache[b["title"]] = results[b["title"]] = f
                     done += 1
+        if down == "crédit Anthropic épuisé":   # inutile d'insister : tous les lots suivants échoueraient
+            break
     if len(cache) > 20000:  # le cache ne grossit pas indéfiniment
         for k in list(cache)[: len(cache) - 15000]:
             del cache[k]
+    note_state(store, down if todo and not done else None, bool(done), now, log)
     if todo:
         log(f"  IA ({cfg['model']}) : {done}/{len(todo)} titres analysés · ce mois-ci {month['usd']:.2f} $"
             f" / {cfg['monthly_budget_usd']} $")

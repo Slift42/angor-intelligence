@@ -104,7 +104,7 @@ def _calendar(agenda_events):
 
 def _data(payload):
     keep_e = ("id", "source", "title", "title_fr", "title_en", "category", "severity", "date", "country", "place", "tags", "sources", "url", "summary", "strike", "summary_fr", "summary_en",
-              "lat", "lon", "precision", "admiralty", "reach", "confidence", "verified", "read")   # v0.172 : zone et force des indices, carte de l'e-mail (oubliés en v0.169)
+              "lat", "lon", "precision", "admiralty", "reach", "confidence", "verified", "read", "unread_ok")   # v0.172 : zone et force des indices, carte de l'e-mail (oubliés en v0.169)
     keep_n = ("id", "source", "title", "title_fr", "title_en", "category", "severity", "date", "country", "place", "lat", "lon", "precision", "url", "strike")
     def slim(e):   # v0.209 : étendue de l'incident (sans son contour) et lecture par l'IA, pour juger si deux indices sont proches
         z = (e.get("zone") or {}).get("km")
