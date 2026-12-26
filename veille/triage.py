@@ -44,7 +44,7 @@ JOURNAL_RUNS = 48
 ALARM_MIN = 20          # alarme : au moins 20 nouveautés d'une source…
 ALARM_RATE = 0.85       # … dont plus de 85 % refusées (flux devenu hors sujet, ou règle trop stricte)
 CONTEXT_REASONS = {"arrestation ou suites", "projet déjoué", "déclaration", "analyse", "rétrospective ou démenti",
-                   "prévention, bilan ou suites", "annonce militaire", "annonce de sécurité", "signal politique"}
+                   "prévention, bilan ou suites", "annonce militaire", "annonce de sécurité", "travaux programmés", "signal politique"}
 
 
 def sanity(e, now):
@@ -98,6 +98,35 @@ def second_look(e):
     return not press.not_incident(en, e["category"]) and not press.context(en, e["category"])
 
 
+# v0.206 : titres publiés à tort (relecture de 170 fiches tirées au sort le 26/12/2026) : réactions, travaux programmés, suites et
+# statistiques. Lus sur la traduction anglaise, la même pour toutes les langues ; ils restent dans le Fil.
+_LATE = [
+    ("déclaration", re.compile(r"^(?:[\w'’.-]+ ){1,6}?(?:strongly )?(?:condemns?|denounces?|deplores?|extends? condolences|raises? alarm|expresses?)\b|"
+                               r"\b(?:say|says) (?:the )?(?:security )?(?:situation )?(?:is )?stable\b|^new accusations\b", re.I)),
+    ("travaux programmés", re.compile(r"\b(?:to lose power|scheduled (?:power|outage|maintenance)|planned (?:power cut|outage|blackout)|announces? (?:a )?power cuts?|"
+                                      r"check if your (?:home|area|street)|controlled (?:blast|explosion|demolition|detonation))\b", re.I)),
+    ("prévention, bilan ou suites", re.compile(r"\b(?:forms? (?:an? )?(?:\w+ )?task force|follow(?:s|ing) up(?: on)?|no arrests? over|no prima facie|releases? details|"
+                                               r"demands? (?:clarity|answers|an explanation)|demands? \w+ (?:clarify|explain|investigate)|attack ruled out|secures? replacement)\b", re.I)),
+    ("analyse", re.compile(r"\b\d+ cases? in 20\d\d\b|\bkilled in \w+ (?:\w+ )?(?:states|provinces|countries) in 20\d\d\b|\bin armed attacks, accidents\b", re.I)),
+]
+_FACT_FIRST = re.compile(r"^[^;:.]*\b(?:kill\w*|dead|injur\w*|wound\w*|destroy\w*|explo\w+)\b[^;:.]*[;:]", re.I)
+
+
+_FACT_TOO = re.compile(r"\b(?:protests?|protesters|rally|riots?|clashes|shot dead)\b", re.I)   # la réaction EST le fait (manifestation), ou un fait la suit
+
+
+def late(e):
+    """Motif « Fil seulement » d'une fiche dont le titre anglais commente un fait au lieu de le rapporter, sinon None."""
+    en = (e.get("title_en") or "").strip()
+    if not en:
+        return None
+    for why, rx in _LATE:
+        m = rx.search(en)
+        if m and not (why == "déclaration" and (_FACT_FIRST.search(en[: m.end()]) or _FACT_TOO.search(en))):
+            return why
+    return None
+
+
 def verdict(e, now, verified=None):
     """(statut, motif) d'un événement, selon les règles du moment et les décisions de l'analyste."""
     v = (verified or {}).get(e["id"])
@@ -113,8 +142,12 @@ def verdict(e, now, verified=None):
         why = press.not_incident(e["title"], e["category"])
         if why and not (why in ABSENCE and second_look(e)):
             return "noise", why
+        if why and late(e):
+            return "context", late(e)
         if why:
             return "ok", SECOND
+        if late(e):
+            return "context", late(e)
         if "ai" in tags and e.get("physical") is True:   # l'IA a lu le titre : fait physique confirmé
             return "ok", None
         if "ai" in tags and e.get("physical") is False:

@@ -26,6 +26,7 @@ def ctx():
     ("Un muerto y dos heridos en una balacera", (1, 2)),
     ("Séisme : le bilan s'élève à 1 200 morts", (1200, None)),
     ("Israeli strikes kill 3, wound 12 in Gaza", (3, 12)),
+    ("Explosion in Damascus kills three and wounds seven in Syria", (3, 7)),        # v0.206 : « and » n'est pas « an »
     ("Zehn Verletzte bei Explosion", (None, 10)),
     ("22,000 killed since war began", (None, None)),                               # cumul
     ("Homicides: 45 muertos en lo que va del año", (None, None)),
