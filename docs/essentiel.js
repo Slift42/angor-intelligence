@@ -30,5 +30,9 @@ window.AngorFacts = (function () {
       ${cell(L('Où', 'Where'), esc(o.place || '—'), [o.prec])}
       ${cell(L('Fiabilité', 'Reliability'), o.adm ? esc(o.adm) : '—', [o.admText, o.indep > 1 ? L(o.indep + ' sources indépendantes', o.indep + ' independent sources') : L('une seule source', 'single source')])}</dl>`;
   }
-  return { html, chip };
+  /* Grille libre de quatre cases (fiche pays) : [[titre, valeur, [précisions], rouge ?], …] */
+  const grid = cells => `<dl class="facts">${cells.map(([k, big, subs, red]) => `<div class="fx${red ? ' fx-toll' : ''}"><dt>${esc(k)}</dt><dd><b>${esc(big)}</b>${(subs || []).filter(Boolean).map(s => `<span>${esc(s)}</span>`).join('')}</dd></div>`).join('')}</dl>`;
+  // le titre donne-t-il déjà ce chiffre ? (évite « 3 morts · 3 morts, fillette… »)
+  const told = (e, title) => { const t = e.toll; return !!t && [t.dead, t.hi, t.injured].some(n => n > 0 && new RegExp('(^|\\D)' + n + '(\\D|$)').test(String(title || '').replace(/(\d)[\s\u202f\u00a0.,](?=\d{3})/g, '$1'))); };
+  return { html, chip, grid, told };
 })();

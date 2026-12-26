@@ -801,7 +801,7 @@
     const chip = c => `<button class="pv-chip" type="button" data-pvcat="${esc(c)}" data-iso="${esc(iso)}" style="--pv:${AP.tierColor(counts[c].best)}"
       title="${esc(AP.tierLabel(counts[c].best, lang))}"><span class="pv-dot"></span>${esc(AP.catLabel(c, lang))}<b>${counts[c].n}</b></button>`;
     return `<div class="d-sec pv-sec"><h3>${icon('shield-check', 14)} ${esc(t('pv_title', list.length))}</h3>
-      ${order.length ? `<div class="pv-chips">${order.map(chip).join('')}</div><div class="pv-list" id="pv-list" hidden></div>
+      ${order.length ? `<details class="d-more pv-more"${state.pvOpen ? ' open' : ''}><summary>${esc(t('pv_show', order.length))}</summary><div class="pv-chips">${order.map(chip).join('')}</div></details><div class="pv-list" id="pv-list" hidden></div>
       <div class="hint pv-legend">${['A', 'B', 'C', 'D', 'E'].map(x => `<span class="pv-dot" style="--pv:${AP.tierColor(x)}" title="${esc(AP.tierLabel(x, lang))}"></span>`).join('')} ${esc(t('pv_legend'))}</div>`
         : `<div class="hint">${esc(t('pv_none'))}</div>`}
       ${order.length ? `<button class="btn small pv-all" type="button" data-pb-iso="${esc(iso)}">${icon('handshake', 14)} ${esc(t('pb_all_country'))}</button>` : ''}
@@ -1241,8 +1241,8 @@
   function hotWhy(h) {
     const fam = f => (t('hot_fam') || {})[f.kind] || f.kind, facts = h.families.filter(f => f.top && f.top.title).sort((a, b) => b.sev - a.sev).slice(0, 2);
     const rest = h.families.filter(f => !facts.includes(f)).map(fam);
-    return facts.map(f => { const e = EVENTS.find(x => x.id === f.top.id), c = e ? AngorFacts.chip(e, state.lang === 'en') : '';
-      return `<div class="s hot-why"><span class="dot" style="background:${sevColor(f.sev)}"></span><span class="hw-t">${c ? `<b class="toll-chip">${esc(c)}</b> · ` : ''}${esc((state.lang === 'fr' ? f.top.title_fr : f.top.title_en) || loc(f.top.title))}</span></div>`; }).join('')
+    return facts.map(f => { const e = EVENTS.find(x => x.id === f.top.id), ti = (state.lang === 'fr' ? f.top.title_fr : f.top.title_en) || loc(f.top.title), c = e && !AngorFacts.told(e, ti) ? AngorFacts.chip(e, state.lang === 'en') : '';
+      return `<div class="s hot-why"><span class="dot" style="background:${sevColor(f.sev)}"></span><span class="hw-t">${c ? `<b class="toll-chip">${esc(c)}</b> · ` : ''}${esc(ti)}</span></div>`; }).join('')
       + (rest.length ? `<div class="s muted">${esc(t('hot_also', rest.join(', ')))}</div>` : '');
   }
   function renderBrief() {
@@ -1540,7 +1540,7 @@
       const n = (c.security || 0) + (c.hazards || 0);
       return `<li class="country-row" data-iso="${x.iso}"><span class="lvl" style="background:${riskColor(x.r.level)}">${x.r.level}</span>
         <div><div class="n">${flagImg(x.iso)}${esc(x.name)}${state.watch.has(x.iso) ? `<span class="star-mini">${icon('star', 11)}</span>` : ''}${cov[x.iso] && cov[x.iso].level === 'low' ? ` <span class="cov-low" title="${esc(t('cov_low_tip'))}">${esc(t('cov_low'))}</span>` : ''}</div><div class="s" title="${adv}">${esc(riskLabel(x.r.level))}${advLine ? ` · ${esc(advLine)}` : ''}</div></div>
-        <div class="s">${hotChip(x.iso)}${riskTrendChip(x.iso)}${n ? `<div>${esc(t('n_alerts', n))}</div>` : ''}</div></li>`;
+        <div class="s cr-side">${hotChip(x.iso)}${riskTrendChip(x.iso)}${n ? `<div>${esc(t('n_alerts', n))}</div>` : ''}</div></li>`;
     }).join('') : `<li class="empty">${state.countryWatch && !state.watch.size ? t('watch_empty') : t('no_data')}</li>`;
   }
 
@@ -1617,10 +1617,10 @@
   }
 
   /* ------------------------------------------------------------------ fiches */
-  function openDrawer(html, kind, id) { state.drawer = { kind, id }; $('#drawer-body').innerHTML = html; $('#drawer').hidden = false; $('#drawer').scrollTop = 0; }
+  function openDrawer(html, kind, id) { state.drawer = { kind, id }; $('#app').classList.add('drawer-open'); $('#drawer-body').innerHTML = html; $('#drawer').hidden = false; $('#drawer').scrollTop = 0; }
   function closeDrawer() {
     showReach(null);
-    $('#drawer').hidden = true; state.drawer = null;
+    $('#drawer').hidden = true; state.drawer = null; $('#app').classList.remove('drawer-open');
     if (state.selected && markers[state.selected]) {
       const e = EVENTS.find(x => x.id === state.selected);
       if (e) markers[state.selected].setIcon(markerIcon(e, false));
@@ -1724,7 +1724,7 @@
   }
 
   document.addEventListener('click', ev => { const m = $('#exp-menu'); if (m && m.open && (!m.contains(ev.target) || ev.target.closest('.exp-pop button'))) m.open = false; });   // menu Exporter
-  document.addEventListener('toggle', ev => { if (ev.target.classList && ev.target.classList.contains('d-more')) state.moreOpen = ev.target.open; }, true);   // garde le choix d'une fiche à l'autre
+  document.addEventListener('toggle', ev => { const c = ev.target.classList; if (c && c.contains('pv-more')) state.pvOpen = ev.target.open; else if (c && c.contains('d-more')) state.moreOpen = ev.target.open; }, true);   // garde le choix d'une fiche à l'autre
   function reopenDrawer() {
     const d = state.drawer; if (!d || $('#drawer').hidden) return;
     if (d.kind === 'event') openEvent(d.id, false);
@@ -1764,7 +1764,7 @@
     if (f && fly) map.flyToBounds(L.geoJSON(f).getBounds(), { padding: [40, 40], maxZoom: 6, duration: 0.8 });
     openDrawer(`
       <div class="d-head">
-        <div class="d-kicker">${esc((countryProps[iso] || {}).region || '')}</div>
+        <div class="d-kicker">${esc(regionName((countryProps[iso] || {}).region))}</div>
         <h2 class="d-title">${flagImg(iso, 26)}${esc(name)}<button class="star-btn${state.watch.has(iso) ? ' on' : ''}" data-watch="${iso}" title="${esc(t(state.watch.has(iso) ? 'watch_remove' : 'watch_add'))}" aria-pressed="${state.watch.has(iso)}">${icon('star', 18)}</button></h2>
         ${(c => c && c.level !== 'good' ? `<div class="notice">${esc(t('cov_notice', c.live, c.base))}</div>` : '')(coverageMap()[iso])}
         <div class="risk-big"><span class="lvl" style="background:${riskColor(lvl)}">${lvl || '–'}</span>
@@ -1775,9 +1775,10 @@
         ${r && r.basis === 'analyst' ? `<div class="notice" style="border-style:solid">${t('analyst')}</div>` : ''}
         ${r && r.data_quality === 'events-only' ? `<div class="notice">${t('events_only')}</div>` : ''}
       </div>
+      ${countryFacts(iso)}
       ${hotSection(iso)}
-      ${trendSection(iso)}
       ${weekSection(iso)}
+      ${trendSection(iso)}
       ${(cs => cs.length ? `<div class="d-sec"><h3>${icon('activity', 14)} ${t('chrono_title')}</h3><ul class="mini-list">${cs.map(c => `<li data-crisis="${c.id}"><span class="dot" style="background:${sevColor(c.max_severity)}"></span><span class="t">${esc(crisisTitle(c))}</span><span class="w">${trendChip(c)}</span></li>`).join('')}</ul></div>` : '')(CRISES.filter(c => c.country === iso).slice(0, 5))}
       ${providersSection(iso)}
       ${upcomingSection(iso)}
@@ -2834,12 +2835,32 @@
       if (box) box.innerHTML = `<div class="wk-ai">${weekAiHtml(WEEK_AI[iso + state.lang])}</div><div class="hint">${esc(t('wk_ai_note'))}</div>`;
     } catch (e) { btn.textContent = t('wk_ai_fail'); }
   }
+  const SUBREG = { 'Southern Asia': 'Asie du Sud', 'South-Eastern Asia': 'Asie du Sud-Est', 'Eastern Asia': 'Asie de l’Est', 'Central Asia': 'Asie centrale', 'Western Asia': 'Moyen-Orient',
+    'Northern Africa': 'Afrique du Nord', 'Western Africa': 'Afrique de l’Ouest', 'Middle Africa': 'Afrique centrale', 'Eastern Africa': 'Afrique de l’Est', 'Southern Africa': 'Afrique australe',
+    'Northern Europe': 'Europe du Nord', 'Western Europe': 'Europe de l’Ouest', 'Southern Europe': 'Europe du Sud', 'Eastern Europe': 'Europe de l’Est',
+    'Northern America': 'Amérique du Nord', 'Central America': 'Amérique centrale', 'Caribbean': 'Caraïbes', 'South America': 'Amérique du Sud',
+    'Australia and New Zealand': 'Australie et Nouvelle-Zélande', 'Melanesia': 'Mélanésie', 'Micronesia': 'Micronésie', 'Polynesia': 'Polynésie' };
+  const regionName = r => state.lang === 'fr' ? SUBREG[r] || r || '' : r || '';
+  /* v0.208 : le pays en quatre cases (incidents, bilan, tendance, avis officiels), puis les faits marquants de la semaine */
+  function countryFacts(iso) {
+    const { evs } = weekData(iso), p = PULSE[iso], tr = trendOf(iso), r = RISK[iso], en = state.lang === 'en';
+    const grave = evs.filter(e => e.severity >= 3).length, dead = evs.filter(e => e.toll && e.toll.dead > 0), sum = dead.reduce((s, e) => s + e.toll.dead, 0);
+    const av = Object.values((r && r.advisories) || {}), lv = av.map(a => a.max || a.level || 0), four = av.length && av.every(a => (a.scale || 4) === 4);
+    const top = evs.slice().sort((a, b) => b.severity - a.severity || ((b.toll || {}).dead || 0) - ((a.toll || {}).dead || 0) || b._t - a._t).slice(0, 3);
+    const n = x => x.toLocaleString(en ? 'en-GB' : 'fr-FR'), delta = p && p.d7 != null ? -p.d7 : null;
+    return `<div class="d-sec cf"><h3>${esc(t('cf_title'))}</h3>${AngorFacts.grid([
+      [t('cf_inc'), n(evs.length), [grave ? t('cf_grave', grave) : t('cf_nograve')]],
+      [t('cf_toll'), dead.length ? t('cf_dead', n(sum), sum) : t('cf_notoll'), [dead.length ? t('cf_in', dead.length) : ''], dead.length > 0],
+      [t('cf_trend'), tr ? t('trend_' + tr.kind) : '—', [delta == null ? '' : t('cf_delta', (delta > 0 ? '+' : '') + delta)]],
+      [t('cf_adv'), av.length ? (four ? `${Math.max(...lv)}/4` : String(av.length)) : '—', [av.length ? (four ? t('cf_advn', av.length, Math.min(...lv), Math.max(...lv)) : '') : t('cf_noadv')]]])}
+      ${top.length ? `<ul class="mini-list cf-top">${top.map(e => { const c = AngorFacts.told(e, evT(e)) ? '' : AngorFacts.chip(e, en);
+        return `<li data-event="${esc(e.id)}"><span class="dot" style="background:${sevColor(e.severity)}"></span><span class="t">${c ? `<b class="toll-chip">${esc(c)}</b> · ` : ''}${ttl(e)}</span><span class="w">${esc(when(e))}</span></li>`; }).join('')}</ul>` : ''}</div>`;
+  }
   function trendSection(iso) {
     const p = PULSE[iso], tr = trendOf(iso), r = RISK[iso]; if (!p && !r) return '';
     const fmt = v => v == null ? '—' : (v > 0 ? '+' : '') + v;
     return `<div class="d-sec"><h3>${icon('activity', 14)} ${t('trend_title')}</h3>
-      <div class="pulse-big">${r ? `<span class="pv" style="background:${riskColor(r.level)}">${r.level}</span>` : ''}
-        <div><div class="name">${esc(r ? riskLabel(r.level) : '—')}${tr ? ` · <span class="trend-chip ${tr.kind}">${TREND_ICON[tr.kind]} ${esc(t('trend_' + tr.kind))}</span>` : ''}</div>
+      <div class="pulse-big"><div><div class="name">${tr ? `<span class="trend-chip ${tr.kind}">${TREND_ICON[tr.kind]} ${esc(t('trend_' + tr.kind))}</span>` : ''}</div>
         ${p && p.d7 != null ? `<div class="desc">${esc(t('trend_line', fmt(p.d7 == null ? null : -p.d7), fmt(p.d30 == null ? null : -p.d30)))}</div>` : ''}</div></div>
       ${p && p.spark ? spark(p.spark.map(v => 100 - v)) : ''}
       ${!tr ? `<div class="hint">${t('trend_na')}</div>` : ''}

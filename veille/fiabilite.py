@@ -38,7 +38,7 @@ def _ex(rows, keys):
     return [{k: r.get(k) for k in keys} for r in (rows or [])[:EXAMPLES]]
 
 
-def payload(bilan, names, source_quality, now, jeu=None, geoloc=None, relecture=None, portee=None):
+def payload(bilan, names, source_quality, now, jeu=None, geoloc=None, relecture=None, portee=None, fiches=None):
     bilan = bilan or {}
     tot = bilan.get("total") or {}
     pre, ok = int(tot.get("pre") or 0), int(tot.get("pre_ok") or 0)
@@ -63,13 +63,14 @@ def payload(bilan, names, source_quality, now, jeu=None, geoloc=None, relecture=
         "jeu_test": jeu,
         "langues": bilan.get("langues"),   # v0.106 : langues des preuves des prévisions confirmées (foresight_verif)
         "geoloc": geoloc,   # v0.99 : part des incidents placés au pays seul (veille/geoloc.py)
+        "fiches": fiches,   # v0.208 : recoupement, bilans chiffrés, jour par jour (veille/qualite_fiches.py)
         "portee": portee,   # v0.201 : rayons d'action comparés aux dégâts recensés (veille/portee.py)
         "relecture": relecture,   # v0.101 : seconde lecture des fiches graves non recoupées (veille/relecture.py)
     }
 
 
-def write(bilan, names, source_quality, now, log=print, jeu=None, geoloc=None, relecture=None, portee=None):
+def write(bilan, names, source_quality, now, log=print, jeu=None, geoloc=None, relecture=None, portee=None, fiches=None):
     try:
-        publish.write_js("fiabilite.js", "VS_FIAB", payload(bilan, names, source_quality, now, jeu, geoloc, relecture, portee))
+        publish.write_js("fiabilite.js", "VS_FIAB", payload(bilan, names, source_quality, now, jeu, geoloc, relecture, portee, fiches))
     except Exception as exc:   # jamais bloquant
         log(f"  Page fiabilité : sautée ({type(exc).__name__}: {exc})")

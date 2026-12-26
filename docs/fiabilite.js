@@ -53,6 +53,19 @@
       ${gaps ? `<h3>${esc(T('Exemples d’écarts (Angor → analyste)'))}</h3><ul class="ex">${gaps}</ul>` : ''}</div>`;
   }
 
+  // v0.208 : qualité des fiches publiées, jour par jour (veille/qualite_fiches.py)
+  function qualityCard(Q) {
+    if (!Q || !Q.n) return '';
+    const H = (Q.historique || []).slice(-30), w = 300, h = 60;
+    const curve = (k, label) => { const v = H.filter(x => x[k] != null); if (v.length < 2) return '';
+      return `<figure class="q-fig"><figcaption>${esc(T(label))} <b>${esc(pct(v[v.length - 1][k]))}</b></figcaption><svg class="spark" viewBox="-2 -2 ${w + 4} ${h + 4}" preserveAspectRatio="none" role="img" aria-label="${esc(T(label))}"><polyline points="${v.map((x, i) => Math.round(i * w / (v.length - 1)) + ',' + Math.round(h - x[k] * h)).join(' ')}" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke"/><line x1="0" x2="${w}" y1="${h}" y2="${h}" stroke="var(--line, #ccc)" vector-effect="non-scaling-stroke"/></svg><span class="hint">${esc(day(v[0].jour))} → ${esc(day(v[v.length - 1].jour))} · 0 – 100 %</span></figure>`; };
+    const figs = curve('recoupees', 'Recoupées') + curve('graves', 'Graves recoupées') + curve('chiffrees', 'Avec un bilan');
+    return `<div class="card" id="qualite"><h2>${esc(T('Qualité des fiches'))}</h2>
+      <p class="hint">${esc(T('Incidents tirés de la presse sur 7 jours. Une fiche est recoupée quand deux sources indépendantes au moins racontent le même fait ; la reprise d’un même titre ne compte pas.'))}</p>
+      <div class="kpis">${kpi(pct(Q.recoupees), 'recoupées par 2 sources ou plus')}${kpi(pct(Q.graves_recoupees), 'des fiches graves recoupées')}${kpi(pct(Q.chiffrees), 'avec un bilan chiffré')}${kpi(Q.divergentes ?? 0, 'bilans où les sources divergent')}${kpi(pct(Q.ville), 'placées à la ville')}${kpi(Q.reunies ?? 0, 'doublons réunis')}</div>
+      ${figs ? `<div class="q-figs">${figs}</div>` : `<p class="hint">${esc(T('La courbe jour par jour apparaîtra à partir du deuxième jour de mesure.'))}</p>`}</div>`;
+  }
+
   // v0.99 (P0 n° 12) : part des incidents placés au centre du pays, faute de ville reconnue (veille/geoloc.py)
   function geoCard(G) {
     if (!G || !G.total) return '';
@@ -124,6 +137,7 @@
       <p class="hint ex-note">${esc(T('Derniers exemples, sur les'))} ${D.examples_days || 14} ${esc(T('derniers jours.'))}</p>
       <div class="cols"><div class="card"><h2>${esc(T('Vu venir'))}</h2>${conf}</div><div class="card"><h2>${esc(T('Fausses alertes'))}</h2>${fausses}</div><div class="card"><h2>${esc(T('Non anticipés'))}</h2>${manques}</div></div>
       ${testSet(D.jeu_test)}
+      ${qualityCard(D.fiches)}
       ${geoCard(D.geoloc)}
       ${reachCard(D.portee)}
       ${relCard(D.relecture)}

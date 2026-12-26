@@ -47,6 +47,12 @@ Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Sé
 
 ## Restant, par priorité
 
+**À contrôler après la fusion des v0.206 à v0.208 (26/12/2026)** : dans le journal de collecte, les lignes « Doublons », « Qualité des
+fiches », « JMA », « NL-Alert » et « Alertswiss ». Avant : 952 fiches de presse sur 1 171 n'avaient qu'une source (4 jours). Regarder
+20 fiches d'au moins 4 sources : si deux faits distincts sont réunis, ajouter la paire à `tests/recoupement_2026-12-26.json` puis régler
+`veille/dedupe.py` (`python tools/eval_recoupement.py --erreurs` ; la précision passe avant le rappel). Ne pas remettre : ODIN (figé),
+DGT Espagne (erreur 502 le 26/12), Autobahn (surtout des travaux programmés).
+
 **Sources refusées (v0.200, 25/12/2026)** : ne pas remettre un flux dont `_disabled` dit « robots.txt » ou « refuse le robot (403) » sans
 nouvelle preuve ; avant d'ajouter un flux, vérifier le robots.txt du site (10 des 33 flux ajoutés du 22 au 25/12 étaient interdits).
 
