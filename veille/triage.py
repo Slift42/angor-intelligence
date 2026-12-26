@@ -139,6 +139,8 @@ def verdict(e, now, verified=None):
         return "invalid", bad
     tags = e.get("tags") or []
     if "press" in tags:
+        if e.get("sources") and all(press.excluded_outlet(s) for s in e["sources"]):
+            return "noise", "réseau social exclu"
         why = press.not_incident(e["title"], e["category"])
         if why and not (why in ABSENCE and second_look(e)):
             return "noise", why

@@ -2221,6 +2221,22 @@ def item_lang(it):
 
 
 # ------------------------------------------------------------------ assemblage
+# v0.207 : réseaux écartés par décision de Stef (conditions d'utilisation, comptes anonymes). Google News reprend des publications
+# Facebook comme s'il s'agissait d'un média : 24 citations sur la carte le 26/12/2026.
+_EXCLUDED_RE = re.compile(r"^(?:www\.|m\.)?(?:(?:facebook|instagram|tiktok|threads|twitter)(?:\.com|\.net)?|x\.com)$", re.I)
+
+
+def excluded_outlet(it):
+    return any(_EXCLUDED_RE.match(str(it.get(k) or "").strip()) for k in ("outlet", "site", "name"))
+
+
+def clean_outlet(name):
+    """« ABC News - Breaking News, Latest News and Videos » → « ABC News » : le slogan du site n'est pas son nom."""
+    name = re.sub(r"\s+", " ", str(name or "")).strip()
+    head = re.split(r"\s[-–|:]\s", name)[0]
+    return head if len(name) > 35 and len(head) >= 3 and "·" not in name else name
+
+
 def ai_location(ai, it, iso, cat, gaz, countries, log=None):
     """Position d'un titre lu par l'IA, dans le pays qu'elle a désigné (v0.31).
 
@@ -2290,6 +2306,9 @@ def build(press_items, econ_items, countries, log, now, ai_results=None):
     seen, news, groups = set(), [], {}
     dstat = {"redated": 0, "crossed": 0, "conflict": 0, "late": 0}
     for it in press_items:
+        if excluded_outlet(it):
+            continue
+        it["outlet"] = clean_outlet(it["outlet"])
         key = norm(it["title"])[:120]
         if key in seen:
             continue

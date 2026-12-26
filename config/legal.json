@@ -357,6 +357,24 @@
    "url": "https://warnung.bund.de"
   },
   {
+   "nom": "Agence météorologique japonaise (JMA)",
+   "licence": "Public Data License 1.0 (compatible CC BY 4.0)",
+   "mention": "Séismes ressentis au Japon : d'après les données de la Japan Meteorological Agency",
+   "url": "https://www.jma.go.jp/jma/en/copyright.html"
+  },
+  {
+   "nom": "NL-Alert (Pays-Bas)",
+   "licence": "Interface publique, conditions de réutilisation non trouvées",
+   "mention": "Alertes à la population : NL-Alert, ministère de la Justice et de la Sécurité des Pays-Bas",
+   "url": "https://www.nl-alert.nl"
+  },
+  {
+   "nom": "Alertswiss (Suisse)",
+   "licence": "Fichier public, conditions de réutilisation non publiées",
+   "mention": "Alertes à la population : Alertswiss, Office fédéral de la protection de la population",
+   "url": "https://www.alert.swiss"
+  },
+  {
    "nom": "IFRC GO (Croix-Rouge et Croissant-Rouge)",
    "licence": "API publique ; textes protégés, seuls les chiffres et les dates sont repris",
    "mention": "Bilans chiffrés des rapports de terrain : Fédération internationale des Sociétés de la Croix-Rouge et du Croissant-Rouge (IFRC GO)",

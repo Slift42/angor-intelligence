@@ -2,7 +2,7 @@
 
 Fichier régénéré par `python -m veille.licences` ; ne pas le modifier à la main. Décisions et services : `config/licences.json`. Aide à la décision, pas un avis juridique.
 
-- Sources actives : oui : 32 · à demander : 191 · non : 1
+- Sources actives : oui : 33 · à demander : 193 · non : 1
 - Services : oui : 12 · à demander : 4 · non : 1
 
 Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coupe rien ; `true` coupe les sources « non » ; `"strict"` coupe aussi les « à demander ».
@@ -44,6 +44,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **à demander** | Africanews (FR) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Al Jazeera | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Al-Monitor (Moyen-Orient) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
+| **à demander** | Alertswiss – alertes à la population (Suisse) | Fichier public de l'OFPP, conditions non publiées : titre, date, zone et lien seulement ; à demander avant toute vente | licence non renseignée ou non reconnue |  |
 | **à demander** | Amu TV (Afghanistan) | Titre + lien + chapeau du flux public (Amu TV, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Amwaj.media (Iran, Irak, Golfe) | Titre + lien + chapeau du flux public (Amwaj.media, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Arab News Pakistan | Titre + lien + chapeau du flux public (Arab News Pakistan, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
@@ -166,6 +167,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **à demander** | Minute.bf (Burkina Faso) | Titre + lien + chapeau du flux public (Minute.bf, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Myanmar Now | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Médias de référence (217 pays, ≈ 1 800 titres, mots-clés dans 56 langues) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
+| **à demander** | NL-Alert – alertes à la population (Pays-Bas) | Interface publique de l'État néerlandais, conditions non trouvées : type, date, zone et lien seulement ; à demander avant toute vente | licence non renseignée ou non reconnue |  |
 | **à demander** | New York Times – World | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Novaya Gazeta Europe (EN) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | OC Media (Caucase) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
@@ -242,6 +244,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **oui** | GDELT | Libre (citer GDELT) | GDELT annonce un usage libre et sans restriction, y compris commercial, en citant le projet |  |
 | **oui** | GeoNet (Nouvelle-Zélande) – alertes volcaniques et séismes ressentis | CC BY 3.0 NZ – citer « GeoNet programme and its sponsors EQC/NHC, Earth Sciences New Zealand, LINZ, NEMA and MBIE » | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | HKCERT (Hong Kong) – bulletins de sécurité | DATA.GOV.HK : réutilisation libre, commerciale ou non, selon ses conditions d'utilisation ; propriété du HKCERT, cité avec attribution | licence ouverte ou domaine public (attribution à respecter) |  |
+| **oui** | JMA – séismes ressentis (Japon) | Public Data License 1.0 (compatible CC BY 4.0) – citer la source : Japan Meteorological Agency | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | MEAE (France) | diplomatie.gouv.fr – citer la source | informations publiques de l'État, réutilisables en citant la source (CRPA, art. L321-1 et suivants) |  |
 | **oui** | NASA EONET | Domaine public | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | NCSC (Royaume-Uni) – actualités et alertes | Open Government Licence v3.0 (NCSC, Royaume-Uni) | licence ouverte ou domaine public (attribution à respecter) |  |
