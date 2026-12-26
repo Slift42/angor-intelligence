@@ -173,7 +173,7 @@ def initial(ev):
         km = quake_km(*q, 5) if q and ev.get("precision") == "exact" else 0
         return {"km": km, "basis": "model", "core": quake_km(*q, 6)} if km else None
     if cat not in BASE or ev.get("precision") == "country" or "vigilance" in (ev.get("tags") or []) \
-            or ev.get("source") in ("Meteoalarm", "NWS", "INMET", "Vigicrues"):
+            or ev.get("source") in ("Meteoalarm", "NWS", "INMET", "Vigicrues", "Environment Agency"):
         return None   # vigilance sans zone connue : ne pas inventer un cercle autour du centre d'un pays ou d'un État
     return {"km": BASE[cat][max(1, min(4, int(ev.get("severity") or 1))) - 1], "basis": "estimate"}
 

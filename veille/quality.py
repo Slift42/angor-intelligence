@@ -57,6 +57,9 @@ OFFICIAL |= {"Taiwan CDC", "PAHO", "Africa CDC"}
 OFFICIAL |= {"JTWC"}
 # v0.203 : bilans chiffrés des sociétés nationales de la Croix-Rouge et du Croissant-Rouge
 OFFICIAL |= {"IFRC GO"}
+# v0.204 : avis officiels de zone (cendres volcaniques, crues anglaises, protection civile allemande)
+OFFICIAL |= {"SIGMET (AWC NOAA)", "Environment Agency", "BBK MoWaS"}
+SENSORS |= {"SIGMET (AWC NOAA)", "Environment Agency"}
 SENSORS |= {"JTWC"}
 # v0.159 : alertes de sécurité des ambassades des États-Unis (message officiel d'un gouvernement, comme les avis aux
 # voyageurs) : fiabilité A, mais un avis, pas une mesure

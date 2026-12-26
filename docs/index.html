@@ -22,7 +22,7 @@
 <link rel="preload" as="script" href="gonogo.js?v=0e97b34a">
 <link rel="preload" as="script" href="ew.js?v=6112affe">
 <link rel="preload" as="script" href="foresight.js?v=c32ace6b">
-<link rel="preload" as="script" href="app.js?v=c66e4568">
+<link rel="preload" as="script" href="app.js?v=51aa2715">
 <!-- /préchargement -->
 <title>Angor Intelligence</title>
 <meta name="theme-color" content="#14171C">
@@ -36,7 +36,7 @@
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
-<link rel="stylesheet" href="app.css?v=fb158f14">
+<link rel="stylesheet" href="app.css?v=0d4d0769">
 <link rel="stylesheet" href="brand.css?v=f1eaf4bb">
 </head>
 <body>
@@ -109,8 +109,7 @@
       <button class="reliable-chip on" id="reliable-chip" type="button"></button>
       <div class="list-head"><span id="alerts-count"></span>
         <span class="list-actions">
-          <button class="btn small" id="btn-export" type="button"></button>
-          <span class="exp-row" id="btn-export-fmt"></span>
+          <details class="exp-menu" id="exp-menu"><summary class="btn small" data-i18n="exp_menu"></summary><div class="exp-pop"><button class="btn small" id="btn-export" type="button"></button><span class="exp-row" id="btn-export-fmt"></span></div></details>
           <label class="switch small" title="Regrouper les fiches d'une même situation"><input type="checkbox" id="group-sit"><span data-i18n="group_sit"></span></label>
           <select id="sort" aria-label="Tri"><option value="relevance" data-i18n="sort_rel"></option><option value="date" data-i18n="sort_date"></option><option value="severity" data-i18n="sort_sev"></option><option value="toll" data-i18n="sort_toll"></option></select>
         </span>
@@ -287,6 +286,6 @@
 <script src="gonogo.js?v=0e97b34a"></script>
 <script src="ew.js?v=6112affe"></script>
 <script src="foresight.js?v=c32ace6b"></script>
-  <script src="app.js?v=c66e4568"></script>
+  <script src="app.js?v=51aa2715"></script>
 </body>
 </html>

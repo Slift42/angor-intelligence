@@ -2,7 +2,7 @@
 
 Fichier régénéré par `python -m veille.licences` ; ne pas le modifier à la main. Décisions et services : `config/licences.json`. Aide à la décision, pas un avis juridique.
 
-- Sources actives : oui : 30 · à demander : 190 · non : 1
+- Sources actives : oui : 32 · à demander : 191 · non : 1
 - Services : oui : 12 · à demander : 4 · non : 1
 
 Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coupe rien ; `true` coupe les sources « non » ; `"strict"` coupe aussi les « à demander ».
@@ -58,6 +58,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **à demander** | BBC News 中文 (chinois) | Titre + lien + chapeau du flux public (BBC News 中文, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | BBC World | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | BBC – Business | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
+| **à demander** | BBK MoWaS – protection civile (Allemagne) | Interface publique du BBK, conditions non publiées : titre, dates, zone et lien seulement ; à demander avant toute vente | licence non renseignée ou non reconnue |  |
 | **à demander** | BSI CERT-Bund (Allemagne) – vulnérabilités critiques | Contenu public du BSI, cité avec attribution | conditions muettes ou floues pour un usage payant : demander à l'éditeur ou à un juriste |  |
 | **à demander** | Bamada.net (Mali) | Titre + lien + chapeau du flux public (Bamada.net, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | BleepingComputer – cyberattaques et fuites de données | Titre + lien (BleepingComputer, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
@@ -235,6 +236,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **oui** | Copernicus EMS – cartographie d'urgence par satellite | Copernicus – citer la source : « © European Union, Copernicus Emergency Management Service » (réutilisation libre, conditions lues le 26/12/2026) | politique de données Copernicus : accès libre, complet et gratuit, y compris commercial, avec attribution |  |
 | **oui** | Département d'État US – communiqués | Domaine public | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | EMSC – séismes (Centre sismologique euro-méditerranéen) | CC BY 4.0 – citer l'EMSC | licence ouverte ou domaine public (attribution à respecter) |  |
+| **oui** | Environment Agency – crues et submersions (Angleterre) | Open Government Licence v3.0 – citer la source (Environment Agency flood and river level data) | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | FAA – interdictions et avis de vol (zones de conflit, États-Unis) | Domaine public (gouvernement des États-Unis, Federal Aviation Administration) | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | FCDO (UK) | Open Government Licence v3.0 | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | GDELT | Libre (citer GDELT) | GDELT annonce un usage libre et sans restriction, y compris commercial, en citant le projet |  |
@@ -249,6 +251,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **oui** | NTWC – alertes tsunami (Amérique du Nord) | Domaine public (NOAA) | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | NWS – alertes météo (États-Unis) | Domaine public (NOAA/NWS) | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | PTWC – alertes tsunami (Pacifique, Caraïbes) | Domaine public (NOAA) | licence ouverte ou domaine public (attribution à respecter) |  |
+| **oui** | SIGMET – cendres volcaniques en vol (monde) | Domaine public (NOAA Aviation Weather Center) | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | UK FCDO – communiqués | Open Government Licence | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | US State Dept | Domaine public | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | USGS | Domaine public | licence ouverte ou domaine public (attribution à respecter) |  |

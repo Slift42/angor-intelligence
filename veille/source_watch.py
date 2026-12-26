@@ -33,7 +33,7 @@ GAP_FACTOR = 3         # une source rare est muette après 3 fois son intervalle
 ORDER = {"never": 0, "failing": 1, "empty": 2, "silent": 3, "config": 4}
 LABELS = {"config": "identifiants manquants", "never": "n'a jamais réussi", "failing": "en échec",
           "empty": "n'a jamais rien produit", "silent": "muette"}
-QUIET_OK = {"nhc_atlantic", "nhc_epac", "nhc_cpac", "jtwc", "tsunami_ptwc", "tsunami_ntwc", "vigicrues", "inmet", "bison_fute",
+QUIET_OK = {"sigmet_cendres", "uk_floods", "de_mowas", "nhc_atlantic", "nhc_epac", "nhc_cpac", "jtwc", "tsunami_ptwc", "tsunami_ntwc", "vigicrues", "inmet", "bison_fute",
             "recaap_alerts", "faa_restrictions", "geonet", "copernicus_ems", "easa_czib", "easa_czib_rss",
             "cccs_alerts", "hkcert_bulletins"}   # v0.200 : filtrées sur les alertes rares (exploitation active)
 INDICATORS = {"imf": "FMI (croissance, inflation)", "wgi": "Banque mondiale (gouvernance)", "ecb": "BCE (taux souverains)",
