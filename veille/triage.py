@@ -118,6 +118,8 @@ _FACT_TOO = re.compile(r"\b(?:protests?|protesters|rally|riots?|clashes|shot dea
 def late(e):
     """Motif « Fil seulement » d'une fiche dont le titre anglais commente un fait au lieu de le rapporter, sinon None."""
     en = (e.get("title_en") or "").strip()
+    if press.aftermath(e.get("title") or "") or press.aftermath(en):   # v0.209 : dans la langue d'origine aussi, avant toute lecture par l'IA
+        return "suites d'un fait connu"
     if not en:
         return None
     for why, rx in _LATE:
@@ -194,6 +196,21 @@ def check(events, now, verified=None):
                        **({"analyst": True} if e["id"] in (verified or {}) else {})}
         counts[status] = counts.get(status, 0) + 1
     return counts
+
+
+def alertable(e):
+    """v0.209 : cette fiche peut-elle déclencher un message (e-mail, webhook) ? Une fiche de presse attend que l'IA l'ait lue et y
+    ait vu un fait physique, ou au moins 4 médias, ou la validation de l'analyste. Mesure du 26/12 sur 46 fiches graves : les 27 lues
+    étaient de vrais faits, les 19 non lues contenaient l'essentiel du bruit (dont « Après l'attentat de Trappes… »). Elle reste
+    visible sur la carte en attendant ; lue au passage suivant, elle part alors (fenêtre de 6 h)."""
+    tags = e.get("tags") or []
+    if (e.get("verified") or {}).get("status") in ("verified", "corrected"):
+        return True
+    if "press" in tags:
+        return e.get("physical") is True or e.get("read") is True or e.get("confidence") == "high"
+    if e.get("source") == "GDELT":   # codage automatique : jamais seul
+        return int((e.get("corroboration") or {}).get("independent") or 1) > 1
+    return True
 
 
 def on_map(events):

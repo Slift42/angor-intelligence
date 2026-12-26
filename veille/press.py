@@ -938,10 +938,44 @@ _SEIZURE_RE = re.compile(r"secuestros? de (?:armas|droga|drogas|elementos|bienes
                          r"marihuana|dinero|municiones|motos)|sequestro de (?:armas|drogas|bens)")
 
 
+# v0.209 : l'après d'un fait déjà connu, pas un fait nouveau (« Après l'attentat de Trappes, le poison du racisme à Lisieux »,
+# envoyé à tort comme alerte terrorisme le 26/12). Règles réglées sur 110 titres publiés (tests/apres_2026-12-26.json).
+_ACT = (r"(?:attentats?|attaques?|fusillades?|tueries?|explosions?|seismes?|assassinats?|meurtres?|massacres?|attacks?|bombings?|shootings?|blasts?|killings?|"
+        r"stabbings?|assassinations?|atentados?|ataques?|tiroteos?|asesinatos?|anschlag\w*|angriff\w*|attentat[oi]|attacc(?:o|hi)|sparatori[ae]|strage|earthquakes?|terremotos?)")
+_AFTER_RE = re.compile(r"^\W*(?:\w+ (?:ans?|mois|jours?|semaines?|years?|months?|weeks?|days?|hours?|anos?|mes(?:es)?|dias?|semanas?|jahre?|monate?|tage?|wochen?|ann[oi]|mesi|giorn[oi]) )?(?:apres|depuis|after|since|following|tras|despues de|nach|seit|dopo|apos|depois d[oea]s?) (?:l'|l’|(?:\w{1,4} )?)?(?:[\w'’-]+ ){0,2}?"
+                       + _ACT + r"\b([^,:]{0,60})[,:] (.+)$")
+_TOPIC_RE = re.compile(r"^\W*" + _ACT + r"\b[^:]{2,60}\s?: (.+)$")
+_NEW_FACT_RE = re.compile(r"\b(?:kill|dead|die[ds]?\b|death|mort|tue[es]?\b|bless|injur|wound|hurt|muer|herid|fallec|asesin|bale[ao]|tote\b|toten|verletz|getotet|ferit|uccis|shootout|"
+                          r"shot\b|gunfire|tirs?\b|coups de feu|incend|fire\b|protest|manifest|planton|paro\b|strike|clash|heurts|affrontement|emeute|riot|detrui|destroy|evacu|"
+                          r"attaqu|attack|attentat|blast|explo|otage|hostage|rehen|fusillade|tiroteo|disturb|couvre-feu|curfew|ferme|closed|closure|alerte|aftershock|replique|"
+                          r"arret|arrest|seized|revendiqu|claims? responsib|reivindic|(?:suspect|shooter|gunman|attacker|assaillant|tireur|auteur)\w* (?:\w+ ){0,3}(?:large|fuite|recherche|traque|wanted))")
+_AFTER_WORDS_RE = re.compile(r"\b(?:declare|assure|estime|denonce|reagit|reactions?|reacts?|says?|said|what did|what we know|ce que (?:l'|l’)?on sait|que se sabe|que paso|was \w+ .*bekannt|"
+                          r"cosa sappiamo|o que se sabe|hommage|tribute|cagnotte|mentor|portrait|profil|proche de|qui (?:est|etait)|who (?:is|was)|temoign|recit|enquete|minute de silence|"
+                          r"recueill|vigil)\b|^[\"«“]")
+_MENTION_RE = re.compile(r"\b(?:faisant|en|in) reference (?:a|aux|to)\b.{0,20}" + _ACT)
+
+
+def aftermath(title):
+    """Titre qui parle de l'après d'une attaque ou d'une catastrophe sans rapporter de fait nouveau ?"""
+    t = norm(title)
+    m = _AFTER_RE.search(t)
+    if m and not _NEW_FACT_RE.search(m[2]):
+        return True
+    m = _TOPIC_RE.search(t)
+    if m and _AFTER_WORDS_RE.search(m[1]) and not _NEW_FACT_RE.search(_FOLLOWUP_QUOTE.sub(" ", m[1])):
+        return True
+    return bool(_MENTION_RE.search(t))
+
+
+_FOLLOWUP_QUOTE = re.compile(r"[\"«“][^\"»”]*[\"»”]")   # les mots cités ne sont pas des faits
+
+
 def context(title, cat):
     """Titre de sûreté qui n'est pas un fait physique (motif) : gardé dans le Fil, pas placé sur la carte. Sinon None."""
     if cat == "diplomatic":
         return "signal politique"
+    if aftermath(title):
+        return "suites d'un fait connu"
     t = norm(title)
     why = audit_context(t, cat)
     if why:
@@ -2359,6 +2393,8 @@ def build(press_items, econ_items, countries, log, now, ai_results=None):
                      **({"announced": ai["announced_date"]} if ai and ai.get("announced_date") else {}),
                      **({"event_date": dd["day"].isoformat()} if redated else {}), **({"late": True} if dd["late"] else {}),
                      "country": (loc or {}).get("country"), "place": (loc or {}).get("place", ""),
+                     # v0.209 : position du lieu cité ; sans elle, un article valait pour tout le pays dans les pré-alertes
+                     **({"lat": round(loc["lat"], 3), "lon": round(loc["lon"], 3), "precision": loc.get("precision", "city")} if loc and loc.get("lat") is not None else {}),
                      **({"context": ctx} if ctx else {})})
         if loc and "lat" in loc and not ctx:
             family = FAMILY.get(cat, cat)

@@ -183,6 +183,9 @@ def analyze(items, store, settings, log, now):
         if it["title"] not in cache and it["title"] not in seen:
             seen.add(it["title"])
             todo.append(it)
+    # v0.209 : titres graves d'abord. Une fiche grave non lue n'est pas envoyée en alerte (veille/triage.py, alertable)
+    from .press import classify as _classify
+    todo.sort(key=lambda it: int(_classify(it["title"])[1] or 0) < 3)
     todo = todo[: int(cfg["max_items_per_run"])]
     done, size = 0, int(cfg["batch_size"])
     batches = [todo[i:i + size] for i in range(0, len(todo), size)]

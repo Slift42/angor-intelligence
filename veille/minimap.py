@@ -1,5 +1,6 @@
 """Mini-carte des e-mails d'alerte (v0.165, demande de Stef du 21/12) : où se trouve l'événement et le rayon de l'alerte.
 
+v0.209 : la carte détaillée (rues, relief : veille/carte_mail.py) est essayée d'abord ; celle-ci est le secours.
 Image PNG dessinée par le robot, sans service de tuiles extérieur (rien n'est demandé à un tiers, aucune clé) :
 - fond : frontières simplifiées des pays (docs/data/countries.js, Natural Earth, domaine public), pays de l'événement teinté ;
 - v0.180 : noms des pays, villes, et vignette de situation (la zone vue de loin, avec le cadre de la carte) ;
@@ -15,6 +16,7 @@ import math
 from functools import lru_cache
 from io import BytesIO
 
+from . import fond_carte
 from .geo import ROOT, Countries
 
 W, H, SCALE = 560, 300, 2            # taille affichée dans l'e-mail ; dessin en ×2 pour les écrans haute densité
@@ -95,8 +97,16 @@ def render(e, lang="fr", site=None):
         lat, lon = float(e["lat"]), float(e["lon"])
     except (KeyError, TypeError, ValueError):
         return None
+    lang = lang if lang in TXT else "fr"
+    try:   # v0.209 : rues et relief ; sans fond détaillé, la carte dessinée ci-dessous
+        from . import carte_mail
+        full = carte_mail.event(e, lat, lon, lang, site)
+        if full:
+            return full
+    except Exception as exc:   # dit dans le journal de la collecte (fond_carte.summary)
+        fond_carte._STATE["error"] = f"{type(exc).__name__}: {exc}"[:120]
     try:
-        return _render(Image, ImageDraw, e, lat, lon, lang if lang in TXT else "fr", site)
+        return _render(Image, ImageDraw, e, lat, lon, lang, site)
     except Exception:          # une carte ratée ne doit jamais empêcher l'alerte de partir
         return None
 
@@ -144,7 +154,7 @@ def _references(dr, px, view, busy, lang, zone=(), n=9):
         drawn += 1
 
 
-def _inset(Image, ImageDraw, im, cx, cy, span, zone):
+def _inset(Image, ImageDraw, im, cx, cy, span, zone, at=None):
     """v0.180 : vignette de situation (haut droite) – la même zone vue de loin, avec le cadre de la carte principale."""
     S, iw, ih = SCALE, 176 * SCALE, 104 * SCALE
     far = min(max(span * 7, 1500.0), 6000.0)
@@ -165,7 +175,7 @@ def _inset(Image, ImageDraw, im, cx, cy, span, zone):
     a, b = max(span * ppk, 5 * S), max(span * H / W * ppk, 4 * S)
     dr.rectangle((iw / 2 - a, ih / 2 - b, iw / 2 + a, ih / 2 + b), outline=RED, width=2 * S)
     dr.rectangle((0, 0, iw - 1, ih - 1), outline=(120, 112, 96), width=S)
-    im.paste(pic, (W * S - iw - 8 * S, 8 * S))
+    im.paste(pic, at or (W * S - iw - 8 * S, 8 * S))
 
 
 def _render(Image, ImageDraw, e, lat, lon, lang, site):
@@ -293,8 +303,16 @@ def render_zone(r, lang="fr"):
         from PIL import Image, ImageDraw
     except ImportError:
         return None
+    lang = lang if lang in ZTXT else "fr"
     try:
-        return _render_zone(Image, ImageDraw, r, lang if lang in ZTXT else "fr")
+        from . import carte_mail
+        full = carte_mail.prealert(r, lang)
+        if full:
+            return full
+    except Exception as exc:   # dit dans le journal de la collecte (fond_carte.summary)
+        fond_carte._STATE["error"] = f"{type(exc).__name__}: {exc}"[:120]
+    try:
+        return _render_zone(Image, ImageDraw, r, lang)
     except Exception:
         return None
 

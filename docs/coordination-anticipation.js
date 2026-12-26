@@ -50,6 +50,8 @@
   const has = (txt, words) => { const t = norm(txt); return (words || []).some(w => { const r = wordRx(w); return !!r && r.test(t); }); };
   const ts = d => { const x = new Date(d).getTime(); return Number.isFinite(x) ? x : null; };
 
+  // v0.209 : étendue de l'incident (zone publiée par le service, ou rayon d'action modélisé), en km autour de son point
+  const reachKm = e => e.precision === 'country' ? 0 : Math.min(600, Math.round(+(e.zone || {}).km || (['official', 'zones', 'model'].includes((e.reach || {}).basis) ? +e.reach.km || 0 : 0)));
   const LOC = (s, l) => (globalThis.AngorLoc ? globalThis.AngorLoc(s, l) : s);   // v0.185 : traduction du robot (page seulement)
   /* ------------------------------------------------ 1. indices */
   function indices(input, now) {
@@ -60,6 +62,8 @@
     for (const e of D.events || []) {
       const at = ts(e.date); if (at == null) continue;
       const prevision = WARNING_SOURCES.includes(e.source) || (e.tags || []).includes('warning');
+      // v0.209 : un titre de presse que l'IA n'a pas encore lu et que personne ne recoupe ne fonde pas une pré-alerte
+      const tg = e.tags || []; if (tg.includes('press') && !tg.includes('ai') && !e.read && e.confidence !== 'high' && !(e.verified && e.verified.status !== 'false')) continue;
       // prévision : valable de 24 h avant à l'horizon ; fait : seulement les 24 dernières heures
       if (prevision ? at < now - 24 * H : at < now - 24 * H || at > now + H) continue;
       push({ origin: 'event', kind: prevision ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(e) : e.title_fr || e.title, source: e.source || 'Angor',
@@ -67,7 +71,7 @@
         outlets: [...new Set((e.sources || []).map(s => s.site || s.name).filter(Boolean))],
         label_fr: e.title_fr || null, label_en: e.title_en || null, strike: e.strike, url: e.url, summary: globalThis.AngorLang === 'en' ? e.summary_en || e.summary : e.summary_fr || e.summary,
         summary_fr: e.summary_fr || null, summary_en: e.summary_en || null,   // v0.185 : les deux langues suivent la preuve
-        lat: e.lat, lon: e.lon, precision: e.precision, admiralty: e.admiralty });   // v0.169 : position, pour la carte de la pré-alerte
+        lat: e.lat, lon: e.lon, precision: e.precision, admiralty: e.admiralty, reach: reachKm(e) });   // v0.169 : position, pour la carte de la pré-alerte
     }
     for (const n of D.news || []) {
       const at = ts(n.date); if (at == null || at < now - 36 * H) continue;
@@ -140,6 +144,7 @@
 
   /* ------------------------------------------------ 2. scénarios */
   // v0.180 : le mot du scénario trouvé dans le titre (pour dire pourquoi l'indice a été retenu)
+  const ABROAD_EVAC = ['aeroport', 'airport', 'vol', 'vols', 'flight', 'flights', 'ambassade', 'embassy', 'consulat', 'consulate', 'ressortissants', 'nationals', 'etrangers', 'foreigners', 'expatries', 'expatriates', 'touristes', 'tourists', 'voyageurs', 'travellers', 'travelers', 'airlift'];
   const matchedWord = (ind, x) => (ind.words || []).find(w => has(x.label, [w])) || null;
   function matches(ind, x, desks) {
     const src = ind.source || 'event';
@@ -151,6 +156,8 @@
     if (ind.max_severity && (x.severity || 0) > ind.max_severity) return false;   // « vigilance jaune » ≠ orange
     if (ind.strike && !String(x.strike || '').split('+').includes(ind.strike)) return false;   // v0.181 : grosse grève (veille/greves.py)
     if (ind.words && ind.words.length && !has(x.label, ind.words)) return false;
+    // v0.209 : « évacuation » d'un village inondé n'est ni un aéroport fermé, ni un rapatriement (Kulgam, 26/12)
+    if (ind.words && ind.words.includes('rapatriement') && !has(x.label, ind.words.filter(w => !/^[ée]vacuation$/i.test(w))) && !has(x.label, ABROAD_EVAC)) return false;
     if (ind.sources && ind.sources.length && !ind.sources.includes(x.source)) return false;
     if (src === 'kpi' && ind.desk) { const d = (desks || []).find(z => z.id === x.desk); if (!d || d.code !== ind.desk) return false; }
     return true;
@@ -162,6 +169,12 @@
         - deux indices localisés vont ensemble s'ils sont à moins de ZONE_KM l'un de l'autre (frontière comprise) ;
         - un indice connu au pays près (agenda, actualité, chaîne) vaut pour tout ce pays ;
         - un indice interne (signal, KPI d'un plateau) n'a pas de lieu : il s'ajoute à chaque zone.
+     v0.209 (question de Stef du 26/12) : une attaque à Dhanbad et une évacuation au Cachemire, à 1 560 km, formaient une
+     pré-alerte « Inde », parce qu'un article sans position valait pour tout le pays. Désormais :
+        - la distance se mesure du bord des zones (vigilance dessinée, rayon d'action), avec une limite par scénario (NEAR_KM) ;
+        - un fait au lieu imprécis ne compte plus pour tout un pays, sauf petit pays (moins de 450 km) ou fait national par
+          nature : agenda, grève nationale, panne d'internet du pays, « dans tout le pays » ;
+        - sinon il reste visible, à force réduite (0,6), et ne peut mener qu'à « à surveiller ».
      B. FORCE DE L'INDICE. Le poids du scénario est multiplié par une force de 0,3 à 1,3 : fiabilité de la source et
         crédibilité (cotation de l'Amirauté), gravité, nombre d'incidents (ou de médias différents pour l'actualité).
         Un seul indicateur, même très fort, ne déclenche jamais seul un scénario qui en demande plusieurs. */
@@ -221,16 +234,29 @@
     const out = new Map();
     for (const x of found) {
       if (placeless(x)) continue;
-      if (precise(x)) { const k = Math.round(x.lat * 2) + '|' + Math.round(x.lon * 2) + '|' + x.country; if (!out.has(k)) out.set(k, { lat: x.lat, lon: x.lon, country: x.country || null }); }
+      if (precise(x)) { const k = Math.round(x.lat * 2) + '|' + Math.round(x.lon * 2) + '|' + x.country; if (!out.has(k)) out.set(k, { lat: x.lat, lon: x.lon, country: x.country || null, reach: x.reach || 0 }); }
       else out.set('c|' + (x.country || ''), { country: x.country || null });
     }
     return out.size ? [...out.values()] : [{ country: null, internal: true }];
   }
-  function inZone(z, x) {
+  const NEAR_KM = { DEMO_ROUTES: 100, GREVE_EMEUTES: 100, DEMO_COUPURE: 150, DEMO_EVAC: 150, DEPARTS: 150 }, NEAR = 200, EDGE = 100;
+  const SMALL = new Set('AD AG AI AL AM AS AW AX BA BB BE BH BI BL BM BN BS BT BZ CH CK CV CW CY DJ DK DM EE FK FM FO GD GG GM GQ GS GU GW HK HM HT IL IM IO JE JM KM KN KW KY LB LC LI LS LU MC MD ME MF MH MK MO MP MS MT MU MV NC NF NL NR NU PF PM PN PR PS PW QA RW SC SG SH SI SM ST SV SX SZ TC TF TL TO TT TV TW VA VC VG VI WF WS XK'.split(' '));
+  const NATIONAL = /\b(nationwide|countrywide|across the country|national(?:e|ly)?|dans tout le pays|tout le territoire|state of emergency|etat d'urgence|martial law|loi martiale|coup d'etat|coup attempt|(?:\d+|several|plusieurs) (?:regions?|provinces?|states|oblasts?|departements?))\b/;
+  // vigilance et annonce de la même intempérie, dans un pays où travaillent les équipes : deux lectures d'un même risque, pas deux
+  // faits éloignés ; on y prévient tôt (décision du 25/12)
+  const WEATHER = ['TEMPETE', 'CRUE', 'FROID', 'CHALEUR'];
+  const national = (x, p) => x.origin === 'calendar' || x.origin === 'chain' || !!x.strike || x.source === 'IODA' || (p || {}).effect === 'capacite'
+    || SMALL.has(x.country) || (WEATHER.includes((p || {}).code) && ((p || {}).home || new Set(['FR'])).has(x.country)) || (!x.place && NATIONAL.test(norm(x.label)));
+  // distance d'un indice à la zone, de bord à bord (0 = dedans) ; une chaîne vaut par son point le plus proche
+  const apart = (z, x) => Math.max(0, Math.min(...(x.pts && x.pts.length ? x.pts : [x]).map(p => km(z, p))) - (x.reach || 0) - (z.reach || 0));
+  function inZone(z, x, p) {
     if (placeless(x)) return true;
-    if (precise(x)) return z.lat != null && km(z, x) <= ZONE_KM;
-    return !z.internal && (x.country || null) === z.country;
+    if (precise(x)) return z.lat != null && apart(z, x) <= (x.reach || z.reach ? Math.min(EDGE, near(p)) : near(p));
+    return !z.internal && (x.country || null) === z.country && national(x, p);
   }
+  const near = p => isComposed(p || {}) ? ZONE_KM : NEAR_KM[(p || {}).code] || NEAR;
+  // même pays, sans qu'on sache où : indice à force réduite, qui ne déclenche rien
+  const sameCountry = (z, x) => !placeless(x) && !precise(x) && !z.internal && (x.country || null) === z.country;
   /* v0.173 : la zone « o » (déjà annoncée) couvre-t-elle la zone « z » ?
      - à moins de ZONE_KM l'une de l'autre : oui (l'Île-de-France couvre la Picardie, pas Bordeaux) ;
      - l'une des deux n'est connue qu'au pays près : oui si c'est le même pays ; sans lieu du tout : oui ;
@@ -267,14 +293,15 @@
     const pool = (base ? all.filter(x => placeless(x) || base.has(x.country)).map(x => Object.assign({}, x, { scope: 'watch' })) : all)
       .filter(x => !only || placeless(x) || only.has(x.country))   // v0.194 : zones du scénario
       .filter(x => x.kind === 'fait' ? x.at >= now - 24 * H : x.at <= now + win && x.at >= now - 24 * H);
+    const P = Object.assign({}, pattern, { home });   // pour les règles de lieu
     const found = (pattern.indicators || []).map(ind => pool.filter(x => matches(ind, x, opts.desks)));
     const score = z => {
       const hits = [], thr = Math.max(asked, floorOf(pattern.code, z.country, home));
       found.forEach((m, i) => {
-        const items = m.filter(x => inZone(z, x)); if (!items.length) return;
-        const ind = pattern.indicators[i], weight = +ind.weight || 1, force = strength(ind, items);
+        const here = m.filter(x => inZone(z, x, P)), loose = !here.length, items = loose ? m.filter(x => sameCountry(z, x)) : here; if (!items.length) return;
+        const ind = pattern.indicators[i], weight = +ind.weight || 1, force = strength(ind, items) * (loose ? 0.6 : 1);
         items.sort((a, b) => quality(ind, b) - quality(ind, a) || (b.severity || 0) - (a.severity || 0) || a.at - b.at);
-        hits.push({ i, label: ind.label, weight, force: Math.round(force * 100) / 100, points: Math.round(weight * force * 10) / 10, n: items.length,
+        hits.push({ i, label: ind.label, weight, force: Math.round(force * 100) / 100, points: Math.round(weight * force * 10) / 10, n: items.length, ...(loose ? { loose: true } : {}),
           items: items.slice(0, 5), more: Math.max(0, items.length - 5), all: items });
       });
       // v0.192 : chaque indice doit reposer sur un fait qui lui est propre (couplage : les plus forts d'abord). Un indice qui ne fait
@@ -286,11 +313,13 @@
         for (const h of hits.slice().sort((a, b) => b.points - a.points)) if (!claim(h, new Set())) hits.splice(hits.indexOf(h), 1);
       }
       hits.forEach(h => { delete h.all; });
-      const s = Math.round(hits.reduce((a, h) => a + h.points, 0) * 10) / 10;
-      const enough = s >= thr && (hits.length > 1 && independent(found.map(m => m.filter(x => inZone(z, x))).filter(m => m.length))) || (hits.length === 1 && hits[0].weight >= thr);
+      const total = hs => Math.round(hs.reduce((a, h) => a + h.points, 0) * 10) / 10, firm = hits.filter(h => !h.loose);
+      const enough = total(firm) >= thr && (firm.length > 1 && independent(found.map(m => m.filter(x => inZone(z, x, P))).filter(m => m.length))) || (firm.length === 1 && firm[0].weight >= thr);
+      if (enough) hits.splice(0, hits.length, ...firm);   // les indices au lieu imprécis n'entrent pas dans une pré-alerte
+      const s = total(hits);
       // tient-elle par des indices localisés (au moins deux, ou le seul qu'elle ait) ?
-      const near = found.filter(m => m.some(x => !placeless(x) && precise(x) && inZone(z, x))).length;
-      return { country: z.country, lat: z.lat, lon: z.lon, local: near >= Math.min(2, hits.length), score: s, threshold: thr, level: s >= thr && enough ? 'alert' : s >= thr / 2 ? 'watch' : 'calm', hits };
+      const placed = found.filter(m => m.some(x => !placeless(x) && precise(x) && inZone(z, x, P))).length;
+      return { country: z.country, lat: z.lat, lon: z.lon, local: placed >= Math.min(2, hits.length), score: s, threshold: thr, level: s >= thr && enough ? 'alert' : s >= thr / 2 ? 'watch' : 'calm', hits };
     };
     const rank = { alert: 2, watch: 1, calm: 0 };
     const cand = anchors(found.flat()).map(score).sort((a, b) => rank[b.level] - rank[a.level] || b.score - a.score || b.hits.reduce((n, h) => n + h.n, 0) - a.hits.reduce((n, h) => n + h.n, 0));
@@ -585,7 +614,7 @@
       effect: p.effect || 'demande' }));
   }
 
-  root.AngorAnticipation = { stageOf, frRegion, frRegions, covered, replay, indices, evaluate, matchedWord, strength, ZONE_KM, covers, openAreas, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
+  root.AngorAnticipation = { stageOf, frRegion, frRegions, covered, replay, indices, evaluate, matchedWord, strength, ZONE_KM, NEAR_KM, NEAR, apart, reachKm, covers, openAreas, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
     isComposed, CHAINS_FR, CHAIN_FAMILIES, mergeLearned, measuredSamples, recalage, RECAL_MIN, patternRisks, ANGOR_RISKS: ANGOR };
   if (typeof module !== 'undefined') module.exports = root.AngorAnticipation;
 })(typeof window !== 'undefined' ? window : globalThis);
