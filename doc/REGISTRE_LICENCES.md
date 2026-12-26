@@ -2,7 +2,7 @@
 
 Fichier régénéré par `python -m veille.licences` ; ne pas le modifier à la main. Décisions et services : `config/licences.json`. Aide à la décision, pas un avis juridique.
 
-- Sources actives : oui : 30 · à demander : 189 · non : 1
+- Sources actives : oui : 30 · à demander : 190 · non : 1
 - Services : oui : 12 · à demander : 4 · non : 1
 
 Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coupe rien ; `true` coupe les sources « non » ; `"strict"` coupe aussi les « à demander ».
@@ -68,6 +68,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **à demander** | Cameroon News Agency | Titre + lien + chapeau du flux public (Cameroon News Agency, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Catholic Radio Network (Soudan du Sud) | Titre + lien + chapeau du flux public (Catholic Radio Network, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Channels TV (Nigeria) | Titre + lien + chapeau du flux public (Channels Television, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
+| **à demander** | Croix-Rouge / Croissant-Rouge – rapports de terrain chiffrés (IFRC GO) | API publique de l'IFRC ; textes protégés (tous droits réservés) : seuls les chiffres, dates et lieux sont repris, avec le lien ; aucun texte ni contact | licence non renseignée ou non reconnue |  |
 | **à demander** | DNA – Dernières Nouvelles d'Alsace | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | DVB – Democratic Voice of Burma (EN) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Daily Express (Pakistan, ourdou) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
@@ -231,7 +232,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **oui** | CISA – vulnérabilités exploitées (KEV) | Domaine public (CISA) | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | Canada | Licence du gouvernement ouvert | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | Centre canadien pour la cybersécurité – alertes | Licence du gouvernement ouvert – Canada | licence ouverte ou domaine public (attribution à respecter) |  |
-| **oui** | Copernicus EMS – cartographie d'urgence | Copernicus – citer la source | politique de données Copernicus : accès libre, complet et gratuit, y compris commercial, avec attribution |  |
+| **oui** | Copernicus EMS – cartographie d'urgence par satellite | Copernicus – citer la source : « © European Union, Copernicus Emergency Management Service » (réutilisation libre, conditions lues le 26/12/2026) | politique de données Copernicus : accès libre, complet et gratuit, y compris commercial, avec attribution |  |
 | **oui** | Département d'État US – communiqués | Domaine public | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | EMSC – séismes (Centre sismologique euro-méditerranéen) | CC BY 4.0 – citer l'EMSC | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | FAA – interdictions et avis de vol (zones de conflit, États-Unis) | Domaine public (gouvernement des États-Unis, Federal Aviation Administration) | licence ouverte ou domaine public (attribution à respecter) |  |

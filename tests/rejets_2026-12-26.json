@@ -1,0 +1,366 @@
+[
+ {
+  "titre": "לבנון: התחדשו העימותים סמוך למטה הממשלה בביירות, ירי נשמע במקום",
+  "titre_en": "Lebanon: Clashes resume near government headquarters in Beirut, gunfire heard",
+  "categorie": "armed_conflict",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "الكويت تدين الهجوم على أراضيها وكتائب حزب الله العراقية تتبناه | التلفزيون العربي",
+  "titre_en": "Kuwait condemns attack on its territory, Iraqi Kataib Hezbollah claims it",
+  "categorie": "armed_conflict",
+  "garder": 0,
+  "ia": 1
+ },
+ {
+  "titre": "Φονικό περιστατικό με πυροβολισμούς στο Παρίσι: Ένας νεκρός και ένας τραυματίας σε κρίσιμη κατάσταση, αναζητείται ο δράστης",
+  "titre_en": "Deadly shooting in Paris: one dead and one critically injured, gunman sought",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Oïcha : au moins quatre enfants enlevés en deux semaines, Afrika Amani alerte sur l’insécurité grandissante",
+  "titre_en": "Oicha: at least four children abducted in two weeks",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Síria: Explosão provoca três mortos e sete feridos em Damasco",
+  "titre_en": "Syria: Explosion leaves three dead and seven injured in Damascus",
+  "categorie": "attack",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "A Russian veteran of the war in Ukraine is in custody after holding a woman and three children hostage for nearly three days in the Samara region.",
+  "titre_en": "",
+  "categorie": "crime",
+  "garder": 0,
+  "ia": 1
+ },
+ {
+  "titre": "South African police hunt killers of Zimbabwean activist Benson Matinyarare found shot dead near Pretoria",
+  "titre_en": "",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Pakistan Funeral Blast Kills 13, Injures Dozens in Khyber",
+  "titre_en": "",
+  "categorie": "terrorism",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Explosión en funeral en Pakistán causa 27 muertes",
+  "titre_en": "Explosion at funeral in Pakistan kills 27",
+  "categorie": "terrorism",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "14 killed, 32 injured in explosion during funeral prayers in KP",
+  "titre_en": "",
+  "categorie": "terrorism",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Burkina Faso: un influent pasteur enlevé par des «hommes armés» à Ouagadougou, selon sa communauté",
+  "titre_en": "Burkina Faso: influential pastor abducted by armed men in Ouagadougou",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "إدانات عربية ودولية واسعة للهجوم الحوثي على مطار الملك خالد الدولي بالرياض",
+  "titre_en": "Widespread Arab and international condemnation of Houthi attack on Riyadh airport",
+  "categorie": "armed_conflict",
+  "garder": 0,
+  "ia": 1
+ },
+ {
+  "titre": "Uber driver attacked, robbed at knifepoint by three passengers in Ongata Rongai",
+  "titre_en": "",
+  "categorie": "crime",
+  "garder": 0,
+  "ia": 1
+ },
+ {
+  "titre": "Zaporizhzhia sotto attacco un'ora prima del cessate il fuoco natalizio con la Russia",
+  "titre_en": "Zaporizhzhia under attack an hour before Christmas ceasefire with Russia",
+  "categorie": "armed_conflict",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "بعد استهداف الجيش السوداني مدينتي نيالا وزالنجي مسيرات عسكرية تضرب غبيش وابو كارنكا والقلابات",
+  "titre_en": "Military drones strike Ghubaysh, Abu Karinka and Gallabat after Sudanese army targets Nyala and Zalingei",
+  "categorie": "armed_conflict",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "بیانیه‌ی هند درباره‌ی حمله‌ی هوایی پاکستان به پکتیکا واکنش تند اسلام‌آباد را برانگیخت",
+  "titre_en": "India's statement on Pakistan's airstrike in Paktika draws sharp reaction from Islamabad",
+  "categorie": "armed_conflict",
+  "garder": 0,
+  "ia": 1
+ },
+ {
+  "titre": "استهداف منطقة اديكونق بطائرات مسيرة بغرب دارفور",
+  "titre_en": "Adikong area targeted by drones in West Darfur",
+  "categorie": "armed_conflict",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Të shtëna me armë zjarri në Velipojë, plagoset një 36-vjeçar! Në kërkim autori",
+  "titre_en": "Gunfire in Velipoja, 36-year-old wounded, suspect sought",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Tragedia en Punta del Este: un muerto y dos heridos en una balacera en la rambla",
+  "titre_en": "Tragedy in Punta del Este: one dead and two injured in shootout on the seafront",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "நெல்லை வந்த எக்ஸ்பிரஸ் ரெயிலில் டிக்கெட் பரிசோதகர் மீது தாக்குதல்",
+  "titre_en": "Ticket inspector assaulted on express train to Nellai",
+  "categorie": "crime",
+  "garder": 0,
+  "ia": 1
+ },
+ {
+  "titre": "Στο νοσοκομείο 20χρονος μετά από άγρια επίθεση στη Θεσσαλονίκη",
+  "titre_en": "20-year-old hospitalised after brutal assault in Thessaloniki",
+  "categorie": "crime",
+  "garder": 0,
+  "ia": 1
+ },
+ {
+  "titre": "PNC captura a dos presuntos integrantes de la Mara Salvatrucha tras ataque armado contra radiopatrulla en zona 18",
+  "titre_en": "PNC arrests two suspected MS-13 members after armed attack on patrol car in zone 18",
+  "categorie": "crime",
+  "garder": 0,
+  "ia": 1
+ },
+ {
+  "titre": "اختطاف ثلاثة أشخاص بينهم قاصر.. توغلات إسرائيلية جديدة في القنيطرة ودرعا",
+  "titre_en": "Three people including a minor abducted in new Israeli incursions in Quneitra and Daraa",
+  "categorie": "armed_conflict",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "مواطنو الدمازين يؤكدون استقرار الأوضاع الأمنية رغم استهداف الأعيان المدنية",
+  "titre_en": "Damazin residents confirm stable security situation despite targeting of civilian objects",
+  "categorie": "armed_conflict",
+  "garder": 0,
+  "ia": 1
+ },
+ {
+  "titre": "Ataque armado deja dos muertos en San Lorenzo, Valle",
+  "titre_en": "Armed attack leaves two dead in San Lorenzo, Valle",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Asesinan a Santos Nava, padre del presidente municipal de Cerro de San Pedro, San Luis Potosí",
+  "titre_en": "Father of the mayor of Cerro de San Pedro, San Luis Potosi, assassinated",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Mazatlán registra jornada violenta en Nochebuena; asesinan a una mujer, hieren a tres y balean un autobús",
+  "titre_en": "Mazatlan sees violent Christmas Eve: woman killed, three wounded and bus shot at",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "مقتل اثنين من العسكريين في هجوم بمسيّرة على الدمازين - Dabanga Radio TV Online",
+  "titre_en": "Two soldiers killed in drone attack on Damazin",
+  "categorie": "armed_conflict",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Avcılar'da döviz bürosuna silahlı saldırı! Motosikletli şüpheliler kurşun yağdırdı",
+  "titre_en": "Armed attack on currency exchange in Avcilar: motorcycle gunmen spray bullets",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "شهيدان إثر استهدافين للاحتلال الإسرائيلي في خان يونس ورفح بغزة",
+  "titre_en": "Two killed in Israeli strikes in Khan Younis and Rafah, Gaza",
+  "categorie": "armed_conflict",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "مقتل شخص في هجوم روسي على زابوروجيا الأوكرانية",
+  "titre_en": "One person killed in Russian attack on Zaporizhzhia, Ukraine",
+  "categorie": "armed_conflict",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "14 Killed in deadly clashes between Warrap and Lakes communities",
+  "titre_en": "",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Dois jovens são mortos em ataque a tiros na frente de distribuidora de bebidas em Vila Velha",
+  "titre_en": "Two young men killed in shooting outside liquor store in Vila Velha",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "ساہیوال: ویٹرنری ڈاکٹر ہنی ٹریپ کے ذریعے اغوا، خاتون سے نازیبا حرکات کروا کر برہنہ ویڈیو بنالی گئی",
+  "titre_en": "Sahiwal: Veterinary doctor lured by honey trap, filmed naked",
+  "categorie": "crime",
+  "garder": 0,
+  "ia": 1
+ },
+ {
+  "titre": "Protest in Cross River as 19 die in APC rice sharing stampede [VIDEO]",
+  "titre_en": "",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Quebec medical billing website still shut down a week after cyberattack",
+  "titre_en": "",
+  "categorie": "attack",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "City of Sault Ste. Marie isolates server after cyberattack",
+  "titre_en": "",
+  "categorie": "attack",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "مقتل (16) مدنياً في هجوم بطائرة مسيّرة على شمال دارفور",
+  "titre_en": "16 civilians killed in drone attack on North Darfur",
+  "categorie": "armed_conflict",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Asesinan a Iván Espinoza, propietario del restaurante Shirami en Ensenada",
+  "titre_en": "Owner of Shirami restaurant murdered in Ensenada",
+  "categorie": "crime",
+  "garder": 0,
+  "ia": 1
+ },
+ {
+  "titre": "«القوات المسلحة اليمنية»: استهداف عناصر وآليات ومنظومات صواريخ موجهة شرقي الحزم بالجوف",
+  "titre_en": "Yemeni Armed Forces: fighters, vehicles and guided missile systems targeted east of Al-Hazm in Al-Jawf",
+  "categorie": "armed_conflict",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Mali : un directeur d'école enlevé dans la zone de Bourem",
+  "titre_en": "Mali: school principal abducted in Bourem area",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Brookings: Hormuz security cannot be restored without Iranian consent",
+  "titre_en": "",
+  "categorie": "unrest",
+  "garder": 0,
+  "ia": 0
+ },
+ {
+  "titre": "3 Years On, Russian Journalist Nika Novak Faces New Pressure In Prison",
+  "titre_en": "",
+  "categorie": "unrest",
+  "garder": 0,
+  "ia": 0
+ },
+ {
+  "titre": "Why Sheikh Hasinas planned return to Bangladesh is contentious",
+  "titre_en": "",
+  "categorie": "unrest",
+  "garder": 0,
+  "ia": 0
+ },
+ {
+  "titre": "Tough economy, rains dampen Christmas celebrations in Nairobi",
+  "titre_en": "",
+  "categorie": "unrest",
+  "garder": 0,
+  "ia": 0
+ },
+ {
+  "titre": "影／闖民宅搶到「假金項鍊」的持刀男 涉偷電纜、香油錢遭收押",
+  "titre_en": "Knife-wielding man who broke into home and took fake gold necklace detained",
+  "categorie": "crime",
+  "garder": 0,
+  "ia": 1
+ },
+ {
+  "titre": "Un automobiliste force un barrage après une course-poursuite à Grenoble, des policiers ouvrent le feu en centre-ville, plusieurs blessés",
+  "titre_en": "Driver rams roadblock in Grenoble, police open fire in city centre, several injured",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Sachsen: Zehn Verletzte bei Explosion in Wohnhaus",
+  "titre_en": "Saxony: ten injured in explosion in residential building",
+  "categorie": "attack",
+  "garder": 0,
+  "ia": 1
+ },
+ {
+  "titre": "Localizan sin vida a hombre en el volcán de Pacaya; residía en Estados Unidos",
+  "titre_en": "Man found dead on Pacaya volcano",
+  "categorie": "crime",
+  "garder": 0,
+  "ia": 1
+ },
+ {
+  "titre": "Caos no cartão-postal: guerra entre facções no Leme tem invasão por área militar na Urca, tiroteio e medo",
+  "titre_en": "Gang war in Leme brings shootout and fear",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Tiroteio assusta moradores de bairro vizinho ao da chacina com faccionados em Salvador; PM confirma ligação entre casos",
+  "titre_en": "Shootout frightens residents of neighbourhood in Salvador",
+  "categorie": "crime",
+  "garder": 1,
+  "ia": 1
+ },
+ {
+  "titre": "Suspect in funeral home shooting identified",
+  "titre_en": "",
+  "categorie": "crime",
+  "garder": 0,
+  "ia": 1
+ }
+]

@@ -21,6 +21,7 @@ affichés dans « État des sources » pour la relecture : un faux rejet se rét
 """
 import hashlib
 import json
+import re
 from datetime import timedelta
 from pathlib import Path
 
@@ -73,6 +74,30 @@ def sanity(e, now):
     return None
 
 
+# v0.203 : motifs qui disent seulement « je n'ai pas trouvé le mot attendu ». Ils ne valent rien dans une langue que les mots-clés
+# lisent mal ; les autres motifs (procès, sport, prévision…) reposent sur un mot trouvé et ne sont jamais revus.
+ABSENCE = {"analyse (pas d'incident)", "fait divers", "hors sujet", "accident", "fait divers local", "suites judiciaires ou hommage"}
+
+
+# commentaire d'un fait déjà connu : sa traduction contient les mots du fait, mais n'en rapporte pas un nouveau
+_COMMENT_RE = re.compile(r"\b(?:statements?|reactions?|reacts|condemn\w*|denounc\w*|denies|residents confirm|security situation|"
+                         r"(?:attend|attended|hold|held) (?:the )?funerals?|funerals? (?:of|for|held))\b", re.I)
+
+
+SECOND = "relu dans sa traduction"
+
+
+def second_look(e):
+    """Rejet « par absence de mot » d'un titre que l'IA a lu et jugé physique : les mêmes règles relisent sa traduction anglaise.
+    Deux lectures doivent s'accorder (l'IA ET les règles) ; l'IA seule ne suffit pas à faire entrer une fiche."""
+    en = (e.get("title_en") or "").strip()
+    if not ("ai" in (e.get("tags") or []) and e.get("physical") is True and en) or press.norm(en) == press.norm(e["title"]):
+        return False
+    if _COMMENT_RE.search(en):
+        return False
+    return not press.not_incident(en, e["category"]) and not press.context(en, e["category"])
+
+
 def verdict(e, now, verified=None):
     """(statut, motif) d'un événement, selon les règles du moment et les décisions de l'analyste."""
     v = (verified or {}).get(e["id"])
@@ -85,8 +110,11 @@ def verdict(e, now, verified=None):
         return "invalid", bad
     tags = e.get("tags") or []
     if "press" in tags:
-        if press.not_incident(e["title"], e["category"]):
-            return "noise", press.not_incident(e["title"], e["category"])
+        why = press.not_incident(e["title"], e["category"])
+        if why and not (why in ABSENCE and second_look(e)):
+            return "noise", why
+        if why:
+            return "ok", SECOND
         if "ai" in tags and e.get("physical") is True:   # l'IA a lu le titre : fait physique confirmé
             return "ok", None
         if "ai" in tags and e.get("physical") is False:
@@ -109,7 +137,7 @@ def verdict(e, now, verified=None):
 
 
 def _signature(e):
-    keys = ("title", "category", "headline", "headline_failed", "physical", "tags", "source")
+    keys = ("title", "category", "headline", "headline_failed", "physical", "tags", "source", "title_en")
     return RULES + hashlib.sha1(json.dumps([e.get(k) for k in keys], ensure_ascii=False, default=str).encode()).hexdigest()[:12]
 
 
@@ -160,6 +188,7 @@ def journal(store, now, new_counts, all_counts, all_events, alarm_list):
     runs.append({"date": now.replace(microsecond=0).isoformat(), "new": new_counts, "all": all_counts,
                  **({"alarms": alarm_list} if alarm_list else {})})
     del runs[:-JOURNAL_RUNS]
+    j["second"] = sum(1 for e in all_events if (e.get("triage") or {}).get("reason") == SECOND)
     refused = [e for e in all_events if (e.get("triage") or {}).get("status") not in (ON_MAP, "pending")]
     refused.sort(key=lambda e: (e["triage"].get("since", ""), e.get("date", "")), reverse=True)
     j["recent"] = [{"id": e["id"], "source": e.get("source"), "category": e.get("category"), "country": e.get("country"),
@@ -181,5 +210,5 @@ def payload(store):
     for r in day:
         for k, n in (r.get("new") or {}).items():
             new_day[k] = new_day.get(k, 0) + n
-    return {"last": last, "today": new_day, "recent": j.get("recent", [])[:80],
+    return {"last": last, "today": new_day, "recent": j.get("recent", [])[:80], "second": j.get("second", 0),
             "alarms": [a for r in runs[-6:] for a in r.get("alarms", [])]}

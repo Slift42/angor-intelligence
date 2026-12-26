@@ -333,6 +333,18 @@
    "url": "https://portal.inmet.gov.br"
   },
   {
+   "nom": "Copernicus Emergency Management Service",
+   "licence": "Politique de données Copernicus (réutilisation libre, mention obligatoire)",
+   "mention": "© European Union, Copernicus Emergency Management Service",
+   "url": "https://mapping.emergency.copernicus.eu/terms-and-conditions/"
+  },
+  {
+   "nom": "IFRC GO (Croix-Rouge et Croissant-Rouge)",
+   "licence": "API publique ; textes protégés, seuls les chiffres et les dates sont repris",
+   "mention": "Bilans chiffrés des rapports de terrain : Fédération internationale des Sociétés de la Croix-Rouge et du Croissant-Rouge (IFRC GO)",
+   "url": "https://go.ifrc.org"
+  },
+  {
    "nom": "HKCERT",
    "licence": "DATA.GOV.HK – conditions d'utilisation (réutilisation libre)",
    "mention": "Bulletins de sécurité : Hong Kong Computer Emergency Response Team Coordination Centre (HKCERT), via DATA.GOV.HK",

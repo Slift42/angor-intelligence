@@ -615,6 +615,7 @@
   const SORTS = {
     date: (a, b) => b._t - a._t || b.severity - a.severity,
     severity: (a, b) => b.severity - a.severity || b._t - a._t,
+    toll: (a, b) => (((b.toll || {}).dead || 0) - ((a.toll || {}).dead || 0)) || (((b.toll || {}).injured || 0) - ((a.toll || {}).injured || 0)) || b._t - a._t,   // v0.203
     relevance: (a, b) => nearBand(a) - nearBand(b) || b.severity - a.severity || b._t - a._t,
   };
   const sorted = list => list.slice().sort(SORTS[state.sort] || SORTS.date);
@@ -1234,7 +1235,7 @@
     return `<li class="alert${e._false ? ' is-false' : ''}" data-id="${esc(e.id)}"><span class="stripe" style="background:${sevColor(e.severity)}"></span>
       <span class="ico" style="background:${sevColor(e.severity)}">${icon(cat(e.category).icon)}</span>
       <div><div class="t">${ttl(e)}</div>${n ? `<div class="why near">${icon('map-pin', 13)}<span>${esc(t('br_near', Math.round(n.d), n.site.name || ''))}</span></div>` : ''}
-        <div class="m"><span>${esc(catLabel(e.category))}</span><span>${esc(place)}</span><span>${esc(when(e))}</span><span class="rel">${e.verified && e.verified.status !== 'false' ? verBadge(e) : admBadge(e)}</span></div></div></li>`;
+        <div class="m">${(x => x ? `<span class="toll-chip">${esc(x)}</span>` : '')(AngorFacts.chip(e, state.lang === 'en'))}<span>${esc(catLabel(e.category))}</span><span>${esc(place)}</span><span>${esc(when(e))}</span><span class="rel">${e.verified && e.verified.status !== 'false' ? verBadge(e) : admBadge(e)}</span></div></div></li>`;
   }
   function renderBrief() {
     const el = $('#brief'); if (!el) return;
@@ -1442,7 +1443,7 @@
         <span class="ico" style="background:${sevColor(e.severity)}">${icon(cat(e.category).icon)}</span>
         <div><div class="t">${ttl(e)}</div>
           ${why ? `<div class="why ${why.cls}">${icon(why.icon, 13)}<span>${esc(why.text)}</span></div>` : ''}
-          <div class="m"><span>${esc(catLabel(e.category))}</span><span>${esc(place)}</span><span>${esc(when(e))}</span><span class="rel">${e.verified && e.verified.status !== 'false' ? verBadge(e) : admBadge(e)}</span></div></div></li>`;
+          <div class="m">${(x => x ? `<span class="toll-chip">${esc(x)}</span>` : '')(AngorFacts.chip(e, state.lang === 'en'))}<span>${esc(catLabel(e.category))}</span><span>${esc(place)}</span><span>${esc(when(e))}</span><span class="rel">${e.verified && e.verified.status !== 'false' ? verBadge(e) : admBadge(e)}</span></div></div></li>`;
   }
   function sitLine(g) {
     const places = [...new Set(g.items.map(e => loc(e.place) || countryName(e.country)).filter(Boolean))];
@@ -1675,6 +1676,8 @@
         ${(src => TR.enabled && !trSupported() && !(state.lang === 'fr' ? e.title_fr : e.title_en) && (src ? src !== state.lang : (e.tags || []).includes('press'))
           ? `<a class="tr-link" href="${esc(googleTr(e.title))}" target="_blank" rel="noopener">${icon('languages', 13)} ${esc(t('tr_google'))} ↗</a>` : '')(srcLangOf(e))}
         <div class="d-sum"><p class="d-desc">${sum.kind === 'source' ? trHtml(sum.text, srcLangOf(e)) : esc(sum.text)}</p><span class="d-sum-kind">${esc(t('sum_' + sum.kind))}</span></div>
+        ${AngorFacts.html(e, { ago: ago(e.date), when: lateRep(e) ? dayShort(e.date) : fmtDate(e.date), place: (e.place || countryName(e.country) || t('at_sea')).split(' (')[0].slice(0, 70), prec: t('prec')[e.precision] || e.precision,
+          adm: e.admiralty, admText: e.admiralty ? admText(e.admiralty) : '', indep: (e.corroboration || {}).independent || 0 }, state.lang === 'en')}
         <div class="d-source">${icon('newspaper', 14)}<span><strong>${t('source_lbl')} :</strong> ${esc(sourceLabel(e))}</span></div>
         ${isAuto(e) ? `<div class="notice">${t('auto_notice')}</div>` : ''}
         ${(e.tags || []).includes('multi-source') ? `<div class="notice" style="border-style:solid">✓ ${t('multi_source')}</div>` : ''}
@@ -1686,20 +1689,21 @@
       ${ACC.profile && ACC.profile.role === 'admin' && ACC.profile.status === 'approved' ? `<div class="d-sec"><a class="btn" href="admin.html?tab=checks&check_title=${encodeURIComponent(e.title.slice(0, 110))}&lat=${e.lat}&lon=${e.lon}&place=${encodeURIComponent((e.place || '').split(',')[0])}&iso=${e.country || ''}&event=${encodeURIComponent(e.id)}">${icon('shield', 15)}${esc(t('sc_launch'))}</a></div>` : ''}
       ${state.analyst ? analystPanel(e) : ''}
       <div class="d-sec"><dl class="kv">
+        <dt>${t('country')}</dt><dd>${e.country ? `<a href="#" data-country="${e.country}">${esc(countryName(e.country))}</a>${r ? ` <span class="pill" style="background:${riskColor(r.level)}">${r.level} · ${esc(riskLabel(r.level))}</span>` : ''}` : esc(t('at_sea'))}</dd>
+        ${e.reach ? `<dt>${t('reach_l')}</dt><dd>${esc(AngorReach.text(e, state.lang === 'en'))} <a href="methode-rayon.html?lang=${state.lang}" target="_blank" rel="noopener" title="${esc(t('reach_l'))}">?</a></dd>` : ''}
+        ${e.reach_check ? `<dt>${t('reach_c')}</dt><dd>${esc(AngorReach.check(e, state.lang === 'en'))}</dd>` : ''}
+        ${corroLine(e)}</dl>
+      <details class="d-more"${state.moreOpen ? ' open' : ''}><summary>${esc(t('d_more'))}</summary><dl class="kv">
         <dt>${t('date')}</dt><dd>${lateRep(e) ? esc(dayShort(e.date)) : `${esc(fmtDate(e.date))} <span style="color:var(--muted)">(${esc(ago(e.date))})</span><br><span class="mono">${esc(fmtUTC(e.date))}</span>`}</dd>
         ${lateRep(e) ? `<dt>${t('reported_l')}</dt><dd>${esc(fmtDate(e.reported))} <span style="color:var(--muted)">(${esc(ago(e.reported))})</span></dd>` : ''}
         ${e.dating && (e.dating.basis !== 'article' || e.dating.check || e.dating.late) ? `<dt>${t('dating')}</dt><dd>${esc((t('dating_b') || {})[e.dating.basis] || e.dating.basis)}${e.dating.evidence ? ` <span class="mono">« ${esc(e.dating.evidence)} »</span>` : ''}${e.dating.check ? `<br><span class="muted">${icon('triangle-alert', 12)} ${esc(t('dating_check'))}</span>` : ''}${e.dating.late ? `<br><span class="muted">${esc(t('dating_late'))}</span>` : ''}</dd>` : ''}
         ${e.start && e.start.slice(0, 10) !== e.date.slice(0, 10) ? `<dt>${t('start')}</dt><dd>${esc(lateRep(e) ? dayShort(e.start) : fmtDate(e.start))}</dd>` : ''}
         <dt>${t('place')}</dt><dd>${esc(e.place || '—')}</dd>
-        <dt>${t('country')}</dt><dd>${e.country ? `<a href="#" data-country="${e.country}">${esc(countryName(e.country))}</a>${r ? ` <span class="pill" style="background:${riskColor(r.level)}">${r.level} · ${esc(riskLabel(r.level))}</span>` : ''}` : esc(t('at_sea'))}</dd>
-        ${e.reach ? `<dt>${t('reach_l')}</dt><dd>${esc(AngorReach.text(e, state.lang === 'en'))} <a href="methode-rayon.html?lang=${state.lang}" target="_blank" rel="noopener" title="${esc(t('reach_l'))}">?</a></dd>` : ''}
-        ${e.reach_check ? `<dt>${t('reach_c')}</dt><dd>${esc(AngorReach.check(e, state.lang === 'en'))}</dd>` : ''}
         <dt>${t('precision')}</dt><dd>${esc(t('prec')[e.precision] || e.precision)}</dd>
         <dt>${t('coords')}</dt><dd class="mono">${e.lat.toFixed(3)}, ${e.lon.toFixed(3)}</dd>
         <dt>${t('confidence')}</dt><dd>${esc(t('conf')[e.confidence] || e.confidence)}</dd>
         ${e.admiralty ? `<dt>${t('adm')}</dt><dd>${admBadge(e, true)} ${esc(admText(e.admiralty))}<br><span class="muted small">${esc(t('adm_note'))}</span></dd>` : ''}
-        ${corroLine(e)}
-      </dl></div>
+      </dl></details></div>
       ${near}
       ${placeContext(e)}
       <div class="d-sec"><h3>${t('sources')} (${(e.sources || []).length})</h3><ul class="src-list">${srcs}</ul>
@@ -1708,6 +1712,7 @@
         ${e.severity >= 3 ? `<button class="btn primary" data-wtd="${esc(e.id)}">${icon('message-circle')}${esc(t('wtd_btn'))}</button>` : ''}</div></div>`, 'event', id);
   }
 
+  document.addEventListener('toggle', ev => { if (ev.target.classList && ev.target.classList.contains('d-more')) state.moreOpen = ev.target.open; }, true);   // garde le choix d'une fiche à l'autre
   function reopenDrawer() {
     const d = state.drawer; if (!d || $('#drawer').hidden) return;
     if (d.kind === 'event') openEvent(d.id, false);

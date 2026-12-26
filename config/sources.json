@@ -3538,17 +3538,29 @@
     },
     {
       "id": "copernicus_ems",
-      "type": "official_rss",
+      "type": "cems",
       "enabled": true,
-      "name": "Copernicus EMS – cartographie d'urgence",
+      "name": "Copernicus EMS – cartographie d'urgence par satellite",
       "source": "Copernicus EMS",
-      "license": "Copernicus – citer la source",
-      "url": "https://mapping.emergency.copernicus.eu/latest/feed/",
-      "category": "auto",
-      "severity": 2,
-      "max_age_days": 21,
-      "_comment": "v0.11 – activations de cartographie rapide (catastrophes majeures)."
+      "license": "Copernicus – citer la source : « © European Union, Copernicus Emergency Management Service » (réutilisation libre, conditions lues le 26/12/2026)",
+      "url": "https://rapidmapping.emergency.copernicus.eu/backend/dashboard-api/public-activations-info/",
+      "days": 45,
+      "limit": 20,
+      "_comment": "v0.203 – API publique : contours des zones analysées et dégâts mesurés. Remplace le flux RSS de la v0.11 (titre seul)."
     },
+    {
+      "id": "ifrc_go",
+      "type": "ifrc_go",
+      "enabled": true,
+      "name": "Croix-Rouge / Croissant-Rouge – rapports de terrain chiffrés (IFRC GO)",
+      "source": "IFRC GO",
+      "license": "API publique de l'IFRC ; textes protégés (tous droits réservés) : seuls les chiffres, dates et lieux sont repris, avec le lien ; aucun texte ni contact",
+      "url": "https://goadmin.ifrc.org/api/v2/field-report/",
+      "days": 30,
+      "limit": 60,
+      "_comment": "v0.203 – 191 sociétés nationales : morts, blessés, disparus, personnes touchées et déplacées. Usage interne ; à redemander à l'IFRC avant toute vente."
+    },
+
     {
       "id": "easa_czib_rss",
       "type": "official_rss",

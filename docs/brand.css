@@ -90,3 +90,16 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before { transition: back
   .brief-page .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .brief-page .page, .page.brief { padding: 18px 16px; min-width: 0; }
 }
+
+/* ---------- v0.203 : l'essentiel d'un incident, quatre cases (docs/essentiel.js) ---------- */
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0; margin: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.facts .fx { padding: 11px 12px 11px 0; min-width: 0; }
+.facts .fx:nth-child(even) { padding-left: 14px; padding-right: 0; border-left: 1px solid var(--line); }
+.facts .fx:nth-child(n+3) { border-top: 1px solid var(--line); }
+.facts dt { color: var(--muted); font-size: 12px; margin-bottom: 2px; }
+.facts dd { margin: 0; display: grid; gap: 1px; }
+.facts b { font: 600 17px/1.25 var(--serif); color: var(--ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.facts b a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.facts .fx-toll b { color: var(--brand-red); }
+.facts dd span { font-size: 12px; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.toll-chip { color: var(--brand-red); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }

@@ -1241,3 +1241,8 @@ input[type="checkbox"]:checked, input[type="radio"]:checked { animation: vs-tick
 .notif-fab .badge { position: static; margin-left: 2px; background: var(--brand-red, #C8452C); color: #fff; border-radius: 999px; padding: 3px 7px; font-size: 11px; line-height: 1; }
 .notif-fab:hover { border-color: var(--brand-red, #C8452C); }
 @media (max-width: 860px) { .map-stack { bottom: 76px; } }
+
+/* v0.203 : détails techniques repliés sous l'essentiel */
+.d-more { margin-top: 4px; }
+.d-more summary { cursor: pointer; font-size: 13px; color: var(--muted); padding: 4px 0; }
+.d-more[open] summary { margin-bottom: 6px; }

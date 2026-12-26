@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.203 – Incidents retrouvés, bilans chiffrés
+
+**Utilisateur.** Des incidents réels étaient rejetés à tort par le contrôle d'entrée, surtout quand leur titre n'était ni en anglais ni en français : 33 sur les 80 derniers rejets relus à la main. Ils entrent maintenant sur la carte. Chaque incident affiche l'essentiel en quatre cases : bilan, moment, lieu, fiabilité. Le bilan est chiffré source par source, avec la fourchette quand les sources divergent, et la liste peut être triée par bilan humain. Deux nouvelles sources officielles mondiales : les bilans des rapports de terrain de la Croix-Rouge et du Croissant-Rouge, et les contours et dégâts mesurés par satellite (Copernicus).
+
+**Développeur.** `triage.second_look` : un rejet « par absence de mot » (motifs ABSENCE) est relu sur `title_en` ; il ne passe que si l'IA a dit `physical` ET que les mêmes règles acceptent la traduction. press.py : violence ouverte, funérailles visées, explosions à 3 morts ou plus, arabe et hébreu du conflit armé. gold_tri inchangé (95 % / 90 % / 99 %). `veille/bilan_humain.py` → `ev.toll` ; `ev.impact` posé par les connecteurs `ifrc_go` et `cems` (remplace le flux RSS copernicus_ems), réuni par `dedupe._combine`. docs/essentiel.js (`AngorFacts`), tri `toll`, détails techniques repliés.
+
 ## v0.202 – Analyste IA branché
 
 **Utilisateur.** L'onglet Administration → Analyste IA est branché sur la fonction déposée dans Supabase. Les anciennes vigilances mal placées (par exemple au milieu du Québec) disparaissent de la carte.

@@ -40,7 +40,7 @@ from .model import parse_iso
 
 SENSORS = {"USGS", "EMSC", "GDACS", "IODA", "Cloudflare Radar", "NASA EONET", "NWS", "Meteoalarm", "NOAA NHC", "PTWC", "NTWC",
            "Smithsonian GVP", "Copernicus EMS", "Vigicrues", "Bison Futé", "GeoNet", "BMKG"}
-OFFICIAL = {"WHO", "CDC", "ECDC", "UCDP", "CISA", "MEAE", "FCDO", "Auswärtiges Amt"}
+OFFICIAL = {"IFRC GO", "WHO", "CDC", "ECDC", "UCDP", "CISA", "MEAE", "FCDO", "Auswärtiges Amt"}
 SENSORS |= {"Vigilances CAP (OMM)"}   # v0.108 : vigilances officielles nationales (comme Meteoalarm, NWS)
 SENSORS |= {"JTWC"}   # v0.58 : position des cyclones hors bassins NOAA (confirme la presse comme NOAA NHC)
 # famille → (catégories, distance max km, heures avant l'article, heures après)
