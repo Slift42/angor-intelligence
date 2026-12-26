@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.207 – Alertes du Japon, des Pays-Bas et de Suisse
+
+**Utilisateur.** Trois nouvelles sources officielles : l'intensité réellement ressentie des séismes au Japon, les alertes envoyées sur les téléphones aux Pays-Bas (incendies, coupures de courant) et les alertes à la population en Suisse. Les publications Facebook que Google News reprenait comme un média sont écartées, et les noms de médias trop longs sont raccourcis.
+
+**Développeur.** Connecteurs `jma_quake` (shindo, bulletins réunis par `eid`), `nl_alert` (messages d'une même situation réunis, message de fin = `end`) et `alertswiss` (moins de 14 jours). `press.excluded_outlet` / `clean_outlet` à l'assemblage, et rejet par triage.py des fiches déjà en mémoire dont toutes les sources sont exclues. Candidats écartés après essai en direct : DGT (Espagne, erreur 502), Autobahn (Allemagne, surtout des travaux programmés, une requête par autoroute).
+
 ## v0.206 – Un fait, une fiche
 
 **Utilisateur.** Un même fait raconté en plusieurs langues donne maintenant une seule fiche, avec toutes ses sources : l'attentat des funérailles au Pakistan en occupait six. Les réactions diplomatiques (« l'Égypte condamne… »), les coupures programmées, les démolitions contrôlées et les suites d'enquête quittent la carte et restent dans le Fil.

@@ -122,7 +122,7 @@ def _same_event(a, b, fam):
     return fam == "unrest" and a.get("place") and (a.get("place") or "").lower() == (b.get("place") or "").lower()
 
 
-PRIORITY = {"USGS": 0, "WHO": 0, "IFRC GO": 1, "Copernicus EMS": 1, "NWS": 1, "Meteoalarm": 1, "INMET": 1, "Vigilances CAP (OMM)": 1, "Vigicrues": 1, "SIGMET (AWC NOAA)": 2, "Environment Agency": 1, "BBK MoWaS": 1, "Bison Futé": 1, "GDACS": 1, "NASA EONET": 2,
+PRIORITY = {"USGS": 0, "WHO": 0, "IFRC GO": 1, "Copernicus EMS": 1, "NWS": 1, "Meteoalarm": 1, "INMET": 1, "Vigilances CAP (OMM)": 1, "Vigicrues": 1, "SIGMET (AWC NOAA)": 2, "Environment Agency": 1, "BBK MoWaS": 1, "JMA (Japon)": 1, "NL-Alert": 1, "Alertswiss (OFPP)": 1, "Bison Futé": 1, "GDACS": 1, "NASA EONET": 2,
             "GDELT": 3, "Press": 4}
 
 

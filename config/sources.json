@@ -3583,6 +3583,40 @@
       "_comment": "v0.204 – alertes de l'application NINA, sans la météo (déjà dans Meteoalarm)."
     },
     {
+      "id": "jma_quake",
+      "type": "jma_quake",
+      "enabled": true,
+      "name": "JMA – séismes ressentis (Japon)",
+      "source": "JMA (Japon)",
+      "license": "Public Data License 1.0 (compatible CC BY 4.0) – citer la source : Japan Meteorological Agency",
+      "url": "https://www.jma.go.jp/bosai/quake/data/list.json",
+      "days": 7,
+      "min_shindo": "3",
+      "_comment": "v0.207 – intensité observée par commune ; lu en direct le 26/12/2026."
+    },
+    {
+      "id": "nl_alert",
+      "type": "nl_alert",
+      "enabled": true,
+      "name": "NL-Alert – alertes à la population (Pays-Bas)",
+      "source": "NL-Alert",
+      "license": "Interface publique de l'État néerlandais, conditions non trouvées : type, date, zone et lien seulement ; à demander avant toute vente",
+      "url": "https://api.public-warning.app/api/v1/providers/nl-alert/alerts",
+      "days": 10,
+      "_comment": "v0.207 – plusieurs messages d'une même situation réunis en une fiche."
+    },
+    {
+      "id": "alertswiss",
+      "type": "alertswiss",
+      "enabled": true,
+      "name": "Alertswiss – alertes à la population (Suisse)",
+      "source": "Alertswiss (OFPP)",
+      "license": "Fichier public de l'OFPP, conditions non publiées : titre, date, zone et lien seulement ; à demander avant toute vente",
+      "url": "https://www.alert.swiss/content/alertswiss-internet/fr/home/_jcr_content/polyalert.alertswiss_alerts.actual.json",
+      "days": 14,
+      "_comment": "v0.207 – alertes de moins de 14 jours."
+    },
+    {
       "id": "ifrc_go",
       "type": "ifrc_go",
       "enabled": true,
