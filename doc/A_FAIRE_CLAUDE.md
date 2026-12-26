@@ -3,6 +3,12 @@
 Tenu à jour à chaque séance autonome (le suivi complet est le tableau « Angor – tâches en attente », onglet Inventaire).
 Une séance = une branche `claude/auto-AAAAMMJJ-HHMM` et une pull request « Séance autonome … », jamais de push sur `main`.
 
+## À regarder en premier, à chaque séance (v0.209)
+
+Dans le journal de la dernière collecte : la ligne « ✘ IA ARRÊTÉE » (crédit Anthropic épuisé ou panne). Le 26/12, l'IA est restée
+coupée une journée sans que personne ne le voie. Si elle est là, le dire à Stef en première ligne du compte rendu, avec la date de début.
+Vérifier aussi « Cartes des e-mails » (0 échec attendu) et « pré-alerte(s) relue(s) avec les règles du jour ».
+
 ## Fait
 
 | Date | Suivi | Tâche | PR |

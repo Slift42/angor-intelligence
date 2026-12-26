@@ -58,4 +58,4 @@ def test_ia_en_vagues_paralleles(monkeypatch):
 def test_chaines_reportees_si_collecte_trop_longue():
     src = Path("collecte.py").read_text(encoding="utf-8")
     assert "CHAINS_DEADLINE_MIN = 14" in src and "Chaînes de risque : reportées au passage suivant" in src
-    assert src.index("Chaînes de risque : reportées") < src.index("coordination.run(payload, agenda_events, settings, log)")
+    assert src.index("Chaînes de risque : reportées") < src.index("coordination.run(payload, agenda_events, settings, log, everything=stored)")

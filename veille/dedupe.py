@@ -244,6 +244,8 @@ def _combine(group):
     primary["severity"] = max(g.get("severity") or 1 for g in group)
     primary["sources"] = [x for g in group for x in (g.get("sources") or [])][:25]
     outlets = {(x.get("site") or x.get("name") or "").lower() for x in primary["sources"]}
+    if any(g.get("physical") is True for g in group):
+        primary["read"] = True   # v0.209 : l'IA a lu au moins un des articles et y a vu un fait (veille/triage.py, alertable)
     tags = set(primary.get("tags") or [])
     primary["tags"] = sorted(tags | ({"multi-source"} if len(outlets) >= 2 else set()))
     auto_only = all("auto-detected" in (g.get("tags") or []) for g in group)

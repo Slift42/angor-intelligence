@@ -126,6 +126,7 @@ def attach_images(msg, images):
     if html is None:
         return msg
     for cid, data in images:
-        html.add_related(data, "image", "png", cid=f"<{cid}>", filename=f"{cid}.png")
+        kind = "jpeg" if data[:2] == b"\xff\xd8" else "png"   # carte détaillée (JPEG) ou dessinée (PNG)
+        html.add_related(data, "image", kind, cid=f"<{cid}>", filename=f"{cid}.{'jpg' if kind == 'jpeg' else 'png'}")
     return msg
 

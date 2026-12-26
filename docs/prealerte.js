@@ -39,6 +39,9 @@
   if (!s || !s.evidence || !s.evidence.indicators) return empty(L('Pré-alerte introuvable', 'Pre-alert not found'), L('Ce lien ne correspond à aucune pré-alerte visible avec ce compte.', 'This link matches no pre-alert visible with this account.'), 'coordination.html#antic', L('Ouvrir la Coordination', 'Open Coordination'));
   const ev = s.evidence, hits = ev.indicators, ratio = ev.threshold ? ev.score / ev.threshold : 0, facts = hits.flatMap(h => (h.items || []).map(x => ({ x, h })));
   const lines = new Set(facts.map(f => f.x.ref || f.x.label)).size, srcs = new Set(facts.flatMap(f => (f.x.outlets && f.x.outlets.length ? f.x.outlets : [f.x.source]))).size;
+  const told = (ev.brief || {})[lang] || '', w = ev.withdrawn;   // v0.209 : résumé en clair, et retrait d'une pré-alerte aux indices trop éloignés
+  const off = w ? (w.km ? L(`Pré-alerte retirée : ses indices sont à ${num(w.km)} km l'un de l'autre, trop loin pour aller ensemble. Avec les règles actuelles, elle ne serait plus envoyée.`, `Pre-alert withdrawn: its clues are ${num(w.km)} km apart, too far to belong together. Under the current rules it would no longer be sent.`)
+    : L('Pré-alerte retirée : le lieu d\'un de ses indices est inconnu, rien ne prouve qu\'ils vont ensemble. Avec les règles actuelles, elle ne serait plus envoyée.', 'Pre-alert withdrawn: the location of one of its clues is unknown, nothing shows they belong together. Under the current rules it would no longer be sent.')) : '';
   const why = x => [x.category && L('catégorie « ', 'category “') + (x['category_' + lang] || x.category) + L(' »', '”'), x.word && L('mot « ', 'word “') + x.word + L(' »', '”')].filter(Boolean).join(', ');
   const lab = x => (EN ? x.label_en : x.label_fr) || x.label;   // v0.185 : le fait dans la langue de la page
   const fact = x => { const u = web(x.url), adm = String(x.admiralty || '');
@@ -49,12 +52,14 @@
       ${x.origin === 'event' && x.ref ? `<div><a href="incident.html?e=${encodeURIComponent(x.ref)}${EN ? '&lang=en' : ''}">${esc(L('Fiche de l\'incident dans Angor', 'Incident record in Angor'))}</a></div>` : ''}</li>`; };
   main.innerHTML = `
     <article class="inc-card"><div class="inc-tags"><span class="inc-sev" style="background:${ratio >= 1.5 ? COL[3] : COL[2]}">${esc(ev.stage === 'now' ? L('Situation en cours', 'Ongoing situation') : L('Pré-alerte', 'Pre-alert'))}</span><span>${esc(fmt(s.created_at))}</span>${(ev.countries || []).length ? `<span>· ${esc(ev.countries.slice(0, 6).map(cname).join(', '))}</span>` : ''}</div>
+      ${told ? `<p class="inc-summary pr-brief"><strong>${esc(told)}</strong></p>` : ''}
+      ${off ? `<p class="inc-auto">${esc(off)}</p>` : ''}
       <h1>${esc(p && p.name ? tr(p.name) : tr(s.title))}</h1>
       <p class="inc-summary">${esc(L(`Score : ${num(ev.score)} points, soit ${num(Math.round(ratio * 10) / 10)} fois le seuil de déclenchement (${num(ev.threshold)}). Ce seuil n'est pas une note maximale.`, `Score: ${num(ev.score)} points, ${num(Math.round(ratio * 10) / 10)} times the trigger threshold (${num(ev.threshold)}). The threshold is not a maximum mark.`))}</p>
       ${ev.record && ev.record.n ? `<p class="hint">${esc(L(`Bilan de ce scénario sur 90 jours : événement constaté dans la zone pour ${ev.record.ok} pré-alerte(s) sur ${ev.record.n} vérifiées.`, `Track record of this scenario over 90 days: event observed in the area for ${ev.record.ok} of ${ev.record.n} verified pre-alerts.`))}</p>` : ''}
       <p class="hint">${esc(L(`${lines} fait(s) distinct(s), ${srcs} source(s).`, `${lines} distinct fact(s), ${srcs} source(s).`))}</p></article>
     <section class="inc-card"><p class="inc-h">${esc(L('Carte', 'Map'))}</p><div class="inc-map" id="inc-map" style="height:420px"></div>
-      <div class="inc-legend">${esc(L('Zoomez avec + et −, la molette ou deux doigts. Points : faits localisés. Cercle pointillé : zone de 300 km où les indices comptent ensemble. Pays teinté : fait connu au pays près.', 'Zoom with + and −, the wheel or two fingers. Dots: located facts. Dotted circle: 300 km area within which clues count together. Tinted country: fact known to country level.'))}</div></section>
+      <div class="inc-legend">${esc(L('Zoomez avec + et −, la molette ou deux doigts. Points numérotés : les indices, comme dans le résumé. Cercle : étendue publiée ou estimée de l\'incident. Pays teinté : fait connu au pays près.', 'Zoom with + and −, the wheel or two fingers. Numbered dots: the clues, as in the summary. Circle: published or estimated extent of the incident. Tinted country: fact known to country level.'))}</div></section>
     <section class="inc-card"><p class="inc-h">${esc(L('Comment on arrive au score', 'How the score is reached'))}</p><div style="overflow-x:auto"><table class="list" style="width:100%"><thead><tr><th>${esc(L('Indicateur', 'Indicator'))}</th><th>${esc(L('Faits', 'Facts'))}</th><th>${esc(L('Poids', 'Weight'))}</th><th>${esc(L('Force', 'Strength'))}</th><th>${esc(L('Points', 'Points'))}</th></tr></thead><tbody>
       ${hits.map(h => `<tr><td>${esc(tr(h.label))}</td><td>${num(h.n || (h.items || []).length)}</td><td>${num(h.weight)}</td><td>× ${num(h.force ?? 1)}</td><td><strong>${num(h.points ?? h.weight)}</strong></td></tr>`).join('')}
       <tr><td colspan="4"><strong>${esc(L('Total', 'Total'))}</strong></td><td><strong>${num(ev.score)}</strong></td></tr></tbody></table></div>
@@ -72,10 +77,10 @@
   window.L.tileLayer(svc + 'World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Tiles &copy; Esri — Esri, HERE, Garmin, &copy; OpenStreetMap' }).addTo(m);
   const tint = new Set(facts.filter(f => f.x.country && (f.x.lat == null || f.x.precision === 'country')).map(f => f.x.country));
   ((window.VS_COUNTRIES || {}).features || []).filter(f => tint.has(f.properties.iso2)).forEach(f => group.push(window.L.geoJSON(f, { interactive: false, style: { color: '#B8862F', weight: 1.5, fillColor: '#B8862F', fillOpacity: 0.18 } }).addTo(m)));
-  (ev.zones || []).filter(z => typeof z.lat === 'number' && typeof z.lon === 'number').forEach(z => window.L.circle([z.lat, z.lon], { radius: 300000, color: '#2F5D62', weight: 1.5, dashArray: '6 6', fill: false, interactive: false }).addTo(m));
-  facts.filter(f => typeof f.x.lat === 'number' && f.x.precision !== 'country').forEach(({ x }) => { const u = web(x.url);
-    group.push(window.L.circleMarker([x.lat, x.lon], { radius: 8, color: '#fff', weight: 2.5, fillColor: COL[Math.min(x.severity || 2, 4) - 1], fillOpacity: 1 }).addTo(m)
+  facts.filter(f => f.x.reach && typeof f.x.lat === 'number').forEach(f => group.push(window.L.circle([f.x.lat, f.x.lon], { radius: f.x.reach * 1000, color: '#C8452C', weight: 1.5, fillOpacity: 0.08, interactive: false }).addTo(m)));
+  facts.filter(f => typeof f.x.lat === 'number' && f.x.precision !== 'country').forEach(({ x, h }) => { const u = web(x.url);
+    group.push(window.L.circleMarker([x.lat, x.lon], { radius: 8, color: '#fff', weight: 2.5, fillColor: COL[Math.min(x.severity || 2, 4) - 1], fillOpacity: 1 }).addTo(m).bindTooltip(String(hits.indexOf(h) + 1), { permanent: true, direction: 'top', offset: [0, -8] })
       .bindPopup(`<b translate="no">${esc(lab(x))}</b><br>${esc(fmt(x.at))} · ${esc(x.source)}${u ? `<br><a href="${esc(u)}" rel="noopener noreferrer" target="_blank">${esc(L('Ouvrir la source', 'Open the source'))} ↗</a>` : ''}`)); });
   facts.flatMap(f => f.x.pts || []).forEach(t => group.push(window.L.circleMarker([t.lat, t.lon], { radius: 6, color: '#fff', weight: 2, fillColor: '#B8862F', fillOpacity: 1 }).addTo(m).bindPopup(esc(t.nom))));
-  if (group.length) m.fitBounds(window.L.featureGroup(group).getBounds().pad(0.25), { maxZoom: 9 });
+  if (group.length) m.fitBounds(window.L.featureGroup(group).getBounds().pad(0.25), { maxZoom: 12 });
 });

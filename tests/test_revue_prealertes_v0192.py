@@ -30,7 +30,7 @@ def test_coupure_de_courant_n_est_pas_un_coup_d_etat():
     for t in ("Pluz annonce une coupure de courant à Lima", "Des coups de feu à la sortie d'une manifestation", "Un coup de feu entendu"):
         assert run("DEMO_EVAC", [a], [GRAVE, COUVRE_FEU], [news("n", t, "PE")])["level"] != "alert", t
     for t in ("Tentative de coup d'État déjouée", "Le toque de queda : couvre-feu prolongé", "Évacuations ordonnées dans la région"):
-        assert run("DEMO_EVAC", [a], [GRAVE, COUVRE_FEU], [news("n", t, "PE")])["level"] == "alert", t
+        assert run("DEMO_EVAC", [a], [GRAVE, COUVRE_FEU], [news("n", t, "PE", lat=-8.4, lon=-78.8, precision="city")])["level"] == "alert", t
 
 
 @node
@@ -59,7 +59,7 @@ def test_meme_article_dans_la_carte_et_dans_le_fil():
     ind = {"label": "Panne", "source": "event", "kind": "any", "scope": "all", "categories": ["infrastructure"], "weight": 3.5}
     fil = {"label": "Fil", "source": "news", "kind": "any", "scope": "all", "words": ["coupure"], "weight": 1}
     assert run("DEMO_COUPURE", [a], [ind, fil], [news("n", "Coupure à Tucumán", "AR", url="https://e.org/x")])["level"] != "alert"
-    assert run("DEMO_COUPURE", [a], [ind, fil], [news("n", "Coupure géante à Salta", "AR")])["level"] == "alert"
+    assert run("DEMO_COUPURE", [a], [ind, fil], [news("n", "Coupure géante à Aguilares", "AR", lat=-27.43, lon=-65.61, precision="city")])["level"] == "alert"
 
 
 @node

@@ -24,7 +24,7 @@ from datetime import datetime, timedelta, timezone
 from html import escape
 from urllib.parse import quote
 
-from . import brief_mail
+from . import brief_mail, triage
 from .config import secret
 from . import mail_style as M
 from .coordination import EMAIL_RE, PARIS, SITE, Base
@@ -72,7 +72,7 @@ def select(profile, events, start, seen, now):
     for e in events if sites else []:
         if e["severity"] < floor or (groups and CATEGORIES.get(e.get("category"), {}).get("group") not in groups) \
                 or e.get("confidence") == "low" or (e.get("verified") or {}).get("status") == "false" \
-                or brief_mail.doubtful(e) or parse_iso(e.get("first_seen") or e["date"]) < start \
+                or brief_mail.doubtful(e) or not triage.alertable(e) or parse_iso(e.get("first_seen") or e["date"]) < start \
                 or parse_iso(e["date"]) < now - MAX_AGE or seen(e["id"]):
             continue
         hit = brief_mail.nearest(e, sites)

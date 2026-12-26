@@ -25,7 +25,7 @@ from datetime import timedelta
 from html import escape
 from urllib.parse import quote
 
-from . import model
+from . import model, triage
 from .geo import haversine_km
 from .model import parse_iso
 
@@ -47,20 +47,20 @@ TXT = {
            "why": "Ce plateau ({desk}) suit ce risque sur cette zone.", "map": "Sur la carte Angor : {url}", "src": "Source : {url}",
            "detail": "Détail de l'incident : {url}",
            "facts": ("Risque", "Gravité", "Lieu", "Quand", "Fiabilité"), "paris": "heure de Paris", "sources": "{n} sources indépendantes",
-           "one": "une seule source", "to_check": "à confirmer avant de décider",
+           "one": "une seule source", "to_check": "à confirmer avant de décider", "unread": "non relue par l'IA",
            "rel": {"A": "source officielle ou très fiable", "B": "source fiable", "C": "source assez fiable", "D": "source peu sûre", "E": "source peu fiable", "F": "fiabilité inconnue"},
-           "up_short": {"worse": "aggravation", "false": "démenti", "confirmed": "confirmé"}, "whys": "Ces plateaux ({desk}) suivent ce risque sur cette zone.", "up_head": "🔁 Mise à jour d'un incident déjà signalé · {org}", "since": "Premier signalement : {when}",
-           "up": {"worse": "gravité relevée de « {a} » à « {b} »", "false": "information démentie", "confirmed": "information confirmée ({n} sources indépendantes)"},
-           "up_do": {"worse": "Réévaluez les mesures déjà prises.", "false": "Les mesures prises sur cette base peuvent être levées après vérification.", "confirmed": "L'incident reposait sur une seule source ; il est maintenant recoupé."}},
+           "up_short": {"worse": "aggravation", "withdrawn": "alerte retirée", "false": "démenti", "confirmed": "confirmé"}, "whys": "Ces plateaux ({desk}) suivent ce risque sur cette zone.", "up_head": "🔁 Mise à jour d'un incident déjà signalé · {org}", "since": "Premier signalement : {when}",
+           "up": {"worse": "gravité relevée de « {a} » à « {b} »", "withdrawn": "alerte retirée : ce n'est pas un nouvel incident", "false": "information démentie", "confirmed": "information confirmée ({n} sources indépendantes)"},
+           "up_do": {"worse": "Réévaluez les mesures déjà prises.", "withdrawn": "Après relecture, l'article ne rapporte pas de fait nouveau (réaction, analyse ou suites d'un fait connu). Aucune action n'est nécessaire.", "false": "Les mesures prises sur cette base peuvent être levées après vérification.", "confirmed": "L'incident reposait sur une seule source ; il est maintenant recoupé."}},
     "en": {"lvl": ("low", "moderate", "high", "critical"), "head": "🔔 Event alert · {org}",
            "why": "This desk ({desk}) follows this risk in this area.", "map": "On the Angor map: {url}", "src": "Source: {url}",
            "detail": "Incident details: {url}",
            "facts": ("Risk", "Severity", "Place", "When", "Reliability"), "paris": "Paris time", "sources": "{n} independent sources",
-           "one": "single source", "to_check": "to be confirmed before deciding",
+           "one": "single source", "to_check": "to be confirmed before deciding", "unread": "not reviewed by the AI",
            "rel": {"A": "official or very reliable source", "B": "reliable source", "C": "fairly reliable source", "D": "uncertain source", "E": "unreliable source", "F": "unknown reliability"},
-           "up_short": {"worse": "worsening", "false": "denied", "confirmed": "confirmed"}, "whys": "These desks ({desk}) follow this risk in this area.", "up_head": "🔁 Update on an incident already reported · {org}", "since": "First reported: {when}",
-           "up": {"worse": "severity raised from “{a}” to “{b}”", "false": "information denied", "confirmed": "information confirmed ({n} independent sources)"},
-           "up_do": {"worse": "Reassess the measures already taken.", "false": "Measures taken on this basis can be lifted after checking.", "confirmed": "The incident relied on a single source; it is now cross-checked."}},
+           "up_short": {"worse": "worsening", "withdrawn": "alert withdrawn", "false": "denied", "confirmed": "confirmed"}, "whys": "These desks ({desk}) follow this risk in this area.", "up_head": "🔁 Update on an incident already reported · {org}", "since": "First reported: {when}",
+           "up": {"worse": "severity raised from “{a}” to “{b}”", "withdrawn": "alert withdrawn: this is not a new incident", "false": "information denied", "confirmed": "information confirmed ({n} independent sources)"},
+           "up_do": {"worse": "Reassess the measures already taken.", "withdrawn": "On review, the article does not report a new fact (reaction, analysis or aftermath of a known one). No action is needed.", "false": "Measures taken on this basis can be lifted after checking.", "confirmed": "The incident relied on a single source; it is now cross-checked."}},
 }
 
 
@@ -75,7 +75,7 @@ def fresh(events, now):
             continue
         if e.get("category") not in model.CATEGORIES or e.get("category") == "other" or seen < now - FIRST_SEEN \
                 or date < now - MAX_AGE or e.get("confidence") == "low" or (e.get("verified") or {}).get("status") == "false" \
-                or brief_mail.doubtful(e):
+                or brief_mail.doubtful(e) or not triage.alertable(e):
             continue
         out.append(e)
     return sorted(out, key=lambda e: (int(e.get("severity") or 1), e.get("date") or ""), reverse=True)
@@ -114,6 +114,8 @@ def reliability(e, lang):
     out = [T["rel"].get(adm[:1], T["rel"]["F"]), T["sources"].format(n=n) if n > 1 else T["one"]]
     if n < 2 and adm[:1] not in ("A", "B"):
         out.append(T["to_check"])
+    if e.get("unread_ok"):
+        out.append(T["unread"])
     return " · ".join(out)
 
 
@@ -129,7 +131,7 @@ def content_full(org, e, desk, token, lang, site, verdicts, with_map=True, updat
     déjà signalé ({kind, from, to, n, first})."""
     T = TXT[lang]
     from . import mail_style as M   # v0.155 : charte et bloc de retour commun (réponses, note 1-10, commentaire)
-    from . import minimap
+    from . import minimap, phrases
     risk = model.CATEGORIES[e["category"]][lang]
     place = e.get("place") or e.get("country") or "?"
     when = f"{parse_iso(e['date']).astimezone(PARIS):%d/%m %H:%M}"
@@ -138,6 +140,8 @@ def content_full(org, e, desk, token, lang, site, verdicts, with_map=True, updat
     url_detail = M.incident_url(e["id"], lang, site)
     sev = SEV[int(e.get("severity") or 1)][lang == "en"]
     summary = " ".join(str(e.get(f"summary_{lang}") or (e.get("summary_fr") if lang == "fr" else None) or e.get("summary") or "").split())
+    if not summary or summary.startswith(phrases.GENERIC) or summary.startswith("Détecté dans la presse"):   # v0.209 : une phrase qui dit ce qui s'est passé
+        summary = phrases.event(e, lang, PARIS)
     summary = "" if summary[:80] == title[:80] else summary[:320] + ("…" if len(summary) > 320 else "")
     facts = list(zip(T["facts"], (risk, sev, place, f"{when} ({T['paris']})", reliability(e, lang)), strict=True))
     head = T["head"].format(org=org["name"])
@@ -217,7 +221,11 @@ def change(e, ev):
     """Ce qui a changé depuis l'alerte (evidence du signal) : {kind, from, to, n} ou None. Une seule mise à jour par passage."""
     was, now_ = int(ev.get("severity") or 1), int(e.get("severity") or 1)
     kinds = {u.get("kind") for u in ev.get("updates") or []}
-    if "false" in kinds or len(ev.get("updates") or []) >= MAX_FOLLOW:
+    if kinds & {"false", "withdrawn"}:
+        return None
+    if (e.get("triage") or {}).get("status") in ("noise", "context", "invalid"):   # v0.209 : retirée de la carte après relecture
+        return {"kind": "withdrawn"}
+    if len(ev.get("updates") or []) >= MAX_FOLLOW:
         return None
     if (e.get("verified") or {}).get("status") == "false":
         return {"kind": "false"}
@@ -230,10 +238,10 @@ def change(e, ev):
     return None
 
 
-def follow(db, org, st, signals, events, desks, now, log, *, profile, lang_of, send, site, verdicts, smtp=None):
+def follow(db, org, st, signals, events, desks, now, log, *, everything=None, profile, lang_of, send, site, verdicts, smtp=None):
     """Mises à jour des incidents déjà alertés, aux plateaux déjà prévenus. Renvoie le nombre d'e-mails envoyés."""
     by_id = {}
-    for e in events or []:
+    for e in [*(events or []), *(everything or [])]:   # la carte d'abord ; puis les fiches retirées, pour dire qu'elles le sont
         for i in [e.get("id"), *(e.get("merged") or [])]:
             by_id.setdefault(i, e)
     sent = 0
@@ -245,9 +253,12 @@ def follow(db, org, st, signals, events, desks, now, log, *, profile, lang_of, s
             continue
         ups = [*(ev.get("updates") or []), {**up, "at": now.isoformat()}]
         try:   # noté avant l'envoi : au pire une mise à jour manque, jamais un e-mail répété toutes les 30 minutes
-            db.patch(f"ops_signals?id=eq.{quote(str(s['id']))}", {"evidence": {**ev, "severity": max(int(ev.get("severity") or 1), int(e.get("severity") or 1)), "updates": ups}})
+            db.patch(f"ops_signals?id=eq.{quote(str(s['id']))}", {"evidence": {**ev, "severity": max(int(ev.get("severity") or 1), int(e.get("severity") or 1)), "updates": ups},
+                                                                          **({"status": "ignored"} if up["kind"] == "withdrawn" and s.get("status") == "new" else {})})
         except Exception as exc:
             log(f"  Coordination « {org['name']} » : mise à jour non enregistrée ({type(exc).__name__})")
+            continue
+        if up["kind"] == "withdrawn" and parse_iso(s.get("created_at") or now.isoformat()) < now - MAX_AGE:   # trop tard pour un e-mail : noté dans Angor
             continue
         hits = [(d, p) for d in desks if d.get("code") in (ev.get("desks") or []) and ((p := profile(st, d["id"])).get("events") or {}).get("on") and p.get("emails")]
         for emails, desk, lang in recipients(hits, st, lang_of):
@@ -257,7 +268,7 @@ def follow(db, org, st, signals, events, desks, now, log, *, profile, lang_of, s
     return sent
 
 
-def run_org(db, org, events, now, log, *, profile, lang_of, send, new_token, site, verdicts, smtp=None):
+def run_org(db, org, events, now, log, *, everything=None, profile, lang_of, send, new_token, site, verdicts, smtp=None):
     """Alertes événements d'une organisation. Renvoie (signaux créés, e-mails envoyés)."""
     st, o = org.get("settings") or {}, quote(org["id"])
     desks = db.get(f"ops_desks?select=id,code,name,active&org_id=eq.{o}&active=is.true")
@@ -266,7 +277,7 @@ def run_org(db, org, events, now, log, *, profile, lang_of, send, new_token, sit
     since = quote((now - timedelta(days=3)).isoformat())
     signals = (db.get(f"ops_signals?select=id,status,created_at,evidence&org_id=eq.{o}&source=eq.{quote(SOURCE)}&created_at=gte.{since}&limit=2000") or [])
     done = {(s.get("evidence") or {}).get("event_id") for s in signals}
-    updates = follow(db, org, st, signals, events, desks, now, log, profile=profile, lang_of=lang_of, send=send, site=site, verdicts=verdicts, smtp=smtp)
+    updates = follow(db, org, st, signals, events, desks, now, log, everything=everything, profile=profile, lang_of=lang_of, send=send, site=site, verdicts=verdicts, smtp=smtp)
     created = sent = skipped = twins = 0
     told = [{**(s.get("evidence") or {}), "_at": parse_iso(s["created_at"])} for s in signals if s.get("created_at")]
     for e in fresh(events, now):

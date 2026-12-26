@@ -33,7 +33,8 @@ def test_meme_zone_seulement():
     a = ev("a", "flood", "FR", *VAR)
     assert run([a, ev("b", "storm", "FR", *NICE)], [FLOOD, STORM])["level"] == "alert"
     assert run([a, ev("b", "storm", "FR", *LILLE)], [FLOOD, STORM])["level"] == "watch"      # même pays, 800 km
-    assert run([a, ev("b", "storm", "IT", *TURIN)], [FLOOD, STORM])["level"] == "alert"      # frontière, 240 km
+    assert run([a, ev("b", "storm", "IT", 44.39, 7.55)], [FLOOD, STORM])["level"] == "alert"   # frontière, Coni, 135 km
+    assert run([a, ev("b", "storm", "IT", *TURIN)], [FLOOD, STORM])["level"] == "watch"      # Turin, 240 km (v0.209 : 200 km au plus)
     assert run([ev("a", "flood", "TO", -21.1, -175.2), ev("b", "storm", "SK", 48.7, 19.7)], [FLOOD, STORM])["level"] == "watch"
 
 
@@ -48,9 +49,12 @@ def test_ferie_d_aland_et_route_de_dordogne():
     assert r["level"] == "alert" and r["countries"] == ["FR"]
 
 
-def test_vigilance_au_pays_pres_vaut_pour_le_pays():
+def test_vigilance_au_pays_pres_ne_vaut_que_dans_un_petit_pays():
+    """v0.209 : la règle d'avant (« au pays près » = partout) associait des faits à plus de 1 000 km."""
     w = ev("w", "storm", "FR", 46.7, 2.5, sev=3, precision="country", source="Meteoalarm", tags=["warning"])
-    assert run([ev("a", "flood", "FR", *VAR), w], [FLOOD, STORM])["level"] == "alert"
+    assert run([ev("a", "flood", "FR", *VAR), w], [FLOOD, STORM])["level"] == "watch"
+    w = ev("w", "storm", "BE", 50.6, 4.6, sev=3, precision="country", source="Meteoalarm", tags=["warning"])
+    assert run([ev("a", "flood", "BE", 50.63, 5.57), w], [FLOOD, STORM])["level"] == "alert"
 
 
 def test_force_fiabilite_gravite_nombre():

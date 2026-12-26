@@ -213,3 +213,16 @@ qui ne voit rien ; anonymes sans accès.
 
 ## Suite
 Lot 4 bis : connecteur téléphonie (ACD) pour remplacer l'import CSV ; SitRep rédigé par l'IA (synthèse) et export Word ; notifications de pré-alerte ; lot 4 : KPI réels ; lot 5 : SitRep.
+
+## Alertes pertinentes (v0.209, 26/12/2026)
+
+Trois e-mails signalés par Stef, trois causes, trois règles :
+
+| Cas | Cause | Règle |
+|---|---|---|
+| « Après l'attentat de Trappes, le poison du racisme à Lisieux » envoyé comme alerte terrorisme | fiche jamais lue par l'IA au moment de l'envoi, jugée sur le seul mot « attentat » | `press.aftermath` (toutes langues latines) et `triage.alertable` : pas d'e-mail avant lecture |
+| Carte réduite à des frontières | fond Natural Earth, sans rues | `veille/carte_mail.py`, fond topographique Esri (usage interne, mention obligatoire ; accord nécessaire avant une vente) |
+| Pré-alerte Inde : attaque à Dhanbad et évacuation à Kulgam | un article sans position valait pour tout le pays ; « évacuation » d'un village comptée comme un rapatriement | `NEAR_KM` et `national` dans le moteur, position des articles du fil |
+
+Mesure sur les 63 pré-alertes du 21 au 26/12 : environ la moitié n'avait qu'un seul indice réellement situé.
+À surveiller dans le journal : « Cartes des e-mails : … », « pré-alerte(s) relue(s) avec les règles du jour ».

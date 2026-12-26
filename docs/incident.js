@@ -101,9 +101,9 @@
     <p class="inc-foot">${esc(L('Angor Intelligence · outil d\'aide à la décision : informations non exhaustives, à vérifier.', 'Angor Intelligence · decision-support tool: information not exhaustive, to be checked.'))}</p>`;
   const box = $('#inc-map');
   if (box && window.L) {
-    const m = window.L.map(box, { scrollWheelZoom: false, attributionControl: true }).setView([e.lat, e.lon], r ? (r <= 5 ? 12 : r <= 20 ? 9 : 7) : 5);
-    window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-      { maxZoom: 16, attribution: 'Tiles &copy; Esri — Esri, HERE, Garmin, &copy; OpenStreetMap' }).addTo(m);
+    const m = window.L.map(box, { scrollWheelZoom: false, attributionControl: true }).setView([e.lat, e.lon], r ? (r <= 5 ? 14 : r <= 20 ? 11 : 8) : 5);
+    window.L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',   // v0.209 : rues et relief
+      { maxZoom: 17, attribution: 'Tiles &copy; Esri — Esri, HERE, Garmin, &copy; OpenStreetMap' }).addTo(m);
     const zone = e.reach && AngorReach.draw(window.L, e, '#C8452C');   // v0.201
     if (zone) { zone.addTo(m); m.fitBounds(zone.getBounds(), { padding: [20, 20], maxZoom: 12 }); }
     else if (r) window.L.circle([e.lat, e.lon], { radius: r * 1000, color: '#C8452C', weight: 2, fillOpacity: 0.12 }).addTo(m);

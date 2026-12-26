@@ -104,9 +104,12 @@ def _calendar(agenda_events):
 
 def _data(payload):
     keep_e = ("id", "source", "title", "title_fr", "title_en", "category", "severity", "date", "country", "place", "tags", "sources", "url", "summary", "strike", "summary_fr", "summary_en",
-              "lat", "lon", "precision", "admiralty")   # v0.172 : zone et force des indices, carte de l'e-mail (oubliés en v0.169)
+              "lat", "lon", "precision", "admiralty", "reach", "confidence", "verified", "read", "unread_ok")   # v0.172 : zone et force des indices, carte de l'e-mail (oubliés en v0.169)
     keep_n = ("id", "source", "title", "title_fr", "title_en", "category", "severity", "date", "country", "place", "lat", "lon", "precision", "url", "strike")
-    return {"events": [{k: e[k] for k in keep_e if k in e} for e in payload.get("events", [])],
+    def slim(e):   # v0.209 : étendue de l'incident (sans son contour) et lecture par l'IA, pour juger si deux indices sont proches
+        z = (e.get("zone") or {}).get("km")
+        return {**{k: e[k] for k in keep_e if k in e}, **({"zone": {"km": z}} if z else {})}
+    return {"events": [slim(e) for e in payload.get("events", [])],
             "news": [{k: n[k] for k in keep_n if k in n} for n in payload.get("news", [])]}
 
 
@@ -184,6 +187,7 @@ def signal_body(org_id, r):
                          **({"record": r["record"]} if r.get("record") else {}),
                          "countries": r.get("countries") or [],
                          "zones": [{k: z.get(k) for k in ("country", "countries", "fr", "lat", "lon", "score")} for z in r.get("zones") or []],
+                         "brief": {k: brief(r, k) for k in ("fr", "en")},
                          "effect": r["effect"], "indicators": [{**h, "items": [_named(x) for x in h.get("items") or []]} for h in r["hits"]], "chain": r.get("chain"),
                          "impacts": [{k: i.get(k) for k in ("desk", "uplift", "learned", "from_chain", "peak", "capacity", "gap")}
                                      for i in r["impacts"]]}}
@@ -434,7 +438,7 @@ def message(org, r, lang="fr", links=True):
     """Texte de la pré-alerte (e-mail, Telegram) : court, sans donnée personnelle ; v0.167 : observé → anticipé →
     impacts estimés, puis les liens vers Angor et vers la méthode."""
     T, tr = TXT[lang], (to_en if lang == "en" else (lambda x: x))
-    lines = [_lead(T, r, org), tr(r["name"]) + (T["capa"] if r["effect"] == "capacite" else "")]
+    lines = [x for x in (_lead(T, r, org), brief(r, lang), tr(r["name"]) + (T["capa"] if r["effect"] == "capacite" else "")) if x]
     for title, body in sections(org, r, lang):
         lines += ["", title] + [f"{x}\n     {x.url}" if links and getattr(x, "url", None) else str(x) for x in body]
     lines += ["", T["proof_t"].format(url=proof_url(r, lang)), T["open_t"].format(url=f"{SITE}/coordination.html#antic"), T["method_t"].format(url=method_url(lang))]
@@ -671,6 +675,15 @@ ZONE_ALT = {"fr": "Carte : zone de la pré-alerte, indices localisés et leur ra
             "en": "Map: pre-alert area, located clues and their radius"}
 
 
+def brief(r, lang):
+    """v0.209 : résumé en clair, juste sous « Pré-alerte » ou « Situation en cours » (veille/phrases.py)."""
+    from . import phrases
+    try:
+        return phrases.prealert(r, lang, to_en(r["name"]) if lang == "en" else r["name"], PARIS)
+    except Exception:   # un résumé raté ne retient jamais une alerte
+        return ""
+
+
 def _lead(T, r, org):
     """Première ligne : pré-alerte, ou situation déjà commencée (v0.194)."""
     return T["now" if r.get("stage") == "now" else "pre"].format(org=org["name"])
@@ -681,7 +694,9 @@ def prealert_html(org, r, lang="fr", with_map=False):
     from . import mail_style as M
     T, tr = TXT[lang], (to_en if lang == "en" else (lambda x: x))
     cols = ("#2F5D62", "#C8452C", "#14171C")   # observé (sarcelle), anticipé (vermillon), impacts (encre)
+    told = brief(r, lang)
     out = [f'<p style="{M.SMALL};margin:0 0 6px">{escape(_lead(T, r, org))}</p>',
+           f'<p style="font-size:16px;line-height:1.5;color:{M.INK};margin:0 0 14px">{escape(told)}</p>' if told else "",
            f'<h1 style="{M.H1};margin:0 0 14px">{escape(tr(r["name"]) + (T["capa"] if r["effect"] == "capacite" else ""))}</h1>']
     for k, (title, body) in enumerate(sections(org, r, lang)):
         def cell(ln):
@@ -871,7 +886,76 @@ def _telegram(chat, text, log, session=None):
         return False
 
 
-def run(payload, agenda_events, settings, log=print, now=None, base=None, node=None, session=None, chains_path=None):
+def _small():
+    """Pays assez petits pour qu'un fait « quelque part dans le pays » reste proche (même liste que le moteur)."""
+    m = re.search(r"const SMALL = new Set\('([A-Z ]+)'", ENGINE_JS.read_text(encoding="utf-8")) if ENGINE_JS.exists() else None
+    return set(m[1].split()) if m else set()
+
+
+ENGINE_JS = ROOT / "docs" / "coordination-anticipation.js"
+FAR_KM = 200
+REVISE_MAX = 60
+
+
+def too_far(ev, gaz=None, small=()):
+    """v0.209 : indices d'une pré-alerte déjà envoyée trop éloignés pour aller ensemble ? {km} (None : un lieu inconnu), sinon None.
+    Même règle que le moteur ; un article sans position est situé d'après le lieu qu'il cite."""
+    from . import phrases
+    hits = [h for h in ev.get("indicators") or [] if h.get("items")]
+    if len(hits) < 2 or ev.get("effect") == "capacite" or ev.get("chain") or ev.get("pattern") in ("TEMPETE", "CRUE", "FROID", "CHALEUR", "GREVE"):
+        return None
+    for h in hits:
+        for x in h["items"]:
+            if x.get("origin") not in ("event", "news") or x.get("country") in small:   # agenda, chaîne, signal interne : portée nationale ou sans lieu
+                return None
+            if x.get("lat") is None and x.get("place") and gaz:
+                spot = gaz.geocode(re.split(r"[,;(]", str(x["place"]))[0].strip(), x.get("country"))
+                if spot:
+                    x.update(lat=round(spot["lat"], 3), lon=round(spot["lon"], 3), precision="city")
+    pairs = [phrases.closest(a, b)[2] for i, a in enumerate(hits) for b in hits[i + 1:]]
+    known = [p[1] for p in pairs if p]
+    if known and min(known) <= FAR_KM:
+        return None
+    return {"km": round(min(p[0] for p in pairs if p)) if known else None}
+
+
+def revise(db, org, signals, now, log):
+    """v0.209 : pré-alertes ouvertes déjà envoyées, relues avec les règles du jour. Chacune reçoit son résumé en clair ; celle dont
+    les indices sont trop éloignés passe à « ignoré » avec le motif (evidence.withdrawn), visible sur sa page de preuves : elle ne
+    bloque plus une vraie pré-alerte dans le même pays. Aucun e-mail : le nombre de corrections noierait les vraies alertes."""
+    todo = [s for s in signals if str(s.get("source") or "").startswith("Anticipation") and s.get("status") in ("new", "watch") and s.get("id")
+            and (s.get("evidence") or {}).get("indicators") and not (s.get("evidence") or {}).get("revised")][:REVISE_MAX]
+    if not todo:
+        return 0
+    from .press import gazetteer
+    from .geo import Countries
+    try:
+        gaz = gazetteer(Countries(), log)
+    except Exception:
+        gaz = None
+    small, out = _small(), 0
+    names = {p["code"]: p["name"] for p in org.get("_patterns") or []}
+    for s in todo:
+        ev = json.loads(json.dumps(s["evidence"]))
+        far = too_far(ev, gaz, small)
+        r = {"hits": ev["indicators"], "name": names.get(ev.get("pattern")) or s.get("title") or "", "effect": ev.get("effect"), "stage": ev.get("stage"), "impacts": ev.get("impacts") or []}
+        ev.update(revised="0.209", brief=ev.get("brief") or {k: brief(r, k) for k in ("fr", "en")})
+        body = {"evidence": ev}
+        if far:
+            ev["withdrawn"] = {**far, "at": _iso(now)}
+            body["status"] = "ignored"
+        try:
+            db.patch(f"ops_signals?id=eq.{quote(str(s['id']))}", body)
+        except Exception as exc:
+            log(f"  Coordination « {org['name']} » : relecture des pré-alertes arrêtée ({type(exc).__name__})")
+            break
+        s.update(body)
+        out += bool(far)
+    log(f"  Coordination « {org['name']} » : {len(todo)} pré-alerte(s) relue(s) avec les règles du jour, {out} retirée(s) (indices trop éloignés)")
+    return out
+
+
+def run(payload, agenda_events, settings, log=print, now=None, base=None, node=None, session=None, chains_path=None, everything=None):
     """Point d'entrée appelé par collecte.py. Renvoie un résumé {orgs, alerts, created, notified} ou None si inactif."""
     acc = settings.get("accounts") or {}
     url, key = (acc.get("supabase_url") or "").rstrip("/"), secret("SUPABASE_SERVICE_KEY")
@@ -895,7 +979,7 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
     ev_created = ev_sent = 0
     for org in every:   # v0.135 : alertes événements des plateaux (avec ou sans anticipation automatique)
         try:
-            c, n = coordination_events.run_org(db, org, payload.get("events"), now, log, profile=desk_profile, lang_of=list_lang,
+            c, n = coordination_events.run_org(db, org, payload.get("events"), now, log, everything=everything, profile=desk_profile, lang_of=list_lang,
                                                send=send_email, new_token=new_token, site=SITE,
                                                verdicts={k: TXT[k]["verdicts"] for k in TXT})
             ev_created, ev_sent = ev_created + c, ev_sent + n
@@ -928,6 +1012,7 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
             desks = db.get(f"ops_desks?select=id,code,name,active,base_capacity,thresholds&org_id=eq.{o}&active=is.true")
             signals = db.get(f"ops_signals?select=id,source,status,nature,expected_at,created_at,title,family,place,desk_id,evidence"
                              f"&org_id=eq.{o}&or=(created_at.gte.{since14},status.in.(new,watch))&order=created_at.desc&limit=500")
+            revise(db, {**org, "_patterns": patterns}, signals, now, log)
             kpi = db.get(f"ops_kpi_points?select=desk_id,at,incoming&org_id=eq.{o}&at=gte.{since7}&order=at.asc&limit=5000")
             levers = db.get(f"ops_lever_catalog?select=name,capacity_gain&org_id=eq.{o}")
             try:
@@ -974,6 +1059,8 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
             for z in send[:MAX_SEPARATE]:
                 if _telegram(st.get("telegram_chat_id"), message(org, z, links=False), log, session):
                     out["notified"] += 1
+    from . import fond_carte
+    log(f"  Cartes des e-mails : {fond_carte.summary()}")
     log(f"  Coordination : {out['orgs']} organisation(s) en anticipation automatique · {out['alerts']} pré-alerte(s) · "
         f"{out['created']} signal(aux) créé(s) · {out['emails']} e-mail(s) · {out['notified']} message(s) Telegram · "
         f"{out['bilans']} bilan(s) d'anticipation")
