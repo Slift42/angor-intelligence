@@ -13,7 +13,7 @@ def _fn(name):
 
 
 def test_section_dans_la_fiche_pays_et_textes_bilingues():
-    assert "${trendSection(iso)}\n      ${weekSection(iso)}" in APP
+    assert "${countryFacts(iso)}\n      ${hotSection(iso)}\n      ${weekSection(iso)}" in APP      # v0.208 : l'essentiel d'abord
     for k in ("wk_title", "wk_none", "wk_auto", "wk_top", "wk_of", "wk_ai", "wk_ai_busy", "wk_ai_fail", "wk_ai_note", "wk_q"):
         assert APP.count(f"{k}:") == 2, k          # français et anglais
     assert ".wk-strip" in CSS and "repeat(7, minmax(0, 1fr))" in CSS

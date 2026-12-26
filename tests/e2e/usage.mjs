@@ -27,7 +27,7 @@ const EVENTS = [
   ev('piege', 'crime', 2, 'FR', '<img src=x onerror=alert(1)>', 43.3, 5.4, -1, '<script>window.PIEGE=1</script>Titre piégé', { url: 'javascript:window.PIEGE=1', sources: [{ name: 'x', url: 'javascript:window.PIEGE=1' }] })];
 const CATS = { infrastructure: ['Infrastructure', 'Infrastructure', 'infrastructure'], unrest: ['Troubles civils', 'Civil unrest', 'political'], storm: ['Tempête', 'Severe storm', 'natural'],
   attack: ['Attaque / attentat', 'Attack / bombing', 'security'], crime: ['Criminalité', 'Crime', 'security'] };
-const DATA = { generated: iso(0), events: EVENTS, news: [], countries: { FR: { level: 2, score: 2 }, NE: { level: 4, score: 4, counts: { security: 2 }, advisories: { 'MEAE (France)': { level: 4, scale: 4 }, 'FCDO (UK)': { level: 1, max: 3, scale: 4 }, 'US State Dept': { level: 4, scale: 4 } } } },
+const DATA = { generated: iso(0), events: EVENTS, news: [], countries: { FR: { level: 2, score: 2 }, NE: { level: 4, score: 4, components: { advisories: 0.8, security: 0.6, hazards: null }, counts: { security: 2 }, advisories: { 'MEAE (France)': { level: 4, scale: 4 }, 'FCDO (UK)': { level: 1, max: 3, scale: 4 }, 'US State Dept': { level: 4, scale: 4 } } } },
   hotspots: [{ iso: 'NE', n: 3, score: 34, families: [{ kind: 'securite', n: 2, sev: 4, top: { id: 'attaque-niamey', title: 'Attaque près de Niamey', title_fr: 'Attaque près de Niamey' } }, { kind: 'sante', n: 1, sev: 3, top: { id: 'x', title: 'Cholera in Niamey', title_fr: 'Choléra à Niamey' } }, { kind: 'chaine', n: 1, sev: 3, top: { code: 'X', place: 'Niamey' } }] }], status: [], settings: {},
   crises: [{ id: 'c1', country: 'NE', family: 'security', category: 'attack', title: 'Attaques – Niger', title_en: 'Attacks – Niger', start: iso(-20), last: iso(-6), n: 2, n_sources: 2, max_severity: 4, places: ['Niamey'],
     daily: {}, status: 'active', trend: 'escalating', bbox: [13, 2, 14, 3], events: ['attaque-niamey', 'attaque-niamey-2'], updates: [{ at: iso(-6), kind: 'incidents', fr: 'Un nouvel incident', en: 'One new incident' }] }],
@@ -199,6 +199,10 @@ await run('listes lisibles', async () => {   // v0.204
   check(box.w <= box.c + 1, `liste des alertes : pas de défilement horizontal (${box.w}/${box.c})`);
   await p.locator('#exp-menu summary').click(); check(await p.locator('#btn-export').isVisible() && await p.locator('[data-exp-list]').first().isVisible(), 'exports réunis dans un menu');
   await p.evaluate(() => document.querySelector('[data-space="pays"]').click()); await p.waitForTimeout(500);
+  await p.locator('.country-row[data-iso="NE"]').click(); await p.waitForTimeout(700);
+  const d = await text(p, '#drawer');
+  check(/LES 7 DERNIERS JOURS/i.test(d) && /27 morts/.test(d) && /3 pays émetteurs, de 3 à 4/.test(d) && /Attaque près de Niamey/.test(d), 'fiche pays : quatre cases et faits marquants');
+  await p.locator('#drawer-close').click();
   check(/3 avis officiels, de 3 à 4\/4/.test(await text(p, '#country-list')), 'pays : avis officiels résumés en une ligne');
   check(!p.errors.length, `listes sans erreur ${p.errors.join(' | ')}`); await p.context().close();
 });

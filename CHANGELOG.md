@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.208 – Fiche pays et qualité mesurée
+
+**Utilisateur.** La fiche d'un pays commence par l'essentiel des 7 derniers jours : incidents, bilan humain, tendance, avis officiels, puis les trois faits les plus graves. Les listes de prestataires sont repliées et le bouton de l'assistant ne recouvre plus la fiche. La page « Fiabilité mesurée » suit jour après jour la part des incidents recoupés par plusieurs sources indépendantes.
+
+**Développeur.** docs/app.js : `countryFacts` (AngorFacts.grid), régions traduites, `pv-more`, classe `drawer-open` ; `AngorFacts.told` évite de répéter un chiffre déjà dans le titre. `veille/qualite_fiches.py` : mesure sur 7 jours, un point par jour (state.qualite_hist, 90 jours), publiée dans fiabilite.js (`fiches`) et affichée par `qualityCard`.
+
 ## v0.207 – Alertes du Japon, des Pays-Bas et de Suisse
 
 **Utilisateur.** Trois nouvelles sources officielles : l'intensité réellement ressentie des séismes au Japon, les alertes envoyées sur les téléphones aux Pays-Bas (incendies, coupures de courant) et les alertes à la population en Suisse. Les publications Facebook que Google News reprenait comme un média sont écartées, et les noms de médias trop longs sont raccourcis.
