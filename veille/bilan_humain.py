@@ -34,12 +34,19 @@ _DEAD_BEFORE = re.compile(r"\b(?:kill(?:s|ing|ed)?|claims?|leaves?|death toll\w*
 _HURT_BEFORE = re.compile(r"\b(?:injur(?:es?|ed|ing)|wound(?:s|ed|ing)?|blesse|hiere|hieren|fere)" + _UPTO + _NUM + r"(?!\w)" + _NOT_AGE, re.I)
 _FULL_VERB = re.compile(r"\b(?:kill(?:s|ing)?|claims|death toll\w*|toll(?: rises| climbs)?|tue|mata|matan|matou)\b", re.I)
 # cumul sur une période ou un ensemble : pas le bilan de CET incident
-CUMUL = re.compile(r"\b(?:since|so far this|this (?:year|month|week)|in (?:a|one|two|three|\d+) (?:weeks?|months?|years?)|in 20\d\d|per year|annual\w*|depuis|"
+CUMUL = re.compile(r"\b(?:since|in (?:\d{2,}|ten|fifteen|twenty|thirty|forty|sixty) days|en (?:\d{2,}|dix|quinze|vingt|trente|quarante) jours|en (?:\d{2,}|diez|quince|veinte|treinta) dias|so far this|this (?:year|month|week)|in (?:a|one|two|three|\d+) (?:weeks?|months?|years?)|in 20\d\d|per year|annual\w*|depuis|"
                    r"cette annee|ce mois|en (?:un|deux|trois|\d+) (?:semaines?|mois|ans)|en lo que va|este ano|desde (?:el|la|que|enero|octubre)|"
                    r"en 20\d\d|neste ano|seit|dall'inizio|entre janvier|between january|total of|overall|war dead|years? after|ans apres|anniversar\w+)\b", re.I)
 
 
+# v0.204 : bêtes, pas personnes (« Drought claims eight cattle »)
+_ANIMALS = re.compile(r"\b(?:cattle|cows?|calves|sheep|goats?|livestock|animals?|horses?|camels?|buffalo\w*|birds?|chickens?|poultry|dogs?|elephants?|"
+                      r"bovins?|vaches?|moutons?|chevres?|betail|animaux|volailles|reses|vacas|ovejas|cabras|ganado|animales|aves|rinder|schafe|tiere)\b", re.I)
+
+
 def _value(m):
+    if _ANIMALS.search(m.group(0) + " " + " ".join(m.string[m.end():].split()[:1])):
+        return None
     raw = m.group("n").lower()
     if raw[0].isdigit():
         n = int(re.sub(r"\D", "", raw))
@@ -98,7 +105,8 @@ def of(ev):
     if deads:
         top = max(deads, key=lambda r: r[0])
         out.update(dead=top[0], by=top[2], url=top[3], n=len({r[2].lower() for r in deads}))
-        lo = min(r[0] for r in deads)
+        # une source qui parle d'une seule victime, ou du tout premier bilan, ne « diverge » pas : la fourchette part du quart du plus haut
+        lo = min(r[0] for r in deads if r[0] * 4 >= top[0])
         if lo != top[0]:
             out.update(lo=lo, hi=top[0])
     if hurts:
@@ -110,7 +118,7 @@ def of(ev):
     if any(imp.get(k) is not None for k in keys):
         press_dead = out.get("dead")
         out.update({k: imp[k] for k in keys if imp.get(k) is not None})
-        if "dead" in imp and press_dead is not None and press_dead != imp["dead"]:
+        if "dead" in imp and press_dead is not None and press_dead != imp["dead"] and min(press_dead, imp["dead"]) * 4 >= max(press_dead, imp["dead"]):
             out["lo"], out["hi"] = min(press_dead, imp["dead"]), max(press_dead, imp["dead"])
         out.update(official=True, by=imp.get("by", ""), url=imp.get("url", ""), at=imp.get("at"))
         if "dead" not in imp and press_dead is not None:   # deux origines : les dégâts sont officiels, les morts viennent de la presse
