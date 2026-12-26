@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.206 – Un fait, une fiche
+
+**Utilisateur.** Un même fait raconté en plusieurs langues donne maintenant une seule fiche, avec toutes ses sources : l'attentat des funérailles au Pakistan en occupait six. Les réactions diplomatiques (« l'Égypte condamne… »), les coupures programmées, les démolitions contrôlées et les suites d'enquête quittent la carte et restent dans le Fil.
+
+**Développeur.** `dedupe.fact_merge`, avant `story_merge` : compare les titres anglais (`title_en`) ramenés à des idées (`concepts`), les bilans (`bilan_humain.read`) et les modes d'action ; `_regression` sépare deux faits dont le bilan baisse. Mesure : `python tools/eval_recoupement.py`, 81 titres réels étiquetés, rappel 23 % → 82 % (autres langues : 5 % → 82 %), précision 97 à 100 %. `triage.late` : 42 fiches sur 45 attrapées à raison parmi 2 244 en ligne, les 3 erreurs corrigées. bilan_humain : « kills three and… » lisait « an » comme un âge.
+
 ## v0.205 – Bilans humains relus
 
 **Utilisateur.** Les bilans humains ne comptent plus les bêtes (« la sécheresse tue huit bovins »), ni les cumuls sur plusieurs jours (« 254 morts en vingt jours »). Une source qui ne parle que d'une victime ne crée plus une fourchette trompeuse (« 1–115 morts »).

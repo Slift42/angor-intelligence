@@ -25,7 +25,7 @@ _DEAD = (r"(?:killed|dead|deaths?|die[ds]?|dying|fatalities|bodies|lives|morts?|
 _HURT = (r"(?:injured|wounded|hurt|injuries|blesses?|herid[oa]s?|lesionad[oa]s|ferid[oa]s?|feriti|verletzte?|verletzten|yarali|luka-luka|terluka|"
          r"ранен|ранены|раненых|поранені|поранених|пострадавших)")
 _GAP = r"(?:\s+(?!and\b|et\b|y\b|e\b|und\b|no\b|without\b|sans\b|sin\b|after\b|apres\b|tras\b|\d|(?:" + _WORDS + r")\b)[^\W\d_][\w'-]*){0,3}?\s+"     # trois mots au plus, sans « et » ni autre nombre
-_NOT_AGE = r"(?!\s*-?\s*(?:years?|yr|ans?|anos?|jahr\w*|yas\w*|month|mois|meses|day|jours?|dias|hours?|heures?|horas|km|kilomet\w*|met(?:er|re)s?|miles?|%|percent|million|billion|milliards?))"
+_NOT_AGE = r"(?!\s*-?\s*(?:years?|yr|ans?|anos?|jahr\w*|yas\w*|month|mois|meses|day|jours?|dias|hours?|heures?|horas|km|kilomet\w*|met(?:er|re)s?|miles?|%|percent|million|billion|milliards?)(?!\w))"
 _DEAD_AFTER = re.compile(r"(?<![\w.,])" + _NUM + r"(?!\w)" + _NOT_AGE + _GAP + _DEAD + r"\b", re.I)
 _HURT_AFTER = re.compile(r"(?<![\w.,])" + _NUM + r"(?!\w)" + _NOT_AGE + _GAP + _HURT + r"\b", re.I)
 _UPTO = r"\s+(?:(?:at least|au moins|al menos|a lo menos|pelo menos|almeno|mindestens|more than|plus de|over|nearly|around|about|some|up to|a|to|rises to|climbs to|s'eleve a|sube a|sobe para|monte a|de)\s+){0,2}"

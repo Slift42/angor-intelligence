@@ -218,6 +218,10 @@ def _rare_story(a, b, sa, sb, hours, idf, rare):
 def _same_story(a, b, ta, tb, hours, idf=None, rare=0.0):
     if hours > STORY_HOURS or not ta or not tb:
         return False
+    if hours >= 12 and a.get("country") == b.get("country"):   # v0.206 : bilan nettement plus bas ensuite = autre fait
+        from .bilan_humain import read
+        if _regression(a, b, read(english(a))[0], read(english(b))[0], hours):
+            return False
     sa, sb = set(ta), set(tb)
     jac = len(sa & sb) / len(sa | sb)
     if jac >= STORY_SAME and min(len(sa), len(sb)) >= 4:
@@ -278,6 +282,164 @@ def _combine(group):
     primary["merged"] = list(dict.fromkeys(list(primary.get("merged") or []) +
                                            [i for g in group[1:] for i in [g["id"]] + list(g.get("merged") or [])]))
     return primary
+
+
+# ------------------------------------------------------------------ même fait, langues et mots différents (v0.206)
+# Les 3/4 des fiches n'avaient qu'une source : souvent le même fait raconté en arabe, en ourdou et en anglais, que la comparaison des
+# titres d'origine ne pouvait pas rapprocher. On compare aussi les TRADUCTIONS anglaises, avec des mots ramenés à un même terme, et
+# les bilans. Mesuré sur 81 titres réels : python tools/eval_recoupement.py (réunir à tort est pire que ne pas réunir).
+_CONCEPTS = {
+    "blast": "blast blasts explosion explosions explode explodes exploded bomb bombs bomber bombing bombings ied detonated detonates",
+    "drone": "drone drones uav uavs", "airstrike": "airstrike airstrikes airstrikes",
+    "abduct": "abduct abducts abducted abduction kidnap kidnaps kidnapped kidnapping kidnappers kidnappings",
+    "slide": "landslide landslides mudslide mudslides mudflow huaico huaicos",
+    "militant": "militant militants insurgent insurgents terrorist terrorists jihadist jihadists",
+    "gunmen": "gunman gunmen bandit bandits shooting shootout shot shoot shoots gunfire gunshot",
+    "injured": "injure injures injured injuring wound wounds wounded wounding", "killed": "kill kills killed killing dead die dies died deaths death fatal",
+    "attack": "attack attacks attacked attacking strike strikes struck hit hits", "flood": "flood floods flooded flooding"}
+_CONCEPT_OF = {w: k for k, ws in _CONCEPTS.items() for w in ws.split()}
+WEAPONS = {"blast", "drone", "airstrike", "gunmen", "slide", "flood"}
+GENERIC = set("armed clash clashes civilian civilians military forces army police security people attack killed injured village community near after "
+              "leaves least officials reports source sources local group region state city family children woman women".split())
+MODES = {"blast", "drone", "airstrike", "abduct", "slide", "militant", "gunmen", "flood"}
+_NUMBER = {w: str(n) for n, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+                                           "seventeen eighteen nineteen twenty".split())}
+_NUM_SKIP = {24, 48, 72, 100, 200, 500, 1000}      # durées et chiffres ronds : ne désignent pas un fait
+NUM_HOURS, NUM_KM = 72, 1000                       # règle F : même grand nombre (« 27 », « 60 missing »), même mode d'action
+TOLL_HOURS, TOLL_KM = 72, 60                       # règle G : même bilan au même endroit
+
+
+def english(e):
+    """Titre lisible par les règles : la traduction anglaise quand elle existe, sinon le titre d'origine."""
+    t = (e.get("title_en") or "").strip() or _story_text(e)
+    return re.split(r"\s[|–—]\s|\s-\s(?=[A-Z][^-]{0,40}$)", t)[0]
+
+
+def concepts(text):
+    """Mots d'un titre anglais ramenés à leur idée (« mudslide » et « landslide » → slide), nombres en chiffres."""
+    t = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
+    out = []
+    for w in re.findall(r"[a-z]{3,}|\d+(?:,\d{3})*", t):
+        w = _NUMBER.get(w, _CONCEPT_OF.get(w, w)).replace(",", "")
+        if w not in STORY_STOP and w not in out:
+            out.append(w)
+    return out[:STORY_TOKENS + 4]
+
+
+_HAS_TOLL = re.compile(r"kill|dead|die|death|toll|bod(?:y|ies)|lives", re.I)
+
+
+def _digest(e):
+    """(idées, nombres distinctifs, morts, modes d'action) d'une fiche."""
+    from .bilan_humain import read
+    text = english(e)
+    toks = concepts(text)
+    nums = {int(w) for w in toks if w.isdigit() and 10 <= int(w) < 100000 and int(w) not in _NUM_SKIP and not 1900 <= int(w) <= 2100}
+    dead = read(text)[0] if _HAS_TOLL.search(text) else None
+    return set(toks), nums, dead, set(toks) & MODES
+
+
+def _regression(a, b, da, db, hours):
+    """Bilans qui se contredisent : le plus récent est nettement plus bas (« 16 morts » mardi, « 12 morts » mercredi) → deux faits."""
+    if not da or not db or max(da, db) < 3 or hours < 12:
+        return False
+    late, early = (db, da) if b["date"] > a["date"] else (da, db)
+    return late < 0.8 * early
+
+
+def _same_fact(a, b, xa, xb, hours):
+    """Règles F et G : le bilan et le mode d'action désignent le même fait, dans d'autres mots."""
+    if a.get("country") != b.get("country") or not a.get("country") or not _compatible(a, b) or "earthquake" in (a.get("category"), b.get("category")):
+        return False
+    (ta, na, da, ma), (tb, nb, db, mb) = xa, xb
+    if hours <= NUM_HOURS and (na & nb) and max(na & nb) >= 20 and (ma & mb) and _near(a, b, NUM_KM / 3) and not _regression(a, b, da, db, hours):
+        return True
+    shared = na & nb
+    if shared and hours <= STORY_SIMILAR_HOURS + 12 and not _regression(a, b, da, db, hours):
+        if (ma & mb) and _near(a, b, TOLL_KM):                 # « 14 insurgents » deux fois au même endroit
+            return True
+        core = {w for w in ta & tb if not w.isdigit()} - _place_words(a) - _place_words(b)
+        if len(core) >= 3 and (ma & mb) and _near(a, b, NUM_KM / 3):      # même nombre et mêmes mots, lieu mal lu d'un côté
+            return True
+    if not da or not db or hours > TOLL_HOURS or not _near(a, b, TOLL_KM):
+        return False
+    wa, wb = ma & WEAPONS, mb & WEAPONS
+    clash = bool(wa) and bool(wb) and not (wa & wb)            # « drone » d'un côté, « gunmen » de l'autre
+    if min(da, db) >= 10:
+        close = da == db or (min(da, db) >= 20 and abs(da - db) <= 0.12 * max(da, db))
+        return close and not clash
+    same_place = bool(a.get("place")) and (a.get("place") or "").lower() == (b.get("place") or "").lower()
+    return da == db >= 3 and hours <= 24 and same_place and bool(ma & mb) and "region" not in (a.get("precision"), b.get("precision"))
+
+
+def fact_merge(events):
+    """Réunit les fiches de presse et GDELT qui racontent le même fait avec d'autres mots ou dans une autre langue."""
+    items = [e for e in events if e.get("source") in STORY_SOURCES and e.get("date") and e.get("country")]
+    by = {}
+    for e in items:
+        by.setdefault(e["country"], []).append(e)
+    replace, gone = {}, set()
+    for rows in by.values():
+        if len(rows) < 2:
+            continue
+        rows.sort(key=lambda e: e["date"])
+        times, dig, toks = [parse_iso(e["date"]) for e in rows], [_digest(e) for e in rows], None
+        toks = [d[0] for d in dig]
+        count = {}
+        for t in toks:
+            for w in t:
+                count[w] = count.get(w, 0) + 1
+        n = len(rows)
+        idf = {w: math.log((n + 1) / (c + 0.5)) for w, c in count.items()}
+        parent = list(range(n))
+
+        def find(i, parent=parent):
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+        for i in range(n):
+            for j in range(i + 1, n):
+                hours = (times[j] - times[i]).total_seconds() / 3600
+                if hours > NUM_HOURS:
+                    break
+                common = toks[i] & toks[j]
+                if len(common) < 2 or find(i) == find(j):
+                    continue
+                a, b = rows[i], rows[j]
+                if _same_fact(a, b, dig[i], dig[j], hours) or _same_words(a, b, dig[i], dig[j], common, hours, idf, n):
+                    parent[find(j)] = find(i)
+        groups = {}
+        for i in range(n):
+            groups.setdefault(find(i), []).append(rows[i])
+        for group in groups.values():
+            if len(group) < 2:
+                continue
+            group.sort(key=lambda e: (PRECISION_RANK.get(e.get("precision"), 4), e.get("source") != "Press", e.get("start") or e["date"]))
+            merged = _combine(group)
+            replace[merged["id"]] = merged
+            gone |= {g["id"] for g in group[1:]}
+    return [replace.get(e["id"], e) for e in events if e["id"] not in gone] if replace else events
+
+
+def _same_words(a, b, xa, xb, common, hours, idf, n):
+    """Mêmes idées en traduction : même cible au même endroit, ou titres très proches."""
+    if not _compatible(a, b) or "earthquake" in (a.get("category"), b.get("category")):
+        return False
+    wa, wb = xa[3] & WEAPONS, xb[3] & WEAPONS
+    if wa and wb and not wa & wb:
+        return False
+    core = common - _place_words(a) - _place_words(b)
+    if hours <= STORY_TARGET_HOURS and core & TARGETS and len(core - {"killed", "injured", "attack"}) >= 2 and _near(a, b, STORY_TARGET_KM):
+        return True
+    if _regression(a, b, xa[2], xb[2], hours):
+        return False
+    union = xa[0] | xb[0]
+    if hours <= STORY_SIMILAR_HOURS and len(core) >= 3 and len(common) / len(union) >= STORY_SIMILAR and _near(a, b, STORY_KM / 3):
+        return True
+    # mots rares dans le pays (nom de quartier, de victime, de lieu précis) : deux au moins
+    rare = [w for w in core - GENERIC if len(w) >= 5 and not w.isdigit() and idf.get(w, 0) >= math.log((n + 1) / 3.5)]
+    return hours <= STORY_SIMILAR_HOURS and n >= 8 and len(rare) >= 2 and len(core) >= 3 and _near(a, b, STORY_RARE_KM if hours > 24 else NUM_KM)
 
 
 def story_merge(events):
@@ -360,7 +522,7 @@ def _cross_source_ok(a, b, fam, strict=False):
 
 
 def dedupe(events):
-    events = story_merge(events)
+    events = story_merge(fact_merge(events))   # d'abord les faits : une fiche fusionnée ne garde qu'un titre
     buckets = {}
     for ev in events:
         fam = FAMILIES.get(ev["category"])
