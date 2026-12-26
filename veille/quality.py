@@ -55,6 +55,8 @@ OFFICIAL |= {"NGA ASAM"}
 OFFICIAL |= {"Taiwan CDC", "PAHO", "Africa CDC"}
 # v0.58 : avis de cyclones du Joint Typhoon Warning Center (Pacifique Nord-Ouest, océan Indien, hémisphère Sud)
 OFFICIAL |= {"JTWC"}
+# v0.203 : bilans chiffrés des sociétés nationales de la Croix-Rouge et du Croissant-Rouge
+OFFICIAL |= {"IFRC GO"}
 SENSORS |= {"JTWC"}
 # v0.159 : alertes de sécurité des ambassades des États-Unis (message officiel d'un gouvernement, comme les avis aux
 # voyageurs) : fiabilité A, mais un avis, pas une mesure

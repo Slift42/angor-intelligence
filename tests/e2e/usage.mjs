@@ -22,7 +22,7 @@ const EVENTS = [
   ev('blocage-bordeaux', 'unrest', 3, 'FR', 'Bordeaux', 44.9, -0.5, -4, 'Blocage du dépôt'),
   ev('tempete-lyon', 'storm', 3, 'FR', 'Lyon', 45.76, 4.84, -5, 'Tempête sur Lyon', { reach: { km: 90, basis: 'official' }, reach_check: { n: 5, inside: 4, far: 112, announced: 90 },
     zone: { km: 90, by: 'Météo-France', p: [[[45.1, 4.2], [45.3, 5.6], [46.4, 5.5], [46.5, 4.3]]] } }),   // v0.201
-  ev('attaque-niamey', 'attack', 4, 'NE', 'Niamey', 13.51, 2.11, -20, 'Attaque près de Niamey'),
+  ev('attaque-niamey', 'attack', 4, 'NE', 'Niamey', 13.51, 2.11, -20, 'Attaque près de Niamey', { toll: { dead: 27, injured: 50, lo: 13, hi: 27, n: 3, by: 'Exemple', url: 'https://exemple.org/bilan' } }),   // v0.203
   ev('attaque-niamey-2', 'attack', 3, 'NE', 'Niamey', 13.55, 2.2, -6, 'Deuxième attaque près de Niamey'),
   ev('piege', 'crime', 2, 'FR', '<img src=x onerror=alert(1)>', 43.3, 5.4, -1, '<script>window.PIEGE=1</script>Titre piégé', { url: 'javascript:window.PIEGE=1', sources: [{ name: 'x', url: 'javascript:window.PIEGE=1' }] })];
 const CATS = { infrastructure: ['Infrastructure', 'Infrastructure', 'infrastructure'], unrest: ['Troubles civils', 'Civil unrest', 'political'], storm: ['Tempête', 'Severe storm', 'natural'],
@@ -177,6 +177,17 @@ await run('fiche incident', async () => {
   const s = await text(p, '#incident');
   check(/SUIVI/i.test(s) && /Un nouvel incident/.test(s) && /Deuxième attaque/.test(s), 'fiche incident : suivi de la situation et incidents voisins');
   check(!p.errors.length, `fiche sans erreur ${p.errors.join(' | ')}`); await p.context().close();
+});
+await run('essentiel et bilan', async () => {   // v0.203
+  const p = await open('/index.html?e=attaque-niamey'); await p.waitForTimeout(2000);
+  const s = await text(p, '#drawer');
+  check(/13–27 morts/.test(s) && /50 blessés/.test(s) && /les sources divergent/.test(s), 'fiche de la carte : fourchette du bilan');
+  check(await p.locator('#drawer .facts .fx').count() === 4 && !(await p.locator('#drawer .d-more').evaluate(d => d.open)), 'fiche de la carte : quatre cases, détails techniques repliés');
+  check(!p.errors.length, `carte (essentiel) sans erreur ${p.errors.join(' | ')}`); await p.context().close();
+  const q = await open('/incident.html?e=attaque-niamey', { lang: 'en' });
+  check(/13–27 dead/.test(await text(q, '#incident')) && !q.errors.length, 'fiche en anglais : bilan'); await q.context().close();
+  const r = await open('/incident.html?e=route-paris');
+  check(/Non chiffré/.test(await text(r, '#incident')), 'fiche sans chiffre : dit, pas inventé'); await r.context().close();
 });
 await run('contenu piégé', async () => {
   const p = await open('/incident.html?e=piege');

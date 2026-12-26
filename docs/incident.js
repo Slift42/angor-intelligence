@@ -78,6 +78,8 @@
       <div class="inc-tags"><span class="inc-sev" style="background:${SEV[e.severity] || SEV[2]}">${esc(sev)}</span><span>${esc(cat)}</span>${e.place ? `<span>· ${esc(window.AngorLoc ? AngorLoc(e.place, lang) : e.place)}</span>` : ''}</div>
       <h1 translate="no">${esc(title)}</h1>
       ${summary ? `<p class="inc-summary">${esc(summary)}</p>` : ''}
+      ${AngorFacts.html(e, { ago: ago(e.date), when: fmt(e.date), place: ((window.AngorLoc ? AngorLoc(e.place, lang) : e.place) || (c ? c['name_' + lang] : '') || '—').split(' (')[0].slice(0, 70), prec: PREC[e.precision] || '',
+        adm, admText: adm ? `${ADM_REL[adm[0]] || ''}, ${ADM_CRED[adm[1]] || ''}` : '', indep: corr.independent || 0 }, EN)}
       ${auto ? `<p class="inc-auto">${esc(L('Détection automatique à partir de la presse, non vérifiée : lieu et nature de l\'événement à confirmer avant toute décision.',
         'Automatic detection from the press, not verified: confirm the place and nature of the event before any decision.'))}</p>` : ''}
     </article>

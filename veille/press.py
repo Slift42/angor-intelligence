@@ -521,6 +521,7 @@ ARMED_GROUP_WORDS = ["gang", "gangs", "cartel", "narco", "sicario", "sicarios", 
                      "grupos de delincuencia organizada", "grupo de delincuencia organizada", "banda criminal",
                      "bandas criminales", "mara salvatrucha", "pandilleros", "extorsionadores", "vacunadores"]
 AFTERMATH_WORDS = [
+    "captura a dos", "captura a tres", "captura al ", "captura a presunt", "capturan a",   # v0.203
     "arrested", "arrests", "arrest ", "charged", "charges", "suspect identified", "identified", "arraign", "indictment",
     "accused", "accuse ", "accusee", "remand", "custody", "detains", "detained", "sentencing", "lawyer", "captured",
     "suspects named", "named as", "witnesses", "buried", "burial", "enterre", "sepultan", "identidad", "identity",
@@ -693,6 +694,8 @@ def notable_toll(t):
 
 def attack_relevance(t):
     """Motif d'exclusion d'un titre classé « attaque » (texte normalisé), ou None s'il faut le garder."""
+    if _CYBER_ATTACK_RE.search(t):
+        return None   # v0.203 : « isolates server after cyberattack » rangé en « attaque » : pas hors sujet pour autant
     if _ANIMAL_RE.search(t):
         return "animal"
     if _FIREWORK_RE.search(t):
@@ -702,16 +705,17 @@ def attack_relevance(t):
         return "menace"
     if _EXPLOSION_RE.search(t) and not _INTENT_RE.search(t) and not _GENERIC_ATTACK_RE.search(t):
         # explosion sans intention affichée : retenue comme attaque seulement si elle frappe une cible de sûreté
-        return None if _SECURITY_TARGET_RE.search(t) and not _ACCIDENT_RE.search(t) else "accident"
+        # … ou, depuis la v0.203, si elle tue au moins 3 personnes sans cause accidentelle citée (« Explosion à Damas : trois morts »)
+        return None if (_SECURITY_TARGET_RE.search(t) or casualty_toll(t, dead_only=True) >= 3) and not _ACCIDENT_RE.search(t) else "accident"
     if _NONLATIN.search(t):
         return None  # mots-clés hébreu, arabe, thaï, chinois… déjà spécifiques (tir, enlèvement)
     if _ARMED_GROUP_RE.search(t) or _MASS_RE.search(t):
         return None
-    if not _VIOLENCE_RE.search(t) and not _SPECIFIC_RE.search(t):
+    if not _VIOLENCE_RE.search(t) and not _SPECIFIC_RE.search(t) and casualty_toll(t, dead_only=True) < 3:
         return "hors sujet"  # « Google attaque… », « le maire attaque l'opposition », sport
     # « transporté à l'hôpital » : la victime, pas une attaque contre un hôpital
     tt = _HOSPITAL_RE.sub(" ", t)
-    if heavy_toll(t) or notable_toll(t) or _PUBLIC_TARGET_RE.search(tt):
+    if heavy_toll(t) or notable_toll(t) or _PUBLIC_TARGET_RE.search(tt) or _OPEN_VIOLENCE_RE.search(t):
         return None
     return "fait divers"
 
@@ -742,7 +746,9 @@ _CONFLICT_EVENT_RE = _word_re(["airstrike", "airstrikes", "air strike", "air str
                                "captur", "seize", "seized", "advance", "avance", "fighting", "combats", "battle", "bataille",
                                "ambush", "embuscade", "raid", "incursion", "invasion", "ceasefire", "cessez-le-feu",
                                "enfrentamientos", "confrontos", "gefecht", "kampfe", "удар", "обстрел", "бой", "غارة", "قصف",
-                               "اشتباك", "حملہ", "حملے"])   # v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
+                               "اشتباك", "حملہ", "حملے",
+                               # v0.203 : arabe (استهداف : prise pour cible ; توغل : incursion ; مقتل : mort de… ; شهيد), hébreu, italien
+                               "استهداف", "توغل", "اختطاف", "مقتل", "شهيد", "معارك", "مسيرات تضرب", "עימות", "ירי ", "sotto attacco"])   # v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
 _LOCAL_POLITICS_RE = _word_re(["municipal", "municipales", "maire", "mayor", "alcalde", "conseil municipal", "city council",
                                "mla", "state assembly", "assembly election", "election petition", "la justice annule",
                                "high court", "supreme court", "cour supreme", "cour d'appel"])
@@ -755,6 +761,21 @@ _INFRA_IMPACT_RE = _word_re(["blackout", "power outage", "panne", "coupure", "ap
                              "dam$", "barrage", "pipeline", "gazoduc", "internet", "traffic", "trafic", "disrupt", "perturb"])
 _SMALL_ACCIDENT_RE = _word_re(["crane", "grue", "scaffold", "echafaudage", "construction site", "chantier", "balcon",
                                "balcony", "wall collapse", "mur$", "building site"])
+
+
+# v0.203 : violence ouverte ou enlèvement par des hommes armés, dite sans mot de « crime organisé » (audit des rejets du
+# 26/12/2026 : « un pasteur enlevé par des hommes armés », « balacera en la rambla », « 14 killed in clashes between communities »)
+_CYBER_ATTACK_RE = re.compile(r"\b(?:cyber-?attacks?|cyberattaques?|ciberataques?|attacco informatico|ransomware|rancongiciel)\b", re.I)
+_ARMED_ATTACK_RE = re.compile(r"\b(?:armed attack|ataque armado|attaque armee|balaceras?)\b", re.I)   # seulement avec un bilan notable
+_OPEN_VIOLENCE_RE = re.compile(
+    r"\b(?:shoot-?out|gunfire|gunmen|gunman|armed (?:men|assailants|group)|deadly shooting|stampede|bousculade mortelle|open(?:s|ed)? fire|shot at|abduct(?:ed|s|ion)|clashes|"
+    r"mayor|governor|candidate|activist|journalist|hommes armes|ouvr(?:e|ent|ert) le feu|balean|balearon|"
+    r"alcalde|presidente municipal|periodista|activista|ataque a tiros|tiroteio|silahli saldiri|kursun yagdir)", re.I)
+_FUNERAL = r"(?:funerals?|funeral prayers|funerailles|obseques|burial|enterrement|entierro|velorio)"
+_FUNERAL_TARGET_RE = re.compile(
+    r"\b(?:explosion|explosao|blast|bomb\w*|attack|ataque|attaque|attentat|atentado|shooting|strike|frappe)\W+(?:\w+\W+){0,3}?"
+    r"(?:at|during|in|on|hits|targets|en|un|una|durante|lors|pendant|contre|contra|des?|d)\W+(?:\w+\W+){0,2}?" + _FUNERAL + r"\b|"
+    r"\b" + _FUNERAL + r"\W+(?:blast|bombing|bomb|explosion|attack|shooting|strike)\b(?!\W+(?:victims?|suspects?))", re.I)
 
 
 def not_incident(title, cat=None):
@@ -785,9 +806,11 @@ def not_incident(title, cat=None):
     if cat not in ("armed_conflict", "terrorism") and _PRIVATE_RE.search(_SUICIDE_ATTACK_RE.sub(" ", t)) \
             and not _PUBLIC_CRIME_RE.search(t):
         return "fait divers"
-    if cat == "crime" and not _PUBLIC_CRIME_RE.search(t):
+    if cat == "crime" and not (_PUBLIC_CRIME_RE.search(t) or _OPEN_VIOLENCE_RE.search(t) or casualty_toll(t, dead_only=True) >= 3
+                                or (_ARMED_ATTACK_RE.search(t) and notable_toll(t))):
         return "fait divers"
-    if cat in ("attack", "crime", "terrorism") and _AFTERMATH_RE.search(t) \
+    # v0.203 : « explosion pendant des funérailles » : la cérémonie est la cible, pas une suite de l'attentat
+    if cat in ("attack", "crime", "terrorism") and _AFTERMATH_RE.search(_FUNERAL_TARGET_RE.sub(" ", t)) \
             and not _MOBILISATION_RE.search(t):
         return "suites judiciaires ou hommage"
     if cat in ("attack", "crime"):

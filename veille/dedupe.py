@@ -122,7 +122,7 @@ def _same_event(a, b, fam):
     return fam == "unrest" and a.get("place") and (a.get("place") or "").lower() == (b.get("place") or "").lower()
 
 
-PRIORITY = {"USGS": 0, "WHO": 0, "NWS": 1, "Meteoalarm": 1, "INMET": 1, "Vigilances CAP (OMM)": 1, "Vigicrues": 1, "Bison Futé": 1, "GDACS": 1, "NASA EONET": 2,
+PRIORITY = {"USGS": 0, "WHO": 0, "IFRC GO": 1, "Copernicus EMS": 1, "NWS": 1, "Meteoalarm": 1, "INMET": 1, "Vigilances CAP (OMM)": 1, "Vigicrues": 1, "Bison Futé": 1, "GDACS": 1, "NASA EONET": 2,
             "GDELT": 3, "Press": 4}
 
 
@@ -262,6 +262,19 @@ def _combine(group):
         primary["lat"], primary["lon"] = z["centre"]
         if all(g.get("end") for g in zones):
             primary["end"] = max(g["end"] for g in zones)
+    if not primary.get("zone"):   # v0.203 : contour mesuré par satellite (Copernicus) rattaché à la fiche qui n'en a pas
+        z = next((g for g in group if g.get("source") == "Copernicus EMS" and g.get("zone")), None)
+        if z:
+            primary["zone"] = z["zone"]
+            primary["lat"], primary["lon"] = z["lat"], z["lon"]
+            primary["precision"] = z["precision"]
+    imps = [g["impact"] for g in group if g.get("impact")]
+    if imps:                      # v0.203 : bilans officiels réunis (Croix-Rouge : victimes ; Copernicus : dégâts) ; le plus récent l'emporte
+        full = {}
+        for i in sorted(imps, key=lambda i: str(i.get("at") or "")):
+            full.update(i)
+        full["by"] = " + ".join(dict.fromkeys(i["by"] for i in imps if i.get("by")))
+        primary["impact"] = full
     primary["merged"] = list(dict.fromkeys(list(primary.get("merged") or []) +
                                            [i for g in group[1:] for i in [g["id"]] + list(g.get("merged") or [])]))
     return primary
