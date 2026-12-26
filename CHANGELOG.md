@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.205 – Bilans humains relus
+
+**Utilisateur.** Les bilans humains ne comptent plus les bêtes (« la sécheresse tue huit bovins »), ni les cumuls sur plusieurs jours (« 254 morts en vingt jours »). Une source qui ne parle que d'une victime ne crée plus une fourchette trompeuse (« 1–115 morts »).
+
+**Développeur.** bilan_humain.py : `_ANIMALS`, jours dans `CUMUL`, et fourchette limitée aux valeurs d'au moins un quart du bilan le plus haut. Tirés de la relecture des 507 premiers bilans de production (v0.203).
+
 ## v0.204 – Zones officielles et pays mal couverts
 
 **Utilisateur.** Trois nouvelles sources officielles avec le contour réel des zones : nuages de cendres volcaniques signalés à l'aviation (monde), avis de crue et de submersion en Angleterre, alertes de la protection civile allemande. Les médias des pays mal couverts ou à risque élevé sont désormais lus à chaque collecte, au lieu de toutes les trois heures environ, ainsi que les flux qui publient trop vite pour un tour de rôle. Les points chauds disent pourquoi un pays est chaud (les deux faits les plus graves, avec leur bilan). Les avis officiels d'un pays tiennent en une ligne, les exports sont réunis dans un menu, la liste des alertes ne défile plus de côté et la légende ne passe plus sous les boutons.

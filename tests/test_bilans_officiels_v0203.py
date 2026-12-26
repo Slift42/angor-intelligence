@@ -30,6 +30,8 @@ def ctx():
     ("22,000 killed since war began", (None, None)),                               # cumul
     ("Homicides: 45 muertos en lo que va del año", (None, None)),
     ("A 36-year-old man killed in Lyon", (None, None)),                            # âge
+    ("Drought claims eight cattle, threatens family livelihood", (None, None)), ("Storm kills 200 sheep and two shepherds", (None, None)),   # bêtes
+    ("254 civilians killed by shelling in twenty days", (None, None)),              # cumul sur vingt jours
     ("Flood leaves 40 homeless", (None, None)), ("Killed in 1998", (None, None)),
     ("Four earthquakes killed no one", (None, None)), ("Police arrest 12 after two killed", (2, None))])
 def test_lecture_des_bilans(titre, attendu):
@@ -49,6 +51,13 @@ def test_sources_divergentes_et_source_officielle():
     t = B.of(e)
     assert t["official"] and t["dead"] == 25 and (t["lo"], t["hi"]) == (25, 27) and t["by"] == "IFRC GO"
     assert B.of(_press(2, "Several killed in clashes", "A")) is None      # rien d'écrit : rien d'inventé
+
+
+def test_fourchette_sans_les_bilans_partiels():
+    e = _press(1, "Rains kill at least 115 in Kinshasa", "A")
+    e["sources"] += [{"name": "B", "title": "One dead in Kinshasa floods", "url": ""}]
+    t = B.of(e)
+    assert t["dead"] == 115 and "lo" not in t      # « 1–115 » laisserait croire à un désaccord
 
 
 def _report(**kw):
