@@ -423,7 +423,7 @@ def run(events, agenda_events, settings, log, now=None, data_dir=DATA, publish_p
                     from . import fiabilite
                     names = {c["code"]: (c.get("nom") or {}).get("fr") for c in defs}
                     fiabilite.write(bilan, names, (context or {}).get("source_quality"), now, log,
-                                    jeu=(context or {}).get("jeu_test"), portee=(context or {}).get("portee"), geoloc=(context or {}).get("geoloc"),
+                                    jeu=(context or {}).get("jeu_test"), portee=(context or {}).get("portee"), fiches=(context or {}).get("fiches"), geoloc=(context or {}).get("geoloc"),
                                     relecture=(context or {}).get("relecture"))
             except Exception as exc:
                 log(f"  Apprentissage : sauté ({type(exc).__name__})")

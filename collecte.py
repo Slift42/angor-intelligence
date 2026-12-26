@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
-from veille import (__version__, accounts, agenda, ai, analyste, analytics, bilan_humain, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, greves, foresight, geoloc, indicators, jeu_test, legal, notify, portee, providers, robots,
+from veille import (__version__, accounts, agenda, ai, analyste, analytics, bilan_humain, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, greves, foresight, geoloc, indicators, jeu_test, legal, notify, portee, providers, qualite_fiches, robots,
                     hotspots, practical, press, profiles, reports, traduction, transport,
                     publish, pulse, quality, relecture, risk, risk_history, seuils, alertes_sites, source_watch, triage, vault, webhooks)
 from veille.connectors import REGISTRY, Context, bison_fute, ioda
@@ -351,6 +351,7 @@ def main():
         reach_table = portee.run(all_events, store["state"], now, log)
     except Exception as exc:   # jamais bloquant : les fiches restent sans rayon
         log(f"✘ rayon d'action : {type(exc).__name__}: {exc}")
+    fiches_quality = qualite_fiches.run(all_events, store["state"], now, log)   # v0.208 : recoupement et bilans, jour par jour
     archives = publish.write_archives([e for e in all_events if e["date"] < map_limit])
 
     if not args.no_profiles and (args.profiles or profiles.is_stale(now)):
@@ -510,6 +511,7 @@ def main():
                             "news": payload["news"],     # v0.49 : alertes des CERT nationaux (chaîne cyber)
                             "source_quality": payload.get("source_quality"),   # v0.82 : page « Fiabilité »
                             "jeu_test": _safe_jeu_test(store, now),   # v0.84 : fiches relues à la main (même page)
+                            "fiches": fiches_quality,                 # v0.208 : recoupement, bilans
                             "portee": reach_table,                    # v0.201 : rayons d'action comparés aux dégâts
                             "geoloc": geo_quality,                    # v0.99 : part des incidents « pays seul »
                             "relecture": relecture.stats(store["state"].get("relecture") or {}),   # v0.101

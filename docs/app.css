@@ -1262,3 +1262,18 @@ input[type="checkbox"]:checked, input[type="radio"]:checked { animation: vs-tick
 .list-head select { max-width: 170px; }
 .map-stack { max-width: min(400px, calc(100% - 24px)); }   /* la légende ne passe plus sous le bouton d'aide ni sous le zoom */
 @media (min-width: 861px) and (max-width: 1250px) { .map-stack { max-width: 340px; } }
+
+/* v0.208 : fiche pays en quatre cases ; l'assistant se replie à côté de la fiche au lieu de la recouvrir */
+.cf .cf-top { margin-top: 8px; }
+.cr-side { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+@media (min-width: 861px) {
+  .drawer-open .buddy-fab { right: 406px; width: 46px; padding: 0; justify-content: center; }
+  .drawer-open .buddy-fab span { display: none; }
+  .drawer-open .leaflet-right { right: 392px; }   /* zoom et crédits à côté de la fiche, pas dessus */
+  .drawer-open .buddy-fab { right: 450px; }
+}
+@media (max-width: 860px) {
+  .drawer-open .buddy-fab { display: none; }
+  .drawer-open .leaflet-bottom { z-index: 500; }  /* la fiche passe devant les crédits de la carte */
+}
+@media (min-width: 861px) and (max-width: 1400px) { .drawer-open .legend { display: none; } }   /* plus de place pour la carte quand une fiche est ouverte */
