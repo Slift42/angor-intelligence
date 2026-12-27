@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.213 – Analyste IA : une vraie analyse de voyage, avec recommandation
+
+**Utilisateur.** L'analyste IA traite les questions de voyage comme une analyse de sûreté : recommandation en une phrase, situation, avis officiels comparés, risques propres au trajet et à l'activité, mesures avant et pendant, solution de repli, signes à surveiller, niveau de confiance. La page lui envoie désormais la fiche du pays (note de risque, avis de cinq États, situations suivies), et plus seulement la presse. Plafond d'une question : 0,30 $. Les erreurs nomment le réglage en cause : secret mal formé, crédit épuisé, limite de dépense.
+
+**Développeur.** `config/angor_analyst_prompt.md` (consigne de l'agent, versionnée) ; `supabase/functions/angor-analyst/index.ts` : mission « question » réécrite, secrets nettoyés et contrôlés (préfixes `sk-ant-`, `agent_`, `env_`), motifs `credit`, `limit`, `malformed`, `reason` (à redéposer dans Supabase) ; `docs/analyste.js` : `fiche(iso)` jointe à la question, incidents limités aux pays nommés ; `account.js` : `err.data`.
+
 ## v0.212 – Un mot ne fait pas un incident : la preuve de l'acte, et le fait en une phrase
 
 **Utilisateur.** Un mot ne suffit plus pour faire un incident. 1) Une fiche classée « terrorisme », « attaque » ou « conflit armé » doit désormais raconter un acte accompli : une condamnation, une saisie, une consigne d'état-major, une crainte, un canular, un match ou une attaque d'animal quittent la carte et les alertes. Les trois cas signalés (condamnation à Paris, déclaration à Maiduguri, saisie à Mossoul) partent dans le Fil. 2) Un appareil militaire qui s'écrase sans être abattu devient un accident : « Accident d'hélicoptère – Tonj, Soudan du Sud ». 3) Chaque fiche de presse s'ouvre sur le fait en une phrase : quoi, par qui, où, quand, avec quel bilan, revendiqué ou non. Ce que les sources ne disent pas est indiqué. 4) Un bouton « Lire la suite » ouvre l'extrait complet, lui-même deux fois plus long pour les nouveaux articles.

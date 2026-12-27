@@ -38,7 +38,7 @@
     try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }
     if (!r.ok) {
       const msg = (data && (data.msg || data.message || data.error_description || data.error)) || ('HTTP ' + r.status);
-      const err = new Error(translate(msg)); err.status = r.status; err.raw = msg; throw err;
+      const err = new Error(translate(msg)); err.status = r.status; err.raw = msg; err.data = data; throw err;
     }
     return data;
   }

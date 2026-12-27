@@ -21,8 +21,10 @@ const PER_DAY = 10, MAX_QUESTION = 1500, MAX_CONTEXT = 30000;
 const MISSIONS: Record<string, { label: string; cents: number; ask: string }> = {
   hebdo: { label: "Note de la semaine", cents: 60,
     ask: "Write the weekly analysis note, one page. 1) The three developments that matter most for the call centres, and why. 2) What the pre-alerts got right, wrong or missed. 3) What to watch over the next seven days, each with the sign that would confirm it. Say what is fact and what is your judgement." },
-  question: { label: "Question", cents: 15,
-    ask: "Answer the question below in at most 300 words. If the data provided is not enough, search the web; if it is still not enough, say so." },
+  question: { label: "Question", cents: 30,
+    ask: "Answer the question below as a security analyst, in at most 550 words, and always end up with a recommendation. If the data provided is not enough, search the web (four searches at most); if it is still not enough, say what is missing and answer with a stated assumption. " +
+      "If the question is about a trip, a site or an activity, this is a request for a security analysis, never a go/no-go you should decline: open with your recommendation in one sentence (usual precautions, heightened vigilance with conditions, postpone if possible, or advised against on these dates) and its main reason; " +
+      "then the current situation, what the official travel advisories say and where they differ, three to five risks specific to THIS trip (route, activity, dates) with likelihood and consequence, what to do before and during with a fallback plan, the signs that would change your advice, your confidence and what is missing. The reader makes the decision." },
   prealerte: { label: "Lecture d'une pré-alerte", cents: 15,
     ask: "Read this pre-alert critically, in at most 250 words: do the clues really support the scenario, is a source weak or repeated, which other explanation is possible, what should be checked first? End with one line: keep, watch or discard, and your confidence (low, medium, high)." },
 };
@@ -35,10 +37,14 @@ Deno.serve(async (req) => {
   const { data: admin } = await asUser.rpc("is_admin");
   if (admin !== true) return json({ error: "forbidden" }, 403);
 
-  const key = Deno.env.get("ANGOR_AGENT_KEY"), agent = Deno.env.get("ANGOR_AGENT_ID"), env = Deno.env.get("ANGOR_ENV_ID");
+  const secret = (n: string) => (Deno.env.get(n) ?? "").trim().replace(/^["']|["']$/g, "");
+  const key = secret("ANGOR_AGENT_KEY"), agent = secret("ANGOR_AGENT_ID"), env = secret("ANGOR_ENV_ID");
   if (!key || !agent || !env) {
     return json({ configured: false, missing: [["ANGOR_AGENT_KEY", key], ["ANGOR_AGENT_ID", agent], ["ANGOR_ENV_ID", env]].filter((x) => !x[1]).map((x) => x[0]) });
   }
+  // v0.213 : un nom collé à la place d'un identifiant est dit tout de suite, avec le réglage en cause (jamais sa valeur)
+  const wrong = [["ANGOR_AGENT_KEY", key, "sk-ant-"], ["ANGOR_AGENT_ID", agent, "agent_"], ["ANGOR_ENV_ID", env, "env_"]].find(([, v, start]) => !v.startsWith(start));
+  if (wrong) return json({ error: "malformed", name: wrong[0], start: wrong[2] }, 502);
   const monthly = Math.max(0, Number(Deno.env.get("ANGOR_MONTHLY_CENTS") ?? 1000) || 0);
   const client = new Anthropic({ apiKey: key, maxRetries: 1, timeout: 30000 });
   let body: Record<string, unknown> = {};
@@ -101,6 +107,8 @@ Deno.serve(async (req) => {
   } catch (e) {
     const status = e instanceof Anthropic.APIError ? e.status : 0;
     console.error("angor-analyst", status, e instanceof Error ? e.message.slice(0, 300) : "");   // jamais la clé ni la demande
-    return json({ error: status === 401 || status === 403 ? "key" : status === 404 ? "agent" : status === 429 ? "busy" : "agent_error", detail: status || undefined }, 502);
+    const why = e instanceof Error ? e.message : "";
+    const code = /credit balance/i.test(why) ? "credit" : /spend|usage limit/i.test(why) ? "limit" : status === 401 || status === 403 ? "key" : status === 404 ? "agent" : status === 429 ? "busy" : "agent_error";
+    return json({ error: code, detail: status || undefined, reason: code === "agent_error" ? why.slice(0, 200) : undefined }, 502);   // réservé aux administrateurs
   }
 });
