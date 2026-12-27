@@ -33,6 +33,8 @@ _DEAD_BEFORE = re.compile(r"\b(?:kill(?:s|ing|ed)?|claims?|leaves?|death toll\w*
                           + _NUM + r"(?!\w)" + _NOT_AGE + r"(?!" + _GAP + _HURT + r"\b)(?!\s+" + _HURT + r"\b)(?P<tail>(?:\s+[^\W\d_][\w'-]*){0,3})", re.I)
 _HURT_BEFORE = re.compile(r"\b(?:injur(?:es?|ed|ing)|wound(?:s|ed|ing)?|blesse|hiere|hieren|fere)" + _UPTO + _NUM + r"(?!\w)" + _NOT_AGE, re.I)
 _FULL_VERB = re.compile(r"\b(?:kill(?:s|ing)?|claims|death toll\w*|toll(?: rises| climbs)?|tue|mata|matan|matou)\b", re.I)
+# v0.210 : « attack that killed 56 Chadian soldiers », « Israeli fire has killed at least four people » : voix active
+_KILLER = re.compile(r"\b(?:that|which|has|have|had|strikes?|attacks?|bombing|blast|explosion|shelling|shooting|gunmen|drones?|missiles?|fire|crash|floods?|storms?|landslide)\s+$")
 # cumul sur une période ou un ensemble : pas le bilan de CET incident
 CUMUL = re.compile(r"\b(?:since|in (?:\d{2,}|ten|fifteen|twenty|thirty|forty|sixty) days|en (?:\d{2,}|dix|quinze|vingt|trente|quarante) jours|en (?:\d{2,}|diez|quince|veinte|treinta) dias|so far this|this (?:year|month|week)|in (?:a|one|two|three|\d+) (?:weeks?|months?|years?)|in 20\d\d|per year|annual\w*|depuis|"
                    r"cette annee|ce mois|en (?:un|deux|trois|\d+) (?:semaines?|mois|ans)|en lo que va|este ano|desde (?:el|la|que|enero|octubre)|"
@@ -68,7 +70,7 @@ def read(text):
     hurt = _best(t, _HURT_AFTER, _HURT_BEFORE)
     dead = [v for m in _DEAD_AFTER.finditer(t) if (v := _value(m)) is not None]
     for m in _DEAD_BEFORE.finditer(t):   # « leaves 40 homeless », « deja 12 detenidos » : seuls les verbes de mort se passent de complément
-        if _FULL_VERB.match(m.group(0)) or re.match(r"\s+(?:\S+\s+){0,2}" + _DEAD, m.group("tail") or ""):
+        if _FULL_VERB.match(m.group(0)) or (m.group(0).startswith("killed") and _KILLER.search(t[:m.start()])) or re.match(r"\s+(?:\S+\s+){0,2}" + _DEAD, m.group("tail") or ""):
             v = _value(m)
             if v is not None:
                 dead.append(v)

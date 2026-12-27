@@ -25,12 +25,12 @@ import re
 from datetime import timedelta
 from pathlib import Path
 
-from . import press
+from . import fait, press
 from .model import parse_iso
 
 # Empreinte des règles : une fiche déjà contrôlée avec les mêmes règles et le même contenu n'est pas relue (le tri
 # par mots-clés coûte ~2 ms par titre : 30 000 fiches en mémoire = 1 minute). Règles modifiées → tout est relu.
-RULES = hashlib.sha1(b"".join(Path(m).read_bytes() for m in (press.__file__, __file__))).hexdigest()[:10]
+RULES = hashlib.sha1(b"".join(Path(m).read_bytes() for m in (press.__file__, fait.__file__, __file__))).hexdigest()[:10]
 
 ON_MAP = "ok"
 LABELS = {"ok": "retenus", "context": "contexte (Fil)", "noise": "écartés", "invalid": "invalides",
@@ -143,6 +143,10 @@ def verdict(e, now, verified=None):
     if "press" in tags:
         if e.get("sources") and all(press.excluded_outlet(s) for s in e["sources"]):
             return "noise", "réseau social exclu"
+        if e.get("said") == "publicite":
+            return "noise", "publicité"
+        if e.get("said") == "declaration":   # v0.210 : celui qui parle n'est pas l'incident (veille/fait.py)
+            return "context", "déclaration"
         why = press.not_incident(e["title"], e["category"])
         if why and not (why in ABSENCE and second_look(e)):
             return "noise", why
@@ -174,7 +178,7 @@ def verdict(e, now, verified=None):
 
 
 def _signature(e):
-    keys = ("title", "category", "headline", "headline_failed", "physical", "tags", "source", "title_en")
+    keys = ("title", "category", "headline", "headline_failed", "physical", "tags", "source", "title_en", "said")
     return RULES + hashlib.sha1(json.dumps([e.get(k) for k in keys], ensure_ascii=False, default=str).encode()).hexdigest()[:12]
 
 
@@ -222,6 +226,8 @@ def alertable(e):
     tags = e.get("tags") or []
     if (e.get("verified") or {}).get("status") in ("verified", "corrected"):
         return True
+    if e.get("said") == "rapporte":   # réaction : le fait commenté peut dater de plusieurs jours, jamais une alerte à lui seul
+        return False
     if "press" in tags:
         return e.get("physical") is True or e.get("read") is True or e.get("unread_ok") is True or e.get("confidence") == "high"
     if e.get("source") == "GDELT":   # codage automatique : jamais seul

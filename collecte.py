@@ -18,9 +18,9 @@ import time
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
-from veille import (__version__, accounts, agenda, ai, analyste, analytics, bilan_humain, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, greves, foresight, geoloc, indicators, jeu_test, legal, notify, portee, providers, qualite_fiches, robots,
+from veille import (__version__, accounts, agenda, ai, analyste, analytics, bilan_humain, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, fait, greves, foresight, geoloc, indicators, jeu_test, legal, notify, portee, providers, qualite_fiches, robots,
                     hotspots, practical, press, profiles, reports, traduction, transport,
-                    publish, pulse, quality, relecture, risk, risk_history, seuils, alertes_sites, source_watch, triage, vault, webhooks)
+                    publish, pulse, quality, relecture, risk, risk_history, seuils, alertes_sites, source_watch, triage, vault, webhooks, titres)
 from veille.connectors import REGISTRY, Context, bison_fute, ioda
 from veille.dedupe import dedupe
 from veille.geo import Countries, distance_to
@@ -275,6 +275,9 @@ def main():
     store["advisories"] = {k: v for k, v in store["advisories"].items() if k in enabled_ids}
 
     # Presse (flux RSS + Google News) : classement, géolocalisation, veille économique
+    for it in ctx.press:   # v0.210 : publicité, émojis et formules de canal retirés avant toute lecture
+        it["title"], it["snippet"] = fait.clean(it["title"]), fait.clean(it.get("snippet"))
+    ctx.press = [it for it in ctx.press if len(it["title"]) >= 12]
     ai_results = ai.analyze(ctx.press, store, settings, log, now)
     press_events, press_news, econ = press.build(ctx.press, ctx.econ, countries, log, now, ai_results)
     new_events.extend(press_events)
@@ -284,6 +287,7 @@ def main():
     fetch_budget = settings.get("headline_fetch_per_run", 150)
     fetch_budget -= enrich.add_headlines(new_events, store["headlines"], log, max_fetch=fetch_budget)
     verified = analyste.merge(quality.load_verified(), analyste.remote(settings, log=log), log)   # v0.92 : + décisions en ligne
+    fait.run(new_events, press.gazetteer(countries, log), now, lambda *_: None)
     new_counts = triage.check(new_events, now, verified)
     if new_events:
         log(f"  Contrôle d'entrée : {len(new_events)} nouveauté(s) – {triage.summary(new_counts)}")
@@ -309,7 +313,9 @@ def main():
     # depuis, décision de l'analyste) ; seuls les verdicts « ok » vont plus loin, et ce AVANT le regroupement des
     # doublons (un titre refusé ne peut pas servir de base à une fiche fusionnée), les alertes et les indices.
     stored = list(store["events"].values())
+    fait.run(stored, press.gazetteer(countries, log), now, log)   # v0.210 : le fait, pas celui qui en parle
     all_counts = triage.check(stored, now, verified)
+    fait.attach(stored, log)
     candidates = triage.on_map(stored)
     geo_quality = geoloc.run(candidates, store["state"], now, log)   # v0.99 : part des incidents placés au pays seul
     log(f"  Contrôle permanent : {len(stored)} fiche(s) en mémoire – {triage.summary(all_counts)}")
@@ -355,7 +361,8 @@ def main():
     except Exception as exc:   # jamais bloquant : les fiches restent sans rayon
         log(f"✘ rayon d'action : {type(exc).__name__}: {exc}")
     fiches_quality = qualite_fiches.run(all_events, store["state"], now, log)   # v0.208 : recoupement et bilans, jour par jour
-    archives = publish.write_archives([e for e in all_events if e["date"] < map_limit])
+    events = titres.publish(events, log)   # v0.210 : titres analytiques ; copies, les règles lisent toujours les mots d'origine
+    archives = publish.write_archives(titres.publish([e for e in all_events if e["date"] < map_limit], lambda *_: None))
 
     if not args.no_profiles and (args.profiles or profiles.is_stale(now)):
         try:

@@ -151,8 +151,10 @@
   function describe(e) {
     const fr = state.lang === 'fr';
     let s = (fr ? e.summary_fr : e.summary_en) || (e.summary && !/^(Auto-detected|Detected in)/.test(e.summary) ? e.summary : '');
-    if (!s && e.snippet) s = loc(e.snippet);
-    if (!s && e.headline && e.headline !== e.title) s = loc(e.headline);
+    // v0.210 : un chapeau resté dans une autre langue que celle de l'écran n'est pas affiché
+    const mine = x => { const y = loc(x); return y !== x || !e.lang || e.lang === state.lang ? y : ''; };
+    if (!s && e.snippet) s = mine(e.snippet);
+    if (!s && e.headline && e.headline !== e.title) s = mine(e.headline);
     return s || '';
   }
   /** Résumé de 2 à 4 lignes pour la fiche : { text, kind } (kind = ai | source | auto). */
@@ -917,7 +919,7 @@
     if (trSupported() && !TR.same.has(k) && TR.count < 800) trQueue(text, src, tgt, k);
     return `<span data-trk="${trHash(k)}">${esc(text)}</span>`;
   }
-  const ttl = x => trHtml(x.title, srcLangOf(x), TR.enabled ? (state.lang === 'fr' ? x.title_fr : x.title_en) : null);
+  const ttl = x => x.std ? esc(evT(x)).replace(/ – /g, '\u00a0– ') : trHtml(x.title, srcLangOf(x), TR.enabled ? (state.lang === 'fr' ? x.title_fr : x.title_en) : null);
   function trQueue(text, src, tgt, k) {
     if (TR.jobs.some(j => j.k === k)) return;
     TR.jobs.push({ text, src, tgt, k });
@@ -1681,6 +1683,8 @@
         <div class="d-kicker"><span class="pill" style="background:${sevColor(e.severity)}">${esc(sevLabel(e.severity))}</span>
           <span style="display:inline-flex;gap:5px;align-items:center">${icon(cat(e.category).icon, 14)}${esc(catLabel(e.category))}</span></div>
         <h2 class="d-title">${ttl(e)}</h2>
+        ${e.std ? `<p class="d-src-title">${esc(t('src_title'))} <q translate="no">${esc((state.lang === 'fr' ? e.src_fr : e.src_en) || loc(e.title))}</q></p>` : ''}
+        ${e.said === 'rapporte' ? `<div class="notice">${icon('triangle-alert', 14)} ${esc(t('said_note'))}</div>` : ''}
         ${(state.analyst || (ACC.profile && ACC.profile.role === 'admin')) && !(e.verified && e.verified.status) ? `<div class="an-quick">
           <button class="btn small primary" data-an="verified" data-id="${esc(e.id)}">${icon('check', 13)}${esc(t('an_quick_ok'))}</button>
           <button class="btn small danger" data-an="false" data-id="${esc(e.id)}">${icon('circle-x', 13)}${esc(t('an_quick_false'))}</button></div>` : ''}

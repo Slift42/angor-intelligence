@@ -778,9 +778,14 @@ _FUNERAL_TARGET_RE = re.compile(
     r"\b" + _FUNERAL + r"\W+(?:blast|bombing|bomb|explosion|attack|shooting|strike)\b(?!\W+(?:victims?|suspects?))", re.I)
 
 
+_SPORT_WORDS_RE = re.compile(r"\b(?:arbitros?|referees?|arbitres?|suspenso \w+ jogos?|se manifest(?:a|ou) (?:apos|sobre))\b")
+
+
 def not_incident(title, cat=None):
     """Titre qui ne décrit pas un incident pouvant toucher une organisation ou un voyageur (motif), sinon None."""
     t = norm(title)
+    if cat == "unrest" and _SPORT_WORDS_RE.search(t):
+        return "hors sujet"
     why = audit_noise(t, cat)
     if why:
         return why
@@ -955,6 +960,10 @@ _AFTER_WORDS_RE = re.compile(r"\b(?:declare|assure|estime|denonce|reagit|reactio
 _MENTION_RE = re.compile(r"\b(?:faisant|en|in) reference (?:a|aux|to)\b.{0,20}" + _ACT)
 
 
+_PLANNED_CUT_RE = re.compile(r"\bcortes? (?:programados? )?de (?:luz|energia|electricidad|agua)\b.*\b(?:mantenimiento|programad\w+|horarios?)\b|\bcoupures? .{0,40}\b(?:programmees?|maintenance|horaires)\b")
+_SPECULATION_RE = re.compile(r"\bspeculat\w+ (?:over|about|on)\b|\bcrece\w* (?:la )?tension ante\b|\bante eventual\b")
+
+
 def aftermath(title):
     """Titre qui parle de l'après d'une attaque ou d'une catastrophe sans rapporter de fait nouveau ?"""
     t = norm(title)
@@ -971,12 +980,25 @@ _FOLLOWUP_QUOTE = re.compile(r"[\"«“][^\"»”]*[\"»”]")   # les mots cit�
 
 
 def context(title, cat):
+    """Motif de contexte (Fil, pas carte), sinon None. v0.210 : une prise de position sans incident identifiable en est un."""
+    why = _context(title, cat)
+    if why:
+        return why
+    from . import fait
+    return "déclaration" if fait.frame(fait.clean(title))[0] == "declaration" else None
+
+
+def _context(title, cat):
     """Titre de sûreté qui n'est pas un fait physique (motif) : gardé dans le Fil, pas placé sur la carte. Sinon None."""
     if cat == "diplomatic":
         return "signal politique"
     if aftermath(title):
         return "suites d'un fait connu"
     t = norm(title)
+    if _PLANNED_CUT_RE.search(t):
+        return "travaux programmés"
+    if _SPECULATION_RE.search(t):
+        return "spéculation"
     why = audit_context(t, cat)
     if why:
         return why
