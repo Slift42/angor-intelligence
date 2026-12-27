@@ -43,7 +43,8 @@
   const cat = (TAX.categories[e.category] || {})[lang] || e.category;
   const sev = (TAX.severity[e.severity] || {})[lang] || e.severity;
   const title = (EN ? e.title_en || e.title : e.title_fr || e.title) || '';
-  const summary = (EN ? e.summary_en || e.summary : e.summary_fr || e.summary) || '';
+  const read = (EN ? e.summary_en || e.summary : e.summary_fr || e.summary) || '';
+  const summary = /^(Auto-detected|Detected in|Détecté dans)/.test(read) ? (EN ? e.fact_en : e.fact_fr) || read : read;   // v0.212
   const c = COUNTRIES.find(x => x.iso2 === e.country);
   const risk = (D.countries || {})[e.country];
   const lvl = risk && (risk.level || risk.score);

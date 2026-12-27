@@ -67,6 +67,14 @@ DISRUPTION, articles about a RISK or a THREAT rather than an event ("X people fa
 aftershocks", "rains threaten further flooding", "a double challenge"), reactions and condemnations after an event,
 investigations and reports published about an earlier event, military announcements and procurement, diplomatic signals.
 
+PROVE THE ACT before choosing "terrorism", "attack" or "armed_conflict": you must be able to say WHO DID WHAT TO WHOM, WHERE,
+from the text. "Terrorist", "terror", "militant", "army", "war" are topics, not events. Therefore:
+- a sentence, trial or charge for terrorism → relevant=false ("16 years in prison for ... terrorist conspiracy");
+- an order, speech, visit or praise by officials or commanders → physical=false ("Sustain pressure on terrorist hideouts, army
+  chief tells troops");
+- explosives or weapons found, seized or defused, a plot foiled, with no attack → physical=false ("18 detonators left by ISIS seized");
+- a military aircraft or vehicle that CRASHED without being shot down → "infrastructure", not "armed_conflict";
+- an animal attack, a figure of speech, a hoax or a staged kidnapping → relevant=false.
 Category: pick the event itself, not the words. An earthquake is "earthquake" even if it "strikes" or "hits";
 missile or drone strikes and interceptions between states or armed groups are "armed_conflict"; a one-off attack on
 a site by unknown or criminal actors is "attack"; vandalism or paint by activists, and labour clashes, are "unrest";
@@ -90,7 +98,8 @@ Return ONLY a JSON array, one object per headline, in the same order:
   "place": most precise city or locality name in English where it happens (a province if no city), or null,
   "title_en": the headline translated into plain English (max 18 words; copy it if already English),
   "title_fr": the headline translated into French (max 18 words; copy it if already French),
-  "summary_en": neutral factual summary in English, 2-3 short sentences, max 45 words,
+  "summary_en": neutral factual summary in English, 2-3 short sentences, max 45 words. First sentence: what happened, carried out
+  by whom if stated, where, when, with the toll (dead, injured) if stated. Then: claim of responsibility, target or context if stated,
   "summary_fr": the same summary in French, 2-3 short sentences, max 45 words,
   "announced_date": only when the item ANNOUNCES a future dated event (strike, walkout, protest or blockade called,
   planned closure or disruption): its first day as YYYY-MM-DD, resolving "tomorrow", "Thursday", "next week" from the

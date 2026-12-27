@@ -3,6 +3,7 @@
 Chaque source est traduite vers ce format unique, le seul que la carte connaisse.
 Les libellés sont bilingues (fr/en) ; le contenu (titres) est restitué en anglais.
 """
+import re
 from datetime import datetime, timezone
 
 # Gravité d'un événement : 1 à 4
@@ -121,3 +122,15 @@ def make_event(*, id, source, category, severity, title, date, lat, lon, url,
 def taxonomy():
     """Exporté vers la carte pour que libellés et icônes aient une seule source de vérité."""
     return {"severity": SEVERITY, "risk_levels": RISK_LEVELS, "groups": GROUPS, "categories": CATEGORIES}
+
+
+def excerpt(text, limit=600):
+    """Extrait d'un chapeau de presse, jamais l'article : coupé à une fin de phrase si possible, sinon à un mot, avec « … »."""
+    t = " ".join(str(text or "").split())
+    if len(t) <= limit:
+        return t
+    cut = t[:limit]
+    ends = [m.end() for m in re.finditer(r"[.!?。؟](?=\s)", cut)]
+    if ends and ends[-1] > limit * 0.6:
+        return cut[:ends[-1]]
+    return (cut.rsplit(" ", 1)[0] if " " in cut[limit // 2:] else cut).rstrip(" ,;:-–") + "…"

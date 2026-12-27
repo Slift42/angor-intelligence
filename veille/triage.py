@@ -25,12 +25,12 @@ import re
 from datetime import timedelta
 from pathlib import Path
 
-from . import fait, press
+from . import acte, fait, press
 from .model import parse_iso
 
 # Empreinte des règles : une fiche déjà contrôlée avec les mêmes règles et le même contenu n'est pas relue (le tri
 # par mots-clés coûte ~2 ms par titre : 30 000 fiches en mémoire = 1 minute). Règles modifiées → tout est relu.
-RULES = hashlib.sha1(b"".join(Path(m).read_bytes() for m in (press.__file__, fait.__file__, __file__))).hexdigest()[:10]
+RULES = hashlib.sha1(b"".join(Path(m).read_bytes() for m in (press.__file__, fait.__file__, acte.__file__, __file__))).hexdigest()[:10]
 
 ON_MAP = "ok"
 LABELS = {"ok": "retenus", "context": "contexte (Fil)", "noise": "écartés", "invalid": "invalides",
@@ -44,7 +44,7 @@ JOURNAL_RUNS = 48
 ALARM_MIN = 20          # alarme : au moins 20 nouveautés d'une source…
 ALARM_RATE = 0.85       # … dont plus de 85 % refusées (flux devenu hors sujet, ou règle trop stricte)
 CONTEXT_REASONS = {"arrestation ou suites", "projet déjoué", "déclaration", "analyse", "rétrospective ou démenti",
-                   "prévention, bilan ou suites", "annonce militaire", "annonce de sécurité", "travaux programmés", "signal politique"}
+                   "prévention, bilan ou suites", "annonce militaire", "annonce de sécurité", "travaux programmés", "signal politique"} | acte.MOTIFS
 
 
 def sanity(e, now):
@@ -129,6 +129,27 @@ def late(e):
     return None
 
 
+def _press(e, tags):
+    """Verdict des règles de titre pour une fiche de presse."""
+    why = press.not_incident(e["title"], e["category"])
+    if why and not (why in ABSENCE and second_look(e)):
+        return "noise", why
+    if why and late(e):
+        return "context", late(e)
+    if why:
+        return "ok", SECOND
+    if late(e):
+        return "context", late(e)
+    if "ai" in tags and e.get("physical") is True:   # l'IA a lu le titre : fait physique confirmé
+        return "ok", None
+    if "ai" in tags and e.get("physical") is False:
+        return "context", "contexte (IA)"
+    if "ai" not in tags and not press.classify(e["title"])[0]:
+        return "noise", "hors sujet"
+    ctx = press.context(e["title"], e["category"])
+    return ("context", ctx) if ctx else ("ok", None)
+
+
 def verdict(e, now, verified=None):
     """(statut, motif) d'un événement, selon les règles du moment et les décisions de l'analyste."""
     v = (verified or {}).get(e["id"])
@@ -147,23 +168,11 @@ def verdict(e, now, verified=None):
             return "noise", "publicité"
         if e.get("said") == "declaration":   # v0.210 : celui qui parle n'est pas l'incident (veille/fait.py)
             return "context", "déclaration"
-        why = press.not_incident(e["title"], e["category"])
-        if why and not (why in ABSENCE and second_look(e)):
-            return "noise", why
-        if why and late(e):
-            return "context", late(e)
-        if why:
-            return "ok", SECOND
-        if late(e):
-            return "context", late(e)
-        if "ai" in tags and e.get("physical") is True:   # l'IA a lu le titre : fait physique confirmé
-            return "ok", None
-        if "ai" in tags and e.get("physical") is False:
-            return "context", "contexte (IA)"
-        if "ai" not in tags and not press.classify(e["title"])[0]:
-            return "noise", "hors sujet"
-        ctx = press.context(e["title"], e["category"])
-        return ("context", ctx) if ctx else ("ok", None)
+        no_act = acte.refus(e)      # v0.212 : le mot « terroriste » ne fait pas un attentat (veille/acte.py)
+        if no_act and no_act != acte.UNPROVEN:
+            return ("noise" if no_act in acte.HORS_SUJET else "context"), no_act
+        status, why = _press(e, tags)
+        return ("context", no_act) if status == "ok" and no_act and why != SECOND else (status, why)
     if e.get("source") == "GDELT":
         if (e.get("title") or "").startswith("Occupation of territory"):
             return "noise", "situation, pas un fait daté"   # code CAMEO 192, retiré de la collecte (v0.28)
@@ -178,7 +187,7 @@ def verdict(e, now, verified=None):
 
 
 def _signature(e):
-    keys = ("title", "category", "headline", "headline_failed", "physical", "tags", "source", "title_en", "said")
+    keys = ("title", "category", "headline", "headline_failed", "physical", "tags", "source", "title_en", "said", "snippet")
     return RULES + hashlib.sha1(json.dumps([e.get(k) for k in keys], ensure_ascii=False, default=str).encode()).hexdigest()[:12]
 
 

@@ -18,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
 from .. import http
+from ..model import excerpt
 from .telegram import SLEEP_AFTER, SLEEP_DAYS, pick
 
 KIND = "events"
@@ -101,7 +102,7 @@ def fetch(cfg, ctx):
             title = text if len(text) <= 180 else text[:177].rsplit(" ", 1)[0] + "…"
             ctx.press.append({"title": title, "url": url, "outlet": f"Bluesky · {a.get('label') or handle}",
                               "site": "bsky.app/" + key, "date": date, "country_hint": a.get("country") or None,
-                              "lang": a.get("lang", ""), "feed": "Bluesky", "snippet": text[:300] if len(text) > 180 else "",
+                              "lang": a.get("lang", ""), "feed": "Bluesky", "snippet": excerpt(text) if len(text) > 180 else "",
                               "social": rel not in ("A", "B", "C")})
     if asleep:
         ctx.log(f"  Bluesky : {len(asleep)} compte(s) introuvable(s) mis en sommeil {SLEEP_DAYS} jours : {', '.join(asleep[:12])}")

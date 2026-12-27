@@ -13,6 +13,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
+from ..model import excerpt
 from .telegram import SLEEP_AFTER, SLEEP_DAYS, pick
 
 
@@ -78,7 +79,7 @@ def collect(cfg, ctx, kind, label, accounts, read):
                 continue
             ctx.press.append({"title": title_of(text), "url": url, "outlet": f"{label} · {a.get('label') or name}",
                               "site": f"{kind}/{key}", "date": date, "country_hint": a.get("country") or None,
-                              "lang": a.get("lang", ""), "feed": label, "snippet": text[:300] if len(text) > 180 else "",
+                              "lang": a.get("lang", ""), "feed": label, "snippet": excerpt(text) if len(text) > 180 else "",
                               "social": rel not in ("A", "B", "C")})
     if asleep:
         ctx.log(f"  {label} : {len(asleep)} compte(s) introuvable(s) mis en sommeil {SLEEP_DAYS} jours : {', '.join(asleep[:12])}")

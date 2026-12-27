@@ -141,7 +141,7 @@ def content_full(org, e, desk, token, lang, site, verdicts, with_map=True, updat
     sev = SEV[int(e.get("severity") or 1)][lang == "en"]
     summary = " ".join(str(e.get(f"summary_{lang}") or (e.get("summary_fr") if lang == "fr" else None) or e.get("summary") or "").split())
     if not summary or summary.startswith(phrases.GENERIC) or summary.startswith("Détecté dans la presse"):   # v0.209 : une phrase qui dit ce qui s'est passé
-        summary = phrases.event(e, lang, PARIS)
+        summary = e.get(f"fact_{lang}") or phrases.event(e, lang, PARIS)
     summary = "" if summary[:80] == title[:80] else summary[:320] + ("…" if len(summary) > 320 else "")
     facts = list(zip(T["facts"], (risk, sev, place, f"{when} ({T['paris']})", reliability(e, lang)), strict=True))
     head = T["head"].format(org=org["name"])
