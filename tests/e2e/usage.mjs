@@ -25,6 +25,7 @@ const EVENTS = [
   ev('attaque-niamey', 'attack', 4, 'NE', 'Niamey', 13.51, 2.11, -20, 'Attaque près de Niamey', { toll: { dead: 27, injured: 50, lo: 13, hi: 27, n: 3, by: 'Exemple', url: 'https://exemple.org/bilan' } }),   // v0.203
   ev('attaque-niamey-2', 'attack', 3, 'NE', 'Niamey', 13.55, 2.2, -6, 'Deuxième attaque près de Niamey'),
   ev('piege', 'crime', 2, 'FR', '<img src=x onerror=alert(1)>', 43.3, 5.4, -1, '<script>window.PIEGE=1</script>Titre piégé', { url: 'javascript:window.PIEGE=1', sources: [{ name: 'x', url: 'javascript:window.PIEGE=1' }] })];
+Object.assign(EVENTS.find(e => e.id === 'attaque-niamey'), { fact_fr: 'Une attaque armée a fait 27 morts à Niamey.', fact_en: 'An armed attack left 27 dead in Niamey.', tags: ['press'], summary: '', lang: 'fr', snippet: 'Le porte-parole confirme le bilan de la nuit. '.repeat(12) });   // v0.212
 const CATS = { infrastructure: ['Infrastructure', 'Infrastructure', 'infrastructure'], unrest: ['Troubles civils', 'Civil unrest', 'political'], storm: ['Tempête', 'Severe storm', 'natural'],
   attack: ['Attaque / attentat', 'Attack / bombing', 'security'], crime: ['Criminalité', 'Crime', 'security'] };
 const DATA = { generated: iso(0), events: EVENTS, news: [], countries: { FR: { level: 2, score: 2 }, NE: { level: 4, score: 4, components: { advisories: 0.8, security: 0.6, hazards: null }, counts: { security: 2 }, advisories: { 'MEAE (France)': { level: 4, scale: 4 }, 'FCDO (UK)': { level: 1, max: 3, scale: 4 }, 'US State Dept': { level: 4, scale: 4 } } } },
@@ -132,6 +133,14 @@ await run('astreinte au téléphone', async () => {   // v0.195
   check(await p.locator('[data-tab=kpi]').evaluate(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }), 'téléphone : l’onglet ouvert reste visible');
   check(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'téléphone : pas de défilement latéral');
   check(!p.errors.length, `téléphone sans erreur ${p.errors.join(' | ')}`); await p.context().close();
+});
+await run('résumé à déplier', async () => {   // v0.212
+  const p = await open('/index.html?profil=surete&event=attaque-niamey'); await p.waitForTimeout(1200);
+  if (!(await p.locator('#d-expand').count())) { await p.evaluate(() => { const x = document.querySelector('[data-id="attaque-niamey"]'); if (x) x.click(); }); await p.waitForTimeout(800); }
+  check(/27 morts à Niamey/.test(await text(p, '.d-fact')) && await p.locator('#d-expand').isVisible(), 'fiche : le fait en une phrase, extrait à déplier');
+  const h = () => p.evaluate(() => document.querySelector('#d-desc').clientHeight), a = await h(); await p.locator('#d-expand').click();
+  check(await h() > a && /Réduire/.test(await text(p, '#d-expand')), 'fiche : « Lire la suite » montre tout l\'extrait');
+  check(!p.errors.length, `fiche sans erreur ${p.errors.join(' | ')}`); await p.context().close();
 });
 await run('rapport hebdomadaire', async () => {   // v0.211
   const p = await open('/admin.html?tab=analyst'), rows = () => p.evaluate(() => window.__DB.radar_editions.slice(2));

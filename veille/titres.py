@@ -61,6 +61,7 @@ WHO = [(re.compile(r"\b(?:" + rx + r")", I), fr, en) for fr, en, rx in [
     ("travailleurs", "workers", r"workers?|employees|staff|travailleurs?|salariés?|trabajadores|trabalhadores|arbeiter"),
     ("habitants", "residents", r"residents?|villagers?|habitants?|riverains?|vecinos|moradores|pobladores"), ("partisans politiques", "political supporters", r"supporters|partisans?|simpatizantes")]]
 INFRA = [
+    ("plane", "Accident d'hélicoptère", "Helicopter crash", r"(?:helicopter|chopper) (?:\S+ ){0,3}crash\w*|crash d'(?:un )?hélicoptère|hélicoptère (?:\S+ ){0,3}(?:s'écrase|écrasé)|helic[óo]ptero (?:\S+ ){0,3}(?:estrell|accident|cay|cai)\w*"),
     ("plane", "Accident d'avion ou d'hélicoptère", "Aircraft accident", r"(?:plane|aircraft|helicopter|jet) (?:\S+ ){0,3}crash\w*|crash (?:d'avion|d'hélicoptère)|avioneta|accidente aéreo"),
     ("rail", "Accident ou arrêt ferroviaire", "Rail accident or disruption", r"derail\w*|train (?:\S+ ){0,3}(?:crash|collision|collid)\w*|rail (?:\S+ ){0,2}(?:halt|suspen|disrupt)\w*|trains? (?:cancelled|suspended|halted)|déraill\w*|descarril\w*|trafic ferroviaire"),
     ("boat", "Accident maritime ou fluvial", "Boat accident", r"capsiz\w*|shipwreck|boat (?:\S+ ){0,3}(?:sank|sinks|accident)|ferry (?:\S+ ){0,3}(?:sank|sinks|accident|fire)|naufrag\w*|chavir\w*"),
@@ -194,8 +195,14 @@ def toll(e, lang):
     return ", ".join(out)
 
 
-def build(e):
-    """{fr, en} : titre analytique d'une fiche."""
+def locality(e):
+    """Ville ou secteur lisible en alphabet latin, sinon "" (pays seul, nom non latin)."""
+    p = _place({**e, "country": None}, "en")
+    return "" if e.get("precision") == "country" or not re.search(r"[A-Za-zÀ-ž]", p or "") or _place(e, "en") == SHORT["en"].get(e.get("country")) else p
+
+
+def named(e):
+    """{key, fr, en} : type d'incident et cible (« Attaque de drones contre un poste de police »), sans lieu ni bilan."""
     kind_, text, rest = fait.of(e)
     texts = [text if kind_ == "rapporte" else fait.frame(e.get("title_en") or "")[1], fait.frame(e.get("title") or "")[1] or "", e.get("title_fr") or ""]
     k, fr, en = kind(e, texts)
@@ -211,8 +218,13 @@ def build(e):
             link = " dans " if k in ("explosion", "fire", "shoot", "stab") else " contre "
             fr, en = fr + link + t[0], en + (" at " if link == " dans " else " on ") + t[1]
             fr = fr.replace(" dans un navire", " sur un navire").replace(" dans des pétroliers", " sur des pétroliers").replace(" dans un pont", " sur un pont").replace(" dans une base", " sur une base")
-    out = {}
-    for lang, name in (("fr", fr), ("en", en)):
+    return {"key": k, "fr": fr, "en": en}
+
+
+def build(e):
+    """{fr, en} : titre analytique d'une fiche."""
+    n, out = named(e), {}
+    for lang, name in (("fr", n["fr"]), ("en", n["en"])):
         out[lang] = " – ".join(x for x in (name, _place(e, lang), toll(e, lang)) if x)
     return out
 
@@ -220,6 +232,7 @@ def build(e):
 def publish(events, log=print):
     """Copies prêtes à afficher : titre analytique dans title_fr / title_en, titres du journal dans src_fr / src_en. Les fiches en
     mémoire ne changent pas : les règles de tri continuent de lire les mots d'origine."""
+    from . import recit
     out, n = [], 0
     for e in events:
         tags = e.get("tags") or []
@@ -231,7 +244,11 @@ def publish(events, log=print):
         except Exception:   # un titre raté ne retient jamais une fiche
             out.append(e)
             continue
-        out.append({**e, **({"src_fr": e["title_fr"]} if e.get("title_fr") else {}), **({"src_en": e["title_en"]} if e.get("title_en") else {}), "title_fr": t["fr"], "title_en": t["en"], "std": True})
+        try:
+            fact = recit.add(e)     # v0.212 : le fait en une phrase
+        except Exception:
+            fact = {}
+        out.append({**e, **({"src_fr": e["title_fr"]} if e.get("title_fr") else {}), **({"src_en": e["title_en"]} if e.get("title_en") else {}), "title_fr": t["fr"], "title_en": t["en"], "std": True, **fact})
         n += 1
     log(f"  Titres analytiques : {n} fiche(s) de presse titrées type – lieu – bilan, en français et en anglais")
     return out

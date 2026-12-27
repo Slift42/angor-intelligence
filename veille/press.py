@@ -2200,7 +2200,7 @@ def refine_location(loc, it, gaz, countries, log=None):
     iso = (loc or {}).get("country") or it.get("country_hint")
     if not iso:
         return loc
-    snippet = it.get("snippet") or ""
+    snippet = (it.get("snippet") or "")[:300]     # le lieu se lit au début du chapeau
     if gaz and snippet:
         city = gaz.find_city(snippet, iso, False, it.get("lang", ""))
         if city:
@@ -2314,7 +2314,7 @@ def ai_location(ai, it, iso, cat, gaz, countries, log=None):
         if reg:
             return dict(reg, country=iso)
         if gaz:
-            near = admin1.find(f"{it.get('title', '')} {it.get('snippet') or ''} {ai.get('summary_en') or ''}", iso, countries, log)
+            near = admin1.find(f"{it.get('title', '')} {(it.get('snippet') or '')[:300]} {ai.get('summary_en') or ''}", iso, countries, log)
             for name in dict.fromkeys([place, place.split(",")[0].strip()]):
                 small = gaz.geocode_fine(name, iso, near)
                 if small:

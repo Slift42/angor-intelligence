@@ -13,6 +13,7 @@ from datetime import timedelta
 from urllib.parse import quote
 
 from .. import http
+from ..model import excerpt
 
 KIND = "events"
 API = "https://en.wikipedia.org/w/rest.php/v1/page/{title}"   # texte source de la page (champ « source »)
@@ -70,7 +71,7 @@ def fetch(cfg, ctx):
             title = text if len(text) <= 180 else text[:177].rsplit(" ", 1)[0] + "…"
             ctx.press.append({"title": title, "url": link, "outlet": "Wikipédia · Current events", "site": "en.wikipedia.org",
                               "date": d, "country_hint": None, "lang": "en", "feed": "Wikipédia",
-                              "snippet": text[:300] if len(text) > 180 else "", "social": False})
+                              "snippet": excerpt(text) if len(text) > 180 else "", "social": False})
             n += 1
     if pages and not n and sample:   # v0.105 : on montre une ligne de la page pour voir comment elle est écrite
         ctx.log(f"  Wikipédia : aucune ligne reconnue ; exemple : {sample[:200]!r}")

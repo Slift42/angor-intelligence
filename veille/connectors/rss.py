@@ -13,7 +13,7 @@ Options (config/sources.json) :
   "lang"     : langue du flux (information)
   "utc_offset": décalage horaire du flux en heures (v0.188), appliqué seulement aux dates écrites sans fuseau
                (ex. 2 pour l'agence libyenne LANA, « 2026-12-23 08:12:17 » à l'heure de Tripoli)
-Titre, lien et chapeau (300 caractères maximum, publié par le média dans son flux) – jamais le texte
+Titre, lien et chapeau (600 caractères maximum, publié par le média dans son flux) – jamais le texte
 des articles (droit d'auteur).
 """
 import hashlib
@@ -24,7 +24,7 @@ from email.utils import parsedate_to_datetime
 from datetime import timedelta
 
 from .. import http
-from ..model import parse_iso, to_iso
+from ..model import excerpt, parse_iso, to_iso
 
 KIND = "events"
 TAG_RE = re.compile(r"<[^>]+>")
@@ -140,7 +140,7 @@ def fetch(cfg, ctx):
         if snippet.lower().startswith(title.lower()[:40]):
             snippet = snippet[len(title):].strip(" .:-–")
         item = {"title": title, "url": it["link"], "outlet": name, "date": date,
-                "snippet": snippet[:300] if len(snippet) >= 40 else "",
+                "snippet": excerpt(snippet) if len(snippet) >= 40 else "",
                 "country_hint": cfg.get("country"), "lang": cfg.get("lang", ""), "feed": name,
                 "site": re.sub(r"^(www|m|feeds)\.", "", (it["link"] or cfg["url"]).split("/")[2].lower()) if "//" in (it["link"] or cfg["url"]) else ""}
         if mode == "none":

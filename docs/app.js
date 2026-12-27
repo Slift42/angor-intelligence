@@ -157,11 +157,19 @@
     if (!s && e.headline && e.headline !== e.title) s = mine(e.headline);
     return s || '';
   }
+  /** Bouton « Lire la suite » sous un texte coupé à quatre lignes (v0.212) ; absent si tout tient. */
+  function expandable(p, b) {
+    if (!p || !b) return;
+    b.hidden = p.scrollHeight <= p.clientHeight + 2;
+    b.onclick = () => { const on = p.classList.toggle('open'); b.setAttribute('aria-expanded', on); b.textContent = t(on ? 'sum_less' : 'sum_more'); };
+  }
   /** Résumé de 2 à 4 lignes pour la fiche : { text, kind } (kind = ai | source | auto). */
   function summaryOf(e) {
     const s = describe(e);
     const ai = (e.tags || []).includes('ai') && (e.summary_fr || (e.summary && !/^(Auto-detected|Detected in)/.test(e.summary)));
     if (ai) return { text: s, kind: 'ai' };
+    const fact = state.lang === 'fr' ? e.fact_fr : e.fact_en;   // v0.212 : le fait en une phrase (veille/recit.py), puis l'extrait de la source
+    if (fact) { const x = s && s !== e.title ? s.trim() : ''; return { fact, text: x.length >= 295 && !/[.!?…»"”。]$/.test(x) ? x + '…' : x, kind: x ? 'source' : 'auto' }; }
     if (s && !isAuto(e)) return { text: s, kind: 'source' };
     const auto = autoSummary(e);
     return s && s !== e.title ? { text: `${s.replace(/[.\s]+$/, '')}. ${auto}`, kind: e.snippet ? 'source' : 'auto' } : { text: auto, kind: 'auto' };
@@ -1690,7 +1698,7 @@
           <button class="btn small danger" data-an="false" data-id="${esc(e.id)}">${icon('circle-x', 13)}${esc(t('an_quick_false'))}</button></div>` : ''}
         ${(src => TR.enabled && !trSupported() && !(state.lang === 'fr' ? e.title_fr : e.title_en) && (src ? src !== state.lang : (e.tags || []).includes('press'))
           ? `<a class="tr-link" href="${esc(googleTr(e.title))}" target="_blank" rel="noopener">${icon('languages', 13)} ${esc(t('tr_google'))} ↗</a>` : '')(srcLangOf(e))}
-        <div class="d-sum"><p class="d-desc">${sum.kind === 'source' ? trHtml(sum.text, srcLangOf(e)) : esc(sum.text)}</p><span class="d-sum-kind">${esc(t('sum_' + sum.kind))}</span></div>
+        <div class="d-sum">${sum.fact ? `<p class="d-fact">${esc(sum.fact)}</p>` : ''}<p class="d-desc" id="d-desc"${sum.text ? '' : ' hidden'}>${sum.kind === 'source' ? trHtml(sum.text, srcLangOf(e)) : esc(sum.text)}</p><button type="button" class="d-expand" id="d-expand" aria-expanded="false" aria-controls="d-desc" hidden>${esc(t('sum_more'))}</button><span class="d-sum-kind">${esc(t('sum_' + sum.kind))}</span></div>
         ${AngorFacts.html(e, { ago: ago(e.date), when: lateRep(e) ? dayShort(e.date) : fmtDate(e.date), place: (e.place || countryName(e.country) || t('at_sea')).split(' (')[0].slice(0, 70), prec: t('prec')[e.precision] || e.precision,
           adm: e.admiralty, admText: e.admiralty ? admText(e.admiralty) : '', indep: (e.corroboration || {}).independent || 0 }, state.lang === 'en')}
         <div class="d-source">${icon('newspaper', 14)}<span><strong>${t('source_lbl')} :</strong> ${esc(sourceLabel(e))}</span></div>
@@ -1725,6 +1733,7 @@
         <div class="site-actions"><button class="btn" data-zoom="${esc(e.id)}">${icon('locate-fixed')}${t('zoom')}</button>
         ${e.country ? `<a class="btn" href="report.html#${e.country}" target="_blank" rel="noopener">${icon('file-text')}${t('country_report')}</a>` : ''}
         ${e.severity >= 3 ? `<button class="btn primary" data-wtd="${esc(e.id)}">${icon('message-circle')}${esc(t('wtd_btn'))}</button>` : ''}</div></div>`, 'event', id);
+    expandable($('#d-desc'), $('#d-expand'));
   }
 
   document.addEventListener('click', ev => { const m = $('#exp-menu'); if (m && m.open && (!m.contains(ev.target) || ev.target.closest('.exp-pop button'))) m.open = false; });   // menu Exporter

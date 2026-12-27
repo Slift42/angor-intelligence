@@ -64,6 +64,8 @@ Chaque étape « annexe » (7) est encadrée par un `try/except` qui journalise 
 | `triage.py` | Contrôle d'entrée a priori et permanent des événements (v0.24) |
 | `langs.py` | Vocabulaire de sûreté de 35 langues supplémentaires (v0.25) |
 | `dedupe.py` | Regroupement par histoire (presse, GDELT : mêmes mots, jours, lieux ou catégories différents) puis fusion des doublons (même lieu, même famille, mots communs) |
+| `acte.py` | La preuve de l'acte (v0.212) : une fiche « attaque », « terrorisme » ou « conflit » doit raconter un acte accompli ; justice, saisies, consignes, craintes, animaux, sport → Fil ; accident ou crue → reclassé |
+| `recit.py` | Le fait en une phrase (type, auteur désigné, bilan, lieu, date), français et anglais, sans IA |
 | `quality.py` | Cotation de l'Amirauté, validations de l'analyste, qualité mesurée par source |
 | `source_watch.py` | Veille des sources (v0.78) : jamais réussies, en échec, vides ou muettes depuis 3 jours (ou 3 fois leur rythme) → « État des sources » et message du lundi |
 | `risk.py` | Note de risque pays 1–5 (avis officiels + activité sécuritaire + catastrophes) |

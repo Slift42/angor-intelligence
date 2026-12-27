@@ -12,7 +12,7 @@ Deux temps à chaque collecte :
    ensuite par le tri de la presse (veille/press.py), comme ceux des autres flux.
 
 Médias « + » du catalogue (internationaux, interrogés avec le nom du pays) : écartés, leur flux général couvre le
-monde entier et ne dit rien du pays. Titre, lien et chapeau (300 caractères) uniquement, jamais l'article.
+monde entier et ne dit rien du pays. Titre, lien et chapeau (600 caractères au plus) uniquement, jamais l'article.
 """
 import html
 import re
@@ -22,6 +22,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin
 
 from .. import config, http
+from ..model import excerpt
 from ..robots import RobotsDisallowed
 from .rss import TAG_RE, _items, parse_xml
 
@@ -138,7 +139,7 @@ def _parse_items(content, iso, name, domain, lang, rel, now, max_age, max_items)
             snippet = snippet[len(title):].strip(" .:-–")
         out.append({"title": title, "url": it["link"], "outlet": name, "date": date, "country_hint": iso, "lang": lang,
                     "feed": "Flux des médias", "site": domain.split("/")[0].lower().removeprefix("www."),
-                    "snippet": snippet[:300] if len(snippet) >= 40 else ""})
+                    "snippet": excerpt(snippet) if len(snippet) >= 40 else ""})
     return out
 
 

@@ -33,6 +33,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 
 from .. import http
+from ..model import excerpt
 
 KIND = "events"
 URL = "https://t.me/s/{name}"
@@ -145,7 +146,7 @@ def fetch(cfg, ctx):
             title = text if len(text) <= 180 else text[:177].rsplit(" ", 1)[0] + "…"
             ctx.press.append({"title": title, "url": f"https://t.me/{post}", "outlet": f"Telegram · {ch.get('label') or '@' + name}",
                               "site": "t.me/" + name.lower(), "date": date, "country_hint": ch.get("country") or None,
-                              "lang": ch.get("lang", ""), "feed": "Telegram", "snippet": text[:300] if len(text) > 180 else "",
+                              "lang": ch.get("lang", ""), "feed": "Telegram", "snippet": excerpt(text) if len(text) > 180 else "",
                               "social": social})
     if asleep:
         ctx.log(f"  Telegram : {len(asleep)} canal(aux) sans aperçu public mis en sommeil {SLEEP_DAYS} jours : {', '.join(asleep[:12])}")
