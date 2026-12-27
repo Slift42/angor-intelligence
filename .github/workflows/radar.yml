@@ -1,30 +1,17 @@
-# Robot « Radar » : Health & Security Radar hebdomadaire (python radar.py).
-# - Chaque lundi à 05:15 UTC (6 h 15 à Paris l'hiver, 7 h 15 l'été) : prépare l'édition de la semaine close (lundi → dimanche),
-#   la fait rédiger et contrôler par l'IA, produit le PDF et le Word, les archive dans le compartiment privé « angor-radar »,
-#   puis envoie le brouillon au relecteur (config/radar.json → validation true) ou directement à la liste (validation false).
-# - À la main (onglet Actions → Radar → Run workflow) : etape = diffuser pour envoyer l'édition validée à la liste,
-#   ou etape = preparer pour refaire une édition (champ « fin » : dimanche de fin, vide = dernière semaine close).
-# À placer dans .github/workflows/radar.yml (voir GUIDE_MISE_EN_LIGNE.md, partie K). Durée : 10 à 30 minutes.
-# Le dépôt est public : aucun fichier de l'édition n'est déposé dans GitHub (ni commit, ni « artifact »).
+# Robot « Radar » : rapport hebdomadaire santé et sûreté (python radar.py), v0.211.
+# - Après chaque collecte (toutes les 30 minutes environ) : regarde si un rapport est demandé dans l'onglet « Analyste IA » du
+#   site, ou attendu par l'envoi automatique. Rien à faire : il s'arrête en moins d'une minute, sans aucune dépense.
+#   Sinon il écrit le rapport (10 à 40 minutes), l'archive dans le compartiment privé « angor-radar » et l'envoie.
+# - À la main (Actions → Radar → Run workflow) : traite la file tout de suite.
+# À placer dans .github/workflows/radar.yml (GUIDE_MISE_EN_LIGNE.md, partie K).
+# Le dépôt est public : aucun fichier du rapport n'est déposé dans GitHub (ni commit, ni « artifact »).
 name: Radar
 
 on:
-  schedule:
-    - cron: "15 5 * * 1"
-  workflow_dispatch:
-    inputs:
-      etape:
-        description: "preparer (rédiger l'édition) ou diffuser (envoyer l'édition validée à la liste)"
-        type: choice
-        options: [diffuser, preparer]
-        default: diffuser
-      fin:
-        description: "Dimanche de fin de semaine (AAAA-MM-JJ) ; vide = dernière semaine close"
-        default: ""
-      forcer:
-        description: "Renvoyer même si cette édition a déjà été diffusée"
-        type: boolean
-        default: false
+  workflow_run:
+    workflows: [Collecte]
+    types: [completed]
+  workflow_dispatch: {}
 
 permissions:
   contents: read
@@ -36,7 +23,7 @@ concurrency:
 jobs:
   radar:
     runs-on: ubuntu-24.04   # Google Chrome y est préinstallé (production du PDF)
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -44,7 +31,13 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Un rapport est-il demandé ?
+        id: guet
+        run: python radar.py guet
+        env:
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
       - name: Lire la mémoire du robot (lecture seule, jamais réécrite par ce robot)
+        if: steps.guet.outputs.travail == 'oui'
         uses: actions/cache/restore@v5
         with:
           path: |
@@ -52,23 +45,16 @@ jobs:
             docs/data/profiles.js
           key: robot-${{ github.run_id }}
           restore-keys: robot-
-      - name: Radar
-        # valeurs saisies passées par variables d'environnement (jamais insérées telles quelles dans le script)
-        run: |
-          ARGS=()
-          if [ -n "$RADAR_FIN" ]; then ARGS+=(--fin "$RADAR_FIN"); fi
-          if [ "$RADAR_FORCER" = "true" ]; then ARGS+=(--forcer); fi
-          python radar.py "$RADAR_ETAPE" "${ARGS[@]}"
+      - name: Écrire et envoyer
+        if: steps.guet.outputs.travail == 'oui'
+        run: python radar.py file
         env:
-          RADAR_ETAPE: ${{ inputs.etape || 'preparer' }}
-          RADAR_FIN: ${{ inputs.fin }}
-          RADAR_FORCER: ${{ inputs.forcer }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
-          RADAR_SMTP_HOST: ${{ secrets.RADAR_SMTP_HOST }}
-          RADAR_SMTP_PORT: ${{ secrets.RADAR_SMTP_PORT }}
-          RADAR_SMTP_USER: ${{ secrets.RADAR_SMTP_USER }}
-          RADAR_SMTP_PASSWORD: ${{ secrets.RADAR_SMTP_PASSWORD }}
+          # serveur d'envoi des alertes ; RADAR_FROM (facultatif) : expéditeur propre au rapport, ex. Angor Radar <radar@angor.fr>
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_FROM: ${{ secrets.SMTP_FROM }}
           RADAR_FROM: ${{ secrets.RADAR_FROM }}
-          RADAR_REVIEWER: ${{ secrets.RADAR_REVIEWER }}
-          RADAR_RECIPIENTS: ${{ secrets.RADAR_RECIPIENTS }}
