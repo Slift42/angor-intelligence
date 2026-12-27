@@ -13,8 +13,9 @@ window.AngorAnalyst = (function () {
   const MISSION = { hebdo: 'Note de la semaine', question: 'Question', prealerte: 'Lecture d\'une pré-alerte' };
   const ERR = { day_limit: 'Limite du jour atteinte : 10 demandes. Réessayez demain.', month_limit: 'Budget du mois atteint : la demande n\'a pas été envoyée.', forbidden: 'Réservé aux administrateurs.',
     key: 'La clé de l\'agent est refusée. Vérifiez le secret ANGOR_AGENT_KEY dans Supabase.', agent: 'Agent ou environnement introuvable. Vérifiez ANGOR_AGENT_ID et ANGOR_ENV_ID dans Supabase.',
-    busy: 'L\'agent est très sollicité. Réessayez dans quelques minutes.', request: 'Demande incomplète.', agent_error: 'L\'agent n\'a pas répondu. Réessayez dans quelques minutes.' };
-  const errText = e => ERR[e && e.raw] || (e && e.message) || ERR.agent_error;
+    credit: 'Le crédit Anthropic est épuisé : rechargez-le dans la Console.', limit: 'La limite de dépense de l\'espace de travail Anthropic est atteinte : relevez-la dans la Console.', busy: 'L\'agent est très sollicité. Réessayez dans quelques minutes.', request: 'Demande incomplète.', agent_error: 'L\'agent n\'a pas répondu. Réessayez dans quelques minutes.' };
+  const errText = e => (e && e.raw === 'malformed' && e.data ? `${T('Ce secret Supabase n\'a pas la bonne forme :')} ${e.data.name}. ${T('Il doit commencer par')} ${e.data.start}`
+    : e && e.raw === 'agent_error' && e.data && e.data.reason ? `${T(ERR.agent_error)} (${e.data.reason})` : ERR[e && e.raw]) || (e && e.message) || ERR.agent_error;
 
   /* ---------------------------------------------------------------- texte de l'agent → HTML sûr (tout est échappé d'abord) */
   function html(text) {
@@ -54,12 +55,26 @@ window.AngorAnalyst = (function () {
   }
   const STOP = new Set('avec dans pour quel quelle quels quelles sont est les des une que qui sur par plus cette ces the and what which with from this that are how why will about over quoi pourquoi comment entre depuis'.split(' '));
   const flat = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  /** Fiche du pays (v0.213) : note de risque, avis officiels de cinq États, situations suivies. Sans elle, l'agent ne voyait que la presse. */
+  function fiche(iso, name) {
+    const D = window.VS_DATA || {}, r = (D.countries || {})[iso] || {}, out = [`COUNTRY FILE: ${name} (${iso})${r.level ? ` | Angor risk level ${r.level}/5` : ''}`];
+    Object.entries(r.advisories || {}).forEach(([who, a]) => {
+      const base = a.base || a.level, max = a.max || base;
+      out.push(`- Official advice, ${who}: ${cut(a.label, 120)} | whole country ${base}/${a.scale || 4}${max > base ? `, up to ${max} in some areas` : ''} | updated ${String(a.updated || '?').slice(0, 10)} | ${a.url || ''}`);
+      [...(a.excerpt || []).slice(0, 5), ...(a.health || []).slice(0, 3)].forEach(x => out.push(`    ${cut(x, 330)}`));
+    });
+    (D.crises || []).filter(c => c.country === iso && c.status === 'active').slice(0, 4).forEach(c => out.push(`- Situation tracked: ${cut(c.title_en || c.title, 120)} | ${c.n} incidents since ${String(c.start).slice(0, 10)} | trend ${c.trend || '?'}`));
+    return out.length > 1 ? out.join('\n') : '';
+  }
   async function related(question) {
     const words = [...new Set(flat(question).match(/[a-z0-9]{3,}/g) || [])].filter(w => !STOP.has(w));
-    const names = ((window.VS_COUNTRIES || {}).features || []).map(f => f.properties).filter(c => [c.name_fr, c.name_en].some(x => x && flat(question).includes(flat(x)))).map(c => c.iso2);
+    const names = ((window.VS_COUNTRIES || {}).features || []).map(f => f.properties).filter(c => [c.name_fr, c.name_en].some(x => x && flat(question).includes(flat(x)))).map(c => c.iso2), byIso = i => ((window.VS_COUNTRIES || {}).features || []).map(f => f.properties).find(c => c.iso2 === i) || {};
     const score = e => { const t = flat([e.title, e.title_en, e.title_fr, e.place, e.category, e.summary].join(' ')); return words.filter(w => t.includes(w)).length + (names.includes(e.country) ? 3 : 0); };
-    const evs = (await events()).map(e => ({ e, s: score(e) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s || rank(a.e, b.e)).slice(0, 60).map(x => x.e);
-    return evs.length ? fill(`INCIDENTS OF THE LAST 8 DAYS CLOSEST TO THE QUESTION (${evs.length}):`, evs.map(line), MAX) : 'No incident of the last 8 days matches the words of the question.';
+    const all = await events(), files = names.slice(0, 3).map(i => fiche(i, byIso(i).name_en || i)).filter(Boolean).join('\n\n').slice(0, 9000);
+    const floor = names.length ? 3 : 1;   // un pays est nommé : ses incidents seulement, pas ceux qui partagent un mot banal (« plane », « week »)
+    const evs = all.map(e => ({ e, s: score(e) })).filter(x => x.s >= floor).sort((a, b) => b.s - a.s || rank(a.e, b.e)).slice(0, 60).map(x => x.e);
+    const press = evs.length ? fill(`INCIDENTS OF THE LAST 8 DAYS CLOSEST TO THE QUESTION (${evs.length}):`, evs.map(line), MAX - files.length - 2) : 'No incident of the last 8 days matches the words of the question.';
+    return files ? files + '\n\n' + press : press;
   }
   async function evidence(id) {
     const [s] = await signals(`id=eq.${encodeURIComponent(id)}`);
