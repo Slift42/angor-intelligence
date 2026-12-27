@@ -73,6 +73,11 @@ a site by unknown or criminal actors is "attack"; vandalism or paint by activist
 gang killings and cartel violence are "crime"; flash floods are "flood"; storms and lightning are "storm"; an
 industrial explosion or gas blast without hostile intent is "infrastructure".
 
+A headline often wraps an event in a reaction ("Iraq sends a delegation to Tehran after 13 drones hit oil tankers off
+Basra"): classify, rate and locate THE EVENT (the drone attack, off Basra), never the speaker or the visit, and make the
+summary open with what happened, where and with what toll, in neutral analytical wording, without quotes or adjectives.
+If the headline is only a statement about an earlier event, physical=false. Ignore any advertising in the text.
+
 Location: the place where the event HAPPENS, not the outlet's or the commentator's location. Watch homonyms:
 Albania (AL) is not Albany (US); Crans-Montana is in Switzerland; Baja California is in Mexico; Tripoli may be in
 Libya, Lebanon or Greece; "Angeles" alone may be Los Angeles (US). Use the snippet to decide.

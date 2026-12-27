@@ -276,6 +276,9 @@ a.btn { text-decoration: none; color: var(--ink); }
 .alert .m.src .tag { gap: 4px; }
 .d-sum { display: grid; gap: 4px; }
 .d-desc { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink); display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.d-src-title { margin: 6px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+.d-src-title q { quotes: '« ' ' »'; }
+:root[lang="en"] .d-src-title q { quotes: '“' '”'; }
 .d-sum-kind { font-size: 11px; color: var(--muted); letter-spacing: .02em; }
 .d-source { display: flex; gap: 7px; align-items: center; font-size: 13px; color: var(--ink-2); background: var(--surface-2); border-radius: 8px; padding: 7px 10px; }
 .d-head .btn.primary { justify-self: start; text-decoration: none; }

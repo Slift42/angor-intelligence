@@ -95,7 +95,7 @@ def tag(items):
     """Pose « strike » (transport, massive) sur les événements ou articles de troubles ; l'enlève s'il ne s'applique plus."""
     n = 0
     for e in items or []:
-        k = kind(e.get("title"), e.get("title_fr"), e.get("title_en")) if e.get("category") in ("unrest", "political", "infrastructure") else None
+        k = kind(e.get("title"), e.get("src_fr") or (None if e.get("std") else e.get("title_fr")), e.get("src_en") or (None if e.get("std") else e.get("title_en"))) if e.get("category") in ("unrest", "political", "infrastructure") else None
         if k:
             e["strike"] = k
             n += 1

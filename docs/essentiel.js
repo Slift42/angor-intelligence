@@ -12,7 +12,7 @@ window.AngorFacts = (function () {
   const KEYS = Object.keys(NOUN);
   // chiffres présents, du plus grave au moins grave ; « 0 mort » n'est montré que s'il vient d'une source officielle
   const given = t => KEYS.filter(k => t && t[k] != null && (t[k] > 0 || (k === 'dead' && t.official)));
-  function chip(e, en) { const t = e.toll, k = t && given(t).find(x => t[x] > 0); return k === 'dead' || k === 'injured' || k === 'missing' ? one(t, k, en) : ''; }
+  function chip(e, en) { if (e.std) return '';   /* v0.210 : le bilan est déjà dans le titre analytique */ const t = e.toll, k = t && given(t).find(x => t[x] > 0); return k === 'dead' || k === 'injured' || k === 'missing' ? one(t, k, en) : ''; }
   function tollSub(t, keys, en) {
     const rest = keys.slice(1, 4).map(k => one(t, k, en)).join(' · ');
     const who = t.official ? (en ? 'official source: ' : 'source officielle : ') + t.by : t.lo != null ? (en ? 'sources disagree' : 'les sources divergent')

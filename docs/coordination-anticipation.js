@@ -69,6 +69,7 @@
       push({ origin: 'event', kind: prevision ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(e) : e.title_fr || e.title, source: e.source || 'Angor',
         category: e.category, severity: +e.severity || 1, country: e.country, place: e.place, ref: e.id,
         outlets: [...new Set((e.sources || []).map(s => s.site || s.name).filter(Boolean))],
+        text: [e.src_fr, e.src_en, e.title].filter(Boolean).join(' | '), ...(e.src_fr || e.std ? { gist: e.src_fr || e.title } : {}),
         label_fr: e.title_fr || null, label_en: e.title_en || null, strike: e.strike, url: e.url, summary: globalThis.AngorLang === 'en' ? e.summary_en || e.summary : e.summary_fr || e.summary,
         summary_fr: e.summary_fr || null, summary_en: e.summary_en || null,   // v0.185 : les deux langues suivent la preuve
         lat: e.lat, lon: e.lon, precision: e.precision, admiralty: e.admiralty, reach: reachKm(e) });   // v0.169 : position, pour la carte de la pré-alerte
@@ -144,8 +145,10 @@
 
   /* ------------------------------------------------ 2. scénarios */
   // v0.180 : le mot du scénario trouvé dans le titre (pour dire pourquoi l'indice a été retenu)
+  // v0.210 : l'incident porte un titre analytique ; les mots des scénarios se cherchent aussi dans les titres du journal
+  const words = x => (x.text ? x.label + ' | ' + x.text : x.label);
   const ABROAD_EVAC = ['aeroport', 'airport', 'vol', 'vols', 'flight', 'flights', 'ambassade', 'embassy', 'consulat', 'consulate', 'ressortissants', 'nationals', 'etrangers', 'foreigners', 'expatries', 'expatriates', 'touristes', 'tourists', 'voyageurs', 'travellers', 'travelers', 'airlift'];
-  const matchedWord = (ind, x) => (ind.words || []).find(w => has(x.label, [w])) || null;
+  const matchedWord = (ind, x) => (ind.words || []).find(w => has(words(x), [w])) || null;
   function matches(ind, x, desks) {
     const src = ind.source || 'event';
     if (src !== 'any' && src !== x.origin) return false;
@@ -155,9 +158,9 @@
     if (ind.min_severity && (x.severity || 0) < ind.min_severity) return false;
     if (ind.max_severity && (x.severity || 0) > ind.max_severity) return false;   // « vigilance jaune » ≠ orange
     if (ind.strike && !String(x.strike || '').split('+').includes(ind.strike)) return false;   // v0.181 : grosse grève (veille/greves.py)
-    if (ind.words && ind.words.length && !has(x.label, ind.words)) return false;
+    if (ind.words && ind.words.length && !has(words(x), ind.words)) return false;
     // v0.209 : « évacuation » d'un village inondé n'est ni un aéroport fermé, ni un rapatriement (Kulgam, 26/12)
-    if (ind.words && ind.words.includes('rapatriement') && !has(x.label, ind.words.filter(w => !/^[ée]vacuation$/i.test(w))) && !has(x.label, ABROAD_EVAC)) return false;
+    if (ind.words && ind.words.includes('rapatriement') && !has(words(x), ind.words.filter(w => !/^[ée]vacuation$/i.test(w))) && !has(words(x), ABROAD_EVAC)) return false;
     if (ind.sources && ind.sources.length && !ind.sources.includes(x.source)) return false;
     if (src === 'kpi' && ind.desk) { const d = (desks || []).find(z => z.id === x.desk); if (!d || d.code !== ind.desk) return false; }
     return true;
@@ -193,7 +196,7 @@
   // v0.181 : un même article lu par l'agenda et par le fil est un seul fait (même adresse, ou même titre)
   // v0.192 : ou deux articles sur le même incident (même pays, 36 h, l'essentiel des mots et des nombres en commun)
   const STOP = /^(dans|avec|pour|apres|avant|contre|selon|entre|leurs?|sont|sous|vers|plus|moins|fait|font|etat|jours?|personnes?)$/;
-  const gist = x => x._gist || (x._gist = new Set(norm(x.label_fr || x.label).split(/[^a-z0-9]+/).filter(w => (w.length > 3 || /^\d{2,}$/.test(w)) && !STOP.test(w)).map(w => w.replace(/s$/, ''))));
+  const gist = x => x._gist || (x._gist = new Set(norm(x.gist || x.label_fr || x.label).split(/[^a-z0-9]+/).filter(w => (w.length > 3 || /^\d{2,}$/.test(w)) && !STOP.test(w)).map(w => w.replace(/s$/, ''))));
   function sameStory(x, y) {
     if (!['event', 'news'].includes(x.origin) || !['event', 'news'].includes(y.origin) || x.country !== y.country || x.kind !== y.kind || Math.abs(x.at - y.at) > 36 * H) return false;
     const a = gist(x), b = gist(y), n = Math.min(a.size, b.size);
@@ -246,7 +249,7 @@
   // faits éloignés ; on y prévient tôt (décision du 25/12)
   const WEATHER = ['TEMPETE', 'CRUE', 'FROID', 'CHALEUR'];
   const national = (x, p) => x.origin === 'calendar' || x.origin === 'chain' || !!x.strike || x.source === 'IODA' || (p || {}).effect === 'capacite'
-    || SMALL.has(x.country) || (WEATHER.includes((p || {}).code) && ((p || {}).home || new Set(['FR'])).has(x.country)) || (!x.place && NATIONAL.test(norm(x.label)));
+    || SMALL.has(x.country) || (WEATHER.includes((p || {}).code) && ((p || {}).home || new Set(['FR'])).has(x.country)) || (!x.place && NATIONAL.test(norm(words(x))));
   // distance d'un indice à la zone, de bord à bord (0 = dedans) ; une chaîne vaut par son point le plus proche
   const apart = (z, x) => Math.max(0, Math.min(...(x.pts && x.pts.length ? x.pts : [x]).map(p => km(z, p))) - (x.reach || 0) - (z.reach || 0));
   function inZone(z, x, p) {
