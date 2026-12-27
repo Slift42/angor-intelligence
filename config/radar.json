@@ -16,6 +16,13 @@
     "price_per_search_usd": 0.01,
     "max_usd_per_edition": 25,
     "_max_comment": "Plafond dur par édition : au-delà, les régions restantes ne sont pas rédigées et apparaissent comme lacunes de couverture.",
+    "usd_per_month": 10,
+    "_month_comment": "Plafond de dépense par mois de toutes les éditions, tant que l'onglet Analyste IA n'en fixe pas un autre.",
+    "formats": {
+      "_comment": "Effort de recherche par format (onglet Analyste IA, v0.211). usd_per_region : coût moyen estimé d'une région, à recaler sur les éditions réelles ; après modification : python tools/build_radar_zones.py.",
+      "short": {"searches_per_region": 6, "fetches_per_region": 8, "fetches_per_check": 10, "usd_per_region": 0.45},
+      "long": {"searches_per_region": 12, "fetches_per_region": 15, "fetches_per_check": 20, "usd_per_region": 0.9}
+    },
     "parallel": 4,
     "max_tokens": 16000,
     "web_search_tool": "web_search_20260318",

@@ -19,12 +19,14 @@ import re
 import shutil
 import subprocess
 import tempfile
+from contextvars import ContextVar
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
 from ..config import ROOT
 from . import edition as ed
+from . import lang
 from .checks import PRIORITIES
 from .icons import domain_icon, hazard, svg
 from .pack import zones
@@ -58,6 +60,7 @@ CHROME_PATHS = ["google-chrome", "google-chrome-stable", "chromium", "chromium-b
                 r"C:\Program Files\Google\Chrome\Application\chrome.exe",
                 r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe",
                 r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"]
+MARK = ContextVar("radar_mark", default="H&S")
 e = lambda s: html.escape(str(s or ""), quote=True)  # noqa: E731
 
 
@@ -117,7 +120,8 @@ def map_html(edition):
             sz = 3 if c["pr"] == "red" else 2.3
             parts.append(f'<a class="pin p-{c["pr"]}" href="#{e(c["id"])}" style="left:{x / W * 100:.2f}%;top:{y / H * 100:.2f}%;'
                          f'width:{sz}mm;height:{sz}mm"></a>')
-    for code, (lat, lon) in RPOS.items():
+    codes = {r["code"] for r in edition["regions"]}
+    for code, (lat, lon) in ((k, v) for k, v in RPOS.items() if k in codes):
         x, y = xy(lat, lon)
         parts.append(f'<a class="rnum" href="#r{code}" style="left:{x / W * 100:.2f}%;top:{y / H * 100:.2f}%">{code}</a>')
     numbers = {i: n for n, i in enumerate(edition.get("brief", []), 1)}
@@ -228,19 +232,41 @@ def card_html(c, n, advisories):
 
 
 def sechead(label, brand):
+    mark = MARK.get()
     nav = [("map", "globe", "Map"), ("brief", "alert", "Priorities"), ("watch", "eye", "Watchlist"), ("sources", "doc", "Sources")]
     links = "".join(f'<a href="#{a}">{svg(i)}{t.upper()}</a>' for a, i, t in nav)
-    return (f'<div class="sechead"><div class="mark">H&amp;S</div><div class="lbl">{e(label)}</div>'
+    return (f'<div class="sechead"><div class="mark">{e(mark)}</div><div class="lbl">{e(label)}</div>'
             f'<nav>{links}</nav></div>')
 
 
 def nice_date(iso):
-    return datetime.fromisoformat(iso[:10]).strftime("%d %b %Y").lstrip("0").upper()
+    return lang.day(datetime.fromisoformat(iso[:10]))
+
+
+def days(edition):
+    """Nombre de jours couverts par l'édition (7 pour le Radar de la semaine)."""
+    return (datetime.fromisoformat(edition["week_end"]) - datetime.fromisoformat(edition["week_start"])).days + 1
+
+
+def theme(edition):
+    return (edition.get("options") or {}).get("theme", "both")
+
+
+SNAPSHOT = {"both": "WEEKLY GLOBAL HEALTH, HEALTH-SECURITY &amp; TRAVEL SECURITY SNAPSHOT",
+            "health": "WEEKLY GLOBAL HEALTH SNAPSHOT FOR TRAVELERS",
+            "security": "WEEKLY GLOBAL SECURITY &amp; SAFETY SNAPSHOT FOR TRAVELERS"}
+TOP = {"both": "Weekly health & travel security snapshot", "health": "Weekly health snapshot", "security": "Weekly travel security snapshot"}
+
+
+def mark_size(mark):
+    """Taille du monogramme : « H&S » remplit déjà le carré, une lettre seule doit être plus grande."""
+    return ' style="font-size:1.5em"' if len(mark) == 1 else ""
 
 
 def footer(edition):
-    return (f"Evidence freeze {nice_date(edition['freeze'])}, 23:59 UTC | Reporting week "
-            f"{nice_date(edition['week_start'])} – {nice_date(edition['week_end'])} | Sources in the evidence annex")
+    word = "week" if days(edition) == 7 else "period"
+    return lang.tr(f"Evidence freeze {nice_date(edition['freeze'])}, {edition['freeze'][11:16]} UTC | Reporting {word} "
+                   f"{nice_date(edition['week_start'])} – {nice_date(edition['week_end'])} | Sources in the evidence annex")
 
 
 def _domain(u):
@@ -257,9 +283,10 @@ def _source_kind(ref):
 # ------------------------------------------------------------------ pages
 def cover(edition, settings, n):
     brand, date = settings.get("brand", "Health & Security Radar"), nice_date(edition["week_end"])
+    mark = settings.get("mark", "H&S")
     stats = [("alert", n["red"], "Critical", "red"), ("flag", n["orange"], "Heightened", "orange"),
              ("eye", n["yellow"], "On the radar", "yellow"), ("check", len(edition["closures"]), "Closures", "green"),
-             ("globe", 14, "Regions covered", None), ("doc", len(edition["refs"]), "Dated sources", None)]
+             ("globe", len(edition["regions"]), "Regions covered", None), ("doc", len(edition["refs"]), "Dated sources", None)]
     tiles = "".join(f'<div class="stat {f"p-{p}" if p else ""}">{svg(i)}<div><b>{v}</b><span>{t}</span></div></div>'
                     for i, v, t, p in stats)
     legend = "".join(f'<span>{chip_prio({"pr": k})}</span>' for k in PRIORITIES)
@@ -273,10 +300,10 @@ def cover(edition, settings, n):
     regs.append(f'<a class="tile" href="#watch"><span class="code">{svg("eye")}</span>Watchlist and agenda<span></span></a>')
     regs.append(f'<a class="tile" href="#sources"><span class="code">{svg("doc")}</span>Evidence annex<span></span></a>')
     return f'''<section class="cover" id="map">
-<div class="ctop"><div class="brand"><div class="mark">H&amp;S</div><div><h1>{e(brand.upper())}</h1>
+<div class="ctop"><div class="brand"><div class="mark"{mark_size(mark)}>{e(mark)}</div><div><h1>{e(brand.upper())}</h1>
 <p>{e(settings.get("tagline", ""))}</p></div></div>
-<div class="cdate"><b>{e(date)}</b><span>WEEKLY GLOBAL HEALTH, HEALTH-SECURITY &amp; TRAVEL SECURITY SNAPSHOT</span>
-<span>WEEK {e(nice_date(edition["week_start"]))} – {e(date)}</span></div></div>
+<div class="cdate"><b>{e(date)}</b><span>{SNAPSHOT[theme(edition)]}</span>
+<span>{"WEEK" if days(edition) == 7 else "PERIOD"} {e(nice_date(edition["week_start"]))} – {e(date)}</span></div></div>
 <div class="stats">{tiles}</div>
 {map_html(edition)}
 <div class="legend">{legend}<span class="r">NUMBERS = 60-SECOND READ · TAP A PIN OR A REGION</span></div>
@@ -313,7 +340,7 @@ def brief_page(edition, settings, idx):
 <p class="lede">The developments most likely to change a travel approval, an itinerary or an assistance decision this week,
 with the first thing to do. Numbers match the cover map. Colors are editorial priorities, not countrywide risk grades;
 no entry is not an all-clear. Candidates come from Angor Intelligence; every entry is checked against named, dated sources.</p>
-<div class="brief">{"".join(items)}</div>
+<div class="brief">{"".join(items) or '<p class="note">No critical or heightened entry in this edition.</p>'}</div>
 <div class="key"><div><h4>Priority</h4>{prio_rows}</div><div><h4>Domain</h4>{dom_rows}<h4 style="margin-top:2mm">In each entry</h4>
 <div class="row i">{svg("traveler")}<span>What the traveler does.</span></div>
 <div class="row i">{svg("desk")}<span>What the travel manager or
@@ -381,8 +408,10 @@ def region_page(r, edition, brand, nxt, mode="calm_regions"):
     big = "".join(card_html(c, n, adv) for n, c in enumerate(cards[:full], 1))
     small = "".join(card_compact(c, n, adv) for n, c in enumerate(cards[full:], full + 1))
     grid = f'<div class="cgrid">{small}</div>' if small else ""
-    assess = (f'<div class="ra d-H">{svg("health")}<div><b>Health</b>{e(r["health"])}</div></div>'
-              f'<div class="ra d-S">{svg("security")}<div><b>Security and mobility</b>{e(r["security"])}</div></div>')
+    what = theme(edition)
+    assess = "".join([f'<div class="ra d-H">{svg("health")}<div><b>Health</b><span>{e(r["health"])}</span></div></div>' if what != "security" else "",
+                      f'<div class="ra d-S">{svg("security")}<div><b>Security and mobility</b><span>{e(r["security"])}</span></div></div>'
+                      if what != "health" else ""])
     nav = f'<div class="nav2"><a href="#map">{svg("globe")}BACK TO MAP</a><a href="{nxt}">NEXT SECTION{svg("arrow")}</a></div>'
     title = f'<span class="code">{r["code"]}</span><h1>{e(r["name"])}</h1>'
     if calm:
@@ -401,27 +430,30 @@ def region_page(r, edition, brand, nxt, mode="calm_regions"):
 {nav}</section>'''
 
 
+NOTHING = '<tr><td></td><td colspan="{}">Nothing to report.</td></tr>'
+
+
 def watch_page(edition, idx, brand):
     def link(i, text):
         return f'<a href="#{e(i)}">{e(text)}</a>' if i in idx else e(text)
     watch = "".join(f'<tr><td class="ico">{svg("eye")}</td><td>{link(w["id"], w["event"])}</td><td>{e(w["last_verified"])}</td>'
                     f'<td>{e(w["uncertainty"])}</td><td><div class="trig">{svg("alert")}<span>{e(w["trigger"])}</span></div></td></tr>'
-                    for w in edition["watch"])
-    days = []
+                    for w in edition["watch"]) or NOTHING.format(5)
+    rows = []
     for a in edition["ahead"]:
         m = re.match(r"(\d{1,2}) (\w{3})", a["date"])
         dt = f"<b>{m[1]}</b>{m[2].upper()}" if m else e(a["date"])
-        days.append(f'<div class="day"><div class="dt">{dt}</div><div class="tx"><b>{e(a["place"])}</b>'
+        rows.append(f'<div class="day"><div class="dt">{dt}</div><div class="tx"><b>{e(a["place"])}</b>'
                     f'{link(a["id"], a["text"])}</div></div>')
     clos = "".join(f'<tr><td class="ico">{svg("check")}</td><td>{link(c["id"], c["event"])}</td><td>{e(c["declared"])}</td>'
-                   f'<td>{e(c["shown_as"])}</td><td>{_refs([c["ref"]] if c.get("ref") else [])}</td></tr>' for c in edition["closures"])
+                   f'<td>{e(c["shown_as"])}</td><td>{_refs([c["ref"]] if c.get("ref") else [])}</td></tr>' for c in edition["closures"]) or NOTHING.format(5)
     return f'''<section class="pg" id="watch">{sechead("WATCHLIST · AGENDA · CLOSURES", brand)}
 <h1>The story does not end on Sunday.</h1>
 <p class="lede">Older events stay visible until the evidence supports a change. Each row names what would make us reassess.</p>
 <h2>{svg("eye")}Events we keep watching</h2>
 <table><thead><tr><th></th><th>Event</th><th>Last verified</th><th>Remaining uncertainty</th><th>Reassess if</th></tr></thead>
 <tbody>{watch}</tbody></table>
-<h2>{svg("calendar")}Next seven days and beyond</h2><div class="ahead">{"".join(days)}</div>
+<h2>{svg("calendar")}Next seven days and beyond</h2><div class="ahead">{"".join(rows) or "<p>Nothing to report.</p>"}</div>
 <h2>{svg("check")}Closures</h2><table class="closed"><thead><tr><th></th><th>Event</th><th>Declared by and when</th><th>Shown as</th>
 <th>Source</th></tr></thead><tbody>{clos}</tbody></table>
 <p class="note" style="margin-top:2mm">A closure applies only to the named event. Falling counts, a quiet week or an expired page are
@@ -435,7 +467,7 @@ def sources_page(edition, brand):
         issuer = f" / {e(v['issuer'])}" if v.get("issuer") and v["issuer"] != v["publisher"] else ""
         items.append(f'<div class="src" id="{e(k)}">{svg(icon, "ic " + cls)}<div><span class="rid">{e(k)}</span>'
                      f'<a class="ti" href="{e(v["url"])}">{e(v["title"] or v["url"])}</a><span class="mt">{e(v["publisher"])}{issuer}'
-                     f' · {e(v["date"])} · {e(_domain(v["url"]))}</span><span class="mt">Supports: {e(v["supports"])}</span></div></div>')
+                     f' · {e(v["date"])} · {e(_domain(v["url"]))}</span><span class="mt">Supports: {e(v["supports"] or "—")}</span></div></div>')
     return f'''<section class="pg" id="sources">{sechead("EVIDENCE ANNEX", brand)}
 <h1>Evidence you can open.</h1>
 <p class="lede">Every entry links here. Dates distinguish publication from the period described; where only a headline was
@@ -456,26 +488,35 @@ def fonts_css():
     return "\n".join(out)
 
 
+def start(edition, settings):
+    """Langue, durée et monogramme de l'édition à mettre en page (v0.211) ; anglais et « H&S » par défaut."""
+    lang.use((edition.get("options") or {}).get("lang", "en"), days(edition))
+    MARK.set(settings.get("mark", "H&S"))
+
+
 def styles(edition, settings):
     head = f"{settings.get('brand', 'Health & Security Radar').upper()} · {nice_date(edition['week_end'])}"
     css = (HERE / "print.css").read_text(encoding="utf-8")
-    return fonts_css() + "\n" + css.replace("__FOOT__", footer(edition).replace('"', "'")).replace("__HEAD__", head.replace('"', "'"))
+    return fonts_css() + "\n" + css.replace("__TOP__", lang.tr(TOP[theme(edition)])).replace("__FOOT__", footer(edition).replace('"', "'")) \
+        .replace("__HEAD__", head.replace('"', "'"))
 
 
 def build_html(edition, settings):
+    start(edition, settings)
     brand = settings.get("brand", "Health & Security Radar")
     n, idx = ed.counts(edition), ed.card_index(edition)
     regs = edition["regions"]
     mode = compact_mode(settings)
     pages = [region_page(r, edition, brand, f"#r{regs[i + 1]['code']}" if i + 1 < len(regs) else "#watch", mode)
              for i, r in enumerate(regs)]
-    return f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{e(brand)} – {e(nice_date(edition["week_end"]))}</title>
-<style>{styles(edition, settings)}</style></head><body>
-{cover(edition, settings, n)}
+    body = lang.page(f'''{cover(edition, settings, n)}
 {brief_page(edition, settings, idx)}
 {"".join(pages)}
 {watch_page(edition, idx, brand)}
-{sources_page(edition, brand)}
+{sources_page(edition, brand)}''')
+    return f'''<!doctype html><html lang="{lang.current()}"><head><meta charset="utf-8"><title>{e(brand)} – {e(nice_date(edition["week_end"]))}</title>
+<style>{styles(edition, settings)}</style></head><body>
+{body}
 </body></html>'''
 
 

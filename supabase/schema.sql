@@ -639,7 +639,7 @@ end $do$;
 -- ------------------------------------------------------------------ archives du Health & Security Radar (v0.30)
 -- Le robot « Radar » (tools/github-actions-radar.yml, clé secrète SUPABASE_SERVICE_KEY) dépose ici chaque édition
 -- hebdomadaire (PDF, Word, journal interne, edition.json), puis la relit pour la diffusion et pour la continuité de
--- l'édition suivante (veille/radar/storage.py). Compartiment privé SANS aucune règle de lecture : ni les visiteurs ni
+-- l'édition suivante (veille/radar/storage.py). Compartiment privé sans règle de lecture ici (supabase/radar.sql ajoute celle des administrateurs, v0.211) : ni les visiteurs ni
 -- les comptes du site n'y accèdent ; seule la clé secrète (qui contourne les règles) le lit et l'écrit.
 do $do$
 begin

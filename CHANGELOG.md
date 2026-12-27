@@ -4,6 +4,12 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.211 – Rapport hebdomadaire à la demande dans l'onglet Analyste IA
+
+**Utilisateur.** L'onglet Analyste IA propose « Générer un rapport » (« Generate Weekly Report »). Vous choisissez le thème (santé, sûreté et sécurité, ou les deux), les zones (régions et pays, plusieurs à la fois), la langue (français, anglais, espagnol), les dates et le format court ou long. Le rapport part une fois à la liste indiquée, ou automatiquement chaque semaine, toutes les deux semaines ou chaque mois ; vous pouvez aussi le générer sans l'envoyer pour le relire. Le coût estimé et le reste du mois s'affichent avant de confirmer, et un plafond mensuel (10 $ au départ) bloque toute dépense au-delà. L'envoi automatique est désactivé tant que vous ne l'activez pas.
+
+**Développeur.** `docs/rapport-ia.js` + `docs/radar-zones.js` (généré par `tools/build_radar_zones.py`), `supabase/radar.sql` (tables `radar_settings` et `radar_editions`, administrateurs seulement, lecture du compartiment `angor-radar`), `veille/radar/options.py` (réglages, zones, dates, consigne propre à l'édition), `veille/radar/lang.py` (mise en page en, fr, es), `veille/radar/demandes.py` (file, plafond, envoi retenu), `radar.py guet` et `file`, robot `tools/github-actions-radar.yml` déclenché par la fin de la collecte. Arrêt immédiat si le crédit est épuisé ou la clé refusée ; adresses d'une édition effacées après l'envoi.
+
 ## v0.210 – Le fait, pas celui qui en parle ; titres analytiques ; textes sans publicité
 
 **Utilisateur.** Des incidents plus justes et des titres lisibles d'un coup d'œil. 1) Le fait, pas celui qui en parle : « Le Caire condamne l'attaque du lac Tchad » n'est plus un incident au Caire ; la fiche est replacée sur l'attaque, ou rattachée à celle qui existe déjà. Une simple prise de position part dans le Fil. Une réaction ne déclenche jamais d'alerte. 2) Publicités, émojis et formules de canal sont retirés des textes. 3) Chaque incident de presse porte un titre analytique, toujours de la même forme : type, cible, lieu, bilan (« Attaque de drones contre des pétroliers – Basrah, Irak »), en français et en anglais, même quand la traduction par l'IA est arrêtée. Le titre du journal reste affiché dessous.

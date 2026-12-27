@@ -14,10 +14,11 @@ from datetime import datetime, timezone
 from xml.sax.saxutils import escape
 
 from . import edition as ed
+from . import lang
 from .pack import zones
 from .checks import PRIORITIES
-from .render import (COL, DOMAIN_NAME, EVIDENCE, ISSUERS, LABEL, NOTICE_WORDS, _source_kind, compact_mode, first_sentence, footer,
-                     is_calm, nice_date, region_layout)
+from .render import (COL, DOMAIN_NAME, EVIDENCE, ISSUERS, LABEL, NOTICE_WORDS, _source_kind, compact_mode, days,
+                     first_sentence, footer, is_calm, nice_date, region_layout, start, theme)
 
 NAVY, GREY, PANEL, LINE = "0B1C56", "5A6278", "F4F6FB", "DDE3EE"
 TINT = {"red": "FDECEF", "orange": "FFF2E5", "yellow": "FFF8DC", "green": "E8F5EC", "gray": "EEF0F5"}
@@ -25,6 +26,7 @@ ON = {"yellow": "2D2300"}
 LEVEL = {1: "4F9A63", 2: "B08400", 3: "E06A00", 4: "C8102E"}
 DOMAIN_MARK = {"H": "✚", "S": "◆", "HS": "✚◆", "G": "ⓘ"}
 KIND = {"building": "Official", "news": "Press", "radar": "Angor"}
+LOCALE = {"en": "en-US", "fr": "fr-FR", "es": "es-ES"}
 FULL = 10430   # largeur utile d'une page A4 portrait, en vingtièmes de point
 NS = ('xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
       'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
@@ -51,7 +53,7 @@ class Doc:
         props = ("<w:b/>" if bold else "") + ("<w:i/>" if italic else "") + ("<w:caps/>" if caps else "") \
             + (f'<w:color w:val="{color}"/>' if color else "") + (f'<w:sz w:val="{int(size * 2)}"/>' if size else "") \
             + (f'<w:shd w:val="clear" w:color="auto" w:fill="{shade}"/>' if shade else "")
-        return f'<w:r><w:rPr>{props}</w:rPr><w:t xml:space="preserve">{x(text)}</w:t></w:r>'
+        return f'<w:r><w:rPr>{props}</w:rPr><w:t xml:space="preserve">{x(lang.tr(str(text or "")))}</w:t></w:r>'
 
     def link(self, text, url=None, anchor=None, color="1D3FB8", bold=False, size=None):
         r = self.run(text, bold=bold, color=color, size=size)
@@ -94,6 +96,8 @@ class Doc:
         trs = [f'<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>{"".join(cell(h, w, True) for h, w in zip(head, widths))}</w:tr>'] \
             if head else []
         trs += [f'<w:tr><w:trPr><w:cantSplit/></w:trPr>{"".join(cell(c, w) for c, w in zip(r, widths))}</w:tr>' for r in rows]
+        if not trs:
+            return      # un tableau sans ligne rend le fichier illisible dans Word
         grid = "".join(f'<w:gridCol w:w="{w}"/>' for w in widths)
         lines = "".join(f'<w:{s} w:val="single" w:sz="4" w:color="{LINE}"/>' for s in ("top", "bottom", "insideH")) if borders \
             else "".join(f'<w:{s} w:val="nil"/>' for s in ("top", "left", "bottom", "right", "insideH", "insideV"))
@@ -152,7 +156,7 @@ def advisory_runs(doc, card, advisories):
 
 def _card(doc, c, n, advisories):
     col = hexcol(c["pr"])
-    doc.para([tag(doc, c["pr"]), doc.run(f"  {c['life'].upper()}", bold=True, color=GREY, size=7),
+    doc.para([tag(doc, c["pr"]), doc.run(f"  {lang.tr(c['life']).upper()}", bold=True, color=GREY, size=7),
               doc.run(f"   {DOMAIN_MARK[c['d']]} {DOMAIN_NAME[c['d']].upper()}", bold=True, color=NAVY, size=7),
               doc.run(f"   #{n} · {c['id']}", color=GREY, size=7)],
              bookmark=c["id"], border=col, before=200, after=20, keep=True)
@@ -162,7 +166,7 @@ def _card(doc, c, n, advisories):
     notice = c["adv"] if (not adv or NOTICE_WORDS.search(c["adv"] or "")) and c["adv"] not in ("None", "") else ""
     adv_ps = ([doc.p(adv, after=0, keep=True)] if adv else []) + \
         ([doc.p(doc.run(notice, color=GREY, size=7), after=0, keep=True)] if notice else []) or [doc.p(doc.run("None", size=8), after=0)]
-    doc.table([[[doc.p(doc.run(c["date"], size=8), after=0, keep=True)], [doc.p(doc.run(c["ev"], size=8), after=0, keep=True)], adv_ps]],
+    doc.table([[[doc.p(doc.run(c["date"], size=8), after=0, keep=True)], [doc.p(doc.run(evidence_text(c["ev"]), size=8), after=0, keep=True)], adv_ps]],
               [2600, 3300, 4290], head=["When", "Evidence", "Official advice"], indent=200, keep=True)
     doc.para([doc.run("▸ What changed. ", bold=True, color=NAVY), doc.run(c["changed"])], before=80, after=40, indent=200)
     doc.para([doc.run("▸ Why it matters. ", bold=True, color=NAVY), doc.run(c["why"])], after=60, indent=200)
@@ -178,6 +182,12 @@ def _card(doc, c, n, advisories):
     doc.para(refs, before=40, after=60, indent=200)
 
 
+def evidence_text(text):
+    """« Confirmed (WHO) » avec le premier mot dans la langue de l'édition ; le détail est déjà écrit dans cette langue."""
+    key = next((k[2] for k in EVIDENCE if (text or "").lower().startswith(k[0])), "")
+    return lang.tr(key) + text[len(key):] if key else text
+
+
 def evidence_label(text):
     """Libellé court de preuve (Confirmed, Corroborated…) pour les fiches réduites ; le détail reste dans la fiche complète."""
     low = (text or "").lower()
@@ -191,7 +201,7 @@ def _compact(doc, c, n, advisories):
     if not adv and c["adv"] not in ("None", ""):
         adv = [doc.run(first_sentence(c["adv"], 70), color=GREY, size=6.5)]
     sep = doc.run("  ·  ", color=GREY, size=6.5)
-    out = [doc.p([tag(doc, c["pr"], size=6), doc.run(f"  {c['life'].upper()}", bold=True, color=GREY, size=6),
+    out = [doc.p([tag(doc, c["pr"], size=6), doc.run(f"  {lang.tr(c['life']).upper()}", bold=True, color=GREY, size=6),
                   doc.run(f"  {DOMAIN_MARK[c['d']]} {DOMAIN_NAME[c['d']].upper()}", bold=True, color=NAVY, size=6),
                   doc.run(f"  #{n} · {c['id']}", color=GREY, size=6)], bookmark=c["id"], after=20),
            doc.p(doc.run(c["place"], bold=True, color=GREY, size=6.5, caps=True), after=0),
@@ -220,13 +230,13 @@ def _compact_grid(doc, cards, first, advisories):
 
 def _cover(doc, edition, settings, n, map_png):
     brand, date = settings.get("brand", "Health & Security Radar"), nice_date(edition["week_end"])
-    doc.para([doc.run(" H&S ", bold=True, color="FFFFFF", size=14, shade=NAVY), doc.run(f"  {brand.upper()}", bold=True,
+    doc.para([doc.run(f" {settings.get('mark', 'H&S')} ", bold=True, color="FFFFFF", size=14, shade=NAVY), doc.run(f"  {brand.upper()}", bold=True,
                                                                                          color=NAVY, size=22)],
              bookmark="map", after=0)
     doc.para([doc.run(settings.get("tagline", ""), size=11), doc.run(f"     {date}", bold=True, color=NAVY, size=12),
-              doc.run(f"   ·   week {nice_date(edition['week_start'])} – {date}", color=GREY, size=8)], after=80)
+              doc.run(f"   ·   {'week' if days(edition) == 7 else 'period'} {nice_date(edition['week_start'])} – {date}", color=GREY, size=8)], after=80)
     stats = [(n["red"], "Critical", "red"), (n["orange"], "Heightened", "orange"), (n["yellow"], "On the radar", "yellow"),
-             (len(edition["closures"]), "Closures", "green"), (14, "Regions", None), (len(edition["refs"]), "Sources", None)]
+             (len(edition["closures"]), "Closures", "green"), (len(edition["regions"]), "Regions", None), (len(edition["refs"]), "Sources", None)]
     doc.table([[{"fill": PANEL, "p": [doc.p([doc.run(str(v), bold=True, color=hexcol(p) if p else NAVY, size=16)], after=0, align="center"),
                                       doc.p(label(doc, t), after=0, align="center")]} for v, t, p in stats]],
               [2560] * 6, borders=False)
@@ -247,6 +257,8 @@ def _brief(doc, edition, idx):
     doc.para(doc.run("Before you land.", bold=True, color=NAVY, size=22), bookmark="brief", after=40)
     doc.para(doc.run("The developments most likely to change a travel approval, an itinerary or an assistance decision this "
                      "week, with the first thing to do. Numbers match the cover map.", size=9.5, color=GREY), after=120)
+    if not edition["brief"]:
+        doc.para(doc.run("No critical or heightened entry in this edition.", size=9.5))
     for num, i in enumerate(edition["brief"], 1):
         c = idx.get(i)
         if not c:
@@ -265,7 +277,7 @@ def _brief(doc, edition, idx):
         doc.para("", after=60)
 
 
-def _region(doc, r, advisories, mode="calm_regions"):
+def _region(doc, r, advisories, mode="calm_regions", what="both"):
     cards, full = region_layout(r, mode)
     calm = mode != "off" and is_calm(r)
     title = [doc.run(f" {r['code']} ", bold=True, color="FFFFFF", size=13 if calm else 16, shade=NAVY),
@@ -275,10 +287,9 @@ def _region(doc, r, advisories, mode="calm_regions"):
     doc.para(title, page_break=not calm, before=360 if calm else 0, bookmark=f"r{r['code']}", after=40, keep=True)
     doc.para([tag(doc, p, f"{sum(1 for c in cards if c['pr'] == p)} {LABEL[p]}", 6.5) for p in PRIORITIES
               if any(c["pr"] == p for c in cards)], after=80, keep=True)
-    doc.table([[{"fill": PANEL, "p": [doc.p(label(doc, "✚ Health"), after=20), doc.p(doc.run(r["health"], size=8.5), after=0)]},
-                {"fill": PANEL, "p": [doc.p(label(doc, "◆ Security and mobility"), after=20), doc.p(doc.run(r["security"], size=8.5),
-                                                                                                    after=0)]}]],
-              [5215, 5215], borders=False)
+    cols = [{"fill": PANEL, "p": [doc.p(label(doc, head), after=20), doc.p(doc.run(r[key], size=8.5), after=0)]}
+            for head, key, other in (("✚ Health", "health", "security"), ("◆ Security and mobility", "security", "health")) if what != other]
+    doc.table([cols], [10430 // len(cols)] * len(cols), borders=False)
     if r.get("coverage") != "full":
         doc.para(doc.run("Coverage was incomplete for this region this week: absence of entries is not an all-clear.",
                          italic=True, color=GREY, size=8), before=60)
@@ -299,12 +310,13 @@ def _region(doc, r, advisories, mode="calm_regions"):
 
 def build(edition, settings, path, map_png=None):
     """Écrit le document Word de l'édition à `path`."""
+    start(edition, settings)
     doc, n, idx = Doc(), ed.counts(edition), ed.card_index(edition)
     _cover(doc, edition, settings, n, map_png)
     _brief(doc, edition, idx)
     mode = compact_mode(settings)
     for r in edition["regions"]:
-        _region(doc, r, edition.get("advisories") or {}, mode)
+        _region(doc, r, edition.get("advisories") or {}, mode, theme(edition))
 
     def ev(i, text):
         return [doc.p(doc.link(text, anchor=i, color=NAVY, size=8, bold=True) if i in idx else doc.run(text, size=8), after=0)]
@@ -331,7 +343,8 @@ def build(edition, settings, path, map_png=None):
         kind = KIND[_source_kind(v)[0]]
         doc.para([doc.run(f" {kind} ", bold=True, color="FFFFFF", size=6.5, shade=NAVY if kind == "Official" else GREY),
                   doc.run(f"  {k}  ", bold=True, size=8), doc.link(v["title"] or v["url"], url=v["url"], size=8),
-                  doc.run(f"\u2002{v['publisher']}{issuer} · {v['date']} · Supports: {v['supports']}", color=GREY, size=7.5)],
+                  doc.run(f"\u2002{v['publisher']}{issuer} · {v['date']} · ", color=GREY, size=7.5),
+                  doc.run(f"Supports: {v['supports'] or '—'}", color=GREY, size=7.5)],
                  bookmark=k, after=60)
     return _write(doc, edition, settings, path, map_png)
 
@@ -356,7 +369,7 @@ def _write(doc, edition, settings, path, map_png):
                         '<w:fldSimple w:instr="PAGE"><w:r><w:t>1</w:t></w:r></w:fldSimple>')
     styles = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles {NS}><w:docDefaults><w:rPrDefault><w:rPr>'
               '<w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="18"/><w:color w:val="141A2E"/>'
-              '<w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:line="252" w:lineRule="auto"/>'
+              '<w:lang w:val="' + LOCALE[lang.current()] + '"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:line="252" w:lineRule="auto"/>'
               '</w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal">'
               '<w:name w:val="Normal"/></w:style></w:styles>')
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -364,7 +377,7 @@ def _write(doc, edition, settings, path, map_png):
             '.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms='
             '"http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
             f'<dc:title>{x(settings.get("brand", "Health & Security Radar"))} – {x(nice_date(edition["week_end"]))}</dc:title>'
-            '<dc:creator>Angor Intelligence</dc:creator><dc:language>en-US</dc:language>'
+            '<dc:creator>Angor Intelligence</dc:creator><dc:language>' + LOCALE[lang.current()] + '</dc:language>'
             f'<dcterms:created xsi:type="dcterms:W3CDTF">{now}</dcterms:created></cp:coreProperties>')
     types = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/'
              '2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships'

@@ -491,60 +491,37 @@ Garde-fous : une seule collecte à la fois, et au plus une demande toutes les 10
 
 ---
 
-## Partie K – Health & Security Radar hebdomadaire (≈ 30 min, une fois)
+## Partie K – Rapport hebdomadaire santé et sûreté (≈ 5 min, une fois)
 
-Chaque lundi matin, le robot « Radar » prépare le bulletin de la semaine écoulée (PDF + Word), vous l'envoie pour relecture,
-puis l'envoie à la liste quand vous le décidez. Prérequis : la collecte tourne en ligne (partie A), la clé Anthropic est
-branchée (partie G) et le coffre est en place (partie H10 : secret `SUPABASE_SERVICE_KEY`).
+L'onglet **Administration → Analyste IA** propose « Générer un rapport » (« Generate Weekly Report ») : thème, zones, langue, dates,
+format, destinataires, envoi unique ou automatique. La page dépose une demande dans la base ; le robot « Radar » l'écrit et l'envoie.
+Prérequis : la collecte tourne en ligne (partie A), la clé Anthropic est branchée (partie G), le secret `SUPABASE_SERVICE_KEY`
+existe (partie H10) et les alertes partent déjà par e-mail (mêmes secrets `SMTP_*` : rien à ajouter).
 
-### K1. Essai sur le PC (2 min, sans IA ni envoi)
-```
-python radar.py exemple
-```
-Ouvrez `data\radar\2026-11-29\` : PDF, Word et journal interne de l'édition d'exemple. Si le PDF manque : ajoutez dans `.env`
-la ligne `RADAR_CHROME=C:\Program Files\Google\Chrome\Application\chrome.exe`.
+### K1. Créer les tables (2 min)
+Supabase → **SQL Editor** → **New query** → collez **tout** `supabase/radar.sql` → **Run** (le script se relance sans risque).
 
-### K2. Créer le compartiment des éditions (3 min)
-Supabase → **SQL Editor** → **New query** → collez **tout** `supabase/schema.sql` → **Run** (le script se relance sans risque).
-Il crée le compartiment privé `angor-radar`, que seul le robot peut lire.
+### K2. Installer le robot (2 min)
+GitHub → dépôt → **Add file → Create new file** → nom : `.github/workflows/radar.yml` → collez **tout**
+`tools/github-actions-radar.yml` → **Commit changes**. (Sur le PC : `copy tools\github-actions-radar.yml .github\workflows\radar.yml`,
+puis `publier.bat`.)
 
-### K3. Serveur d'envoi Brevo (10 min)
-1. Le domaine `angor.fr` doit être **authentifié** dans Brevo (partie H4.2). Sans cela, les messages vers des adresses
-   d'entreprise finissent en indésirables ou sont refusés.
-2. Brevo → **Paramètres → SMTP et API → SMTP** → **Générer une nouvelle clé SMTP** (nom : `radar-github`) ; copiez-la.
+### K3. Premier rapport
+1. **Administration → Analyste IA → Générer un rapport** : choisissez une seule région et le format court (moins de 0,50 $).
+2. **Générer sans envoyer** → **Confirmer**. Le robot passe après la collecte suivante (sous 30 minutes), puis écrit.
+3. Ouvrez le PDF dans la liste « Rapports », puis **Envoyer à la liste**.
+Pour ne pas attendre : GitHub → **Actions → Radar → Run workflow**.
 
-### K4. Donner les secrets au robot (5 min)
-Dans le terminal de VS Code, une commande par ligne ; collez la valeur demandée, Entrée.
-```
-gh secret set RADAR_SMTP_HOST        # smtp-relay.brevo.com
-gh secret set RADAR_SMTP_PORT        # 587
-gh secret set RADAR_SMTP_USER        # identifiant Brevo, de la forme xxxxxx@smtp-brevo.com
-gh secret set RADAR_SMTP_PASSWORD    # la clé SMTP de K3
-gh secret set RADAR_FROM             # Angor Radar <radar@angor.fr>
-gh secret set RADAR_REVIEWER         # votre adresse (reçoit le brouillon du lundi et le journal interne)
-gh secret set RADAR_RECIPIENTS       # adresses de diffusion, séparées par des virgules
-```
-Les adresses ne vont **jamais** dans un fichier du dépôt (il est public).
+### K4. Coût et plafond
+Estimation : 0,45 $ par région en format court, 0,90 $ en format long, soit 6 à 13 $ pour le monde entier (14 régions). Le plafond
+mensuel (10 $ au départ) se règle dans l'onglet ; un rapport qui le dépasserait est refusé avant toute dépense. Pensez aussi à la
+limite de dépense de l'espace de travail dans la Console Anthropic. L'envoi automatique est **désactivé** au départ.
 
-### K5. Installer le robot (2 min)
-```
-copy tools\github-actions-radar.yml .github\workflows\radar.yml
-```
-puis double-cliquez **`publier.bat`**.
-
-### K6. Premier lancement
-github.com → dépôt → **Actions** → **Radar** → **Run workflow** → `etape` : **preparer** → **Run workflow** (10 à 30 min).
-Vous recevez « [À valider] Radar … » avec le PDF, le Word et le journal interne.
-
-### K7. Chaque lundi ensuite
-1. Lisez le brouillon (le journal interne liste les points à vérifier).
-2. Si c'est bon : **Actions → Radar → Run workflow → `etape` : diffuser** (possible depuis l'application GitHub du téléphone).
-   La liste reçoit le PDF et le Word ; un second envoi de la même édition est refusé (sauf case « forcer »).
-3. Si une fiche est à corriger : modifiez le Word et envoyez-le vous-même, ou relancez **preparer**.
-
-Pour envoyer directement sans relecture : `config/radar.json` → `"validation": false`, puis `publier.bat`.
-Coût indicatif : 10 à 15 USD par édition (plafond 25 USD dans `config/radar.json`) ; pensez à relever en conséquence la limite
-de dépense de la console Anthropic.
+### K5. Facultatif
+- `RADAR_FROM` (secret GitHub) : expéditeur propre au rapport, ex. `Angor Radar <radar@angor.fr>`.
+- Essai sur le PC, sans IA ni envoi : `python radar.py exemple` (PDF et Word dans `data\radar\2026-11-29\`). Si le PDF manque :
+  ajoutez dans `.env` la ligne `RADAR_CHROME=C:\Program Files\Google\Chrome\Application\chrome.exe`.
+Les adresses des destinataires ne vont **jamais** dans un fichier du dépôt (il est public).
 
 ## Traduction automatique
 

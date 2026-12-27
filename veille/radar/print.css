@@ -1,9 +1,9 @@
 /* Mise en page imprimée du Health & Security Radar, v2 (A4 ; couverture A4 paysage). Lue par veille/radar/render.py.
    Police Inter intégrée (veille/radar/fonts, licence OFL) ; pictogrammes : veille/radar/icons.py.
-   En-tête et pied de page par les « marges de page » CSS (Chrome 131 et plus). __FOOT__ et __HEAD__ : textes du robot. */
+   En-tête et pied de page par les « marges de page » CSS (Chrome 131 et plus). __TOP__, __FOOT__ et __HEAD__ : textes du robot. */
 @page { size: A4; margin: 15mm 13mm 14mm 13mm;
   @top-left { content: "__HEAD__"; font: 600 6.4pt Inter, Arial, sans-serif; color: #0b1c56; letter-spacing: .06em; }
-  @top-right { content: "Weekly health & travel security snapshot"; font: 6.4pt Inter, Arial, sans-serif; color: #5a6278; }
+  @top-right { content: "__TOP__"; font: 6.4pt Inter, Arial, sans-serif; color: #5a6278; }
   @bottom-left { content: "__FOOT__"; font: 6.2pt Inter, Arial, sans-serif; color: #5a6278; }
   @bottom-right { content: counter(page); font: 700 7pt Inter, Arial, sans-serif; color: #0b1c56; } }
 @page cover { size: A4 landscape; margin: 9mm 11mm 11mm 11mm;
@@ -111,7 +111,7 @@ section.pg { break-before: page; }
 .key h4 { margin: 0 0 1.6mm; font: 800 7pt Inter, Arial, sans-serif; color: var(--navy); letter-spacing: .06em; text-transform: uppercase; }
 .key .row.e { display: block; }
 .key .row.e small { display: block; padding-left: 10mm; }
-.key .row { display: grid; grid-template-columns: 22mm 1fr; gap: 1.5mm; align-items: start; font-size: 7pt; margin-bottom: 1.3mm; }
+.key .row { display: grid; grid-template-columns: 27mm 1fr; gap: 1.5mm; align-items: start; font-size: 7pt; margin-bottom: 1.3mm; }
 .key .row.i { grid-template-columns: 5mm 1fr; }
 .key .row .ic { color: var(--dc, var(--navy)); width: 3.8mm; height: 3.8mm; }
 .key .ex { display: flex; gap: .8mm; flex-wrap: wrap; }

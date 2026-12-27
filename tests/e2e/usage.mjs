@@ -36,7 +36,10 @@ const DATA = { generated: iso(0), events: EVENTS, news: [], countries: { FR: { l
     severity: { 1: { fr: 'Faible', en: 'Low' }, 2: { fr: 'Modérée', en: 'Moderate' }, 3: { fr: 'Élevée', en: 'High' }, 4: { fr: 'Critique', en: 'Critical' } },
     risk_levels: Object.fromEntries([1, 2, 3, 4, 5].map(n => [n, { fr: 'N' + n, en: 'L' + n }])) } };
 const I = (label, categories, words, weight) => ({ label, source: 'event', kind: 'any', scope: 'all', categories, words, weight });
-const DB = { ops_orgs: [{ id: 'o', name: 'Centre fictif', case_prefix: 'TEST', settings: { families: [], watch_countries: ['FR'], auto_anticipation: true, alert_emails: ['a@exemple.org'] } }],
+const DB = { radar_settings: [{ id: 1, auto: false, recipients: 'a@exemple.org', options: {}, monthly_usd: 10 }],   // v0.211
+  radar_editions: [{ id: 'r1', created_at: iso(-60), origin: 'manual', status: 'ready', options: { theme: 'health', zones: ['04', 'SA'], lang: 'es', period: 'week', format: 'short' }, period_from: '2026-12-14', period_to: '2026-12-20', cost_usd: 1.2,
+    counts: { total: 9, regions: 2, sources: 21, gaps: 0 }, files: { pdf: 'r1/a.pdf', docx: 'r1/a.docx' }, note: 'mail' }, { id: 'r2', created_at: iso(-90), origin: 'auto', status: 'failed', options: {}, cost_usd: 0, note: 'credit' }],
+  ops_orgs: [{ id: 'o', name: 'Centre fictif', case_prefix: 'TEST', settings: { families: [], watch_countries: ['FR'], auto_anticipation: true, alert_emails: ['a@exemple.org'] } }],
   ops_members: [{ org_id: 'o', user_id: 'u', ops_role: 'ops_admin' }], ops_desks: [{ id: 'd', org_id: 'o', code: 'AUTO', name: 'Automobile', active: true, base_capacity: 80, thresholds: {} }],
   ops_patterns: [{ id: 'p', org_id: 'o', code: 'ROUTES', name: 'Routes coupées', family: 'Demande · routes', window_h: 48, threshold: 4, impacts: { AUTO: 35 }, active: true, effect: 'demande',
     indicators: [I('Route coupée', ['infrastructure'], ['route', 'autoroute'], 3), I('Blocage', ['unrest'], ['blocage'], 2)] }],
@@ -129,6 +132,24 @@ await run('astreinte au téléphone', async () => {   // v0.195
   check(await p.locator('[data-tab=kpi]').evaluate(e => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth + 1; }), 'téléphone : l’onglet ouvert reste visible');
   check(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'téléphone : pas de défilement latéral');
   check(!p.errors.length, `téléphone sans erreur ${p.errors.join(' | ')}`); await p.context().close();
+});
+await run('rapport hebdomadaire', async () => {   // v0.211
+  const p = await open('/admin.html?tab=analyst'), rows = () => p.evaluate(() => window.__DB.radar_editions.slice(2));
+  await p.locator('#ra-open').click();
+  check(/14 déc\. 2026 au 20 déc\. 2026/.test(await text(p, '#ra-dates')) && /Monde entier/.test(await text(p, '#ra-zones')), 'rapport : la semaine close et le monde entier par défaut');
+  await p.locator('#ra-zones > summary').click(); await p.fill('#ra-zq', 'arabie'); await p.locator('[data-z=SA]').check(); await p.fill('#ra-zq', ''); await p.locator('[data-z="04"]').check();
+  check(await p.locator('[data-z=FR]').isChecked() && /Europe, Arabie saoudite/.test(await text(p, '#ra-sum')), 'rapport : une région et un pays d\'une autre région');
+  await p.selectOption('#ra-theme', 'security'); await p.selectOption('#ra-lang', 'es'); await p.locator('[name=ra-format][value=long]').check();
+  check(/1,80/.test(await text(p, '#ra-cost')) && /8,80/.test(await text(p, '#ra-cost')), 'rapport : coût estimé et reste du mois');
+  await p.locator('[data-go=send]').click(); check((await rows()).length === 0, 'rapport : rien ne part sans confirmation');
+  await p.locator('#ra-yes').click(); await p.waitForTimeout(500);
+  const [r] = await rows();
+  check(r && r.recipients === 'a@exemple.org' && r.options.theme === 'security' && r.options.zones.join() === 'SA,04' && r.options.lang === 'es' && r.options.format === 'long', 'rapport : la demande porte les cinq réglages et la liste');
+  await p.locator('#ra-all').click(); await p.locator('[data-go=draft]').click(); check(/plafond du mois/.test(await text(p, '#ra-msg')) && !(await p.locator('#ra-yes').count()), 'rapport : un coût au-dessus du plafond est refusé');
+  await p.locator('[name=ra-auto][value="1"]').check(); await p.selectOption('#ra-period', 'custom'); await p.locator('#ra-save').click();
+  check(/une semaine, deux semaines ou un mois/.test(await text(p, '#ra-msg')), 'rapport : pas d\'envoi automatique sur des dates au choix');
+  check(/crédit Anthropic est épuisé/.test(await text(p, '#ra-hist')) && await p.locator('[data-send=r1]').count() === 1, 'rapport : motif d\'échec dit clairement, rapport prêt à envoyer');
+  check(!p.errors.length, `rapport sans erreur ${p.errors.join(' | ')}`); await p.context().close();
 });
 await run('analyste IA', async () => {   // v0.196
   const p = await open('/admin.html?tab=analyst&s=s2');
