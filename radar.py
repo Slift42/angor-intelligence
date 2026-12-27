@@ -125,6 +125,10 @@ def summary(edition, files):
 
 def preparer(args, settings, log=print, now=None):
     now = now or datetime.now(timezone.utc)
+    who = "RADAR_REVIEWER" if settings.get("validation", True) else "RADAR_RECIPIENTS"
+    if not args.sans_envoi and not mailer.recipients(config.secret(who)):     # avant toute dépense d'IA, pas après
+        log(f"✘ Radar : secret {who} absent – rien n'est rédigé")
+        return 1
     store = pack.load_store()
     if not store.get("events"):
         log("✘ Radar : mémoire du robot vide (data/store.json) – rien à préparer")

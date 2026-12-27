@@ -214,3 +214,10 @@ def test_droits_et_robot():
     assert len(paid) == 1 and "travail == 'oui'" in paid[0]["if"] and wf["jobs"]["radar"]["timeout-minutes"] < demandes.STALE_MIN
     page = (ROOT / "docs" / "rapport-ia.js").read_text(encoding="utf-8")
     assert not re.search(r"[\w.]+@(?!exemple)[\w-]+\.(fr|com)", page)
+
+
+def test_ancien_robot_ne_depense_rien_sans_relecteur(robot, monkeypatch):
+    monkeypatch.delenv("RADAR_REVIEWER", raising=False)
+    monkeypatch.setattr(radar.config, "secret", lambda name: None)
+    assert radar.preparer(SimpleNamespace(fin=None, sans_envoi=False), SETTINGS, log=lambda *a: None, now=NOW) == 1
+    assert not writer.http.post_json.bodies
