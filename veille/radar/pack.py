@@ -13,7 +13,8 @@ from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 
 from ..config import ROOT
-from .regions import REGIONS, region_of
+from . import options as opt
+from .regions import NAMES, region_of
 
 SEV_POINTS = {1: 1, 2: 3, 3: 8, 4: 20}
 CAT_WEIGHT = {"armed_conflict": 1.0, "attack": 1.2, "terrorism": 1.3, "crime": 0.8, "unrest": 0.9, "political": 0.7,
@@ -173,6 +174,14 @@ def load_agenda():
     return []
 
 
+def _wanted(e, scope, theme):
+    """Un événement entre-t-il dans les zones et le thème demandés ? (v0.211)"""
+    code = region_of(e.get("country"))
+    if code not in scope or (scope[code] and str(e.get("country")).upper() not in scope[code]):
+        return False
+    return theme == "both" or (e.get("category") in opt.HEALTH_LEADS if theme == "health" else e.get("category") != "health")
+
+
 def agenda_for(agenda, code, end, days):
     a, b = (end + timedelta(days=1)).date().isoformat(), (end + timedelta(days=days)).date().isoformat()
     keep = ("election", "strike", "summit", "religious", "anniversary", "other")
@@ -191,31 +200,37 @@ def previous_for(prev, code):
     return {"cards": cards, "watch": [w for w in prev.get("watch", []) if w.get("id") in ids]}
 
 
-def build(store, settings, now, prev=None, end=None, agenda=None):
-    """Paquet complet de l'édition. settings : contenu de config/radar.json."""
-    start, stop = week_bounds(now, end)
+def build(store, settings, now, prev=None, end=None, agenda=None, options=None):
+    """Paquet complet de l'édition. settings : contenu de config/radar.json ; options : réglages demandés dans l'onglet
+    « Analyste IA » (options.clean) ; sans eux, édition mondiale de la semaine en anglais."""
+    o = options or opt.DEFAULT
+    start, stop = opt.bounds(o, now) if options else week_bounds(now, end)
+    scope = opt.scope(o)
     cfg = settings.get("pack") or {}
-    lines, warns = candidates(list((store.get("events") or {}).values()), start, stop, cfg)
-    adv = advisories(store)
+    events = [e for e in (store.get("events") or {}).values() if _wanted(e, scope, o["theme"])]
+    lines, warns = candidates(events, start, stop, cfg)
+    adv = {i: a for i, a in advisories(store).items() if region_of(i) in scope and i in (scope[region_of(i)] or [i])}
     changes = advisory_changes(adv, (prev or {}).get("advisories"))
     agenda = load_agenda() if agenda is None else agenda
     srcs = settings.get("sources") or {}
     regions = []
-    for code, name in REGIONS:
+    for code, only in scope.items():
         isos = {i for i, _ in adv.items() if region_of(i) == code}
         regions.append({
-            "code": code, "name": name,
+            "code": code, "name": opt.region_name(code, only, o["lang"]), "name_en": NAMES[code], "only": only,
             "candidates": lines.get(code, []),
             "warnings": warns.get(code, []),
             "advisories": {i: adv[i] for i in sorted(isos)},
             "advisory_changes": [c for c in changes if region_of(c["iso"]) == code],
-            "agenda": agenda_for(agenda, code, stop, int(cfg.get("agenda_days", 14))),
+            "agenda": [a for a in agenda_for(agenda, code, stop, int(cfg.get("agenda_days", 14)))
+                       if not only or a["country"] in only + [None]],
             "previous": previous_for(prev, code),
             "sources": srcs.get("global", []) + srcs.get(code, []),
         })
     return {"week_start": start.date().isoformat(), "week_end": stop.date().isoformat(), "freeze": stop.isoformat(),
             "built": now.astimezone(timezone.utc).replace(microsecond=0).isoformat(), "advisories": adv,
-            "events_in_week": sum(len(v) for v in lines.values()), "regions": regions}
+            "events_in_week": sum(len(v) for v in lines.values()), "regions": regions, "options": o,
+            "days": (stop.date() - start.date()).days + 1}
 
 
 def load_store(path=None):

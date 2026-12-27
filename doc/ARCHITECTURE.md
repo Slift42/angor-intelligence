@@ -130,6 +130,9 @@ flowchart LR
 | `storage.py` | Archive `data/radar/<dimanche>/` et compartiment privé Supabase `angor-radar` (le dépôt public ne reçoit rien) |
 | `mailer.py` | Envoi SMTP, un message par destinataire, PDF + Word en pièces jointes |
 
+Demandes depuis le site (v0.211) : `docs/rapport-ia.js` écrit dans `radar_editions`, `demandes.py` tient la file, `options.py` valide les
+réglages (thème, zones, langue, dates, format) et complète la consigne, `lang.py` traduit la mise en page (en, fr, es).
+
 Circuit de validation (réglage `validation` de `config/radar.json`) : le lundi, brouillon + journal au relecteur
 (`RADAR_REVIEWER`) ; la diffusion à la liste (`RADAR_RECIPIENTS`) se lance à la main (`etape = diffuser`), une seule fois par
 édition (trace `sent.json`). Sans validation : envoi direct à la liste.

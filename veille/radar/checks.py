@@ -10,14 +10,15 @@ Sorties : normalize_card(), merge_refs(), run(), brief().
 import re
 from datetime import datetime
 
-from .regions import REGIONS
+from .regions import NAMES, REGIONS
 
 PRIORITIES = ["red", "orange", "yellow", "green", "gray"]
 DOMAINS = {"H": "HEALTH", "S": "SECURITY", "HS": "HEALTH & SECURITY", "G": "BASELINE"}
 FIELDS = ("place", "head", "pr", "life", "adv", "ev", "date", "changed", "why", "trav", "desk")
 TEXT_FIELDS = ("place", "head", "life", "adv", "ev", "date", "changed", "why", "trav", "desk", "x")
 AUTHORITY_WORDS = ("ministry", "minister", "who", "cdc", "ecdc", "government", "president", "order", "decree", "authority",
-                   "authorities", "agency", "africa cdc", "paho", "department", "office", "commission", "police")
+                   "authorities", "agency", "ministère", "ministre", "oms", "gouvernement", "président", "décret", "autorité", "agence",
+                   "préfecture", "ministerio", "ministro", "gobierno", "autoridad", "agencia", "comisión", "policía", "oficina", "africa cdc", "paho", "department", "office", "commission", "police")
 GENERIC = re.compile(r"\b(monitor the situation|exercise caution|remain vigilant|stay alert)\b", re.I)
 
 # Orthographe britannique → américaine (mots entiers ; la casse du premier caractère est conservée)
@@ -142,21 +143,26 @@ def run(edition):
     issues = []
     freeze = datetime.fromisoformat(edition["freeze"]).date()
     codes = [r.get("code") for r in edition["regions"]]
+    options = edition.get("options") or {}
+    us_english, theme = options.get("lang", "en") == "en", options.get("theme", "both")
     for code, name in REGIONS:
-        if code not in codes:
+        if code not in codes and code in (edition.get("codes") or NAMES):
             issues.append(f"région {code} {name} absente : ajoutée comme lacune de couverture")
             edition["regions"].append({"code": code, "name": name, "health": "", "security": "", "cards": [],
                                        "coverage": "gap"})
     edition["regions"].sort(key=lambda r: r["code"])
     for reg in edition["regions"]:
         for k in ("health", "security"):
+            if theme not in ("both", k):
+                reg[k] = ""
+                continue
             if not reg.get(k):
                 reg[k] = "No assessment could be produced for this edition; see the coverage note."
                 issues.append(f"région {reg['code']} : phrase {k} manquante")
-            reg[k] = americanize(reg[k])
+            reg[k] = americanize(reg[k]) if us_english else reg[k]
         for c in reg.get("cards", []):
             for k in TEXT_FIELDS:
-                if c.get(k):
+                if c.get(k) and us_english:
                     c[k] = americanize(c[k])
             if c["pr"] == "green" and (not c["refs"] or not any(w in c["ev"].lower() for w in AUTHORITY_WORDS)):
                 issues.append(f"{c['id']} : vert sans autorité ni source nommée → ramené en jaune")

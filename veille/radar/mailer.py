@@ -1,7 +1,7 @@
 """Envoi du Radar par e-mail (SMTP, bibliothèque standard), PDF et Word en pièces jointes.
 
 Secrets (jamais dans le dépôt) : RADAR_SMTP_HOST, RADAR_SMTP_PORT, RADAR_SMTP_USER, RADAR_SMTP_PASSWORD (à défaut, les
-SMTP_* des alertes), RADAR_FROM (adresse d'expédition d'un domaine authentifié, ex. « Angor Radar <radar@angor.fr> »),
+SMTP_* des alertes), RADAR_FROM (à défaut SMTP_FROM ; adresse d'expédition d'un domaine authentifié, ex. « Angor Radar <radar@angor.fr> »),
 RADAR_REVIEWER (relecteur, reçoit le brouillon et le journal interne), RADAR_RECIPIENTS (destinataires, séparés par des
 virgules ou des points-virgules). Prestataire conseillé : Brevo (relais SMTP, déjà déclaré dans config/legal.json).
 Chaque destinataire reçoit son propre message (les adresses ne sont pas visibles des autres destinataires).
@@ -21,6 +21,7 @@ ADDRESS = re.compile(r"^[^@\s<>]+@[^@\s<>]+\.[a-z]{2,}$", re.I)
 def recipients(raw):
     """Liste d'adresses valides à partir d'un texte « a@b.fr, c@d.com ; … » (doublons et adresses invalides écartés)."""
     out = []
+    raw = re.sub(r"(?<=\S)\s+(?=[^\s<>]+@)", ",", raw or "") if "<" not in (raw or "") else raw     # « a@b.fr c@d.fr »
     for part in re.split(r"[,;\n]", raw or ""):
         addr = parseaddr(part.strip())[1].lower()
         if ADDRESS.match(addr) and addr not in out:
@@ -32,7 +33,7 @@ def smtp_settings():
     def pick(name):
         return secret(f"RADAR_{name}") or secret(name)
     return {"host": pick("SMTP_HOST"), "port": int(pick("SMTP_PORT") or 587), "user": pick("SMTP_USER"),
-            "password": pick("SMTP_PASSWORD"), "from": secret("RADAR_FROM") or pick("SMTP_USER")}
+            "password": pick("SMTP_PASSWORD"), "from": secret("RADAR_FROM") or secret("SMTP_FROM") or pick("SMTP_USER")}
 
 
 def build_message(sender, to, subject, text, html, attachments):

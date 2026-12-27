@@ -14,7 +14,9 @@
 <link rel="preload" as="script" href="providers-lib.js?v=f17705ef">
 <link rel="preload" as="script" href="account.js?v=62aee198">
 <link rel="preload" as="script" href="vault.js?v=bd55e049">
-<link rel="preload" as="script" href="analyste.js?v=75b300e3">
+<link rel="preload" as="script" href="radar-zones.js?v=11594b76">
+<link rel="preload" as="script" href="rapport-ia.js?v=a618be3c">
+<link rel="preload" as="script" href="analyste.js?v=d3788149">
 <link rel="preload" as="script" href="admin.js?v=4cee9ae1">
 <!-- /préchargement -->
 <meta name="theme-color" content="#14171C">
@@ -25,7 +27,16 @@
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="account.css?v=ea3e045b">
 <style>
-  #body:has(#an-out) { display: grid; gap: 14px; } #an-out:empty { display: none; } .an-cost { white-space: nowrap; } .an-text { overflow-wrap: anywhere; max-width: 78ch; line-height: 1.55; }
+  #an-report, #an-box { display: grid; gap: 14px; } #an-report { margin-bottom: 14px; } #an-out:empty { display: none; } .an-cost { white-space: nowrap; } .an-text { overflow-wrap: anywhere; max-width: 78ch; line-height: 1.55; }
+  .ra-top { display: flex; gap: 16px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; } .ra-top > div { flex: 1 1 420px; } .ra-top p { margin: 0 0 8px; }
+  #ra-form { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 4px; } #ra-form .grid2 { gap: 0 32px; align-items: start; }
+  .ra-f { display: grid; gap: 4px; margin: 8px 0; } .ra-f > span { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .ra-zones { position: relative; } .ra-zones > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; cursor: pointer; list-style: none; }
+  .ra-zones > summary::-webkit-details-marker { display: none; } .ra-zones > summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 4px 0 0; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); } .ra-zones[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  .ra-pop { border: 1px solid var(--line); border-radius: 10px; margin-top: 6px; padding: 10px; display: grid; gap: 10px; } .ra-list { max-height: 340px; overflow: auto; overscroll-behavior: contain; }
+  .ra .switch input { flex: none; } .ra-reg { border-top: 1px solid var(--line); padding: 2px 0; } .ra-rh { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .ra-cs { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 12px; padding: 0 0 8px 30px; } .ra-cs .switch { min-height: 36px; }
+  .ra-fs { border: 0; padding: 0; margin: 12px 0 4px; } .ra-fs legend { font-size: 13px; font-weight: 600; color: var(--ink-2); padding: 0; } .ra-fs .switch { align-items: flex-start; padding: 6px 0; } .ra-fs .switch input { flex: none; }
+  .ra-go { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 12px; } .ra-go p { margin: 0 0 6px; } #ra-sum { font-weight: 600; } #ra-cost.over strong { color: var(--bad); } #ra-hist .check-card .row { margin-top: 8px; } #ra-hist .check-card .row:empty { display: none; }
 </style>
 <script src="i18n-pages.js?v=4668fe64"></script>
 <link rel="stylesheet" href="brand.css?v=f1eaf4bb">
@@ -42,7 +53,9 @@
 <script src="providers-lib.js?v=f17705ef"></script>
 <script src="account.js?v=62aee198"></script>
 <script src="vault.js?v=bd55e049" data-need=""></script>
-<script src="analyste.js?v=75b300e3"></script>
+<script src="radar-zones.js?v=11594b76"></script>
+<script src="rapport-ia.js?v=a618be3c"></script>
+<script src="analyste.js?v=d3788149"></script>
 <script src="admin.js?v=4cee9ae1"></script>
 </body>
 </html>

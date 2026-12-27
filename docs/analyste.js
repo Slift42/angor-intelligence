@@ -139,7 +139,9 @@ window.AngorAnalyst = (function () {
     st = r; frame(preId, sigs.filter(s => s.evidence && s.evidence.indicators)); $('#an-q').value = keep; return true;
   }
   async function render(el, preId) {
-    box = el; clearTimeout(timer);
+    clearTimeout(timer);
+    el.innerHTML = '<div id="an-report"></div><div id="an-box"></div>'; box = el.querySelector('#an-box');
+    if (window.AngorRapport) window.AngorRapport.render(el.querySelector('#an-report'));   // v0.211 : indépendant de l'agent
     box.innerHTML = '<div class="card"><p class="hint">Chargement…</p></div>';
     try { await refresh(preId); } catch (e) {
       // fonction pas encore déposée dans Supabase : 404 sans en-tête CORS, que le navigateur présente comme une panne de réseau.
@@ -148,5 +150,5 @@ window.AngorAnalyst = (function () {
       box.innerHTML = `<div class="card"><h2>Analyste IA</h2><div class="msg err">${esc(T(errText(e)))}</div></div>`;
     }
   }
-  return { render, html, stop: () => clearTimeout(timer) };
+  return { render, html, stop: () => { clearTimeout(timer); if (window.AngorRapport) window.AngorRapport.stop(); } };
 })();

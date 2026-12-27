@@ -18,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from .. import http
 from ..config import ROOT, redact, secret
 from . import checks
+from . import options as opt
 
 API = "https://api.anthropic.com/v1/messages"
 FALLBACK_TOOLS = {"web_search": "web_search_20250305", "web_fetch": "web_fetch_20250910"}
@@ -40,6 +41,7 @@ class Budget:
     def __init__(self, cfg):
         self.cfg, self.usd, self.searches, self.lock = cfg, 0.0, 0, threading.Lock()
         self.tokens = {"in": 0, "out": 0}
+        self.stop = None          # panne qui touche toutes les régions (crédit épuisé, clé refusée) : inutile d'insister
 
     def add(self, usage):
         c = self.cfg
@@ -81,7 +83,7 @@ def call(system, prompt, cfg, budget, model, tools, log=print, post=None, max_tu
         try:
             r = post(API, body, headers=headers, timeout=900, retries=2)
         except Exception as exc:
-            if "400" in str(exc) and any(t["type"] != FALLBACK_TOOLS[t["name"]] for t in body["tools"]):
+            if "400" in str(exc) and not fatal(exc) and any(t["type"] != FALLBACK_TOOLS[t["name"]] for t in body["tools"]):
                 log("  Radar : versions récentes des outils refusées, repli sur les versions de base")
                 body["tools"] = [{**t, "type": FALLBACK_TOOLS[t["name"]]} for t in body["tools"]]
                 continue
@@ -114,6 +116,20 @@ def system_prompt(pack, today):
             .replace("{{EXAMPLE}}", json.dumps(EXAMPLE, ensure_ascii=False)))
 
 
+def edition_prompt(pack, reg, today):
+    """Consigne de la région, complétée des réglages demandés (thème, zones, langue, format : options.brief)."""
+    text = system_prompt(pack, today)
+    return text + "\n\n" + opt.brief(pack["options"], reg, pack["days"]) if pack.get("options") else text
+
+
+def fatal(exc):
+    """Panne qui vaut pour toute l'édition : « credit » (crédit épuisé), « key » (clé refusée), sinon None."""
+    s = str(exc).lower()
+    if "credit balance" in s:
+        return "credit"
+    return "key" if any(w in s for w in ("401", "authentication_error", "invalid x-api-key")) else None
+
+
 def compact_advisories(adv):
     """Avis officiels en texte court pour la consigne :
     {ISO: "US whole country 3/4 Reconsider Travel (2026-10-22); France whole country 2/4, up to 4/4 in some areas …"}.
@@ -131,7 +147,7 @@ def compact_advisories(adv):
 def region_prompt(reg):
     data = {k: reg[k] for k in ("candidates", "warnings", "advisory_changes", "agenda", "previous", "sources")}
     data["advisories"] = compact_advisories(reg.get("advisories"))
-    return (f"Region {reg['code']} – {reg['name']}.\n\nAngor collection for this region (JSON):\n"
+    return (f"Region {reg['code']} – {reg.get('name_en') or reg['name']}.\n\nAngor collection for this region (JSON):\n"
             + json.dumps(data, ensure_ascii=False)
             + "\n\nResearch, verify and write this region's section now. Output the JSON between <edition> tags.")
 
@@ -153,12 +169,15 @@ def gap(reg, why):
 
 
 def write_region(reg, pack, cfg, budget, today, log=print, post=None):
+    if budget.stop:
+        return gap(reg, budget.stop)
     if budget.left() <= 0:
         return gap(reg, "plafond de dépense de l'édition atteint")
     try:
-        text = call(system_prompt(pack, today), region_prompt(reg), cfg, budget, cfg.get("model", "claude-sonnet-5-5"),
+        text = call(edition_prompt(pack, reg, today), region_prompt(reg), cfg, budget, cfg.get("model", "claude-sonnet-5-5"),
                     _tools(cfg, cfg.get("searches_per_region", 12), cfg.get("fetches_per_region", 15)), log, post)
     except Exception as exc:
+        budget.stop = budget.stop or fatal(exc)
         return gap(reg, redact(f"{type(exc).__name__}: {exc}")[:160])
     out = extract(text, "edition")
     if not isinstance(out, dict) or not isinstance(out.get("cards"), list):
@@ -173,6 +192,10 @@ def verify_region(section, pack, cfg, budget, log=print, post=None):
         return section
     system = re.sub(r"<!--.*?-->", "", (ROOT / "config" / "radar_verify.md").read_text(encoding="utf-8"), flags=re.S)
     system = system.replace("{{FREEZE}}", pack["freeze"])
+    lang = (pack.get("options") or {}).get("lang", "en")
+    if lang != "en":
+        system = system.replace("Keep American English", f"The entries are written in {opt.LANG_NAME[lang]}: keep that language, keep the "
+                                "first word of \"ev\" and \"life\" in English")
     prompt = json.dumps({"cards": section["cards"], "refs": section.get("refs", {})}, ensure_ascii=False)
     try:
         text = call(system, prompt, cfg, budget, cfg.get("verifier_model", cfg.get("model")),
