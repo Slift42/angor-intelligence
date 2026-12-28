@@ -116,7 +116,9 @@ EXTRA_WORDS = {
                # v0.214 : arabe d'Égypte et du Sinaï (« انفجار عبوة ناسفة في العريش », « مسلحون يقتلون 4 »,
                # « إطلاق نار على حافلة ») ; « وقف إطلاق النار » (cessez-le-feu) reste écarté par le tri
                "عبوة ناسفة", "عبوات ناسفة", "سيارة مفخخة", "تفجير انتحاري", "تفجير إرهابي", "مسلحون", "مسلحين",
-               "إطلاق نار على", "إطلاق النار على", "بالرصاص"],
+               "إطلاق نار على", "إطلاق النار على", "بالرصاص",
+               # v0.215 : Maghreb (« مقتل جندي في انفجار لغم بجبل الشعانبي » : mines du mont Chaambi et des maquis)
+               "انفجار لغم", "انفجار لغم أرضي"],
     "armed_conflict": ["רקטות", "רקטה", "טילים", "יירוט", "אזעקות", "תקיפה", "bentrok", "kontak senjata", "kkb",
                        "ปะทะ", "สู้รบ", "ขีปนาวุธ", "交火", "空袭", "空襲", "导弹", "導彈", "军事冲突", "軍事衝突",
                        "درگیری", "پهپاد", "موشک", "بمباران", "جنگ", "جھڑپ", "ڈرون", "میزائل", "ውጊያ", "ግጭት",
@@ -138,7 +140,11 @@ EXTRA_WORDS = {
     "cyber": ["סייבר", "peretasan", "serangan siber", "แฮก", "网络攻击", "網絡攻擊", "黑客", "勒索软件", "حمله سایبری", "هکر"],
     "infrastructure": ["pemadaman listrik", "ไฟดับ", "ตกราง", "停电", "停電", "脱轨", "出軌", "坍塌", "矿难", "礦難",
                        "قطعی برق", "خاموشی", "قطع اینترنت", "বিদ্যুৎ বিভ্রাট", "লোডশেডিং", "لوڈشیڈنگ", "لوڈ شیڈنگ",
-                       "بجلی کا بریک ڈاؤن", "listrik padam"],
+                       "بجلی کا بریک ڈاؤن", "listrik padam",
+                       # v0.215 : arabe du Maghreb (« انهيار منزل بفاس يخلف 3 قتلى ») ; « انهيار » seul reste écarté
+                       # (effondrement d'une monnaie, d'une équipe, d'un cessez-le-feu)
+                       "انهيار مبنى", "انهيار عمارة", "انهيار بناية", "انهيار منزل", "انهيار بيت", "انهيار سقف",
+                       "انهيار جسر", "انهيار عمارات", "انهيار منازل"],
     "health": ["מגפה", "wabah", "demam berdarah", "kolera", "โรคระบาด", "ไข้เลือดออก", "อหิวาต์", "疫情", "霍乱", "霍亂",
                "登革热", "登革熱", "禽流感", "شیوع", "وبا", "ڈینگی", "پولیو", "ہیضہ", "ডেঙ্গু", "কলেরা", "ወረርሽኝ",
                "ኮሌራ", "daacuun"],
@@ -148,7 +154,9 @@ EXTRA_WORDS = {
               "fatahaad"],
     "cyclone": ["siklon", "ไต้ฝุ่น", "台风", "颱風", "ঘূর্ণিঝড়"],
     "storm": ["puting beliung", "พายุ", "龙卷风", "龍捲風", "冰雹", "暴风", "طوفان", "آندھی", "ঝড়"],
-    "wildfire": ["kebakaran hutan", "karhutla", "ไฟป่า", "山火", "森林火灾", "森林火災", "آتش سوزی جنگل"],
+    "wildfire": ["حريق غابة", "حريق الغابة", "حرائق الغابات", "حريق بغابة", "حريق في غابة", "حرائق غابية",
+                 "حريق غابي",   # v0.215 : arabe du Maghreb (« حرائق الغابات تأتي على 500 هكتار بتيزي وزو »)
+                 "kebakaran hutan", "karhutla", "ไฟป่า", "山火", "森林火灾", "森林火災", "آتش سوزی جنگل"],
     "volcano": ["erupsi", "gunung api", "ภูเขาไฟ", "火山"],
     "landslide": ["longsor", "ดินถล่ม", "山体滑坡", "山泥傾瀉", "泥石流", "رانش زمین", "لینڈ سلائیڈنگ", "ভূমিধস"],
     "extreme_temp": ["gelombang panas", "คลื่นความร้อน", "热浪", "熱浪", "寒潮", "موج گرما", "ہیٹ ویو", "তাপপ্রবাহ"],
@@ -320,7 +328,11 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                                    "affrontements agriculteurs-eleveurs", "conflit intercommunautaire",
                                    "conflits intercommunautaires", "intercommunal violence", "communal violence",
                                    # v0.190 : Indonésie (échanges de tirs en Papouasie, heurts entre villages)
-                                   "kontak tembak", "baku tembak", "bentrok antarwarga", "perang suku"],
+                                   "kontak tembak", "baku tembak", "bentrok antarwarga", "perang suku",
+                                   # v0.215 : Sahara occidental (« Des projectiles tirés sur Smara », « سقوط قذائف على
+                                   # السمارة ») ; « projectiles » seul reste écarté (supporters, manifestations)
+                                   "projectiles tires sur", "tirs de projectiles", "projectiles tombent",
+                                   "projectiles sont tombes", "projectiles ont touche", "سقوط قذائف", "قذائف على"],
                 # v0.189 : mutineries de prison en espagnol (« Amotinamiento en la cárcel de Turi » ; « motín » seul reste
                 # ambigu : « motín en el vestuario ») ; blocages de routes des grèves nationales
                 "unrest": ["riots", "rioting", "rioters", "motin carcelario", "motines carcelarios", "motin en la carcel",
@@ -439,6 +451,7 @@ INTENT_WORDS = ["bomb", "bombs", "bombe$", "bombes$", "bombing", "attentat", "at
                 "insurg", "rebel", "rebelle", "gunmen", "hommes armes", "hombres armados", "shelling", "strike", "target", "targets",
                 "targeted", "targeting", "visant", "vise", "cible", "ciblant", "contra ", "against",
                 "بمب", "انتحاری",   # persan (v0.168) : bombe, kamikaze
+                "لغم", "الغام", "لغم ارضي",   # v0.215 : arabe, mine (« انفجار لغم بجبل الشعانبي »)
                 "ledakan bom", "bom rakitan", "bom bunuh diri", "bomu"]   # v0.190 : indonésien, swahili
 ACCIDENT_WORDS = ["gas", "gaz", "fuite", "leak", "combustiv", "combustible", "carburant", "fuel", "station-service",
                   "gas station", "gasolinera", "petrol", "tanker truck", "camion-citerne", "fuga", "vazamento", "pirotecnia", "cohete", "fireworks", "feu d'artifice",
@@ -599,7 +612,12 @@ ARMED_GROUP_WORDS += ["gängen", "gängkonflikt", "bandekonflikt", "'yan bindiga
                       # karimojong des razzias de bétail), Tanzanie (insurgés du Mozambique voisin)
                       "kkb", "kelompok kriminal bersenjata", "kelompok separatis teroris", "tpnpb", "tpnpb-opm",
                       "orang tak dikenal", "otk", "jamaah ansharut daulah", "mit poso", "karimojong warriors",
-                      "karamojong warriors", "armed karimojong", "ahlu sunna wal jamaa"]
+                      "karamojong warriors", "armed karimojong", "ahlu sunna wal jamaa",
+                      # v0.215 : Maghreb. Front Polisario (tirs de projectiles sur Smara et Mahbès, Sahara occidental) ;
+                      # maquis jihadistes d'Algérie et de Tunisie (Jund al-Khilafa, Okba Ibn Nafaa) ; « éléments de
+                      # soutien aux groupes terroristes » reste une arrestation, hors carte
+                      "polisario", "front polisario", "البوليساريو", "جبهة البوليساريو", "jund al-khilafa",
+                      "jund al khilafa", "okba ibn nafaa", "katibat okba", "عقبة بن نافع", "جند الخلافة"]
 _ARMED_GROUP_RE = _word_re(ARMED_GROUP_WORDS)
 _AFTERMATH_RE = _word_re(AFTERMATH_WORDS)
 _THREAT_RE = _word_re(THREAT_WORDS)
@@ -773,7 +791,10 @@ _CONFLICT_EVENT_RE = _word_re(["airstrike", "airstrikes", "air strike", "air str
                                "استهداف", "توغل", "اختطاف", "مقتل", "شهيد", "معارك", "مسيرات تضرب", "עימות", "ירי ", "sotto attacco",
                                # v0.214 : khmer (heurts frontaliers avec la Thaïlande : « ប៉ះទង្គិច » affrontement,
                                # « បាញ់ផ្លោង » bombardement, « បាញ់ប្រហារ » tirs)
-                               "ប៉ះទង្គិច", "បាញ់ផ្លោង", "បាញ់ប្រហារ"])   # v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
+                               "ប៉ះទង្គិច", "បាញ់ផ្លោង", "បាញ់ប្រហារ",
+                               # v0.215 : Sahara occidental (tirs de projectiles sur Smara et Mahbès)
+                               "projectiles tires sur", "tirs de projectiles", "سقوط قذائف",
+                               "قذائف على"])   # v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
 _LOCAL_POLITICS_RE = _word_re(["municipal", "municipales", "maire", "mayor", "alcalde", "conseil municipal", "city council",
                                "mla", "state assembly", "assembly election", "election petition", "la justice annule",
                                "high court", "supreme court", "cour supreme", "cour d'appel"])

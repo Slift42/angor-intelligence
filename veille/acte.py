@@ -45,7 +45,8 @@ _ACT = _rx(
     r"(?:bandits?|terrorists?|militants?|rebels?|insurgents?|troops|blast|explosion|bomber|vehicles?) .{0,40}\b(?:kills?|killed|killing|abduct\w*|neutrali[sz]\w*)|(?:blast|explosion)s? (?:kills?|leaves?|in|at|near|hits?|rocks?|outside|damag\w*|injur\w*|hurts?))\b",
     # français
     r"\b(?:attaqu(?:e|es|é|ée|és|ent|ant)|attentats?|embuscades?|heurts|frapp(?:e|es|é|ée|ent) |frappes?\b|bombard\w+|fusillades?|tirs? (?:de|d'|sur|à|nourris)|coups de feu|a(?:vait)? ouvert le feu|affrontements?|combats (?:à|entre|autour|dans|pr[èe]s|se)|"
-    r"offensive|poignard\w+|attaque au couteau|enlèvements? (?:à|de|d')|enlevé(?:e|s|es)?\b|otages?|massacres?|abattus? par|tués? (?:par balles?|dans)|explosion (?:à|de|d'|dans)|raids? (?:aérien|de|sur)\w*|explosion\b|destruction de .{0,30}(?:drones?|missiles?|équipages)|incendie (?:criminel|qui a visé)|assassin(?:at|é)\w*)",
+    r"offensive|poignard\w+|attaque au couteau|enlèvements? (?:à|de|d')|enlevé(?:e|s|es)?\b|otages?|massacres?|abattus? par|tués? (?:par balles?|dans)|explosion (?:à|de|d'|dans)|raids? (?:aérien|de|sur)\w*|explosion\b|destruction de .{0,30}(?:drones?|missiles?|équipages)|incendie (?:criminel|qui a visé)|assassin(?:at|é)\w*|"
+    r"projectiles? (?:tirés?|tombé\w*|tombent|sont tombés|ont (?:touché|visé)))",   # v0.215 : Smara, Mahbès (Sahara occidental)
     # espagnol, portugais, italien
     r"\b(?:nuevos ataques|combates? (?:contra|entre|en)|ataques? (?:armados?|israel\w+|rus[oa]s?|a\b|d[aeo]s?|con|contra|en|deja\w*|nocturno|de|mat\w*|desata)|(?:deja|tras un|en un|em um|num|ao|do) ataque|atac(?:an|aron|ó|a|ada|ado|aram|ou)|atentados?|emboscadas?|tirote(?:o|os|io|ios|an|ado|ados)|balaceras?|bale(?:an|ado|ada|ados|ó)|balead[oa]s?|"
     r"a balazos|asesin(?:an|ado|ada|ados|aron|ó|ato|atos)|matan a|masacres?|secuestr(?:o|os|an|ado|ada|ados|aron|ó)|sequestr(?:o|os|ado|ada|am|aram)|enfrentamientos? (?:entre|en|con|armad)|bombarde(?:o|os|an|aron|ó|io|ios)|"
@@ -61,6 +62,7 @@ _ACT = _rx(
     r"ירי|נורה|נורו|פיגוע|דקיר\w*|הותקף|תקיפ\w+|תקפ\w*|חטיפ\w*",
     # arabe, persan, ourdou
     r"قصف|غار(?:ة|ات)|هجوم|هجمات|استهدف\w*|يستهدف|تستهدف|استهداف (?:تعزيزات|مواقع|ناقلة)|تفجير انتحاري|انفجار|اشتباك\w*|مقتل|شهيد\w*|شهداء|إطلاق نار|اختطا\w*|خطف|كمين|اغتيال|اعتداء|طعن|مسيّ?ر(?:ة|ات) .{0,30}(?:على|تستهدف)",
+    r"سقوط قذا[ئي]ف|قذا[ئي]ف على",   # v0.215 : tirs de projectiles (Smara, Sahara occidental)
     r"حمله (?:مسلحانه|هوایی|پهپادی|موشکی|انتحاری|به|بر)|حمله ی مسلحانه|حمله‌ی|حملات|تیراندازی|درگیری|ترور\b|بمباران|کشته شد\w*|گروگان|انفجار",
     r"حملے|حملہ|فائرنگ|دھماک\w*|مقابلے|ہلاک|اغوا|شہید",
     # hindi, bengali, amharique, thaï

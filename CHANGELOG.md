@@ -4,6 +4,23 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.215 – Sources : couverture pilotée Algérie, Tunisie, Maroc ; feux, effondrements et Sahara occidental mieux lus
+
+**Utilisateur.** 12 nouveaux médias lus directement, pour trois pays qui n'en avaient aucun : l'Algérie (TSA, Algérie 360,
+Le Matin d'Algérie, Ouest Tribune), la Tunisie (Mosaïque FM, Tunisie Numérique, Kapitalis, Business News) et le Maroc (Hespress
+et Akhbarona en arabe, Aujourd'hui le Maroc, La Nouvelle Tribune). Moins d'oublis en arabe : les feux de forêt (« حرائق
+الغابات »), les immeubles et maisons qui s'effondrent (« انهيار منزل بفاس ») et les explosions de mines (« انفجار لغم ») sont
+reconnus ; la chute d'une monnaie ou d'un cessez-le-feu (« انهيار ») reste écartée. Au Sahara occidental, les tirs de
+projectiles sur Smara ou Mahbès (« سقوط قذائف ») deviennent des incidents de conflit armé ; une prise de position du Front
+Polisario ou des projectiles lancés par des supporters restent hors carte.
+
+**Développeur.** `config/sources.json` : 12 entrées `rss` (`filter: security`, robots.txt respecté par le connecteur).
+`veille/press.py` : feux de forêt, effondrements et « انفجار لغم » en arabe (`CATEGORY_WORDS`, `EXTRA_WORDS`), « لغم » dans
+`INTENT_WORDS`, Polisario, Jund al-Khilafa et Okba Ibn Nafaa dans `ARMED_GROUP_WORDS`, tirs de projectiles dans les mots de
+conflit et `_CONFLICT_EVENT_RE`. `veille/acte.py` : « projectiles tirés / tombés » et « سقوط قذائف » prouvent l'acte.
+Aucun changement sur les 727 titres réels des jeux de test (tests/*.json). Registre des licences régénéré ;
+`tools/risk_workbook_en.json` : 12 licences traduites. Test : `tests/test_couverture_algerie_tunisie_maroc_v0215.py`.
+
 ## v0.214 – Sources : couverture pilotée Égypte, Cambodge, Nicaragua ; arabe, khmer et tueries mieux lus
 
 **Utilisateur.** 14 nouveaux médias lus directement, pour trois pays qui n'en avaient aucun : l'Égypte (Egypt Independent,
