@@ -322,6 +322,51 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Algérie, Tunisie, Maroc (v0.215, séance autonome du 28/12, 12 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays choisis dans la liste notée le
+28/12 (2 h 36), parmi les pays sans aucun flux direct dans `config/sources.json` : l'**Algérie** (maquis jihadistes et
+communiqués du ministère de la Défense, feux de forêt de Kabylie, départs de migrants, frontière sahélienne), la **Tunisie**
+(mont Chaambi et Kasserine, naufrages au large de Sfax, grèves de l'UGTT, inondations de Nabeul) et le **Maroc** (séismes du
+Haouz et du Rif, inondations, effondrements d'immeubles anciens, tirs de projectiles du Polisario sur Smara et Mahbès), lus
+jusqu'ici seulement par Google News. 12 flux RSS ajoutés au connecteur générique `rss` (robots.txt toujours respecté,
+`filter: security`, `max_items: 40`, le pays cité dans le titre l'emporte). Presse surtout francophone, plus deux titres en arabe.
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `tsa_dz` | DZ | `www.tsa-algerie.com/feed/` | C | Atlas des flux ; flux vu actif le 03/12 par Feeder |
+| `algerie360_dz` | DZ | `www.algerie360.com/feed/` | C | adresse répertoriée par l'Atlas des flux |
+| `lematindalgerie_dz` | DZ | `lematindalgerie.com/feed/` (opposition) | C | adresse répertoriée par l'Atlas des flux |
+| `ouesttribune_dz` | DZ | `ouest-tribune.dz/feed/` (Oran) | C | adresse répertoriée par l'Atlas des flux |
+| `mosaiquefm_tn` | TN | `www.mosaiquefm.net/fr/rss` | B | **lu depuis la séance** (articles du 28/12, fuseau +0100) |
+| `tunisienumerique_tn` | TN | `www.tunisienumerique.com/feed-actualites-tunisie.xml` | C | adresse répertoriée par l'Atlas des flux |
+| `kapitalis_tn` | TN | `kapitalis.com/tunisie/feed/` | C | adresse répertoriée par l'Atlas des flux |
+| `businessnews_tn` | TN | `businessnews.com.tn/feed/` | C | adresse répertoriée par l'Atlas des flux |
+| `hespress_ma` | MA | `www.hespress.com/feed` (arabe) | C | adresse répertoriée par Feedspot |
+| `akhbarona_ma` | MA | `www.akhbarona.com/feed/index.rss` (arabe) | C | adresse répertoriée par Feedspot |
+| `aujourdhui_ma` | MA | `aujourdhui.ma/feed` (Casablanca) | C | adresse répertoriée par Feedspot |
+| `lnt_ma` | MA | `lnt.ma/feed/` (La Nouvelle Tribune) | C | adresse répertoriée par Feedspot |
+
+Cotations : B pour Mosaïque FM (première radio privée de Tunisie, dépêches en continu), C pour les autres ; Le Matin d'Algérie
+(opposition, édité depuis l'étranger) et la presse proche du pouvoir servent aux faits physiques, pas aux déclarations.
+Écartés ou reportés : Webdo (son `llms.txt` demande de ne pas lire ses flux RSS), Morocco World News, Assabah en ligne,
+Ahdath.info, Telexpresse, El Khabar, Echorouk, Ennahar, El Moudjahid, El Massa (« Generate RSS » chez Feedspot : pas de flux
+public), El Watan (seul un flux Feedburner ancien est répertorié), CAERT (centre de l'Union africaine sur le terrorisme,
+Alger : adresse déduite d'une requête Feedspot, à vérifier sur le PC). Licence : titre, lien et chapeau du flux public, cités
+avec attribution, jamais le texte des articles.
+Familles : terrorisme (maquis d'Algérie et de Tunisie), conflit armé (Sahara occidental), troubles et grèves, feux de forêt,
+séismes, inondations, effondrements, santé (rougeole, choléra), vie chère, migrations ; preuves pour les blocs `verification`
+des chaînes mondiales à mots (violence armée, troubles, inondations, feux de forêt, épidémies, vie chère) dans ces trois pays.
+**Tri de la presse** : arabe, « حرائق الغابات », « حريق غابة », « حريق في غابة » (feu de forêt) ; « انهيار مبنى / عمارة /
+منزل / جسر » (effondrement ; « انهيار » seul reste écarté : monnaie, cessez-le-feu) ; « انفجار لغم » et « لغم » comme intention
+d'une explosion (mine) ; Sahara occidental : « Front Polisario » et « البوليساريو » comptés comme groupe armé (une prise de
+position reste hors carte), « projectiles tirés sur », « tirs de projectiles », « سقوط قذائف », « قذائف على » comme faits de
+conflit, aussi reconnus comme actes par `veille/acte.py` (des projectiles lancés par des supporters restent écartés) ; maquis :
+Jund al-Khilafa, Okba Ibn Nafaa (groupes armés). Restent hors carte, par choix antérieur : les accidents de la route et les
+naufrages de migrants (« Naufrage au large de Sfax : 27 migrants morts ») ; à décider avec la famille migrations.
+**À vérifier sur le PC** : `python collecte.py --only tsa_dz` (de même pour les 11 autres flux), puis dans « État des
+sources » que chaque flux répond ; un flux en échec part dans « À réparer ou désactiver ».
+
 ## Couverture pilotée : Égypte, Cambodge, Nicaragua (v0.214, séance autonome du 28/12, 2 h 36)
 
 Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays choisis dans la liste
