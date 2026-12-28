@@ -4,6 +4,25 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.214 – Sources : couverture pilotée Égypte, Cambodge, Nicaragua ; arabe, khmer et tueries mieux lus
+
+**Utilisateur.** 14 nouveaux médias lus directement, pour trois pays qui n'en avaient aucun : l'Égypte (Egypt Independent,
+Daily News Egypt, Mada Masr, Watani, et en arabe Al-Dostor et Cairo 24), le Cambodge (Koh Santepheap et Kampuchea Thmey en
+khmer, Khmer Times, CamboJA News) et le Nicaragua (Artículo 66, Nicaragua Investiga, Confidencial, Canal 2). Moins de faux
+incidents et moins d'oublis : en arabe, un microbus qui se renverse (« انقلاب ميكروباص ») n'est plus classé « coup d'État » ;
+les engins explosifs, voitures piégées, hommes armés et tirs sont reconnus (le cessez-le-feu reste écarté). En khmer, le mot
+« éclater » seul (rire, colère, incendie, pneu) ne fait plus une attaque ; une épidémie qui « éclate » est rangée en santé et
+les heurts à la frontière thaïlandaise sont lus. En espagnol, « Matan a dos campesinos » devient un incident (un seul mort
+reste un fait divers), comme les attaques des colons armés de Bosawás. Un massacre avec au moins 3 victimes (« Massacre in
+Plateau village kills 20 ») n'échappe plus au tri.
+
+**Développeur.** `config/sources.json` : 14 entrées `rss` (`filter: security`, robots.txt respecté par le connecteur).
+`veille/press.py` : `_OVERTURN_RE` (avant le tri), mots arabes d'attaque dans `EXTRA_WORDS`, khmer dans
+`_CONFLICT_EVENT_RE`, `_ES_KILL_RE` lu par `casualty_toll`, « colonos armados » groupe armé, massacre + bilan ≥ 3 →
+« attack ». `veille/langs.py` (khmer) : « ផ្ទុះ » seul retiré, formes ciblées, `infrastructure` et `health` complétés.
+Aucun changement sur les 727 titres réels des jeux de test (tests/*.json). Registre des licences régénéré ;
+`tools/risk_workbook_en.json` : 14 licences traduites. Test : `tests/test_couverture_egypte_cambodge_nicaragua_v0214.py`.
+
 ## v0.213 – Analyste IA : une vraie analyse de voyage, avec recommandation
 
 **Utilisateur.** L'analyste IA traite les questions de voyage comme une analyse de sûreté : recommandation en une phrase, situation, avis officiels comparés, risques propres au trajet et à l'activité, mesures avant et pendant, solution de repli, signes à surveiller, niveau de confiance. La page lui envoie désormais la fiche du pays (note de risque, avis de cinq États, situations suivies), et plus seulement la presse. Plafond d'une question : 0,30 $. Les erreurs nomment le réglage en cause : secret mal formé, crédit épuisé, limite de dépense.

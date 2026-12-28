@@ -112,7 +112,11 @@ EXTRA_WORDS = {
                "โจมตี", "ระเบิด", "ลอบยิง", "กราดยิง", "ลักพาตัว", "ตัวประกัน", "袭击", "襲擊", "爆炸", "枪击", "槍擊", "持刀",
                "砍人", "绑架", "綁架", "人质", "人質", "纵火", "縱火", "حمله", "تیراندازی", "گروگان", "انفجار", "حملہ", "دھماکہ",
                "دھماکا", "فائرنگ", "اغوا", "یرغمال", "হামলা", "বিস্ফোরণ", "গুলি", "অপহরণ", "ጥቃት", "ፍንዳታ", "እገታ",
-               "weerar", "qarax", "toogasho", "afduub"],
+               "weerar", "qarax", "toogasho", "afduub",
+               # v0.214 : arabe d'Égypte et du Sinaï (« انفجار عبوة ناسفة في العريش », « مسلحون يقتلون 4 »,
+               # « إطلاق نار على حافلة ») ; « وقف إطلاق النار » (cessez-le-feu) reste écarté par le tri
+               "عبوة ناسفة", "عبوات ناسفة", "سيارة مفخخة", "تفجير انتحاري", "تفجير إرهابي", "مسلحون", "مسلحين",
+               "إطلاق نار على", "إطلاق النار على", "بالرصاص"],
     "armed_conflict": ["רקטות", "רקטה", "טילים", "יירוט", "אזעקות", "תקיפה", "bentrok", "kontak senjata", "kkb",
                        "ปะทะ", "สู้รบ", "ขีปนาวุธ", "交火", "空袭", "空襲", "导弹", "導彈", "军事冲突", "軍事衝突",
                        "درگیری", "پهپاد", "موشک", "بمباران", "جنگ", "جھڑپ", "ڈرون", "میزائل", "ውጊያ", "ግጭት",
@@ -303,7 +307,12 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                            "ambushed by", "ambush kills", "ambush kill", "killed in ambush", "killed in an ambush",
                            "police ambushed", "soldiers ambushed", "officers ambushed", "avasallamiento armado",
                            "avasallamiento violento", "avasalladores armados", "shooting incident", "shooting incidents",
-                           "வாள்வெட்டு", "வாள் வெட்டு", "துப்பாக்கிச் சூட்டில்", "துப்பாக்கிச்சூட்டில்", "துப்பாக்கிச்சூடு"],
+                           "வாள்வெட்டு", "வாள் வெட்டு", "துப்பாக்கிச் சூட்டில்", "துப்பாக்கிச்சூட்டில்", "துப்பாக்கிச்சூடு",
+                           # v0.214 : Nicaragua (attaques des « colonos armados » contre les communautés miskitos et
+                           # mayangnas de Bosawás) ; tueries multiples en espagnol (« Matan a dos campesinos en Jinotega ») :
+                           # un seul mort (« Asesinan a mujer ») reste un fait divers : le bilan est lu par _ES_KILL_RE
+                           "colonos armados", "colonos invasores atacan", "matan a", "mataron a", "asesinan a",
+                           "asesinaron a", "ejecutan a", "ejecutaron a", "acribillan a", "acribillaron a"],
                 # v0.188 : Soudan du Sud (« SSPDF, SPLA-IO clash in Upper Nile » : « clash » seul reste trop ambigu),
                 # Tchad (« Conflit agriculteurs-éleveurs : 12 morts »)
                 "armed_conflict": ["spla-io", "splm-io", "sspdf", "white army", "nas fighters", "nas forces",
@@ -576,6 +585,8 @@ ARMED_GROUP_WORDS += ["gängen", "gängkonflikt", "bandekonflikt", "'yan bindiga
                       # ambigu (manifestations catalanes, partis) et n'est compté comme groupe armé qu'avec « combattants »
                       "amba boys", "amba fighters", "ambazonia", "separatist fighters", "armed separatists",
                       "separatistes armes", "combattants separatistes",
+                      # v0.214 : colons armés qui attaquent les communautés indigènes de Bosawás (Nicaragua)
+                      "colonos armados",
                       # v0.171 : Éthiopie (Fano, OLA), Afghanistan (Front national de résistance, État islamique-Khorasan)
                       "fano militia", "fano fighters", "fano forces", "fano militants", "ola fighters", "ola militants",
                       "oromo liberation army", "ola-shene", "national resistance front", "afghanistan freedom front",
@@ -652,9 +663,20 @@ _UR_TOLL_RE = re.compile(r"(?<!\d)(\d{1,5})\s+(?:\S+\s+){0,2}?(?:" + "|".join(UR
 _BOTH_RE = re.compile(r"(?:muert[oa]s?|killed|dead|mort|tue)\W+(?:\w+\W+){0,2}?(?:herid[oa]s?|lesionad[oa]s?|injured|wounded|blesse)")
 
 
+# v0.214 : « Matan a dos campesinos en Jinotega », « Asesinan a 3 jóvenes » (le nombre suit « a »)
+_ES_KILL_RE = re.compile(r"\b(?:matan|mataron|asesinan|asesinaron|ejecutan|ejecutaron|acribillan|acribillaron) a "
+                         r"(?:al menos )?(\d{1,4}|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce)\b")
+_ES_NUM = {"dos": 2, "tres": 3, "cuatro": 4, "cinco": 5, "seis": 6, "siete": 7, "ocho": 8, "nueve": 9, "diez": 10,
+           "once": 11, "doce": 12}
+
+
 def casualty_toll(t, dead_only=False):
     """Plus grand bilan (morts, ou morts et blessés) lisible dans le titre normalisé, 0 sinon."""
     best = 0
+    for m in _ES_KILL_RE.finditer(t):
+        v = m.group(1)
+        n = int(v) if v.isdigit() else _ES_NUM[v]
+        best = max(best, 0 if 1900 <= n <= 2100 else n)
     for m in _TOLL2_RE.finditer(t):
         n = int(m.group(1))
         best = max(best, 0 if 1900 <= n <= 2100 else n)
@@ -748,7 +770,10 @@ _CONFLICT_EVENT_RE = _word_re(["airstrike", "airstrikes", "air strike", "air str
                                "enfrentamientos", "confrontos", "gefecht", "kampfe", "удар", "обстрел", "бой", "غارة", "قصف",
                                "اشتباك", "حملہ", "حملے",
                                # v0.203 : arabe (استهداف : prise pour cible ; توغل : incursion ; مقتل : mort de… ; شهيد), hébreu, italien
-                               "استهداف", "توغل", "اختطاف", "مقتل", "شهيد", "معارك", "مسيرات تضرب", "עימות", "ירי ", "sotto attacco"])   # v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
+                               "استهداف", "توغل", "اختطاف", "مقتل", "شهيد", "معارك", "مسيرات تضرب", "עימות", "ירי ", "sotto attacco",
+                               # v0.214 : khmer (heurts frontaliers avec la Thaïlande : « ប៉ះទង្គិច » affrontement,
+                               # « បាញ់ផ្លោង » bombardement, « បាញ់ប្រហារ » tirs)
+                               "ប៉ះទង្គិច", "បាញ់ផ្លោង", "បាញ់ប្រហារ"])   # v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
 _LOCAL_POLITICS_RE = _word_re(["municipal", "municipales", "maire", "mayor", "alcalde", "conseil municipal", "city council",
                                "mla", "state assembly", "assembly election", "election petition", "la justice annule",
                                "high court", "supreme court", "cour supreme", "cour d'appel"])
@@ -939,6 +964,10 @@ _ELECTION_VIOLENCE_RE = _word_re(["disparos", "shots fired", "gunfire", "coups d
                                   "incendie", "torched", "set on fire", "quemaron", "queman", "affrontements", "clashes",
                                   "enfrentamientos", "violence", "violencia", "violent", "killed", "muertos", "morts"])
 _LIGHTNING_RE = _word_re(["foudre", "foudroye", "lightning", "rayo", "relampago", "fulmine", "blitz", "petir", "sambaran"])
+# v0.214 : en arabe, « انقلاب » veut dire « coup d'État » mais aussi « renversement » d'un véhicule : « مصرع 5 أشخاص في
+# انقلاب ميكروباص بأسيوط » (accident de la route) était classé « politique ». Forme normalisée (hamza retirée par norm).
+_OVERTURN_RE = re.compile(r"(?<!\w)(?:[وفبل])?(?:ال)?انقلاب(?=\s+(?:\S+\s+)?(?:ال)?(?:سيار|ميكروباص|ميني ?باص|ميكرو|حافل|اتوبيس|"
+                          r"باص|شاحن|نقل|تريلا|قطار|عرب|توك ?توك|جرار|مركب|قارب|موتوسيكل|دراج|لودر|تروسيكل))")
 _SEIZURE_RE = re.compile(r"secuestros? de (?:armas|droga|drogas|elementos|bienes|vehiculos|mercaderia|celulares|cocaina|"
                          r"marihuana|dinero|municiones|motos)|sequestro de (?:armas|drogas|bens)")
 
@@ -1633,12 +1662,15 @@ def gdelt_noise(headline):
 def classify(title):
     """Renvoie (catégorie, gravité) ou (None, None) si le titre ne relève pas de la sûreté."""
     t = _SEIZURE_RE.sub("saisie", norm(title))
+    t = _OVERTURN_RE.sub("تدهور", t)   # v0.214 : « انقلاب سيارة » (véhicule renversé) n'est pas un coup d'État
     t = re.sub(r"\bpeste (?=(?:o |un |una |\d))", "plus de ", t)   # roumain « peste 90 » = plus de 90 (pas la peste)
     if _NOISE_RE.search(t):
         return None, None
     found = [c for c in PRIORITY if _CAT_RE[c].search(t)]
     if _LIGHTNING_RE.search(t):
         found = ["storm"] + [c for c in found if c not in ("armed_conflict", "attack", "storm")]
+    if not found and _MASS_RE.search(t) and casualty_toll(t) >= 3:
+        found = ["attack"]   # v0.214 : « Massacre in Plateau village kills 20 », « Masacre en Guanajuato deja 12 muertos »
     if not found:
         return None, None
     cat = found[0]

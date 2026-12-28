@@ -322,6 +322,52 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Égypte, Cambodge, Nicaragua (v0.214, séance autonome du 28/12, 2 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays choisis dans la liste
+notée le 25/12, parmi les pays sans aucun flux direct dans `config/sources.json` : l'**Égypte** (Sinaï, violences
+confessionnelles de Haute-Égypte, accidents ferroviaires, vie chère, réfugiés soudanais), le **Cambodge** (heurts et mines à la
+frontière thaïlandaise, inondations, dengue, centres d'escroquerie) et le **Nicaragua** (attaques des colons armés contre les
+communautés indigènes de Bosawás, répression, ouragans, volcans), lus jusqu'ici seulement par Google News. 14 flux RSS ajoutés
+au connecteur générique `rss` (robots.txt toujours respecté, `filter: security`, `max_items: 40`, le pays cité dans le titre
+l'emporte).
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `egyptindependent_eg` | EG | `egyptindependent.com/feed/` (Al-Masry Al-Youm, anglais) | C | adresse répertoriée par Feedspot |
+| `dailynewsegypt_eg` | EG | `dailynewsegypt.com/feed/` | C | adresse répertoriée par Feedspot |
+| `madamasr_eg` | EG | `www.madamasr.com/en/feed/` | B | adresse répertoriée par Feedspot |
+| `wataninet_eg` | EG | `en.wataninet.com/feed/` (hebdomadaire copte) | C | adresse répertoriée par Feedspot |
+| `dostor_eg` | EG | `www.dostor.org/rss.aspx` (arabe) | C | adresse répertoriée par Feedspot |
+| `cairo24_eg` | EG | `www.cairo24.com/rss.aspx` (arabe) | C | adresse répertoriée par Feedspot |
+| `kohsantepheap_kh` | KH | `kohsantepheapdaily.com.kh/feed` (khmer) | C | adresse répertoriée par Feedspot |
+| `kampucheathmey_kh` | KH | `www.kampucheathmey.com/feed` (khmer) | C | adresse répertoriée par Feedspot |
+| `khmertimes_kh` | KH | `www.khmertimeskh.com/feed/` | C | lien « suivre » de Feedspot, adresse WordPress |
+| `camboja_kh` | KH | `cambojanews.com/feed/` | B | adresse WordPress standard, non répertoriée |
+| `articulo66_ni` | NI | `www.articulo66.com/feed/` (en exil) | C | adresse répertoriée par Feedspot |
+| `nicaraguainvestiga_ni` | NI | `nicaraguainvestiga.com/feed/` (en exil) | C | adresse répertoriée par Feedspot |
+| `confidencial_ni` | NI | `confidencial.digital/feed/` (en exil) | B | adresse WordPress standard, non répertoriée |
+| `canal2_ni` | NI | `canal2tv.com/feed/` (Managua) | C | adresse répertoriée par Feedspot |
+
+Cotations : B pour les rédactions d'investigation reconnues (Mada Masr, CamboJA, Confidencial), C pour les autres ; Khmer
+Times (proche du gouvernement) et Canal 2 (presse sous contrôle au Nicaragua) servent aux faits physiques, pas aux
+déclarations. Écartés ou reportés : Youm7, Al-Masry Al-Youm (arabe), Shorouk, Masrawy, Egypt Today, Phnom Penh Post, AKP
+(« Generate RSS » chez Feedspot : pas de flux public), VOA khmer (service arrêté), The Cambodia Daily (fermé en 2017), La
+Verdad Nica (éditeur non identifié), La Prensa et 100 % Noticias (flux non trouvés). Aucun flux n'a pu être ouvert depuis la
+séance : la veille des sources les contrôlera. Licence : titre, lien et chapeau du flux public, cités avec attribution, jamais
+le texte des articles.
+Familles : sécurité, terrorisme (Sinaï), conflit armé (frontière thaïlando-cambodgienne), troubles, santé (dengue,
+choléra), inondations, cyclones et ouragans, séismes et volcans (Nicaragua), explosions de gaz ; preuves pour les blocs
+`verification` des chaînes mondiales à mots (violence armée, troubles, inondations, épidémies, vie chère) dans ces trois pays.
+**Tri de la presse** : arabe, « انقلاب » suivi d'un véhicule (سيارة, ميكروباص, حافلة, قطار, مركب…) n'est plus un coup
+d'État ; « عبوة ناسفة », « سيارة مفخخة », « تفجير انتحاري », « مسلحون », « إطلاق نار على », « بالرصاص » (attaque ; « وقف
+إطلاق النار » reste écarté) ; khmer : « ផ្ទុះ » seul retiré (« ផ្ទុះសំណើច » rire, « ផ្ទុះអគ្គិភ័យ » incendie), « ផ្ទុះគ្រាប់ »
+(explosion d'engin), « បាញ់ប្រហារ » (tirs), « ផ្ទុះជំងឺ » (épidémie), « ផ្ទុះឧស្ម័ន » (explosion de gaz), « ប៉ះទង្គិច » et
+« បាញ់ផ្លោង » comptés comme faits de conflit ; espagnol : « matan / asesinan / ejecutan a dos… » (bilan lu, un seul mort reste
+un fait divers), « colonos armados » (groupe armé) ; toutes langues : massacre + au moins 3 victimes → attaque.
+**À vérifier sur le PC** : `python collecte.py --only dostor_eg` (de même pour les 13 autres flux), puis dans « État
+des sources » que chaque flux répond ; un flux en échec part dans « À réparer ou désactiver ».
+
 ## Couverture pilotée : Zimbabwe, Sri Lanka, Bolivie (v0.191, séance autonome du 25/12, 12 h 36)
 
 Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays choisis dans la liste
