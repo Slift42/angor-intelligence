@@ -332,7 +332,17 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                                    # v0.215 : Sahara occidental (« Des projectiles tirés sur Smara », « سقوط قذائف على
                                    # السمارة ») ; « projectiles » seul reste écarté (supporters, manifestations)
                                    "projectiles tires sur", "tirs de projectiles", "projectiles tombent",
-                                   "projectiles sont tombes", "projectiles ont touche", "سقوط قذائف", "قذائف على"],
+                                   "projectiles sont tombes", "projectiles ont touche", "سقوط قذائف", "قذائف على",
+                                   # v0.216 : Irak, Jordanie, Liban (« Tribal clash in Basra leaves three dead », « نزاع
+                                   # عشائري في البصرة يخلف قتيلين », « Mortar shells hit village in Saladin », « مسيرة
+                                   # إسرائيلية تستهدف دراجة نارية », heurts armés avec les contrebandiers à la frontière
+                                   # syrienne) ; sans mort ni fait de combat, un « نزاع عشائري » réglé reste hors carte
+                                   "tribal clash", "tribal clashes", "tribal fighting", "tribal conflict", "tribal feud",
+                                   "tribal dispute", "clan clashes", "نزاع عشائري", "نزاعات عشائرية", "اشتباك عشائري",
+                                   "اشتباكات عشائرية", "mortar shell", "mortar shells", "mortar rounds",
+                                   "قذائف هاون", "قذيفة هاون", "طائرة مسيرة", "مسيرة اسرائيلية", "غارة بمسيرة",
+                                   "clash with smugglers", "clashes with smugglers", "armed smugglers",
+                                   "smugglers killed", "smugglers were killed"],
                 # v0.189 : mutineries de prison en espagnol (« Amotinamiento en la cárcel de Turi » ; « motín » seul reste
                 # ambigu : « motín en el vestuario ») ; blocages de routes des grèves nationales
                 "unrest": ["riots", "rioting", "rioters", "motin carcelario", "motines carcelarios", "motin en la carcel",
@@ -345,7 +355,8 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                 "crime": ["gangs", "mordes", "raububerfall",
                           # v0.187 : Mexique, découvertes de corps (« Hallan fosa clandestina con 15 cuerpos »)
                           "fosa clandestina", "fosas clandestinas", "crematorio clandestino", "cuerpos desmembrados"],
-                "flood": ["crues"], "diplomatic": ["wahlen"],
+                # v0.216 : Jordanie (« سيول جارفة في البتراء ») ; « سيول » seul trouverait « سيولة » (liquidités)
+                "flood": ["crues", "سيول جارفة", "السيول الجارفة", "سيول جارفه"], "diplomatic": ["wahlen"],
                 # v0.186 : Nigeria (« ISWAP fighters overrun military base ») ; Pakistan (« Fitna al-Khawarij »,
                 # nom officiel du TTP depuis 2024)
                 "terrorism": ["iswap", "islamic state west africa", "fitna al-khawarij", "khawarij"],
@@ -452,6 +463,8 @@ INTENT_WORDS = ["bomb", "bombs", "bombe$", "bombes$", "bombing", "attentat", "at
                 "targeted", "targeting", "visant", "vise", "cible", "ciblant", "contra ", "against",
                 "بمب", "انتحاری",   # persan (v0.168) : bombe, kamikaze
                 "لغم", "الغام", "لغم ارضي",   # v0.215 : arabe, mine (« انفجار لغم بجبل الشعانبي »)
+                # v0.216 : arabe d'Irak (« مقتل جنديين بانفجار عبوة ناسفة في ديالى » était lu comme un accident)
+                "عبوة ناسفة", "عبوات ناسفة", "عبوة لاصقة", "مفخخة", "قذيفة هاون", "قذائف هاون",
                 "ledakan bom", "bom rakitan", "bom bunuh diri", "bomu"]   # v0.190 : indonésien, swahili
 ACCIDENT_WORDS = ["gas", "gaz", "fuite", "leak", "combustiv", "combustible", "carburant", "fuel", "station-service",
                   "gas station", "gasolinera", "petrol", "tanker truck", "camion-citerne", "fuga", "vazamento", "pirotecnia", "cohete", "fireworks", "feu d'artifice",
@@ -590,6 +603,7 @@ VIOLENCE_WORDS += langs.words("dead")
 VIOLENCE_WORDS += AM_DEAD   # amharique (v0.171)
 VIOLENCE_WORDS += UR_DEAD   # ourdou (v0.186)
 VIOLENCE_WORDS += ID_DEAD   # indonésien (v0.190)
+VIOLENCE_WORDS += ["قتيلين", "قتيلان", "قتيلا", "مصرع", "جريح", "جريحين", "جريحا"]   # v0.216 : arabe, « يخلف قتيلين »
 _VIOLENCE_RE = _word_re(VIOLENCE_WORDS)
 _MASS_RE = _word_re(MASS_WORDS)
 _PUBLIC_TARGET_RE = _word_re(PUBLIC_TARGET_WORDS)
@@ -794,7 +808,9 @@ _CONFLICT_EVENT_RE = _word_re(["airstrike", "airstrikes", "air strike", "air str
                                "ប៉ះទង្គិច", "បាញ់ផ្លោង", "បាញ់ប្រហារ",
                                # v0.215 : Sahara occidental (tirs de projectiles sur Smara et Mahbès)
                                "projectiles tires sur", "tirs de projectiles", "سقوط قذائف",
-                               "قذائف على"])   # v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
+                               "قذائف على",
+                               # v0.216 : arabe, prise pour cible (« مسيرة إسرائيلية تستهدف دراجة نارية »)
+                               "تستهدف", "استهدفت", "يستهدف", "mortar"])   # v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
 _LOCAL_POLITICS_RE = _word_re(["municipal", "municipales", "maire", "mayor", "alcalde", "conseil municipal", "city council",
                                "mla", "state assembly", "assembly election", "election petition", "la justice annule",
                                "high court", "supreme court", "cour supreme", "cour d'appel"])

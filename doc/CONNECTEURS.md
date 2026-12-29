@@ -322,6 +322,47 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Irak, Jordanie, Liban (v0.216, séance autonome du 29/12, 2 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays choisis dans la liste notée le
+28/12 (12 h 36) : le **Liban** (aucun flux direct ; frappes au Liban-Sud, camps palestiniens, coupures d'électricité), la
+**Jordanie** (aucun ; heurts avec les contrebandiers armés de la frontière syrienne, crues soudaines de Pétra et du Wadi Musa,
+vie chère) et l'**Irak** (un seul, Kurdistan24 ; engins explosifs et restes de l'État islamique, frappes de drones, heurts
+tribaux du Sud, canicules et coupures d'électricité). Honduras, Territoires palestiniens, Centrafrique et Yémen restent reportés :
+aucune adresse de flux vérifiable trouvée. 7 flux ajoutés au connecteur générique `rss` (RSS 2.0 ou Atom, robots.txt toujours
+respecté, `filter: security`, `max_items: 40`, le pays cité dans le titre l'emporte).
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `shafaq_iq` | IQ | `api.shafaq.com/rss/en/Iraq` (anglais) | B | **lu depuis la séance** (articles du 28/12, fuseau +0000) |
+| `ina_iq` | IQ | `ina.iq/rss.xml` (agence officielle, arabe) | C | lien d'abonnement chez Feedspot |
+| `jordannews_jo` | JO | `www.jordannews.jo/rss` (anglais) | B | **lu depuis la séance** (articles du 28/12, GMT) |
+| `alghad_jo` | JO | `alghad.com/feed` (arabe) | B | lien d'abonnement chez Feedspot |
+| `jo24_jo` | JO | `jo24.net/feed/` (arabe) | C | adresse répertoriée par Feedspot |
+| `naharnet_lb` | LB | `www.naharnet.com/tags/lebanon/en/feed.atom` (Atom, anglais) | B | adresse en service dans un projet ouvert (décembre 2026) |
+| `libnanews_lb` | LB | `libnanews.com/feed/` (français) | C | adresse répertoriée par Feedspot |
+
+Cotations : B pour Shafaq News, Jordan News, Al-Ghad et Naharnet (rédactions nationales établies), C pour INA (communication d'État),
+Jo24 et Libnanews (sites plus petits, média citoyen). Les descriptions de Shafaq News contiennent l'article entier : seul le
+chapeau est gardé (extrait coupé à 600 caractères, `model.excerpt`). Écartés ou reportés : LBCI (403 Cloudflare aux robots),
+L'Orient-Le Jour / L'Orient Today et l'agence NNA (aucun flux public trouvé), Ammon News (`rss.php?type=news&id=78` : rubrique
+incertaine), Alsumaria (adresse tronquée chez Feedspot), Kitabat (tribunes). Licence : titre, lien et chapeau du flux public,
+cités avec attribution, jamais le texte des articles.
+Familles : conflit armé (Liban-Sud, Irak), attaques (engins explosifs), terrorisme (État islamique), troubles, inondations, vie
+chère, coupures d'électricité, migrations ; preuves pour les blocs `verification` des chaînes mondiales à mots (violence armée,
+troubles, inondations, vie chère) dans ces trois pays.
+**Tri de la presse** : « عبوة ناسفة », « عبوات ناسفة », « عبوة لاصقة », « مفخخة », « قذائف هاون » donnent l'intention d'une
+explosion (« انفجار عبوة ناسفة » passait pour un accident) ; heurts tribaux (« tribal clash », « tribal dispute », « نزاع
+عشائري », « اشتباكات عشائرية ») rangés en conflit armé, gardés seulement avec un mort ou un fait de combat (un différend réglé
+reste hors carte) ; « mortar shells », « قذائف هاون », « طائرة مسيرة », « مسيرة إسرائيلية » (une « مسيرة احتجاجية » reste une
+marche) ; « تستهدف », « استهدفت » comme faits de conflit ; « clash with smugglers », « armed smugglers », « smugglers killed » ;
+« سيول جارفة » en inondation (« سيولة » reste écarté) ; « قتيلين », « مصرع », « جريح » comme bilans. `veille/acte.py` : obus de
+mortier qui frappent, différend tribal meurtrier, « قذائف هاون » prouvent l'acte. Restent hors carte, faute de famille dans le
+tri : les incendies meurtriers de bâtiments (« Hospital fire kills 12 in Dhi Qar »), à décider avec les naufrages et les
+accidents de la route.
+**À vérifier sur le PC** : `python collecte.py --only shafaq_iq` (de même pour les 6 autres flux), puis dans « État des
+sources » que chaque flux répond ; un flux en échec part dans « À réparer ou désactiver ».
+
 ## Couverture pilotée : Algérie, Tunisie, Maroc (v0.215, séance autonome du 28/12, 12 h 36)
 
 Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays choisis dans la liste notée le
