@@ -4,6 +4,24 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.216 – Sources : couverture pilotée Irak, Jordanie, Liban ; engins explosifs, heurts tribaux et drones mieux lus
+
+**Utilisateur.** 7 nouveaux médias lus directement, pour trois pays du Moyen-Orient peu couverts : l'Irak (Shafaq News en
+anglais, l'agence officielle INA en arabe), la Jordanie (Jordan News, Al-Ghad et Jo24 en arabe) et le Liban (Naharnet, Libnanews
+en français). Moins d'oublis : en arabe, une explosion d'engin piégé (« مقتل جنديين بانفجار عبوة ناسفة في ديالى ») n'est plus
+prise pour un accident ; les heurts tribaux meurtriers d'Irak (« Tribal clash in Basra leaves three dead », « نزاع عشائري في
+البصرة يخلف قتيلين »), les obus de mortier, les frappes de drones en arabe (« مسيرة إسرائيلية تستهدف … »), les heurts armés avec
+les contrebandiers de la frontière syrienne et les crues soudaines (« سيول جارفة في البتراء ») deviennent des incidents. Un
+différend tribal réglé, une marche de protestation (« مسيرة احتجاجية ») ou les liquidités des banques (« سيولة ») restent hors carte.
+
+**Développeur.** `config/sources.json` : 7 entrées `rss` (dont un flux Atom ; `filter: security`, robots.txt respecté par le
+connecteur). `veille/press.py` : heurts tribaux, mortier, drones et contrebandiers dans `armed_conflict`, « سيول جارفة » en
+`flood`, « عبوة ناسفة », « مفخخة » et « قذائف هاون » dans `INTENT_WORDS`, « تستهدف » dans `_CONFLICT_EVENT_RE`, « قتيلين »,
+« مصرع », « جريح » dans `VIOLENCE_WORDS`. `veille/acte.py` : obus de mortier, différend tribal meurtrier et « قذائف هاون »
+prouvent l'acte. Sur les 1 325 titres réels des jeux de test (tests/*.json), un seul change : « مقتل (16) مدنياً في هجوم بطائرة
+مسيّرة على شمال دارفور » passe d'« attaque » à « conflit armé », comme son étiquette. Registre des licences régénéré ;
+`tools/risk_workbook_en.json` : 7 licences traduites. Test : `tests/test_couverture_irak_jordanie_liban_v0216.py`.
+
 ## v0.215 – Sources : couverture pilotée Algérie, Tunisie, Maroc ; feux, effondrements et Sahara occidental mieux lus
 
 **Utilisateur.** 12 nouveaux médias lus directement, pour trois pays qui n'en avaient aucun : l'Algérie (TSA, Algérie 360,

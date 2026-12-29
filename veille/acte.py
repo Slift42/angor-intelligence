@@ -31,8 +31,10 @@ def fold(text):
 
 # ---------------------------------------------------------------- 2. l'acte : verbes et noms d'action violente, par langue
 _ACT = _rx(
-    # anglais
-    r"\b(?:attack(?:s|ed|ing|ers?)?|ambush\w*|assassinat\w*|assault(?:s|ed)?|storm(?:s|ed) (?:a|the)|raid(?:s|ed|ing)?|shoot(?:s|ing|ings|out)?|shot(?: dead| and (?:killed|wounded|injured))?|gunfire|gunfight|"
+    # anglais ; v0.216 : Irak (« Mortar shells hit village », « Tribal dispute erupts in Maysan, two killed »)
+    r"\b(?:mortar (?:shells?|rounds?|bombs?) (?:hit|struck|land\w*|fell|fall\w*|target\w*|kill\w*|wound\w*)|"
+    r"(?:tribal|clan) (?:disputes?|feuds?|conflicts?) (?:erupt\w*|turn\w* deadly|leaves? \w+ (?:dead|killed|injured))|"
+    r"attack(?:s|ed|ing|ers?)?|ambush\w*|assassinat\w*|assault(?:s|ed)?|storm(?:s|ed) (?:a|the)|raid(?:s|ed|ing)?|shoot(?:s|ing|ings|out)?|shot(?: dead| and (?:killed|wounded|injured))?|gunfire|gunfight|"
     r"open(?:s|ed)? fire|fires? on|stab(?:s|bed|bing|bings)|behead\w*|air ?-?strikes?|air ?raids?|(?:drone|missile|rocket|artillery|mortar|glide bomb|military|air|naval)\S* (?:strikes?|attacks?|fire|hits?)|"
     r"strikes? (?:on|against|hits?|kills?|kill\w*|near|target\w*|in|at|damag\w*|destroy\w*|spark\w*|cut|leave\w*)|(?:israeli|russian|ukrainian|saudi|us|u\.s\.|american|iranian|pakistani|houthi|turkish|syrian|army|coalition) (?:\w+ )?strikes?|"
     r"(?:forces?|army|troops|military|coalition|jets|warplanes|drones?|missiles?|houthis?|militants?|russia|ukraine|israel|iran|pakistan|afghanistan|rsf) (?:\w+ ){0,3}(?:strikes?|struck|hits?|bomb(?:s|ed)|pounds?|target(?:s|ed)|intercept\w*|down(?:s|ed)|launch(?:es|ed)|kill(?:s|ed)?)|"
@@ -63,6 +65,7 @@ _ACT = _rx(
     # arabe, persan, ourdou
     r"قصف|غار(?:ة|ات)|هجوم|هجمات|استهدف\w*|يستهدف|تستهدف|استهداف (?:تعزيزات|مواقع|ناقلة)|تفجير انتحاري|انفجار|اشتباك\w*|مقتل|شهيد\w*|شهداء|إطلاق نار|اختطا\w*|خطف|كمين|اغتيال|اعتداء|طعن|مسيّ?ر(?:ة|ات) .{0,30}(?:على|تستهدف)",
     r"سقوط قذا[ئي]ف|قذا[ئي]ف على",   # v0.215 : tirs de projectiles (Smara, Sahara occidental)
+    r"قذائف هاون|قذيفة هاون|(?:نزاع|نزاعات) عشائري\w* .{0,30}(?:قتيل\w*|مقتل|جرحى|جريح\w*|مصرع)",   # v0.216 : Irak
     r"حمله (?:مسلحانه|هوایی|پهپادی|موشکی|انتحاری|به|بر)|حمله ی مسلحانه|حمله‌ی|حملات|تیراندازی|درگیری|ترور\b|بمباران|کشته شد\w*|گروگان|انفجار",
     r"حملے|حملہ|فائرنگ|دھماک\w*|مقابلے|ہلاک|اغوا|شہید",
     # hindi, bengali, amharique, thaï
