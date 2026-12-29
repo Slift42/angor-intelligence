@@ -322,6 +322,52 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Mauritanie, Somalie, Syrie (v0.217, séance autonome du 29/12, 12 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays choisis dans la liste notée le
+29/12 (2 h 36) : la **Mauritanie** (aucun flux direct ; frontière malienne, orpaillage du Nord, inondations du fleuve, migrations
+vers les Canaries), la **Somalie** (un seul, Caasimada ; al-Shabaab, État islamique au Puntland, heurts de clans, sécheresse) et la
+**Syrie** (un seul, Enab Baladi ; mines et restes explosifs, violences intercommunautaires du littoral, de Homs et de Soueïda, nord-est).
+Honduras, Territoires palestiniens, Centrafrique et Yémen restent reportés : aucune adresse de flux vérifiable trouvée. 10 flux ajoutés
+au connecteur générique `rss` (robots.txt toujours respecté, `filter: security`, `max_items: 40`, le pays cité dans le titre l'emporte).
+Aucun n'a pu être ouvert depuis la séance (accès web restreint) : adresses relevées dans les répertoires de flux de Feedspot.
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `kassataya_mr` | MR | `kassataya.com/feed/` (français) | C | adresse répertoriée par Feedspot |
+| `lecalame_mr` | MR | `lecalame.info/?q=rss.xml` (français, Drupal) | B | adresse répertoriée par Feedspot |
+| `saharamedias_mr` | MR | `saharamedias.net/feed/` (arabe) | C | adresse répertoriée par Feedspot |
+| `shabelle_so` | SO | `shabellemedia.com/feed/` (anglais) | C | adresse répertoriée par Feedspot |
+| `sonna_so` | SO | `sonna.so/en/feed/` (agence officielle, anglais) | C | adresse répertoriée par Feedspot |
+| `puntlandpost_so` | SO | `puntlandpost.net/feed/` (somali) | C | adresse répertoriée par Feedspot |
+| `horseed_so` | SO | `horseedmedia.net/category/somali-news/feed/` (anglais) | C | adresse répertoriée par Feedspot |
+| `syriadirect_sy` | SY | `syriadirect.org/feed/` (anglais) | B | adresse répertoriée par Feedspot |
+| `syrianobserver_sy` | SY | `syrianobserver.com/feed` (anglais) | C | adresse répertoriée par Feedspot |
+| `sana_sy` | SY | `sana.sy/en/?feed=rss2` (agence officielle, anglais) | C | adresse déduite du lien d'abonnement de Feedspot |
+
+Cotations : B pour Le Calame (hebdomadaire indépendant de référence depuis 1993) et Syria Direct (rédaction indépendante, enquêtes),
+C pour les agences d'État (SONNA, SANA : communication officielle), The Syrian Observer (traductions de la presse syrienne : le
+recoupement doit compter l'éditeur d'origine) et les autres sites. Écartés ou reportés : MauriWeb (flux sur un autre domaine,
+`mauriactu.info`), Alakhbar, Al-Tawary, Cridem (aucun flux public trouvé), Hiiraan Online, Garowe Online (pas de flux public ; déjà
+candidats Telegram), Somali Guardian (`somaliguardian.com/feed/` seulement dans le lien de Feedspot), Enab Baladi en arabe, Orient Net,
+SNS (« Generate RSS » chez Feedspot : pas de flux public). Licence : titre, lien et chapeau du flux public, cités avec attribution,
+jamais le texte des articles.
+Familles : terrorisme (al-Shabaab, État islamique), attaques (engins piégés, bombes en bord de route), conflit armé (heurts de clans,
+mines et restes explosifs, violences intercommunautaires), troubles, sécheresse, inondations, épidémies, vie chère, coupures
+d'électricité, migrations ; preuves pour les blocs `verification` des chaînes mondiales à mots (violence armée, troubles, inondations,
+sécheresse, vie chère, migrations) dans ces trois pays.
+**Tri de la presse** : un engin piégé (« car bomb », « roadside bomb », « voiture piégée », « IED ») ou l'attaque d'un poste de
+sûreté (« attaque d'un poste de gendarmerie », « attack on convoy ») ne sont plus des faits divers (`_DEVICE_RE`, `_POST_ATTACK_RE`) ;
+mines et restes explosifs (« landmine », « unexploded ordnance », « remnants of war », « مخلفات الحرب ») rangés en conflit armé, gardés
+avec un mort ou une explosion (déminage et traité restent hors carte, une bombe non explosée trouvée aussi) ; « sectarian killings »,
+« bedouin clans », « druze fighters », « clan militias », « armed factions » (pas « factions » seul) ; « hommes armés » ; somali :
+« qarax », « weerar », « toogasho », « afduub », « miino », « lagu dilay », « dagaal culus », « dagaal ka dhacay », « duqeyn »,
+« dhimasho », « dhaawac » (« dagaal » seul, qui veut aussi dire lutte, et « weerar af », attaque verbale, restent écartés).
+`veille/acte.py` : bombes en bord de route, mines qui explosent, « tués par des hommes armés », verbes somalis et « انفجار لغم »
+prouvent l'acte. Reste hors carte : « مقتل منقبين عن الذهب » (« مقتل » seul n'est pas un mot de catégorie).
+**À vérifier sur le PC** : `python collecte.py --only lecalame_mr` (de même pour les 9 autres flux), puis dans « État des sources »
+que chaque flux répond ; un flux en échec part dans « À réparer ou désactiver ».
+
 ## Couverture pilotée : Irak, Jordanie, Liban (v0.216, séance autonome du 29/12, 2 h 36)
 
 Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays choisis dans la liste notée le

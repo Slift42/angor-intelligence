@@ -4,6 +4,31 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.217 – Sources : couverture pilotée Mauritanie, Somalie, Syrie ; engins piégés, mines et somali mieux lus
+
+**Utilisateur.** 10 nouveaux médias lus directement, pour trois pays peu couverts : la Mauritanie, qui n'en avait aucun
+(Kassataya et Le Calame en français, Sahara Medias en arabe), la Somalie (Shabelle Media, l'agence officielle SONNA, Horseed
+Media, et Puntland Post en somali) et la Syrie (Syria Direct, The Syrian Observer, l'agence officielle SANA). Moins d'oublis : un
+engin piégé qui explose (« Car bomb explodes in Manbij ») n'est plus pris pour un fait divers ; les bombes en bord de route
+(« Roadside bomb kills three soldiers »), les mines et restes explosifs de guerre (« Explosion of unexploded ordnance kills three in
+Idlib », « انفجار لغم من مخلفات الحرب »), les violences intercommunautaires de Syrie (« Sectarian killings in Homs », heurts entre
+clans bédouins et factions druzes de Soueïda), les heurts de milices de clans en Somalie, l'attaque d'un poste de sûreté (« Attaque
+d'un poste de gendarmerie à Bassikounou », « Attack on convoy kills two ») et les tueries par « des hommes armés » deviennent des
+incidents. Le somali est mieux lu (explosion « qarax », attaque « weerar », violents combats « dagaal culus », morts
+« dhimasho »). Restent hors carte : le déminage, un traité sur les mines, une bombe non explosée trouvée, un projet d'attentat
+déjoué, une « attaque verbale » en somali (« weerar af »), des « factions » qui s'opposent au parlement.
+
+**Développeur.** `config/sources.json` : 10 entrées `rss` (`filter: security`, robots.txt respecté par le connecteur).
+`veille/press.py` : mines, restes explosifs, violences confessionnelles, clans et factions armées dans `armed_conflict` ; « hommes
+armés » et verbes somalis dans `attack` ; mots somalis de bilan dans `VIOLENCE_WORDS`, de combat dans `_CONFLICT_EVENT_RE` ;
+`_DEVICE_RE` et `_POST_ATTACK_RE` (lus par `attack_relevance` : engin piégé ou poste attaqué ne sont jamais des faits divers) ;
+`_UXO_DEADLY_RE` (une munition non explosée qui tue n'est pas une annonce militaire) ; « weerar af » dans `NOISE_WORDS`.
+`veille/acte.py` : bombes en bord de route, mines et restes explosifs, « tués par des hommes armés », somali et « انفجار لغم »
+prouvent l'acte. Sur les 3 457 textes des jeux de test (tests/*.json, fixtures, `gold_tri.csv`, `controle_tri.csv`), un seul
+change : « 2 Syrian soldiers injured in landmine explosion in Raqqa countryside » passe d'« attaque » à « conflit armé » (même
+famille violence ; étiquette « gold » restée « attaque »). Registre des licences régénéré ; `tools/risk_workbook_en.json` :
+10 licences traduites. Test : `tests/test_couverture_mauritanie_somalie_syrie_v0217.py`.
+
 ## v0.216 – Sources : couverture pilotée Irak, Jordanie, Liban ; engins explosifs, heurts tribaux et drones mieux lus
 
 **Utilisateur.** 7 nouveaux médias lus directement, pour trois pays du Moyen-Orient peu couverts : l'Irak (Shafaq News en

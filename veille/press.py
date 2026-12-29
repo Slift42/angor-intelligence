@@ -320,7 +320,10 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                            # mayangnas de Bosawás) ; tueries multiples en espagnol (« Matan a dos campesinos en Jinotega ») :
                            # un seul mort (« Asesinan a mujer ») reste un fait divers : le bilan est lu par _ES_KILL_RE
                            "colonos armados", "colonos invasores atacan", "matan a", "mataron a", "asesinan a",
-                           "asesinaron a", "ejecutan a", "ejecutaron a", "acribillan a", "acribillaron a"],
+                           "asesinaron a", "ejecutan a", "ejecutaron a", "acribillan a", "acribillaron a",
+                           # v0.217 : Mauritanie et Sahel (« des orpailleurs tués par des hommes armés ») ; somali
+                           # (« lagu dilay » : tué, « la toogtay » : abattu, « miino » : mine)
+                           "hommes armes", "individus armes", "lagu dilay", "la dilay", "la toogtay", "miino"],
                 # v0.188 : Soudan du Sud (« SSPDF, SPLA-IO clash in Upper Nile » : « clash » seul reste trop ambigu),
                 # Tchad (« Conflit agriculteurs-éleveurs : 12 morts »)
                 "armed_conflict": ["spla-io", "splm-io", "sspdf", "white army", "nas fighters", "nas forces",
@@ -342,7 +345,19 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                                    "اشتباكات عشائرية", "mortar shell", "mortar shells", "mortar rounds",
                                    "قذائف هاون", "قذيفة هاون", "طائرة مسيرة", "مسيرة اسرائيلية", "غارة بمسيرة",
                                    "clash with smugglers", "clashes with smugglers", "armed smugglers",
-                                   "smugglers killed", "smugglers were killed"],
+                                   "smugglers killed", "smugglers were killed",
+                                   # v0.217 : Syrie, Somalie, Mauritanie (« Landmine explosion kills shepherd in Hama »,
+                                   # « Explosion of unexploded ordnance kills three in Idlib », « انفجار لغم من مخلفات
+                                   # الحرب », « Bedouin clans and Druze factions clash in Suwayda », « Sectarian killings
+                                   # in Homs », « Clan militias clash in Galmudug ») ; le déminage reste du bruit
+                                   # (NOISE_WORDS) et un traité sur les mines, sans mort ni fait de combat, reste hors carte
+                                   "landmine", "landmines", "land mine", "unexploded ordnance", "unexploded bomb",
+                                   "remnants of war", "war remnants", "explosive remnants", "mine antipersonnel",
+                                   "engin non explose", "engins non exploses", "restes explosifs", "مخلفات الحرب",
+                                   "مخلفات حرب", "sectarian killing", "sectarian killings", "sectarian violence",
+                                   "sectarian clashes", "sectarian attack", "clans clash", "bedouin clans",
+                                   "bedouin tribes", "bedouin fighters", "druze fighters", "druze gunmen",
+                                   "clan militia", "clan militias", "clan fighting", "armed factions"],
                 # v0.189 : mutineries de prison en espagnol (« Amotinamiento en la cárcel de Turi » ; « motín » seul reste
                 # ambigu : « motín en el vestuario ») ; blocages de routes des grèves nationales
                 "unrest": ["riots", "rioting", "rioters", "motin carcelario", "motines carcelarios", "motin en la carcel",
@@ -388,6 +403,7 @@ NOISE_WORDS = ["drill", "exercise", "exercice", "simulacro", "simulation", "tatb
                "player ratings", "ratings", "debut", "debutto", "derby", "tournoi", "torneo", "tournament", "championship",
                "championnat", "asian games", "olympi", "medal", "medaille d'or", "documentary", "documentaire",
                "audience award", "explosive ordnance", "munitions cleared", "deminage", "demining",
+               "weerar af", "weerar siyaasadeed", "weeraro afka",   # v0.217 : somali, attaque verbale ou politique
                # v0.23 : sport, spectacle, faux sens (« enlèvent les vélos », « coup d'envoi »)
                "rugby", "basket", "nba", "tennis", "cricket", "golf", "handball", "volley", "cyclisme", "boxe", "boxing",
                "mma", "ufc", "lutte traditionnelle", "wrestling", "gala", "reality", "supervivientes", "festejos",
@@ -481,6 +497,7 @@ VIOLENCE_WORDS = ["kill", "killed", "killing", "kills", "dead", "death", "died",
                   "muerto", "muertos", "muere", "murio", "fallecido", "morto", "mortos", "morre", "tot", "tote", "getotet",
                   "ermordet", "mata", "matan", "mato", "asesina", "asesinan", "asesinado", "asesinato", "assassin", "murder", "meurtre", "homicid", "muerte", "muertes", "morte", "mortes", "bala", "violent attack", "attaque violente", "olu", "oldu", "hayatini kaybetti", "убит", "погиб", "قتيل", "قتلى", "شهيد", "martyr",
                   "کشته", "زخمی", "مجروح", "جان باخت",   # persan (v0.168) : tués, blessés, morts
+                  "dhimasho", "dhintay", "dhaawac", "lagu dilay", "la dilay",   # somali (v0.217) : morts, blessés, tués
                   "死亡", "遇难", "遇難", "身亡", "丧生", "喪生", "罹难", "罹難", "受伤", "受傷", "伤亡", "傷亡",   # chinois (v0.170)
                   "injur", "wound", "hurt", "blesse", "blesses", "herido", "heridos", "lesionad", "ferido", "feridos",
                   "verletzt", "yarali", "ранен", "جرحى", "مصاب", "casualt", "victim", "victime", "victima", "vitima",
@@ -746,6 +763,20 @@ def notable_toll(t):
     return casualty_toll(t, dead_only=True) >= 2 or casualty_toll(t) >= 3
 
 
+# v0.217 : un engin piégé qui explose n'est jamais un fait divers (« Car bomb explodes in Manbij », « Roadside bomb hits
+# convoy ») ; l'attaque d'un poste de sûreté non plus (« Attaque d'un poste de gendarmerie à Bassikounou », « Attack on
+# army base in Lower Shabelle ») ; « le maire attaque la gendarmerie en justice » n'a ni article ni lieu attaqué
+_DEVICE_RE = re.compile(r"\b(?:car|truck|roadside|vehicle-borne|motorcycle) bombs?\b|\bvoitures? piegees?\b|\bcoches? bomba\b|"
+                        r"\bengins? explosifs? improvises?\b|\bvbied|\bieds?\b|"
+                        # somali : explosion, attaque, tirs, enlèvement, mine (« Qarax ka dhacay Muqdisho », « Weerar lagu
+                        # qaaday saldhig ciidan ») ; mots propres au somali, sans autre sens dans les langues lues
+                        r"\b(?:qarax|qaraxyo|weerar|weerarro|toogasho|afduub|miino)\b", re.I)
+_POST_ATTACK_RE = re.compile(r"\b(?:attaque|attaques|attack|attacks|assault) "
+                             r"(?:d'un|d'une|du|de la|contre (?:un|une|le|la)|on(?: a| an| the)?) "
+                             r"(?:\w+ ){0,2}(?:poste|postes|camp|caserne|commissariat|brigade|convoi|base|check-?point|post|"
+                             r"outpost|barracks|police station|convoy)s?\b", re.I)
+
+
 def attack_relevance(t):
     """Motif d'exclusion d'un titre classé « attaque » (texte normalisé), ou None s'il faut le garder."""
     if _CYBER_ATTACK_RE.search(t):
@@ -763,7 +794,7 @@ def attack_relevance(t):
         return None if (_SECURITY_TARGET_RE.search(t) or casualty_toll(t, dead_only=True) >= 3) and not _ACCIDENT_RE.search(t) else "accident"
     if _NONLATIN.search(t):
         return None  # mots-clés hébreu, arabe, thaï, chinois… déjà spécifiques (tir, enlèvement)
-    if _ARMED_GROUP_RE.search(t) or _MASS_RE.search(t):
+    if _ARMED_GROUP_RE.search(t) or _MASS_RE.search(t) or _DEVICE_RE.search(t) or _POST_ATTACK_RE.search(t):
         return None
     if not _VIOLENCE_RE.search(t) and not _SPECIFIC_RE.search(t) and casualty_toll(t, dead_only=True) < 3:
         return "hors sujet"  # « Google attaque… », « le maire attaque l'opposition », sport
@@ -810,7 +841,13 @@ _CONFLICT_EVENT_RE = _word_re(["airstrike", "airstrikes", "air strike", "air str
                                "projectiles tires sur", "tirs de projectiles", "سقوط قذائف",
                                "قذائف على",
                                # v0.216 : arabe, prise pour cible (« مسيرة إسرائيلية تستهدف دراجة نارية »)
-                               "تستهدف", "استهدفت", "يستهدف", "mortar"])   # v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
+                               "تستهدف", "استهدفت", "يستهدف", "mortar",
+                               # v0.217 : mines et restes explosifs de guerre (« انفجار لغم من مخلفات الحرب في ريف إدلب »)
+                               "انفجار لغم",
+                               # v0.217 : somali (« Dagaal culus oo ka dhacay Galmudug » : de violents combats ;
+                               # « dagaal » seul veut aussi dire « guerre » ou « lutte » et reste écarté)
+                               "dagaal culus", "dagaal ka dhacay", "dagaal ku dhexmaray", "dagaallo culus",
+                               "dagaal ka socda", "duqeyn", "weerar", "qarax"])   # v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
 _LOCAL_POLITICS_RE = _word_re(["municipal", "municipales", "maire", "mayor", "alcalde", "conseil municipal", "city council",
                                "mla", "state assembly", "assembly election", "election petition", "la justice annule",
                                "high court", "supreme court", "cour supreme", "cour d'appel"])
@@ -1256,6 +1293,10 @@ MILITARY_NEWS_WORDS = ["kjoper", "kjop", "kauft", "acquires", "buys", "to buy", 
                        "movement recorded", "tunnel", "postpones", "aplaza", "davos", "commander explains"]
 MILITARY_NEWS_WORDS += ["kjøper", "kjøp"]
 _MILITARY_NEWS_RE = _word_re(MILITARY_NEWS_WORDS)
+# v0.217 : une munition non explosée qui explose et tue n'est pas une annonce militaire (« Explosion of unexploded ordnance
+# kills three in Idlib ») ; « Unexploded bomb found near school » le reste
+_UXO_DEADLY_RE = re.compile(r"\bunexploded\b.{0,40}\b(?:explod\w*|blasts?|kill\w*|wound\w*|injur\w*)|"
+                            r"\b(?:explosion|blast)s? of (?:an? )?unexploded", re.I)
 # résumés et bulletins : jamais un fait daté et localisé
 _ANALYSIS_STRICT_RE = _word_re(["comment la manifestation", "a degenere", "a bascule", "swept across", "quelles differences",
                                 "pourquoi", "what sparked", "what that means", "what it means", "je suis favorable",
@@ -1653,8 +1694,8 @@ def audit_context2(t, cat, fresh):
         return "déclaration"
     if _STATEMENT2_RE.search(t) and not physical:
         return "déclaration"
-    if cat in VIOLENT_CATS and (_MILITARY_NEWS_RE.search(" ".join(t.split()[:8])) or
-                                (_MILITARY_NEWS_RE.search(t) and not fresh)):
+    if cat in VIOLENT_CATS and not _UXO_DEADLY_RE.search(t) and (_MILITARY_NEWS_RE.search(" ".join(t.split()[:8])) or
+                                                                 (_MILITARY_NEWS_RE.search(t) and not fresh)):
         return "annonce militaire"
     if _QUOTE_SAYS_RE.search(t) and not physical:
         return "déclaration"

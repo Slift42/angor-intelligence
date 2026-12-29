@@ -34,6 +34,11 @@ _ACT = _rx(
     # anglais ; v0.216 : Irak (« Mortar shells hit village », « Tribal dispute erupts in Maysan, two killed »)
     r"\b(?:mortar (?:shells?|rounds?|bombs?) (?:hit|struck|land\w*|fell|fall\w*|target\w*|kill\w*|wound\w*)|"
     r"(?:tribal|clan) (?:disputes?|feuds?|conflicts?) (?:erupt\w*|turn\w* deadly|leaves? \w+ (?:dead|killed|injured))|"
+    # v0.217 : Syrie, Somalie (« Roadside bomb kills three soldiers », « Landmine explosion kills shepherd », « Remnants of
+    # war explode, killing two children », « Clan militias clash in Galmudug »)
+    r"(?:roadside|car|truck|vehicle-borne) bombs?|(?:land ?)?mines? (?:explo\w+|blast\w*|kill\w*|wound\w*|injur\w*)|"
+    r"(?:landmine|ordnance|uxo|remnants? of war|war remnants?)s? (?:\w+ ){0,2}(?:explo\w+|blasts?|kill\w*|wound\w*|injur\w*)|"
+    r"explod\w+,? (?:killing|wounding|injuring)|sectarian (?:killings?|attacks?|clashes)|"
     r"attack(?:s|ed|ing|ers?)?|ambush\w*|assassinat\w*|assault(?:s|ed)?|storm(?:s|ed) (?:a|the)|raid(?:s|ed|ing)?|shoot(?:s|ing|ings|out)?|shot(?: dead| and (?:killed|wounded|injured))?|gunfire|gunfight|"
     r"open(?:s|ed)? fire|fires? on|stab(?:s|bed|bing|bings)|behead\w*|air ?-?strikes?|air ?raids?|(?:drone|missile|rocket|artillery|mortar|glide bomb|military|air|naval)\S* (?:strikes?|attacks?|fire|hits?)|"
     r"strikes? (?:on|against|hits?|kills?|kill\w*|near|target\w*|in|at|damag\w*|destroy\w*|spark\w*|cut|leave\w*)|(?:israeli|russian|ukrainian|saudi|us|u\.s\.|american|iranian|pakistani|houthi|turkish|syrian|army|coalition) (?:\w+ )?strikes?|"
@@ -48,7 +53,11 @@ _ACT = _rx(
     # français
     r"\b(?:attaqu(?:e|es|é|ée|és|ent|ant)|attentats?|embuscades?|heurts|frapp(?:e|es|é|ée|ent) |frappes?\b|bombard\w+|fusillades?|tirs? (?:de|d'|sur|à|nourris)|coups de feu|a(?:vait)? ouvert le feu|affrontements?|combats (?:à|entre|autour|dans|pr[èe]s|se)|"
     r"offensive|poignard\w+|attaque au couteau|enlèvements? (?:à|de|d')|enlevé(?:e|s|es)?\b|otages?|massacres?|abattus? par|tués? (?:par balles?|dans)|explosion (?:à|de|d'|dans)|raids? (?:aérien|de|sur)\w*|explosion\b|destruction de .{0,30}(?:drones?|missiles?|équipages)|incendie (?:criminel|qui a visé)|assassin(?:at|é)\w*|"
-    r"projectiles? (?:tirés?|tombé\w*|tombent|sont tombés|ont (?:touché|visé)))",   # v0.215 : Smara, Mahbès (Sahara occidental)
+    r"projectiles? (?:tirés?|tombé\w*|tombent|sont tombés|ont (?:touché|visé))|"
+    r"(?:mine|engin non explosé|restes explosifs)\w* (?:a |ont )?(?:explos\w+|tu\w+|bless\w+|fait)|"
+    # v0.217 : Mauritanie, Sahel (« des orpailleurs tués par des hommes armés »)
+    r"tué(?:e|s|es)? par des (?:hommes|individus) armés|"
+    r"hommes armés (?:ont )?(?:tu|attaqu|enlev|tir)\w*)",   # v0.215 : Smara, Mahbès (Sahara occidental)
     # espagnol, portugais, italien
     r"\b(?:nuevos ataques|combates? (?:contra|entre|en)|ataques? (?:armados?|israel\w+|rus[oa]s?|a\b|d[aeo]s?|con|contra|en|deja\w*|nocturno|de|mat\w*|desata)|(?:deja|tras un|en un|em um|num|ao|do) ataque|atac(?:an|aron|ó|a|ada|ado|aram|ou)|atentados?|emboscadas?|tirote(?:o|os|io|ios|an|ado|ados)|balaceras?|bale(?:an|ado|ada|ados|ó)|balead[oa]s?|"
     r"a balazos|asesin(?:an|ado|ada|ados|aron|ó|ato|atos)|matan a|masacres?|secuestr(?:o|os|an|ado|ada|ados|aron|ó)|sequestr(?:o|os|ado|ada|am|aram)|enfrentamientos? (?:entre|en|con|armad)|bombarde(?:o|os|an|aron|ó|io|ios)|"
@@ -60,11 +69,15 @@ _ACT = _rx(
     r"επίθεση\w*|πυροβολ\w+|βομβ\w+ επίθεση|Έκρηξη .{0,90}τραυματ\w+|γάζωσ\w+|μαχαίρω\w+|επιθέσ\w+",
     # russe, ukrainien
     r"\b(?:атак\w+|обстр[іеё]л\w*|удар(?:ил\w*|или|ов|ы)?\b(?! (?:по эконом))|взорвал\w*|подрыв\w*|вибух\w*|застрел\w+|расстрел\w*|перестрел\w*|стрельб\w*|стр[іи]лян\w*|похи(?:тил|щен)\w*|викра(?:л|ден)\w*|уразил\w*|поразил\w*|боестолкновен\w*|столкновени[яй]\w* (?:между|с|в)|напа(?:ли|л|дени)\w*|сбил\w*|збил\w*)\b",
+    # somali (v0.217) : explosion, attaque, tirs, enlèvement, combats, bombardement, tué, mine
+    r"\b(?:qarax\w*|weerar\w*|toogasho|la toogtay|afduub\w*|dagaal (?:culus|ka dhacay|ku dhexmaray|ka socda)|dagaallo culus|"
+    r"duqeyn\w*|lagu dilay|la dilay|miino)\b",
     # hébreu
     r"ירי|נורה|נורו|פיגוע|דקיר\w*|הותקף|תקיפ\w+|תקפ\w*|חטיפ\w*",
     # arabe, persan, ourdou
     r"قصف|غار(?:ة|ات)|هجوم|هجمات|استهدف\w*|يستهدف|تستهدف|استهداف (?:تعزيزات|مواقع|ناقلة)|تفجير انتحاري|انفجار|اشتباك\w*|مقتل|شهيد\w*|شهداء|إطلاق نار|اختطا\w*|خطف|كمين|اغتيال|اعتداء|طعن|مسيّ?ر(?:ة|ات) .{0,30}(?:على|تستهدف)",
     r"سقوط قذا[ئي]ف|قذا[ئي]ف على",   # v0.215 : tirs de projectiles (Smara, Sahara occidental)
+    r"انفجار لغم|مخلفات (?:ال)?حرب .{0,20}(?:مقتل|قتل|إصابة|جرح)|"   # v0.217 : Syrie (mines et restes explosifs)
     r"قذائف هاون|قذيفة هاون|(?:نزاع|نزاعات) عشائري\w* .{0,30}(?:قتيل\w*|مقتل|جرحى|جريح\w*|مصرع)",   # v0.216 : Irak
     r"حمله (?:مسلحانه|هوایی|پهپادی|موشکی|انتحاری|به|بر)|حمله ی مسلحانه|حمله‌ی|حملات|تیراندازی|درگیری|ترور\b|بمباران|کشته شد\w*|گروگان|انفجار",
     r"حملے|حملہ|فائرنگ|دھماک\w*|مقابلے|ہلاک|اغوا|شہید",
