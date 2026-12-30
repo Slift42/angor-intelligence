@@ -322,6 +322,53 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Ghana, Guinée, Sénégal (v0.219, séance autonome du 30/12, 12 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance (adresse angor.fr non ouverte). Pays pris
+en tête de la liste notée par la séance de 2 h 36, vérifiés par le décompte des flux directs de `config/sources.json` (aucun flux
+direct pour les trois) : le **Ghana** (conflit de chefferie de Bawku, attaques à main armée sur les grands axes, mines d'or
+illégales), la **Guinée** (manifestations meurtrières de Conakry, conflits domaniaux, mines de Siguiri, épidémies) et le
+**Sénégal** (conflit de Casamance, manifestations, fièvre de la vallée du Rift, inondations). 11 flux ajoutés au connecteur
+générique `rss` (robots.txt toujours respecté, `filter: security`, `max_items: 40`, le pays cité dans le titre l'emporte).
+Aucun n'a pu être ouvert depuis la séance (accès web restreint) ; le flux de Dakaractu a été vu en service (titres du jour
+chez Feeder).
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `myjoyonline_gh` | GH | `www.myjoyonline.com/feed/` (anglais) | B | adresse répertoriée par Feedspot |
+| `ghanaiantimes_gh` | GH | `ghanaiantimes.com.gh/feed/` (anglais) | C | adresse répertoriée par Feedspot |
+| `allafrica_gh` | GH | `allafrica.com/tools/headlines/rdf/ghana/headlines.rdf` (RDF) | C | modèle d'adresse documenté par allAfrica |
+| `guineenews_gn` | GN | `guineenews.org/feed/` (français) | C | adresse répertoriée par Feedspot et Feeder |
+| `guineematin_gn` | GN | `guineematin.com/feed/` (français) | C | adresse répertoriée par Feedspot |
+| `mediaguinee_gn` | GN | `mediaguinee.com/feed/` (français) | C | adresse répertoriée par Feedspot |
+| `allafrica_gn` | GN | `fr.allafrica.com/tools/headlines/rdf/guinea/headlines.rdf` (RDF) | C | modèle d'adresse documenté par allAfrica |
+| `dakaractu_sn` | SN | `www.dakaractu.com/xml/syndication.rss` (français) | C | flux vu en service chez Feeder (titres du 30/12) |
+| `aps_sn` | SN | `aps.sn/feed/` (français) | C | adresse WordPress standard (site WordPress), déduite |
+| `lequotidien_sn` | SN | `lequotidien.sn/feed/` (français) | C | adresse WordPress standard (WordPress 7.2), déduite |
+| `allafrica_sn` | SN | `fr.allafrica.com/tools/headlines/rdf/senegal/headlines.rdf` (RDF) | C | modèle d'adresse documenté par allAfrica |
+
+Cotations : B pour MyJoyOnline (premier groupe privé de radio et de télévision du Ghana, comme The Citizen ou Ada Derana) ; C pour
+les autres (sites généralistes ; Ghanaian Times et APS sont des médias d'État, cotés comme INA, SONNA ou LANA ; allAfrica est un
+relais : le recoupement doit compter l'éditeur d'origine). **Conditions d'allAfrica** : flux gratuits, crédit à allAfrica et lien
+exigés (voir la section v0.218). Écartés ou reportés : GhanaWeb, Graphic Online, Modern Ghana et Peace FM (« Generate RSS » chez
+Feedspot : pas de flux public), Citi Newsroom (aucune adresse affichée), Pulse Ghana (divertissement), Senego (presse people),
+Le Lynx (satirique), Guineefoot (sport), Seneweb et PressAfrik (aucune adresse de flux trouvée).
+Licence : titre, lien et chapeau du flux public, cités avec attribution, jamais le texte des articles.
+Familles : conflit armé (chefferies, Casamance, conflits domaniaux), attaques (vols à main armée, hommes armés), troubles
+(manifestations), glissements de terrain (mines d'or), épidémies, inondations ; preuves pour les blocs `verification` des chaînes
+mondiales à mots (violence armée, troubles, épidémies, inondations) dans ces trois pays.
+**Tri de la presse** : « chieftaincy clash / conflict / violence » et « Bawku conflict » en conflit armé ; « conflit domanial » en
+conflit armé, gardé seulement avec un bilan (« Conflit domanial à Kouroussa : deux morts » ; le tribunal qui tranche reste hors
+carte) ; « accrochage(s) entre / avec » (« Accrochage entre l'armée et le MFDC à Sindian ») et « rebelles / combattants / éléments
+du MFDC » en conflit armé (« accrochage verbal » et le chef du MFDC qui appelle au dialogue restent hors carte) ; « armed robbers »
+en attaque, gardé quand ils tuent, attaquent ou tirent (condamnés : hors carte) ; fièvre de la vallée du Rift, fièvre jaune,
+fièvres hémorragiques en santé (« fièvre acheteuse », une campagne de vaccination restent hors carte) ; un manifestant tué par balle
+(« Manifestation des Forces vives : un jeune tué par balle à Hamdallaye ») n'est plus écarté comme fait divers : il devient une
+fiche « troubles ». Restent hors carte, sans famille dans le tri : chavirements de pirogues de migrants, accidents de la route,
+incendies de marché (décision à prendre avec la famille migrations du plan).
+**À vérifier sur le PC** : `python collecte.py --only dakaractu_sn` (de même pour les 10 autres flux), puis dans « État des
+sources » que chaque flux répond ; un flux en échec part dans « À réparer ou désactiver ».
+
 ## Couverture pilotée : Bénin, Togo, Côte d'Ivoire (v0.218, séance autonome du 30/12, 2 h 36)
 
 Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance (adresse angor.fr non ouverte). Pays choisis

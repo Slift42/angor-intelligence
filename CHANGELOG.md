@@ -4,6 +4,29 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.219 – Sources : couverture pilotée Ghana, Guinée, Sénégal ; chefferies, Casamance, conflits domaniaux et manifestants tués mieux lus
+
+**Utilisateur.** 11 nouveaux médias lus directement, pour trois pays d'Afrique de l'Ouest qui n'en avaient aucun : le Ghana
+(MyJoyOnline, Ghanaian Times, allAfrica Ghana, en anglais), la Guinée (Guinéenews, Guinéematin, Mediaguinée, allAfrica Guinée) et
+le Sénégal (Dakaractu, l'agence de presse sénégalaise APS, Le Quotidien, allAfrica Sénégal). Moins d'oublis : les conflits de
+chefferie du Ghana (« Chieftaincy clash in Nkwanta leaves four dead », conflit de Bawku), les conflits domaniaux meurtriers de
+Guinée (« Conflit domanial à Kouroussa : deux morts »), les accrochages de Casamance (« Accrochage entre l'armée et le MFDC à
+Sindian »), les vols à main armée qui tuent (« Armed robbers kill bus driver on Kintampo highway »), la fièvre de la vallée du Rift,
+la fièvre jaune et les fièvres hémorragiques deviennent des incidents ; un manifestant tué par balle (« Manifestation des Forces
+vives : un jeune tué par balle à Hamdallaye ») n'est plus écarté comme fait divers : la fiche passe en « troubles ». Restent hors
+carte : un conflit domanial au tribunal, un « accrochage verbal », le chef du MFDC qui appelle au dialogue, des voleurs condamnés,
+la « fièvre acheteuse », une campagne de vaccination, et (sans famille dans le tri) les chavirements de pirogues de migrants.
+
+**Développeur.** `config/sources.json` : 11 entrées `rss` (dont 3 flux RDF d'allAfrica ; `filter: security`, robots.txt
+respecté par le connecteur). `veille/press.py` : « armed robbers » dans `attack` ; chefferies, Bawku, conflits domaniaux,
+affrontements intercommunautaires, MFDC et « accrochage(s) entre l'armée » dans `armed_conflict` ; « accrochage(s) entre / avec »
+dans `_CONFLICT_EVENT_RE` ; fièvres de la vallée du Rift, jaune et hémorragiques dans `health` ; `classify` : un titre « attaque »
+ou « crime » écarté comme fait divers mais qui parle d'une manifestation passe en `unrest` s'il y est un incident.
+`veille/acte.py` : vols à main armée qui tuent, attaquent ou tirent, conflits domaniaux ou fonciers avec bilan, accrochages
+prouvent l'acte. Sur les 1 945 titres distincts des jeux de test (tests/*.json, fixtures, `gold_tri.csv`, `controle_tri.csv`),
+aucun ne change. Registre des licences régénéré ; `tools/risk_workbook_en.json` : 9 licences traduites. Test :
+`tests/test_couverture_ghana_guinee_senegal_v0219.py`.
+
 ## v0.218 – Sources : couverture pilotée Bénin, Togo, Côte d'Ivoire ; engins explosifs, coupeurs de route et pluies diluviennes mieux lus
 
 **Utilisateur.** 8 nouveaux médias lus directement, en français, pour trois pays du golfe de Guinée qui n'en avaient aucun et que

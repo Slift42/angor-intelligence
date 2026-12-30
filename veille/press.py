@@ -327,7 +327,10 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                            "hommes armes", "individus armes", "lagu dilay", "la dilay", "la toogtay", "miino",
                            # v0.218 : Bénin, Togo, Côte d'Ivoire (« Des coupeurs de route tuent deux commerçants sur l'axe
                            # Kandi-Banikoara ») : brigands des grands axes du nord, l'acte est vérifié par acte.py
-                           "coupeurs de route"],
+                           "coupeurs de route",
+                           # v0.219 : Ghana (« Armed robbers kill bus driver on Kintampo highway ») ; « robbers » seul
+                           # reste au crime, et l'acte (tuer, attaquer, tirer) est vérifié par acte.py
+                           "armed robbers"],
                 # v0.188 : Soudan du Sud (« SSPDF, SPLA-IO clash in Upper Nile » : « clash » seul reste trop ambigu),
                 # Tchad (« Conflit agriculteurs-éleveurs : 12 morts »)
                 "armed_conflict": ["spla-io", "splm-io", "sspdf", "white army", "nas fighters", "nas forces",
@@ -366,7 +369,16 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                                    # mine artisanale à Tanguiéta », « Un véhicule saute sur une mine ») ; « mine
                                    # artisanale » seule est aussi un site d'orpaillage : non retenue
                                    "saute sur une mine", "saute sur un engin", "sautent sur une mine",
-                                   "sautent sur un engin", "sauter sur une mine"],
+                                   "sautent sur un engin", "sauter sur une mine",
+                                   # v0.219 : Ghana (conflits de chefferie : « Chieftaincy clash in Nkwanta leaves four
+                                   # dead », conflit de Bawku), Guinée (« Conflit domanial à Kouroussa : deux morts »),
+                                   # Casamance (« Accrochage entre l'armée et le MFDC », rebelles du MFDC) ; « accrochage »
+                                   # seul est aussi un accident de voiture ou une passe d'armes verbale : non retenu
+                                   "chieftaincy clash", "chieftaincy clashes", "chieftaincy conflict",
+                                   "chieftaincy violence", "bawku conflict", "bawku violence", "conflit domanial",
+                                   "conflits domaniaux", "affrontements intercommunautaires", "rebelles du mfdc",
+                                   "combattants du mfdc", "elements du mfdc", "accrochage entre l'armee",
+                                   "accrochages entre l'armee", "accrochage avec le mfdc", "accrochage avec des rebelles"],
                 # v0.189 : mutineries de prison en espagnol (« Amotinamiento en la cárcel de Turi » ; « motín » seul reste
                 # ambigu : « motín en el vestuario ») ; blocages de routes des grèves nationales
                 "unrest": ["riots", "rioting", "rioters", "motin carcelario", "motines carcelarios", "motin en la carcel",
@@ -386,6 +398,10 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                 # v0.186 : Nigeria (« ISWAP fighters overrun military base ») ; Pakistan (« Fitna al-Khawarij »,
                 # nom officiel du TTP depuis 2024)
                 "terrorism": ["iswap", "islamic state west africa", "fitna al-khawarij", "khawarij"],
+                # v0.219 : Sénégal, Guinée (« Fièvre de la vallée du Rift : 5 décès à Saint-Louis », fièvre jaune,
+                # fièvres hémorragiques) ; « fièvre » seule reste hors carte (fièvre acheteuse, fièvre électorale)
+                "health": ["rift valley fever", "fievre de la vallee du rift", "fievre jaune", "fievre hemorragique",
+                           "fievres hemorragiques", "hemorrhagic fever", "haemorrhagic fever"],
                 "wildfire": ["feux de foret", "incendie de vegetation", "incendies de foret", "feu de broussailles",
                              "brush fire"]}.items():
     CATEGORY_WORDS[_c] = CATEGORY_WORDS[_c] + _ws
@@ -861,7 +877,10 @@ _CONFLICT_EVENT_RE = _word_re(["airstrike", "airstrikes", "air strike", "air str
                                "dagaal ka socda", "duqeyn", "weerar", "qarax",
                                # v0.218 : nord du Bénin et du Togo (« Des soldats sautent sur une mine artisanale »)
                                "saute sur une mine", "saute sur un engin", "sautent sur une mine",
-                               "sautent sur un engin"])   # v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
+                               "sautent sur un engin",
+                               # v0.219 : Casamance (« Accrochage entre l'armée et le MFDC à Sindian »)
+                               "accrochage entre", "accrochages entre", "accrochage avec", "accrochages avec"])
+# (liste _CONFLICT_EVENT_RE ci-dessus) v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
 _LOCAL_POLITICS_RE = _word_re(["municipal", "municipales", "maire", "mayor", "alcalde", "conseil municipal", "city council",
                                "mla", "state assembly", "assembly election", "election petition", "la justice annule",
                                "high court", "supreme court", "cour supreme", "cour d'appel"])
@@ -1810,6 +1829,9 @@ def classify(title):
     if cat == "armed_conflict" and _UNREST_HINT_RE.search(t) and not _MILITARY_RE.search(t) \
             and not _ARMED_GROUP_RE.search(t) and not _STRIKE_MILITARY_RE.search(t):
         cat = "unrest"          # heurts avec la police, émeutes urbaines du 17 octobre
+    if cat in ("attack", "crime") and "unrest" in found and _PROTEST_RE.search(t) \
+            and not_incident(title, cat) == "fait divers" and not not_incident(title, "unrest"):
+        cat = "unrest"   # v0.219 : « Manifestation des Forces vives : un jeune tué par balle » n'est pas un fait divers
     if not_incident(title, cat):
         return None, None
     sev = BASE_SEVERITY[cat]
