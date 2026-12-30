@@ -322,6 +322,45 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Bénin, Togo, Côte d'Ivoire (v0.218, séance autonome du 30/12, 2 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance (adresse angor.fr non ouverte). Pays choisis
+d'après le décompte des flux directs de `config/sources.json` : trois pays du golfe de Guinée sans aucun flux direct, exposés à
+l'extension des groupes jihadistes du Sahel (JNIM, État islamique au Sahel) : le **Bénin** (parcs W et Pendjari, Alibori, Atacora),
+le **Togo** (région des Savanes, Kpendjal, Tône) et la **Côte d'Ivoire** (frontière nord, Kong, Bouna ; inondations d'Abidjan).
+Honduras, Territoires palestiniens, Centrafrique et Yémen restent reportés (aucune adresse de flux vérifiable). 8 flux ajoutés au
+connecteur générique `rss` (robots.txt toujours respecté, `filter: security`, `max_items: 40`, le pays cité dans le titre l'emporte).
+Aucun n'a pu être ouvert depuis la séance (accès web restreint).
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `visagesdubenin_bj` | BJ | `visages-du-benin.com/feed/` (français) | C | adresse répertoriée par Feedspot |
+| `levenementprecis_bj` | BJ | `levenementprecis.com/feed/` (français) | C | adresse répertoriée par Feedspot |
+| `allafrica_bj` | BJ | `fr.allafrica.com/tools/headlines/rdf/benin/headlines.rdf` (RDF) | C | modèle d'adresse documenté par allAfrica |
+| `icilome_tg` | TG | `icilome.com/feed/` (français) | C | adresse répertoriée par Feedspot |
+| `savoirnews_tg` | TG | `www.savoirnews.net/feed/` (français) | C | adresse citée par Feedspot |
+| `allafrica_tg` | TG | `fr.allafrica.com/tools/headlines/rdf/togo/headlines.rdf` (RDF) | C | modèle d'adresse documenté par allAfrica |
+| `connectionivoirienne_ci` | CI | `connectionivoirienne.net/feed/` (français) | C | adresse WordPress standard (site WordPress) |
+| `allafrica_ci` | CI | `fr.allafrica.com/tools/headlines/rdf/cotedivoire/headlines.rdf` (RDF) | C | modèle d'adresse documenté par allAfrica |
+
+Cotations : C partout (sites d'information généralistes ; allAfrica est un relais : le recoupement doit compter l'éditeur d'origine).
+**Conditions d'allAfrica** (page « RSS » de fr.allafrica.com) : flux gratuits, sans garantie, crédit à allAfrica et lien vers la page
+d'accueil ou la rubrique exigés, présentation de la source intacte ; le lien de chaque fiche pointe vers l'article d'allAfrica.
+Écartés ou reportés : Benin Web TV et 24 Heures au Bénin (adresses de flux déduites seulement), Beninsite et Benin Info (éditeurs mal
+identifiés), Togo First (économie seulement), 27avril.com (commentaire politique), Togo Presse (adresse « /feed/rss/ » incertaine),
+Abidjan.net, Koaci, Linfodrome, Fraternité Matin et l'AIP (aucun flux public trouvé ; déjà au catalogue `press_outlets.json`).
+Licence : titre, lien et chapeau du flux public, cités avec attribution, jamais le texte des articles.
+Familles : terrorisme et attaques (JNIM, engins explosifs, coupeurs de route), conflit armé (mines), troubles, inondations,
+éboulements, épidémies ; preuves pour les blocs `verification` des chaînes mondiales à mots (violence armée, troubles, inondations,
+épidémies) dans ces trois pays.
+**Tri de la presse** : « Un engin explosif tue deux militaires » et « Deux soldats tués par un engin explosif » prouvent l'acte
+(`veille/acte.py`) ; « saute(nt) sur une mine / un engin » rangé en conflit armé (« mine artisanale » seule, site d'orpaillage, reste
+écartée) ; « coupeurs de route » en attaque, gardé quand ils tuent, attaquent ou enlèvent (« sèment la terreur » reste au Fil) ;
+« non identifiés » n'est plus pris pour une identification de suspects (`press._context`) ; « pluies diluviennes / torrentielles » en
+inondation ; « éboulement » sur un site, dans une mine ou meurtrier en glissement de terrain (« éboulement de popularité » écarté).
+**À vérifier sur le PC** : `python collecte.py --only allafrica_ci` (de même pour les 7 autres flux), puis dans « État des sources »
+que chaque flux répond ; un flux en échec part dans « À réparer ou désactiver ».
+
 ## Couverture pilotée : Mauritanie, Somalie, Syrie (v0.217, séance autonome du 29/12, 12 h 36)
 
 Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays choisis dans la liste notée le

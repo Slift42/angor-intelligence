@@ -4,6 +4,28 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.218 – Sources : couverture pilotée Bénin, Togo, Côte d'Ivoire ; engins explosifs, coupeurs de route et pluies diluviennes mieux lus
+
+**Utilisateur.** 8 nouveaux médias lus directement, en français, pour trois pays du golfe de Guinée qui n'en avaient aucun et que
+gagnent les groupes jihadistes du Sahel : le Bénin (Visages du Bénin, L'Événement Précis, allAfrica Bénin), le Togo (iciLomé,
+Savoir News, allAfrica Togo) et la Côte d'Ivoire (Connectionivoirienne, allAfrica Côte d'Ivoire). Moins d'oublis : un engin explosif
+qui tue (« Un engin explosif tue deux militaires à Matéri », « Deux soldats tués par un engin explosif ») n'est plus refusé faute
+d'acte ; un véhicule qui saute sur une mine, des coupeurs de route qui tuent des commerçants, des « individus armés non identifiés »
+qui tuent un chef de village (« non identifiés » passait pour une arrestation), les pluies diluviennes meurtrières (« Pluies
+diluviennes à Abidjan : 5 morts », et un titre réel de Kinshasa, 115 morts, qui passait à travers) et les éboulements sur les sites
+d'orpaillage deviennent des incidents. Restent hors carte : une « mine artisanale » (site d'orpaillage), des coupeurs de route qui
+« sèment la terreur » sans fait précis, des pluies annoncées, un « éboulement de popularité ».
+
+**Développeur.** `config/sources.json` : 8 entrées `rss` (dont 3 flux RDF de fr.allafrica.com ; `filter: security`, robots.txt
+respecté par le connecteur). `veille/press.py` : « coupeurs de route » dans `attack` ; « saute(nt) sur une mine / un engin » dans
+`armed_conflict` et `_CONFLICT_EVENT_RE` ; « pluies diluviennes / torrentielles » en `flood` ; « éboulement » ciblé (sur, dans,
+de terrain, meurtrier, fait, à) en `landslide` ; `_context` lit « non identifié(s) » comme « inconnus » (plus d'« arrestation ou
+suites »). `veille/acte.py` : engins explosifs qui tuent, blessent ou explosent, « tués par un engin », « sauter sur une mine »,
+« individus armés non identifiés tuent », « coupeurs de route tuent » prouvent l'acte. Sur les 2 305 titres des jeux de test
+(tests/*.json, fixtures, `gold_tri.csv`, `controle_tri.csv`), un seul change : « RD Congo: au moins 115 morts et 12 disparus après
+des pluies diluviennes à Kinshasa » passe de hors carte à « inondation ». Registre des licences régénéré ;
+`tools/risk_workbook_en.json` : 6 licences traduites. Test : `tests/test_couverture_benin_togo_cote_ivoire_v0218.py`.
+
 ## v0.217 – Sources : couverture pilotée Mauritanie, Somalie, Syrie ; engins piégés, mines et somali mieux lus
 
 **Utilisateur.** 10 nouveaux médias lus directement, pour trois pays peu couverts : la Mauritanie, qui n'en avait aucun

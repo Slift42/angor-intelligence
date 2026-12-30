@@ -97,7 +97,8 @@ CATEGORY_WORDS = {
                  "incendio forestal", "incêndio florestal", "incendio boschivo", "waldbrand", "bosbrand",
                  "pożar lasu", "orman yangını", "лесной пожар", "حريق غابات"],
     "volcano": ["volcan", "volcano", "vulcão", "vulcano", "vulkan", "wulkan", "yanardağ", "вулкан", "بركان", "eruption", "éruption", "erupción"],
-    "landslide": ["landslide", "glissement de terrain", "deslizamiento", "deslizamento", "frana", "erdrutsch",
+    "landslide": ["landslide", "glissement de terrain", "eboulement sur", "eboulement dans", "eboulement de terrain",
+                  "eboulement meurtrier", "eboulements meurtriers", "eboulement fait", "eboulement a ", "deslizamiento", "deslizamento", "frana", "erdrutsch",
                   "osuwisko", "heyelan", "оползень", "انهيار أرضي", "mudslide", "coulée de boue", "avalanche"],
     "extreme_temp": ["heatwave", "heat wave", "canicule", "ola de calor", "onda de calor", "ondata di calore",
                      "hitzewelle", "fala upałów", "sıcak hava dalgası", "жара", "موجة حر", "cold wave", "vague de froid"],
@@ -323,7 +324,10 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                            "asesinaron a", "ejecutan a", "ejecutaron a", "acribillan a", "acribillaron a",
                            # v0.217 : Mauritanie et Sahel (« des orpailleurs tués par des hommes armés ») ; somali
                            # (« lagu dilay » : tué, « la toogtay » : abattu, « miino » : mine)
-                           "hommes armes", "individus armes", "lagu dilay", "la dilay", "la toogtay", "miino"],
+                           "hommes armes", "individus armes", "lagu dilay", "la dilay", "la toogtay", "miino",
+                           # v0.218 : Bénin, Togo, Côte d'Ivoire (« Des coupeurs de route tuent deux commerçants sur l'axe
+                           # Kandi-Banikoara ») : brigands des grands axes du nord, l'acte est vérifié par acte.py
+                           "coupeurs de route"],
                 # v0.188 : Soudan du Sud (« SSPDF, SPLA-IO clash in Upper Nile » : « clash » seul reste trop ambigu),
                 # Tchad (« Conflit agriculteurs-éleveurs : 12 morts »)
                 "armed_conflict": ["spla-io", "splm-io", "sspdf", "white army", "nas fighters", "nas forces",
@@ -357,7 +361,12 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                                    "مخلفات حرب", "sectarian killing", "sectarian killings", "sectarian violence",
                                    "sectarian clashes", "sectarian attack", "clans clash", "bedouin clans",
                                    "bedouin tribes", "bedouin fighters", "druze fighters", "druze gunmen",
-                                   "clan militia", "clan militias", "clan fighting", "armed factions"],
+                                   "clan militia", "clan militias", "clan fighting", "armed factions",
+                                   # v0.218 : nord du Bénin et du Togo, parcs W et Pendjari (« Des soldats sautent sur une
+                                   # mine artisanale à Tanguiéta », « Un véhicule saute sur une mine ») ; « mine
+                                   # artisanale » seule est aussi un site d'orpaillage : non retenue
+                                   "saute sur une mine", "saute sur un engin", "sautent sur une mine",
+                                   "sautent sur un engin", "sauter sur une mine"],
                 # v0.189 : mutineries de prison en espagnol (« Amotinamiento en la cárcel de Turi » ; « motín » seul reste
                 # ambigu : « motín en el vestuario ») ; blocages de routes des grèves nationales
                 "unrest": ["riots", "rioting", "rioters", "motin carcelario", "motines carcelarios", "motin en la carcel",
@@ -371,7 +380,9 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                           # v0.187 : Mexique, découvertes de corps (« Hallan fosa clandestina con 15 cuerpos »)
                           "fosa clandestina", "fosas clandestinas", "crematorio clandestino", "cuerpos desmembrados"],
                 # v0.216 : Jordanie (« سيول جارفة في البتراء ») ; « سيول » seul trouverait « سيولة » (liquidités)
-                "flood": ["crues", "سيول جارفة", "السيول الجارفة", "سيول جارفه"], "diplomatic": ["wahlen"],
+                "flood": ["crues", "سيول جارفة", "السيول الجارفة", "سيول جارفه",
+                          # v0.218 : Abidjan, Cotonou, Lomé (« Pluies diluviennes à Abidjan : 5 morts »)
+                          "pluies diluviennes", "pluie diluvienne", "pluies torrentielles", "pluie torrentielle"], "diplomatic": ["wahlen"],
                 # v0.186 : Nigeria (« ISWAP fighters overrun military base ») ; Pakistan (« Fitna al-Khawarij »,
                 # nom officiel du TTP depuis 2024)
                 "terrorism": ["iswap", "islamic state west africa", "fitna al-khawarij", "khawarij"],
@@ -847,7 +858,10 @@ _CONFLICT_EVENT_RE = _word_re(["airstrike", "airstrikes", "air strike", "air str
                                # v0.217 : somali (« Dagaal culus oo ka dhacay Galmudug » : de violents combats ;
                                # « dagaal » seul veut aussi dire « guerre » ou « lutte » et reste écarté)
                                "dagaal culus", "dagaal ka dhacay", "dagaal ku dhexmaray", "dagaallo culus",
-                               "dagaal ka socda", "duqeyn", "weerar", "qarax"])   # v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
+                               "dagaal ka socda", "duqeyn", "weerar", "qarax",
+                               # v0.218 : nord du Bénin et du Togo (« Des soldats sautent sur une mine artisanale »)
+                               "saute sur une mine", "saute sur un engin", "sautent sur une mine",
+                               "sautent sur un engin"])   # v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
 _LOCAL_POLITICS_RE = _word_re(["municipal", "municipales", "maire", "mayor", "alcalde", "conseil municipal", "city council",
                                "mla", "state assembly", "assembly election", "election petition", "la justice annule",
                                "high court", "supreme court", "cour supreme", "cour d'appel"])
@@ -1097,7 +1111,8 @@ def _context(title, cat):
         return "signal politique"
     if aftermath(title):
         return "suites d'un fait connu"
-    t = norm(title)
+    # v0.218 : « des individus armés non identifiés tuent… » : les auteurs sont inconnus, ce n'est pas une identification
+    t = re.sub(r"\bnon[ -]identifie(?:e|s|es)?\b", "inconnus", norm(title))
     if _PLANNED_CUT_RE.search(t):
         return "travaux programmés"
     if _SPECULATION_RE.search(t):
