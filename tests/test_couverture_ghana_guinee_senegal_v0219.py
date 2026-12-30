@@ -1,5 +1,5 @@
 """Séance autonome du 30 décembre 2026, 12 h 36 (v0.219) : couverture pilotée Ghana, Guinée et Sénégal (aucun flux direct le
-30/12). 11 flux RSS directs (dont 4 flux RDF d'allAfrica) ; le tri de la presse lit les conflits de chefferie du Ghana, les
+30/12). 11 flux RSS directs (dont 3 flux RDF d'allAfrica) ; le tri de la presse lit les conflits de chefferie du Ghana, les
 conflits domaniaux meurtriers de Guinée, les accrochages de Casamance (MFDC), les vols à main armée qui tuent, les fièvres de la
 vallée du Rift, jaune et hémorragiques, et range en « troubles » un manifestant tué par balle (écarté jusque-là comme fait
 divers) ; un conflit domanial au tribunal, un « accrochage verbal », la « fièvre acheteuse » ou des voleurs condamnés restent

@@ -17,7 +17,7 @@ vives : un jeune tué par balle à Hamdallaye ») n'est plus écarté comme fait
 carte : un conflit domanial au tribunal, un « accrochage verbal », le chef du MFDC qui appelle au dialogue, des voleurs condamnés,
 la « fièvre acheteuse », une campagne de vaccination, et (sans famille dans le tri) les chavirements de pirogues de migrants.
 
-**Développeur.** `config/sources.json` : 11 entrées `rss` (dont 4 flux RDF d'allAfrica ; `filter: security`, robots.txt
+**Développeur.** `config/sources.json` : 11 entrées `rss` (dont 3 flux RDF d'allAfrica ; `filter: security`, robots.txt
 respecté par le connecteur). `veille/press.py` : « armed robbers » dans `attack` ; chefferies, Bawku, conflits domaniaux,
 affrontements intercommunautaires, MFDC et « accrochage(s) entre l'armée » dans `armed_conflict` ; « accrochage(s) entre / avec »
 dans `_CONFLICT_EVENT_RE` ; fièvres de la vallée du Rift, jaune et hémorragiques dans `health` ; `classify` : un titre « attaque »
