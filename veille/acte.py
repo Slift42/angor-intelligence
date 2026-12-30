@@ -36,7 +36,10 @@ _ACT = _rx(
     r"(?:tribal|clan) (?:disputes?|feuds?|conflicts?) (?:erupt\w*|turn\w* deadly|leaves? \w+ (?:dead|killed|injured))|"
     # v0.217 : Syrie, Somalie (« Roadside bomb kills three soldiers », « Landmine explosion kills shepherd », « Remnants of
     # war explode, killing two children », « Clan militias clash in Galmudug »)
-    r"(?:roadside|car|truck|vehicle-borne) bombs?|(?:land ?)?mines? (?:explo\w+|blast\w*|kill\w*|wound\w*|injur\w*)|"
+    r"(?:roadside|car|truck|vehicle-borne) bombs?|"
+    # v0.219 : Ghana (« Armed robbers kill bus driver on Kintampo highway »)
+    r"armed robbers (?:\w+ ){0,2}(?:kill\w*|attack\w*|shoot\w*|shot|rob\w*|storm\w*|abduct\w*)|"
+    r"(?:land ?)?mines? (?:explo\w+|blast\w*|kill\w*|wound\w*|injur\w*)|"
     r"(?:landmine|ordnance|uxo|remnants? of war|war remnants?)s? (?:\w+ ){0,2}(?:explo\w+|blasts?|kill\w*|wound\w*|injur\w*)|"
     r"explod\w+,? (?:killing|wounding|injuring)|sectarian (?:killings?|attacks?|clashes)|"
     r"attack(?:s|ed|ing|ers?)?|ambush\w*|assassinat\w*|assault(?:s|ed)?|storm(?:s|ed) (?:a|the)|raid(?:s|ed|ing)?|shoot(?:s|ing|ings|out)?|shot(?: dead| and (?:killed|wounded|injured))?|gunfire|gunfight|"
@@ -65,7 +68,10 @@ _ACT = _rx(
     r"(?:tués?|blessés?|tuées?|blessées?) (?:par|dans l'explosion d') (?:un |une |des )?(?:engins?|mines?|bombes?)|"
     r"saut(?:e|ent|é|és|er) sur (?:une |un |des )?(?:mines?|engins?)|"
     r"(?:individus|hommes) armés (?:non identifiés |inconnus )?(?:ont )?(?:tu|attaqu|enlev|tir|abatt)\w*|"
-    r"coupeurs de route (?:ont )?(?:tu|attaqu|abatt|dépouill|enlev|bless)\w*)",
+    r"coupeurs de route (?:ont )?(?:tu|attaqu|abatt|dépouill|enlev|bless)\w*|"
+    # v0.219 : Guinée, Sénégal (« Conflit domanial à Kouroussa : deux morts », « Accrochage entre l'armée et le MFDC ») ;
+    # un conflit domanial sans victime (« le conflit domanial devant le tribunal ») reste à prouver
+    r"conflits? (?:domani\w+|fonciers?) .{0,40}(?:morts?|tué\w*|bless\w+)|accrochages? (?:entre|avec))",
     # espagnol, portugais, italien
     r"\b(?:nuevos ataques|combates? (?:contra|entre|en)|ataques? (?:armados?|israel\w+|rus[oa]s?|a\b|d[aeo]s?|con|contra|en|deja\w*|nocturno|de|mat\w*|desata)|(?:deja|tras un|en un|em um|num|ao|do) ataque|atac(?:an|aron|ó|a|ada|ado|aram|ou)|atentados?|emboscadas?|tirote(?:o|os|io|ios|an|ado|ados)|balaceras?|bale(?:an|ado|ada|ados|ó)|balead[oa]s?|"
     r"a balazos|asesin(?:an|ado|ada|ados|aron|ó|ato|atos)|matan a|masacres?|secuestr(?:o|os|an|ado|ada|ados|aron|ó)|sequestr(?:o|os|ado|ada|am|aram)|enfrentamientos? (?:entre|en|con|armad)|bombarde(?:o|os|an|aron|ó|io|ios)|"
