@@ -57,7 +57,15 @@ _ACT = _rx(
     r"(?:mine|engin non explosé|restes explosifs)\w* (?:a |ont )?(?:explos\w+|tu\w+|bless\w+|fait)|"
     # v0.217 : Mauritanie, Sahel (« des orpailleurs tués par des hommes armés »)
     r"tué(?:e|s|es)? par des (?:hommes|individus) armés|"
-    r"hommes armés (?:ont )?(?:tu|attaqu|enlev|tir)\w*)",   # v0.215 : Smara, Mahbès (Sahara occidental)
+    r"hommes armés (?:ont )?(?:tu|attaqu|enlev|tir)\w*|"   # v0.215 : Smara, Mahbès (Sahara occidental)
+    # v0.218 : Bénin, Togo, Côte d'Ivoire (« Un engin explosif tue deux militaires à Matéri », « Deux soldats tués par un
+    # engin explosif », « Des soldats sautent sur une mine artisanale », « des individus armés non identifiés tuent… »,
+    # « Des coupeurs de route tuent deux commerçants ») ; « des coupeurs de route sèment la terreur » reste à prouver
+    r"engins? explosifs? (?:improvisés? )?(?:a |ont )?(?:explos\w+|tu\w*|bless\w+|fait|frapp\w+|touch\w+)|"
+    r"(?:tués?|blessés?|tuées?|blessées?) (?:par|dans l'explosion d') (?:un |une |des )?(?:engins?|mines?|bombes?)|"
+    r"saut(?:e|ent|é|és|er) sur (?:une |un |des )?(?:mines?|engins?)|"
+    r"(?:individus|hommes) armés (?:non identifiés |inconnus )?(?:ont )?(?:tu|attaqu|enlev|tir|abatt)\w*|"
+    r"coupeurs de route (?:ont )?(?:tu|attaqu|abatt|dépouill|enlev|bless)\w*)",
     # espagnol, portugais, italien
     r"\b(?:nuevos ataques|combates? (?:contra|entre|en)|ataques? (?:armados?|israel\w+|rus[oa]s?|a\b|d[aeo]s?|con|contra|en|deja\w*|nocturno|de|mat\w*|desata)|(?:deja|tras un|en un|em um|num|ao|do) ataque|atac(?:an|aron|ó|a|ada|ado|aram|ou)|atentados?|emboscadas?|tirote(?:o|os|io|ios|an|ado|ados)|balaceras?|bale(?:an|ado|ada|ados|ó)|balead[oa]s?|"
     r"a balazos|asesin(?:an|ado|ada|ados|aron|ó|ato|atos)|matan a|masacres?|secuestr(?:o|os|an|ado|ada|ados|aron|ó)|sequestr(?:o|os|ado|ada|am|aram)|enfrentamientos? (?:entre|en|con|armad)|bombarde(?:o|os|an|aron|ó|io|ios)|"
