@@ -4,6 +4,24 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.220 – Sources : couverture pilotée Burundi, Rwanda, Madagascar ; dahalo, Imbonerakure et pluies meurtrières mieux lus
+
+**Utilisateur.** 11 nouveaux médias lus directement, pour trois pays d'Afrique de l'Est et de l'océan Indien qui n'en avaient
+aucun : le Burundi (IWACU English News, Radio Isanganiro, allAfrica Burundi), le Rwanda (Taarifa Rwanda, Rwanda Today, allAfrica
+Rwanda, en anglais) et Madagascar (L'Express de Madagascar, Midi Madagasikara, NewsMada, Madagascar Tribune, allAfrica Madagascar,
+en français). Moins d'oublis : les attaques des dahalo, voleurs de zébus de Madagascar (« Deux dahalo tués lors d'un accrochage
+avec les gendarmes » passait à travers), les violences des Imbonerakure au Burundi (« Imbonerakure attack villagers in Mugina,
+three dead »), les pluies meurtrières en anglais (« Heavy rains kill 14, destroy houses in Western Province » passait à travers)
+et les feux de brousse deviennent des incidents. Restent hors carte : un procès de dahalo, un rassemblement des Imbonerakure, de
+fortes pluies annoncées, et (comme ailleurs) une attaque qui fait un seul mort.
+
+**Développeur.** `config/sources.json` : 11 entrées `rss` (dont 3 flux RDF d'allAfrica, le flux Atom de Blogger de L'Express de
+Madagascar et le flux SPIP de Madagascar Tribune ; `filter: security`, robots.txt respecté par le connecteur). `veille/press.py` :
+« dahalo » et « imbonerakure » dans `attack` ; « heavy rains kill(ed) », « torrential rain(s) » dans `flood` ; « feux de brousse »
+dans `wildfire`. `veille/acte.py` inchangé (les verbes d'acte existants suffisent). Sur les 2 224 titres distincts des jeux de test
+(tests/*.json, fixtures, `gold_tri.csv`, `controle_tri.csv`), aucun ne change. Registre des licences régénéré ;
+`tools/risk_workbook_en.json` : 8 licences traduites. Test : `tests/test_couverture_burundi_rwanda_madagascar_v0220.py`.
+
 ## v0.219 – Sources : couverture pilotée Ghana, Guinée, Sénégal ; chefferies, Casamance, conflits domaniaux et manifestants tués mieux lus
 
 **Utilisateur.** 11 nouveaux médias lus directement, pour trois pays d'Afrique de l'Ouest qui n'en avaient aucun : le Ghana
