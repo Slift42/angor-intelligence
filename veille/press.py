@@ -335,7 +335,15 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                            # dahalo », « Deux dahalo tués lors d'un accrochage avec les gendarmes ») ; Burundi (ligue des
                            # jeunes du parti au pouvoir : « Des Imbonerakure attaquent des habitants ») ; un procès ou un
                            # rassemblement reste hors carte, et l'acte est vérifié par acte.py
-                           "dahalo", "imbonerakure"],
+                           "dahalo", "imbonerakure",
+                           # v0.221 : Brésil (« Facção criminosa ataca ônibus em Natal », « Chacina em Fortaleza : seis
+                           # pessoas são mortas a tiros », « Operação policial no Complexo da Maré deixa oito mortos ») ;
+                           # Angola (« Marginais assassinam três pessoas no Cazenga ») ; Afrique du Sud (attaques de
+                           # fourgons blindés : « Cash-in-transit heist: guards shot dead ») ; un seul mort reste un fait
+                           # divers, et l'acte est vérifié par acte.py
+                           "faccao criminosa", "faccoes criminosas", "chacina", "chacinas", "mortos a tiros",
+                           "mortas a tiros", "assassinam", "assassinaram", "operacao policial deixa",
+                           "operacao policial termina com", "megaoperacao", "cash-in-transit", "cit heist", "cit robbery"],
                 # v0.188 : Soudan du Sud (« SSPDF, SPLA-IO clash in Upper Nile » : « clash » seul reste trop ambigu),
                 # Tchad (« Conflit agriculteurs-éleveurs : 12 morts »)
                 "armed_conflict": ["spla-io", "splm-io", "sspdf", "white army", "nas fighters", "nas forces",
@@ -392,7 +400,9 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                            "bloquean vias", "bloquea vias", "bloqueos de vias",
                            # v0.191 : Bolivie (heurts avec la police, « cachorros de dinamita » des mineurs en marche)
                            "se enfrentan con policias", "se enfrentan a policias", "se enfrentan con la policia",
-                           "se enfrentan a la policia", "cachorros de dinamita"], "cyber": ["hacked", "hackers", "hacking"],
+                           "se enfrentan a la policia", "cachorros de dinamita",
+                           # v0.221 : Afrique du Sud (« Xenophobic violence: foreign-owned shops looted in Durban »)
+                           "xenophobic violence", "xenophobic attacks", "xenophobic attack"], "cyber": ["hacked", "hackers", "hacking"],
                 "crime": ["gangs", "mordes", "raububerfall",
                           # v0.187 : Mexique, découvertes de corps (« Hallan fosa clandestina con 15 cuerpos »)
                           "fosa clandestina", "fosas clandestinas", "crematorio clandestino", "cuerpos desmembrados"],
@@ -403,7 +413,17 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                           # v0.220 : Rwanda, Burundi (« Heavy rains kill 14 in Western Province » passait à travers) ;
                           # « heavy rain » seule reste une prévision ou une gêne
                           "heavy rains kill", "heavy rain kills", "heavy rains killed", "heavy rain killed",
-                          "torrential rains", "torrential rain"], "diplomatic": ["wahlen"],
+                          "torrential rains", "torrential rain",
+                          # v0.221 : Brésil et Angola (« Chuvas deixam 12 mortos em Pernambuco », « Temporal deixa cinco
+                          # mortos », « Enchente atinge 20 municípios ; 3 mortos ») ; « heavy rains leave 12 dead » ;
+                          # « chuvas » seules restent hors carte (prévisions), le bilan est exigé par is_event
+                          "chuvas deixam", "chuva deixa", "chuvas provocam", "chuva provoca", "chuvas matam",
+                          "chuva mata", "temporal deixa", "temporais deixam", "alagamentos deixam",
+                          # « enchente » seule trouverait « enchente de turistas » (affluence) : formes avec verbe ou lieu
+                          "enchente atinge", "enchentes atingem", "enchente deixa", "enchentes deixam", "enchente mata",
+                          "enchentes matam", "enchente no", "enchente na", "enchente em", "enchentes no", "enchentes na",
+                          "enchentes em",
+                          "heavy rains leave", "heavy rain leaves"], "diplomatic": ["wahlen"],
                 # v0.186 : Nigeria (« ISWAP fighters overrun military base ») ; Pakistan (« Fitna al-Khawarij »,
                 # nom officiel du TTP depuis 2024)
                 "terrorism": ["iswap", "islamic state west africa", "fitna al-khawarij", "khawarij"],
