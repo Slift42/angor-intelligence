@@ -76,7 +76,14 @@ _ACT = _rx(
     r"\b(?:nuevos ataques|combates? (?:contra|entre|en)|ataques? (?:armados?|israel\w+|rus[oa]s?|a\b|d[aeo]s?|con|contra|en|deja\w*|nocturno|de|mat\w*|desata)|(?:deja|tras un|en un|em um|num|ao|do) ataque|atac(?:an|aron|ó|a|ada|ado|aram|ou)|atentados?|emboscadas?|tirote(?:o|os|io|ios|an|ado|ados)|balaceras?|bale(?:an|ado|ada|ados|ó)|balead[oa]s?|"
     r"a balazos|asesin(?:an|ado|ada|ados|aron|ó|ato|atos)|matan a|masacres?|secuestr(?:o|os|an|ado|ada|ados|aron|ó)|sequestr(?:o|os|ado|ada|am|aram)|enfrentamientos? (?:entre|en|con|armad)|bombarde(?:o|os|an|aron|ó|io|ios)|"
     r"explosi(?:vos?|ones?|ón) .{0,30}(?:contra|deja|hiere|mata)|con (?:drones|explosivos|granadas?)|granada (?:contra|estaci)|insurgentes (?:matam|raptam|atacam)|ataques? (?:terroristas?)|facadas|esfaque\w+|decapitad\w+|"
-    r"attacc(?:o|hi|ato|ano) (?:a|al|in|nel|contro|di|dell|israel|armat)\w*|sparatoria|sparato|colpit[oi]|accoltell\w+|bombardament[oi])\b",
+    r"attacc(?:o|hi|ato|ano) (?:a|al|in|nel|contro|di|dell|israel|armat)\w*|sparatoria|sparato|colpit[oi]|accoltell\w+|bombardament[oi]|"
+    # v0.221 : Brésil, Angola (« seis pessoas são mortas a tiros », « Marginais assassinam três pessoas », « ataque que
+    # matou militares », « Comando Vermelho e milícia entram em confronto », « Facção ataca ônibus e incendeia veículos »)
+    r"mort[oa]s? a tiros|assassin(?:am|aram|ou|ad[oa]s?)|mat(?:ou|aram|am)|entram em confronto|confrontos? (?:entre|com)|"
+    r"incendei(?:a|am|aram|ou)|opera(?:ção|cao) policia(?:l|is) .{0,50}(?:deixa|termina com) .{0,25}mort\w+|"
+    # v0.221 : Afrique du Sud (« Cash-in-transit robbery leaves three dead in Boksburg »)
+    r"cash-in-transit (?:heist|robbery|attack)s? .{0,30}(?:leaves?|kill\w*|dead|shot)|"
+    r"explos(?:ão|ões|ao|oes) .{0,30}(?:mata|matou|deixa|fere|feriu))\b",
     # allemand, néerlandais, scandinave, roumain, serbo-croate, albanais, turc, grec
     r"\b(?:angriff\w*|anschlag\w*|angegriffen|schüsse|schießerei|erschossen|messerangriff\w*|geiselnahme\w*|entführ\w+|beschuss|luftangriff\w*|aanval\w*|aanslag\w*|neergeschoten|skottlossning\w*|skjuten|attentat\w*|angrepp\w*|"
     r"bombardament\w*|atac(?:ul|uri|urile|at) |împușcat\w*|răpit\w*|napad(?:a|i|ima|nut\w*)? |pucnjav\w*|përplasje|sulm\w*|silahlı (?:saldırı\w*|kavga\w*|çatışma\w*)|saldırı(?:da|sında|ya|s[ıi])?\b|çatışma\w*|bıçakl\w+)",

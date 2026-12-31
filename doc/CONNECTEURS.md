@@ -322,6 +322,55 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Afrique du Sud, Brésil, Angola (v0.221, séance autonome du 31/12, 12 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays pris dans la liste notée par la
+séance du 31/12 (2 h 36) (Angola, Brésil), complétée par l'**Afrique du Sud**, vérifiés par le décompte des flux directs de
+`config/sources.json` (aucun flux direct actif : News24 est désactivé depuis le 27/09). Trois pays à forte criminalité violente
+où travaillent beaucoup de clients : **Afrique du Sud** (fusillades de tavernes, violences des taxis et des gangs du Cap,
+attaques de fourgons blindés, violences xénophobes, délestages d'Eskom), **Brésil** (opérations policières meurtrières,
+chacinas, factions PCC et Comando Vermelho, frontière du Paraguay, pluies et glissements de terrain, feux du Pantanal) et
+**Angola** (manifestations contre la vie chère, séparatistes du FLEC à Cabinda, criminalité de Luanda, choléra). 11 flux
+ajoutés au connecteur générique `rss` (robots.txt toujours respecté, `filter: security`, `max_items: 40`, le pays cité dans le
+titre l'emporte). Aucun n'a pu être ouvert depuis la séance (accès web restreint) ; Agência Brasil a été vu en service chez
+Feeder le 27/12.
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `timeslive_za` | ZA | `www.timeslive.co.za/arc/outboundfeeds/rss/category/news/` | B | adresse publiée par l'éditeur (page « RSS feeds ») |
+| `dailymaverick_za` | ZA | `www.dailymaverick.co.za/dmrss/` | B | adresse répertoriée par Feedspot |
+| `mailguardian_za` | ZA | `mg.co.za/feed/` | B | adresse répertoriée par Feedspot |
+| `citizen_za` | ZA | `www.citizen.co.za/feed/` | C | adresse répertoriée par Feedspot |
+| `agenciabrasil_br` | BR | `agenciabrasil.ebc.com.br/feed/ultimasnoticias/feed.xml` (portugais) | B | vu en service chez Feeder (27/12) |
+| `poder360_br` | BR | `www.poder360.com.br/feed/` (portugais) | C | adresse répertoriée par Feedspot |
+| `campograndenews_br` | BR | `www.campograndenews.com.br/rss/rss.xml` (portugais) | C | adresse répertoriée par Feedspot |
+| `opais_ao` | AO | `www.opais.ao/feed/` (portugais) | C | adresse répertoriée par Feedspot (site aussi sous `opais.co.ao`) |
+| `correiokianda_ao` | AO | `correiokianda.info/feed/` (portugais) | C | adresse répertoriée par Feedspot |
+| `folha8_ao` | AO | `jornalf8.net/feed/` (portugais) | C | adresse répertoriée par Feedspot |
+| `allafrica_ao` | AO | `allafrica.com/tools/headlines/rdf/angola/headlines.rdf` (RDF, anglais) | C | modèle d'adresse documenté par allAfrica |
+
+Cotations : B pour TimesLIVE, Daily Maverick et Mail & Guardian (grands titres sud-africains, rédactions d'enquête) et pour
+Agência Brasil (agence publique de l'EBC) ; C pour les autres (sites généralistes ou régionaux ; Folha 8 a un ton engagé contre
+le pouvoir, la presse angolaise proche du gouvernement doit aussi être recoupée ; allAfrica est un relais : le recoupement doit
+compter l'éditeur d'origine). **Conditions d'Agência Brasil** (gov.br, « Acessar notícias em tempo real gratuitamente ») :
+reprise gratuite avec crédit « Agência Brasil », sauf les textes d'agences partenaires marqués « proibida a reprodução » ; on
+ne reprend que titre, chapeau et lien. **Conditions d'allAfrica** : flux gratuits, crédit et lien exigés (voir la section v0.218).
+Écartés ou reportés : News24 (déjà présent, désactivé : 403), MercoPress Brésil (doublon du flux MercoPress général), g1, Folha
+de S.Paulo, Estadão, Novo Jornal, Expansão, eNCA (pas de flux public : Feeder ou Feedspot les fabriquent à partir de la page),
+SowetanLIVE (adresse ancienne, hors du système Arc de l'éditeur), Club-K (adresse de composant Joomla incertaine).
+Licence : titre, lien et chapeau du flux public, cités avec attribution, jamais le texte des articles.
+Familles : attaques et criminalité violente (fusillades, chacinas, fourgons blindés, factions), conflit armé (FLEC à Cabinda),
+troubles (manifestations, violences xénophobes), inondations, glissements de terrain, feux de forêt, épidémies (dengue,
+choléra), infrastructures (délestages) ; preuves pour les blocs `verification` des chaînes mondiales à mots (violence armée,
+troubles, inondations, épidémies, coupures d'électricité) dans ces trois pays.
+**Tri de la presse** : voir CHANGELOG v0.221. Reste à décider : les vagues d'incendies de bus sans victime par les factions
+(« Facção criminosa incendeia ônibus em Natal », comme « Extorsionadores queman bus » en espagnol, reste hors carte) et les
+explosions d'un dépôt d'armes en portugais (« Explosão em paiol mata três » reste hors carte alors que l'anglais passe).
+Sur les 1 864 titres distincts des jeux de test, aucun ne change. Test :
+`tests/test_couverture_afrique_du_sud_bresil_angola_v0221.py`. **À vérifier sur le PC** : `python collecte.py --only rss`, puis
+« État des sources » (les 11 identifiants ci-dessus, surtout `opais_ao`, `campograndenews_br` et `allafrica_ao`) et le Fil filtré
+sur l'Afrique du Sud, le Brésil et l'Angola.
+
 ## Couverture pilotée : Burundi, Rwanda, Madagascar (v0.220, séance autonome du 31/12, 2 h 36)
 
 Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance (adresse angor.fr non ouverte). Pays pris

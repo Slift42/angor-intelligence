@@ -4,6 +4,29 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.221 – Sources : couverture pilotée Afrique du Sud, Brésil, Angola ; pluies meurtrières, chacinas et fourgons blindés mieux lus
+
+**Utilisateur.** 11 nouveaux médias lus directement, pour trois pays qui n'en avaient aucun d'actif : l'Afrique du Sud
+(TimesLIVE, Daily Maverick, Mail & Guardian, The Citizen), le Brésil (Agência Brasil, Poder360, Campo Grande News, en portugais)
+et l'Angola (O País, Correio da Kianda, Folha 8 en portugais, allAfrica Angola en anglais). Moins d'oublis en portugais : les
+pluies meurtrières (« Chuvas deixam 12 mortos em Pernambuco », « Temporal deixa cinco mortos », « Chuvas provocam 7 mortos em
+Benguela » passaient à travers), les chacinas (« seis pessoas são mortas a tiros »), les opérations policières meurtrières
+(« Operação policial deixa oito mortos »), les assassinats en série (« Marginais assassinam três pessoas no Cazenga »), les
+affrontements de factions (« Comando Vermelho e milícia entram em confronto ») et les attaques revendiquées (« ataque que matou
+militares », Cabinda) ; en Afrique du Sud, les attaques de fourgons blindés (« Cash-in-transit robbery leaves three dead ») et les
+violences xénophobes deviennent des incidents. Restent hors carte : une affluence (« enchente de turistas »), des pluies
+annoncées, un plan du gouvernement contre une faction, des arrestations, et (comme ailleurs) un seul mort.
+
+**Développeur.** `config/sources.json` : 11 entrées `rss` (dont le flux Arc de TimesLIVE publié par l'éditeur et un flux RDF
+d'allAfrica ; `filter: security`, robots.txt respecté par le connecteur). `veille/press.py` : « faccao criminosa », « chacina »,
+« mortos/mortas a tiros », « assassinam », « operacao policial deixa », « cash-in-transit » dans `attack` ; « chuvas deixam »,
+« temporal deixa », « enchente atinge/deixa/em… » (jamais « enchente » seule), « heavy rains leave » dans `flood` ;
+« xenophobic violence/attacks » dans `unrest`. `veille/acte.py` : verbes d'acte portugais (« mortos a tiros », « assassinam »,
+« matou », « entram em confronto », « incendeia », opération de police avec bilan, explosion qui tue) et « cash-in-transit …
+leaves/killed/shot ». Sur les 1 864 titres distincts des jeux de test (champs `title` de tests/, `gold_tri.csv`,
+`controle_tri.csv`), aucun ne change. Registre des licences régénéré ; `tools/risk_workbook_en.json` : 9 licences traduites.
+Test : `tests/test_couverture_afrique_du_sud_bresil_angola_v0221.py`.
+
 ## v0.220 – Sources : couverture pilotée Burundi, Rwanda, Madagascar ; dahalo, Imbonerakure et pluies meurtrières mieux lus
 
 **Utilisateur.** 11 nouveaux médias lus directement, pour trois pays d'Afrique de l'Est et de l'océan Indien qui n'en avaient
