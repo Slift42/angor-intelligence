@@ -322,6 +322,49 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Burundi, Rwanda, Madagascar (v0.220, séance autonome du 31/12, 2 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance (adresse angor.fr non ouverte). Pays pris
+en tête de la liste notée par la séance du 30/12 (12 h 36), vérifiés par le décompte des flux directs de `config/sources.json`
+(aucun flux direct pour les trois) : le **Burundi** (violences politiques des Imbonerakure, rebelles de RED-Tabara depuis le
+Sud-Kivu, attaques à la grenade, choléra), le **Rwanda** (frontière de la RDC, pluies meurtrières et glissements de terrain,
+Marburg) et **Madagascar** (attaques des dahalo, voleurs de zébus, cyclones, peste, feux de brousse). 11 flux ajoutés au
+connecteur générique `rss` (robots.txt toujours respecté, `filter: security`, `max_items: 40`, le pays cité dans le titre
+l'emporte). Aucun n'a pu être ouvert depuis la séance (accès web restreint).
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `iwacu_bi` | BI | `www.iwacu-burundi.org/englishnews/feed/` (anglais) | B | adresse répertoriée par Feedspot |
+| `isanganiro_bi` | BI | `isanganiro.org/feed/` (français) | C | adresse répertoriée par Feedspot |
+| `allafrica_bi` | BI | `fr.allafrica.com/tools/headlines/rdf/burundi/headlines.rdf` (RDF) | C | modèle d'adresse documenté par allAfrica |
+| `taarifa_rw` | RW | `taarifa.rw/feed/` (anglais) | C | adresse répertoriée par Feedspot |
+| `rwandatoday_rw` | RW | `rwandatoday.africa/service/rss/rwanda/2464348/feed.rss` (anglais) | C | adresse répertoriée par Feedspot |
+| `allafrica_rw` | RW | `allafrica.com/tools/headlines/rdf/rwanda/headlines.rdf` (RDF) | C | modèle d'adresse documenté par allAfrica |
+| `lexpress_mg` | MG | `www.lexpress.mg/feeds/posts/default` (Atom, Blogger) | B | adresse répertoriée par Feedspot |
+| `midimadagasikara_mg` | MG | `midi-madagasikara.mg/feed/` (français) | C | adresse répertoriée par Feedspot |
+| `newsmada_mg` | MG | `newsmada.com/feed/` (français) | C | adresse répertoriée par Feedspot |
+| `madagascartribune_mg` | MG | `www.madagascar-tribune.com/spip.php?page=backend` (SPIP) | C | adresse répertoriée par Feedspot |
+| `allafrica_mg` | MG | `fr.allafrica.com/tools/headlines/rdf/madagascar/headlines.rdf` (RDF) | C | modèle d'adresse documenté par allAfrica |
+
+Cotations : B pour Iwacu (groupe de presse indépendant de Bujumbura, bloqué au Burundi et rendu accessible par RSF) et pour
+L'Express de Madagascar (grand quotidien d'Antananarivo) ; C pour les autres (sites généralistes ; la presse rwandaise est proche
+des autorités et doit être recoupée ; allAfrica est un relais : le recoupement doit compter l'éditeur d'origine). **Conditions
+d'allAfrica** : flux gratuits, crédit à allAfrica et lien exigés (voir la section v0.218). Écartés ou reportés : Burundi Forum
+(agrégateur), Yaga Burundi (blog collectif), Arib.info, RPA, The New Times, Kigali Today et Umuryango (« Generate RSS » chez
+Feedspot : pas de flux public), The Rwandan (site d'opinion), Imvaho Nshya (kinyarwanda, langue non lue par le tri), Madagate
+(analyse politique), no comment (magazine culturel).
+Licence : titre, lien et chapeau du flux public, cités avec attribution, jamais le texte des articles.
+Familles : attaques (dahalo, Imbonerakure, grenades), conflit armé (RED-Tabara, M23, FDLR), épidémies (choléra, mpox, peste,
+Marburg), inondations, glissements de terrain, cyclones, feux de brousse ; preuves pour les blocs `verification` des chaînes
+mondiales à mots (violence armée, épidémies, inondations, cyclones) dans ces trois pays.
+**Tri de la presse** : « dahalo » et « Imbonerakure » en attaque (l'acte, tuer ou attaquer, est vérifié par `acte.py` ; un procès
+ou un rassemblement reste hors carte, un seul mort reste un fait divers) ; « heavy rains kill(ed) », « torrential rain(s) » en
+inondation (« Heavy rains kill 14 » passait à travers ; « heavy rain expected » reste une prévision) ; « feux de brousse » en feu
+de forêt. Sur les 2 224 titres distincts des jeux de test, aucun ne change. Test :
+`tests/test_couverture_burundi_rwanda_madagascar_v0220.py`.
+**À vérifier sur le PC** : `python collecte.py --only rss`, puis « État des sources » : les 11 identifiants ci-dessus répondent
+(un flux en erreur trois jours de suite est signalé par la veille des sources) ; dans le Fil, filtres Burundi, Rwanda, Madagascar.
+
 ## Couverture pilotée : Ghana, Guinée, Sénégal (v0.219, séance autonome du 30/12, 12 h 36)
 
 Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance (adresse angor.fr non ouverte). Pays pris

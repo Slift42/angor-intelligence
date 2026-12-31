@@ -330,7 +330,12 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                            "coupeurs de route",
                            # v0.219 : Ghana (« Armed robbers kill bus driver on Kintampo highway ») ; « robbers » seul
                            # reste au crime, et l'acte (tuer, attaquer, tirer) est vérifié par acte.py
-                           "armed robbers"],
+                           "armed robbers",
+                           # v0.220 : Madagascar (bandits voleurs de zébus : « Un mort et cinq blessés dans une attaque des
+                           # dahalo », « Deux dahalo tués lors d'un accrochage avec les gendarmes ») ; Burundi (ligue des
+                           # jeunes du parti au pouvoir : « Des Imbonerakure attaquent des habitants ») ; un procès ou un
+                           # rassemblement reste hors carte, et l'acte est vérifié par acte.py
+                           "dahalo", "imbonerakure"],
                 # v0.188 : Soudan du Sud (« SSPDF, SPLA-IO clash in Upper Nile » : « clash » seul reste trop ambigu),
                 # Tchad (« Conflit agriculteurs-éleveurs : 12 morts »)
                 "armed_conflict": ["spla-io", "splm-io", "sspdf", "white army", "nas fighters", "nas forces",
@@ -394,7 +399,11 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                 # v0.216 : Jordanie (« سيول جارفة في البتراء ») ; « سيول » seul trouverait « سيولة » (liquidités)
                 "flood": ["crues", "سيول جارفة", "السيول الجارفة", "سيول جارفه",
                           # v0.218 : Abidjan, Cotonou, Lomé (« Pluies diluviennes à Abidjan : 5 morts »)
-                          "pluies diluviennes", "pluie diluvienne", "pluies torrentielles", "pluie torrentielle"], "diplomatic": ["wahlen"],
+                          "pluies diluviennes", "pluie diluvienne", "pluies torrentielles", "pluie torrentielle",
+                          # v0.220 : Rwanda, Burundi (« Heavy rains kill 14 in Western Province » passait à travers) ;
+                          # « heavy rain » seule reste une prévision ou une gêne
+                          "heavy rains kill", "heavy rain kills", "heavy rains killed", "heavy rain killed",
+                          "torrential rains", "torrential rain"], "diplomatic": ["wahlen"],
                 # v0.186 : Nigeria (« ISWAP fighters overrun military base ») ; Pakistan (« Fitna al-Khawarij »,
                 # nom officiel du TTP depuis 2024)
                 "terrorism": ["iswap", "islamic state west africa", "fitna al-khawarij", "khawarij"],
@@ -403,7 +412,9 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                 "health": ["rift valley fever", "fievre de la vallee du rift", "fievre jaune", "fievre hemorragique",
                            "fievres hemorragiques", "hemorrhagic fever", "haemorrhagic fever"],
                 "wildfire": ["feux de foret", "incendie de vegetation", "incendies de foret", "feu de broussailles",
-                             "brush fire"]}.items():
+                             "brush fire",
+                             # v0.220 : Madagascar (« Feux de brousse : 500 hectares ravagés à Ihorombe »)
+                             "feux de brousse", "feu de brousse"]}.items():
     CATEGORY_WORDS[_c] = CATEGORY_WORDS[_c] + _ws
 _CAT_RE = {c: _word_re(ws) for c, ws in CATEGORY_WORDS.items()}
 _ESC_RE = _word_re(ESCALATE)
