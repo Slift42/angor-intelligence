@@ -315,6 +315,8 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                            "emboscada contra", "emboscan a", "emboscaron a", "en una emboscada", "ambush on",
                            "ambushed by", "ambush kills", "ambush kill", "killed in ambush", "killed in an ambush",
                            "police ambushed", "soldiers ambushed", "officers ambushed", "avasallamiento armado",
+                           # v0.222 : Sud de la Thaïlande (paramilitaires et volontaires de défense pris en embuscade)
+                           "rangers ambushed", "ranger ambushed", "volunteers ambushed", "patrol ambushed",
                            "avasallamiento violento", "avasalladores armados", "shooting incident", "shooting incidents",
                            "வாள்வெட்டு", "வாள் வெட்டு", "துப்பாக்கிச் சூட்டில்", "துப்பாக்கிச்சூட்டில்", "துப்பாக்கிச்சூடு",
                            # v0.214 : Nicaragua (attaques des « colonos armados » contre les communautés miskitos et
@@ -587,6 +589,8 @@ PUBLIC_TARGET_WORDS = [
     "flughafen", "port ", "ferry", "highway", "autoroute", "carretera", "rodovia", "axe ",
     "puente", "puentes", "peaje", "torre electrica", "torres electricas",   # v0.189 : sabotages en Équateur
     "prajurit", "tni", "polri", "brimob", "pos polisi", "polsek", "polres", "gereja", "masjid", "pasar",   # v0.190
+    "ranger", "rangers", "paramilitary", "defence volunteer", "defence volunteers", "defense volunteer",   # v0.222 : Sud thaï
+    "defense volunteers",
     "church", "eglise", "iglesia", "igreja", "kirche", "mosque", "mosquee", "mezquita", "moschee", "synagog", "temple",
     "pagoda", "shrine", "pilgrim", "pelerin", "crowd", "foule", "multitud", "rassemblement", "parade", "defile",
     # cibles institutionnelles, économiques, humanitaires
@@ -665,7 +669,10 @@ SECURITY_TARGET_WORDS = ["security post", "checkpoint", "police", "policier", "g
                          "rally", "meeting", "embassy", "pipeline", "oleoduc", "gazoduc", "rail", "railway", "via ferrea",
                          "voie ferree", "bridge", "pont", "airport", "aeroport", "checkpoint", "office of", "headquarters",
                          "siege",
-                         "pos polisi", "polsek", "polres", "markas", "gereja", "masjid", "pasar", "prajurit"]   # v0.190
+                         "pos polisi", "polsek", "polres", "markas", "gereja", "masjid", "pasar", "prajurit",   # v0.190
+                         # v0.222 : Sud de la Thaïlande, paramilitaires (rangers) et volontaires de défense des villages
+                         "ranger", "rangers", "paramilitary", "defence volunteer", "defence volunteers", "defense volunteer",
+                         "defense volunteers"]
 THREAT_WORDS = ["threat", "threats", "menace", "menaces", "amenaza", "amenazas", "ameaca", "drohung", "tehdit", "угроз",
                 "hoax", "canular", "alerte a la bombe", "bomb threat", "alerta de bomba", "fausse alerte"]
 _GENERIC_ATTACK_RE = _word_re(GENERIC_ATTACK)
@@ -706,7 +713,11 @@ ARMED_GROUP_WORDS += ["gängen", "gängkonflikt", "bandekonflikt", "'yan bindiga
                       # maquis jihadistes d'Algérie et de Tunisie (Jund al-Khilafa, Okba Ibn Nafaa) ; « éléments de
                       # soutien aux groupes terroristes » reste une arrestation, hors carte
                       "polisario", "front polisario", "البوليساريو", "جبهة البوليساريو", "jund al-khilafa",
-                      "jund al khilafa", "okba ibn nafaa", "katibat okba", "عقبة بن نافع", "جند الخلافة"]
+                      "jund al khilafa", "okba ibn nafaa", "katibat okba", "عقبة بن نافع", "جند الخلافة",
+                      # v0.222 : insurrection du Sud de la Thaïlande (BRN) ; enlèvements contre rançon au large de Sabah
+                      # (Abu Sayyaf) ; « BRN » seul reste hors liste (sigle trop court)
+                      "barisan revolusi nasional", "brn insurgents", "brn militants", "brn separatists",
+                      "southern insurgents", "southern insurgency", "abu sayyaf", "kidnap-for-ransom group"]
 _ARMED_GROUP_RE = _word_re(ARMED_GROUP_WORDS)
 _AFTERMATH_RE = _word_re(AFTERMATH_WORDS)
 _THREAT_RE = _word_re(THREAT_WORDS)

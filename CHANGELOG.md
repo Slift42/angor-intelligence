@@ -4,6 +4,30 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.222 – Sources : couverture pilotée Thaïlande, Malaisie, Viêt Nam ; Sud thaïlandais, Abu Sayyaf et crues du Viêt Nam mieux lus
+
+**Utilisateur.** 12 nouveaux médias lus directement, pour trois pays d'Asie du Sud-Est qui n'en avaient aucun : la Thaïlande
+(Bangkok Post, Khaosod English, The Pattaya News), la Malaisie (l'agence nationale BERNAMA, Free Malaysia Today, Malay Mail,
+The Borneo Post pour Sabah et le Sarawak, Utusan Malaysia en malais) et le Viêt Nam (VnExpress International, VnExpress en
+vietnamien, Tuoi Tre News, Việt Nam News). Moins d'oublis : les attaques de l'insurrection du Sud de la Thaïlande contre les
+rangers paramilitaires et les volontaires de défense des villages (« Bomb attack kills two rangers in Narathiwat » était écarté
+comme fait divers ; « Paramilitary rangers ambushed in Yala, three killed » passait à travers), les insurgés du BRN, les
+enlèvements contre rançon d'Abu Sayyaf au large de Sabah, une bombe qui tue (« Bomb kills two soldiers » n'était pas reconnu
+comme un acte), et en vietnamien les pluies et crues meurtrières (« Mưa lũ ở miền Trung làm 12 người chết » passait à travers)
+et les typhons cités par leur nom (« Ba người chết do bão »). Restent hors carte : un derby des Rangers, des gardes forestiers
+(« park rangers ») sans incident, un lâcher de barrage annoncé (« xả lũ »), une flambée des prix (« bão giá »), des pluies
+prévues et (comme ailleurs) un seul mort.
+
+**Développeur.** `config/sources.json` : 12 entrées `rss` (`filter: security`, robots.txt respecté par le connecteur).
+`veille/press.py` : « ranger(s) », « paramilitary », « defence/defense volunteer(s) » dans les cibles de sûreté et les cibles
+publiques ; « rangers/volunteers/patrol ambushed » dans `attack` ; BRN (formes longues seulement : « BRN » seul est trop court),
+« southern insurgents », « Abu Sayyaf », « kidnap-for-ransom group » dans les groupes armés. `veille/langs.py` (vietnamien) :
+« mưa lũ », « lũ lớn », « lũ dữ », « lũ cuốn », « nước lũ » dans `flood` ; « bão đổ bộ », « do bão », « sau bão », « tâm bão »,
+« hoàn lưu bão »… dans `cyclone`. `veille/acte.py` : « bomb(s) … kills » compte comme un acte. Sur les 3 203 chaînes de titres
+des jeux de test (champs `title` et `titre` de tests/, `gold_tri.csv`, `controle_tri.csv`, titres cités dans les tests), aucune
+ne change. Registre des licences régénéré ; `tools/risk_workbook_en.json` : 12 licences traduites. Test :
+`tests/test_couverture_thailande_malaisie_vietnam_v0222.py`.
+
 ## v0.221 – Sources : couverture pilotée Afrique du Sud, Brésil, Angola ; pluies meurtrières, chacinas et fourgons blindés mieux lus
 
 **Utilisateur.** 11 nouveaux médias lus directement, pour trois pays qui n'en avaient aucun d'actif : l'Afrique du Sud
