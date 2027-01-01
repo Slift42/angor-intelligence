@@ -1,0 +1,4565 @@
+{
+"_comment": "570 fiches de presse tirées au sort sur la carte du 01/01/2027, IA arrêtée, relues une par une (titres seuls). garder = 1 : incident à placer sur la carte. Lots A et B : ont servi à régler veille/sens.py, veille/lieu.py et veille/avis.py ; ce n'est donc pas une mesure à l'aveugle.",
+"fiches": [
+{
+"id": "056456",
+"lot": "A",
+"cat": "extreme_temp",
+"lieu": "San Salvador de Jujuy/AR",
+"titre": "Ola de calor al norte de Argentina deja al menos 37 muertos durante la semana de Navidad",
+"garder": 1
+},
+{
+"id": "41443e",
+"lot": "A",
+"cat": "attack",
+"lieu": "Chabahar/IR",
+"titre": "سرنوشت ابهام آمیز 4 کودک دبستانی ربوده شده در چابهار / ربایندگان هیچ تماسی نگرفته اند + فیلم صحنه گروگانگیری در مسیر مدرسه",
+"garder": 1
+},
+{
+"id": "f1c74f",
+"lot": "A",
+"cat": "attack",
+"lieu": "Pune/IN",
+"titre": "ירי ברחוב דפנה בחיפה: בן 25 פונה לרמב\"ם במצב קשה ולא יציב",
+"garder": 1
+},
+{
+"id": "5a4955",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "El Menia/DZ",
+"titre": "حصيلة أولية.. قتيلان و12 جريحا إثر انقلاب حافلة بالمنيعة",
+"garder": 1
+},
+{
+"id": "c6f485",
+"lot": "A",
+"cat": "crime",
+"lieu": "North Little Rock/US",
+"titre": "Six people injured in North Little Rock apartment complex shooting on Christmas",
+"garder": 1
+},
+{
+"id": "645437",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Florida/US",
+"titre": "Trump Hosts Latin American Leaders in Florida a Day After Cuba Strike",
+"garder": 0
+},
+{
+"id": "8fbd55",
+"lot": "A",
+"cat": "earthquake",
+"lieu": "Bengkulu/ID",
+"titre": "Gempa Berkekuatan 5,2 Magnitudo Guncang Wilayah Seluma, Bengkulu",
+"garder": 1
+},
+{
+"id": "1aa426",
+"lot": "A",
+"cat": "crime",
+"lieu": "Pakan/MY",
+"titre": "Police probe shootings at two business premises in Pakan",
+"garder": 1
+},
+{
+"id": "7fef6b",
+"lot": "A",
+"cat": "storm",
+"lieu": "Montréal/CA",
+"titre": "Tempête hivernale: interruption de service du REM entre les stations Bois-Franc et Canora",
+"garder": 1
+},
+{
+"id": "609179",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Rēzekne/LV",
+"titre": "ВИДЕО: программа «Местный вопрос». В Резекне, несмотря на протесты, закрывают детский сад",
+"garder": 1
+},
+{
+"id": "696aad",
+"lot": "A",
+"cat": "crime",
+"lieu": "Apatzingán/MX",
+"titre": "Reportan enfrentamientos entre grupos antagónicos en Apatzingán; abandonan camioneta baleada",
+"garder": 1
+},
+{
+"id": "51a9f3",
+"lot": "A",
+"cat": "attack",
+"lieu": "Timiaouine/DZ",
+"titre": "Algérie: l'armée tue deux narcotrafiquants présumés près de la frontière malienne",
+"garder": 1
+},
+{
+"id": "7359fc",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Khān Yūnis/PS",
+"titre": "مراسل #الجزيرة: مصاب في غارة من مسيرة إسرائيلية على منطقة مواصي القرارة في خان يونس جنوبي قطاع غزة",
+"garder": 1
+},
+{
+"id": "e35832",
+"lot": "A",
+"cat": "landslide",
+"lieu": "Arequipa/PE",
+"titre": "Arequipa: Suspenden venta de pasajes por derrumbes en vía",
+"garder": 1
+},
+{
+"id": "9241ed",
+"lot": "A",
+"cat": "storm",
+"lieu": "Toli-Toli/ID",
+"titre": "Ribut-ribut di Kemang Saat Tahun Baru, Dipicu Motor Senggol Orang Mabuk",
+"garder": 0
+},
+{
+"id": "e8104f",
+"lot": "A",
+"cat": "cyclone",
+"lieu": "Queensland/AU",
+"titre": "Developing tropical cyclone threatens FNQ as severe floods hit eastern states",
+"garder": 1
+},
+{
+"id": "ad1822",
+"lot": "A",
+"cat": "flood",
+"lieu": "Padang/ID",
+"titre": "Banjir Rendam Jalur Lintas Padang–Muko-Muko di Awal Tahun, Camat Basa Ampek Balai Tapan Urai Kepadatan Arus Kendaraan",
+"garder": 1
+},
+{
+"id": "d332a1",
+"lot": "A",
+"cat": "attack",
+"lieu": "Lichinga/MZ",
+"titre": "Niassa: Ataques a capelas fazem 34 mortos e deslocam mais de 1.800 pessoas",
+"garder": 1
+},
+{
+"id": "34cf3a",
+"lot": "A",
+"cat": "attack",
+"lieu": "Reyhanlı/TR",
+"titre": "Reyhanlı’da sokak ortasında silahlı saldırı!",
+"garder": 1
+},
+{
+"id": "8f6631",
+"lot": "A",
+"cat": "flood",
+"lieu": "Subulussalam/ID",
+"titre": "Kementerian PU Kaji Pembagunan Kanal 16 Km, Kendalikan Banjir di Subulussalam",
+"garder": 0
+},
+{
+"id": "392adb",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Kryvyy Rih/UA",
+"titre": "Russian forces attack Kryvyi Rih with two waves of drones, causing large-scale blackout",
+"garder": 1
+},
+{
+"id": "a6b4ec",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Nouadhibou/MR",
+"titre": "Crise du poulpe: malgré les nouveaux prix de référence, les pêcheurs de Nouadhibou manifestent devant la wilaya",
+"garder": 1
+},
+{
+"id": "ed168b",
+"lot": "A",
+"cat": "storm",
+"lieu": "Nouvelle-Aquitaine/FR",
+"titre": "Tempête Éric: 6 départements en vigilance orange vendredi 1er janvier, dont la Gironde et la Dordogne",
+"garder": 1
+},
+{
+"id": "1846fe",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Tirana/AL",
+"titre": "Protesta kundër qeverisë/ Përplasje mes protestuesve dhe efektivëve gjatë marshimit drejt Drejtorisë së Policisë",
+"garder": 1
+},
+{
+"id": "2dfa1d",
+"lot": "A",
+"cat": "storm",
+"lieu": "Tijuana/MX",
+"titre": "Tijuana espera el punto más intenso de la tormenta la tarde del 1 de enero",
+"garder": 1
+},
+{
+"id": "84a111",
+"lot": "A",
+"cat": "flood",
+"lieu": "Atlántida/HN",
+"titre": "Inundaciones y crecida de ríos y quebradas se reportan en varios sectores de Atlántida",
+"garder": 1
+},
+{
+"id": "aef5f5",
+"lot": "A",
+"cat": "crime",
+"lieu": "Ramada Paso/AR",
+"titre": "Persecución y secuestro de más de una tonelada de marihuana: duro golpe al narcotráfico en Corrientes",
+"garder": 0
+},
+{
+"id": "ff6fab",
+"lot": "A",
+"cat": "landslide",
+"lieu": "Campodolcino/IT",
+"titre": "Statale 36 interrotta tra Campodolcino e Pianazzo per una frana",
+"garder": 1
+},
+{
+"id": "ebbf85",
+"lot": "A",
+"cat": "flood",
+"lieu": "England/GB",
+"titre": "UK weather flood warnings issued as cold front sweeps across nation",
+"garder": 1
+},
+{
+"id": "2b548f",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Byblos/LB",
+"titre": "12 غارة إسرائيلية على جنوبي لبنان والاحتلال يصف هجماته بـ\"الروتينية\"",
+"garder": 1
+},
+{
+"id": "4d73fb",
+"lot": "A",
+"cat": "health",
+"lieu": "Varna/BG",
+"titre": "Epidemia de gripă se extinde în Bulgaria. Varna a depășit pragul epidemic",
+"garder": 1
+},
+{
+"id": "6511b0",
+"lot": "A",
+"cat": "drought",
+"lieu": "Barcelona/ES",
+"titre": "El Espanyol, a romper una sequía de 19 años ante el Barcelona",
+"garder": 0
+},
+{
+"id": "7d4547",
+"lot": "A",
+"cat": "attack",
+"lieu": "Veracruz/MX",
+"titre": "Ataque armado por presunto pleito vecinal en Veracruz deja un muerto y seis lesionados",
+"garder": 1
+},
+{
+"id": "c3f074",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Tunis/TN",
+"titre": "Les bijoutiers en grève ouverte: près de mille professionnels manifestent au souk El Berka",
+"garder": 1
+},
+{
+"id": "7114fa",
+"lot": "A",
+"cat": "earthquake",
+"lieu": "Sydney/AU",
+"titre": "Sydney Hobart Yacht Race, Gedenken an Tsunami, Gebet in Varanasi",
+"garder": 0
+},
+{
+"id": "45b417",
+"lot": "A",
+"cat": "attack",
+"lieu": "Bryansk/RU",
+"titre": "‘Christmas Bingo’: Strike Reported on Russian Iskander Missile Parts Facility",
+"garder": 1
+},
+{
+"id": "bdbddf",
+"lot": "A",
+"cat": "storm",
+"lieu": "Hokkaido/JP",
+"titre": "Japonsko zasypal sneh, letecké spoločnosti zrušili viac ako sto letov. Úrady varujú pred víchricou",
+"garder": 1
+},
+{
+"id": "03ac13",
+"lot": "A",
+"cat": "flood",
+"lieu": "Ho Chi Minh City/VN",
+"titre": "Broken embankment allows high tides to flood Ho Chi Minh City’s Thanh Da-Binh Quoi area",
+"garder": 1
+},
+{
+"id": "e7b901",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Prague/CZ",
+"titre": "Dozens protest outside US Embassy in Prague over strikes on Cuba",
+"garder": 1
+},
+{
+"id": "645948",
+"lot": "A",
+"cat": "crime",
+"lieu": "KwaZulu-Natal/ZA",
+"titre": "Prison gang numbers row leaves 23-year-old man dead",
+"garder": 1
+},
+{
+"id": "3a7996",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Volodymyr-Volynskyi/UA",
+"titre": "Удар по заводу Електродеталь: вперше ціль на території Росії уразили українською балістикою — Зеленський",
+"garder": 1
+},
+{
+"id": "6feafa",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Hamburg/DE",
+"titre": "Tag 4 des 40C3: KI-Überwachung, KI-Rechenzentren und Sicherheitsalbträume Am letzten Congress-Tag ging es um KI-Kamera-Überwachung in Hamburg, Schweizer Proteste gegen…",
+"garder": 0
+},
+{
+"id": "789dab",
+"lot": "A",
+"cat": "terrorism",
+"lieu": "Kabul/AF",
+"titre": "Two Canadian accountants among 21 killed in Kabul suicide bombing (with video)",
+"garder": 1
+},
+{
+"id": "cabf3f",
+"lot": "A",
+"cat": "attack",
+"lieu": "Baghdad/IQ",
+"titre": "Iraq says tanker attacks have caused $700 million in losses. Baghdad says 13 drones targeted Iraqi oil tankers in its territorial waters in recent days.",
+"garder": 1
+},
+{
+"id": "12c71c",
+"lot": "A",
+"cat": "health",
+"lieu": "Abuja/NG",
+"titre": "Land use violation root of cholera outbreak in Abuja (I)",
+"garder": 0
+},
+{
+"id": "1b0409",
+"lot": "A",
+"cat": "political",
+"lieu": "Callao/PE",
+"titre": "Declaran estado de emergencia en más distritos del país por peligro asociado al FEN",
+"garder": 1
+},
+{
+"id": "57c777",
+"lot": "A",
+"cat": "flood",
+"lieu": "Samut Prakan/TH",
+"titre": "High tide floods Sukhumvit Road in Samut Prakan’s Khlong Dan",
+"garder": 1
+},
+{
+"id": "740880",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Abbeyleix/IE",
+"titre": "Protest leader condemns disruption at Abbeyleix hunt - laois-nationalist.ie",
+"garder": 0
+},
+{
+"id": "1b2ae6",
+"lot": "A",
+"cat": "health",
+"lieu": "Republica/BR",
+"titre": "Número de mortos por Ebola na República Democrática do Congo superou 7 mil, diz governo",
+"garder": 1
+},
+{
+"id": "e13efe",
+"lot": "A",
+"cat": "crime",
+"lieu": "Brignoles/FR",
+"titre": "Un gang, des boutiques fantastiques, un oiseau siffleur, une ado écossaise: les coups de cœur de libraires brignolais pour bien commencer 2027",
+"garder": 0
+},
+{
+"id": "3351e1",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Batangas/PH",
+"titre": "Army, suspected NPA rebels clash anew in Batangas City",
+"garder": 1
+},
+{
+"id": "be2acc",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Kharkiv/UA",
+"titre": "Four killed in Russian drone attack on Ukraine's Kharkiv",
+"garder": 1
+},
+{
+"id": "c43412",
+"lot": "A",
+"cat": "attack",
+"lieu": "Chillán/CL",
+"titre": "SernamEG presenta querella por secuestro tras desaparición de Maite Espinoza Riquelme en Chillán",
+"garder": 0
+},
+{
+"id": "6ccf11",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Katsina/NG",
+"titre": "Nigerian troops killed four insurgents in Borno and one in Katsina, and foiled ambushes in Borno and Zamfara. Arms, ammunition and motorcycles were also recovered in the…",
+"garder": 1
+},
+{
+"id": "fa3789",
+"lot": "A",
+"cat": "crime",
+"lieu": "Colima/MX",
+"titre": "EN VIVO | Seguridad, crimen y narcotráfico en México hoy lunes 28 de diciembre: hallan cerca de 300 kilos de metanfetamina oculta en mosaicos de cemento que exportarían d",
+"garder": 0
+},
+{
+"id": "af66ad",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Owerri/NG",
+"titre": "Nigeria: Tears As Sole Survivor of Owerri Plane Crash, Benita Ndoms Dies",
+"garder": 0
+},
+{
+"id": "7bc123",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Owerri/NG",
+"titre": "Four crew members killed in a plane crash near Lagos Nigeria",
+"garder": 1
+},
+{
+"id": "e289ff",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Riyadh/SA",
+"titre": "Coalition Destroys Houthi Drone, Cruise Missile Fired at Riyadh, Booby-trapped Boat in Red Sea",
+"garder": 1
+},
+{
+"id": "f856b2",
+"lot": "A",
+"cat": "cyber",
+"lieu": "Cotonou/BJ",
+"titre": "La BOAD confirme un incident de type rançongiciel et une fuite de données",
+"garder": 1
+},
+{
+"id": "9ed7e1",
+"lot": "A",
+"cat": "flood",
+"lieu": "Formosa/AR",
+"titre": "Inundaciones en Formosa: una campaña para donar desde otras provincias",
+"garder": 0
+},
+{
+"id": "b34734",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Nouakchott/MR",
+"titre": "Mauritanie: les inspecteurs de l’enseignement secondaire et technique manifestent devant le ministère de l’Éducation",
+"garder": 1
+},
+{
+"id": "ff2871",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Srinagar/IN",
+"titre": "Kashmir grapples with widespread power outages after snowfall",
+"garder": 1
+},
+{
+"id": "5000e9",
+"lot": "A",
+"cat": "flood",
+"lieu": "Sitiawan/MY",
+"titre": "Empat sekeluarga cemas terperangkap dalam kenderaan akibat banjir",
+"garder": 1
+},
+{
+"id": "422920",
+"lot": "A",
+"cat": "attack",
+"lieu": "Pretoria/ZA",
+"titre": "Police hunt suspects after Zimbabwean activist shot dead in Porsche in Pretoria",
+"garder": 1
+},
+{
+"id": "e296bd",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Netrakona/BD",
+"titre": "নেত্রকোনায় আ’লীগ নেতাদের বাড়িতে হামলা-অগ্নিসংযোগের অভিযোগ",
+"garder": 1
+},
+{
+"id": "2de61d",
+"lot": "A",
+"cat": "storm",
+"lieu": "Los Angeles/US",
+"titre": "Tormenta invernal en California: lluvias de hasta 16 pulgadas en Los Ángeles y órdenes de evacuación por un potente río atmosférico",
+"garder": 1
+},
+{
+"id": "8fb623",
+"lot": "A",
+"cat": "flood",
+"lieu": "Terengganu/MY",
+"titre": "Mangsa banjir di Terengganu, Pahang naik; amaran hujan lebat bagi 3 negeri",
+"garder": 1
+},
+{
+"id": "1185a6",
+"lot": "A",
+"cat": "political",
+"lieu": "Virginia/US",
+"titre": "Virginia declaró el estado de emergencia por la escalada de ciberataques con inteligencia artificial",
+"garder": 1
+},
+{
+"id": "ce5676",
+"lot": "A",
+"cat": "storm",
+"lieu": "Belém/BR",
+"titre": "MS começa 2027 com previsão de chuva e possibilidade de tempestades",
+"garder": 0
+},
+{
+"id": "75c981",
+"lot": "A",
+"cat": "drought",
+"lieu": "Anand/IN",
+"titre": "T.N. Minister N. Anand asks Collectors to expedite rural employment generation amid drought",
+"garder": 0
+},
+{
+"id": "b8cc4e",
+"lot": "A",
+"cat": "health",
+"lieu": "Lambayeque/PE",
+"titre": "Electo gobernador de Lambayeque jurará al cargo pese a estar hospitalizado por dengue y una neumonía",
+"garder": 0
+},
+{
+"id": "af4e07",
+"lot": "A",
+"cat": "attack",
+"lieu": "Aberdeen/GB",
+"titre": "New Year’s Day shooting at Aberdeen Shopping Plaza leaves 1 dead, 2 injured",
+"garder": 1
+},
+{
+"id": "1d3484",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Arequipa/PE",
+"titre": "Arequipa: Rescatan a familia que intentó cruzar vía a pie tras bloqueos en la Panamericana Sur",
+"garder": 1
+},
+{
+"id": "708b41",
+"lot": "A",
+"cat": "attack",
+"lieu": "Kamjong/IN",
+"titre": "मणिपुर के कामजोंग में दो गाड़ियों पर हमला, 7 नागा लोगों की मौत, कुकी उग्रवादियों पर शक",
+"garder": 1
+},
+{
+"id": "ef2c3b",
+"lot": "A",
+"cat": "wildfire",
+"lieu": "Haute-Kotto/CF",
+"titre": "Centrafrique: deux enfants de 2 et 4 ans périssent dans un feu de brousse à Sam-Ouandja, un troisième grièvement blessé",
+"garder": 1
+},
+{
+"id": "363104",
+"lot": "A",
+"cat": "attack",
+"lieu": "El Zulia/CO",
+"titre": "Ataque con drones contra el Ejército en El Zulia dejó un soldado herido",
+"garder": 1
+},
+{
+"id": "b6b4ea",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Cherkasy/UA",
+"titre": "Cherkasy region attacked with Russian ballistic missiles overnight, critical infrastructure facility damaged",
+"garder": 1
+},
+{
+"id": "ec3a4b",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Karachi/PK",
+"titre": "Karachi water pipeline rupture wastes thousands of gallons",
+"garder": 1
+},
+{
+"id": "002768",
+"lot": "A",
+"cat": "crime",
+"lieu": "Eastern Cape/ZA",
+"titre": "Christmas Day farm terror: Armed gang terrorises couple and flees with bakkie",
+"garder": 1
+},
+{
+"id": "96a942",
+"lot": "A",
+"cat": "terrorism",
+"lieu": "Pamplona/ES",
+"titre": "Primer atentado terrorista del 2027: ataque del ELN con camión bomba contra batallón militar en Pamplona, Norte de Santander, deja dos personas fallecidas",
+"garder": 1
+},
+{
+"id": "e69bed",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Pest/HU",
+"titre": "/VIDEO/ Proteste violente la Tel Aviv împotriva noului guvern al Israelului: Peste 120 de răniți și circa 100 de rețineri",
+"garder": 1
+},
+{
+"id": "03e69c",
+"lot": "A",
+"cat": "landslide",
+"lieu": "Pune/IN",
+"titre": "Puno en emergencia por aluvión de San Gabán: 74 muertos, 57 heridos y decenas de desaparecidos tras deslizamiento en Thiuni",
+"garder": 1
+},
+{
+"id": "cd2e6f",
+"lot": "A",
+"cat": "crime",
+"lieu": "Coatepec Harinas/MX",
+"titre": "Despliegan operativo en Coatepec Harinas tras hechos violentos por extorsión de La Nueva Familia Michoacana",
+"garder": 1
+},
+{
+"id": "552b9d",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Dushanbe/TJ",
+"titre": "Минэнерго: отключения электроэнергии в Душанбе связаны с рекордной нагрузкой на сети",
+"garder": 1
+},
+{
+"id": "18f51d",
+"lot": "A",
+"cat": "drought",
+"lieu": "Oberösterreich/AT",
+"titre": "Gletscher schmilzt - Bilanz für 2026: Rekordhitze, Dürre und Hitzetote",
+"garder": 0
+},
+{
+"id": "7b0051",
+"lot": "A",
+"cat": "landslide",
+"lieu": "Guayaquil/EC",
+"titre": "Deslizamiento de tierra en Puerto Santa Ana obliga a evacuar a 20 familias en Guayaquil",
+"garder": 1
+},
+{
+"id": "5dce2e",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Kishorganj/BD",
+"titre": "কিশোরগঞ্জে কার্যক্রম নিষিদ্ধ আওয়ামী লীগ ও বিএনপির সংঘর্ষ, একজন নিহত",
+"garder": 1
+},
+{
+"id": "15ebdf",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Dnipro/UA",
+"titre": "Russian FPV drone attacks on Dnipropetrovsk region kill one person",
+"garder": 1
+},
+{
+"id": "195c6a",
+"lot": "A",
+"cat": "attack",
+"lieu": "Mar del Plata/AR",
+"titre": "Qué pasó dentro del cajero donde asesinaron al chofer municipal en Mar del Plata, según la reconstrucción judicial",
+"garder": 0
+},
+{
+"id": "6efb69",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Beni/CD",
+"titre": "Ebola à Beni: sept jeunes interpellés après le vandalisme d’un centre hospitalier à Butsili",
+"garder": 1
+},
+{
+"id": "c6f47a",
+"lot": "A",
+"cat": "wildfire",
+"lieu": "Renca/CL",
+"titre": "Decretan alerta roja en Renca por incendio forestal cercano a sectores poblados",
+"garder": 1
+},
+{
+"id": "e32922",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Mogadishu/SO",
+"titre": "Somalia: Speaker Jama Holds Meeting to Plan Offensive Against South West State Abdulkadir Mohamed Nur “Jama”, Speaker of Somalia’s extra-constitutional parliament, held a",
+"garder": 0
+},
+{
+"id": "44666d",
+"lot": "A",
+"cat": "crime",
+"lieu": "Sainte-Rose/GP",
+"titre": "En Guadeloupe, un homme tué par des gendarmes lors du braquage d’un petit supermarché à Sainte-Rose",
+"garder": 1
+},
+{
+"id": "6d4490",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Sinaloa/MX",
+"titre": "Pese al despliegue de 25 mil agentes federales y ante la crisis de violencia que ‘azota’ a Sinaloa, Somos exige al Senado declarar la desaparición de poderes en enero de ",
+"garder": 0
+},
+{
+"id": "5b2f3b",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Belgrade/RS",
+"titre": "Over 700 injured after multiple explosions in Belgrade suburb #worldnow",
+"garder": 1
+},
+{
+"id": "758557",
+"lot": "A",
+"cat": "health",
+"lieu": "Lambayeque/PE",
+"titre": "Lambayeque: Fiscalía detecta que dos hospitales de EsSalud no cuentan con equipos para tratar el dengue",
+"garder": 0
+},
+{
+"id": "5e8eb3",
+"lot": "A",
+"cat": "attack",
+"lieu": "Mykolayiv/UA",
+"titre": "Mykolaiv CHPP restores heat supply after power outage caused by Russian attacks",
+"garder": 0
+},
+{
+"id": "475512",
+"lot": "A",
+"cat": "flood",
+"lieu": "Wayne/US",
+"titre": "Family rescued from flooded Wayne home on Christmas Day",
+"garder": 1
+},
+{
+"id": "d67eaa",
+"lot": "A",
+"cat": "crime",
+"lieu": "Ezeiza/AR",
+"titre": "Persiguieron un auto que los había rozado y le balearon las gomas: detuvieron a dos policías de la Ciudad y los acusan de tentativa de homicidio",
+"garder": 1
+},
+{
+"id": "f74bd9",
+"lot": "A",
+"cat": "landslide",
+"lieu": "Tasikmalaya/ID",
+"titre": "Landslide prompts heavy-vehicle diversions in West Java's Tasikmalaya",
+"garder": 1
+},
+{
+"id": "c0faeb",
+"lot": "A",
+"cat": "attack",
+"lieu": "Djenné/ML",
+"titre": "Mali: un bus de forains attaqué entre Sofara et Djenné, le chauffeur tué",
+"garder": 1
+},
+{
+"id": "7a490b",
+"lot": "A",
+"cat": "storm",
+"lieu": "Vancouver/CA",
+"titre": "Vancouver Island, parts of southern B.C. under wind and coastal flooding warnings",
+"garder": 1
+},
+{
+"id": "b7c5b0",
+"lot": "A",
+"cat": "attack",
+"lieu": "Jizan/SA",
+"titre": "هيئة بحرية: هجوم يستهدف ناقلة نفط بمصفاة جازان في السعودية",
+"garder": 1
+},
+{
+"id": "782b2d",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Kyiv/UA",
+"titre": "Russian overnight strikes kill at least four in Ukraine and trigger blackout in Kyiv",
+"garder": 1
+},
+{
+"id": "bdb5b8",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Veracruz/MX",
+"titre": "En cinco municipios de Veracruz no hay gasolina por protesta de distribuidores",
+"garder": 1
+},
+{
+"id": "5419b1",
+"lot": "A",
+"cat": "terrorism",
+"lieu": "Dera Ismail Khan/PK",
+"titre": "5 cops martyred as terrorists attack police vehicle in KP's Dera Ismail Khan",
+"garder": 1
+},
+{
+"id": "2f1392",
+"lot": "A",
+"cat": "landslide",
+"lieu": "Meghradzor/AM",
+"titre": "Հողագրունտի սահքի պատճառով առաջացած փլուզման վտանգով պայմանավորված՝ Կորեայի ձորի ճանապարհահատվածը ժամանակավորապես փակ է",
+"garder": 1
+},
+{
+"id": "18338f",
+"lot": "A",
+"cat": "crime",
+"lieu": "Punta del Este/UY",
+"titre": "Uruguay: un muerto y dos heridos luego de una balacera en la rambla de Punta del Este",
+"garder": 1
+},
+{
+"id": "1dc52f",
+"lot": "A",
+"cat": "attack",
+"lieu": "Kitakyushu/JP",
+"titre": "激しい炎に爆発音…3階建て建物で火事、ケガ人なし 福岡・北九州市（日テレNEWS NNN）",
+"garder": 1
+},
+{
+"id": "413868",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Motijheel/BD",
+"titre": "মতিঝিলে ককটেল বিস্ফোরণ: অর্থদাতা ও নির্দেশদাতাদের খুঁজছে পুলিশ",
+"garder": 0
+},
+{
+"id": "5b151f",
+"lot": "A",
+"cat": "volcano",
+"lieu": "Tivat Municipality/ME",
+"titre": "Parking servis Tivat: Kladionica „Volcano“ iseljena iz poslovnog prostora na Autobuskoj stanici",
+"garder": 0
+},
+{
+"id": "ebacb0",
+"lot": "A",
+"cat": "cyber",
+"lieu": "Alberta/CA",
+"titre": "Alberta diligent on cyberattacks but AI hacking swift and complex: Tech minister",
+"garder": 0
+},
+{
+"id": "a23ed2",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Isfahan/IR",
+"titre": "اصفهان یکی از کانون های اصلی اعتراضات در ایران بود و به همین دلیل، سرکوب خونین معترضان در این شهر نیز شدت بسیار بالایی داشت. آزاده اکبریَ خبرنگار ایران اینترنشنال، با عرف",
+"garder": 0
+},
+{
+"id": "4016c5",
+"lot": "A",
+"cat": "health",
+"lieu": "Bujumbura/BI",
+"titre": "Choléra à l’Université du Burundi: une dizaine d’étudiants seraient contaminés sur les campus de Kamenge et Mutanga",
+"garder": 1
+},
+{
+"id": "2ac223",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Zamfara/NG",
+"titre": "2027: Kwankwasiyya Movement Reads Riot Act, Says No Security, No Vote In Zamfara",
+"garder": 0
+},
+{
+"id": "1b3bac",
+"lot": "A",
+"cat": "wildfire",
+"lieu": "Mildura/AU",
+"titre": "Victorian heat live updates: Power out to more than 50,000 across Great Ocean Road, Phillip Island, Mildura; Four emergency bushfire warnings downgraded; Battin’s Beyond ",
+"garder": 1
+},
+{
+"id": "dc896c",
+"lot": "A",
+"cat": "attack",
+"lieu": "Makurdi/NG",
+"titre": "Police rescue abducted 19 victims on Benue road",
+"garder": 1
+},
+{
+"id": "9d7165",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Northern Ireland/GB",
+"titre": "Call to deliver long-awaited payments to Troubles bereaved",
+"garder": 0
+},
+{
+"id": "173fe7",
+"lot": "A",
+"cat": "attack",
+"lieu": "Krasnodar/RU",
+"titre": "Украина запустила беспилотники по Краснодарскому краю, под удар попали два военных аэродрома. В Брянской области ракетами атакован завод",
+"garder": 1
+},
+{
+"id": "8a32df",
+"lot": "A",
+"cat": "flood",
+"lieu": "Ibadan/NG",
+"titre": "Rep Oyekunle facilitates federal intervention for fire, flood victims",
+"garder": 0
+},
+{
+"id": "c88683",
+"lot": "A",
+"cat": "attack",
+"lieu": "Riyadh/SA",
+"titre": "胡塞武装警告将袭击沙特利雅得马吉杜勒大厦",
+"garder": 0
+},
+{
+"id": "fff0fd",
+"lot": "A",
+"cat": "attack",
+"lieu": "Kovel/UA",
+"titre": "Russian drone attack kills one, injures another in Kovel; several trucks set ablaze",
+"garder": 1
+},
+{
+"id": "a01397",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Umm el Faḥm/IL",
+"titre": "بمشاركة المئات: صلاة جامعة في أم الفحم احتجاجا على الجريمة والاعتداءات العنصرية",
+"garder": 1
+},
+{
+"id": "00f6d0",
+"lot": "A",
+"cat": "attack",
+"lieu": "Najrān/SA",
+"titre": "Yemen's Houthis say they attacked energy facilities across Saudi Arabia",
+"garder": 1
+},
+{
+"id": "72ec65",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Leeds/GB",
+"titre": "How Leeds United ran riot to land statement victory at Hull City",
+"garder": 0
+},
+{
+"id": "d0fe48",
+"lot": "A",
+"cat": "attack",
+"lieu": "Greater Sudbury/CA",
+"titre": "Victim in hospital in serious condition after attack west of Sudbury",
+"garder": 1
+},
+{
+"id": "4b90c0",
+"lot": "A",
+"cat": "crime",
+"lieu": "Stockholm/SE",
+"titre": "Today in Sweden: Civilian police employee among two killed in Stockholm shooting",
+"garder": 1
+},
+{
+"id": "8f9f95",
+"lot": "A",
+"cat": "storm",
+"lieu": "North Carolina/US",
+"titre": "At least 3 dead as powerful nor’easter brings floods, high winds to the East Coast",
+"garder": 1
+},
+{
+"id": "53f18b",
+"lot": "A",
+"cat": "landslide",
+"lieu": "Aradíppou/CY",
+"titre": "Προβλήματα στους δρόμους από την κακοκαιρία: Κατολισθήσεις πετρών και μειωμένη ορατότητα – Ποια σημεία επηρεάζονται",
+"garder": 1
+},
+{
+"id": "f0b9af",
+"lot": "A",
+"cat": "storm",
+"lieu": "Banja Luka/BA",
+"titre": "Upozorenje na olujni vjetar u Republici Srpskoj, poznato i kada će snijeg",
+"garder": 1
+},
+{
+"id": "9834fb",
+"lot": "A",
+"cat": "crime",
+"lieu": "Medellín/CO",
+"titre": "“Un hijo mío, Nicolás”: hermano de Pablo Escobar señaló a su propio hijo de entregar al capo del cartel de Medellín",
+"garder": 0
+},
+{
+"id": "cc20c2",
+"lot": "A",
+"cat": "storm",
+"lieu": "Náfplio/GR",
+"titre": "Χριστουγεννιάτικη χαλαζόπτωση έπληξε το Ναύπλιο – «Ασπρισαν» δρόμοι, αυλές και καλλιέργειες",
+"garder": 1
+},
+{
+"id": "0d94e8",
+"lot": "A",
+"cat": "attack",
+"lieu": "Odesa/UA",
+"titre": "Russian drone strikes spark fires at warehouses and truck parking lot in Odesa region",
+"garder": 1
+},
+{
+"id": "223cf1",
+"lot": "A",
+"cat": "flood",
+"lieu": "Brussels/BE",
+"titre": "Les tunnels Georges Henri et Stéphanie fermés en raison d’inondations à Bruxelles",
+"garder": 1
+},
+{
+"id": "168c65",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Port-au-Prince/HT",
+"titre": "Haití mantiene la ofensiva contra las bandas en Navidad con apoyo",
+"garder": 1
+},
+{
+"id": "6aa70a",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Toulouse/FR",
+"titre": "A Toulouse, l’incendie qui a visé le principal fournisseur de matériel de maintien de l’ordre revendiqué par des militants anti-violences policières",
+"garder": 1
+},
+{
+"id": "7935e2",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Ruse/BG",
+"titre": "Протест в Русе подкрепи момичето, пострадало от сексуално насилие в София",
+"garder": 1
+},
+{
+"id": "24b50b",
+"lot": "A",
+"cat": "flood",
+"lieu": "Sidoarjo/ID",
+"titre": "Protes Banjir Sepekan Tak Surut, Warga Sidoarjo Mancing Lele di Jalan",
+"garder": 1
+},
+{
+"id": "fc5668",
+"lot": "A",
+"cat": "flood",
+"lieu": "Gaza/PS",
+"titre": "Gaza: les déplacés entament la nouvelle année dans la crainte des inondations",
+"garder": 0
+},
+{
+"id": "b06fdd",
+"lot": "A",
+"cat": "flood",
+"lieu": "Dumai/ID",
+"titre": "Hujan dan Pasang Air Laut Picu Banjir di Dumai, Genangan Capai 40 Sentimeter",
+"garder": 1
+},
+{
+"id": "9d3666",
+"lot": "A",
+"cat": "attack",
+"lieu": "Quetta/PK",
+"titre": "Three cops killed, three injured in separate attacks in Pakistan’s western provinces",
+"garder": 1
+},
+{
+"id": "1f827c",
+"lot": "A",
+"cat": "storm",
+"lieu": "Sevilla/ES",
+"titre": "Campanadas taurinas: Morante y Roca Rey tañeron los dos repiques mayores de un año que toca a su fin",
+"garder": 0
+},
+{
+"id": "315681",
+"lot": "A",
+"cat": "flood",
+"lieu": "Hannover/DE",
+"titre": "Hochwasser in Hannover: Die aktuellen Pegel der Leine am 26.12.2026",
+"garder": 1
+},
+{
+"id": "d455c1",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Bhairab Bāzār/BD",
+"titre": "কিশোরগঞ্জের ভৈরবেও কার্যক্রম নিষিদ্ধ আওয়ামী লীগ ও বিএনপির সংঘর্ষ, একজন নিহত",
+"garder": 1
+},
+{
+"id": "b8cf49",
+"lot": "A",
+"cat": "health",
+"lieu": "Panama City/PA",
+"titre": "Sargazo de Panamá muestra actividad avanzada contra el parásito de la malaria en laboratorio",
+"garder": 0
+},
+{
+"id": "1b178a",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Beirut/LB",
+"titre": "Army says preliminary investigations suggest Dahiyeh blasts caused by fire",
+"garder": 1
+},
+{
+"id": "0a585e",
+"lot": "A",
+"cat": "attack",
+"lieu": "Benue/NG",
+"titre": "Suspected armed herders killed 10 people in Igblagidi community, Ugboju district, Otukpo LGA, Benue State, on Tuesday night. It is the second deadly attack in the area in",
+"garder": 1
+},
+{
+"id": "0a2658",
+"lot": "A",
+"cat": "cyber",
+"lieu": "Orlando/US",
+"titre": "Florida healthcare system Orlando Health has confirmed that it's recent disruptions were caused by an ARTEX AI-powered cyberattack that forced the organization to take IT",
+"garder": 1
+},
+{
+"id": "ff6a4a",
+"lot": "A",
+"cat": "attack",
+"lieu": "Vladimir/RU",
+"titre": "Al menos cuatro muertos y doce heridos en ataque nocturno de Rusia contra Ucrania",
+"garder": 1
+},
+{
+"id": "429de5",
+"lot": "A",
+"cat": "attack",
+"lieu": "Washington/US",
+"titre": "قال المتحدث باسم الحرس الثوري الإيراني، حسين محبي، الجمعة، إنه \"لو كانت الولايات المتحدة قادرة على شن هجوم على إيران لفعلت ذلك بالفعل\". وحذر محبي، في تصريحات للصحافيين في",
+"garder": 0
+},
+{
+"id": "b980d5",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Latakia/SY",
+"titre": "اللاذقية.. احتجاجات على قيود تسجيل الدراجات النارية تابع حسابنا في تلغرام على @enabbaladi #عنب_بلدي…",
+"garder": 1
+},
+{
+"id": "28fdc5",
+"lot": "A",
+"cat": "attack",
+"lieu": "Villa Nueva/GT",
+"titre": "Dos personas mueren en ataque armado en la ruta al Pacífico, Villa Nueva",
+"garder": 1
+},
+{
+"id": "93aa5f",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Dushanbe/TJ",
+"titre": "В Душанбе восстановили подачу электричества на нескольких улицах после почти двух суток отключения «Душанбинские электрические сети» сообщили о восстановлении электроснаб",
+"garder": 1
+},
+{
+"id": "a0c90b",
+"lot": "A",
+"cat": "cyber",
+"lieu": "Dublin/IE",
+"titre": "Financial services school in Dublin latest victim of cyberattack",
+"garder": 1
+},
+{
+"id": "d78f2d",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Tripoli/LB",
+"titre": "The Israeli army publishes footage of its strike in Tripoli, northern Lebanon, targeting a Hezbollah weapons shipment from Syria.…",
+"garder": 1
+},
+{
+"id": "3321ac",
+"lot": "A",
+"cat": "health",
+"lieu": "Leeds/GB",
+"titre": "Bereaved parents speak out after doctors missed baby’s meningitis symptoms",
+"garder": 0
+},
+{
+"id": "e787d9",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Azad Kashmir/PK",
+"titre": "Two people are rescued and others are reported missing when an iron bridge over the Neelum River collapses in Neelum District, Azad Kashmir, Pakistan.",
+"garder": 1
+},
+{
+"id": "020b58",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Venezuela/CU",
+"titre": "A recent CIA assessment found that Cuba’s homemade drones could not reach the continental U.S., undermining Trump’s justification for Monday’s strikes. Cuba expanded its ",
+"garder": 0
+},
+{
+"id": "2851df",
+"lot": "A",
+"cat": "attack",
+"lieu": "Smolensk/RU",
+"titre": "Russia’s Smolensk Aircraft Plant Burns After Reported Missile Strike",
+"garder": 1
+},
+{
+"id": "7cc08b",
+"lot": "A",
+"cat": "storm",
+"lieu": "Córdoba/AR",
+"titre": "Tormenta de granizo paraliza la ciudad argentina de Córdoba",
+"garder": 1
+},
+{
+"id": "7eeb70",
+"lot": "A",
+"cat": "attack",
+"lieu": "Barič/RS",
+"titre": "Drone shot down near ruined explosives plant in Baric, Serbia",
+"garder": 1
+},
+{
+"id": "02a3f9",
+"lot": "A",
+"cat": "cyber",
+"lieu": "Australian Capital Territory/AU",
+"titre": "Bunnings cyberattack much larger than first thought as warning issued to all of hardware giant’s customers",
+"garder": 1
+},
+{
+"id": "e6418c",
+"lot": "A",
+"cat": "terrorism",
+"lieu": "Karlsruhe/DE",
+"titre": "Baden-Württemberg: Bundesanwaltschaft ermittelt zu Anschlagsplänen auf Drohnenfirma",
+"garder": 0
+},
+{
+"id": "d77827",
+"lot": "A",
+"cat": "flood",
+"lieu": "Florida Ridge/US",
+"titre": "Conductores quedan rodeados de agua en Florida: Fuertes lluvias provocan inundaciones y ráfagas de viento",
+"garder": 1
+},
+{
+"id": "4f4cbd",
+"lot": "A",
+"cat": "attack",
+"lieu": "Idaho/US",
+"titre": "3 killed, 7 injured in shooting at In-N-Out in Idaho, police say - ABC News",
+"garder": 1
+},
+{
+"id": "ce42e7",
+"lot": "A",
+"cat": "attack",
+"lieu": "Yala/TH",
+"titre": "คนร้ายลอบยิง อส.ทพ.42 ดับขณะลาพักที่ยะรัง ปัตตานี เร่งล่าตัวผู้ก่อเหตุ",
+"garder": 1
+},
+{
+"id": "88fa96",
+"lot": "A",
+"cat": "storm",
+"lieu": "Johor Bahru/MY",
+"titre": "Ribut petir, hujan lebat dijangka landa Pahang, Negeri Sembilan, Johor dan Sarawak",
+"garder": 1
+},
+{
+"id": "6e385d",
+"lot": "A",
+"cat": "attack",
+"lieu": "Istanbul/TR",
+"titre": "Έκρηξη στο ισόγειο 5ώροφου κτιρίου στην Κωνσταντινούπολη - 4 τραυματίες και σοβαρές ζημιές (Βίντεο)",
+"garder": 1
+},
+{
+"id": "3f7161",
+"lot": "A",
+"cat": "wildfire",
+"lieu": "Kosovo Polje/XK",
+"titre": "Dy të dyshuar ia vënë zjarrin një lokali në Fushë Kosovë me koktej molotovi",
+"garder": 1
+},
+{
+"id": "82e6a6",
+"lot": "A",
+"cat": "attack",
+"lieu": "Xalapa de Enríquez/MX",
+"titre": "Joven muere y seis personas resultan heridas tras ataque armado en Xalapa",
+"garder": 1
+},
+{
+"id": "4b7fb1",
+"lot": "A",
+"cat": "flood",
+"lieu": "Cirebon/ID",
+"titre": "FOTO: Banjir Rendam 10 Desa di Cirebon, Jalur Pantura Ikut Tergenang",
+"garder": 1
+},
+{
+"id": "84d833",
+"lot": "A",
+"cat": "attack",
+"lieu": "Faryab/AF",
+"titre": "2 'Civilians Killed' in Taliban Mortar Attack in Faryab",
+"garder": 1
+},
+{
+"id": "7d5db5",
+"lot": "A",
+"cat": "crime",
+"lieu": "Palm Bay/US",
+"titre": "1 killed, 1 injured in shooting at Palm Bay nightclub",
+"garder": 1
+},
+{
+"id": "d04af6",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Gaza/PS",
+"titre": "Gaza nepokoje 3 | Nepokoje spojené s humanitárnou pomocou v Pásme Gazy",
+"garder": 1
+},
+{
+"id": "8be99c",
+"lot": "A",
+"cat": "attack",
+"lieu": "Mozambique/MZ",
+"titre": "Gunmen kill at least eight at a market in Mozambique, days after 34 died in a chapel raid",
+"garder": 1
+},
+{
+"id": "02562c",
+"lot": "A",
+"cat": "terrorism",
+"lieu": "Qīr Moāv/JO",
+"titre": "Terrorist Attack on Karak church failed to undermine Jordan's security: Palestinian Ambassador",
+"garder": 0
+},
+{
+"id": "c498cf",
+"lot": "A",
+"cat": "cyber",
+"lieu": "Las Vegas/US",
+"titre": "Cybertruck blast victims sue Trump hotel, Turo and soldier’s estate",
+"garder": 0
+},
+{
+"id": "655ed1",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Stockholm/SE",
+"titre": "متظاهرون في ستوكهولم ينددون بالهجوم الأمريكي على كوبا",
+"garder": 1
+},
+{
+"id": "f7673c",
+"lot": "A",
+"cat": "terrorism",
+"lieu": "Balochistan/PK",
+"titre": "Security forces kill six terrorists in separate operations in Balochistan, K-P: state media",
+"garder": 1
+},
+{
+"id": "317f2c",
+"lot": "A",
+"cat": "flood",
+"lieu": "Isfahan/IR",
+"titre": "سازمان هواشناسی برای ۱۲ استان به دلیل بارش های شدید و احتمال وقوع سیلاب هشدار نارنجی صادر کرد. هم زمان، نیروهای راهداری در سیستان و بلوچستان به حالت آماده باش درآمدند و د",
+"garder": 1
+},
+{
+"id": "6aa752",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Quetta/PK",
+"titre": "Pakistan military says 18 soldiers killed in clashes with militants in southwest",
+"garder": 1
+},
+{
+"id": "7764e8",
+"lot": "A",
+"cat": "attack",
+"lieu": "Metemma/ET",
+"titre": "Genda Wuha Explosions Near Military Camp Leave Amhara Residents Uncertain",
+"garder": 1
+},
+{
+"id": "d44a79",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Tainan/TW",
+"titre": "殺警案二審判決惹議 黃國昌號召民眾1/10集結司法院抗議",
+"garder": 1
+},
+{
+"id": "d8dec3",
+"lot": "A",
+"cat": "landslide",
+"lieu": "Rivers/NG",
+"titre": "2027: Wike Mobilises Rivers Youths Against Atiku, Obi, Targets Tinubu Landslide",
+"garder": 0
+},
+{
+"id": "5b5967",
+"lot": "A",
+"cat": "attack",
+"lieu": "Arauca/CO",
+"titre": "Un periodista colombiano resulta herido en un atentado en el que murió uno de sus escoltas",
+"garder": 1
+},
+{
+"id": "37dc6c",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Bragança/PT",
+"titre": "Contentores cheios e lixo nas ruas por greve em Bragança",
+"garder": 1
+},
+{
+"id": "3d558f",
+"lot": "A",
+"cat": "terrorism",
+"lieu": "Malārd/IR",
+"titre": "فیلم / جزییات تازه از دو دانشمند شهید در اقدام تروریستی انفجار خودروها در صفادشت ملارد + عکس شهید مهندس علی اصغر ابهری و شهید رضا شهرابی فراهانی",
+"garder": 1
+},
+{
+"id": "8fd61b",
+"lot": "A",
+"cat": "wildfire",
+"lieu": "Piraeus/GR",
+"titre": "Πειραιάς: Διακοπή κυκλοφορίας στην Καλλίπολη λόγω πυρκαγιάς σε κτίριο",
+"garder": 1
+},
+{
+"id": "fbb53d",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Havana/CU",
+"titre": "Migrants left Cuba before US missile attack",
+"garder": 0
+},
+{
+"id": "1ab75d",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Erzurum/TR",
+"titre": "Erzurum’da katliam gibi kaza... Tur otobüsü uçuruma yuvarlandı: 23 ölü, 26 yaralı",
+"garder": 1
+},
+{
+"id": "3fdfb8",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Cubatão/BR",
+"titre": "Após mortes em barragem, Baixada deve ter água normalizada até segunda",
+"garder": 1
+},
+{
+"id": "e6e0fd",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Barvinkove/UA",
+"titre": "Four civilians killed in Russian strike on Barvinkove, officials say",
+"garder": 1
+},
+{
+"id": "66418a",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Lagos/NG",
+"titre": "UNILAG Medical Lecturers Begin Indefinite Strike Over Unpaid CONMESS Arrears",
+"garder": 1
+},
+{
+"id": "a5928a",
+"lot": "A",
+"cat": "flood",
+"lieu": "Moyobamba/PE",
+"titre": "Héctor perdió todo por una inundación, reconstruyó su vida en la selva de Perú y ahora cría peces gigantes: \"Pedí la dirección de Dios\"",
+"garder": 0
+},
+{
+"id": "843b48",
+"lot": "A",
+"cat": "flood",
+"lieu": "Kuala Krai/MY",
+"titre": "Floods hit Kelantan, 3 evacuation centres open in Kuala Krai",
+"garder": 1
+},
+{
+"id": "5e8f74",
+"lot": "A",
+"cat": "flood",
+"lieu": "Madre de Dios/PE",
+"titre": "Más de 39 mil habitantes están expuestos a inundaciones para el 2027 en Madre de Dios",
+"garder": 0
+},
+{
+"id": "39a8d2",
+"lot": "A",
+"cat": "storm",
+"lieu": "Rivers/NG",
+"titre": "2027: 'You're playing with fire' - Moment Rivers residents storm INEC over PVCs [VIDEO]",
+"garder": 0
+},
+{
+"id": "fa0e61",
+"lot": "A",
+"cat": "flood",
+"lieu": "Nõmme/EE",
+"titre": "Nõmme linnaosavanem kardab Harjumaa uute kaevanduste tõttu veokite tulva",
+"garder": 0
+},
+{
+"id": "2dfb28",
+"lot": "A",
+"cat": "storm",
+"lieu": "Taipei/TW",
+"titre": "北海道大雪 部分國籍航空航班受影響",
+"garder": 1
+},
+{
+"id": "a9fca2",
+"lot": "A",
+"cat": "attack",
+"lieu": "Donetsk/UA",
+"titre": "Sloviansk under relentless Russian attack: two killed, others injured, people may be under rubble",
+"garder": 1
+},
+{
+"id": "f26ce7",
+"lot": "A",
+"cat": "attack",
+"lieu": "Kryvyy Rih/UA",
+"titre": "Russian forces strike energy infrastructure facility in Kryvyi Rih",
+"garder": 1
+},
+{
+"id": "e1a25b",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Vitina/XK",
+"titre": "Čitalac Radio Goraždevca: Oni koji danas protestuju u Vitini, ranije su ucenjivali građane da glasaju za SNS",
+"garder": 0
+},
+{
+"id": "e94ddb",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Lima/PE",
+"titre": "Minem niega que exceso de consumo eléctrico provoque apagones en Lima: Exige a Osinergmin investigar lo ocurrido",
+"garder": 0
+},
+{
+"id": "997888",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Desna/UA",
+"titre": "What Ukrainian-Norwegian Desna air defense system could mean for Russian strikes",
+"garder": 0
+},
+{
+"id": "53cbdd",
+"lot": "A",
+"cat": "attack",
+"lieu": "Tel Aviv/IL",
+"titre": "Përplasje të dhunshme në protestën kundër qeverisë në Izrael, 31 policë të plagosur dhe rreth 100 të arrestuar",
+"garder": 1
+},
+{
+"id": "efec49",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Mozambique/MZ",
+"titre": "Cabo Delgado ultrapassa 6.600 mortos e 1,3 milhão de deslocados e ataques avançam para o sul e às outras províncias",
+"garder": 0
+},
+{
+"id": "2b9a78",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Kharkiv/UA",
+"titre": "Emergency power outages affect three more regions",
+"garder": 1
+},
+{
+"id": "b11967",
+"lot": "A",
+"cat": "attack",
+"lieu": "Bāmyān/AF",
+"titre": "رییس شورای علمای شیعه بامیان در یک حمله ی مسلحانه زخمی شد",
+"garder": 1
+},
+{
+"id": "d2a086",
+"lot": "A",
+"cat": "landslide",
+"lieu": "Ladākh/IN",
+"titre": "Death toll in avalanches in J&K, Ladakh touches 23, three others missing",
+"garder": 1
+},
+{
+"id": "e9a811",
+"lot": "A",
+"cat": "attack",
+"lieu": "Charleston/US",
+"titre": "One dead, three injured in shooting outside Kohl's store in Charleston, South Carolina",
+"garder": 1
+},
+{
+"id": "d58661",
+"lot": "A",
+"cat": "attack",
+"lieu": "Farīdpur/BD",
+"titre": "Four BGB members injured in Faridpur protesters' attack",
+"garder": 1
+},
+{
+"id": "cbe280",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Rabat/MA",
+"titre": "Démission de l’archevêque de Rabat après des accusations de violences sexuelles",
+"garder": 0
+},
+{
+"id": "12ba89",
+"lot": "A",
+"cat": "attack",
+"lieu": "Sokoto/NG",
+"titre": "Troops repel terrorist attack, kill one in Sokoto, Zamfara operations",
+"garder": 1
+},
+{
+"id": "779431",
+"lot": "A",
+"cat": "flood",
+"lieu": "Chiniot/PK",
+"titre": "چنیوٹ: سیلابی ریلے میں بہہ کر لاپتہ ہونے والے باپ اور آٹھ بچوں کی تلاش کا آپریشن تیسرے روز بھی جاری",
+"garder": 1
+},
+{
+"id": "656f09",
+"lot": "A",
+"cat": "attack",
+"lieu": "Naţanz/IR",
+"titre": "إيران تُغلق منافذ \"جبل الفأس\"... هل تستعد لهجوم أميركي؟",
+"garder": 0
+},
+{
+"id": "03f9a2",
+"lot": "A",
+"cat": "storm",
+"lieu": "New York City/US",
+"titre": "More than 400 flights canceled and thousands without power as storms stretch into Christmas Day",
+"garder": 1
+},
+{
+"id": "a2c7c5",
+"lot": "A",
+"cat": "health",
+"lieu": "Santa Marta/CO",
+"titre": "Santa Marta no tiene focos activos de malaria, asegura la Alcaldía tras confirmarse el caso de un paciente que había estado en el Chocó",
+"garder": 0
+},
+{
+"id": "770075",
+"lot": "A",
+"cat": "storm",
+"lieu": "Paphos/CY",
+"titre": "Από τις 5:00 το πρωί στους δρόμους τα συνεργεία του Δήμου Πάφου μετά την κακοκαιρία με περιορισμένες οι ζημιές",
+"garder": 1
+},
+{
+"id": "ab5293",
+"lot": "A",
+"cat": "storm",
+"lieu": "Hokkaido/JP",
+"titre": "北海道暴風雪有多狂？ 旅客曬照苦笑︰上演現實版《明天過後》",
+"garder": 1
+},
+{
+"id": "2a026c",
+"lot": "A",
+"cat": "attack",
+"lieu": "Greeley/US",
+"titre": "Multiple people injured in shooting near Greeley Mall",
+"garder": 1
+},
+{
+"id": "fd5258",
+"lot": "A",
+"cat": "political",
+"lieu": "Erzurum/TR",
+"titre": "لقي 23 شخصا مصرعهم وأصيب 26 آخرون، إثر انحراف حافلة سياحية عن الطريق وانقلابها من منحدر قرب ولاية أرضروم شمال شرقي تركيا، في حادث وقع وسط ظروف جوية صعبة تسببت بتشكل طبقة ",
+"garder": 1
+},
+{
+"id": "749522",
+"lot": "A",
+"cat": "crime",
+"lieu": "Petroúpolis/GR",
+"titre": "Πετρούπολη: Ένας τραυματίας από πυροβολισμούς για μία θέση πάρκινγκ!",
+"garder": 1
+},
+{
+"id": "deef89",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Faridabad/IN",
+"titre": "Shah Rukh Khan faces Rs 25 lakh threat over ‘King’ amid protests in Faridabad",
+"garder": 0
+},
+{
+"id": "9c6d30",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Lâm Đồng/VN",
+"titre": "Lâm Đồng: Điều tra nguyên nhân vụ nổ nhà dân làm 1 người tử vong, 2 người bị thương",
+"garder": 1
+},
+{
+"id": "5094f7",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Jerusalem/IL",
+"titre": "الشرطة الإسرائيلية تفرق مظاهرة ضد حكومة غادي آيزنكوت في القدس وتعتقل 7",
+"garder": 1
+},
+{
+"id": "b33d1e",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Metemma/ET",
+"titre": "Al Jazeera Cameraman Killed as Drones Hit Hotel in Sudan’s Gedaref",
+"garder": 1
+},
+{
+"id": "5597f2",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Gopālganj/BD",
+"titre": "Gopalganj mosque imam injured in attack by AL men",
+"garder": 1
+},
+{
+"id": "7453e6",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Nahalal/IL",
+"titre": "כעת: הפגנה ספונטנית בנחל'ה נגד שר האוצר",
+"garder": 1
+},
+{
+"id": "0d6f7c",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Shagamu/NG",
+"titre": "Seven people, including roadside traders and buyers, died in a multiple-vehicle crash at Express Junction, Sagamu, Ogun State, on Sunday. Residents protested Monday, bloc",
+"garder": 1
+},
+{
+"id": "0b7466",
+"lot": "A",
+"cat": "crime",
+"lieu": "Cañada de Gómez/AR",
+"titre": "Misterioso asesinato narco en La Matanza: echaron a tiros a la Policía Bonaerense de la escena del crimen",
+"garder": 1
+},
+{
+"id": "e6dfc7",
+"lot": "A",
+"cat": "attack",
+"lieu": "Dammam/SA",
+"titre": "حمله موشکی انصارلله به پایتخت عربستان؛ پروازها در الدمام مختل شد",
+"garder": 1
+},
+{
+"id": "ec4a7d",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Prayagraj/IN",
+"titre": "Aspirants protest in Prayagraj over TGT-PGT paper; police resort to lathi charge",
+"garder": 1
+},
+{
+"id": "111665",
+"lot": "A",
+"cat": "attack",
+"lieu": "Portland/US",
+"titre": "3 injured in New Year’s shooting in downtown Portland",
+"garder": 1
+},
+{
+"id": "39619e",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Damascus/SY",
+"titre": "🔴 أهالي القابون وجوبر يغلقون أوتوستراد دمشق–حمص احتجاجاً على مشروع \"بوابة دمشق\" 🔵 أغلق الأهالي من حيي القابون وجوبر أوتوستراد دمشق–حمص الدولي، احتجاجاً على مشروع \"بوابة",
+"garder": 1
+},
+{
+"id": "92ea23",
+"lot": "A",
+"cat": "attack",
+"lieu": "Essex/US",
+"titre": "Breaking News: Essex MTA bus shooting leaves 2 injured, police say - WBAL-TV",
+"garder": 1
+},
+{
+"id": "a9d420",
+"lot": "A",
+"cat": "earthquake",
+"lieu": "Provincia Guanacaste/CR",
+"titre": "Este fue el sismo más fuerte registrado en Costa Rica",
+"garder": 0
+},
+{
+"id": "8d4a82",
+"lot": "A",
+"cat": "cyber",
+"lieu": "Kraków/PL",
+"titre": "Cyberatak na Urząd Miasta w Krakowie. „Do dziś nie działa nic”",
+"garder": 1
+},
+{
+"id": "5875fa",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Sydney/AU",
+"titre": "2026 wrapped part 5: The year of Albanese’s melongate, Sydney Swans saga and David Jones’ collapse",
+"garder": 0
+},
+{
+"id": "f3a72b",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Yerevan/AM",
+"titre": "A protest has been expressed against the attempt to falsify an Azerbaijani monument in Yerevan",
+"garder": 0
+},
+{
+"id": "ee3a59",
+"lot": "A",
+"cat": "attack",
+"lieu": "Ciudad Tecún Umán/GT",
+"titre": "Ataque armado en Ayutla deja a conductor herido a la orilla del río Suchiate",
+"garder": 1
+},
+{
+"id": "931e73",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Beirut/LB",
+"titre": "تجدد احتجاجات مناصري حزب الله في بيروت...",
+"garder": 1
+},
+{
+"id": "5b4ff6",
+"lot": "A",
+"cat": "landslide",
+"lieu": "Wonosobo/ID",
+"titre": "Longsor Terjang Kafe di Telaga Menjer Wonosobo, 9 Wisatawan Jakarta Terluka",
+"garder": 1
+},
+{
+"id": "a98aa1",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Esmeraldas/EC",
+"titre": "Ministro Reimberg anuncia toque de queda en seis provincias del Ecuador en enero de 2027",
+"garder": 1
+},
+{
+"id": "656388",
+"lot": "A",
+"cat": "storm",
+"lieu": "San Francisco/US",
+"titre": "Massive winter storm slams Southern California after bringing blizzard conditions to mountains",
+"garder": 1
+},
+{
+"id": "d7ff51",
+"lot": "A",
+"cat": "health",
+"lieu": "Abuja/NG",
+"titre": "Authorities raise concern over fatal Cholera outbreak in Abuja, Nasarawa",
+"garder": 1
+},
+{
+"id": "22a245",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Santa Clarita/US",
+"titre": "Newsom declares state of emergency at Chiquita Canyon Landfill",
+"garder": 1
+},
+{
+"id": "6d6732",
+"lot": "A",
+"cat": "attack",
+"lieu": "Montevideo/UY",
+"titre": "Una mujer de 44 años fue asesinada y una niña de 4 años herida tras un ataque a tiros",
+"garder": 1
+},
+{
+"id": "ac1e3a",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Saint-Cézaire-sur-Siagne/FR",
+"titre": "Une petite commune des Alpes-Maritimes paralysée à cause d'une panne d'électricité",
+"garder": 1
+},
+{
+"id": "1239f2",
+"lot": "A",
+"cat": "attack",
+"lieu": "Dubai/AE",
+"titre": "עכשיו אפשר לספר: פליי דובאי היה משחק ילדים - חיזבאללה תכנן מגה פיגוע במטוס |פרסום ראשון",
+"garder": 0
+},
+{
+"id": "354c46",
+"lot": "A",
+"cat": "storm",
+"lieu": "Ourense/ES",
+"titre": "El colapso judicial en Ourense se agrava y toca techo con 19.600 casos sin resolver",
+"garder": 0
+},
+{
+"id": "071cbd",
+"lot": "A",
+"cat": "flood",
+"lieu": "Oregon/US",
+"titre": "King tides on Oregon coast floods homes",
+"garder": 1
+},
+{
+"id": "c1f149",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Bengaluru/IN",
+"titre": "Bengaluru: Drivers stage protest, perform mock funeral of bike taxi; what’s the controversy? Explained",
+"garder": 1
+},
+{
+"id": "1eb3e7",
+"lot": "A",
+"cat": "cyber",
+"lieu": "Toulouse/FR",
+"titre": "Au moins 27 sites internet de services d'eau liés à Suez sont indisponibles à la suite d'une cyberattaque. Des clients à Toulouse, Orléans, Dunkerque, Valenciennes ou Avi",
+"garder": 1
+},
+{
+"id": "074f18",
+"lot": "A",
+"cat": "crime",
+"lieu": "Illinois/US",
+"titre": "Illinois governor frees Bethany McKee after nearly 14 years for Joliet murders",
+"garder": 0
+},
+{
+"id": "545b54",
+"lot": "A",
+"cat": "attack",
+"lieu": "Santander de Quilichao/CO",
+"titre": "Ataque con drones contra una vivienda de la vereda La Paz, en El Tarra, Norte de Santander, dejó heridos a una joven y a un menor de edad",
+"garder": 1
+},
+{
+"id": "5ad8bb",
+"lot": "A",
+"cat": "storm",
+"lieu": "Klang/MY",
+"titre": "Nearly four times the limit: Four arrested for drink-driving in Klang New Year blitz",
+"garder": 0
+},
+{
+"id": "e287ad",
+"lot": "A",
+"cat": "health",
+"lieu": "La Libertad/PE",
+"titre": "La Libertad: 65 personas murieron por dengue y otras 140 están internadas",
+"garder": 1
+},
+{
+"id": "2c2780",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Kassala/SD",
+"titre": "هجوم بمسيرات انقضاضية يستهدف خشم القربة بولاية كسلا",
+"garder": 1
+},
+{
+"id": "7659b0",
+"lot": "A",
+"cat": "crime",
+"lieu": "Calabar/NG",
+"titre": "Protest in Cross River as 19 die in APC rice sharing stampede [VIDEO]",
+"garder": 1
+},
+{
+"id": "0d4bfb",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Kragujevac/RS",
+"titre": "Iako im je plata za novembar isplaćena, kragujevački oružari nastavili štrajk - traže dugoročno rešenje",
+"garder": 1
+},
+{
+"id": "cf35ce",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Perth/AU",
+"titre": "Late strike takes Perth Glory to top of ALW ladder",
+"garder": 0
+},
+{
+"id": "3454de",
+"lot": "A",
+"cat": "attack",
+"lieu": "Centro/IT",
+"titre": "Idf, 'colpito un alto esponente di Hezbollah in attacco nel centro del Libano'",
+"garder": 1
+},
+{
+"id": "aa6650",
+"lot": "A",
+"cat": "attack",
+"lieu": "Kremenchuk/UA",
+"titre": "Russian drone attack on Kremenchuk kills one, injures 29",
+"garder": 1
+},
+{
+"id": "f07a0d",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Punjab/IN",
+"titre": "Waris Punjab De to hold statewide protests against AAP for opposing Amritpals parole",
+"garder": 1
+},
+{
+"id": "a60963",
+"lot": "A",
+"cat": "flood",
+"lieu": "Kampung Perak/MY",
+"titre": "Banjir: Terengganu, Pahang catat peningkatan mangsa, Perak kembali terjejas",
+"garder": 1
+},
+{
+"id": "7da300",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Kathmandu/NP",
+"titre": "Protests in Kathmandu against US strikes on Cuba",
+"garder": 1
+},
+{
+"id": "8d3d1f",
+"lot": "A",
+"cat": "unrest",
+"lieu": "Qiryat Yam/IL",
+"titre": "\"אחד הילדים שבר עליי מקל - המבוגרים לא עשו דבר\": עדותו של הצלם שהותקף בהפגנה נגד הממשלה בקריית ים",
+"garder": 1
+},
+{
+"id": "9317e2",
+"lot": "A",
+"cat": "armed_conflict",
+"lieu": "Taiz/YE",
+"titre": "Houthi ballistic missile attack kills, injures civilians in Taiz, Yemeni military says",
+"garder": 1
+},
+{
+"id": "4a27e1",
+"lot": "A",
+"cat": "attack",
+"lieu": "Manipur/IN",
+"titre": "Militants from Myanmar may have killed seven Nagas, Manipur deputy CM says",
+"garder": 1
+},
+{
+"id": "3d44ab",
+"lot": "A",
+"cat": "infrastructure",
+"lieu": "Tonj/SS",
+"titre": "SSPDF confirms helicopter crash while evacuating wounded in Warrap State",
+"garder": 1
+},
+{
+"id": "9bfb07",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Kharkiv/UA",
+"titre": "Power outages disrupt metro services in three Ukrainian cities almost simultaneously",
+"garder": 1
+},
+{
+"id": "075cd4",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Havana/CU",
+"titre": "Cuba’s Leaders Say They Are Ready for a Fight After U.S. Strikes on Havana",
+"garder": 0
+},
+{
+"id": "077be2",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Mocha/YE",
+"titre": "الحوثيون: مقتل 28 في غارة سعودية على المخا في اليمن",
+"garder": 1
+},
+{
+"id": "dc0b0e",
+"lot": "B",
+"cat": "attack",
+"lieu": "Kovel/UA",
+"titre": "Russia attacks Volyn Oblast in western Ukraine, killing 1, injuring 1. The city of Kovel in northwestern Ukraine lies roughly 65 kilometers (40 m",
+"garder": 1
+},
+{
+"id": "21cd4e",
+"lot": "B",
+"cat": "crime",
+"lieu": "Rosario/AR",
+"titre": "Detuvieron en el aeropuerto de Rosario al financista de la banda narco Los Menores",
+"garder": 0
+},
+{
+"id": "c644a5",
+"lot": "B",
+"cat": "storm",
+"lieu": "Toulouse/FR",
+"titre": "La tempête Eric va aborder la France pour le jour de l'An: à quelle vitesse le vent va-t-il souffler à Toulouse?",
+"garder": 1
+},
+{
+"id": "314bc9",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Assiut/EG",
+"titre": "Egypt: Six killed, 12 injured as three-storey building collapses in Assiut",
+"garder": 1
+},
+{
+"id": "7d010b",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Slovyansk/UA",
+"titre": "Russian FPV drone strike on minibus in Sloviansk injures five",
+"garder": 1
+},
+{
+"id": "da567a",
+"lot": "B",
+"cat": "attack",
+"lieu": "Kano/NG",
+"titre": "5 Injured As Thugs Attack Anti-Tinubu Protesters In Kano",
+"garder": 1
+},
+{
+"id": "156e63",
+"lot": "B",
+"cat": "extreme_temp",
+"lieu": "Rio de Janeiro/BR",
+"titre": "Río de Janeiro ‘arde’ en plena Navidad con una ola de calor cinco grados más alta de lo normal",
+"garder": 1
+},
+{
+"id": "9e9dcb",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Bandar Abbas/IR",
+"titre": "Unconfirmed reports that two U.S. airstrikes targeted the Islamic Republic of Iran Air Force’s (IRIAF) 9th Tactical Air Base in Bandar Abbas.",
+"garder": 1
+},
+{
+"id": "5aa848",
+"lot": "B",
+"cat": "flood",
+"lieu": "Cork/IE",
+"titre": "Storm-hit Cork town gets the ‘news it’s been waiting for’ as flood relief scheme goes to planning",
+"garder": 0
+},
+{
+"id": "fd4c3b",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Belfast/GB",
+"titre": "Saving Titanic tender SS Nomadic was seen as way to build government trust with Protestants, file shows",
+"garder": 0
+},
+{
+"id": "bae581",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Karnātaka/IN",
+"titre": "Farmers protest private lenders over evictions amid debt crisis in Karnataka",
+"garder": 1
+},
+{
+"id": "098a3f",
+"lot": "B",
+"cat": "attack",
+"lieu": "Salvador/BR",
+"titre": "Tiroteio assusta moradores na véspera do Ano-Novo na Capelinha em Salvador",
+"garder": 1
+},
+{
+"id": "985d5c",
+"lot": "B",
+"cat": "political",
+"lieu": "Wyoming/US",
+"titre": "Cyberattacks force Wyoming to declare state of emergency and deploy National Guard",
+"garder": 1
+},
+{
+"id": "df450f",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Charleroi/BE",
+"titre": "Driver rams into protesters at Charleroi Airport, injuring two",
+"garder": 1
+},
+{
+"id": "7c3b35",
+"lot": "B",
+"cat": "attack",
+"lieu": "Kyiv/UA",
+"titre": "Daytime explosion with no air raid alert near Kyiv office of nuclear safety center injures 4",
+"garder": 1
+},
+{
+"id": "09d4a3",
+"lot": "B",
+"cat": "flood",
+"lieu": "Chiang Rai/TH",
+"titre": "แด๊กซ์ ROCK RIDER เคยโอนช่วยน้ำท่วมเชียงราย ลั่น! อย่าบอกนะ “ถือหุ้นตู้คีบตุ๊กตา”",
+"garder": 0
+},
+{
+"id": "ba74f2",
+"lot": "B",
+"cat": "flood",
+"lieu": "Semarang/ID",
+"titre": "Ke Lokasi Banjir, Amsakar Siapkan Kolam Retensi hingga Pembangunan Delapan Box Culvert",
+"garder": 0
+},
+{
+"id": "994dc8",
+"lot": "B",
+"cat": "attack",
+"lieu": "Kuwait City/KW",
+"titre": "US Embassies in Kuwait, Bahrain and Saudi Arabia Warn Americans of Iranian and Houthi Attacks, Airport Disruptions - Avi-Go",
+"garder": 1
+},
+{
+"id": "d36938",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Paris/FR",
+"titre": "Didier Lallement, ancien préfet de police de Paris, siégera en tant qu’expert à la commission de qualification des émeutes",
+"garder": 0
+},
+{
+"id": "e1a603",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Warsaw/PL",
+"titre": "Silent protest in Warsaw: Mammadli’s case raises diplomatic costs for Baku",
+"garder": 0
+},
+{
+"id": "191706",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Kano/NG",
+"titre": "2 Die, 4 Injured In Kano Engine Oil Recycling Explosion",
+"garder": 1
+},
+{
+"id": "d3983b",
+"lot": "B",
+"cat": "storm",
+"lieu": "Dieppe/FR",
+"titre": "Tempête Eric: pas de bain du Nouvel An sur les plages du littoral de Dieppe",
+"garder": 1
+},
+{
+"id": "b86761",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Buenos Aires/AR",
+"titre": "Alerta por riesgo de derrumbe de una pared del colegio Guido Spano en Recoleta",
+"garder": 1
+},
+{
+"id": "546022",
+"lot": "B",
+"cat": "crime",
+"lieu": "Guayaquil/EC",
+"titre": "Ataque armado en el noroeste de Guayaquil deja dos muertos y dos heridos cerca de la vía Perimetral",
+"garder": 1
+},
+{
+"id": "75bc1a",
+"lot": "B",
+"cat": "crime",
+"lieu": "Culiacán/MX",
+"titre": "Ataque armado en Zona Dorada de Culiacán deja un muerto y 4 heridos",
+"garder": 1
+},
+{
+"id": "f1d2ec",
+"lot": "B",
+"cat": "attack",
+"lieu": "Perm/RU",
+"titre": "Ukrainian drones reportedly strike Russia’s Perm as multiple explosions are heard, major gunpowder plant suspected target",
+"garder": 1
+},
+{
+"id": "5f5ec0",
+"lot": "B",
+"cat": "flood",
+"lieu": "La Libertad/PE",
+"titre": "Inundaciones en La Libertad: Indeci moviliza ayuda humanitaria para familias que perdieron sus viviendas en Chicama",
+"garder": 0
+},
+{
+"id": "192215",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Criuleni/MD",
+"titre": "/VIDEO/ Fermierii au protestat cu tractoarele la Criuleni: Cer menținerea restricțiilor la importurile de cereale",
+"garder": 1
+},
+{
+"id": "f673f6",
+"lot": "B",
+"cat": "flood",
+"lieu": "Paso de la Patria/AR",
+"titre": "La dramática situación por las inundaciones en una ciudad correntina que vive del turismo: “El daño es enorme”",
+"garder": 1
+},
+{
+"id": "a62f3b",
+"lot": "B",
+"cat": "crime",
+"lieu": "Callao/PE",
+"titre": "Seguridad ciudadana: extorsiones, sicariato y asesinatos marcaron la crisis de inseguridad en Perú durante 2026",
+"garder": 0
+},
+{
+"id": "20febd",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Strasbourg/FR",
+"titre": "Alsace. Nuit du Nouvel An: des couvre-feux à Strasbourg et dans le Haut-Rhin",
+"garder": 1
+},
+{
+"id": "e89c1b",
+"lot": "B",
+"cat": "attack",
+"lieu": "Tyumen/RU",
+"titre": "В Тюмени завели дело о теракте после поджога двух полицейских автомобилей",
+"garder": 1
+},
+{
+"id": "9151a7",
+"lot": "B",
+"cat": "cyclone",
+"lieu": "Istanbul/TR",
+"titre": "TBB'den 'Tayfun Kahraman' hamlesi: Mahkeme heyeti hakkında HSK'ye başvurdular",
+"garder": 0
+},
+{
+"id": "724c27",
+"lot": "B",
+"cat": "health",
+"lieu": "Athens/GR",
+"titre": "Zbog epidemije gripa i korone bolnice bez raspoloživih kreveta",
+"garder": 1
+},
+{
+"id": "25037d",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Tibesti/TD",
+"titre": "Tchad: deux morts dans une frappe de drone au Tibesti, selon une milice locale",
+"garder": 1
+},
+{
+"id": "1d7da0",
+"lot": "B",
+"cat": "storm",
+"lieu": "Machala/EC",
+"titre": "Tormenta provoca interrupción del servicio eléctrico en sectores de Machala",
+"garder": 1
+},
+{
+"id": "10617a",
+"lot": "B",
+"cat": "cyber",
+"lieu": "Lusaka/ZM",
+"titre": "ZCSA heightens vigilance after cyberattack",
+"garder": 0
+},
+{
+"id": "ae4de6",
+"lot": "B",
+"cat": "volcano",
+"lieu": "Lucena/PH",
+"titre": "Taal Volcano emits 1,000-meter steam plumes as SO2 emissions drop",
+"garder": 1
+},
+{
+"id": "2dc108",
+"lot": "B",
+"cat": "cyber",
+"lieu": "Sachsen-Anhalt/DE",
+"titre": "Daten bei Hackerangriff auf Landesbehörde in Sachsen-Anhalt abgerufen — LKA ermittelt",
+"garder": 1
+},
+{
+"id": "65e829",
+"lot": "B",
+"cat": "attack",
+"lieu": "Boryspil/UA",
+"titre": "One killed and another injured in Russian attack on Boryspil",
+"garder": 1
+},
+{
+"id": "8e73e4",
+"lot": "B",
+"cat": "crime",
+"lieu": "Copperbelt/ZM",
+"titre": "GUNS, GANGS AND GOLD: THE BATTLE FOR ZAMBIA’S RICHES",
+"garder": 0
+},
+{
+"id": "fdd057",
+"lot": "B",
+"cat": "drought",
+"lieu": "Amazonas/BR",
+"titre": "الجفاف يبتلع بحيرات الأمازون .. أكثر من الخُمس فقد نصف المساحة",
+"garder": 1
+},
+{
+"id": "981c22",
+"lot": "B",
+"cat": "storm",
+"lieu": "Mozambique/MZ",
+"titre": "Heavy rain and storms have killed at least 71 people in Mozambique since October",
+"garder": 1
+},
+{
+"id": "3a1c6d",
+"lot": "B",
+"cat": "flood",
+"lieu": "Saarland/DE",
+"titre": "Saarland: Das neue Jahr startet mit Sturm, Regen und leichtem Hochwasser",
+"garder": 1
+},
+{
+"id": "a60c5e",
+"lot": "B",
+"cat": "attack",
+"lieu": "Donetsk/UA",
+"titre": "Four injured in Russian attacks on Donetsk and Kirovohrad oblasts, drone strikes business in Poltava Oblast – photos",
+"garder": 1
+},
+{
+"id": "9b450f",
+"lot": "B",
+"cat": "flood",
+"lieu": "Johor Bahru/MY",
+"titre": "Jumlah mangsa banjir di empat negeri turun kepada 3,608 orang petang ini",
+"garder": 1
+},
+{
+"id": "b6db6f",
+"lot": "B",
+"cat": "storm",
+"lieu": "Scotland/GB",
+"titre": "Scotland facing snow as Met Office names 10 areas to be hit by Storm Eric on Saturday",
+"garder": 1
+},
+{
+"id": "75a72e",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Kunar/AF",
+"titre": "One-Year-Old Child Killed, Seven Injured in Gas Cylinder Explosion in Eastern Afghanistan",
+"garder": 1
+},
+{
+"id": "b01838",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Nouadhibou/MR",
+"titre": "نواذيبو.. مئات زوارق الصيد التقليدي في خليج الراحة احتجاجا على أزمة الأخطبوط",
+"garder": 1
+},
+{
+"id": "288a75",
+"lot": "B",
+"cat": "attack",
+"lieu": "Soweto/ZA",
+"titre": "Deadly Dobsonville explosion damages George Khosa Secondary School ahead of 2027 reopening",
+"garder": 1
+},
+{
+"id": "716f0e",
+"lot": "B",
+"cat": "storm",
+"lieu": "Lons-le-Saunier/FR",
+"titre": "Jura. Tempête Eric: des rafales à 101,5 km/h déjà relevées et des foyers privés de courant",
+"garder": 1
+},
+{
+"id": "06796b",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Palín/GT",
+"titre": "Bus con 20 pasajeros vuelca en la autopista Palín-Escuintla; Bomberos reportan nueve heridos",
+"garder": 1
+},
+{
+"id": "af7396",
+"lot": "B",
+"cat": "extreme_temp",
+"lieu": "Distrito Federal/BR",
+"titre": "Pelo 5º dia consecutivo, DF está sob alerta para onda de calor",
+"garder": 1
+},
+{
+"id": "a3218e",
+"lot": "B",
+"cat": "attack",
+"lieu": "Florida/US",
+"titre": "Tragédia nos EUA: uma mulher e três crianças mortas na Florida. Duas crianças sobreviveram ao ataque",
+"garder": 1
+},
+{
+"id": "9a97d7",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Mogadishu/SO",
+"titre": "Somalia: Young player dies in clashes between fans in Mogadishu",
+"garder": 1
+},
+{
+"id": "3081be",
+"lot": "B",
+"cat": "landslide",
+"lieu": "La Paz/BO",
+"titre": "Bajo Llojeta sufre de nuevo problemas de deslizamiento",
+"garder": 1
+},
+{
+"id": "22b6c0",
+"lot": "B",
+"cat": "health",
+"lieu": "North Kivu/CD",
+"titre": "Beni: encore un autre médecin décède d'Ebola à Mutwanga",
+"garder": 1
+},
+{
+"id": "7d5511",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Abuja/NG",
+"titre": "2027: South-East Tops Election Violence Risk Index, CCC Warns",
+"garder": 0
+},
+{
+"id": "382a29",
+"lot": "B",
+"cat": "attack",
+"lieu": "Olanchito/HN",
+"titre": "Asesinaron a un periodista en el norte de Honduras",
+"garder": 1
+},
+{
+"id": "e6ce42",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Zalinjay/SD",
+"titre": "SAF drone strike kills civilians in Central Darfur’s Zalingei",
+"garder": 1
+},
+{
+"id": "c4f536",
+"lot": "B",
+"cat": "crime",
+"lieu": "San Lorenzo/HN",
+"titre": "Ataque armado deja dos muertos en San Lorenzo, Valle",
+"garder": 1
+},
+{
+"id": "07f280",
+"lot": "B",
+"cat": "attack",
+"lieu": "Bursa/TR",
+"titre": "Araç kiralama ofisine silahlı saldırı: 3 minibüs kurşunlandı",
+"garder": 1
+},
+{
+"id": "e05159",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Póvoa de Varzim/PT",
+"titre": "Explosão de botija de gás na Póvoa de Varzim faz um ferido grave e quatro feridos ligeiros",
+"garder": 1
+},
+{
+"id": "35b117",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Queensland/AU",
+"titre": "Queensland police investigating if homemade firework killed man in New Year’s Eve explosion",
+"garder": 1
+},
+{
+"id": "f9a451",
+"lot": "B",
+"cat": "attack",
+"lieu": "Mazatlán/MX",
+"titre": "Claudia Sheinbaum ordenó reforzar la seguridad en Mazatlán con 3 mil 100 elementos del Ejército y la Guardia Nacional, incluidos 100 integrantes ",
+"garder": 0
+},
+{
+"id": "b06f85",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Cañada de Gómez/AR",
+"titre": "La Matanza sangrienta: la guerra entra bandas de monoblocks que terminó con la hermana de un capo asesinada",
+"garder": 0
+},
+{
+"id": "b2a16b",
+"lot": "B",
+"cat": "cyber",
+"lieu": "Singapore/SG",
+"titre": "Singapore cyber breach led to unauthorised transfers, says Maybank",
+"garder": 1
+},
+{
+"id": "29489a",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Moanda/CD",
+"titre": "Actualité | Kongo-Central: un civil tué lors d’une manifestation contre l’insécurité à Muanda",
+"garder": 1
+},
+{
+"id": "fc5c8f",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Arequipa/PE",
+"titre": "Trabajadores administrativos protestan en la UGEL Arequipa Sur por falta adjudicación de plazas",
+"garder": 1
+},
+{
+"id": "d26b46",
+"lot": "B",
+"cat": "flood",
+"lieu": "Lagos/NG",
+"titre": "Yuletide Rush: Hypertensive, Diabetic Patients Flood Hospitals, Doctors Grapple With Rising Workload",
+"garder": 0
+},
+{
+"id": "dc8e62",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Bandar Abbas/IR",
+"titre": "TRUMP TO IRAN: NOTHING IMMINENT, BUT YOU’RE MISBEHAVING – AND I WOULDN’T TELL YOU IF STRIKES WERE COMING",
+"garder": 0
+},
+{
+"id": "7fe140",
+"lot": "B",
+"cat": "flood",
+"lieu": "Solwezi/ZM",
+"titre": "SOLWEZI BUSINESSMAN’S DEATH LEAVES OFFICIAL WIFE SHAKEN AS SIDE CHICKS FLOOD SOCIAL MEDIA WITH TRIBUTES",
+"garder": 0
+},
+{
+"id": "a1978f",
+"lot": "B",
+"cat": "health",
+"lieu": "Lima/PE",
+"titre": "Áncash: Niña de 9 años con grave cuadro de dengue y neumonía fue trasladada a Lima de emergencia",
+"garder": 0
+},
+{
+"id": "c00a5c",
+"lot": "B",
+"cat": "storm",
+"lieu": "Mendoza/AR",
+"titre": "Hay alerta amarilla por viento y tormentas para este miércoles 30 de diciembre en Mendoza: las zonas afectadas",
+"garder": 1
+},
+{
+"id": "6b0870",
+"lot": "B",
+"cat": "attack",
+"lieu": "Benue/NG",
+"titre": "Seven killed in fresh attack on Benue community",
+"garder": 1
+},
+{
+"id": "edcfa1",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Pokrovsk/UA",
+"titre": "War update: 156 clashes along front line, nearly 40 on Pokrovsk axis",
+"garder": 1
+},
+{
+"id": "e89c15",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Toamasina/MG",
+"titre": "ENERGIE – Des soupçons de sabotage évoqués par la Jirama parmi les causes des coupures d’électricité pendant les fêtes",
+"garder": 1
+},
+{
+"id": "f0fc39",
+"lot": "B",
+"cat": "cyber",
+"lieu": "Valletta/MT",
+"titre": "BOV Confirms Customer Data Breach Following Suspected Cybersecurity Incident",
+"garder": 1
+},
+{
+"id": "fce66b",
+"lot": "B",
+"cat": "flood",
+"lieu": "Vila Bela da Santíssim/BR",
+"titre": "MPMS faz balanço das ações diante das enchentes em Mato Grosso do Sul",
+"garder": 0
+},
+{
+"id": "8b241d",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Tehran/IR",
+"titre": "جاویدنام هادی فروغ، بسکتبالیست و پدر یک پسر ۳ ساله، متولد ششم دی ۱۳۶۱ بود؛ او پنجشنبه ۱۸ دی ماه در جریان اعتراضات خیابان آریاشهر تهران، بر اثر شل",
+"garder": 0
+},
+{
+"id": "a1a087",
+"lot": "B",
+"cat": "crime",
+"lieu": "Sinaloa/MX",
+"titre": "Ejército extiende su protección en Sinaloa y reparte juguetes en Navidad: antes el narco entregaba despensas para reclutar pobladores",
+"garder": 0
+},
+{
+"id": "d2f25f",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Bogotá/CO",
+"titre": "Protesta en favor a Cuba ante la embajada de EE. UU. en Bogotá fue dispersada por disturbios | El Colombiano",
+"garder": 1
+},
+{
+"id": "6f3e0a",
+"lot": "B",
+"cat": "health",
+"lieu": "Lagos/NG",
+"titre": "Lagos: 9 shops razed as fireworks trigger fire outbreak during New Year celebration",
+"garder": 1
+},
+{
+"id": "c66c01",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Ivano-Frankivsk/UA",
+"titre": "Russian drone attack kills man in Ivano-Frankivsk region",
+"garder": 1
+},
+{
+"id": "3a24a1",
+"lot": "B",
+"cat": "health",
+"lieu": "Lima/PE",
+"titre": "Dengue en Lima: Red Rebagliati habilitará dos hospitales con 150 camas para tratar casos",
+"garder": 0
+},
+{
+"id": "64acf4",
+"lot": "B",
+"cat": "attack",
+"lieu": "Barič/RS",
+"titre": "Serbia Shoots Down Unidentified Drone Near Explosives Factory Where 20 People Were Killed",
+"garder": 1
+},
+{
+"id": "e74e62",
+"lot": "B",
+"cat": "attack",
+"lieu": "Benue/NG",
+"titre": "Benue commissioner escapes gunmen’s attack, sister shot",
+"garder": 1
+},
+{
+"id": "0fedb7",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Havana/CU",
+"titre": "À La Havane, trois jours après les frappes américaines, la rumeur court que les États-Unis pourraient à nouveau frapper vendredi. En attendant, l",
+"garder": 1
+},
+{
+"id": "b359af",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Shiraz/IR",
+"titre": "اینترنت شیراز در محاصره خاموشی ها/ خروج سایت های تلفن همراه از مدار پس از ۱۵ دقیقه قطعی برق",
+"garder": 1
+},
+{
+"id": "edc833",
+"lot": "B",
+"cat": "cyber",
+"lieu": "Barcelona/ES",
+"titre": "Quién es el hacker de la DGT: un estudiante con nociones de informática",
+"garder": 0
+},
+{
+"id": "353474",
+"lot": "B",
+"cat": "attack",
+"lieu": "Zamora de Hidalgo/MX",
+"titre": "Balean a hombre dentro de su vivienda en el Fraccionamiento Altamira de Zamora",
+"garder": 1
+},
+{
+"id": "a535e7",
+"lot": "B",
+"cat": "storm",
+"lieu": "Santa Catarina/BR",
+"titre": "Tsunami meteorológico: temporais e pressão explicam avanço do mar em SC",
+"garder": 1
+},
+{
+"id": "e98dfd",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Taiz/YE",
+"titre": "A number of people are killed or wounded by the Houthi shelling of a mosque in Taiz, Yemen.",
+"garder": 1
+},
+{
+"id": "3f69d7",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Bar/ME",
+"titre": "Četvrto veče protesta u Baru: Građani traže odgovornost, poručuju...",
+"garder": 1
+},
+{
+"id": "081e54",
+"lot": "B",
+"cat": "crime",
+"lieu": "Florida/US",
+"titre": "Presidente Mulino llega a Florida para participar en reunión regional contra el narcotráfico",
+"garder": 0
+},
+{
+"id": "2d360e",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Rio de Janeiro/BR",
+"titre": "Falta de energia no Rio: lotados para o réveillon, hotéis da Zona Sul recorrem a geradores e temem perda de reservas",
+"garder": 1
+},
+{
+"id": "9015b3",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Milan/IT",
+"titre": "Milano, bruciato il cartellone con i voltidi Trump, Vance e Rubio",
+"garder": 0
+},
+{
+"id": "1c9c0e",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Bakool/SO",
+"titre": "Dagaal culus oo ka dhacay duleedka degmada Xudur ee gobolka Bakool",
+"garder": 1
+},
+{
+"id": "a0d9fb",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Tel Aviv/IL",
+"titre": "Eisenkot creates task force to tackle violence after 100 arrested during riots",
+"garder": 0
+},
+{
+"id": "3d5394",
+"lot": "B",
+"cat": "flood",
+"lieu": "Maran/MY",
+"titre": "Tiga PPS ditutup, Maran daerah terbaharu dilanda banjir",
+"garder": 1
+},
+{
+"id": "c04095",
+"lot": "B",
+"cat": "health",
+"lieu": "Plovdiv/BG",
+"titre": "Epidemie de gripă în Bulgaria / Orașul Varna, cel mai afectat / Ruse, Burgas, Pernik și Plovdiv înregistrează creșteri majore ale infecțiilor res",
+"garder": 1
+},
+{
+"id": "38b182",
+"lot": "B",
+"cat": "terrorism",
+"lieu": "Arras/FR",
+"titre": "Attaque au couteau à Arras: niveau urgence attentat déclaré en France",
+"garder": 1
+},
+{
+"id": "437903",
+"lot": "B",
+"cat": "storm",
+"lieu": "Buenos Aires/AR",
+"titre": "Llueve en el AMBA y rige una alerta amarilla por tormentas durante la Navidad: cómo seguirá el tiempo",
+"garder": 1
+},
+{
+"id": "dda3dc",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Al Ḩasakah/SY",
+"titre": "تل تمر: احتجاج على مشروع الطريق المؤقت ومطالبة بإصلاح جسر الخابور طالب أهالي مدينة تل تمر بمحافظة الحسكة بإصلاح جسر الخابور الأساسي وإعادته إلى ا",
+"garder": 1
+},
+{
+"id": "4303b1",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Kopawor/IN",
+"titre": "4-day power blackout, road closures cripple normal life across Kupwara",
+"garder": 1
+},
+{
+"id": "7b7985",
+"lot": "B",
+"cat": "attack",
+"lieu": "Newton Aycliffe/GB",
+"titre": "Man killed and second in hospital after stabbing",
+"garder": 1
+},
+{
+"id": "88e44a",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Zaporizhzhya/UA",
+"titre": "Ataque russo contra Zaporíjia causa três mortes",
+"garder": 1
+},
+{
+"id": "0bb81b",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Bengaluru/IN",
+"titre": "Karnataka: No end to crushers’ strike; construction and civil works affected",
+"garder": 1
+},
+{
+"id": "9bc7f4",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Hung Shui Kiu/HK",
+"titre": "洪水桥洪亮路车库起火 至少两车被波及烧毁熏黑 10人自行疏散",
+"garder": 1
+},
+{
+"id": "a88bd5",
+"lot": "B",
+"cat": "health",
+"lieu": "Ituri/CD",
+"titre": "Ebola blijft woeden in Congo: “Sense of urgency ontbreekt volledig”",
+"garder": 0
+},
+{
+"id": "7f6fd8",
+"lot": "B",
+"cat": "storm",
+"lieu": "El Jadida/MA",
+"titre": "كاليفورنيا تتأهب لذروة عاصفة شتوية",
+"garder": 1
+},
+{
+"id": "89124b",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Beirut/LB",
+"titre": "Lebanese troops injured by 'grenades and gunfire' in New Year's Eve clashes in Beirut",
+"garder": 1
+},
+{
+"id": "c48fda",
+"lot": "B",
+"cat": "political",
+"lieu": "Ma'rib/YE",
+"titre": "قبائل مأرب تجدد اصطفافها خلف القيادة السياسية و«فجر اليمن» لاستعادة الدولة وإنهاء الانقلاب الحوثي",
+"garder": 1
+},
+{
+"id": "a0315d",
+"lot": "B",
+"cat": "flood",
+"lieu": "Tumbes/PE",
+"titre": "غمرت فيضانات نهر \"بيورا\" منطقة \"تامبوجراندي\" شمالي بيرو، أمس السبت، إثر الأمطار الغزيرة المرتبطة بظاهرة \"إل نينيو\"، ما ألحق أضراراً بعشرات العائل",
+"garder": 1
+},
+{
+"id": "23e57e",
+"lot": "B",
+"cat": "crime",
+"lieu": "Medellín/CO",
+"titre": "Balacera, persecución y terror en una estación de servicio: así cayeron dos personas señaladas de cometer un violento atraco en Medellín",
+"garder": 1
+},
+{
+"id": "27695b",
+"lot": "B",
+"cat": "political",
+"lieu": "New York City/US",
+"titre": "Pesawat Frontier Airlines Diancam 6 Bom, Akhirnya Mendarat Darurat di New York",
+"garder": 0
+},
+{
+"id": "4aa428",
+"lot": "B",
+"cat": "storm",
+"lieu": "Queensland/AU",
+"titre": "Driver fined $3500 over shocking stunt as Queensland Police issue 56 infringements in beach blitz",
+"garder": 0
+},
+{
+"id": "e2eca6",
+"lot": "B",
+"cat": "attack",
+"lieu": "Ar Rass/SA",
+"titre": "دومينغيز يقود هجوم الخلود أمام الحزم في الرس بحثًا عن أول فوز في 5 مواجهات مباشرة",
+"garder": 0
+},
+{
+"id": "cb99ef",
+"lot": "B",
+"cat": "flood",
+"lieu": "Quetzaltenango/GT",
+"titre": "Sin agua, con inundaciones y criminalizados por la defensa del territorio: así vive Xela",
+"garder": 1
+},
+{
+"id": "14bb4c",
+"lot": "B",
+"cat": "landslide",
+"lieu": "Santa Cruz de la Sierr/BO",
+"titre": "Deslizamientos interrumpen paso al oriente y la ABC realiza la limpieza",
+"garder": 1
+},
+{
+"id": "5395c6",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Macau/MO",
+"titre": "LRT’s Taipa Line service partially suspended for 2.5 hours due to power failure",
+"garder": 1
+},
+{
+"id": "b66d41",
+"lot": "B",
+"cat": "crime",
+"lieu": "Valence/FR",
+"titre": "« Mort pour rien »: à Valence, l’insondable détresse des proches du père de famille tué par des narcotrafiquants",
+"garder": 0
+},
+{
+"id": "041be8",
+"lot": "B",
+"cat": "flood",
+"lieu": "Glasgow/GB",
+"titre": "Investigation launched after HMS Glasgow floods overnight",
+"garder": 0
+},
+{
+"id": "6063d3",
+"lot": "B",
+"cat": "crime",
+"lieu": "Hawthorne/US",
+"titre": "Argument escalates to deadly shooting in Hawthorne; gunman remains at large",
+"garder": 1
+},
+{
+"id": "245dc2",
+"lot": "B",
+"cat": "storm",
+"lieu": "California/US",
+"titre": "At least three people were killed Monday in a powerful storm that barreled through the East Coast, knocking down trees and power lines. Meanwhile",
+"garder": 1
+},
+{
+"id": "87c974",
+"lot": "B",
+"cat": "drought",
+"lieu": "Telangāna/IN",
+"titre": "Telangana Mahila Samakhya State conference adopts 19 resolutions, seeks drought relief for women farm workers",
+"garder": 0
+},
+{
+"id": "d15e18",
+"lot": "B",
+"cat": "attack",
+"lieu": "Puebla/MX",
+"titre": "Balacera en taquería deja dos muertos en Tepanco de López, Puebla",
+"garder": 1
+},
+{
+"id": "78c7c6",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Mozambique/MZ",
+"titre": "Islamic State Militants Behead 34 Catholics in Mozambique",
+"garder": 1
+},
+{
+"id": "7633c4",
+"lot": "B",
+"cat": "flood",
+"lieu": "Nariño/CO",
+"titre": "27 viviendas destruidas y más de 1.000 afectadas por inundaciones en el pacifico de Nariño",
+"garder": 1
+},
+{
+"id": "18b0c8",
+"lot": "B",
+"cat": "storm",
+"lieu": "Pest/HU",
+"titre": "Transportul aerian din SUA, perturbat de furtuni. Peste 700 de zboruri au fost anulate",
+"garder": 1
+},
+{
+"id": "61e06a",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "La Plata/AR",
+"titre": "Nuevo corte de luz de Edelap en La Plata mientras sube las temperatura",
+"garder": 1
+},
+{
+"id": "a0de6e",
+"lot": "B",
+"cat": "attack",
+"lieu": "Santa Fe de Antioquia/CO",
+"titre": "Dos militares mueren en un ataque guerrillero con drones en Colombia",
+"garder": 1
+},
+{
+"id": "fea942",
+"lot": "B",
+"cat": "crime",
+"lieu": "Manzanillo/MX",
+"titre": "Metanfetamina mexicana en Asia: los decomisos que exhiben las rutas de los cárteles hacia Malasia",
+"garder": 0
+},
+{
+"id": "f27c9a",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Cape Town/ZA",
+"titre": "Dam levels drop sharply as Cape Town faces another summer water squeeze",
+"garder": 1
+},
+{
+"id": "5e85ac",
+"lot": "B",
+"cat": "wildfire",
+"lieu": "Papua/ID",
+"titre": "Karhutla di Papua Selatan ancam ketersediaan pangan dan memperburuk masalah air – 'Kami tidak punya harapan untuk mendapatkan makan lagi besok-be",
+"garder": 1
+},
+{
+"id": "582a24",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Salvador/BR",
+"titre": "Derrumbe en un bar de Brasil durante Año Nuevo deja una médica muerta y 12 personas heridas",
+"garder": 1
+},
+{
+"id": "740bea",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Tripoli/LY",
+"titre": "Israel strikes bus carrying 'Hezbollah weapons' near Tripoli",
+"garder": 1
+},
+{
+"id": "42eba6",
+"lot": "B",
+"cat": "flood",
+"lieu": "Sabah/MY",
+"titre": "Number of flood evacuees in Sabah rises to 2,288",
+"garder": 1
+},
+{
+"id": "ea6d95",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Zalinjay/SD",
+"titre": "Sudan Drone Strikes Hit Eight Vehicles on Zalingei Supply Road in Darfur",
+"garder": 1
+},
+{
+"id": "0a32d7",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Dar‘ā/SY",
+"titre": "هجوم نظامیان اسرائیلی به درعا و قنیطره/ اشغالگران با 4 خودرو نظامی وارد صیداالحانوت شدند",
+"garder": 1
+},
+{
+"id": "837b7c",
+"lot": "B",
+"cat": "cyber",
+"lieu": "Rotterdam/NL",
+"titre": "Hackers zien gegevens van tienduizenden NS-sollicitanten en geïnteresseerden in",
+"garder": 1
+},
+{
+"id": "148274",
+"lot": "B",
+"cat": "flood",
+"lieu": "La Paz/BO",
+"titre": "Riadas e inundaciones: ya suman 22 muertos y cinco desaparecidos",
+"garder": 1
+},
+{
+"id": "db2169",
+"lot": "B",
+"cat": "attack",
+"lieu": "Al Qāmishlī/SY",
+"titre": "إصابة عنصر من القوى الأمنية في استهداف حاجز أبو قصايب بريف قامشلو أصيب عنصر من قوى الأمن الداخلي جراء استهداف حاجز أبو قصايب في ريف مدينة قامشلو.",
+"garder": 1
+},
+{
+"id": "698199",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Morada Nova/BR",
+"titre": "Apagão no Banestes: falhas vão além do Pix e clientes relatam dificuldades para pagar contas",
+"garder": 1
+},
+{
+"id": "1cdb56",
+"lot": "B",
+"cat": "flood",
+"lieu": "Hessen/DE",
+"titre": "Kräftiger Regen und steigende Pegel in Hessen: HLNUG warnt vor Hochwasser an Kinzig und Lahn",
+"garder": 1
+},
+{
+"id": "f39b7d",
+"lot": "B",
+"cat": "attack",
+"lieu": "Culiacán/MX",
+"titre": "En plena Navidad, ataque desata balacera en Culiacán, reportan un muerto y cuatro heridos",
+"garder": 1
+},
+{
+"id": "da482c",
+"lot": "B",
+"cat": "health",
+"lieu": "Ouagadougou/BF",
+"titre": "Lassané Sawadogo: Capitaine dans l’armée, général de l’agropastoralisme!",
+"garder": 0
+},
+{
+"id": "07be3e",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Madrid/ES",
+"titre": "Ayuso celebra la derrota de Sánchez y deja un recado a los profesores en huelga en su discurso de final de año",
+"garder": 0
+},
+{
+"id": "5d363e",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Lembang/ID",
+"titre": "Bus Mogok Saat Menanjak di Lembang, Terperosok ke Selokan",
+"garder": 0
+},
+{
+"id": "4304ac",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Kyiv/UA",
+"titre": "Powerful Explosions Rock Kyiv as Russia Launches Missile Barrage",
+"garder": 1
+},
+{
+"id": "d423d8",
+"lot": "B",
+"cat": "flood",
+"lieu": "Tanjung Pinang/ID",
+"titre": "Tidal flooding inundates Tanjungpinang's waterfront homes",
+"garder": 1
+},
+{
+"id": "e34e4e",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Yerevan/AM",
+"titre": "Armenian protesters rally after violent clashes with police",
+"garder": 1
+},
+{
+"id": "d22d65",
+"lot": "B",
+"cat": "extreme_temp",
+"lieu": "Salvador/BR",
+"titre": "Onda de calor avança até janeiro e mantém calor intenso na Bahia",
+"garder": 1
+},
+{
+"id": "95c186",
+"lot": "B",
+"cat": "flood",
+"lieu": "Chaniá/GR",
+"titre": "Severe Storms Batter Greek Island of Crete, Triggering Flooding and Landslides",
+"garder": 1
+},
+{
+"id": "e50887",
+"lot": "B",
+"cat": "health",
+"lieu": "Lambayeque/PE",
+"titre": "Enríquez: “En Lambayeque están circulando el COVID-19 y la influenza, además del dengue” (Entrevista)",
+"garder": 1
+},
+{
+"id": "36bb6c",
+"lot": "B",
+"cat": "cyber",
+"lieu": "La Ciotat/FR",
+"titre": "La mairie de La Ciotat victime d'une cyberattaque: voici les données qui auraient été piratées",
+"garder": 1
+},
+{
+"id": "eb4e75",
+"lot": "B",
+"cat": "flood",
+"lieu": "Central/US",
+"titre": "Part of Avila Pier collapses, popular Madonna Inn is flooded amid storm in Central California",
+"garder": 1
+},
+{
+"id": "4b7f1b",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Bucharest/RO",
+"titre": "Protest al drumarilor în fața Ministerului Finanțelor: solicită indexarea salariilor",
+"garder": 1
+},
+{
+"id": "bcf12c",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Guayaquil/EC",
+"titre": "Aeropuerto de Guayaquil mantendrá sus operaciones durante el toque de queda",
+"garder": 0
+},
+{
+"id": "e475d3",
+"lot": "B",
+"cat": "storm",
+"lieu": "Portoviejo/EC",
+"titre": "Fuertes lluvias y tormentas ponen en alerta a Manta, Portoviejo y Montecristi este 31 de diciembre",
+"garder": 1
+},
+{
+"id": "55d098",
+"lot": "B",
+"cat": "crime",
+"lieu": "Hyosha/CD",
+"titre": "Oïcha : au moins quatre enfants enlevés en deux semaines, Afrika Amani alerte sur l’insécurité grandissante",
+"garder": 1
+},
+{
+"id": "d9a9a0",
+"lot": "B",
+"cat": "flood",
+"lieu": "Banjarbaru/ID",
+"titre": "Banjir Sungai Rimba Jadi Perhatian, Wali Kota Lisa Turun Langsung Cari Solusi",
+"garder": 1
+},
+{
+"id": "8634a6",
+"lot": "B",
+"cat": "attack",
+"lieu": "Rioblanco/CO",
+"titre": "Celsia confirma el secuestro de cuatro contratistas en Rioblanco, sur del Tolima",
+"garder": 1
+},
+{
+"id": "8e8a92",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Raipur/IN",
+"titre": "An Assembly siege: What triggered the protest by tribal groups in Chhattisgarh | Explained",
+"garder": 1
+},
+{
+"id": "4da74b",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Balochistan/PK",
+"titre": "Pakistan: Dozens killed as Baloch rebels target army post",
+"garder": 1
+},
+{
+"id": "7e2e00",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Phoenix/US",
+"titre": "New Year’s Eve booze spill sparks looting in Phoenix",
+"garder": 1
+},
+{
+"id": "578c19",
+"lot": "B",
+"cat": "flood",
+"lieu": "Périgueux/FR",
+"titre": "Tempête Éric: la Dordogne en vigilance aux pluies inondations et aux crues, les parcs et jardins fermés à Périgueux",
+"garder": 1
+},
+{
+"id": "d3a81b",
+"lot": "B",
+"cat": "flood",
+"lieu": "Salto/UY",
+"titre": "En imágenes: así se ven desde el aire las terribles inundaciones en la ciudad de Salto - Teledoce.com",
+"garder": 1
+},
+{
+"id": "e4dab0",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Sikasso/ML",
+"titre": "Mali | L'État-Major Général des Armées annonce avoir mené plusieurs opérations entre le vendredi 25/12 et le samedi 26/12. Selon les FAMa, le 25/",
+"garder": 1
+},
+{
+"id": "2f4dea",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Kaduna/NG",
+"titre": "Joint unions of Kaduna tertiary institutions suspend strike",
+"garder": 0
+},
+{
+"id": "cb9482",
+"lot": "B",
+"cat": "attack",
+"lieu": "Lubbock/US",
+"titre": "Lubbock police chief addresses deadly shooting at after-hours club",
+"garder": 0
+},
+{
+"id": "cfd44f",
+"lot": "B",
+"cat": "flood",
+"lieu": "Sangre Grande/TT",
+"titre": "Heavy rains trigger flooding in east Trinidad",
+"garder": 1
+},
+{
+"id": "86e1d0",
+"lot": "B",
+"cat": "flood",
+"lieu": "Batam/ID",
+"titre": "Amsakar Turun Langsung, Penanganan Banjir Dipercepat",
+"garder": 0
+},
+{
+"id": "00b73c",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Mogadishu/SO",
+"titre": "Exclusive | Accusations that the Somali president’s family seized a property spark clashes in Mogadishu",
+"garder": 1
+},
+{
+"id": "249d17",
+"lot": "B",
+"cat": "attack",
+"lieu": "Al Qadarif/SD",
+"titre": "Calls grow for Abiy to stop RSF attacks on Sudan UN Secretary-General António Guterres called on 28 December for an immediate halt to Rapid Suppo",
+"garder": 0
+},
+{
+"id": "b307a1",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Konjic/BA",
+"titre": "U Konjicu otvorena manifestacija \"Zimski grad\", traje do 31. januara",
+"garder": 0
+},
+{
+"id": "395f0f",
+"lot": "B",
+"cat": "crime",
+"lieu": "Gustavo Adolfo Madero/MX",
+"titre": "EN VIVO | Seguridad, crimen y narcotráfico en México hoy 27 diciembre: detienen a motociclista armado con 16 cartuchos y posible marihuana en Gus",
+"garder": 0
+},
+{
+"id": "7eaaba",
+"lot": "B",
+"cat": "crime",
+"lieu": "Carrefour/HT",
+"titre": "UN commits $7.5 million to aid Haitians uprooted by Carrefour gang violence",
+"garder": 0
+},
+{
+"id": "415db6",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Khyber Pakhtunkhwa/PK",
+"titre": "JUI-F stages protest across KP for release of Fazl, others",
+"garder": 1
+},
+{
+"id": "33334e",
+"lot": "B",
+"cat": "attack",
+"lieu": "Qīr Moāv/JO",
+"titre": "الأب قاقيش: الاعتداء الإرهابي في حمود زاد الأردنيين تماسكا وعزز وحدتهم الوطنية",
+"garder": 0
+},
+{
+"id": "dbdb29",
+"lot": "B",
+"cat": "flood",
+"lieu": "Bengkulu/ID",
+"titre": "Jalan Nasional Padang-Bengkulu Lumpuh akibat Banjir di Tapan",
+"garder": 1
+},
+{
+"id": "5e1813",
+"lot": "B",
+"cat": "cyber",
+"lieu": "Gothenburg/SE",
+"titre": "Data om 860 000 resenärer kan ha läckt i cyberattack - Göteborgs-Posten",
+"garder": 1
+},
+{
+"id": "efbc5b",
+"lot": "B",
+"cat": "storm",
+"lieu": "Salta/AR",
+"titre": "Una fuerte tormenta golpeó a Buenos Aires, Entre Ríos, Córdoba y Salta: cómo seguirá el clima durante el fin de semana - Video 2",
+"garder": 1
+},
+{
+"id": "2cedb3",
+"lot": "B",
+"cat": "political",
+"lieu": "Bahār/IR",
+"titre": "کودتای خزنده نتانیاهو / برنامه بی بی برای بازگشت به قدرت تا بهار سال آینده به روایت سی ان ان",
+"garder": 0
+},
+{
+"id": "5be399",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Algiers/DZ",
+"titre": "Grande manifestation de volontariat ce vendredi à Alger",
+"garder": 0
+},
+{
+"id": "d5b901",
+"lot": "B",
+"cat": "crime",
+"lieu": "Dublin/IE",
+"titre": "Man critical in hospital after Christmas Day shooting in Dublin",
+"garder": 1
+},
+{
+"id": "14bd31",
+"lot": "B",
+"cat": "attack",
+"lieu": "Zaporizhzhya/UA",
+"titre": "Russian attack on Zaporizhzhia student dormitory causes casualties",
+"garder": 1
+},
+{
+"id": "d6102d",
+"lot": "B",
+"cat": "storm",
+"lieu": "Saint-Nazaire/FR",
+"titre": "Pont de Cheviré, pont de Saint-Nazaire… Des perturbations possibles en Loire-Atlantique lors de la tempête Éric",
+"garder": 1
+},
+{
+"id": "f93e86",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Sarajevo/BA",
+"titre": "Breza miners reach Sarajevo headquarters, threaten power grid collapse unless November wages are paid",
+"garder": 0
+},
+{
+"id": "038f56",
+"lot": "B",
+"cat": "storm",
+"lieu": "Panabo/PH",
+"titre": "DILG, DavNor dispute Panabo Mayor Relampagos' return",
+"garder": 0
+},
+{
+"id": "3acd47",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Sevastopol/UA",
+"titre": "Large fire breaks out in Sevastopol following mass drone attack",
+"garder": 1
+},
+{
+"id": "b20350",
+"lot": "B",
+"cat": "flood",
+"lieu": "La Ceiba/HN",
+"titre": "La Ceiba enfrenta nuevas inundaciones por fuertes lluvias",
+"garder": 1
+},
+{
+"id": "5ff4a7",
+"lot": "B",
+"cat": "attack",
+"lieu": "Gulshan/BD",
+"titre": "গুলশানে ককটেল বিস্ফোরণ, জনতার হাতে ধরা কার্যক্রম নিষিদ্ধ ২ আ’লীগ কর্মী",
+"garder": 1
+},
+{
+"id": "6f7f5f",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Guantánamo/CU",
+"titre": "Cuba braces for possible US strike as warship spotted off coast",
+"garder": 0
+},
+{
+"id": "69bbdf",
+"lot": "B",
+"cat": "attack",
+"lieu": "Basrah/IQ",
+"titre": "مسؤول عراقي رفيع للجزيرة: إيران أنكرت علاقتها بقصف ناقلات النفط في #البصرة وطالبت بدليل على اتهامها",
+"garder": 0
+},
+{
+"id": "48b848",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Nabatîyé/LB",
+"titre": "Deux frappes israéliennes signalées dans la région de Nabatiyé - L'Orient-Le Jour",
+"garder": 1
+},
+{
+"id": "f10da9",
+"lot": "B",
+"cat": "landslide",
+"lieu": "Jambi City/ID",
+"titre": "Longsor Putuskan Jalan Sungai Penuh-Pesisir Selatan di KM 34",
+"garder": 1
+},
+{
+"id": "5c828c",
+"lot": "B",
+"cat": "attack",
+"lieu": "Kandahār/AF",
+"titre": "جبهه آزادی می گوید با انفجار بمب در قول اردوی البدر در قندهار پنج عضو طالبان را کشته است",
+"garder": 1
+},
+{
+"id": "f980a7",
+"lot": "B",
+"cat": "flood",
+"lieu": "La Paz/BO",
+"titre": "Rescate de mineros en Bolivia tras inundación",
+"garder": 1
+},
+{
+"id": "b9f067",
+"lot": "B",
+"cat": "cyber",
+"lieu": "Brussels/BE",
+"titre": "هجوم سيبراني كبير يستهدف حكومة المنطقة الناطقة بالفرنسية في بلجيكا",
+"garder": 1
+},
+{
+"id": "c3db8d",
+"lot": "B",
+"cat": "health",
+"lieu": "North Kivu/CD",
+"titre": "DR Congo: Ebola outbreak death toll tops 7,000",
+"garder": 1
+},
+{
+"id": "8f6ea3",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Damascus/SY",
+"titre": "大马士革出租车突发爆炸，造成3人死亡7人受伤，叙利亚当局称其为炸弹袭击",
+"garder": 1
+},
+{
+"id": "a7f7e4",
+"lot": "B",
+"cat": "attack",
+"lieu": "Al Jubayl/SA",
+"titre": "هيئة بريطانية: هجوم يستهدف ناقلة شمال شرق الجبيل السعودية وسلامة طاقمها",
+"garder": 1
+},
+{
+"id": "d17e91",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Magura/BD",
+"titre": "মাগুরায় ছাত্রলীগ সভাপতির বাড়িতে ভাঙচুর-অগ্নিসংযোগ",
+"garder": 1
+},
+{
+"id": "182507",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Cuenca/EC",
+"titre": "Accidente aéreo en Cuenca deja interrogantes sobre lo ocurrido con el avión de la FAE",
+"garder": 0
+},
+{
+"id": "d39344",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Bonito/BR",
+"titre": "Em plena véspera de Ano-Novo, falta de energia frustra turistas em Bonito",
+"garder": 1
+},
+{
+"id": "ae6385",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Havana/CU",
+"titre": "«Un changement oui, mais la guerre non»: à Cuba, après le bombardement américain, la population vit un réveillon tourmenté",
+"garder": 1
+},
+{
+"id": "9bba92",
+"lot": "B",
+"cat": "earthquake",
+"lieu": "Kosovo Polje/XK",
+"titre": "This is the most powerful earthquake Kosovo has ever faced.",
+"garder": 0
+},
+{
+"id": "db6822",
+"lot": "B",
+"cat": "terrorism",
+"lieu": "Celaya/MX",
+"titre": "Noche de terror en Celaya: Asesinan al volante a un conductor en San Juan de la Vega",
+"garder": 1
+},
+{
+"id": "390feb",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Lebanon/US",
+"titre": "إعلام إسرائيلي: القيادة الإسرائيلية أبلغت الولايات المتحدة مسبقا بالغارة على منطقة جبل لبنان",
+"garder": 0
+},
+{
+"id": "cc2c3e",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Lisbon/PT",
+"titre": "Greve do lixo em Lisboa com impacto quase nulo",
+"garder": 1
+},
+{
+"id": "a2633a",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Havana/CU",
+"titre": "US intelligence contradicts Trump's justification for Cuba strikes",
+"garder": 0
+},
+{
+"id": "df8a81",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Masis/AM",
+"titre": "Ավտոմեքենան բախվել է բնակչի տան քարե պատնեշին և փլուզել այն․ Shamshyan.com",
+"garder": 1
+},
+{
+"id": "f5505c",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Miranda/VE",
+"titre": "Al menos 16 presos en huelga de hambre en Yare II exigen revisión de sus procesos judiciales",
+"garder": 1
+},
+{
+"id": "ed9958",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Jabālyā/PS",
+"titre": "مجمع الشفاء الطبي: استشهاد فلسطيني متأثرا بإصابته في غارة إسرائيلية على مخيم جباليا شمالي قطاع غزة",
+"garder": 1
+},
+{
+"id": "d89603",
+"lot": "B",
+"cat": "storm",
+"lieu": "Quilmes/AR",
+"titre": "Miércoles con tormentas aisladas en Quilmes y Berazategui",
+"garder": 1
+},
+{
+"id": "d5409d",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Krasnoyarsk/RU",
+"titre": "Power outage hits Russian Arctic city where many homes still lack heat and water a week after a major utility breakdown",
+"garder": 1
+},
+{
+"id": "3a2604",
+"lot": "B",
+"cat": "flood",
+"lieu": "Gandaki/NP",
+"titre": "Villages evacuated as flash flood from Budhi Gandaki River hits northern Nepal",
+"garder": 1
+},
+{
+"id": "92ac90",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Amazonas/PE",
+"titre": "Caso Hermanos Guerrero: dictan cadena perpetua a dos implicados en el asesinato de la cantante Thalía Manrique",
+"garder": 0
+},
+{
+"id": "c1f4d7",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Sarajevo/BA",
+"titre": "Veliki broj ulica u Sarajevu u ponedjeljak bez struje, prekidi i do osam sati",
+"garder": 1
+},
+{
+"id": "096dce",
+"lot": "B",
+"cat": "landslide",
+"lieu": "West Sumatra/ID",
+"titre": "La collina \"precipita\" nella valle sottostante: la frana porta con sé alberi e vegetazione",
+"garder": 1
+},
+{
+"id": "b749cc",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Melbourne/AU",
+"titre": "Hundreds rally in Melbourne against US airstrikes on Cuba",
+"garder": 1
+},
+{
+"id": "cebd13",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Damascus/SY",
+"titre": "3 Killed, 7 Injured in Damascus Blast as Authorities Launch Investigation",
+"garder": 1
+},
+{
+"id": "23f7b1",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Lusaka/ZM",
+"titre": "Social Media Trends: Zambians in ‘Black Sunday’ protests over presidential term-limit plots",
+"garder": 0
+},
+{
+"id": "59bdf8",
+"lot": "B",
+"cat": "crime",
+"lieu": "Western Cape/ZA",
+"titre": "Extortion and procurement setbacks stall four Western Cape housing projects",
+"garder": 0
+},
+{
+"id": "f1ae90",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Patuakhali/BD",
+"titre": "পটুয়াখালীতে আ’লীগ-ছাত্রলীগের আট নেতার বাড়িতে হামলা-ভাঙচুর",
+"garder": 1
+},
+{
+"id": "5b6ab6",
+"lot": "B",
+"cat": "landslide",
+"lieu": "Hong Kong/HK",
+"titre": "Five arrested after illegal worker dies in landslide at Hong Kong village",
+"garder": 1
+},
+{
+"id": "c1ee79",
+"lot": "B",
+"cat": "attack",
+"lieu": "Larnaca/CY",
+"titre": "Βγήκαν για περίπατο και έπεσαν θύματα ληστείας - Επίθεση σε ζευγάρι τουριστών στη Λάρνακα",
+"garder": 1
+},
+{
+"id": "cdc8a5",
+"lot": "B",
+"cat": "flood",
+"lieu": "San Miguel de Tucumán/AR",
+"titre": "Alerta por inundaciones, cortes de luz y destrozos tras un feroz temporal en Tucumán, Santiago del Estero y Córdoba",
+"garder": 1
+},
+{
+"id": "aa4101",
+"lot": "B",
+"cat": "flood",
+"lieu": "Piura/PE",
+"titre": "Lluvias en el norte: Piura registra inundaciones de hasta 2.10 metros y Chiclayo queda anegada | PERU",
+"garder": 1
+},
+{
+"id": "9257fb",
+"lot": "B",
+"cat": "storm",
+"lieu": "Bretagne/FR",
+"titre": "Tempête Éric: (presque) tous les trains supprimés en Bretagne ce vendredi",
+"garder": 1
+},
+{
+"id": "36ac3d",
+"lot": "B",
+"cat": "terrorism",
+"lieu": "Karak/JO",
+"titre": "From Karak to Amman, Jordan looks back on year of rare terrorist attacks in 2026",
+"garder": 0
+},
+{
+"id": "4c828f",
+"lot": "B",
+"cat": "crime",
+"lieu": "Sahiwal/PK",
+"titre": "ساہیوال: ویٹرنری ڈاکٹر ہنی ٹریپ کے ذریعے اغوا، خاتون سے نازیبا حرکات کروا کر برہنہ ویڈیو بنالی گئی",
+"garder": 1
+},
+{
+"id": "6b16ec",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Jerusalem/IL",
+"titre": "הרס נוסף בשירת ציון: ירי בכינון ישיר לעבר מפגינים בשומרון",
+"garder": 1
+},
+{
+"id": "06f7bd",
+"lot": "B",
+"cat": "storm",
+"lieu": "San Miguel de Tucumán/AR",
+"titre": "¿Vuelven las tormentas a Tucumán? Qué anticipa el SMN para este miércoles 30 de diciembre",
+"garder": 1
+},
+{
+"id": "89a5db",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Tlalpan/MX",
+"titre": "Trabajadores eventuales del INER suman más de cinco horas de protesta en Tlalpan; exigen quincena y aguinaldo",
+"garder": 1
+},
+{
+"id": "600de4",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Lakshadweep/IN",
+"titre": "Lakshadweep crisis: Women protest on Kadmath Island, demand restoration of democratic rights",
+"garder": 1
+},
+{
+"id": "c07d0a",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Bagrām/AF",
+"titre": "طالبان می‌گویند دو مخالف مسلح این گروه در یک درگیری در پروان کشته شده‌اند",
+"garder": 1
+},
+{
+"id": "1ad970",
+"lot": "B",
+"cat": "attack",
+"lieu": "Dhanbad/IN",
+"titre": "धनबाद इंटरसिटी पर 200 नक्सलियों का हमला: सब इंस्पेक्टर-RPF जवान शहीद, 40 मिनट में चली 800 गोलियां, AK-47 लू...",
+"garder": 1
+},
+{
+"id": "a41e89",
+"lot": "B",
+"cat": "crime",
+"lieu": "Mexico City/MX",
+"titre": "Asesinato de periodistas y activistas en México en 2026: violencia, impunidad y falta de protección",
+"garder": 0
+},
+{
+"id": "cc022e",
+"lot": "B",
+"cat": "crime",
+"lieu": "Goronyo/NG",
+"titre": "Gunmen kill two, abduct bride, 6 others in Sokoto",
+"garder": 1
+},
+{
+"id": "6510eb",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Port Chalmers/NZ",
+"titre": "Cold turkey: Christmas plans in disarray after power outage",
+"garder": 1
+},
+{
+"id": "048737",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Ilinden/MK",
+"titre": "Делови од Скопје и околината денеска без струја",
+"garder": 1
+},
+{
+"id": "6918b5",
+"lot": "B",
+"cat": "cyber",
+"lieu": "La Ciotat/FR",
+"titre": "Cyberattaque : la ville de La Ciotat victime d’un piratage, son site Internet inaccessible après le vol de milliers de données personnelles",
+"garder": 1
+},
+{
+"id": "aab712",
+"lot": "B",
+"cat": "cyber",
+"lieu": "Bāpatla/IN",
+"titre": "Crimes in Bapatla district fall 29.23% in 2026 while cybercrime cases rise, says SP",
+"garder": 0
+},
+{
+"id": "928c4f",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Kharan/PK",
+"titre": "Pakistani Shelling Damages Homes, Kills Livestock in Kharan",
+"garder": 1
+},
+{
+"id": "35d025",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Sydney/AU",
+"titre": "Jetstar flight turned back after missing curfew",
+"garder": 0
+},
+{
+"id": "d90d45",
+"lot": "B",
+"cat": "landslide",
+"lieu": "Vinh/VN",
+"titre": "Sạt lở bờ bao cồn Thanh Long ở Vĩnh Long làm ngập khoảng 17ha vườn cây ăn trái",
+"garder": 1
+},
+{
+"id": "5018db",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Guanajuato/MX",
+"titre": "Estrangulan protestas las carreteras de Guanajuato durante 2026",
+"garder": 0
+},
+{
+"id": "58dac2",
+"lot": "B",
+"cat": "attack",
+"lieu": "Shagamu/NG",
+"titre": "Residents protest as seven die in Sagamu crash",
+"garder": 1
+},
+{
+"id": "7b8d65",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Rome/IT",
+"titre": "De nombreux manifestants à Rome et à Berlin contre les frappes américaines sur Cuba",
+"garder": 1
+},
+{
+"id": "1eff9f",
+"lot": "B",
+"cat": "attack",
+"lieu": "Birmingham/GB",
+"titre": "Birmingham dessert shop arson attack after 'suspects smashed substance which ignited fire'",
+"garder": 1
+},
+{
+"id": "96dd45",
+"lot": "B",
+"cat": "attack",
+"lieu": "Dera Murad Jamali/PK",
+"titre": "Two Women Killed, Man Injured in Dera Murad Jamali Shootings",
+"garder": 1
+},
+{
+"id": "f75cbd",
+"lot": "B",
+"cat": "storm",
+"lieu": "Asunción/PY",
+"titre": "Suben a 28 los fallecidos por tormentas e inundaciones en Paraguay",
+"garder": 1
+},
+{
+"id": "c4151f",
+"lot": "B",
+"cat": "extreme_temp",
+"lieu": "Srinagar/IN",
+"titre": "Cold wave eases in Kashmir, Srinagar at minus 4°C, Gulmarg minus 9.9°C, Sonamarg coldest at minus 13°C",
+"garder": 1
+},
+{
+"id": "ba9734",
+"lot": "B",
+"cat": "diplomatic",
+"lieu": "Havana/CU",
+"titre": "Kubas diplomātiskās attiecības ar Amerikas Savienotajām Valstīm tiek pārtrauktas",
+"garder": 1
+},
+{
+"id": "765096",
+"lot": "B",
+"cat": "drought",
+"lieu": "Karnātaka/IN",
+"titre": "Karnataka will move Supreme Court again over drought relief: Deputy CM G. Parameshwara",
+"garder": 0
+},
+{
+"id": "88b63e",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Neuquén/AR",
+"titre": "Neuquén: un hombre de 82 años está acusado de matar a su inquilino tras una discusión por un corte de luz",
+"garder": 0
+},
+{
+"id": "02573c",
+"lot": "B",
+"cat": "armed_conflict",
+"lieu": "Pīshīn/IR",
+"titre": "۱۲۳ زخمی در درگیری های شنبه شب اسرائیلی ها در تل آویو",
+"garder": 1
+},
+{
+"id": "6946a8",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Lima/PE",
+"titre": "Paros y protestas de transportistas en 2026: la inseguridad, el combustible y los acuerdos con el Gobierno",
+"garder": 0
+},
+{
+"id": "31f9bf",
+"lot": "B",
+"cat": "wildfire",
+"lieu": "Chiapa de Corzo/MX",
+"titre": "Incendios forestales en Chiapas afectan 5.2 hectáreas en Navidad",
+"garder": 1
+},
+{
+"id": "15d161",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "San Miguel de Tucumán/AR",
+"titre": "Intenso temporal en Salta y Tucumán: árboles caídos, calles anegadas y cortes de luz por los vientos y la lluvia",
+"garder": 1
+},
+{
+"id": "98e778",
+"lot": "B",
+"cat": "storm",
+"lieu": "Paris/FR",
+"titre": "Météo: après la tempête Éric, de la neige à Paris et en Île-de-France pour la fin du week-end?",
+"garder": 1
+},
+{
+"id": "74db61",
+"lot": "B",
+"cat": "crime",
+"lieu": "León de los Aldama/MX",
+"titre": "Óscar Malherbe de León: el ex lavacoches que heredó el Cártel del Golfo y perdió el mando en un año",
+"garder": 0
+},
+{
+"id": "1506b8",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Liverpool/GB",
+"titre": "John Egan strike sees Hull maintain unbeaten home record with Liverpool draw",
+"garder": 0
+},
+{
+"id": "d54c71",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Lisbon/PT",
+"titre": "Higiene urbana. Sindicatos fazem balanço positivo da greve",
+"garder": 0
+},
+{
+"id": "15987e",
+"lot": "B",
+"cat": "attack",
+"lieu": "Diphu/IN",
+"titre": "Assam Indigenous People’s Party chief escapes unhurt after gunmen fire at vehicle",
+"garder": 1
+},
+{
+"id": "c0752a",
+"lot": "B",
+"cat": "storm",
+"lieu": "Neuquén/AR",
+"titre": "Alerta por tormentas en Neuquén y Río Negro este viernes 1 y sábado 2: cuáles son las zonas afectadas",
+"garder": 1
+},
+{
+"id": "ebc501",
+"lot": "B",
+"cat": "flood",
+"lieu": "Bastī/IN",
+"titre": "बस्ती में बाढ़ में डूबा खेत, पानी उतरते ही लहलहाने लगी गेहूं की फसल - basti saryu river flood land transforms into wheat fields",
+"garder": 0
+},
+{
+"id": "e6ffd1",
+"lot": "B",
+"cat": "crime",
+"lieu": "Gummi/NG",
+"titre": "Police kill several bandits, rescue 21 abducted children in Zamfara",
+"garder": 1
+},
+{
+"id": "cd7edb",
+"lot": "B",
+"cat": "infrastructure",
+"lieu": "Trondheim/NO",
+"titre": "Stort strømbrudd i Trondheim: – Vi ble nedringt",
+"garder": 1
+},
+{
+"id": "bf7f6f",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Isfahan/IR",
+"titre": "ویدیوهای رسیده به ایران اینترنشنال از اصفهان و بیرجند نشان می دهد تجمع های اعتراضی دانش آموزان یکشنبه ششم دی ماه در شماری از شهرهای ایران ادامه د",
+"garder": 1
+},
+{
+"id": "abc688",
+"lot": "B",
+"cat": "attack",
+"lieu": "Natal/BR",
+"titre": "Churrasco de Natal termina em tiroteio e facadas em BH",
+"garder": 1
+},
+{
+"id": "3eec80",
+"lot": "B",
+"cat": "landslide",
+"lieu": "Hoa Lư/VN",
+"titre": "Vụ hủy kết quả đấu giá 20 lô đất: 14 người bị cấm đấu giá",
+"garder": 0
+},
+{
+"id": "820f12",
+"lot": "B",
+"cat": "storm",
+"lieu": "Virginia Beach/US",
+"titre": "A storm knocked down trees and power lines, with falling trees killing two people in Virginia and one in New York.",
+"garder": 1
+},
+{
+"id": "75488c",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Lākshām/BD",
+"titre": "কুমিল্লায় বিএনপির মোটরসাইকেল বহরে নিষিদ্ধ ছাত্রলীগের হামলা-আগুন",
+"garder": 1
+},
+{
+"id": "cab5a2",
+"lot": "B",
+"cat": "health",
+"lieu": "Nouvelle-Aquitaine/FR",
+"titre": "Grippe aviaire: un nouveau foyer détecté en Nouvelle-Aquitaine, la France perd son « statut indemne »",
+"garder": 1
+},
+{
+"id": "6c915b",
+"lot": "B",
+"cat": "landslide",
+"lieu": "Malibu/US",
+"titre": "Landslide shuts down Pacific Coast Highway near Malibu",
+"garder": 1
+},
+{
+"id": "665185",
+"lot": "B",
+"cat": "health",
+"lieu": "Breña/PE",
+"titre": "Hospital del Niño atiende 15 casos de dengue grave por día",
+"garder": 1
+},
+{
+"id": "6428c5",
+"lot": "B",
+"cat": "attack",
+"lieu": "Texas City/US",
+"titre": "2 dead, 9 injured in shooting at Texas after-hours club",
+"garder": 1
+},
+{
+"id": "89242a",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Frankfurt am Main/DE",
+"titre": "\"Gen Z regelt\": 100 Teilnehmer bei Silvester-Protest in Frankfurt",
+"garder": 1
+},
+{
+"id": "4efe51",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Mozambique/MZ",
+"titre": "11 killed in Mozambique vote protests: HRW",
+"garder": 1
+},
+{
+"id": "05a95d",
+"lot": "B",
+"cat": "health",
+"lieu": "Kaohsiung/TW",
+"titre": "高雄登革熱防治噴藥引疑慮 將查明犬隻不適原因",
+"garder": 0
+},
+{
+"id": "4f5a97",
+"lot": "B",
+"cat": "flood",
+"lieu": "Terengganu/MY",
+"titre": "Terengganu floods over, all evacuees allowed home",
+"garder": 0
+},
+{
+"id": "cb904f",
+"lot": "B",
+"cat": "terrorism",
+"lieu": "Århus/DK",
+"titre": "Evacúan un tren en Dinamarca por una posible amenaza terrorista",
+"garder": 0
+},
+{
+"id": "8903da",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Mexico City/MX",
+"titre": "Las polémicas del 'año horrible' de Ayuso: del fallido viaje a México al escándalo del ático o la huelga educativa",
+"garder": 0
+},
+{
+"id": "82833e",
+"lot": "B",
+"cat": "storm",
+"lieu": "San Francisco/US",
+"titre": "Powerful winter storm sweeps across California ahead of the new year, in photos",
+"garder": 1
+},
+{
+"id": "4e2328",
+"lot": "B",
+"cat": "attack",
+"lieu": "Cubará/CO",
+"titre": "Ataque con explosivo lanzado desde un dron contra base militar en Cubará, Boyacá, deja dos soldados heridos: anuncian consejo de seguridad",
+"garder": 1
+},
+{
+"id": "0df67f",
+"lot": "B",
+"cat": "attack",
+"lieu": "Philadelphia/US",
+"titre": "Man and woman killed, teen injured in shooting at North Philly party",
+"garder": 1
+},
+{
+"id": "8f669d",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Laudio / Llodio/ES",
+"titre": "Manifestación masiva en defensa de Tubos Reunidos y Maderas de Llodio",
+"garder": 1
+},
+{
+"id": "6b5cd1",
+"lot": "B",
+"cat": "unrest",
+"lieu": "Lisbon/PT",
+"titre": "8h. Greve dos trabalhadores da higiene urbana de Lisboa",
+"garder": 1
+},
+{
+"id": "f0c563",
+"lot": "B",
+"cat": "flood",
+"lieu": "Tak Bai/TH",
+"titre": "Powerful waves hit Tak Bai, flooding Narathiwat 50 homes as residents flee",
+"garder": 1
+},
+{
+"id": "c7aeb7",
+"lot": "B",
+"cat": "attack",
+"lieu": "Jessore/BD",
+"titre": "যশোরে কার্যক্রম নিষিদ্ধ আওয়ামী লীগের গুলি–বোমা বিস্ফোরণ, ডিবির এসআই নিহত ও অন্যান্য খবর",
+"garder": 1
+},
+{
+"id": "6d85ee",
+"lot": "B",
+"cat": "storm",
+"lieu": "Banja Luka/BA",
+"titre": "Olujni vjetar sutra u Srpskoj, udari i preko 100 kilometara na čas",
+"garder": 1
+},
+{
+"id": "dc3957",
+"lot": "B",
+"cat": "flood",
+"lieu": "Salvador/BR",
+"titre": "Graves inundaciones en la Bahía",
+"garder": 1
+},
+{
+"id": "08737a",
+"lot": "B",
+"cat": "attack",
+"lieu": "Lutsk/UA",
+"titre": "Russian forces strike truck parking lot in Lutsk, injuring two",
+"garder": 1
+},
+{
+"id": "e43fb3",
+"lot": "B",
+"cat": "landslide",
+"lieu": "Solok/ID",
+"titre": "Banjir dan Longsor Terjang Sumbar, BNPB Gelar Modifikasi Cuaca",
+"garder": 1
+}
+]
+}

@@ -25,9 +25,9 @@ INK, MUTED, RED, TEAL = (20, 23, 28), (107, 101, 88), (200, 69, 44), (47, 93, 98
 SEV = {1: (111, 159, 152), 2: (184, 134, 47), 3: (198, 106, 40), 4: (168, 50, 42)}
 # rayon de l'alerte selon la précision du lieu (km) : ordre de grandeur de l'incertitude, pas une zone d'impact mesurée
 PRECISION_KM = {"exact": 3, "city": 15, "region": 60}
-TXT = {"fr": {"zone": "Rayon de l'alerte ≈ {r} km", "country": "Lieu connu au pays près", "reach": "Rayon d'action ≈ {r} km", "official": "Zone officielle de l'alerte", "site": "Votre site · rayon {r} km",
+TXT = {"fr": {"zone": "Rayon de l'alerte ≈ {r} km", "country": "Lieu connu au pays près", "reach": "Rayon d'action ≈ {r} km", "places": "Lieux cités par la presse (25 km autour)", "official": "Zone officielle de l'alerte", "site": "Votre site · rayon {r} km",
               "credit": "Fond : Natural Earth · villes : GeoNames"},
-       "en": {"zone": "Alert radius ≈ {r} km", "country": "Location known to country level", "reach": "Action radius ≈ {r} km", "official": "Official alert area", "site": "Your site · {r} km radius",
+       "en": {"zone": "Alert radius ≈ {r} km", "country": "Location known to country level", "reach": "Action radius ≈ {r} km", "places": "Places reported by the press (25 km around)", "official": "Official alert area", "site": "Your site · {r} km radius",
               "credit": "Basemap: Natural Earth · cities: GeoNames"}}
 
 
@@ -226,7 +226,7 @@ def _render(Image, ImageDraw, e, lat, lon, lang, site):
         dr.rectangle((sx - 4 * S, sy - 4 * S, sx + 4 * S, sy + 4 * S), fill=TEAL, outline=(255, 255, 255), width=S)
     # rayon de l'alerte et point de l'événement
     col = SEV.get(int(e.get("severity") or 1), SEV[2])
-    polys = (e.get("zone") or {}).get("p") if (e.get("reach") or {}).get("basis") == "official" else None
+    polys = (e.get("zone") or {}).get("p") if (e.get("reach") or {}).get("basis") in ("official", "places") else None
     if polys:
         for ring in polys:
             dr.polygon([px(x, y) for y, x in ring], fill=RED + (40,), outline=RED + (235,))
@@ -243,7 +243,7 @@ def _render(Image, ImageDraw, e, lat, lon, lang, site):
         dr.rounded_rectangle((lx - 6 * S, ly - 3 * S, lx + tw + 6 * S, ly + 17 * S), 5 * S, fill=(255, 255, 255, 235), outline=BORDER)
         dr.text((lx, ly), place, font=f_lab, fill=INK)
     # légende (haut gauche), échelle (bas gauche), crédits (bas droite)
-    leg = [(RED, T["official"] if polys else T["reach" if e.get("reach") else "zone"].format(r=round(r_km)) if r_km else T["country"])]
+    leg = [(RED, (T["official"] if (e.get("reach") or {}).get("basis") == "official" else T["places"]) if polys else T["reach" if e.get("reach") else "zone"].format(r=round(r_km)) if r_km else T["country"])]
     if site:
         leg.append((TEAL, T["site"].format(r=round(float(site.get("radius_km") or 25)))))
     y = 8 * S

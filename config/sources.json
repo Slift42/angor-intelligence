@@ -745,7 +745,8 @@
     {
       "id": "enab_baladi",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/01/2027 (v0.224) : robots.txt du site anglais interdit désormais la lecture automatique (la chaîne Telegram en arabe reste lue)",
       "name": "Enab Baladi (Syrie, EN)",
       "license": "Titre + lien",
       "lang": "en",
@@ -2862,7 +2863,8 @@
     {
       "id": "nation_ke",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/01/2027 (v0.224) : flux supprimé par l'éditeur (404) ; le Kenya reste couvert par les autres médias du catalogue",
       "name": "Daily Nation (Kenya)",
       "license": "Titre + lien",
       "lang": "en",
@@ -5456,7 +5458,8 @@
     {
       "id": "wataninet_eg",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/01/2027 (v0.224) : robots.txt interdit la lecture automatique",
       "name": "Watani (Égypte)",
       "license": "Titre + lien + chapeau du flux public (Watani, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
       "lang": "en",
@@ -5470,7 +5473,8 @@
     {
       "id": "dostor_eg",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/01/2027 (v0.224) : robots.txt interdit la lecture automatique",
       "name": "Al-Dostor (Égypte, arabe)",
       "license": "Titre + lien + chapeau du flux public (Al-Dostor, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
       "lang": "ar",
@@ -5526,7 +5530,8 @@
     {
       "id": "khmertimes_kh",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/01/2027 (v0.224) : robots.txt interdit la lecture automatique",
       "name": "Khmer Times (Cambodge)",
       "license": "Titre + lien + chapeau du flux public (Khmer Times, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
       "lang": "en",
@@ -5554,7 +5559,8 @@
     {
       "id": "articulo66_ni",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/01/2027 (v0.224) : accès refusé aux robots (403) depuis l'ajout",
       "name": "Artículo 66 (Nicaragua)",
       "license": "Titre + lien + chapeau du flux public (Artículo 66, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
       "lang": "es",
@@ -5820,7 +5826,8 @@
     {
       "id": "alghad_jo",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/01/2027 (v0.224) : adresse du flux inexistante (404)",
       "name": "Al-Ghad (Jordanie, arabe)",
       "license": "Titre + lien + chapeau du flux public (Al-Ghad, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
       "lang": "ar",
@@ -5834,7 +5841,8 @@
     {
       "id": "jo24_jo",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/01/2027 (v0.224) : accès refusé aux robots (403) depuis l'ajout",
       "name": "Jo24 (Jordanie, arabe)",
       "license": "Titre + lien + chapeau du flux public (Jo24, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
       "lang": "ar",
@@ -5932,7 +5940,8 @@
     {
       "id": "sonna_so",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/01/2027 (v0.224) : le site ne publie plus de flux (page HTML)",
       "name": "SONNA – agence de presse nationale (Somalie, anglais)",
       "license": "Titre + lien + chapeau du flux public (SONNA, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
       "lang": "en",
@@ -6030,7 +6039,8 @@
     {
       "id": "levenementprecis_bj",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/01/2027 (v0.224) : certificat du site invalide",
       "name": "L'Événement Précis (Bénin, français)",
       "license": "Titre + lien + chapeau du flux public (L'Événement Précis, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
       "lang": "fr",
@@ -6198,7 +6208,8 @@
     {
       "id": "mediaguinee_gn",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/01/2027 (v0.224) : accès refusé aux robots (403) depuis l'ajout",
       "name": "Mediaguinée (Guinée, français)",
       "license": "Titre + lien + chapeau du flux public (Mediaguinée, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
       "lang": "fr",
@@ -6338,7 +6349,8 @@
     {
       "id": "rwandatoday_rw",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/01/2027 (v0.224) : robots.txt interdit la lecture automatique",
       "name": "Rwanda Today",
       "license": "Titre + lien + chapeau du flux public (Rwanda Today, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
       "lang": "en",
@@ -6464,7 +6476,8 @@
     {
       "id": "mailguardian_za",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/01/2027 (v0.224) : adresse du flux inexistante (404)",
       "name": "Mail & Guardian (Afrique du Sud)",
       "license": "Titre + lien + chapeau du flux public (Mail & Guardian, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
       "lang": "en",
@@ -6548,7 +6561,8 @@
     {
       "id": "correiokianda_ao",
       "type": "rss",
-      "enabled": true,
+      "enabled": false,
+      "_disabled": "02/01/2027 (v0.224) : le site ne publie pas de flux (page HTML)",
       "name": "Correio da Kianda (Angola, portugais)",
       "license": "Titre + lien + chapeau du flux public (Correio da Kianda, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté",
       "lang": "pt",

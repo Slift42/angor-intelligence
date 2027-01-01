@@ -25,12 +25,12 @@ import re
 from datetime import timedelta
 from pathlib import Path
 
-from . import acte, fait, press
+from . import acte, fait, press, avis, sens
 from .model import parse_iso
 
 # Empreinte des règles : une fiche déjà contrôlée avec les mêmes règles et le même contenu n'est pas relue (le tri
 # par mots-clés coûte ~2 ms par titre : 30 000 fiches en mémoire = 1 minute). Règles modifiées → tout est relu.
-RULES = hashlib.sha1(b"".join(Path(m).read_bytes() for m in (press.__file__, fait.__file__, acte.__file__, __file__))).hexdigest()[:10]
+RULES = hashlib.sha1(b"".join(Path(m).read_bytes() for m in (press.__file__, fait.__file__, acte.__file__, sens.__file__, avis.__file__, avis.FILE, __file__))).hexdigest()[:10]
 
 ON_MAP = "ok"
 LABELS = {"ok": "retenus", "context": "contexte (Fil)", "noise": "écartés", "invalid": "invalides",
@@ -150,6 +150,11 @@ def _press(e, tags):
     return ("context", ctx) if ctx else ("ok", None)
 
 
+def read_by_ai(e):
+    """L'IA a lu la fiche et dit si le fait est physique : ses mots ne sont plus à interpréter."""
+    return "ai" in (e.get("tags") or []) and e.get("physical") is not None
+
+
 def verdict(e, now, verified=None):
     """(statut, motif) d'un événement, selon les règles du moment et les décisions de l'analyste."""
     v = (verified or {}).get(e["id"])
@@ -171,7 +176,12 @@ def verdict(e, now, verified=None):
         no_act = acte.refus(e)      # v0.212 : le mot « terroriste » ne fait pas un attentat (veille/acte.py)
         if no_act and no_act != acte.UNPROVEN:
             return ("noise" if no_act in acte.HORS_SUJET else "context"), no_act
+        why_not = None if read_by_ai(e) else sens.refus(e)   # v0.224 : sens figuré, rétrospective, projet, démenti (veille/sens.py)
+        if why_not:
+            return why_not
         status, why = _press(e, tags)
+        if status == "ok" and not no_act and avis.doute(e):   # v0.224 : second avis statistique, tant que l'IA n'a pas lu la fiche
+            return "context", avis.DOUTE
         return ("context", no_act) if status == "ok" and no_act and why != SECOND else (status, why)
     if e.get("source") == "GDELT":
         if (e.get("title") or "").startswith("Occupation of territory"):

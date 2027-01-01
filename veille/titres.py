@@ -10,7 +10,7 @@ même quand la traduction est arrêtée. Le titre du journal reste dans la fiche
 """
 import re
 
-from . import fait
+from . import fait, sens
 
 I = re.I
 # (clé, français, anglais, mots) : le premier qui convient gagne, du plus précis au plus général
@@ -138,6 +138,8 @@ def kind(e, texts):
         got = _best([v for v in VIOLENCE if v[0] in ("rescue", "kidnap", "stab", "shoot", "arson", "ied", "armed", "explosion")], texts) or _best(CRIME, texts)
     elif c == "unrest":
         got = _best(UNREST[:-1], texts)
+        if got and got[0] == "strike" and not sens.social(texts):   # v0.224 : « Protests against US strikes on Cuba » n'est pas une grève
+            got = next((g for t in texts if t and (g := _first([u for u in UNREST[:-1] if u[0] != "strike"], t))), None)
         war = re.search(r"\b(?:air ?strikes?|drones?|missiles?|suicide bomb\w*)\b|صاروخ|مسيّ?رة|ракет", both, I)
         if war and (not got or got[0] == "strike") and not PROTEST.search(both):   # fiche rangée en « troubles » à tort
             got = _best(VIOLENCE, texts)
@@ -174,6 +176,8 @@ _ART = re.compile(r"\s*\((?:general|général)[^)]*\)", I)
 def _place(e, lang):
     from .phrases import _country
     c = SHORT[lang].get(e.get("country")) or _country(e.get("country"), lang)
+    if len(e.get("lieux") or []) >= 3 and c:   # v0.224 : une crise, une fiche ; les lieux sont listés dans la fiche
+        return f"{c} ({len(e['lieux'])} {'lieux' if lang == 'fr' else 'places'})"
     p = _ART.sub("", re.split(r"[,;]| \(", str(e.get("place") or ""))[0]).strip()
     names = {c.lower(), _country(e.get("country"), "en").lower(), _country(e.get("country"), "fr").lower()}
     if not p or e.get("precision") == "country" or p.lower() in names or not re.search(r"[A-Za-zÀ-ž]", p):
@@ -218,6 +222,9 @@ def named(e):
             link = " dans " if k in ("explosion", "fire", "shoot", "stab") else " contre "
             fr, en = fr + link + t[0], en + (" at " if link == " dans " else " on ") + t[1]
             fr = fr.replace(" dans un navire", " sur un navire").replace(" dans des pétroliers", " sur des pétroliers").replace(" dans un pont", " sur un pont").replace(" dans une base", " sur une base")
+    if e.get("episode"):   # « Tempête Éric », « Storm Éric »
+        cyclone = e.get("category") == "cyclone"
+        fr, en = f"{'Cyclone' if cyclone else 'Tempête'} {e['episode']}", f"{'Cyclone' if cyclone else 'Storm'} {e['episode']}"
     return {"key": k, "fr": fr, "en": en}
 
 

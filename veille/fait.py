@@ -15,7 +15,7 @@ clean(texte) : publicité, émojis, liens, renvois et formules de canal retirés
 """
 import re
 
-from . import acte
+from . import acte, lieu, sens
 from .geo import haversine_km
 from .model import parse_iso
 
@@ -185,7 +185,7 @@ def recast(e, gaz):
 
 def run(events, gaz, now, log=print, memo=True):
     """Prépare les fiches de presse AVANT le contrôle d'entrée : titre nettoyé, genre du titre (`said`), fiche replacée sur le fait."""
-    n = {"clean": 0, "declaration": 0, "rapporte": 0, "lost": 0, "accident": 0}
+    n = {"clean": 0, "declaration": 0, "rapporte": 0, "lost": 0, "accident": 0, "lieu": 0, "famille": 0}
     for e in events:
         if not _press(e):
             continue
@@ -204,9 +204,15 @@ def run(events, gaz, now, log=print, memo=True):
         if real:      # v0.212 : hélicoptère écrasé, crue, piratage : un acteur armé dans le titre n'en fait pas un conflit
             e["category"] = real
             n["accident"] += 1
+        better = sens.categorie(e) if e.get("physical") is None else None
+        if better and better != e.get("category"):   # v0.224 : bousculade, accident de car, incendie, frappe prise pour une grève
+            e["category"] = better
+            n["famille"] += 1
         sig = f"{VERSION}|{e.get('title')}|{e.get('title_en') or ''}"
         if e.get("said_sig") == sig:
             continue
+        if lieu.revoir(e, gaz):   # v0.224 : mot courant ou nom composé pris pour une autre ville
+            n["lieu"] += 1
         kind = of(e)[0]
         if kind == "rapporte" and (not solid(e) or not recast(e, gaz)):
             kind = "declaration"
@@ -215,11 +221,11 @@ def run(events, gaz, now, log=print, memo=True):
         if kind in n:
             n[kind] += 1
     log(f"  Fait ou déclaration : {n['clean']} titre(s) nettoyé(s), {n['declaration']} déclaration(s) renvoyée(s) au Fil, "
-        f"{n['rapporte']} réaction(s) replacée(s) sur l'incident commenté, {n['accident']} accident(s) ou catastrophe(s) sortis des actes violents")
+        f"{n['rapporte']} réaction(s) replacée(s) sur l'incident commenté, {n['accident']} accident(s) ou catastrophe(s) sortis des actes violents, {n['lieu']} lieu(x) et {n['famille']} famille(s) corrigé(s)")
     return n
 
 
-VERSION = 1
+VERSION = 2
 DAYS, NEAR_KM = 6, 120
 
 

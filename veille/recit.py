@@ -116,4 +116,14 @@ def sentence(e, lang):
 
 def add(e):
     """{fact_fr, fact_en} d'une fiche de presse ; vide si la phrase ne dirait rien de plus."""
-    return {f"fact_{k}": s for k in ("fr", "en") if (s := sentence(e, k))}
+    return {f"fact_{k}": s + lieux(e, k) for k in ("fr", "en") if (s := sentence(e, k))}
+
+
+def lieux(e, lang, limit=12):
+    """Autres lieux d'une fiche commune (veille/crise.py)."""
+    names = [x["place"] for x in e.get("lieux") or [] if x.get("place") and x["place"] != e.get("place")]
+    if not names:
+        return ""
+    more = len(names) - limit
+    tail = (f" et {more} autres" if lang == "fr" else f" and {more} more") if more > 0 else ""
+    return (" Également cités : " if lang == "fr" else " Also reported in: ") + ", ".join(names[:limit]) + tail + "."

@@ -15,7 +15,7 @@ import re
 import unicodedata
 import zipfile
 
-from . import http, langs
+from . import http, langs, lieu
 from .config import ROOT
 
 GEONAMES_URL = "https://download.geonames.org/export/dump/cities15000.zip"
@@ -1973,6 +1973,17 @@ class Gazetteer:
                             self.big_ambiguous.add(k)
                         elif not prev or prev[0][3] < pop:
                             self.big[k] = (entry, iso)
+        own = {}   # v0.224 : nom propre d'une ville (pas une variante) → pays ; « Puno » (Pérou) n'est pas une variante de Pune
+        for iso, d in self.by_country.items():
+            for k, e in d.items():
+                if e[3] >= 50000 and norm(e[0]) == k:
+                    own.setdefault(k, set()).add(iso)
+        for iso, d in self.by_country.items():   # une variante qui est le vrai nom d'une ville étrangère ne compte pas
+            for k in [k for k, e in d.items() if norm(e[0]) != k and own.get(k, {iso}) - {iso} and iso not in own[k]]:
+                del d[k]
+        for k, (e, iso) in self.big.items():
+            if norm(e[0]) != k and own.get(k, {iso}) - {iso}:
+                self.big_ambiguous.add(k)
         self.big_entries = {k: v[0] for k, v in self.big.items() if k not in self.big_ambiguous}
         self.big_iso = {v[0][0]: v[1] for k, v in self.big.items() if k not in self.big_ambiguous}
         names = {}
@@ -2000,7 +2011,9 @@ class Gazetteer:
         t = strip_media(norm(title))
         quoted = [m.span() for m in _QUOTED_RE.finditer(t)]
         found = []
-        toks = [(m.start(), m.end(), m.group(0)) for m in re.finditer(r"[\w'’-]+", t)]
+        # v0.224 : apostrophes et tirets de bord retirés (« del Libano' »), États américains écrits en minuscules écartés
+        toks = [(m.start(), m.end(), m.group(0)) for m in re.finditer(r"\w(?:[\w'’-]*\w)?", t)]
+        low = lieu.minuscules(re.findall(r"[\w-]+", strip_media(title)), re.findall(r"[\w-]+", t))
         idx = self.country_index
         for i in range(len(toks)):
             for n in range(min(self.country_max_words, len(toks) - i), 0, -1):
@@ -2011,7 +2024,7 @@ class Gazetteer:
                         iso = idx.get(strip)
                         if iso:
                             break
-                if iso:
+                if iso and not (key in low and key in US_STATES):   # « Caxemira indiana », mais « la ciudad argentina »
                     found.append((toks[i][0], toks[i + n - 1][1], iso))
                     break
         for k, iso in self.nospace_countries:
@@ -2040,6 +2053,9 @@ class Gazetteer:
         outside = [m for m in ms if not m[3]] or ms
         place = [m for m in outside if not m[2]]
         best = place[0] if place else outside[0]
+        target = lieu.victime(strip_media(norm(title)), ms)   # v0.224 : « ataque de Rusia contra Ucrania »
+        if target:
+            best = next(m for m in ms if m[1] == target)
         return (best[1], best[2], best[0]) if with_actor else best[1]
 
     def find_city(self, title, iso, allow_capital_bare=False, lang=""):
@@ -2120,9 +2136,10 @@ class Gazetteer:
         return {"place": e[0], "lat": e[1], "lon": e[2]}
 
     def _match(self, title, d, allow_capital_bare, prep_langs=False):
-        t = norm(title)
-        tokens = re.findall(r"[\w-]+", t)
+        t = lieu.masque(norm(title))   # v0.224 : « Norte de Santander », « Parigi Moutong » ne se lisent pas mot à mot
+        tokens = re.findall(r"[\w·-]+", t)
         raw_tokens = re.findall(r"[\w-]+", title)
+        traps = lieu.pieges()
         hits, keys = [], []
         for size in (3, 2, 1):
             for i in range(len(tokens) - size + 1):
@@ -2135,6 +2152,9 @@ class Gazetteer:
                     if nxt in PLACE_SUFFIX:
                         continue  # « Monterey Park » (Californie) n'est pas Monterrey (Mexique) (v0.28)
                     prev = tokens[i - 1] if i > 0 else ""
+                    if size == 1 and ((key in traps and prev not in LOC_PREP_STRONG) or key in lieu.GENERIQUES
+                                      or lieu.personne(raw_tokens, i, key, prev in LOC_PREP_STRONG)):
+                        continue  # v0.224 : mot courant ou prénom (« peste 120 », « Vladimir Poutine »)
                     hits.append((d[key], nxt, prev))
                     keys.append(key)
         if not hits:
@@ -2158,6 +2178,18 @@ class Gazetteer:
         natural = category in NATURAL
         title = strip_media(title)
         cited, actor, cited_pos = self.find_country(title, with_actor=True)
+        named = lieu.compose(norm(title))   # v0.224 : nom composé sans ambiguïté, plus fort que le pays du média
+        if named and (not cited or actor or cited == named[0] or named[0] not in {m[1] for m in self.country_mentions(title)}):
+            city = self.find_city(title, named[0], natural, lang)
+            if city and named[2] is not None:
+                from .geo import haversine_km
+                city = city if haversine_km(city["lat"], city["lon"], named[2], named[3]) < 400 else None
+            if city:
+                return {"country": named[0], "place": city["place"], "lat": city["lat"], "lon": city["lon"], "precision": "city"}
+            if named[2] is not None:
+                return {"country": named[0], "place": named[1], "lat": named[2], "lon": named[3],
+                        "precision": "city" if named[1] in lieu.VILLES else "region"}
+            return {"country": named[0]}
         cited = cited or demonym_place(title)
         iso = cited or country_hint
         if iso:
@@ -2562,7 +2594,7 @@ def dating_summary(ds):
 def build(press_items, econ_items, countries, log, now, ai_results=None):
     """Transforme les titres collectés en : événements cartographiés, articles du Fil, veille économique."""
     import hashlib
-    from . import datation
+    from . import datation, sens
     from .model import make_event, to_iso
 
     gaz = gazetteer(countries, log) if press_items else None
@@ -2596,7 +2628,12 @@ def build(press_items, econ_items, countries, log, now, ai_results=None):
             cat, sev = classify(it["title"])
             if not cat:
                 continue
-            ctx = context(it["title"], cat)   # arrestation, déclaration, analyse… : dans le Fil, pas sur la carte
+            probe = {"title": it["title"], "category": cat}   # v0.224 : sens figuré, rétrospective, mauvaise famille (veille/sens.py)
+            odd = sens.refus(probe)
+            if odd and odd[0] == "noise":
+                continue
+            cat = sens.categorie(probe) or cat
+            ctx = (odd and odd[1]) or context(it["title"], cat)   # arrestation, déclaration, analyse… : dans le Fil, pas sur la carte
             if gaz:
                 loc = gaz.locate(it["title"], it.get("country_hint"), cat, it.get("lang", ""))
             elif it.get("country_hint"):

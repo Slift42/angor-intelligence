@@ -126,7 +126,7 @@ def event(e, lat, lon, lang, site=None):
     m = _tools()
     T, M, prec = TXT[lang], m.TXT[lang], e.get("precision") or "city"
     r_km, col = m.radius_for(e), m.SEV.get(int(e.get("severity") or 1), m.SEV[2])
-    polys = (e.get("zone") or {}).get("p") if (e.get("reach") or {}).get("basis") == "official" else None
+    polys = (e.get("zone") or {}).get("p") if (e.get("reach") or {}).get("basis") in ("official", "places") else None
     f, bold, parts, near = m._font(10.5 * S), m._font(11 * S, True), [], None
     place = str(e.get("place") or "").split(",")[0].strip()[:42]
     if prec in NEAR_KM and not polys:

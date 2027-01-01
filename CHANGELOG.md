@@ -4,6 +4,27 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.224 – Le sens des mots, le bon lieu, une crise une fiche
+
+**Utilisateur.** Moins de fausses fiches, surtout quand l'IA est arrêtée. « Il frappe son ex-compagne » n'est plus une frappe
+militaire, « noche de terror » n'est plus un attentat, une manifestation contre des frappes n'est plus une grève. Rétrospectives de
+l'année, projets d'attentat, procès, démentis et matchs de football restent dans le Fil. Un car tombé dans un ravin et une bousculade
+ont leur vraie famille. Les lieux trompeurs sont corrigés : le Cachemire n'est plus dans l'Indiana, Parigi Moutong n'est plus à Paris,
+une attaque « de la Russie contre l'Ukraine » est placée en Ukraine. **Une crise, une fiche** : la tempête Éric tient en une fiche par
+pays, avec tous ses lieux ; un site proche de l'un d'eux est toujours prévenu. 14 médias qui n'ont jamais répondu, ou qui refusent les
+robots, sont coupés ; deux flux abîmés sont de nouveau lisibles.
+
+**Développeur.** `veille/sens.py` : sens figurés, contexte et reclassement, pour toutes les familles (`triage.verdict`, `fait.run`,
+`press.build`) ; jamais sur une fiche lue par l'IA. `veille/avis.py` + `tools/build_avis.py` + `config/avis_modele.json` : second avis
+statistique (régression logistique sur suites de lettres, inférence en Python pur), seulement pour une fiche non lue et portée par une
+seule source ; motif « pas encore lue par l'IA, sujet douteux ». `veille/lieu.py` + `tools/build_lieux_pieges.py` +
+`config/lieux_pieges.json` : noms composés, 3 300 mots courants homonymes d'une ville, prénoms, pays visé ; une variante qui est le vrai
+nom d'une ville étrangère ne compte plus. `veille/crise.py` : aléa baptisé, vague de chaleur nationale, nom propre rare (jamais gardé),
+bilan qui monte ; champs `lieux`, `episode`, base de rayon `places`. `connectors/rss.py` : débris avant le flux, entités HTML.
+**Mesures** : sur 300 fiches nouvelles, les règles de mots seules n'attrapaient que 7 erreurs sur 78 ; le second avis, en validation
+croisée, en retient 31 % en gardant 94 % des vrais incidents. Une mesure à l'aveugle suivra (`tests/aveugle_*.json`).
+Regroupement : `tools/eval_recoupement.py` inchangé (précision 97 %, rappel 82 %). Tests : `tests/test_sens_lieu_crise_v0224.py`.
+
 ## v0.223 – Sources : couverture pilotée Arabie saoudite, Papouasie-Nouvelle-Guinée, Sierra Leone ; combats tribaux et interceptions de missiles mieux lus
 
 **Utilisateur.** 11 nouveaux médias lus directement, pour trois pays qui n'en avaient aucun d'actif : l'Arabie saoudite (Saudi

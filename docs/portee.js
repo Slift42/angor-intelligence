@@ -2,11 +2,11 @@
    e.reach = {km, basis, core, k} ; e.zone = {p: [[[lat, lon], …], …], by} ; e.reach_check = {n, inside, far, announced}. */
 window.AngorReach = (function () {
   'use strict';
-  const SITE = ['official', 'zones', 'model'];
+  const SITE = ['official', 'zones', 'model', 'places'];
   const rad = Math.PI / 180;
   function km(a, b, c, d) { const x = Math.sin((c - a) * rad / 2) ** 2 + Math.cos(a * rad) * Math.cos(c * rad) * Math.sin((d - b) * rad / 2) ** 2; return 12742 * Math.asin(Math.min(1, Math.sqrt(x))); }
   function inRing(la, lo, r) { let k = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][0] > la) !== (r[j][0] > la) && lo < (r[j][1] - r[i][1]) * (la - r[i][0]) / ((r[j][0] - r[i][0]) || 1e-12) + r[i][1]) k = !k; return k; }
-  const polys = e => e.reach && e.reach.basis === 'official' && e.zone && e.zone.p && e.zone.p.length ? e.zone.p : null;
+  const polys = e => e.reach && ['official', 'places'].includes(e.reach.basis) && e.zone && e.zone.p && e.zone.p.length ? e.zone.p : null;
   // un site (ou un point d'un trajet) est-il dans la zone d'action ? Une simple estimation ne suffit pas (même règle que le robot)
   function covers(e, target) {
     const r = e.reach; if (!r || !SITE.includes(r.basis) || e.lat == null) return false;
@@ -28,6 +28,7 @@ window.AngorReach = (function () {
     const T = (f, a) => en ? a : f, by = e.zone && e.zone.by ? ' (' + e.zone.by + ')' : '';
     if (r.basis === 'official') return polys(e) ? T(`Zone publiée par le service officiel${by}, jusqu'à ${n(r.km)} km du centre`, `Area published by the official service${by}, up to ${n(r.km, 1)} km from its centre`)
       : T(`${n(r.km)} km : vents de plus de 63 km/h${by}`, `${n(r.km, 1)} km: winds above 63 km/h${by}`);
+    if (r.basis === 'places') return T(`${(e.lieux || []).length} lieux cités par la presse, 25 km autour de chacun`, `${(e.lieux || []).length} places reported by the press, 25 km around each`);   // v0.224 : une crise, une fiche
     if (r.basis === 'zones') return T(`≈ ${n(r.km)} km : cercle qui contient les zones officielles${by}`, `≈ ${n(r.km, 1)} km: circle containing the official areas${by}`);
     if (r.basis === 'model') return T(`≈ ${n(r.km)} km : secousse forte`, `≈ ${n(r.km, 1)} km: strong shaking`) + (r.core ? T(` ; dégâts possibles jusqu'à ${n(r.core)} km`, `; damage possible up to ${n(r.core, 1)} km`) : '') + T(' (calcul d\'après la magnitude et la profondeur)', ' (computed from magnitude and depth)');
     return T(`≈ ${n(r.km)} km : ordre de grandeur pour ce type d'aléa et cette gravité, pas une mesure`, `≈ ${n(r.km, 1)} km: order of magnitude for this hazard and severity, not a measurement`)
