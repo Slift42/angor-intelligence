@@ -160,12 +160,12 @@ TABLE = {
     "Official issuer": ("Émetteur officiel", "Emisor oficial"), "Press or analysis": ("Presse ou analyse", "Prensa o análisis"),
     "Angor collection item": ("Collecte Angor", "Recopilación de Angor"), "Official": ("Officiel", "Oficial"), "Press": ("Presse", "Prensa"),
     "Supports: {}": ("À l'appui de : {}", "Respalda: {}"),
-    "Evidence freeze {}, {} UTC | Reporting period {} – {} | Sources in the evidence annex": (
-        "Sources arrêtées le {}, {} UTC | Période du {} au {} | Sources en annexe",
-        "Fuentes cerradas el {}, {} UTC | Período del {} al {} | Fuentes en el anexo"),
-    "Evidence freeze {}, {} UTC | Reporting week {} – {} | Sources in the evidence annex": (
-        "Sources arrêtées le {}, {} UTC | Semaine du {} au {} | Sources en annexe",
-        "Fuentes cerradas el {}, {} UTC | Semana del {} al {} | Fuentes en el anexo"),
+    "Evidence freeze {}, {} UTC | Reporting period {} – {} | Drafted with AI, sources in the evidence annex": (
+        "Sources arrêtées le {}, {} UTC | Période du {} au {} | Rédigé avec l’IA, sources en annexe",
+        "Fuentes cerradas el {}, {} UTC | Período del {} al {} | Redactado con IA, fuentes en el anexo"),
+    "Evidence freeze {}, {} UTC | Reporting week {} – {} | Drafted with AI, sources in the evidence annex": (
+        "Sources arrêtées le {}, {} UTC | Semaine du {} au {} | Rédigé avec l’IA, sources en annexe",
+        "Fuentes cerradas el {}, {} UTC | Semana del {} al {} | Redactado con IA, fuentes en el anexo"),
     # région non rédigée (writer.gap) et phrase manquante (checks.run)
     "Coverage gap: this region could not be researched for this edition.": (
         "Couverture incomplète : cette région n'a pas pu être étudiée pour cette édition.",

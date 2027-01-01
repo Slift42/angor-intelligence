@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' blob: https: wss:; media-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- préchargement -->
+<link rel="preload" as="script" href="i18n-pages.js?v=d18f070c">
+<link rel="preload" as="script" href="data/legal.js">
+<link rel="preload" as="script" href="legal.js?v=16253e94">
+<!-- /préchargement -->
+<meta name="theme-color" content="#14171C">
+<title>Transparence sur l'IA – Angor Intelligence</title>
+<link rel="icon" href="icons/favicon-32.png">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<link rel="stylesheet" href="legal.css?v=256b0618">
+<script src="i18n-pages.js?v=d18f070c"></script>
+<link rel="stylesheet" href="brand.css?v=f1eaf4bb">
+</head>
+<!-- Page légale. Les informations entre balises data-v / data-list viennent de config/legal.json (via docs/data/legal.js).
+     Pour modifier le texte : éditez cette page ; pour modifier l'identité de l'éditeur, les prestataires ou les versions :
+     éditez config/legal.json. Changer le fond d'un texte = changer sa version dans config/legal.json. -->
+<body data-doc="ia">
+<header class="top"><a class="btn" href="index.html">← Carte</a><span class="brand"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="lm-i" d="M32 8.5 L56.5 55 H7.5 Z" stroke-width="4.4" pathLength="100"/><path class="lm-i" d="M32 25 L45.5 50.5 H18.5 Z" stroke-width="2.6" pathLength="100"/><path class="lm-r" d="M16 42.5 H48" stroke-width="4.4" pathLength="100"/><circle class="lm-d" cx="32" cy="8" r="4.6"/></svg>Angor Intelligence</span><span class="sp"></span><button class="btn" id="print" type="button">Imprimer / PDF</button></header>
+<div class="layout"><nav class="side" id="side" aria-label="Documents légaux"></nav>
+<article>
+<h1>Transparence sur l'intelligence artificielle</h1>
+<p class="lead">Angor Intelligence utilise l'intelligence artificielle (IA) pour trier, résumer et traduire des informations publiques, et pour
+répondre à vos questions. Cette page dit où, avec quels modèles, et avec quelles limites. Elle répond à l'article 50 du règlement européen
+2024/1689 sur l'intelligence artificielle.</p>
+
+<h2>1. Ce que l'IA fait</h2>
+<table class="t resp"><thead><tr><th>Usage</th><th>Ce que l'IA produit</th><th>Comment vous le reconnaissez</th></tr></thead><tbody>
+<tr><td data-l="Usage"><strong>Tri de la presse</strong></td><td data-l="Produit">Pertinence, type d'événement, gravité, lieu et date proposés à partir du titre et du chapeau</td><td data-l="Signe">Le résumé de la fiche porte la mention « Résumé IA – à vérifier »</td></tr>
+<tr><td data-l="Usage"><strong>Résumés et traductions</strong></td><td data-l="Produit">Résumé court d'un article, traduction en français ou en anglais</td><td data-l="Signe">Mention « Résumé IA – à vérifier » ou « traduction automatique »</td></tr>
+<tr><td data-l="Usage"><strong>Travel buddy</strong> (assistant)</td><td data-l="Produit">Réponse à une question, rédigée à partir des données d'Angor</td><td data-l="Signe">Vous parlez à une IA, pas à une personne : c'est écrit dans la fenêtre et sous chaque réponse</td></tr>
+<tr><td data-l="Usage"><strong>Analyste IA</strong></td><td data-l="Produit">Analyse de voyage, lecture d'une pré-alerte, note de la semaine</td><td data-l="Signe">Onglet « Analyste IA », réservé à l'administration</td></tr>
+<tr><td data-l="Usage"><strong>Rapport hebdomadaire</strong></td><td data-l="Produit">Textes du rapport, contrôlés par une seconde lecture automatique</td><td data-l="Signe">Mention dans le rapport</td></tr>
+</tbody></table>
+
+<h2>2. Ce que l'IA ne fait pas</h2>
+<ul>
+  <li>Elle ne suit, ne recherche et ne note <strong>aucune personne</strong>. Elle ne fait ni profilage ni reconnaissance.</li>
+  <li>Elle ne prend <strong>aucune décision</strong> à votre place : une alerte ou une recommandation est une aide, que vous vérifiez.</li>
+  <li>Elle ne crée <strong>ni image, ni son, ni vidéo</strong>. Les cartes et graphiques sont calculés, pas générés.</li>
+  <li>Les notes de risque, l'indice Pulse, les chaînes de risque et les cotes de fiabilité suivent des <strong>règles écrites</strong>, décrites dans la
+      <a href="methodologie.html">méthodologie</a>, sans IA générative.</li>
+</ul>
+
+<h2>3. Modèles et données transmises</h2>
+<p>Les modèles sont ceux de la famille Claude, de la société Anthropic (États-Unis), appelés par son interface professionnelle. Ils reçoivent des
+titres et des chapeaux d'articles publics, et le texte des questions que vous posez. Selon les conditions commerciales du fournisseur, ces
+données ne servent pas à entraîner ses modèles. Ne saisissez pas de données personnelles ou confidentielles dans une question.</p>
+<p>Quand l'IA n'est pas disponible, des règles de mots et un petit modèle statistique propre à Angor prennent le relais. Il est appris sur des titres de
+presse étiquetés par le projet ; il ne traite aucune donnée personnelle et ne produit aucun texte.</p>
+
+<h2>4. Limites et contrôles</h2>
+<ul>
+  <li>Un texte produit par l'IA peut être <strong>faux, incomplet, trompeur ou dépassé</strong>. Vérifiez toute information importante dans la source citée.</li>
+  <li>Chaque fiche garde ses <strong>sources</strong> et leurs liens, sa cote de fiabilité et le nombre de sources indépendantes.</li>
+  <li>Les fiches graves portées par une seule source sont relues une seconde fois. L'administrateur peut valider, corriger ou infirmer une fiche.</li>
+  <li>Les prévisions sont confrontées aux faits, et le résultat est affiché sur la page <a href="fiabilite.html">Fiabilité</a>, erreurs comprises.</li>
+</ul>
+
+<h2>5. Signaler une erreur</h2>
+<p>Écrivez à <span data-v="editeur.email" data-link="mail"></span> en indiquant la fiche ou la réponse concernée. Vous pouvez demander qu'une personne relise
+un contenu produit par l'IA.</p>
+</article></div>
+<footer class="legal" id="foot"></footer>
+<script src="data/legal.js"></script>
+<script src="legal.js?v=16253e94"></script>
+</body>
+</html>

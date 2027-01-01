@@ -266,7 +266,7 @@ def mark_size(mark):
 def footer(edition):
     word = "week" if days(edition) == 7 else "period"
     return lang.tr(f"Evidence freeze {nice_date(edition['freeze'])}, {edition['freeze'][11:16]} UTC | Reporting {word} "
-                   f"{nice_date(edition['week_start'])} – {nice_date(edition['week_end'])} | Sources in the evidence annex")
+                   f"{nice_date(edition['week_start'])} – {nice_date(edition['week_end'])} | Drafted with AI, sources in the evidence annex")
 
 
 def _domain(u):

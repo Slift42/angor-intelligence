@@ -5,16 +5,16 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' blob: https: wss:; media-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- préchargement -->
-<link rel="preload" as="script" href="i18n-pages.js?v=4668fe64">
+<link rel="preload" as="script" href="i18n-pages.js?v=d18f070c">
 <link rel="preload" as="script" href="data/legal.js">
-<link rel="preload" as="script" href="legal.js?v=a24d3230">
+<link rel="preload" as="script" href="legal.js?v=16253e94">
 <!-- /préchargement -->
 <meta name="theme-color" content="#14171C">
 <title>Politique de confidentialité et cookies – Angor Intelligence</title>
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="legal.css?v=256b0618">
-<script src="i18n-pages.js?v=4668fe64"></script>
+<script src="i18n-pages.js?v=d18f070c"></script>
 <link rel="stylesheet" href="brand.css?v=f1eaf4bb">
 </head>
 <!-- Page légale. Les informations entre balises data-v / data-list viennent de config/legal.json (via docs/data/legal.js).
@@ -29,9 +29,10 @@
 nécessaire au service, nous ne les vendons jamais et nous n'affichons aucune publicité.</p>
 
 <h2>1. Responsable du traitement</h2>
-<p><span data-v="editeur.nom"></span> (<span data-v="editeur.nom_commercial"></span>), <span data-v="editeur.adresse"></span>.<br>
-Contact pour vos données : <span data-v="editeur.contact_donnees" data-link="mail"></span>.</p>
-<p>Pour les comptes des collaborateurs d'un client professionnel, le client est responsable des traitements effectués pour son compte (gestion de
+<p data-if="commercial"><span data-v="editeur.nom"></span> (<span data-v="editeur.nom_commercial"></span>), <span data-v="editeur.adresse"></span>.</p>
+<p data-ifnot="commercial">L'éditeur d'Angor Intelligence, outil interne à but non commercial (voir les <a href="mentions-legales.html">mentions légales</a>).</p>
+<p>Contact pour vos données : <span data-v="editeur.contact_donnees" data-link="mail"></span>.</p>
+<p data-if="commercial">Pour les comptes des collaborateurs d'un client professionnel, le client est responsable des traitements effectués pour son compte (gestion de
 ses utilisateurs, safety checks) et Angor Intelligence agit comme sous-traitant : voir l'<a href="sous-traitance.html">accord de sous-traitance</a>.</p>
 
 <h2>2. Données traitées, finalités, bases légales et durées</h2>
@@ -53,7 +54,7 @@ ses utilisateurs, safety checks) et Angor Intelligence agit comme sous-traitant 
   <td data-l="Durée">Réponses : 12 mois après le safety check ; dernière position : effacée dès la désactivation du partage, et au plus tard 30 jours après sa dernière mise à jour</td></tr>
 <tr><td data-l="Traitement"><strong>Notifications</strong></td><td data-l="Données">Adresse technique d'abonnement de l'appareil (fournie par le navigateur)</td>
   <td data-l="Finalité">Vous prévenir (safety check, alerte grave)</td><td data-l="Base légale">Votre consentement (autorisation du navigateur)</td><td data-l="Durée">Jusqu'à la désactivation</td></tr>
-<tr><td data-l="Traitement"><strong>Gestion commerciale</strong> (clients)</td><td data-l="Données">Identité et coordonnées du client et du contact de facturation, offre souscrite, factures, paiements, échanges</td>
+<tr data-if="commercial"><td data-l="Traitement"><strong>Gestion commerciale</strong> (clients)</td><td data-l="Données">Identité et coordonnées du client et du contact de facturation, offre souscrite, factures, paiements, échanges</td>
   <td data-l="Finalité">Établir les devis et contrats, facturer, assurer le suivi client</td><td data-l="Base légale">Exécution du contrat ; obligations légales (comptabilité)</td>
   <td data-l="Durée">Contrat : 5 ans après sa fin ; pièces comptables : 10 ans</td></tr>
 <tr><td data-l="Traitement"><strong>Fiche prestataire</strong></td><td data-l="Données">Coordonnées de service publiées par le prestataire, justificatifs (immatriculation, licences, assurance, certifications, attestations fiscales ou sociales), photos</td>
@@ -66,6 +67,8 @@ ses utilisateurs, safety checks) et Angor Intelligence agit comme sous-traitant 
   <td data-l="Finalité">Informer les clients sur les prestataires</td><td data-l="Base légale">Intérêt légitime</td><td data-l="Durée">3 ans après publication</td></tr>
 <tr><td data-l="Traitement"><strong>Demandes de devis</strong></td><td data-l="Données">Nom, organisation et e-mail du demandeur, message, dates, pays</td>
   <td data-l="Finalité">Transmettre la demande au prestataire choisi</td><td data-l="Base légale">Mesures précontractuelles demandées par le client</td><td data-l="Durée">3 ans</td></tr>
+<tr><td data-l="Traitement"><strong>Questions à l'assistant et à l'analyste IA</strong></td><td data-l="Données">Texte de la question, données publiques de la carte qui servent à répondre ; adresse IP chez le relais technique</td>
+  <td data-l="Finalité">Rédiger la réponse</td><td data-l="Base légale">Service demandé par l'utilisateur</td><td data-l="Durée">Non conservées par Angor pour l'assistant ; séances de l'analyste gardées dans l'espace professionnel d'Angor chez le fournisseur d'IA</td></tr>
 <tr><td data-l="Traitement"><strong>Échanges et support</strong></td><td data-l="Données">E-mail, contenu des messages</td><td data-l="Finalité">Répondre à vos demandes</td>
   <td data-l="Base légale">Intérêt légitime</td><td data-l="Durée">3 ans après le dernier échange</td></tr>
 <tr><td data-l="Traitement"><strong>Personnes citées dans l'actualité</strong></td><td data-l="Données">Titres d'articles publics pouvant mentionner le nom d'une personne (victime, responsable, auteur présumé), court résumé, lien</td>
@@ -135,6 +138,6 @@ connexion suivante.</p>
 </article></div>
 <footer class="legal" id="foot"></footer>
 <script src="data/legal.js"></script>
-<script src="legal.js?v=a24d3230"></script>
+<script src="legal.js?v=16253e94"></script>
 </body>
 </html>

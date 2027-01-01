@@ -1,7 +1,9 @@
 {
  "_comment": "Informations légales d'Angor Intelligence : UNE SEULE source pour toutes les pages légales du site (mentions légales, CGU, CGV, confidentialité, sous-traitance, licences). Le robot publie ce fichier dans docs/data/legal.js (python -m veille.legal pour le faire tout de suite). Tout champ laissé vide s'affiche « [à compléter : …] » en orange sur le site. Ne mettez ici aucun secret.",
- "status": "projet",
+ "status": "en vigueur",
  "_status": "« projet » : bandeau « Projet – non contractuel » sur toutes les pages légales. Passez à « en vigueur » seulement quand tous les champs sont remplis ET que les textes ont été relus (idéalement par un avocat).",
+ "commercial": false,
+ "_commercial": "false : outil interne, à but non commercial. Les CGV, l'accord de sous-traitance et les offres sont masqués, et l'identité de l'éditeur n'est pas exigée (art. 1-1, II de la loi n° 2004-575). Passez à true avant toute vente : les champs vides redeviennent obligatoires.",
  "editeur": {
   "nom": "",
   "_nom": "Nom et prénom de l'entrepreneur (EI) ou dénomination de la société.",
@@ -14,10 +16,10 @@
   "_immatriculation": "Ex. « Inscrit au Registre national des entreprises (RNE) » ou « RCS Paris 123 456 789 » pour une société.",
   "tva": "TVA non applicable, art. 293 B du CGI",
   "_tva": "Mention de franchise en base. Si vous facturez la TVA : « TVA intracommunautaire FR.. ... ».",
-  "email": "",
+  "email": "contact@angor.fr",
   "telephone": "",
   "directeur_publication": "",
-  "contact_donnees": "",
+  "contact_donnees": "contact@angor.fr",
   "_contact_donnees": "Adresse pour exercer les droits RGPD (peut être la même que l'e-mail de contact)."
  },
  "mediateur": {
@@ -80,19 +82,19 @@
   },
   {
    "nom": "Cloudflare, Inc.",
-   "service": "Relais vers l'assistant IA (Travel buddy), si activé",
+   "service": "Relais vers l'assistant IA (Travel buddy)",
    "donnees": "Questions posées à l'assistant et adresse IP",
    "localisation": "États-Unis et réseau mondial",
    "garanties": "Data Privacy Framework et clauses contractuelles types",
-   "actif": false
+   "actif": true
   },
   {
    "nom": "Anthropic, PBC",
-   "service": "Modèle d'IA (tri et résumés des incidents, Travel buddy), si activé",
-   "donnees": "Titres d'articles publics ; questions posées à l'assistant",
+   "service": "Modèles d'IA Claude : tri, résumés et traductions des articles, assistant Travel buddy, analyste, rapport hebdomadaire",
+   "donnees": "Titres et chapeaux d'articles publics ; questions posées à l'assistant et à l'analyste, avec les données publiques de la carte qui servent à répondre",
    "localisation": "États-Unis",
    "garanties": "Clauses contractuelles types ; données d'API non utilisées pour l'entraînement selon les conditions commerciales du fournisseur",
-   "actif": false
+   "actif": true
   }
  ],
  "tiers_techniques": [
@@ -129,14 +131,20 @@
  "documents": {
   "mentions": {
    "titre": "Mentions légales",
-   "version": "1.0",
-   "date": "2026-10-04",
+   "version": "2.0",
+   "date": "2027-01-02",
    "page": "mentions-legales.html"
+  },
+  "ia": {
+   "titre": "Transparence sur l'intelligence artificielle",
+   "version": "1.0",
+   "date": "2027-01-02",
+   "page": "transparence-ia.html"
   },
   "cgu": {
    "titre": "Conditions générales d'utilisation",
-   "version": "1.1",
-   "date": "2026-10-05",
+   "version": "2.0",
+   "date": "2027-01-02",
    "page": "cgu.html",
    "acceptation": true
   },
@@ -144,12 +152,13 @@
    "titre": "Conditions générales de vente",
    "version": "1.0",
    "date": "2026-10-04",
-   "page": "cgv.html"
+   "page": "cgv.html",
+   "commercial": true
   },
   "confidentialite": {
    "titre": "Politique de confidentialité et cookies",
-   "version": "1.2",
-   "date": "2026-10-05",
+   "version": "2.0",
+   "date": "2027-01-02",
    "page": "confidentialite.html",
    "acceptation": true
   },
@@ -157,12 +166,13 @@
    "titre": "Accord de sous-traitance des données (clients professionnels)",
    "version": "1.0",
    "date": "2026-10-04",
-   "page": "sous-traitance.html"
+   "page": "sous-traitance.html",
+   "commercial": true
   },
   "licences": {
    "titre": "Sources, crédits et licences",
-   "version": "1.0",
-   "date": "2026-10-04",
+   "version": "1.1",
+   "date": "2027-01-02",
    "page": "licences.html"
   },
   "annuaire": {
@@ -309,12 +319,6 @@
    "url": "https://github.com/lipis/flag-icons"
   },
   {
-   "nom": "Instrument Sans, Instrument Serif, IBM Plex Mono",
-   "licence": "SIL Open Font License 1.1",
-   "mention": "Polices auto-hébergées",
-   "url": "https://openfontlicense.org"
-  },
-  {
    "nom": "GeoNet (Nouvelle-Zélande)",
    "licence": "CC BY 3.0 NZ",
    "mention": "Données : GeoNet programme and its sponsors EQC/NHC, Earth Sciences New Zealand, LINZ, NEMA and MBIE",
@@ -427,6 +431,24 @@
    "licence": "CC BY-NC 4.0 (usage non commercial)",
    "mention": "Coupures d’internet : Cloudflare Radar (radar.cloudflare.com)",
    "url": "https://radar.cloudflare.com/about"
+  },
+  {
+   "nom": "Newsreader, Inter, JetBrains Mono (polices)",
+   "licence": "SIL Open Font License 1.1",
+   "mention": "Polices hébergées par Angor Intelligence",
+   "url": "https://openfontlicense.org"
+  },
+  {
+   "nom": "allAfrica",
+   "licence": "Flux de titres publics (RDF), lien vers l'article obligatoire",
+   "mention": "Titres fournis par allAfrica.com",
+   "url": "https://allafrica.com"
+  },
+  {
+   "nom": "wordfreq",
+   "licence": "Apache 2.0 (code), CC BY-SA 4.0 (données)",
+   "mention": "Fréquences de mots (Robyn Speer), pour écarter les mots courants pris pour des villes",
+   "url": "https://github.com/rspeer/wordfreq"
   }
  ]
 }

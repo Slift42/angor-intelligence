@@ -5,16 +5,16 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' blob: https: wss:; media-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- préchargement -->
-<link rel="preload" as="script" href="i18n-pages.js?v=4668fe64">
+<link rel="preload" as="script" href="i18n-pages.js?v=d18f070c">
 <link rel="preload" as="script" href="data/legal.js">
-<link rel="preload" as="script" href="legal.js?v=a24d3230">
+<link rel="preload" as="script" href="legal.js?v=16253e94">
 <!-- /préchargement -->
 <meta name="theme-color" content="#14171C">
 <title>Conditions générales d'utilisation – Angor Intelligence</title>
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="legal.css?v=256b0618">
-<script src="i18n-pages.js?v=4668fe64"></script>
+<script src="i18n-pages.js?v=d18f070c"></script>
 <link rel="stylesheet" href="brand.css?v=f1eaf4bb">
 </head>
 <!-- Page légale. Les informations entre balises data-v / data-list viennent de config/legal.json (via docs/data/legal.js).
@@ -26,21 +26,22 @@
 <article>
 <h1>Conditions générales d'utilisation</h1>
 <p class="lead">Les présentes conditions générales d'utilisation (« CGU ») encadrent l'accès à la plateforme Angor Intelligence et son
-utilisation, gratuite ou payante. Elles sont acceptées par une case à cocher lors de la création d'un compte.</p>
+utilisation. Elles sont acceptées par une case à cocher lors de la création d'un compte.</p>
 
 <h2>1. Objet et acceptation</h2>
 <p>La plateforme Angor Intelligence (site angor.fr, application installable et espace « Mon compte ») est éditée par
-<span data-v="editeur.nom"></span> (« l'Éditeur », voir les <a href="mentions-legales.html">mentions légales</a>).</p>
+l'éditeur d'Angor Intelligence (« l'Éditeur », voir les <a href="mentions-legales.html">mentions légales</a>).</p>
 <p>La consultation des pages publiques vaut acceptation des présentes CGU. La création d'un compte suppose leur acceptation expresse.
-Lorsqu'un abonnement payant est souscrit, les <a href="cgv.html">conditions générales de vente</a> (« CGV ») et, pour les clients
+<span data-if="commercial">Lorsqu'un abonnement payant est souscrit, les <a href="cgv.html">conditions générales de vente</a> (« CGV ») et, pour les clients
 professionnels, l'<a href="sous-traitance.html">accord de sous-traitance des données</a> s'appliquent en complément ; en cas de
-contradiction, les CGV et le contrat signé prévalent sur les CGU.</p>
+contradiction, les CGV et le contrat signé prévalent sur les CGU.</span>
+<span data-ifnot="commercial">La Plateforme est un outil interne, gratuit et à but non commercial : aucune condition de vente ne s'applique.</span></p>
 
 <h2>2. Définitions</h2>
 <ul>
   <li><strong>Plateforme</strong> : l'ensemble des services en ligne Angor Intelligence.</li>
   <li><strong>Utilisateur</strong> : toute personne qui consulte la Plateforme ou y dispose d'un compte.</li>
-  <li><strong>Client</strong> : l'organisation (entreprise, administration, association) ou la personne qui a souscrit un abonnement.</li>
+  <li><strong>Client</strong> : l'organisation (entreprise, administration, association) ou la personne à laquelle un accès est ouvert.</li>
   <li><strong>Référent</strong> : l'Utilisateur désigné par un Client pour gérer les comptes de son organisation.</li>
   <li><strong>Contenus</strong> : incidents, alertes, notes et indicateurs, rapports pays, analyses et documents mis à disposition.</li>
 </ul>
@@ -48,7 +49,7 @@ contradiction, les CGV et le contrat signé prévalent sur les CGU.</p>
 <h2>3. Description du service</h2>
 <p>La Plateforme collecte automatiquement des informations publiques (avis aux voyageurs des ministères, alertes officielles, organismes
 scientifiques, presse, réseaux publics), les classe – notamment à l'aide de règles automatiques et d'outils d'intelligence artificielle –,
-les localise et les affiche sur une carte. Elle propose des alertes, des indicateurs (note de risque pays, indice de stabilité Pulse,
+les localise et les affiche sur une carte (voir la <a href="transparence-ia.html">transparence sur l'intelligence artificielle</a>). Elle propose des alertes, des indicateurs (note de risque pays, indice de stabilité Pulse,
 alerte précoce), des rapports pays, une aide au « go / no-go » des déplacements et, pour les comptes validés, des fonctions de
 « safety check » permettant à une organisation de s'assurer que ses collaborateurs vont bien après un événement. Elle comprend
 enfin un <strong>annuaire de prestataires</strong> de services aux voyageurs (sécurité, assistance médicale, transport, accueil…),
@@ -83,8 +84,8 @@ ni un service d'urgence ni un service de secours.</p>
 <ul>
   <li>d'utiliser la Plateforme pour surveiller, rechercher ou profiler des personnes physiques : la Plateforme suit des événements, pas des
       personnes (la recherche d'informations sur des personnes relève d'une activité réglementée) ;</li>
-  <li>d'extraire de façon automatisée ou massive les Contenus, de les revendre ou de les rediffuser en dehors de l'usage autorisé par
-      l'abonnement ;</li>
+  <li>d'extraire de façon automatisée ou massive les Contenus, de les revendre ou de les rediffuser en dehors de l'usage interne
+      autorisé ;</li>
   <li>de contourner les mesures de sécurité, de tester les vulnérabilités sans autorisation écrite ou d'introduire un code malveillant ;</li>
   <li>de saisir des contenus illicites ou des données sensibles inutiles (santé, opinions, etc.) dans les champs libres ;</li>
   <li>de méconnaître les licences des données sources (attribution, partage à l'identique), détaillées sur la page
@@ -98,8 +99,7 @@ position enregistrée.</p>
 
 <h2>8. Disponibilité</h2>
 <p>L'Éditeur s'efforce de rendre la Plateforme accessible en permanence, sans garantie de continuité : des interruptions peuvent survenir
-pour maintenance, en cas de panne d'un prestataire ou d'indisponibilité d'une source. Les engagements de service éventuellement prévus
-dans une offre payante sont précisés dans les CGV ou le contrat.</p>
+pour maintenance, en cas de panne d'un prestataire ou d'indisponibilité d'une source.</p>
 
 <h2>9. Propriété intellectuelle</h2>
 <p>L'Éditeur concède à l'Utilisateur, pour la durée de son accès, un droit personnel, non exclusif et non cessible d'utiliser la Plateforme
@@ -111,14 +111,14 @@ la propriété de leurs auteurs.</p>
 <p>L'Éditeur est tenu d'une obligation de moyens. Il ne peut être tenu responsable des Contenus provenant de sources tierces, des décisions
 prises sur la base des Contenus, ni des dommages résultant d'une utilisation non conforme aux présentes CGU.</p>
 <div class="box pro"><p>Pour les Utilisateurs professionnels, la responsabilité de l'Éditeur est exclue pour les dommages indirects (perte
-d'exploitation, de chiffre d'affaires, de données ou d'image) et limitée dans les conditions des CGV.</p></div>
+d'exploitation, de chiffre d'affaires, de données ou d'image) et limitée à ce que la loi permet pour un service gratuit.</p></div>
 <div class="box conso"><p>Pour les consommateurs, aucune stipulation des présentes CGU ne limite les droits que la loi leur reconnaît :
 la responsabilité de l'Éditeur est engagée dans les conditions du droit commun.</p></div>
 
 <h2>11. Suspension et fermeture du compte</h2>
 <p>En cas de manquement aux présentes CGU, l'Éditeur peut suspendre l'accès après un avertissement resté sans effet, ou immédiatement en cas
 d'atteinte à la sécurité de la Plateforme ou aux droits de tiers. Les comptes rattachés à un Client peuvent être désactivés par son Référent
-ou à la fin de son abonnement.</p>
+ou à la fin de son accès.</p>
 
 <h2>12. Annuaire des prestataires et avis</h2>
 <p>Angor met en relation clients et prestataires sans être partie aux contrats conclus entre eux ; il ne garantit ni la qualité, ni
@@ -144,6 +144,6 @@ supprimer son compte. La date et la version acceptées sont conservées comme pr
 </article></div>
 <footer class="legal" id="foot"></footer>
 <script src="data/legal.js"></script>
-<script src="legal.js?v=a24d3230"></script>
+<script src="legal.js?v=16253e94"></script>
 </body>
 </html>

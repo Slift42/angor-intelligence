@@ -15,17 +15,25 @@
     'editeur.email': 'e-mail de contact', 'editeur.telephone': 'téléphone', 'editeur.directeur_publication': 'directeur de la publication',
     'editeur.contact_donnees': 'contact données personnelles', 'mediateur.nom': 'médiateur de la consommation', 'mediateur.site': 'site du médiateur',
     'mediateur.adresse': 'adresse du médiateur', tribunal: 'tribunal compétent' };
-  const DEFAULT_DOCS = { mentions: ['Mentions légales', 'mentions-legales.html'], cgu: ["Conditions générales d'utilisation", 'cgu.html'],
+  const DEFAULT_DOCS = { mentions: ['Mentions légales', 'mentions-legales.html'], ia: ["Transparence sur l'intelligence artificielle", 'transparence-ia.html'], cgu: ["Conditions générales d'utilisation", 'cgu.html'],
     cgv: ['Conditions générales de vente', 'cgv.html'], confidentialite: ['Politique de confidentialité et cookies', 'confidentialite.html'],
     dpa: ['Accord de sous-traitance des données', 'sous-traitance.html'], annuaire: ["Conditions de l'annuaire des prestataires", 'annuaire.html'],
     licences: ['Sources, crédits et licences', 'licences.html'] };
-  const docs = Object.keys(DEFAULT_DOCS).map(k => Object.assign({ key: k, titre: DEFAULT_DOCS[k][0], page: DEFAULT_DOCS[k][1] }, (L.documents || {})[k] || {}));
+  // v0.225 : tant que rien n'est vendu, le robot retire les documents de vente (CGV, accord de sous-traitance) de la liste publiée
+  const docs = Object.keys(DEFAULT_DOCS).filter(k => L.commercial !== false || !L.documents || L.documents[k]).map(k => Object.assign({ key: k, titre: DEFAULT_DOCS[k][0], page: DEFAULT_DOCS[k][1] }, (L.documents || {})[k] || {}));
   const get = path => path.split('.').reduce((o, k) => (o && typeof o === 'object' ? o[k] : undefined), L);
   const todo = label => `<mark class="todo">[à compléter : ${esc((window.AngorTr || (x => x))(label))}]</mark>`;
   const dateFr = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return d || ''; } };
   const link = (url, text) => url ? (/^https?:\/\//.test(url) ? `<a href="${esc(url)}" rel="noopener" target="_blank">${esc(text || url)}</a>` : esc(text || url)) : '';
   const cell = (label, html) => `<td data-l="${esc(label)}">${html || '—'}</td>`;
   const table = (heads, rows) => `<table class="t resp"><thead><tr>${heads.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr>${r.map((c, i) => cell(heads[i], c)).join('')}</tr>`).join('')}</tbody></table>`;
+
+  // v0.225 : mentions de licence des 300 flux de presse, écrites sur quelques modèles
+  const EN = (() => { try { return JSON.parse(localStorage.getItem('vs-lang') || '"fr"') === 'en'; } catch (e) { return false; } })();
+  const MODELS = [[/Titre, lien et chapeau/g, 'Headline, link and lead paragraph'], [/Titre \+ lien \+ chapeau du flux public/g, 'Headline + link + lead paragraph of the public feed'], [/Titre \+ lien/g, 'Headline + link'],
+    [/cité avec attribution/g, 'cited with attribution'], [/aucun texte d'article repris/g, 'no article text reused'], [/robots\.txt respecté/g, 'robots.txt respected'], [/reprise gratuite avec crédit exigé/g, 'free reuse with credit required'],
+    [/Domaine public/g, 'Public domain'], [/Attribution \(citer la source\)/g, 'Attribution (credit the source)'], [/citer la source/g, 'credit the source'], [/Licence Ouverte/g, 'French Open Licence (Licence Ouverte)']];
+  const licence = t => EN ? MODELS.reduce((s, [a, b]) => s.replace(a, b), String(t || '')) : t;
 
   const LISTS = {
     hebergeurs: () => table(['Rôle', 'Prestataire', 'Adresse', 'Contact', 'Localisation des données'],
@@ -35,7 +43,7 @@
     tiers_techniques: () => table(['Service', 'Usage', 'Données transmises par votre navigateur'],
       (L.tiers_techniques || []).map(s => [`<strong>${esc(s.nom)}</strong>`, esc(s.usage), esc(s.donnees)])),
     offres: () => table(['Offre', 'Contenu', 'Prix'], (L.offres || []).map(o => [`<strong>${esc(o.nom)}</strong>`, esc(o.contenu), esc(o.prix)])),
-    sources: () => table(['Source', 'Licence ou conditions'], (L.sources || []).map(s => [esc(s.nom), esc(s.licence)])),
+    sources: () => table(['Source', 'Licence ou conditions'], (L.sources || []).map(s => [esc(s.nom), esc(licence(s.licence))])),
     credits: () => table(['Élément', 'Licence', 'Mention'], (L.credits || []).map(c => [link(c.url, c.nom) || esc(c.nom), esc(c.licence), esc(c.mention)])),
     documents: () => `<div class="cards">${docs.map(d => `<a href="${esc(d.page)}"><strong>${esc(d.titre)}</strong><span>${d.version ? `Version ${esc(d.version)} du ${esc(dateFr(d.date))}` : ''}</span></a>`).join('')}</div>`,
   };
@@ -57,7 +65,12 @@
     meta.className = 'meta';
     meta.innerHTML = d && d.version ? `Version ${esc(d.version)} – en date du ${esc(dateFr(d.date))}` : '';
     h1.after(meta);
-    if (L.status !== 'en vigueur') {
+    if (d === undefined && (DOC === 'cgv' || DOC === 'dpa')) {   // page de vente ouverte par un ancien lien
+      const b = document.createElement('div');
+      b.className = 'draft';
+      b.innerHTML = '<strong>Sans objet pour le moment.</strong> Angor Intelligence est un outil interne à but non commercial : rien n\'est vendu et ce document ne s\'applique pas. Il est conservé pour mémoire.';
+      meta.after(b);
+    } else if (L.status !== 'en vigueur') {
       const b = document.createElement('div');
       b.className = 'draft';
       const T = window.AngorTr || (x => x);
@@ -65,7 +78,7 @@
         + (L.missing && L.missing.length ? ` ${esc(T('(informations à compléter :'))} ${esc(L.missing.join(', '))})` : '') + esc(T('. Il n\'engage pas encore l\'éditeur.'));
       meta.after(b);
     }
-    const hs = Array.from(art.querySelectorAll('h2'));
+    const hs = Array.from(art.querySelectorAll('h2')).filter(h => !h.hidden && !h.closest('[hidden]'));
     hs.forEach((h, i) => { if (!h.id) h.id = 's' + (i + 1); });
     if (hs.length > 3) {
       const toc = document.createElement('nav');

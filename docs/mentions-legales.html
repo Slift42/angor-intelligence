@@ -5,16 +5,16 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:; connect-src 'self' blob: https: wss:; media-src 'self' https:; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- préchargement -->
-<link rel="preload" as="script" href="i18n-pages.js?v=4668fe64">
+<link rel="preload" as="script" href="i18n-pages.js?v=d18f070c">
 <link rel="preload" as="script" href="data/legal.js">
-<link rel="preload" as="script" href="legal.js?v=a24d3230">
+<link rel="preload" as="script" href="legal.js?v=16253e94">
 <!-- /préchargement -->
 <meta name="theme-color" content="#14171C">
 <title>Mentions légales – Angor Intelligence</title>
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="stylesheet" href="vendor/fonts/fonts.css">
 <link rel="stylesheet" href="legal.css?v=256b0618">
-<script src="i18n-pages.js?v=4668fe64"></script>
+<script src="i18n-pages.js?v=d18f070c"></script>
 <link rel="stylesheet" href="brand.css?v=f1eaf4bb">
 </head>
 <!-- Page légale. Les informations entre balises data-v / data-list viennent de config/legal.json (via docs/data/legal.js).
@@ -25,20 +25,25 @@
 <div class="layout"><nav class="side" id="side" aria-label="Documents légaux"></nav>
 <article>
 <h1>Mentions légales</h1>
-<p class="lead">Informations prévues par l'article 6 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN).</p>
+<p class="lead">Informations prévues par l'article 1-1 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique (LCEN).</p>
 
 <h2>Éditeur du site</h2>
-<p>Le site <strong>angor.fr</strong> et l'application <strong><span data-v="editeur.nom_commercial"></span></strong> sont édités par :</p>
-<ul>
+<p>Le site <strong>angor.fr</strong> et l'application <strong><span data-v="editeur.nom_commercial"></span></strong> sont un outil de veille à usage
+interne, <strong>à but non commercial</strong> : aucune vente, aucun abonnement payant, aucune publicité.</p>
+<div data-ifnot="commercial">
+<p>L'éditeur intervient à titre non professionnel. Comme le permet l'article 1-1, II de la loi du 21 juin 2004, il a choisi de préserver son
+anonymat vis-à-vis du public. Les éléments permettant de l'identifier sont tenus par l'hébergeur, désigné ci-dessous, qui ne peut les
+communiquer qu'à l'autorité judiciaire.</p>
+<p>Contact, pour toute question ou demande : <span data-v="editeur.email" data-link="mail"></span>.</p>
+</div>
+<ul data-if="commercial">
   <li><strong><span data-v="editeur.nom"></span></strong> – <span data-v="editeur.forme"></span></li>
   <li>Adresse : <span data-v="editeur.adresse"></span></li>
   <li>SIREN : <span data-v="editeur.siren"></span> – <span data-v="editeur.immatriculation"></span></li>
   <li><span data-v="editeur.tva"></span></li>
   <li>E-mail : <span data-v="editeur.email" data-link="mail"></span> – Téléphone : <span data-v="editeur.telephone"></span></li>
+  <li>Directeur de la publication : <span data-v="editeur.directeur_publication"></span></li>
 </ul>
-
-<h2>Directeur de la publication</h2>
-<p><span data-v="editeur.directeur_publication"></span>.</p>
 
 <h2>Hébergement</h2>
 <p>Le site et les données des comptes sont hébergés par :</p>
@@ -67,16 +72,20 @@ sur ces sites et n'est pas responsable de leur contenu ni de leur disponibilité
 un titre de presse citant votre nom), écrivez à <span data-v="editeur.email" data-link="mail"></span> en précisant l'adresse de la page,
 le contenu concerné et le motif de votre demande. Les demandes sont traitées dans les meilleurs délais.</p>
 
+<h2>Intelligence artificielle</h2>
+<p>Une partie des textes est produite par une intelligence artificielle, et ils sont signalés comme tels. Voir la page
+<a href="transparence-ia.html">Transparence sur l'intelligence artificielle</a>.</p>
+
 <h2>Données personnelles et cookies</h2>
 <p>Voir la <a href="confidentialite.html">politique de confidentialité et cookies</a>. Le site n'utilise ni cookie publicitaire ni outil
 de mesure d'audience.</p>
 
-<h2>Médiation de la consommation</h2>
-<p>Pour les clients consommateurs : <span data-v="mediateur.nom"></span> – <span data-v="mediateur.site" data-link="url"></span>.
+<h2 data-if="commercial">Médiation de la consommation</h2>
+<p data-if="commercial">Pour les clients consommateurs : <span data-v="mediateur.nom"></span> – <span data-v="mediateur.site" data-link="url"></span>.
 Les conditions de recours sont décrites dans les <a href="cgv.html">conditions générales de vente</a>.</p>
 </article></div>
 <footer class="legal" id="foot"></footer>
 <script src="data/legal.js"></script>
-<script src="legal.js?v=a24d3230"></script>
+<script src="legal.js?v=16253e94"></script>
 </body>
 </html>

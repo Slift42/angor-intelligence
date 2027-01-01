@@ -4,6 +4,20 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.225 – Informations légales finalisées, transparence sur l'IA
+
+**Utilisateur.** Les pages légales sont en vigueur, en français et en anglais : outil interne à but non commercial, contact unique
+contact@angor.fr, aucun nom affiché. Nouvelle page « Transparence sur l'intelligence artificielle » : où l'IA intervient, avec quels
+modèles, comment la reconnaître, comment signaler une erreur. Anthropic et Cloudflare sont déclarés comme prestataires. Crédits ajoutés :
+allAfrica, polices, fréquences de mots. Le pied de page du rapport hebdomadaire dit qu'il est rédigé avec l'IA. Les conditions de vente et
+l'accord de sous-traitance sont masqués tant que rien n'est vendu. À la prochaine connexion, les CGU et la confidentialité (version 2.0)
+sont à accepter de nouveau.
+
+**Développeur.** `config/legal.json` : `commercial: false`, `status: "en vigueur"`, documents marqués `commercial`. `veille/legal.py` :
+`REQUIRED_FREE` ; les documents de vente sortent de la liste publiée. `docs/legal.js`, `docs/transparence-ia.html`. `tools/i18n_build.py`
+lit aussi les valeurs de `config/legal.json` : les tableaux des pages légales ont une version anglaise. Avant toute vente : repasser
+`commercial` à true, les champs d'identité redeviennent obligatoires. Tests : `tests/test_legal.py`.
+
 ## v0.224 – Le sens des mots, le bon lieu, une crise une fiche
 
 **Utilisateur.** Moins de fausses fiches, surtout quand l'IA est arrêtée. « Il frappe son ex-compagne » n'est plus une frappe
