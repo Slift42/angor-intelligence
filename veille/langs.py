@@ -760,8 +760,12 @@ LANGS = {
             "infrastructure": ["mất điện", "trật bánh", "sập cầu", "nổ khí gas"],
             "health": ["bùng phát dịch", "dịch bệnh", "ổ dịch", "dịch tả", "sốt xuất huyết", "bệnh sởi"],
             "earthquake": ["động đất"],
-            "flood": ["lũ lụt", "lũ quét", "ngập lụt"],
-            "cyclone": ["cơn bão", "siêu bão", "bão số", "áp thấp nhiệt đới"],
+            # v0.222 : « Mưa lũ ở miền Trung làm 12 người chết » passait à travers ; « xả lũ » (lâcher d'un barrage) reste dehors
+            "flood": ["lũ lụt", "lũ quét", "ngập lụt", "mưa lũ", "lũ lớn", "lũ dữ", "lũ cuốn", "nước lũ"],
+            # v0.222 : le typhon cité par son nom (« Bão Kajiki đổ bộ… », « 3 người chết do bão ») ; « bão giá » (flambée
+            # des prix) reste dehors
+            "cyclone": ["cơn bão", "siêu bão", "bão số", "áp thấp nhiệt đới", "bão đổ bộ", "đổ bộ vào đất liền", "do bão",
+                        "sau bão", "tâm bão", "hoàn lưu bão", "bão quét", "bão càn quét"],
             "storm": ["lốc xoáy", "mưa đá", "dông lốc"],
             "wildfire": ["cháy rừng"],
             "volcano": ["núi lửa"],

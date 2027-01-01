@@ -322,6 +322,54 @@ antibiotiques) : sans filtre, la prévention serait classée « santé » et dev
 « outbreak », « epidemiological week »). **À vérifier sur le PC** : `python collecte.py --only telegram`, puis dans le
 Fil, filtre Nigeria : 0 à 3 messages « Telegram · NCDC Nigeria » par semaine, uniquement des bulletins.
 
+## Couverture pilotée : Thaïlande, Malaisie, Viêt Nam (v0.222, séance autonome du 01/01/2027, 2 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Honduras, Territoires palestiniens,
+Centrafrique, Yémen et Érythrée restent reportés (aucune adresse de flux vérifiable) ; pays suivants de la liste notée le 31/12
+(12 h 36), vérifiés par le décompte des flux directs de `config/sources.json` (aucun flux direct pour les trois). Trois pays
+d'Asie du Sud-Est où travaillent beaucoup de clients : **Thaïlande** (insurrection du Sud, Pattani, Yala et Narathiwat ; heurts
+à la frontière cambodgienne ; manifestations de Bangkok ; crues de la mousson), **Malaisie** (inondations de la mousson du
+Nord-Est, glissements de terrain de Bornéo, enlèvements contre rançon au large de l'est de Sabah, brume des feux de forêt) et
+**Viêt Nam** (typhons, crues soudaines et glissements de terrain du Nord et du Centre, coupures d'électricité, grippe aviaire).
+12 flux ajoutés au connecteur générique `rss` (robots.txt toujours respecté, `filter: security`, `max_items: 40`, le pays cité
+dans le titre l'emporte). Aucun n'a pu être ouvert depuis la séance (accès web restreint) ; Khaosod English et BERNAMA ont été
+vus en service chez Feeder le 01/01/2027.
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `bangkokpost_th` | TH | `www.bangkokpost.com/rss/data/thailand.xml` | B | adresse répertoriée par Feedspot (famille « rss/data » de l'éditeur) |
+| `khaosod_th` | TH | `www.khaosodenglish.com/feed/` | B | vu en service chez Feeder (01/01/2027) |
+| `pattayanews_th` | TH | `thepattayanews.com/feed/` | C | adresse WordPress (flux de rubrique répertorié par Feedspot) |
+| `bernama_my` | MY | `www.bernama.com/en/rssfeed.php` | B | vu en service chez Feeder (01/01/2027) |
+| `fmt_my` | MY | `www.freemalaysiatoday.com/feed` | B | adresse répertoriée par Feedspot |
+| `malaymail_my` | MY | `www.malaymail.com/feed/rss/malaysia` | B | adresse répertoriée par Feedspot, vue par la recherche web |
+| `borneopost_my` | MY | `www.theborneopost.com/feed/` | C | adresse répertoriée par Feedspot |
+| `utusan_my` | MY | `www.utusan.com.my/feed/` (malais) | C | adresse répertoriée par Feedspot |
+| `vnexpress_en_vn` | VN | `e.vnexpress.net/rss/news.rss` | B | page « RSS » de l'éditeur, vue sur un miroir du site |
+| `vnexpress_vn` | VN | `vnexpress.net/rss/thoi-su.rss` (vietnamien) | B | adresse répertoriée par Feedspot |
+| `tuoitrenews_vn` | VN | `news.tuoitre.vn/home.rss` | C | adresse répertoriée par Feedspot (domaine changé : à vérifier) |
+| `vietnamnews_vn` | VN | `vietnamnews.vn/rss/society.rss` | C | adresse répertoriée par Feedspot |
+
+Cotations : B pour les grands titres nationaux (Bangkok Post, Khaosod, Free Malaysia Today, Malay Mail), pour l'agence BERNAMA
+(communication gouvernementale à recouper) et pour VnExpress (premier site du Viêt Nam ; presse sous contrôle de l'État : rien
+sur la politique intérieure sensible, mais catastrophes et accidents bien suivis) ; C pour les autres (sites régionaux, presse
+d'État, Utusan proche du pouvoir). **Conditions de BERNAMA** (bernama.com, page « Hakcipta ») : toute reproduction demande
+l'accord exprès de l'agence ; on ne reprend que titre, chapeau et lien, comme pour toute la presse (« à demander » au registre).
+Écartés ou reportés : The Star, New Straits Times (déjà candidat Telegram), The Sun, The Malaysian Reserve (« Generate RSS » chez
+Feedspot : pas de flux public), Malaysiakini (articles payants), Harian Metro (tabloïd), Thairath, Khaosod et Sanook en thaï
+(pas de flux public trouvé), Tuổi Trẻ et Thanh Niên en vietnamien (reportés : un seul flux vietnamien pour commencer, VnExpress).
+Licence : titre, lien et chapeau du flux public, cités avec attribution, jamais le texte des articles.
+Familles : conflit armé et attaques (insurrection du Sud thaïlandais, frontière cambodgienne, enlèvements de Sabah), troubles
+(manifestations), inondations, typhons, glissements de terrain, épidémies (dengue, grippe aviaire), infrastructures (coupures) ;
+preuves pour les blocs `verification` des chaînes mondiales à mots (violence armée, troubles, inondations, cyclones, épidémies,
+coupures d'électricité) dans ces trois pays.
+**Tri de la presse** : voir CHANGELOG v0.222. Restent hors carte, à décider : les incendies meurtriers d'immeubles et de bars
+(« Pub fire kills 13 in Chonburi », « Cháy nhà trọ … 4 người tử vong » : aucune famille « incendie urbain ») et les naufrages
+(« bot karam », « boat capsizes » : aucune famille « accident maritime »). Sur les 3 203 chaînes de titres des jeux de test,
+aucune ne change. Test : `tests/test_couverture_thailande_malaisie_vietnam_v0222.py`. **À vérifier sur le PC** :
+`python collecte.py --only rss`, puis « État des sources » (les 12 identifiants ci-dessus, surtout `tuoitrenews_vn`,
+`vnexpress_en_vn` et `pattayanews_th`) et le Fil filtré sur la Thaïlande, la Malaisie et le Viêt Nam.
+
 ## Couverture pilotée : Afrique du Sud, Brésil, Angola (v0.221, séance autonome du 31/12, 12 h 36)
 
 Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays pris dans la liste notée par la
