@@ -370,6 +370,51 @@ aucune ne change. Test : `tests/test_couverture_thailande_malaisie_vietnam_v0222
 `python collecte.py --only rss`, puis « État des sources » (les 12 identifiants ci-dessus, surtout `tuoitrenews_vn`,
 `vnexpress_en_vn` et `pattayanews_th`) et le Fil filtré sur la Thaïlande, la Malaisie et le Viêt Nam.
 
+## Couverture pilotée : Arabie saoudite, Papouasie-Nouvelle-Guinée, Sierra Leone (v0.223, séance autonome du 01/01/2027, 12 h 36)
+
+Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Honduras, Territoires palestiniens,
+Centrafrique, Yémen et Érythrée restent reportés (aucune adresse de flux vérifiable) ; pays suivants de la liste notée le 01/01
+(2 h 36), vérifiés par le décompte des flux directs de `config/sources.json` : **Arabie saoudite** (aucun flux actif : Arab News
+désactivé depuis le 30/09, 403 aux serveurs GitHub ; missiles et drones houthis sur Jazan, Najran et Khamis Mushait, crues
+soudaines de Djeddah et de La Mecque, MERS-CoV, hajj), **Papouasie-Nouvelle-Guinée** (aucun flux ; combats tribaux des
+Hautes-Terres, glissements de terrain, séismes et volcans, émeutes de Port Moresby) et **Sierra Leone** (aucun flux ; coulées de
+boue de Freetown, fièvre de Lassa, mpox, troubles politiques). 11 flux ajoutés au connecteur générique `rss` (robots.txt toujours
+respecté, `filter: security`, `max_items: 40`, le pays cité dans le titre l'emporte).
+
+| Identifiant | Pays | Flux | Cotation | Vérification depuis la séance |
+|---|---|---|---|---|
+| `saudigazette_sa` | SA | `saudigazette.com.sa/rssFeed/74` | B | adresse répertoriée par Feedspot |
+| `okaz_sa` | SA | `www.okaz.com.sa/rssFeed/190` (arabe) | B | adresse répertoriée par Feedspot ; flux général `rssFeed/0` vu en service chez Feeder (01/01/2027) |
+| `alyaum_sa` | SA | `www.alyaum.com/rssFeed/1` (arabe) | B | adresse répertoriée par Feedspot |
+| `almadina_sa` | SA | `www.al-madina.com/rssFeed/193` (arabe) | B | adresse répertoriée par Feedspot |
+| `postcourier_pg` | PG | `www.postcourier.com.pg/feed/` | B | flux déclaré par le site, relevé par Metawatch (IPTC) |
+| `emtv_pg` | PG | `emtv.com.pg/feed/` | B | adresse WordPress (lien d'abonnement chez Feedspot) |
+| `apr_pg` | PG | `asiapacificreport.nz/category/pacific-report/papua-new-guinea/feed/` | C | lu (copie du 31/12/2026, dernier article du 22/12) |
+| `sltelegraph_sl` | SL | `www.thesierraleonetelegraph.com/feed/` | C | adresse répertoriée par Feedspot |
+| `concordtimes_sl` | SL | `slconcordtimes.com/feed/` | B | adresse WordPress (lien d'abonnement chez Feedspot) |
+| `calabash_sl` | SL | `thecalabashnewspaper.com/feed/` | C | adresse répertoriée par Feedspot |
+| `allafrica_sl` | SL | `allafrica.com/tools/headlines/rdf/sierraleone/headlines.rdf` (RDF) | C | modèle d'adresse documenté par allAfrica |
+
+Cotations : B pour les grands quotidiens (Saudi Gazette, Okaz, Al Yaum, Al Madina, Post-Courier, Concord Times) et la rédaction
+de la télévision nationale EMTV ; la presse saoudienne est sous contrôle de l'État (les faits de sûreté y sont rapportés d'après
+les communiqués officiels, à recouper pour les attaques houthies) ; C pour les relais (Asia Pacific Report, allAfrica) et les
+titres d'opinion ou partisans (The Sierra Leone Telegraph, The Calabash Newspaper). Écartés ou reportés : The National (PNG),
+Al-Riyadh, Umm Al-Qura (« Generate RSS » chez Feedspot : pas de flux public), PNG Today (blog agrégateur), Business Advantage PNG
+(économie), Swit Salone (divertissement), Awoko et Sierra Leone News Agency (pas de flux trouvé). Licence : titre, lien et chapeau
+du flux public, cités avec attribution, jamais le texte des articles ; allAfrica exige crédit et lien (entrée de
+`config/legal.json` déjà demandée à Stef pour les autres pays).
+Familles : conflit armé (combats tribaux, missiles et drones interceptés), troubles, inondations et crues soudaines, glissements
+de terrain, séismes, épidémies (fièvre de Lassa, mpox, choléra, MERS-CoV), infrastructures (coupures) ; preuves pour les blocs
+`verification` des chaînes mondiales à mots (violence armée, troubles, inondations, épidémies, coupures d'électricité) dans ces
+trois pays.
+**Tri de la presse** : voir CHANGELOG v0.223. Sur les 7 133 titres distincts des jeux de test (chaînes des tests, `gold_tri.csv`,
+`controle_tri.csv`), 4 changent, tous dans le bon sens : « MERS case in Saudi Arabia » devient une fiche santé et trois
+interceptions de missiles en arabe passent de « troubles » à « conflit armé » (catégorie attendue par le jeu de référence).
+Test : `tests/test_couverture_arabie_png_sierra_leone_v0223.py`. **À vérifier sur le PC** : `python collecte.py --only rss`,
+puis « État des sources » (les 11 identifiants ci-dessus, surtout les 4 flux saoudiens, exposés au même refus qu'Arab News ;
+repli pour Okaz : `https://www.okaz.com.sa/rssFeed/0`) et le Fil filtré sur l'Arabie saoudite, la Papouasie-Nouvelle-Guinée et
+la Sierra Leone.
+
 ## Couverture pilotée : Afrique du Sud, Brésil, Angola (v0.221, séance autonome du 31/12, 12 h 36)
 
 Suite de la couverture pilotée : le tableau du jour n'a pas pu être lu depuis la séance. Pays pris dans la liste notée par la

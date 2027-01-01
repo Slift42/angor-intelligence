@@ -33,7 +33,10 @@ def fold(text):
 _ACT = _rx(
     # anglais ; v0.216 : Irak (« Mortar shells hit village », « Tribal dispute erupts in Maysan, two killed »)
     r"\b(?:mortar (?:shells?|rounds?|bombs?) (?:hit|struck|land\w*|fell|fall\w*|target\w*|kill\w*|wound\w*)|"
+    # v0.223 : Papouasie-Nouvelle-Guinée (« Tribal fight in Enga leaves 12 dead », « Tribal warfare claims 20 lives »)
     r"(?:tribal|clan) (?:disputes?|feuds?|conflicts?) (?:erupt\w*|turn\w* deadly|leaves? \w+ (?:dead|killed|injured))|"
+    r"tribal (?:fights?|fighting|warfare|wars?|violence) (?:\w+ ){0,3}?"
+    r"(?:erupt\w*|turn\w* deadly|leaves? \w+ (?:dead|killed|injured)|claims? \w+ lives)|"
     # v0.217 : Syrie, Somalie (« Roadside bomb kills three soldiers », « Landmine explosion kills shepherd », « Remnants of
     # war explode, killing two children », « Clan militias clash in Galmudug »)
     r"(?:roadside|car|truck|vehicle-borne) bombs?|"
@@ -98,6 +101,7 @@ _ACT = _rx(
     # arabe, persan, ourdou
     r"قصف|غار(?:ة|ات)|هجوم|هجمات|استهدف\w*|يستهدف|تستهدف|استهداف (?:تعزيزات|مواقع|ناقلة)|تفجير انتحاري|انفجار|اشتباك\w*|مقتل|شهيد\w*|شهداء|إطلاق نار|اختطا\w*|خطف|كمين|اغتيال|اعتداء|طعن|مسيّ?ر(?:ة|ات) .{0,30}(?:على|تستهدف)",
     r"سقوط قذا[ئي]ف|قذا[ئي]ف على",   # v0.215 : tirs de projectiles (Smara, Sahara occidental)
+    r"اعتراض (?:وتدمير )?(?:صاروخ|صواريخ|مسي?ر|طائر|طاير)\w*",   # v0.223 : Arabie saoudite (missiles et drones interceptés)
     r"انفجار لغم|مخلفات (?:ال)?حرب .{0,20}(?:مقتل|قتل|إصابة|جرح)|"   # v0.217 : Syrie (mines et restes explosifs)
     r"قذائف هاون|قذيفة هاون|(?:نزاع|نزاعات) عشائري\w* .{0,30}(?:قتيل\w*|مقتل|جرحى|جريح\w*|مصرع)",   # v0.216 : Irak
     r"حمله (?:مسلحانه|هوایی|پهپادی|موشکی|انتحاری|به|بر)|حمله ی مسلحانه|حمله‌ی|حملات|تیراندازی|درگیری|ترور\b|بمباران|کشته شد\w*|گروگان|انفجار",
