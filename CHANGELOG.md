@@ -4,6 +4,29 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.223 – Sources : couverture pilotée Arabie saoudite, Papouasie-Nouvelle-Guinée, Sierra Leone ; combats tribaux et interceptions de missiles mieux lus
+
+**Utilisateur.** 11 nouveaux médias lus directement, pour trois pays qui n'en avaient aucun d'actif : l'Arabie saoudite (Saudi
+Gazette en anglais ; Okaz, Al Yaum pour la Province orientale et Al Madina pour le Hedjaz, en arabe), la Papouasie-Nouvelle-Guinée
+(Post-Courier, EMTV Online, Asia Pacific Report) et la Sierra Leone (The Sierra Leone Telegraph, Concord Times, The Calabash
+Newspaper, allAfrica Sierra Leone). Moins d'oublis : les combats tribaux des Hautes-Terres papoues (« Tribal fight in Enga leaves
+12 dead » et « Tribal warfare claims 20 lives in Hela » passaient à travers), les missiles et drones interceptés (« Houthi drone
+intercepted over Jazan » passait à travers ; en arabe, « اعتراض صاروخ باليستي » était rangé en manifestation, « اعتراض » voulant
+aussi dire objection : trois titres du jeu de référence sont désormais bien classés en conflit armé) et le MERS-CoV (« MERS case
+reported in Riyadh »). Restent hors carte : un accord de paix tribal, un documentaire sur la guerre tribale, « les mers du Sud »,
+une alerte de la défense civile pour des pluies annoncées, un match des Leone Stars.
+
+**Développeur.** `config/sources.json` : 11 entrées `rss` (`filter: security`, robots.txt respecté par le connecteur ; adresse du
+Post-Courier relevée par l'observatoire Metawatch de l'IPTC, flux RDF d'allAfrica sur le modèle documenté). `veille/press.py` :
+« tribal fight(s) / warfare / war(s) / violence / killings », « drone(s) intercepted », « intercepted drone(s) » et les formes
+arabes « اعتراض صاروخ / صواريخ / مسيرة / طائرة / وتدمير » dans `armed_conflict` (et dans les faits de combat qui distinguent un
+incident d'une analyse) ; « mers-cov », « mers case(s) », « mers infection(s) », « mers coronavirus » et les noms arabes du
+MERS dans `health` (« mers » seul, pluriel français de « mer », reste écarté). `veille/acte.py` : combats tribaux qui éclatent,
+font des morts ou « claim N lives », et interceptions de missiles et de drones en arabe comptent comme des actes. Sur les 7 133
+titres distincts des jeux de test (chaînes des tests, `gold_tri.csv`, `controle_tri.csv`), 4 changent, tous dans le sens attendu
+(MERS, trois interceptions en arabe). Registre des licences régénéré ; `tools/risk_workbook_en.json` : 10 licences traduites. Test :
+`tests/test_couverture_arabie_png_sierra_leone_v0223.py`.
+
 ## v0.222 – Sources : couverture pilotée Thaïlande, Malaisie, Viêt Nam ; Sud thaïlandais, Abu Sayyaf et crues du Viêt Nam mieux lus
 
 **Utilisateur.** 12 nouveaux médias lus directement, pour trois pays d'Asie du Sud-Est qui n'en avaient aucun : la Thaïlande

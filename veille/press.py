@@ -393,7 +393,16 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                                    "chieftaincy violence", "bawku conflict", "bawku violence", "conflit domanial",
                                    "conflits domaniaux", "affrontements intercommunautaires", "rebelles du mfdc",
                                    "combattants du mfdc", "elements du mfdc", "accrochage entre l'armee",
-                                   "accrochages entre l'armee", "accrochage avec le mfdc", "accrochage avec des rebelles"],
+                                   "accrochages entre l'armee", "accrochage avec le mfdc", "accrochage avec des rebelles",
+                                   # v0.223 : Papouasie-Nouvelle-Guinée (« Tribal fight in Enga leaves 12 dead », « Tribal
+                                   # warfare claims 20 lives in Hela ») ; Arabie saoudite (« Houthi drone intercepted over
+                                   # Jazan », « اعتراض صاروخ باليستي أطلق باتجاه جازان » était rangé en manifestation :
+                                   # « اعتراض » seul veut aussi dire objection ou protestation)
+                                   "tribal fight", "tribal fights", "tribal warfare", "tribal war", "tribal wars",
+                                   "tribal violence", "tribal killings", "drone intercepted", "drones intercepted",
+                                   "intercepted drone", "intercepted drones", "intercepted a drone", "اعتراض صاروخ",
+                                   "اعتراض صواريخ", "اعتراض مسيرة", "اعتراض مسيرات", "اعتراض طائرة مسيرة",
+                                   "اعتراض طائرات مسيرة", "اعتراض وتدمير"],
                 # v0.189 : mutineries de prison en espagnol (« Amotinamiento en la cárcel de Turi » ; « motín » seul reste
                 # ambigu : « motín en el vestuario ») ; blocages de routes des grèves nationales
                 "unrest": ["riots", "rioting", "rioters", "motin carcelario", "motines carcelarios", "motin en la carcel",
@@ -432,7 +441,11 @@ for _c, _ws in {"attack": ["gunmen", "gunman", "gunned down", "shot dead", "abdu
                 # v0.219 : Sénégal, Guinée (« Fièvre de la vallée du Rift : 5 décès à Saint-Louis », fièvre jaune,
                 # fièvres hémorragiques) ; « fièvre » seule reste hors carte (fièvre acheteuse, fièvre électorale)
                 "health": ["rift valley fever", "fievre de la vallee du rift", "fievre jaune", "fievre hemorragique",
-                           "fievres hemorragiques", "hemorrhagic fever", "haemorrhagic fever"],
+                           "fievres hemorragiques", "hemorrhagic fever", "haemorrhagic fever",
+                           # v0.223 : Arabie saoudite (« MERS case reported in Riyadh ») ; « mers » seul est le pluriel
+                           # français de « mer » : formes longues seulement
+                           "mers-cov", "mers case", "mers cases", "mers infection", "mers infections",
+                           "mers coronavirus", "متلازمة الشرق الأوسط التنفسية", "كورونا ميرس", "فيروس ميرس"],
                 "wildfire": ["feux de foret", "incendie de vegetation", "incendies de foret", "feu de broussailles",
                              "brush fire",
                              # v0.220 : Madagascar (« Feux de brousse : 500 hectares ravagés à Ihorombe »)
@@ -921,7 +934,13 @@ _CONFLICT_EVENT_RE = _word_re(["airstrike", "airstrikes", "air strike", "air str
                                "saute sur une mine", "saute sur un engin", "sautent sur une mine",
                                "sautent sur un engin",
                                # v0.219 : Casamance (« Accrochage entre l'armée et le MFDC à Sindian »)
-                               "accrochage entre", "accrochages entre", "accrochage avec", "accrochages avec"])
+                               "accrochage entre", "accrochages entre", "accrochage avec", "accrochages avec",
+                               # v0.223 : Papouasie-Nouvelle-Guinée (« Tribal warfare claims 20 lives in Hela »), Arabie
+                               # saoudite (« Houthi drone intercepted », « اعتراض صاروخ باليستي »)
+                               "tribal warfare claims", "tribal fighting claims", "tribal fight claims",
+                               "tribal violence erupts", "tribal fighting erupts", "tribal fight erupts", "tribal war erupts",
+                               "intercepted", "intercepts", "اعتراض صاروخ", "اعتراض صواريخ", "اعتراض مسيرة",
+                               "اعتراض مسيرات", "اعتراض وتدمير", "اعتراض طائرة", "اعتراض طائرات"])
 # (liste _CONFLICT_EVENT_RE ci-dessus) v0.186 : ourdou « ڈرون حملہ » (attaque de drone)
 _LOCAL_POLITICS_RE = _word_re(["municipal", "municipales", "maire", "mayor", "alcalde", "conseil municipal", "city council",
                                "mla", "state assembly", "assembly election", "election petition", "la justice annule",
