@@ -95,6 +95,25 @@
         : `<p class="empty">${esc(T('Pas encore de dégât rattaché à un aléa.'))}</p>`}</div>`;
   }
 
+  // v0.226 : ce que chaque média apporte (veille/apport.py)
+  function valueCard(A) {
+    if (!A || !A.medias) return '';
+    const G = A.google || {};
+    let names = null;
+    try { names = new Intl.DisplayNames([document.documentElement.lang || 'fr'], { type: 'region' }); } catch (e) { /* ancien navigateur */ }
+    const nm = k => { try { return (names && names.of(k)) || k; } catch (e) { return k; } };
+    const table = (rows, heads, cells) => `<div class="scroll"><table class="fb"><thead><tr>${heads.map((h, i) => `<th${i ? ' class="num"' : ''}>${esc(T(h))}</th>`).join('')}</tr></thead><tbody>
+      ${rows.map(r => `<tr>${cells(r).map((c, i) => `<td${i ? ' class="num"' : ' translate="no"'}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const repos = (A.repos || []).map(([d, fin]) => `<span translate="no">${esc(d)}</span> (${esc(day(fin))})`).join(' · ');
+    return `<div class="card" id="apport"><h2>${esc(T('Apport de chaque source'))}</h2>
+      <p class="hint">${esc(T('Médias lus sur 30 jours. « Premier » : le média a publié le fait avant les autres sources qui le confirment.'))} ${esc(T('Jours de suivi :'))} ${A.suivi || 0} / ${A.jours}</p>
+      <div class="kpis">${kpi(A.medias, 'médias lus')}${kpi(A.utiles, 'dont une fiche au moins est recoupée')}${kpi(A.sans_fiche, 'sans aucune fiche')}${kpi((A.repos || []).length, 'mis au repos')}${kpi(pct(G.part), 'des fiches ne tiennent qu’à Google News')}</div>
+      ${(A.premiers || []).length ? `<h3>${esc(T('Ceux qui apportent le plus'))}</h3>${table(A.premiers, ['Média', 'Premier', 'Recoupées', 'Fiches affichées', 'Graves'], r => [r.media, r.premier, r.recoupees, r.carte, r.graves])}` : ''}
+      ${(A.bruit || []).length ? `<h3>${esc(T('Ceux dont la moitié des fiches au moins est écartée'))}</h3>${table(A.bruit, ['Média', 'Écartées', 'Fiches', 'Recoupées'], r => [r.media, r.ecartees, r.fiches, r.recoupees])}` : ''}
+      ${repos ? `<p class="hint"><b>${esc(T('Au repos, jusqu’au :'))}</b> ${repos}</p>` : ''}
+      ${(G.pays || []).length ? `<p class="hint"><b>${esc(T('Fiches qui ne tiennent qu’à Google News, par pays :'))}</b> ${G.pays.map(([k, g, n]) => `${esc(nm(k))} (${g} / ${n})`).join(' · ')}</p>` : ''}</div>`;
+  }
+
   // v0.101 (P0 n° 11) : seconde lecture par l'IA des fiches graves qu'une seule source porte (veille/relecture.py)
   function relCard(R) {
     if (!R || !R.relues) return '';
@@ -138,6 +157,7 @@
       <div class="cols"><div class="card"><h2>${esc(T('Vu venir'))}</h2>${conf}</div><div class="card"><h2>${esc(T('Fausses alertes'))}</h2>${fausses}</div><div class="card"><h2>${esc(T('Non anticipés'))}</h2>${manques}</div></div>
       ${testSet(D.jeu_test)}
       ${qualityCard(D.fiches)}
+      ${valueCard(D.apport)}
       ${geoCard(D.geoloc)}
       ${reachCard(D.portee)}
       ${relCard(D.relecture)}

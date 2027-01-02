@@ -39,7 +39,7 @@ from .geo import haversine_km
 from .model import parse_iso
 
 SENSORS = {"USGS", "EMSC", "GDACS", "IODA", "Cloudflare Radar", "NASA EONET", "NWS", "Meteoalarm", "NOAA NHC", "PTWC", "NTWC",
-           "Smithsonian GVP", "Copernicus EMS", "Vigicrues", "Bison Futé", "GeoNet", "BMKG"}
+           "Smithsonian GVP", "Copernicus EMS", "Vigicrues", "Bison Futé", "Préfectures", "GeoNet", "BMKG"}
 OFFICIAL = {"IFRC GO", "WHO", "CDC", "ECDC", "UCDP", "CISA", "MEAE", "FCDO", "Auswärtiges Amt"}
 SENSORS |= {"Vigilances CAP (OMM)"}   # v0.108 : vigilances officielles nationales (comme Meteoalarm, NWS)
 SENSORS |= {"SIGMET (AWC NOAA)", "Environment Agency", "BBK MoWaS", "JMA (Japon)", "NL-Alert", "Alertswiss (OFPP)"}   # v0.204

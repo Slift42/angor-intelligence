@@ -161,6 +161,7 @@ sans flux et important pour un pays peut être remplacé ou complété par une s
 | Source | Connecteur | Ce qui est gardé | Licence |
 |---|---|---|---|
 | Vigicrues | `vigicrues` (`InfoVigiCru.geojson`, API sans clé) | tronçons en vigilance orange ou rouge (`min_level`), une fiche `flood` par tronçon au point médian du tracé, datée du premier bulletin à ce niveau | Licence Ouverte (Etalab) |
+| Préfectures (v0.226) | `prefectures` (flux RSS de 100 préfectures, 14 par passage ; Paris n'a pas ce type de site) | décisions de sûreté seulement : manifestation ou rassemblement interdit, couvre-feu, évacuation, accès aux massifs fermé, route coupée, eau interdite ; levées, exercices, vigilances et travaux écartés | Licence Ouverte 2.0 (Etalab) |
 | Bison Futé | `bison_fute` (flux DATEX II des DIR, réseau routier national) | situations de gravité `high`/`highest`, ou fermetures d'autoroute ou de nationale, commencées depuis moins de 48 h, hors travaux programmés ; fiche `infrastructure` | Licence Ouverte (Etalab) |
 
 Ce sont des flux de données publiés pour la réutilisation : `robots=True` n'est pas demandé. Les vigilances Vigicrues

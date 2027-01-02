@@ -258,6 +258,15 @@
       "max_age_hours": 48
     },
     {
+      "id": "prefectures",
+      "type": "prefectures",
+      "enabled": true,
+      "name": "Préfectures (France) – décisions locales de sûreté",
+      "license": "Licence Ouverte / Open Licence (Etalab) 2.0 – attribuer la préfecture",
+      "per_run": 14,
+      "max_age_days": 5
+    },
+    {
       "id": "cisa_kev",
       "type": "cisa_kev",
       "enabled": true,

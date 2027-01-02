@@ -31,7 +31,7 @@ from .model import parse_iso
 
 OFFICIAL = {"USGS", "EMSC", "CDC", "GDACS", "NASA EONET", "WHO", "IODA", "Cloudflare Radar", "UCDP", "NWS", "Meteoalarm", "CISA",
             "MEAE", "FCDO", "NOAA NHC", "Smithsonian GVP", "Copernicus EMS", "PTWC", "NTWC", "ECDC", "Auswärtiges Amt", "Vigicrues",
-            "Bison Futé"}
+            "Bison Futé", "Préfectures"}
 SENSORS = {"USGS", "EMSC", "GDACS", "IODA", "Cloudflare Radar", "NASA EONET", "NWS", "Meteoalarm", "CISA", "NOAA NHC", "PTWC",
            "NTWC", "Vigicrues", "Bison Futé"}  # mesure ou bulletin officiel direct
 # v0.61 : réseaux géophysiques nationaux hors d'Europe (Nouvelle-Zélande, Indonésie), mesure directe comme l'USGS

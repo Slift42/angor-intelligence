@@ -2698,7 +2698,7 @@ def build(press_items, econ_items, countries, log, now, ai_results=None):
             url=first["url"], place=g["loc"]["place"], precision=g["loc"].get("precision", "city"), country=g["loc"]["country"],
             confidence="low" if g.get("social") and n < 2 else conf,
             tags=["auto-detected", "unverified", "press"] + (["ai"] if g.get("ai") else []) + (["social"] if g.get("social") else []))
-        ev["sources"] = [{"name": x["outlet"], "url": x["url"], "title": x["title"], **({"site": x["site"]} if x.get("site") else {})}
+        ev["sources"] = [{"name": x["outlet"], "url": x["url"], "title": x["title"], "at": f'{x["date"]:%Y-%m-%dT%H:%MZ}', **({"site": x["site"]} if x.get("site") else {})}
                          for x in items[:8]]
         ev["headline"] = first["title"]
         reported = max(x["date"] for x in items)

@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
-from veille import (__version__, accounts, agenda, ai, analyste, analytics, bilan_humain, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, fait, greves, foresight, geoloc, indicators, jeu_test, legal, notify, portee, providers, qualite_fiches, robots,
+from veille import (__version__, accounts, agenda, ai, analyste, analytics, apport, bilan_humain, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, fait, greves, foresight, geoloc, indicators, jeu_test, legal, notify, portee, providers, qualite_fiches, robots,
                     hotspots, practical, press, profiles, reports, traduction, transport,
                     publish, pulse, quality, relecture, risk, risk_history, seuils, alertes_sites, source_watch, triage, vault, webhooks, titres)
 from veille.connectors import REGISTRY, Context, bison_fute, ioda
@@ -278,6 +278,7 @@ def main():
     for it in ctx.press:   # v0.210 : publicité, émojis et formules de canal retirés avant toute lecture
         it["title"], it["snippet"] = fait.clean(it["title"]), fait.clean(it.get("snippet"))
     ctx.press = [it for it in ctx.press if len(it["title"]) >= 12]
+    ctx.press = apport.filtrer(ctx.press, store["state"], now, log)   # v0.226 : médias au repos, non lus par l'IA
     ai_results = ai.analyze(ctx.press, store, settings, log, now)
     press_events, press_news, econ = press.build(ctx.press, ctx.econ, countries, log, now, ai_results)
     new_events.extend(press_events)
@@ -342,6 +343,11 @@ def main():
     source_quality = quality.merge_tables(source_quality, quality.learn_auto(all_events, now, verified))
     all_events = quality.filter_and_rate(all_events, verified)
     all_events.sort(key=lambda e: e["date"], reverse=True)
+    try:   # v0.226 : ce que chaque média apporte (page « Fiabilité »), jamais bloquant
+        source_value = apport.run(stored, all_events, store["state"], now, log)
+    except Exception as exc:
+        source_value = None
+        log(f"  Apport des sources : sauté ({type(exc).__name__}: {exc})")
     # 30 derniers jours dans data.js (chargement rapide) ; au-delà, archives mensuelles chargées à la demande
     map_limit = to_iso(now - timedelta(days=settings.get("map_days", 30)))
     events = [e for e in all_events if e["date"] >= map_limit]
@@ -521,6 +527,7 @@ def main():
                             "news": payload["news"],     # v0.49 : alertes des CERT nationaux (chaîne cyber)
                             "source_quality": payload.get("source_quality"),   # v0.82 : page « Fiabilité »
                             "jeu_test": _safe_jeu_test(store, now),   # v0.84 : fiches relues à la main (même page)
+                            "apport": source_value,                   # v0.226 : ce que chaque média apporte
                             "fiches": fiches_quality,                 # v0.208 : recoupement, bilans
                             "portee": reach_table,                    # v0.201 : rayons d'action comparés aux dégâts
                             "geoloc": geo_quality,                    # v0.99 : part des incidents « pays seul »
