@@ -320,5 +320,5 @@
     dlg.showModal();
   }
 
-  window.AngorImport = { open, decode, parse, num, countryOf, index, findCity, locate, pick, markDuplicates, ready, toSite, addressable, applyAddress };
+  window.AngorImport = { open, decode, cells, norm, km, coordsOf, parse, num, countryOf, index, findCity, locate, pick, markDuplicates, ready, toSite, addressable, applyAddress };
 })();
