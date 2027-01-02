@@ -524,7 +524,8 @@ def _cross_source_ok(a, b, fam, strict=False):
 
 
 def dedupe(events):
-    events = story_merge(fact_merge(events))   # d'abord les faits : une fiche fusionnée ne garde qu'un titre
+    from . import crise
+    events = crise.grouper(story_merge(fact_merge(events)))   # d'abord les faits : une fiche fusionnée ne garde qu'un titre ; v0.224 : puis les crises
     buckets = {}
     for ev in events:
         fam = FAMILIES.get(ev["category"])

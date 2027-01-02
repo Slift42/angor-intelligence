@@ -62,6 +62,8 @@ def _date(value):
 # `utc_offset` (heures) d'un flux la ramène en UTC, pour qu'un fait ne paraisse pas venir du futur.
 _NAIVE = re.compile(r"^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2})?$")
 _BAD_AMP = re.compile(r"&(?!#?\w+;)")
+_ENTITY = re.compile(r"&([A-Za-z]\w*);")
+_XML_ENT = {"amp", "lt", "gt", "quot", "apos"}
 _CTRL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 
@@ -83,10 +85,11 @@ def parse_xml(content):
     except ET.ParseError:
         text = content.decode("utf-8", "replace") if isinstance(content, bytes) else content
         text = text.lstrip("\ufeff \r\n\t")
-        start = text.find("<")
+        start = next((i for i in (text.find("<rss"), text.find("<feed"), text.find("<rdf:RDF")) if 0 <= i < 3000), text.find("<"))   # v0.224 : débris avant le flux (SANA)
         if start < 0:   # v0.110 : dire ce qui est arrivé (réponse vide, JSON, texte d'erreur…)
             raise ValueError(f"réponse sans XML : {http.snippet(text)}") from None
         fixed = _CTRL.sub("", _BAD_AMP.sub("&amp;", text[start:]))
+        fixed = _ENTITY.sub(lambda m: m[0] if m[1] in _XML_ENT else html.escape(html.unescape(m[0])), fixed)   # v0.224 : « &nbsp; », « &eacute; » (Guinéenews)
         fixed = re.sub(r"^<\?xml[^>]*\?>", "", fixed)  # l'encodage déclaré ne s'applique plus à une chaîne
         try:
             try:

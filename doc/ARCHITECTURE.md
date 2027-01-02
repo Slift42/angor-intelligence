@@ -63,6 +63,10 @@ Chaque étape « annexe » (7) est encadrée par un `try/except` qui journalise 
 | `corroborate.py` | Recoupement (v0.25) : sources indépendantes (groupes de presse, reprises d'agence), récits de presse rattachés aux mesures officielles, démentis |
 | `triage.py` | Contrôle d'entrée a priori et permanent des événements (v0.24) |
 | `langs.py` | Vocabulaire de sûreté de 35 langues supplémentaires (v0.25) |
+| `sens.py` | Le sens du mot (v0.224) : sens figurés, rétrospectives, projets, démentis ; bonne famille |
+| `avis.py` | Second avis statistique sur une fiche que l'IA n'a pas lue (v0.224) ; poids : `config/avis_modele.json` |
+| `lieu.py` | Garde-fous de lieu sans IA (v0.224) : noms composés, mots courants homonymes d'une ville, pays visé |
+| `crise.py` | Une crise, une fiche (v0.224) : tempête baptisée, vague de chaleur, affaire, bilan qui monte |
 | `dedupe.py` | Regroupement par histoire (presse, GDELT : mêmes mots, jours, lieux ou catégories différents) puis fusion des doublons (même lieu, même famille, mots communs) |
 | `acte.py` | La preuve de l'acte (v0.212) : une fiche « attaque », « terrorisme » ou « conflit » doit raconter un acte accompli ; justice, saisies, consignes, craintes, animaux, sport → Fil ; accident ou crue → reclassé |
 | `recit.py` | Le fait en une phrase (type, auteur désigné, bilan, lieu, date), français et anglais, sans IA |

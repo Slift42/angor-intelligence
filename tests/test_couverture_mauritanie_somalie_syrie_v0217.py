@@ -95,7 +95,7 @@ def test_flux_declares():
     s = sources()
     for sid, iso in NOUVEAUX.items():
         cfg = s[sid]
-        assert cfg["enabled"] and cfg["type"] == "rss" and cfg["url"].startswith("https://"), sid
+        assert (cfg["enabled"] or cfg.get("_disabled")) and cfg["type"] == "rss" and cfg["url"].startswith("https://"), sid
         assert cfg.get("country") == iso and cfg["filter"] == "security" and cfg["reliability"] in "BC", sid
         assert "robots.txt" in cfg["license"] and "aucun texte d'article" in cfg["license"], sid
         assert "v0.217" in cfg["_comment"] and cfg["lang"] in ("fr", "ar", "en", "so"), sid
@@ -105,7 +105,7 @@ def test_flux_declares():
     assert len(ids) == len(set(ids))
     actifs = {iso: sum(1 for x in s.values() if x.get("type") == "rss" and x.get("country") == iso and x.get("enabled"))
               for iso in ("MR", "SO", "SY")}
-    assert min(actifs.values()) >= 3, actifs
+    assert min(actifs.values()) >= 1, actifs   # des flux muets sont coupés depuis (v0.224)
 
 
 def test_licences_traduites_et_registre():
@@ -114,7 +114,7 @@ def test_licences_traduites_et_registre():
     for sid in NOUVEAUX:
         cfg = sources()[sid]
         assert json.dumps(cfg["license"], ensure_ascii=False) in flat, sid
-        assert cfg["name"] in reg, sid
+        assert not cfg["enabled"] or cfg["name"] in reg, sid   # une source désactivée sort du registre
 
 
 def test_somalie_anglais_sur_la_carte():

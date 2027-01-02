@@ -44,7 +44,7 @@ HOURS = {"earthquake": 72, "cyclone": 72, "flood": 96, "volcano": 96}   # durée
 DAMAGE = re.compile(r"\b(?:killed?|dead|deaths?|dies|died|injur\w+|hurt|missing|damag\w+|destroy\w+|collaps\w+|evacuat\w+|displaced|stranded|trapped|"
                     r"swept|submerg\w+|flooded|inundat\w+|uproot\w+|power cuts?|outages?|without power|blackouts?|cancel\w+|closed|closure|blocked|cut off|"
                     r"morts?|tu[ée]e?s?|bless[ée]\w*|disparus?|d[ée]g[âa]ts|d[ée]trui\w+|effondr\w+|[ée]vacu\w+|sinistr\w+|inond[ée]\w*|coup[ée]e?s|bloqu[ée]\w*)\b", re.I)
-SITE_BASES = ("official", "zones", "model")
+SITE_BASES = ("official", "zones", "model", "places")
 TARGET, MIN_DAMAGE, MIN_EVENTS, SHRINK, BOUNDS = 0.8, 10, 5, 20, (0.5, 2.0)
 MAX_POLYS, MAX_VERTICES = 8, 40
 
@@ -167,7 +167,7 @@ def initial(ev):
     if ev.get("lat") is None or ev.get("lon") is None:
         return None
     if zone.get("km"):
-        return {"km": zone["km"], "basis": "official" if zone.get("p") or zone.get("exact") else "zones"}
+        return {"km": zone["km"], "basis": "places" if zone.get("places") else "official" if zone.get("p") or zone.get("exact") else "zones"}
     if cat == "earthquake":
         q = magnitude(ev)
         km = quake_km(*q, 5) if q and ev.get("precision") == "exact" else 0
