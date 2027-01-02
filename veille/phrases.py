@@ -46,6 +46,13 @@ TXT = {"fr": {"rep": "on signale {what}{where}{when}", "ann": "on annonce {what}
               "up": ": up to +{u}% calls expected for {desk}", "down": ": up to −{u}% capacity for {desk}", "src": " According to {s}."}}
 
 
+OFFICIEL = {
+    "officiel": {"fr": ("une alerte officielle appelle la population à se protéger{c}{when}",) * 2, "en": ("an official alert tells the population to take shelter{c}{when}",) * 2},
+    "ciel": {"fr": ("l'espace aérien est fermé par les autorités{c}{when}",) * 2, "en": ("the airspace was closed by the authorities{c}{when}",) * 2},
+    "avis": {"fr": ("un gouvernement ({g}) durcit son avis de voyage{c}{when}", "{n} gouvernements durcissent leur avis de voyage{c}{when}"),
+             "en": ("one government ({g}) tightens its travel advisory{c}{when}", "{n} governments tighten their travel advisory{c}{when}")}}
+
+
 def _country(iso, lang):
     from .minimap import _countries
     c = _countries().by_iso2.get(iso or "")
@@ -96,6 +103,10 @@ def clause(x, lang, n=1, tz=None, dated=True):
     if o == "chain":
         return T["chain"].format(what=t.split(" : ")[0].split(": ")[0][:90], where=where(x, lang) if x.get("precision") != "zone" else "")
     at = T["when"].format(d=d.strftime(T["fmt"])) if d and dated else ""
+    if o in OFFICIEL:   # v0.232 : indices officiels (alerte à la population, ciel fermé, avis de voyage durci)
+        c = _country(x.get("country"), lang)
+        one, many_ = OFFICIEL[o][lang]
+        return (many_ if n > 1 else one).format(c=f" ({c})" if c and lang == "fr" else f" in {c}" if c else "", when=at, n=n, g=(re.search(r"\(([^)]+)\)", t) or [None, "?"])[1])
     if o == "event" and x.get("kind") == "prevision" and " – " in t:
         w = t.split(" – ")[0]
         w = w[:1].lower() + w[1:]

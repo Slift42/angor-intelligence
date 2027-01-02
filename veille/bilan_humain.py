@@ -61,12 +61,23 @@ def _best(text, *patterns):
     return max(vals, default=None)
 
 
+# v0.232 : chiffres qui ne sont pas un bilan (relevés le 02/01/2027 dans les fiches affichées)
+_PAS_BILAN = re.compile(
+    r"\b(?:man|woman|boy|girl|teenager|homme|femme|garcon|fille|hombre|mujer|nin[oa])\b[^,.;:]{0,18}?\b(?:about|around|aged?|approximately|nearly|in (?:his|her)|de|d'environ|of)\s+\d{1,3}s?\b"   # « a man about 50 was shot dead »
+    r"|\b(?:mother|father|mere|pere|madre|padre)\s+(?:of|de|d')\s*\w+(?:\s+(?:children|enfants|hijos|kids))?"                     # « mother of 11 children »
+    r"|\b\d+\s+(?:\w+\s+){0,2}?(?:killed|dead|morts|tues|muertos)\s+(?:or|and|and/or|ou|et|o|y)\s+(?:wounded|injured|blesses|heridos)\b(?!\s+\d)"   # « 29 dead or wounded »
+    r"|\bnear\b[^.;]{0,60}\bwhere\b[^.;]*")                                                                                     # « near the factory where 20 people were killed »
+_RECAP = re.compile(r"\b(?:with|con|avec|com)\s+\d+\s+(?:attacks|ataques|attaques|homicides|homicidios)\b|\b(?:ends|closes|cierra|cloture|fecha)\s+(?:january|february|march|april|may|june|july|august|"
+                    r"september|october|november|december|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b|^(?:january|february|march|april|june|july|august|september|october|november|december) ends\b")
+
+
 def read(text):
     """(morts, blessés) écrits dans un titre ou une phrase ; None quand ce n'est pas dit ou que c'est un cumul."""
     t = norm(text or "")
-    if not t or CUMUL.search(t):
+    if not t or CUMUL.search(t) or _RECAP.search(t):
         return None, None
     t = re.sub(r"\bkilled no one\b|\bno one (?:was |is )?(?:killed|dead|hurt|injured)\b", " ", t)
+    t = _PAS_BILAN.sub(" ", t)
     hurt = _best(t, _HURT_AFTER, _HURT_BEFORE)
     dead = [v for m in _DEAD_AFTER.finditer(t) if (v := _value(m)) is not None]
     for m in _DEAD_BEFORE.finditer(t):   # « leaves 40 homeless », « deja 12 detenidos » : seuls les verbes de mort se passent de complément
@@ -128,13 +139,43 @@ def of(ev):
     return out or None
 
 
+VIOLENCES = {"armed_conflict", "attack", "terrorism", "unrest"}
+SUBITS = VIOLENCES | {"earthquake", "flood", "storm", "cyclone", "landslide", "volcano", "wildfire", "infrastructure"}
+_CIBLE = re.compile(r"\b(?:embass(?:y|ies)|consulates?|ambassades?|consulats?|embajadas?|airports?|aeroports?|aeropuertos?)\b", re.I)
+
+
+def plancher(ev):
+    """Gravité minimale d'après le bilan écrit (v0.232). Sans lecture par l'IA, une frappe à 58 morts restait « modérée » et les scénarios de
+    crise, qui demandent « élevée », ne la voyaient pas. 4 : 50 morts et plus, sources concordantes ; 3 : 10 morts, ou 3 morts selon deux
+    sources, ou ambassade ou aéroport visé dans une attaque recoupée. Jamais pour une épidémie (bilans cumulés), ni pour une fiche lue,
+    relue ou mise en doute par l'IA, ni pour une fiche infirmée : leur gravité a été pesée."""
+    tags = ev.get("tags") or []
+    if ev.get("category") not in SUBITS or ev.get("relu_ia") or "ai" in tags or "doute_ia" in tags or (ev.get("verified") or {}).get("status") == "false":
+        return 0
+    if "press" not in tags and "auto-detected" not in tags:
+        return 0        # source officielle : elle donne déjà sa gravité
+    t, sure = ev.get("toll") or {}, ev.get("confidence") in ("high", "medium")
+    dead, n = int(t.get("dead") or 0), int(t.get("n") or 0)
+    if dead >= 50 and sure:
+        return 4
+    if dead >= 10 or (dead >= 3 and n >= 2 and sure):
+        return 3
+    if sure and ev.get("category") in VIOLENCES - {"unrest"} and _CIBLE.search(norm(f"{ev.get('title_en') or ''} {ev.get('title') or ''}")):
+        return 3
+    return 0
+
+
 def run(events, log=print):
-    n = gap = off = 0
+    n = gap = off = up = 0
     for e in events:
         e.pop("toll", None)
         t = of(e)
         if t:
             e["toll"] = t
             n, gap, off = n + 1, gap + ("lo" in t), off + bool(t.get("official"))
+        low = plancher(e)
+        if low > int(e.get("severity") or 1):
+            e["severity_avant"], e["severity"], up = int(e.get("severity") or 1), low, up + 1
+    log(f"  Gravité relevée d'après le bilan écrit : {up} fiche(s)")
     log(f"  Bilans humains : {n} incident(s) chiffré(s), dont {off} par une source officielle ; {gap} où les sources divergent")
     return {"n": n, "gap": gap, "official": off}

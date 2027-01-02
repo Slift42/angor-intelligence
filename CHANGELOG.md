@@ -4,6 +4,26 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.232 – Pré-alertes : ne plus rater une crise
+
+**Utilisateur.** Le 2 janvier, pendant les attaques dans le Golfe, le scénario « Crise à l'étranger » restait au calme et « Mise à l'abri ou
+évacuation » sous le seuil. Quatre causes, corrigées :
+- **Indices officiels** : alerte d'un État à sa population, espace aérien fermé et avis de voyage durci comptent désormais dans les scénarios
+  « Mise à l'abri ou évacuation », « Crise à l'étranger » et « Vols perturbés », avec leur preuve dans l'e-mail. Un seul de ces indices ne
+  déclenche rien. Aucun réglage à refaire.
+- **« À l'étranger »** veut dire hors des pays où travaillent vos équipes. Avant, suivre le Golfe le retirait de ce scénario.
+- **Gravité d'après le bilan** : sans lecture par l'IA, une frappe à 58 morts restait « modérée ». Dix morts la portent à « élevée »,
+  cinquante (sources concordantes) à « critique ». Jamais pour une épidémie, ni contre l'avis de l'IA.
+- **IA arrêtée** : dans un pays en crise confirmée par une source officielle, un titre de presse non lu par l'IA compte à nouveau.
+
+Chiffres qui n'étaient pas des bilans : âge d'une victime, « mère de 11 enfants », « 29 morts ou blessés », récapitulatif du mois. La Sierra
+Nevada n'est plus au Nevada, « bombardeo » est une frappe, une vigilance crues sans nom de tronçon affiche son code. **Signaux à trier** :
+l'onglet garde 72 heures et les pré-alertes en cours ; le reste va dans « Anciens ».
+
+**Développeur.** `coordination-anticipation.js` : `officialIndices`, `EXTRA`, `indicatorsOf` (origines `officiel`, `ciel`, `avis`) ;
+`coordination._data` ; `bilan_humain.plancher` (champ `severity_avant`), `_PAS_BILAN`, `_RECAP` ; `phrases.OFFICIEL`. Tests :
+`tests/test_prealertes_crise_v0232.py`.
+
 ## v0.231 – Avis qui bougent, alertes officielles du Golfe, salle de crise
 
 **Utilisateur.**

@@ -226,3 +226,16 @@ Trois e-mails signalés par Stef, trois causes, trois règles :
 
 Mesure sur les 63 pré-alertes du 21 au 26/12 : environ la moitié n'avait qu'un seul indice réellement situé.
 À surveiller dans le journal : « Cartes des e-mails : … », « pré-alerte(s) relue(s) avec les règles du jour ».
+
+## Indices officiels dans les scénarios de crise (v0.232)
+
+Trois indices s'ajoutent d'office (`EXTRA` dans `docs/coordination-anticipation.js`), sans modifier `ops_patterns` :
+
+| Indice | Origine | Durée | Évacuation | Crise à l'étranger | Vols perturbés |
+|---|---|---|---|---|---|
+| Alerte officielle à la population (en cours, ou 2 en 12 h) | `officiel` | 24 h | 3 | 2 | 2 |
+| Espace aérien fermé par l'État | `ciel` | 24 h | 2 | 2 | 3 |
+| Avis de voyage durci à 3 ou 4 | `avis` | 48 h | 2 | 2 | – |
+
+Règles inchangées : au moins deux indices, de sources différentes, dans la même zone ; seuil plancher de 5 pour l'évacuation. Ces indices
+valent pour tout le pays. Limite : les alertes officielles ne couvrent que les pays relayés par QNA.

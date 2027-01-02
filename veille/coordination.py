@@ -110,7 +110,10 @@ def _data(payload):
         z = (e.get("zone") or {}).get("km")
         return {**{k: e[k] for k in keep_e if k in e}, **({"zone": {"km": z}} if z else {})}
     return {"events": [slim(e) for e in payload.get("events", [])],
-            "news": [{k: n[k] for k in keep_n if k in n} for n in payload.get("news", [])]}
+            "news": [{k: n[k] for k in keep_n if k in n} for n in payload.get("news", [])],
+            # v0.232 : alertes officielles et avis durcis, indices des scénarios de crise
+            "alertes_locales": [{k: a[k] for k in ("iso", "status", "at", "lifted", "url", "source", "air", "log") if k in a} for a in payload.get("alertes_locales") or []],
+            "avis_journal": payload.get("avis_journal") or []}
 
 
 OLD_STRIKES = {"Grève inscrite à l'agenda", "Grève ou mobilisation annoncée dans l'actualité", "Manifestations ou blocages en cours",
@@ -215,7 +218,7 @@ TXT = {
            "obs_h": "1. Ce qui est observé", "obs_lead": "Score : {s} points. La pré-alerte se déclenche à partir de {t} points (un seuil, pas une note sur {t}).",
            "hit": "• {label} : +{w} points", "facts": "   {n} {what}, {when}{where}. {src}{sev}.", "more": "   et {n} autre(s) : voir toutes les preuves",
            "what": {"event": ("incident relevé", "incidents relevés"), "news": ("article", "articles"), "calendar": ("échéance", "échéances"),
-                    "signal": ("signal saisi par vos équipes", "signaux saisis par vos équipes"), "kpi": ("hausse mesurée sur vos appels", "hausses mesurées sur vos appels"), "chain": ("chaîne de risque", "chaînes de risque")},
+                    "signal": ("signal saisi par vos équipes", "signaux saisis par vos équipes"), "kpi": ("hausse mesurée sur vos appels", "hausses mesurées sur vos appels"), "chain": ("chaîne de risque", "chaînes de risque"), "officiel": ("annonce officielle", "annonces officielles"), "ciel": ("fermeture d’espace aérien", "fermetures d’espace aérien"), "avis": ("avis durci", "avis durcis")},
            "w1": "le {a}", "w2": "du {a} au {b}", "at": " ({p})", "srcs": "Source : {s}", "srcn": "Sources : {s}", "sevmax": " · gravité maximale : {v}",
            "sevs": ("faible", "modérée", "élevée", "critique"), "fmt": "%d/%m à %H:%M", "why_c": "catégorie « {c} »", "why_w": "mot « {w} »", "kept": "Retenu pour : {x}.", "rating": "cotation {a}",
            "proof": "Voir les preuves et la carte interactive", "proof_t": "Preuves, sources et carte interactive : {url}",
@@ -248,7 +251,7 @@ TXT = {
            "obs_h": "1. What we observe", "obs_lead": "Score: {s} points. The pre-alert triggers from {t} points (a threshold, not a mark out of {t}).",
            "hit": "• {label}: +{w} points", "facts": "   {n} {what}, {when}{where}. {src}{sev}.", "more": "   and {n} more: see all the evidence",
            "what": {"event": ("recorded incident", "recorded incidents"), "news": ("article", "articles"), "calendar": ("calendar date", "calendar dates"),
-                    "signal": ("signal entered by your teams", "signals entered by your teams"), "kpi": ("measured rise in your calls", "measured rises in your calls"), "chain": ("risk chain", "risk chains")},
+                    "signal": ("signal entered by your teams", "signals entered by your teams"), "kpi": ("measured rise in your calls", "measured rises in your calls"), "chain": ("risk chain", "risk chains"), "officiel": ("official announcement", "official announcements"), "ciel": ("airspace closure", "airspace closures"), "avis": ("advisory tightened", "advisories tightened")},
            "w1": "on {a}", "w2": "from {a} to {b}", "at": " ({p})", "srcs": "Source: {s}", "srcn": "Sources: {s}", "sevmax": " · highest severity: {v}",
            "sevs": ("low", "moderate", "high", "critical"), "fmt": "%d/%m at %H:%M", "why_c": "category “{c}”", "why_w": "word “{w}”", "kept": "Selected for: {x}.", "rating": "rating {a}",
            "proof": "See the evidence and the interactive map", "proof_t": "Evidence, sources and interactive map: {url}",

@@ -452,7 +452,10 @@ def demonym_place(title):
 def strip_media(text):
     """Retire les noms de médias (« New York Times », « Times of Israel », « 京都新聞 », « جريدة المدينة ») avant la
     géolocalisation (v0.28)."""
-    return _MEDIA_SCRIPT_RE.sub(" ", _MEDIA_RE.sub(" ", text or ""))
+    return _MEDIA_SCRIPT_RE.sub(" ", _MEDIA_RE.sub(" ", _PAS_ETAT_RE.sub(" ", text or "")))
+
+
+_PAS_ETAT_RE = re.compile(r"\bsierra\s+nevada\b", re.I)   # v0.232 : massif de Colombie, d'Espagne ou de Californie, jamais l'État du Nevada
 
 
 _MEDIA_SCRIPT_RE = re.compile(r"[\u4e00-\u9fff]{1,4}(?:新聞|新闻|日報|日报|時報|时报)|（[^）]{0,30}(?:NEWS|新聞|ニュース)[^）]{0,30}）|"

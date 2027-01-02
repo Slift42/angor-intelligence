@@ -98,7 +98,7 @@
       main.innerHTML = '<div class="card"><h2>Aucune organisation</h2><p>Vous n\'êtes membre d\'aucune organisation de coordination. Demandez à l\'administrateur des opérations de votre centre de vous ajouter.</p><a class="btn" href="compte.html">Mon compte</a></div>';
       return;
     }
-    const n = S.signals.filter(s => s.status === 'new').length;
+    const n = S.signals.filter(s => s.status === 'new' && Date.now() - Date.parse(s.created_at) < 72 * 36e5).length;
     const role = ({ 5: 'administrateur', 4: 'coordinateur', 3: 'superviseur', 2: 'agent', 1: 'lecteur' })[S.rank] || '—';
     main.innerHTML = `<div class="card"><div class="orgbar">${window.AngorFlow ? window.AngorFlow.hero(S.org.name, [   // v0.145
           { n: S.cases.length, label: PL(S.cases.length) ? 'dossiers ouverts' : 'dossier ouvert' },
@@ -212,7 +212,7 @@
         countries: [...new Set(r.zones.flatMap(z => z.countries))].sort(), zones: r.zones.slice(0, 20).map(z => ({ country: z.country, countries: z.countries, lat: z.lat, lon: z.lon, score: z.score })),
         indicators: r.hits.map(h => ({ label: h.label, weight: h.weight, force: h.force, points: h.points, n: h.n, items: h.items.map(x => Object.assign({ kind: x.kind, source: x.source, label: String(x.label_fr || x.label).slice(0, 200), label_fr: x.label_fr ? String(x.label_fr).slice(0, 200) : null, label_en: x.label_en ? String(x.label_en).slice(0, 200) : null, summary_en: x.summary_en ? String(x.summary_en).slice(0, 260) : null, at: new Date(x.at).toISOString(), origin: x.origin, ref: x.ref || null, url: x.url || null,
           place: x.place || null, country: x.country || null, reach: x.reach || null, severity: x.severity || null, admiralty: x.admiralty || null, outlets: (x.outlets || []).slice(0, 4), summary: x.summary_fr || x.summary ? String(x.summary_fr || x.summary).slice(0, 260) : null,
-          lat: x.lat ?? null, lon: x.lon ?? null, precision: x.precision || null, category: x.category || null, word: window.AngorAnticipation.matchedWord(r.pattern.indicators[h.i], x) }, x.why ? { why: x.why } : {})) })),
+          lat: x.lat ?? null, lon: x.lon ?? null, precision: x.precision || null, category: x.category || null, word: window.AngorAnticipation.matchedWord(window.AngorAnticipation.indicatorsOf(r.pattern)[h.i] || {}, x) }, x.why ? { why: x.why } : {})) })),
         chain: r.chain ? { code: r.chain.chain, level: r.chain.chain_level, why: r.chain.why, exposition: r.chain.exposition } : null,
         effect: r.pattern.effect || 'demande', impacts: r.impacts.map(i => ({ desk: i.desk.code, uplift: i.uplift, learned: i.learned, from_chain: i.from_chain, peak: i.peak, capacity: i.capacity, gap: i.gap })) };
       act(b, () => A.rest('ops_signals', { method: 'POST', body: { org_id: S.org.id, source: 'Anticipation · ' + r.pattern.code, nature: 'prevision', status: 'watch',
@@ -409,7 +409,10 @@
     return `<div class="msg ok"><strong>${l.code === 'courte' ? 'Pré-alerte de courte durée, levée' : 'Pré-alerte levée'}</strong> · ${hm(l.at)} · <span>durée :</span> <span>${hrs(l.hours)}</span>. <span>Les indices ne dépassent plus le seuil dans la zone annoncée. Sans autre information, les mesures prises peuvent être relâchées.</span></div>`;
   }
   function renderSignals() {
-    const F = { open: ['À traiter', s => ['new', 'watch'].includes(s.status)], qualified: ['Dossiers', s => s.status === 'qualified'], ignored: ['Écartés', s => s.status === 'ignored'], all: ['Tous (14 j)', () => true] };
+    /* v0.232 : « À traiter » ne garde que ce qui peut encore demander une décision : 72 h, ou une pré-alerte dont la période court toujours.
+       Le reste passe dans « Anciens », sans rien effacer (231 signaux attendaient le 02/01, dont des routes fermées depuis onze jours). */
+    const todo = s => ['new', 'watch'].includes(s.status), live = s => { const l = lifeOf(s); return l && l.code !== 'finie' ? !['levee', 'courte'].includes(l.code) || Date.now() - Date.parse(l.at) < 72 * 36e5 : Date.now() - Date.parse(s.created_at) < 72 * 36e5; };
+    const F = { open: ['À traiter', s => todo(s) && live(s)], old: ['Anciens', s => todo(s) && !live(s)], qualified: ['Dossiers', s => s.status === 'qualified'], ignored: ['Écartés', s => s.status === 'ignored'], all: ['Tous (14 j)', () => true] };
     const list = S.signals.filter(F[S.filter][1]);
     $('#body').innerHTML = `<div class="split"><div class="card"><div class="seg" id="flt" style="margin-bottom:10px;flex-wrap:wrap">${Object.entries(F).map(([k, [l, f]]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${l} (${S.signals.filter(f).length})</button>`).join('')}</div>
       ${list.length ? list.map(s => `<button class="sig" data-s="${esc(s.id)}" aria-current="${S.sel === s.id}"><div class="meta">${hm(s.created_at)} · ${esc(s.source)}${s.desk_id ? ' · ' + esc(deskName(s.desk_id)) : ''}</div>
