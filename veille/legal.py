@@ -16,6 +16,9 @@ from . import publish
 
 LEGAL_FILE = ROOT / "config" / "legal.json"
 SOURCES_FILE = ROOT / "config" / "sources.json"
+# v0.225 : outil interne, non commercial : l'éditeur reste anonyme pour le public (art. 1-1, II de la loi n° 2004-575) ; restent une
+# adresse de contact et l'identité de l'hébergeur. Dès que `commercial` passe à true, tous les champs de REQUIRED sont exigés.
+REQUIRED_FREE = {"editeur.email": "e-mail de contact", "editeur.contact_donnees": "contact données personnelles"}
 # Champs obligatoires pour passer en « en vigueur » (chemin dans legal.json → libellé affiché)
 REQUIRED = {
     "editeur.nom": "nom de l'éditeur", "editeur.adresse": "adresse", "editeur.siren": "SIREN",
@@ -48,7 +51,10 @@ def build(legal=None, sources=None):
         sources = json.loads(SOURCES_FILE.read_text(encoding="utf-8")).get("sources", [])
     legal["sources"] = sorted(({"nom": s.get("name", s.get("id")), "licence": s.get("license", "")}
                                for s in sources if s.get("enabled", True)), key=lambda s: s["nom"].lower())
-    legal["missing"] = [label for path, label in REQUIRED.items() if not str(_get(legal, path)).strip()]
+    if not legal.get("commercial", True):   # documents de vente masqués tant que rien n'est vendu
+        legal["documents"] = {k: d for k, d in (legal.get("documents") or {}).items() if not d.get("commercial")}
+    need = REQUIRED if legal.get("commercial", True) else REQUIRED_FREE
+    legal["missing"] = [label for path, label in need.items() if not str(_get(legal, path)).strip()]
     legal["sous_traitants"] = [s for s in legal.get("sous_traitants", []) if s.get("actif", True) and s.get("nom")]
     return legal
 

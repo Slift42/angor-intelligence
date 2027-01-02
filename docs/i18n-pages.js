@@ -134,7 +134,7 @@
   }
   // pages juridiques : la traduction est fournie à titre informatif, la version française fait foi
   function legalNotice() {
-    if (!/(^|\/)(cgu|cgv|confidentialite|mentions-legales|sous-traitance|licences|legal)\.html$/.test(location.pathname)) return;
+    if (!/(^|\/)(cgu|cgv|confidentialite|mentions-legales|transparence-ia|sous-traitance|licences|legal)\.html$/.test(location.pathname)) return;
     const h = document.querySelector('main h1, article h1, .doc h1, h1'), n = document.createElement('p');
     n.className = 'msg'; n.setAttribute('translate', 'no'); n.id = 'vs-legal-en';
     n.style.cssText = 'margin:0 0 14px;padding:8px 12px;border-left:3px solid #1F4E79;background:rgba(31,78,121,.08);font-size:13px';

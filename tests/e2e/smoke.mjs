@@ -90,7 +90,7 @@ for (const [name, viewport] of [['ordinateur', { width: 1400, height: 900 }], ['
     check(!r.errors.length, `${url} (${name}) sans erreur ${r.errors.join(' | ')}`);
   }
   // pages légales : sans erreur, sans défilement horizontal, champs à compléter signalés plutôt que vides
-  for (const url of ['/legal.html', '/mentions-legales.html', '/cgu.html', '/cgv.html', '/confidentialite.html', '/sous-traitance.html', '/licences.html', '/annuaire.html']) {
+  for (const url of ['/legal.html', '/mentions-legales.html', '/transparence-ia.html', '/cgu.html', '/cgv.html', '/confidentialite.html', '/sous-traitance.html', '/licences.html', '/annuaire.html']) {
     let empty = 0;
     r = await page(url, viewport, async p => { empty = await p.evaluate(() => [...document.querySelectorAll('[data-v]')].filter(e => !e.textContent.trim()).length); });
     check(!r.errors.length && !empty && r.width <= viewport.width, `${url} (${name}) ${r.errors.join(' | ')}${empty ? ` ${empty} champ(s) vide(s)` : ''}${r.width > viewport.width ? ` largeur ${r.width}px` : ''}`);

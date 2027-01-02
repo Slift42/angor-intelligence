@@ -28,7 +28,7 @@ DOCS = ROOT / "docs"
 DICT = ROOT / "tools" / "i18n_en.json"
 OUT = DOCS / "data" / "i18n_en.js"
 PAGES = ["compte", "admin", "coordination", "coordination-admin", "risques", "rapport-sites", "prestataire", "annuaire",
-         "legal", "retour", "fiabilite", "carte-risques", "kpi", "cgu", "cgv", "confidentialite", "mentions-legales", "sous-traitance", "licences"]
+         "legal", "retour", "fiabilite", "carte-risques", "kpi", "cgu", "cgv", "confidentialite", "mentions-legales", "sous-traitance", "licences", "transparence-ia"]
 EXTRA_JS = ["account.js", "coordination-anticipation.js", "coordination-kpi-import.js", "coordination-tips.js", "coordination-risks.js", "providers-lib.js", "legal.js", "kpi-lib.js", "coord-ui.js", "analyste.js", "rapport-ia.js"]
 ATTRS = {"placeholder", "title", "aria-label", "alt"}
 FR_HINT = re.compile(r"[àâäçéèêëîïôöùûüÿœæÀÂÇÉÈÊËÎÏÔÙÛÜŒ]|\b(le|la|les|des|du|un|une|et|ou|de|en|au|aux|pour|par|sur|"
@@ -266,7 +266,31 @@ def extract():
             raw = raw.replace("\\'", "'").replace('\\"', '"').replace("\\n", " ").replace("\\`", "`")
             for fr, part in fragments_of(raw):
                 add(fr, name, part)
+    for t in legal_texts():   # v0.225 : tableaux des pages légales (prestataires, crédits…), écrits depuis config/legal.json
+        add(t, "config/legal.json")
     return {k: sorted(v) for k, v in found.items()}
+
+
+LEGAL_KEYS = {"role", "localisation", "service", "donnees", "garanties", "usage", "licence", "mention", "titre", "nom"}
+
+
+def legal_texts():
+    """Valeurs françaises affichées par docs/legal.js ; les noms propres et les textes déjà en anglais sont laissés."""
+    out = set()
+
+    def walk(x):
+        if isinstance(x, dict):
+            for k, v in x.items():
+                if k.startswith("_") or k in ("offres", "mediateur", "editeur"):
+                    continue
+                if isinstance(v, str) and k in LEGAL_KEYS and re.search(r"[à-ÿ]|\b(?:de|des|du|le|la|les|et|aux?|pour|domaine|sous|conditions|données)\b", v, re.I) and displayable(v):
+                    out.add(norm(v))
+                walk(v)
+        elif isinstance(x, list):
+            for v in x:
+                walk(v)
+    walk(json.loads((ROOT / "config" / "legal.json").read_text(encoding="utf-8")))
+    return out
 
 
 def load_dict():
