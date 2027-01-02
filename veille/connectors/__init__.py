@@ -11,7 +11,7 @@ puis déclarer la source dans config/sources.json (avec "enabled": true).
 """
 from . import (acled, alertswiss, au_advisories, bison_fute, bmkg, ca_advisories, cap_carte, cems, cisa_kev, cloudflare_radar, de_advisories, de_mowas, easa_czib, embassy_alerts,
                emsc, eonet, faa_restrictions, fr_advisories, gdacs, gdelt_events, geonet, gnews, ifrc_go, inmet, ioda, jma_quake, jsonapi, jtwc, marad_msci,
-               meteoalarm, nga_asam, nl_alert, nws, official_rss, outlet_feeds, outlets, paho_alerts, recaap_alerts, reliefweb,
+               meteoalarm, nga_asam, nl_alert, nws, official_rss, outlet_feeds, outlets, paho_alerts, prefectures, recaap_alerts, reliefweb,
                bluesky, mastodon, rss, sigmet_cendres, telegram, tw_cdc, wikipedia_events, youtube, uk_advisories, uk_floods, us_advisories, usgs, vigicrues, who_don)
 
 REGISTRY = {
@@ -44,6 +44,7 @@ REGISTRY = {
     "inmet": inmet,            # Brésil : avis météo orange/rouge de l'INMET (séance autonome du 09/12/2026)
     "vigicrues": vigicrues,    # France : vigilance crues orange/rouge par tronçon (Lot 2, v0.31)
     "bison_fute": bison_fute,  # France : accidents et fermetures graves sur le réseau routier national (Lot 2, v0.31)
+    "prefectures": prefectures,  # France : interdictions, évacuations, fermetures décidées par les préfectures (v0.226)
     "cisa_kev": cisa_kev,      # vulnérabilités activement exploitées (CISA) → fil cyber
     "us_advisories": us_advisories,
     "ca_advisories": ca_advisories,

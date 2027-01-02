@@ -1,0 +1,9 @@
+{"_comment": "Sites des préfectures (v0.226). Adresse déduite du nom du département : https://www.<nom>.gouv.fr ; exceptions ci-dessous. Paris (75) n'a pas de site sur ce modèle : la préfecture de Police est suivie par la presse.",
+ "exclus": ["75"],
+ "hotes": {"974": "www.reunion.gouv.fr"},
+ "outre_mer": [
+  {"dep": "971", "dep_nom": "Guadeloupe", "nom": "Basse-Terre", "lat": 15.997, "lon": -61.733, "pays": "GP"},
+  {"dep": "972", "dep_nom": "Martinique", "nom": "Fort-de-France", "lat": 14.604, "lon": -61.067, "pays": "MQ"},
+  {"dep": "973", "dep_nom": "Guyane", "nom": "Cayenne", "lat": 4.938, "lon": -52.33, "pays": "GF"},
+  {"dep": "974", "dep_nom": "La Réunion", "nom": "Saint-Denis", "lat": -20.882, "lon": 55.45, "pays": "RE"},
+  {"dep": "976", "dep_nom": "Mayotte", "nom": "Mamoudzou", "lat": -12.78, "lon": 45.228, "pays": "YT"}]}

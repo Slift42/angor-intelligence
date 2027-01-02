@@ -4,6 +4,18 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.226 – Ce que chaque source apporte, et les préfectures
+
+**Utilisateur.** **Préfectures** : Angor lit les actualités de 100 préfectures et garde les décisions de sûreté : manifestation ou
+rave-party interdite, couvre-feu, évacuation, massifs fermés, route coupée, eau interdite. Les vigilances, travaux, exercices et levées
+de mesure sont écartés. **Page Fiabilité**, nouveau bloc « Apport de chaque source » : qui publie le premier, qui est recoupé, qui ne fait
+que du bruit, et dans quels pays Angor ne tient qu'à Google News. Un média qui n'a donné aucune fiche en 30 jours (300 titres lus au
+moins) est mis au repos 30 jours puis réessayé, sans jamais laisser un pays sous 3 médias.
+
+**Développeur.** `veille/connectors/prefectures.py` + `config/prefectures.json` ; `veille/apport.py` (état `store["state"]["apport"]`) :
+`filtrer` avant la lecture par l'IA, `run` après la cotation ; champ `at` (heure de l'article) dans `sources` des fiches de presse ;
+`VS_FIAB.apport`. Tests : `tests/test_apport_prefectures_v0226.py`.
+
 ## v0.225 – Informations légales finalisées, transparence sur l'IA
 
 **Utilisateur.** Les pages légales sont en vigueur, en français et en anglais : outil interne à but non commercial, contact unique

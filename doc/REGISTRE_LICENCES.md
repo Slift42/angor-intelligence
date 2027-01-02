@@ -2,7 +2,7 @@
 
 Fichier régénéré par `python -m veille.licences` ; ne pas le modifier à la main. Décisions et services : `config/licences.json`. Aide à la décision, pas un avis juridique.
 
-- Sources actives : oui : 33 · à demander : 286 · non : 1
+- Sources actives : oui : 34 · à demander : 286 · non : 1
 - Services : oui : 12 · à demander : 4 · non : 1
 
 Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coupe rien ; `true` coupe les sources « non » ; `"strict"` coupe aussi les « à demander ».
@@ -347,6 +347,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **oui** | NTWC – alertes tsunami (Amérique du Nord) | Domaine public (NOAA) | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | NWS – alertes météo (États-Unis) | Domaine public (NOAA/NWS) | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | PTWC – alertes tsunami (Pacifique, Caraïbes) | Domaine public (NOAA) | licence ouverte ou domaine public (attribution à respecter) |  |
+| **oui** | Préfectures (France) – décisions locales de sûreté | Licence Ouverte / Open Licence (Etalab) 2.0 – attribuer la préfecture | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | SIGMET – cendres volcaniques en vol (monde) | Domaine public (NOAA Aviation Weather Center) | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | UK FCDO – communiqués | Open Government Licence | licence ouverte ou domaine public (attribution à respecter) |  |
 | **oui** | US State Dept | Domaine public | licence ouverte ou domaine public (attribution à respecter) |  |
