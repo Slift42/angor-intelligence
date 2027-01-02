@@ -22,7 +22,7 @@ VIOLENCE = [
     ("suicide", "Attentat-suicide", "Suicide bombing", r"suicide (?:bomb\w*|attack\w*|blast\w*|car)|attentat-suicide|kamikaze|atentado suicida"),
     ("carbomb", "Attentat à la voiture piégée", "Car bombing", r"car ?bomb\w*|vbied|voiture piégée|coche bomba|carro bomba"),
     ("drone", "Attaque de drones", "Drone attack", r"drones?|uavs?|dron(?:es)?|дрон\w*|бпла|беспилот\w*|безпілот\w*|шахед\w*|مسي[ّ]?ر\w*|无人机|無人機"),
-    ("airstrike", "Frappe aérienne", "Air strike", r"air ?-?strikes?|air ?raids?|air attacks?|warplanes?|frappes? aériennes?|raids? aériens?|bombardeos? aéreos?|авиауд\w*|авіауд\w*|غار(?:ة|ات)|空袭|空爆"),
+    ("airstrike", "Frappe aérienne", "Air strike", r"air ?-?strikes?|air ?raids?|air attacks?|warplanes?|frappes? aériennes?|raids? aériens?|bombardeos?|авиауд\w*|авіауд\w*|غار(?:ة|ات)|空袭|空爆"),
     ("missile", "Frappe de missiles ou de roquettes", "Missile or rocket strike", r"(?:ballistic |cruise )?missiles?|rockets?|roquettes?|misiles?|cohetes?|ракет\w*|صاروخ\w*|导弹|ミサイル"),
     ("shelling", "Tirs d'artillerie", "Shelling", r"shell(?:ing|ed|s)|artillery|mortars?|artillerie|artillería|обстр[іе]л\w*|قصف مدفعي|炮击"),
     ("ied", "Attaque à l'explosif", "Bomb attack", r"\bieds?\b|roadside bomb\w*|landmines?|bomb(?:s|ing|ings|ed)?\b|explosive device|engin explosif|mine attack|grenades?|artefacto explosivo|bomba|вибух\w*|взрыв\w*|انفجار|爆炸"),
@@ -209,6 +209,9 @@ def named(e):
     """{key, fr, en} : type d'incident et cible (« Attaque de drones contre un poste de police »), sans lieu ni bilan."""
     kind_, text, rest = fait.of(e)
     texts = [text if kind_ == "rapporte" else fait.frame(e.get("title_en") or "")[1], fait.frame(e.get("title") or "")[1] or "", e.get("title_fr") or ""]
+    # v0.232 : « bombardeo », « bombardement » désignent une frappe ; traduits « bombing », ils passaient pour un attentat à l'explosif
+    if e.get("category") == "armed_conflict" and re.search(r"\bbombarde(?:o|os|ment|ments)\b", e.get("title") or "", re.I):
+        texts = [re.sub(r"\bbombings?\b", "air strike", x, flags=re.I) for x in texts]
     k, fr, en = kind(e, texts)
     both = " | ".join(t for t in texts if t)
     if e.get("category") == "unrest" and k in ("strike", "protest", "blockade"):

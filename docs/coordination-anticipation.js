@@ -53,17 +53,50 @@
   // v0.209 : étendue de l'incident (zone publiée par le service, ou rayon d'action modélisé), en km autour de son point
   const reachKm = e => e.precision === 'country' ? 0 : Math.min(600, Math.round(+(e.zone || {}).km || (['official', 'zones', 'model'].includes((e.reach || {}).basis) ? +e.reach.km || 0 : 0)));
   const LOC = (s, l) => (globalThis.AngorLoc ? globalThis.AngorLoc(s, l) : s);   // v0.185 : traduction du robot (page seulement)
+  /* v0.232 : indices officiels (veille/avis_journal.py, connectors/alertes_officielles.py) :
+       « officiel » : un ministère appelle la population à se protéger, ou sa défense aérienne est en action (24 h ; levée = plus d'indice, sauf répétition) ;
+       « ciel »     : l'État a fermé son espace aérien (24 h) ;
+       « avis »     : un gouvernement vient de durcir son avis jusqu'à « déconseillé » (3) ou « formellement déconseillé » (4), 48 h. */
+  const GOV_FR = { 'MEAE (France)': 'France', 'FCDO (UK)': 'Royaume-Uni', 'US State Dept': 'États-Unis', 'Auswärtiges Amt (DE)': 'Allemagne', Canada: 'Canada' };
+  const GOV_EN = { 'MEAE (France)': 'France', 'FCDO (UK)': 'United Kingdom', 'US State Dept': 'United States', 'Auswärtiges Amt (DE)': 'Germany', Canada: 'Canada' };
+  function officialIndices(D, now) {
+    const out = [], add = (x, fr, en) => out.push(Object.assign({ kind: 'fait', precision: 'country', label: globalThis.AngorLang === 'en' ? en : fr, label_fr: fr, label_en: en, outlets: [x.source] }, x));
+    for (const a of D.alertes_locales || []) {
+      // alerte levée au bout de vingt minutes puis reprise, plusieurs fois par jour (Qatar, 02/01) : deux alertes en 12 h valent une alerte en cours
+      const at = ts(a.at), again = (a.log || []).filter(x => ['alerte', 'defense'].includes(x.k) && ts(x.at) >= now - 12 * H).length >= 2;
+      if (at != null && at >= now - 24 * H && a.status !== 'active' && again) add({ origin: 'officiel', at, source: a.source, category: 'armed_conflict', severity: 3, country: a.iso, url: a.url, ref: 'off-' + a.iso },
+        'Alertes officielles répétées à la population ces 12 dernières heures (la dernière est levée)', 'Repeated official alerts to the population in the last 12 hours (latest one lifted)');
+      if (a.status === 'active' && at != null && at >= now - 24 * H) add({ origin: 'officiel', at, source: a.source, category: 'armed_conflict', severity: 4, country: a.iso, url: a.url, ref: 'off-' + a.iso },
+        'Alerte officielle en cours, population appelée à se protéger ou défense aérienne en action', 'Official alert in progress: population told to take shelter or air defences engaged');
+      const c = a.air, ct = c && ts(c.at);
+      if (c && c.status === 'ferme' && ct != null && ct >= now - 24 * H) add({ origin: 'ciel', at: ct, source: a.source, category: 'infrastructure', severity: 4, country: a.iso, url: c.url, ref: 'ciel-' + a.iso },
+        'Espace aérien fermé par les autorités', 'Airspace closed by the authorities');
+    }
+    for (const x of D.avis_journal || []) {
+      const at = ts(x.at), zone = x.from === x.to, to = zone ? x.to_max : x.to, from = zone ? x.from_max : x.from;
+      if (x.dir !== 'up' || !(to >= 3) || at == null || at < now - 48 * H) continue;
+      add({ origin: 'avis', at: Math.max(at, now - 23 * H), source: x.src, category: 'diplomatic', severity: to, country: x.iso, url: x.url, ref: 'avis-' + x.iso + '-' + x.src },
+        `Avis de voyage durci (${GOV_FR[x.src] || x.src}) : ${from} → ${to}${to >= 4 ? ' (formellement déconseillé)' : ' (déconseillé sauf raison impérative)'}${zone ? ', une partie du pays' : ''}`,
+        `Travel advisory tightened (${GOV_EN[x.src] || x.src}): ${from} → ${to}${to >= 4 ? ' (against all travel)' : ' (against all but essential travel)'}${zone ? ', part of the country' : ''}`);
+    }
+    return out;
+  }
+
   /* ------------------------------------------------ 1. indices */
   function indices(input, now) {
     now = now || Date.now();
     const D = input.data || {}, watch = new Set(input.watch && input.watch.length ? input.watch : ['FR']);
     const out = [];
+    /* v0.232 : pays en crise avérée = un État vient d'alerter sa population ou de fermer son ciel, ou un gouvernement vient de
+       déconseiller le pays. La règle « titre de presse non lu par l'IA » (ci-dessous) ne s'y applique plus : le 02/01/2027, avec l'IA
+       arrêtée, la guerre dans le Golfe laissait le scénario « Crise à l'étranger » au calme. */
+    const off = officialIndices(D, now), crisis = new Set(off.map(x => x.country));
     const push = x => { if (x.at != null) out.push(Object.assign({ scope: watch.has(x.country) ? 'watch' : 'abroad' }, x)); };
     for (const e of D.events || []) {
       const at = ts(e.date); if (at == null) continue;
       const prevision = WARNING_SOURCES.includes(e.source) || (e.tags || []).includes('warning');
       // v0.209 : un titre de presse que l'IA n'a pas encore lu et que personne ne recoupe ne fonde pas une pré-alerte
-      const tg = e.tags || []; if (tg.includes('press') && !tg.includes('ai') && !e.read && !e.unread_ok && e.confidence !== 'high' && !(e.verified && e.verified.status !== 'false')) continue;
+      const tg = e.tags || []; if (tg.includes('press') && !tg.includes('ai') && !e.read && !e.unread_ok && e.confidence !== 'high' && !(crisis.has(e.country) && (+e.severity || 1) >= 2) && !(e.verified && e.verified.status !== 'false')) continue;
       // prévision : valable de 24 h avant à l'horizon ; fait : seulement les 24 dernières heures
       if (prevision ? at < now - 24 * H : at < now - 24 * H || at > now + H) continue;
       push({ origin: 'event', kind: prevision ? 'prevision' : 'fait', at, label: globalThis.AngorTitle ? globalThis.AngorTitle(e) : e.title_fr || e.title, source: e.source || 'Angor',
@@ -74,6 +107,7 @@
         summary_fr: e.summary_fr || null, summary_en: e.summary_en || null,   // v0.185 : les deux langues suivent la preuve
         lat: e.lat, lon: e.lon, precision: e.precision, admiralty: e.admiralty, reach: reachKm(e) });   // v0.169 : position, pour la carte de la pré-alerte
     }
+    off.forEach(push);
     for (const n of D.news || []) {
       const at = ts(n.date); if (at == null || at < now - 36 * H) continue;
       const t = (n.title_fr || '') + ' ' + n.title, announce = has(t, ANNOUNCE);
@@ -190,6 +224,16 @@
      - grands départs : 5, un jour férié et des pannes de voiture ordinaires ne suffisent plus ;
      - tempête et crue : 4 en France et dans les pays où travaillent les équipes (prévenir tôt), 4,5 ailleurs (une vigilance orange
        et une dépêche ne suffisent plus). */
+  /* v0.232 : indices officiels ajoutés d'office aux trois scénarios de crise, sans toucher aux réglages de chaque organisation */
+  const EXTRA = {
+    DEMO_EVAC: [{ label: 'Alerte officielle à la population', source: 'officiel', kind: 'any', scope: 'all', weight: 3 }, { label: 'Avis de voyage durci par un gouvernement', source: 'avis', kind: 'any', scope: 'all', weight: 2 },
+      { label: 'Espace aérien fermé', source: 'ciel', kind: 'any', scope: 'all', weight: 2 }],
+    ETRANGER: [{ label: 'Alerte officielle à la population', source: 'officiel', kind: 'any', scope: 'abroad', weight: 2 }, { label: 'Avis de voyage durci par un gouvernement', source: 'avis', kind: 'any', scope: 'abroad', weight: 2 },
+      { label: 'Espace aérien fermé', source: 'ciel', kind: 'any', scope: 'abroad', weight: 2 }],
+    DEMO_AERIEN: [{ label: 'Espace aérien fermé', source: 'ciel', kind: 'any', scope: 'all', weight: 3 }, { label: 'Alerte officielle à la population', source: 'officiel', kind: 'any', scope: 'all', weight: 2 },
+      { label: 'Compagnies qui suspendent leurs vols', source: 'news', kind: 'any', scope: 'all', words: ['suspend flights', 'suspends flights', 'suspends several flights', 'flights suspended', 'suspension of flights', 'suspend ses vols', 'vols suspendus', 'suspension des vols'], weight: 2 }] };
+  const indicatorsOf = p => (p.indicators || []).concat((EXTRA[p.code] || []).filter(x => !(p.indicators || []).some(i => i.source === x.source && ['officiel', 'ciel', 'avis'].includes(x.source))));
+  const OFFICIAL = ['officiel', 'ciel', 'avis'];
   const MIN_THRESHOLD = { CAPA_TEL: 5, DEMO_EVAC: 5, DEPARTS: 5 }, MIN_ABROAD = { TEMPETE: 4.5, CRUE: 4.5 };
   const floorOf = (code, country, home) => Math.max(MIN_THRESHOLD[code] || 0, country && !home.has(country) ? MIN_ABROAD[code] || 0 : 0);
   const outletsOf = x => x.outlets && x.outlets.length ? x.outlets : [x.origin === 'signal' ? 'interne' : x.origin === 'kpi' ? 'kpi' : x.source];
@@ -222,6 +266,7 @@
   }
   function quality(ind, x) {
     if (x.origin === 'chain') return x.severity >= 4 ? 1.2 : 1;
+    if (OFFICIAL.includes(x.origin)) return x.severity >= 4 ? 1.2 : 1;
     if (x.origin !== 'event') return 1;                        // agenda, signal interne, KPI ; presse : poids déjà bas dans les scénarios
     const a = String(x.admiralty || ''), rel = a ? (REL[a[0]] || 0.4) * (CRED[a[1]] || 1) : 1;
     const sev = ind.max_severity ? 1 : x.severity >= 4 ? 1.2 : x.severity <= 1 ? 0.8 : 1;
@@ -229,7 +274,7 @@
   }
   function strength(ind, items) {
     const best = Math.max(...items.map(x => quality(ind, x))), o = items[0].origin;
-    const n = o === 'news' ? new Set(items.map(x => x.source)).size : o === 'event' ? new Set(items.map(x => x.ref || x.label)).size : 1;
+    const n = o === 'news' ? new Set(items.map(x => x.source)).size : o === 'event' || o === 'avis' ? new Set(items.map(x => x.ref || x.label)).size : 1;
     return Math.max(0.3, Math.min(FORCE_MAX, best * (n >= 3 ? 1.3 : n === 2 ? 1.15 : 1)));
   }
   // un point d'ancrage par indice localisé (un seul par case d'un demi-degré) et un par pays
@@ -248,7 +293,7 @@
   // vigilance et annonce de la même intempérie, dans un pays où travaillent les équipes : deux lectures d'un même risque, pas deux
   // faits éloignés ; on y prévient tôt (décision du 25/12)
   const WEATHER = ['TEMPETE', 'CRUE', 'FROID', 'CHALEUR'];
-  const national = (x, p) => x.origin === 'calendar' || x.origin === 'chain' || !!x.strike || x.source === 'IODA' || (p || {}).effect === 'capacite'
+  const national = (x, p) => x.origin === 'calendar' || x.origin === 'chain' || OFFICIAL.includes(x.origin) || !!x.strike || x.source === 'IODA' || (p || {}).effect === 'capacite'
     || SMALL.has(x.country) || (WEATHER.includes((p || {}).code) && ((p || {}).home || new Set(['FR'])).has(x.country)) || (!x.place && NATIONAL.test(norm(words(x))));
   // distance d'un indice à la zone, de bord à bord (0 = dedans) ; une chaîne vaut par son point le plus proche
   const apart = (z, x) => Math.max(0, Math.min(...(x.pts && x.pts.length ? x.pts : [x]).map(p => km(z, p))) - (x.reach || 0) - (z.reach || 0));
@@ -294,15 +339,18 @@
     const only = pattern.zones && pattern.zones.length ? new Set(pattern.zones) : null;
     const base = pattern.effect === 'capacite' ? new Set(opts.base && opts.base.length ? opts.base : ['FR']) : null;
     const pool = (base ? all.filter(x => placeless(x) || base.has(x.country)).map(x => Object.assign({}, x, { scope: 'watch' })) : all)
+      // v0.232 : « à l'étranger » veut dire hors des pays des équipes, même si le pays est suivi (une organisation qui suit le Golfe n'y voyait plus de crise)
+      .map(x => pattern.code === 'ETRANGER' && !placeless(x) && x.country ? Object.assign({}, x, { scope: home.has(x.country) ? 'watch' : 'abroad' }) : x)
       .filter(x => !only || placeless(x) || only.has(x.country))   // v0.194 : zones du scénario
       .filter(x => x.kind === 'fait' ? x.at >= now - 24 * H : x.at <= now + win && x.at >= now - 24 * H);
     const P = Object.assign({}, pattern, { home });   // pour les règles de lieu
-    const found = (pattern.indicators || []).map(ind => pool.filter(x => matches(ind, x, opts.desks)));
+    const inds = indicatorsOf(pattern);
+    const found = inds.map(ind => pool.filter(x => matches(ind, x, opts.desks)));
     const score = z => {
       const hits = [], thr = Math.max(asked, floorOf(pattern.code, z.country, home));
       found.forEach((m, i) => {
         const here = m.filter(x => inZone(z, x, P)), loose = !here.length, items = loose ? m.filter(x => sameCountry(z, x)) : here; if (!items.length) return;
-        const ind = pattern.indicators[i], weight = +ind.weight || 1, force = strength(ind, items) * (loose ? 0.6 : 1);
+        const ind = inds[i], weight = +ind.weight || 1, force = strength(ind, items) * (loose ? 0.6 : 1);
         items.sort((a, b) => quality(ind, b) - quality(ind, a) || (b.severity || 0) - (a.severity || 0) || a.at - b.at);
         hits.push({ i, label: ind.label, weight, force: Math.round(force * 100) / 100, points: Math.round(weight * force * 10) / 10, n: items.length, ...(loose ? { loose: true } : {}),
           items: items.slice(0, 5), more: Math.max(0, items.length - 5), all: items });
@@ -627,7 +675,7 @@
     if (end <= (now || Date.now())) return { code: 'finie', label: 'Période terminée', cls: 'ignored', at: new Date(end).toISOString() };
     return f.reprise ? { code: 'reprise', label: 'Active, reprise', cls: 'active', at: f.reprise } : { code: 'active', label: 'Active', cls: 'active' };
   }
-  root.AngorAnticipation = { life, stageOf, frRegion, frRegions, covered, replay, indices, evaluate, matchedWord, strength, ZONE_KM, NEAR_KM, NEAR, apart, reachKm, covers, openAreas, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
+  root.AngorAnticipation = { life, stageOf, frRegion, frRegions, covered, replay, indices, evaluate, matchedWord, indicatorsOf, strength, ZONE_KM, NEAR_KM, NEAR, apart, reachKm, covers, openAreas, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
     isComposed, CHAINS_FR, CHAIN_FAMILIES, mergeLearned, measuredSamples, recalage, RECAL_MIN, patternRisks, ANGOR_RISKS: ANGOR };
   if (typeof module !== 'undefined') module.exports = root.AngorAnticipation;
 })(typeof window !== 'undefined' ? window : globalThis);

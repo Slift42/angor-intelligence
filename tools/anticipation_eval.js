@@ -9,7 +9,7 @@ require(path.join(__dirname, '..', 'docs', 'coordination-zones.js'));   // régi
 const A = require(path.join(__dirname, '..', 'docs', 'coordination-anticipation.js'));
 
 // indices qui ont un lieu : les signaux internes et les KPI d'un plateau n'en ont pas (pays par défaut de l'organisation)
-const LOCATED = new Set(['event', 'news', 'calendar', 'chain']);
+const LOCATED = new Set(['event', 'news', 'calendar', 'chain', 'officiel', 'ciel', 'avis']);
 let raw = '';
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', c => { raw += c; });
@@ -33,7 +33,7 @@ process.stdin.on('end', () => {
     items: h.items.map(x => Object.assign({ kind: x.kind, source: x.source, label: String(x.label).slice(0, 200), at: new Date(x.at).toISOString(),
       // v0.180 : preuve vérifiable (lien, lieu, cotation, médias, extrait, motif)
       label_fr: x.label_fr ? String(x.label_fr).slice(0, 200) : null, label_en: x.label_en ? String(x.label_en).slice(0, 200) : null, summary_en: x.summary_en ? String(x.summary_en).slice(0, 260) : null, ref: x.ref || null, url: /^https?:/i.test(x.url || '') ? x.url : null, place: x.place || null, severity: x.severity || null, admiralty: x.admiralty || null,
-      category: x.category || null, word: A.matchedWord(p.indicators[h.i], x), outlets: (x.outlets || []).slice(0, 4), summary: x.summary ? String(x.summary).slice(0, 260) : null,
+      category: x.category || null, word: A.matchedWord((A.indicatorsOf(p)[h.i] || {}), x), outlets: (x.outlets || []).slice(0, 4), summary: x.summary ? String(x.summary).slice(0, 260) : null,
       origin: x.origin, country: LOCATED.has(x.origin) && x.country ? x.country : null },
       typeof x.lat === 'number' && typeof x.lon === 'number' && isFinite(x.lat) && isFinite(x.lon) ? { lat: +x.lat, lon: +x.lon, precision: x.precision || null } : {}, x.reach ? { reach: x.reach } : {},   // v0.169 : carte
       Array.isArray(x.pts) && x.pts.length ? { pts: x.pts } : {},

@@ -73,6 +73,7 @@ def fetch(cfg, ctx):
         current.add(key)
         first = seen.setdefault(key, now_iso)          # premier bulletin où ce tronçon est à ce niveau
         color = COLORS[t["level"]]
+        t["name"] = t["name"] or f"tronçon {t['code']}"   # v0.232 : nom absent du flux certains jours (« Vigilance orange crues – » sans lieu)
         out.append(make_event(
             id=f"vigicrues-{key}-{first[:10]}", source="Vigicrues", category="flood", severity=SEVERITY[t["level"]],
             title=f"Vigilance crues {color} – {t['name']}",
