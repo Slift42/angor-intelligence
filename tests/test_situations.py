@@ -5,8 +5,9 @@ import subprocess
 from pathlib import Path
 
 import pytest
+from tests import app_js
 
-APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + Path("docs/app.js").read_text(encoding="utf-8")
+APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + app_js.source()
 HTML = Path("docs/index.html").read_text(encoding="utf-8")
 NODE = shutil.which("node")
 _END = "lead: items[0], items }));\n  }\n"

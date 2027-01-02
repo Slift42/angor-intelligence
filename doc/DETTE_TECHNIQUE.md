@@ -40,7 +40,8 @@ listée la réduit si possible.
 - Tests unitaires, test de fumée, analyse statique, tout cela automatisé (`.github/workflows/tests.yml`).
 
 ### Priorité 2 – site (prochaines évolutions du front)
-- **Découper `app.js`** en modules ES natifs (aucune compilation nécessaire) : `i18n.js` (textes), `state.js`,
+- **Fait en v0.229** : `app.js` réduit à 1 870 lignes, cinq modules `app-*.js` reliés par l'objet `HUB` ; garde-fou à 2 100 lignes
+  (`tests/test_app_modules_v0229.py`). Reste possible : la carte et les marqueurs. Plan d'origine : découper en modules ES natifs (aucune compilation nécessaire) : `i18n.js` (textes), `state.js`,
   `map.js` (fonds, calques), un fichier par onglet (`tabs/alerts.js`, `tabs/agenda.js`, `tabs/traffic.js`…).
   Méthode : un module à la fois, test de fumée vert à chaque étape.
 - **Fonctions partagées** dans `docs/lib/common.js` : `esc`, `icon`, formats de date et de nombre, couleurs de
@@ -52,7 +53,7 @@ listée la réduit si possible.
 ### Priorité 3 – robot
 - **`collecte.main`** : découper en étapes nommées (`collect_sources`, `process_press`, `compute_indices`,
   `publish`) pour qu'on puisse lire la chaîne en dix lignes.
-- **`press.py`** : séparer les listes de mots-clés (données) de la logique, et élargir le jeu étiqueté avec un
+- **`press.py`** : séparé en v0.229 (`press_mots`, `press_tri`, `press_lieux`). Reste : `press_tri.py` (1 390 lignes, règles successives à fondre), et élargir le jeu étiqueté avec un
   **jeu de contrôle** indépendant (les règles ont été réglées sur le jeu actuel).
 - **Contrats vérifiés** : un schéma JSON de `data.js` et des fiches pays, contrôlé dans les tests.
 - **Annotations de types** sur les modules centraux (`model`, `dedupe`, `quality`, `risk`), vérifiées par `mypy`.

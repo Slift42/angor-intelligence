@@ -1,8 +1,9 @@
 """Brief pays en un clic (v0.86, P0 n° 14) : frise des 7 derniers jours dans la fiche pays, résumé automatique, faits
 marquants et synthèse rédigée par le relais IA (tâche « brief » existante), sources citées, rien de l'utilisateur envoyé."""
 from pathlib import Path
+from tests import app_js
 
-APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + Path("docs/app.js").read_text(encoding="utf-8")
+APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + app_js.source()
 CSS = Path("docs/app.css").read_text(encoding="utf-8")
 WORKER = Path("tools/buddy-worker.js").read_text(encoding="utf-8")
 

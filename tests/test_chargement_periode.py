@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 from veille import place_context, publish
+from tests import app_js
 
 GEN = "2026-12-05T12:00:00+00:00"
 
@@ -55,7 +56,7 @@ def test_fichiers_publies(tmp_path, monkeypatch):
 
 
 def test_pages_et_carte():
-    app = Path("docs/app.js").read_text(encoding="utf-8")
+    app = app_js.source()
     assert "if (olderPending() && a < OLDER_UNTIL) return ensureOlder(() => ensureArchives(done));" in app
     for fn in ("openCountry", "openCrisis"):
         assert f"if (olderPending()) return ensureOlder(() => {fn}(" in app

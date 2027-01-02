@@ -2,8 +2,9 @@
 semaine d'un pays, construits dans le navigateur (rien de plus n'est publié) ; llms.txt décrit les données sans en
 contenir ; le CSV du bilan des anticipations existe déjà (KPI alertes, v0.90)."""
 from pathlib import Path
+from tests import app_js
 
-APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + Path("docs/app.js").read_text(encoding="utf-8")
+APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + app_js.source()
 LLMS = Path("docs/llms.txt").read_text(encoding="utf-8")
 
 

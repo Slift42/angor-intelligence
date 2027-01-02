@@ -14,7 +14,7 @@ def test_bibliotheques_a_la_demande():
         s = read(page)
         assert "chart.umd" not in s and 'src="lib-lazy.js' in s, page
     assert "maplibre-gl.js" not in read("index.html") and "AngorLib('vendor/maplibre/maplibre-gl.js')" in read("app.js")
-    for f in ("app.js", "coordination.js", "kpi-lib.js"):
+    for f in ("app-fiches.js", "coordination.js", "kpi-lib.js"):
         assert "AngorLib('vendor/chartjs/chart.umd.min.js')" in read(f), f
 
 

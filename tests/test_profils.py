@@ -2,8 +2,9 @@
 ordre du briefing, couche des pays au moment du choix ; le reste derrière « Plus », jamais supprimé."""
 import re
 from pathlib import Path
+from tests import app_js
 
-APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + Path("docs/app.js").read_text(encoding="utf-8")
+APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + app_js.source()
 HTML = Path("docs/index.html").read_text(encoding="utf-8")
 COMPTE = Path("docs/compte.js").read_text(encoding="utf-8")
 

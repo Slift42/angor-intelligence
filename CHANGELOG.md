@@ -4,6 +4,18 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.229 – Code découpé et mesure à l'aveugle
+
+**Utilisateur.** Rien ne change à l'écran. Mesure honnête du tri **sans IA**, sur 175 fiches jamais vues, tirées au hasard : 75 % de fiches
+justes, contre 68 % avant la v0.224. Les nouvelles règles retirent un tiers du bruit (19 fiches sur 56) et perdent 9 vrais incidents
+sur 119. Sans l'IA, une fiche affichée sur quatre reste à écarter.
+
+**Développeur.** `docs/app.js` passe de 3 605 à 1 870 lignes : `app-briefing.js`, `app-fiches.js`, `app-compte.js`, `app-suivis.js`,
+`app-buddy.js`, qui reçoivent un objet `HUB` (état et fonctions). `veille/press.py` passe de 2 738 à 310 lignes : `press_mots.py`
+(mots-clés), `press_tri.py` (règles), `press_lieux.py` (GeoNames) ; `press.classify`, `press.norm`… restent valables. Contrôle : 9 319
+textes, aucun écart entre l'ancien et le nouveau tri. `tests/aveugle_2027-01-02.json` : ne pas s'en servir pour régler. Tests :
+`tests/test_app_modules_v0229.py`, `tests/app_js.py` (code de la carte, tous modules).
+
 ## v0.228 – Main courante et confirmation de terrain
 
 **Utilisateur.** **Main courante** (page Fiabilité, bouton en haut) : choisissez un fichier CSV de vos propres incidents ; Angor dit

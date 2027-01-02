@@ -4,7 +4,7 @@ import zipfile
 
 import pytest
 
-from veille import admin1, geo, press
+from veille import admin1, geo, press, press_lieux
 
 
 def _row(name, alts, lat, lon, iso):
@@ -24,7 +24,7 @@ def gaz(tmp_path, monkeypatch):
 
     class R:
         content = buf.getvalue()
-    monkeypatch.setattr(press, "GEONAMES_DIR", tmp_path)
+    monkeypatch.setattr(press_lieux, "GEONAMES_DIR", tmp_path)
     monkeypatch.setattr(press.http, "get", lambda url, **k: calls.append(url) or R)
     monkeypatch.setitem(admin1._cache, "IN", [("chhattisgarh", "Chhattisgarh", 21.3, 82.0)])
     monkeypatch.setitem(admin1._cache, "SD", [])

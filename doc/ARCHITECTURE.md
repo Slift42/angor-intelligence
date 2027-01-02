@@ -58,7 +58,7 @@ Chaque étape « annexe » (7) est encadrée par un `try/except` qui journalise 
 | `model.py` | Format d'événement standard, taxonomie (catégories, gravité, niveaux de risque) — **source de vérité unique** des libellés |
 | `geo.py` | Pays (Natural Earth), point dans polygone, distances, alias de noms |
 | `connectors/` | Un module par source (voir [CONNECTEURS.md](CONNECTEURS.md)) |
-| `press.py` | Tri des titres de presse : catégories par mots-clés multilingues, faux positifs, géolocalisation, langue |
+| `press.py` | Presse : langue, assemblage des fiches ; reprend les noms de `press_mots.py` (mots-clés), `press_tri.py` (règles de tri) et `press_lieux.py` (GeoNames) |
 | `ai.py`, `llm.py` | Socle IA (Anthropic) : budget, cache, tâches activables ; tout est facultatif |
 | `corroborate.py` | Recoupement (v0.25) : sources indépendantes (groupes de presse, reprises d'agence), récits de presse rattachés aux mesures officielles, démentis |
 | `triage.py` | Contrôle d'entrée a priori et permanent des événements (v0.24) |

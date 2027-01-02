@@ -22,6 +22,11 @@ tel quel. Chaque script est une fonction auto-exécutée (IIFE) qui n'expose que
 
 ## `app.js` : plan du fichier
 
+Depuis la v0.229, cinq rubriques ont leur fichier : `app-briefing.js`, `app-fiches.js` (fiches, analyses, export), `app-compte.js`,
+`app-suivis.js` (Pulse, cotation, suivis, aide à la décision de voyage), `app-buddy.js`. Chacune est une fonction `window.AngorApp…(HUB)` appelée par `app.js` ;
+`HUB` donne accès à l'état et aux fonctions de la carte. Règles : un nom utilisé dans un module et défini dans `app.js` figure dans
+`HUB` ; un état qui change s'écrit `HUB.nom` ; une nouvelle rubrique va dans un module, pas dans `app.js`.
+
 Le fichier est découpé en sections repérées par `/* ---- nom */` (rechercher la ligne pour s'y rendre) :
 
 | Section | Contenu |

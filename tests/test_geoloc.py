@@ -1,7 +1,7 @@
 """v0.99 (P0 n° 12) : lieu tiré de l'article pour les fiches placées au pays seul, et indicateur « pays seul »."""
 from datetime import datetime, timezone
 
-from veille import fiabilite, geoloc, press
+from veille import fiabilite, geoloc, press, press_lieux
 
 NOW = datetime(2026, 12, 16, 12, tzinfo=timezone.utc)
 
@@ -24,7 +24,7 @@ def _ev(**kw):
 
 
 def test_ville_dans_le_resume(monkeypatch):
-    monkeypatch.setattr(press, "gazetteer", lambda *a, **k: FakeGaz())
+    monkeypatch.setattr(press_lieux, "gazetteer", lambda *a, **k: FakeGaz())
     ev = _ev(summary="A drone hit an energy facility in Kharkiv overnight.")
     logs = []
     assert press.refine_regional([ev], {}, logs.append) == 1
@@ -33,7 +33,7 @@ def test_ville_dans_le_resume(monkeypatch):
 
 
 def test_titre_avant_resume(monkeypatch):
-    monkeypatch.setattr(press, "gazetteer", lambda *a, **k: FakeGaz())
+    monkeypatch.setattr(press_lieux, "gazetteer", lambda *a, **k: FakeGaz())
     ev = _ev(title="Strike on Odesa port", summary="Officials in Kharkiv said…")
     press.refine_regional([ev], {}, print)
     assert ev["place"] == "Odesa" and ev["geo_from"] == "titre"
@@ -41,7 +41,7 @@ def test_titre_avant_resume(monkeypatch):
 
 def test_pays_seul_sans_limite_de_distance(monkeypatch):
     """Le centre du pays est loin de la ville citée : pour une fiche « pays », la distance ne compte pas."""
-    monkeypatch.setattr(press, "gazetteer", lambda *a, **k: FakeGaz())
+    monkeypatch.setattr(press_lieux, "gazetteer", lambda *a, **k: FakeGaz())
     far = _ev(lat=60.0, lon=20.0, summary="Shelling in Kharkiv.")
     region = _ev(precision="region", lat=60.0, lon=20.0, summary="Shelling in Kharkiv.")
     press.refine_regional([far, region], {}, print)
@@ -50,7 +50,7 @@ def test_pays_seul_sans_limite_de_distance(monkeypatch):
 
 
 def test_resume_generique_ignore(monkeypatch):
-    monkeypatch.setattr(press, "gazetteer", lambda *a, **k: FakeGaz())
+    monkeypatch.setattr(press_lieux, "gazetteer", lambda *a, **k: FakeGaz())
     ev = _ev(summary=press.GENERIC_SUMMARY + " (3 outlet(s)). Kharkiv")
     assert press.refine_regional([ev], {}, print) == 0
     assert ev["precision"] == "country"
