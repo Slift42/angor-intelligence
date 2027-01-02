@@ -20,7 +20,7 @@ from datetime import datetime, timedelta, timezone
 
 from veille import (__version__, accounts, agenda, ai, analyste, analytics, apport, bilan_humain, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, fait, greves, foresight, geoloc, indicators, jeu_test, legal, notify, portee, providers, qualite_fiches, robots,
                     hotspots, practical, press, profiles, reports, traduction, transport,
-                    publish, pulse, quality, relecture, risk, risk_history, seuils, alertes_sites, source_watch, triage, vault, webhooks, titres)
+                    publish, pulse, quality, relecture, risk, risk_history, seuils, alertes_sites, source_watch, terrain, triage, vault, webhooks, titres)
 from veille.connectors import REGISTRY, Context, bison_fute, ioda
 from veille.dedupe import dedupe
 from veille.geo import Countries, distance_to
@@ -342,6 +342,7 @@ def main():
     # v0.71 : pondération apprise sans l'analyste (recoupements, démentis), poids dans la note de risque des pays
     source_quality = quality.merge_tables(source_quality, quality.learn_auto(all_events, now, verified))
     all_events = quality.filter_and_rate(all_events, verified)
+    terrain.apply(all_events, terrain.remote(settings, now, log=log), log)   # v0.228 : « confirmez-vous ? » aux prestataires
     all_events.sort(key=lambda e: e["date"], reverse=True)
     try:   # v0.226 : ce que chaque média apporte (page « Fiabilité »), jamais bloquant
         source_value = apport.run(stored, all_events, store["state"], now, log)

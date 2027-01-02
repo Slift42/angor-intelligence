@@ -4,6 +4,19 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.228 – Main courante et confirmation de terrain
+
+**Utilisateur.** **Main courante** (page Fiabilité, bouton en haut) : choisissez un fichier CSV de vos propres incidents ; Angor dit
+lesquels il avait vus, avant ou après vous, famille par famille, et exporte le résultat. Le fichier reste sur l'ordinateur : rien n'est
+envoyé ni enregistré, les colonnes de personnes sont ignorées et les numéros, e-mails, plaques et noms masqués. **Confirmation de
+terrain** : sur une fiche d'incident, choisissez un prestataire ; Angor prépare un message avec trois liens (oui, non, je ne sais pas),
+que vous envoyez vous-même. La réponse, sans compte, compte dans la cotation : confirmé sur place, la fiche peut alerter ; infirmé, elle
+devient douteuse.
+
+**Développeur.** `docs/main-courante.html` et `.js` (calculs dans `AngorMainCourante`), `docs/terrain.html` et `.js`, section
+`#terrain` de `docs/incident.js`, `veille/terrain.py`. **À lancer une fois dans Supabase : `supabase/terrain.sql`** ; sans lui, tout le
+reste fonctionne et le bouton le dit. Tests : `tests/test_main_courante_v0228.py`.
+
 ## v0.227 – Le temps annoncé est-il venu ? Pré-alertes levées et calibrage des crues
 
 **Utilisateur.** **Pré-alertes levées** : dans la Coordination (signaux, anticipation, bilan), sur la page de preuves et dans le point

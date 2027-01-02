@@ -74,6 +74,38 @@
       ${crisis ? `<p class="inc-summary">${esc(L('Cet incident fait partie d\'une situation suivie : ', 'This incident is part of a tracked situation: '))}<b translate="no">${esc((EN ? crisis.title_en : crisis.title) || '')}</b></p>` : ''}
       <ul class="inc-src">${rows.map(([at, txt, url]) => `<li><span class="hint">${esc(fmt(at))}</span><br>${url ? `<a href="${esc(url)}" translate="no">${esc(txt)}</a>` : esc(txt)}</li>`).join('')}</ul></section>`;
   }
+  /* v0.228 : confirmation de terrain. Angor n'envoie rien : il prépare un message avec un lien de réponse (72 h), que la
+     personne envoie elle-même. Réponses lues par le robot (veille/terrain.py), jamais le nom du prestataire. */
+  function field() {
+    const t = e.terrain, has = window.AngorAccount && window.AngorAccount.enabled && window.AngorAccount.session;
+    if (!t && !has) return '';
+    const res = t ? `<p class="inc-summary">${esc(t.oui && !t.non ? L(`Confirmé sur place par ${t.oui} prestataire(s).`, `Confirmed on site by ${t.oui} provider(s).`)
+      : t.non && !t.oui ? L(`Non confirmé sur place : ${t.non} prestataire(s) n'ont rien constaté.`, `Not confirmed on site: ${t.non} provider(s) saw nothing.`)
+        : L(`Réponses contraires : ${t.oui} oui, ${t.non} non.`, `Conflicting answers: ${t.oui} yes, ${t.non} no.`))}${t.fort ? ' ' + esc(L('Impact jugé fort.', 'Impact rated high.')) : ''}</p>` : '';
+    const list = has && window.AngorProviders && e.country ? window.AngorProviders.forCountry(e.country, c).slice(0, 40) : [];
+    return `<section class="inc-card" id="terrain"><p class="inc-h">${esc(L('Confirmation de terrain', 'Field confirmation'))}</p>${res}
+      ${has ? `<p class="hint">${esc(L('Demandez à un prestataire sur place s\'il confirme. Angor prépare le message et un lien de réponse valable 72 heures ; vous l\'envoyez vous-même.', 'Ask a provider on site whether they confirm. Angor prepares the message and a reply link valid for 72 hours; you send it yourself.'))}</p>
+        <div class="inc-actions"><input class="tb-btn" id="tr-p" list="tr-l" maxlength="120" placeholder="${esc(L('Nom du prestataire', 'Provider name'))}" aria-label="${esc(L('Nom du prestataire', 'Provider name'))}" style="min-width:240px;text-align:left">
+        <datalist id="tr-l">${list.map(p => `<option value="${esc(p.name)}">`).join('')}</datalist><button class="tb-btn primary" id="tr-go" type="button">${esc(L('Préparer le message', 'Prepare the message'))}</button></div><div id="tr-out" role="status"></div>` : ''}</section>`;
+  }
+  function bindField() {
+    const go = $('#tr-go'); if (!go) return;
+    go.onclick = async () => {
+      const name = $('#tr-p').value.trim(), out = $('#tr-out');
+      if (name.length < 2) { out.textContent = L('Indiquez le prestataire.', 'Enter the provider.'); return; }
+      go.disabled = true;
+      try {
+        const tok = await window.AngorAccount.rpc('terrain_demande', { p_event: e.id, p_title: title.slice(0, 300), p_place: e.place || null, p_date: e.date, p_provider: name });
+        const u = v => new URL('terrain.html?t=' + tok + (v ? '&v=' + v : ''), location.href).toString(), t2 = { fr: e.title_fr || e.title, en: e.title_en || e.title };
+        const subject = EN ? 'Can you confirm this event on site?' : 'Pouvez-vous confirmer cet événement sur place ?';
+        const body = `Bonjour,\n\nNous suivons cet événement : ${t2.fr}${e.place ? ' (' + e.place + ')' : ''}.\nLe confirmez-vous ? Un clic suffit, sans compte :\nOui : ${u('oui')}\nNon : ${u('non')}\nJe ne sais pas : ${u('nsp')}\nLien valable 72 heures.\n\n---\n\nHello,\n\nWe are tracking this event: ${t2.en}${e.place ? ' (' + e.place + ')' : ''}.\nCan you confirm it? One click, no account needed:\nYes: ${u('oui')}&lang=en\nNo: ${u('non')}&lang=en\nI cannot tell: ${u('nsp')}&lang=en\nLink valid for 72 hours.`;
+        out.innerHTML = `<textarea id="tr-t" rows="12" readonly style="width:100%;margin-top:10px;font:inherit;font-size:13px">${esc(body)}</textarea>
+          <div class="inc-actions"><a class="tb-btn primary" href="mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}">${esc(L('Ouvrir dans ma messagerie', 'Open in my email'))}</a><button class="tb-btn" id="tr-c" type="button">${esc(L('Copier', 'Copy'))}</button></div>`;
+        $('#tr-c').onclick = () => { const ta = $('#tr-t'); (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).catch(() => { ta.select(); document.execCommand('copy'); }).then(() => { $('#tr-c').textContent = L('Copié', 'Copied'); }); };
+      } catch (x) { out.textContent = /404|terrain_demande|PGRST202/.test((x.raw || '') + x.message) ? L('Service pas encore installé : lancez supabase/terrain.sql.', 'Service not installed yet: run supabase/terrain.sql.') : x.message; }
+      go.disabled = false;
+    };
+  }
   main.innerHTML = `
     <article class="inc-card">
       <div class="inc-tags"><span class="inc-sev" style="background:${SEV[e.severity] || SEV[2]}">${esc(sev)}</span><span>${esc(cat)}</span>${e.place ? `<span>· ${esc(window.AngorLoc ? AngorLoc(e.place, lang) : e.place)}</span>` : ''}</div>
@@ -96,10 +128,12 @@
       ${corr.independent ? `<dt>${esc(L('Recoupement', 'Cross-check'))}</dt><dd>${esc(L(`${corr.independent} source(s) indépendante(s)`, `${corr.independent} independent source(s)`))}${(corr.kinds || []).length ? ' · ' + esc(corr.kinds.map(k => EN ? ({ presse: 'press', capteur: 'sensor', officiel: 'official', 'réseau social': 'social media' }[k] || k) : k).join(', ')) : ''}</dd>` : ''}
     </dl></section>
     ${followUp()}
+    ${field()}
     <section class="inc-card"><p class="inc-h">${esc(L('Sources', 'Sources'))}</p><ul class="inc-src">${srcs.map(s => `<li>${s.url ? `<a href="${esc(s.url)}" rel="noopener noreferrer" target="_blank">${esc(s.name || s.site || s.url)}</a>` : esc(s.name || '—')}${s.title && s.title !== title ? ` <span class="hint" title="${esc(s.title)}">· ${esc(window.AngorLoc ? AngorLoc(s.title, lang) : s.title)}</span>` : ''}</li>`).join('')}</ul></section>
     <div class="inc-actions"><a class="tb-btn primary" href="${esc(mapUrl)}">${esc(L('Ouvrir sur la carte', 'Open on the map'))}</a>
       ${e.country ? `<a class="tb-btn" href="report.html#${encodeURIComponent(e.country)}">${esc(L('Rapport pays (PDF)', 'Country report (PDF)'))}</a>` : ''}</div>
     <p class="inc-foot">${esc(L('Angor Intelligence · outil d\'aide à la décision : informations non exhaustives, à vérifier.', 'Angor Intelligence · decision-support tool: information not exhaustive, to be checked.'))}</p>`;
+  bindField();
   const box = $('#inc-map');
   if (box && window.L) {
     const m = window.L.map(box, { scrollWheelZoom: false, attributionControl: true }).setView([e.lat, e.lon], r ? (r <= 5 ? 14 : r <= 20 ? 11 : 8) : 5);

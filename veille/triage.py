@@ -245,6 +245,9 @@ def alertable(e):
     tags = e.get("tags") or []
     if (e.get("verified") or {}).get("status") in ("verified", "corrected"):
         return True
+    terrain = e.get("terrain") or {}   # v0.228 : réponse d'un prestataire sur place (veille/terrain.py)
+    if bool(terrain.get("oui")) != bool(terrain.get("non")):
+        return bool(terrain.get("oui"))
     if e.get("said") == "rapporte":   # réaction : le fait commenté peut dater de plusieurs jours, jamais une alerte à lui seul
         return False
     if "press" in tags:
