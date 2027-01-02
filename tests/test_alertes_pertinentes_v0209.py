@@ -173,11 +173,11 @@ def test_resume_en_clair():
     b = {"origin": "news", "kind": "prevision", "category": "infrastructure", "label": "Vols annulés", "label_en": "Flights cancelled at Dhanbad airport", "place": "Dhanbad", "country": "IN", "precision": "city",
          "lat": 23.8, "lon": 86.43, "at": "2026-12-26T09:00:00Z"}
     r = {"hits": [hit("A", a), hit("B", b)], "stage": "now", "effect": "demande", "impacts": [{"desk": "TRAV", "uplift": 60}], "name": "Crise à l'étranger"}
-    en = phrases.prealert(r, "en", "Crisis abroad", C.PARIS)
-    assert en == ("A terrorist attack was reported in Ranchi (India) on 26/12 at 09:40 (1), while flight cancellations were announced in Dhanbad (India) on 26/12 at 10:00, 123 km away (2). "
-                  "Together, these facts trigger an alert “Crisis abroad”: up to +60% calls expected for TRAV.")
-    fr = phrases.prealert(r, "fr", "Crise à l'étranger", C.PARIS)
-    assert fr.startswith("On signale une attaque terroriste à Ranchi (Inde) le 26/12 à 09:40 (1), tandis qu'on annonce des annulations de vols à Dhanbad (Inde)") and "à 123 km (2)" in fr
+    r["code"] = "ETRANGER"
+    en = phrases.prealert(r, "en", "Crisis abroad", C.PARIS, zone="Ranchi (India)")
+    assert en == "A “Crisis abroad” situation is ongoing in the Ranchi (India) area. It is due to the convergence of two clues: terrorist attack and one news article (flight cancellations)."
+    fr = phrases.prealert({**r, "stage": "pre"}, "fr", "Crise à l'étranger", C.PARIS, zone="Ranchi (Inde)")
+    assert fr == "Une pré-alerte « Crise à l'étranger » est en cours pour la zone Ranchi (Inde). Cela est dû à la convergence de deux indices : attaque terroriste et un article de presse (annulations de vols)."
     assert phrases.where({"place": "Le Caire", "country": "EG", "precision": "city"}, "fr") == " au Caire (Égypte)"
     assert phrases.where({"country": "IN", "precision": "country"}, "en") == " in India (exact place not given)"
     assert phrases.prealert({"hits": []}, "fr", "x") == ""
@@ -186,7 +186,7 @@ def test_resume_en_clair():
 def test_resume_juste_sous_la_situation_en_cours():
     src = (Path(C.__file__)).read_text(encoding="utf-8")
     body = src[src.index("def prealert_html"):]
-    assert body.index("_lead(T, r, org)") < body.index("{escape(told)}") < body.index('<h1 style="{M.H1}')
+    assert body.index("_lead(T, r, org)") < body.index("{escape(first)}") < body.index("{escape(impact)}") < body.index("sections(org, r, lang)")
     page = (C.ROOT / "docs" / "prealerte.js").read_text(encoding="utf-8")
     assert page.index("Situation en cours") < page.index("pr-brief") < page.index("<h1>${esc(p && p.name")
 
@@ -217,7 +217,7 @@ def test_inde_attaque_et_evacuation_a_1560_km():
     assert etranger([DHANBAD], [art("k", "Flights cancelled at Srinagar airport", "Srinagar", lat=34.08, lon=74.8, precision="city")])["level"] != "alert"
     assert etranger([DHANBAD], [art("k", "Flights cancelled at Indian airports")])["level"] != "alert"         # lieu inconnu dans un grand pays
     ok = etranger([DHANBAD], [art("k", "Flights cancelled at Ranchi airport", "Ranchi", lat=23.35, lon=85.33, precision="city")])
-    assert ok["level"] == "alert" and "123 km away" in C.brief({**C.focus(ok), "name": ok["name"], "stage": "now"}, "en")
+    assert ok["level"] == "alert" and "It is due to the convergence of two clues" in C.brief({**C.focus(ok), "name": ok["name"], "stage": "now"}, "en")
     assert etranger([DHANBAD], [art("k", "Village evacuation after flood near Ranchi", "Ranchi", lat=23.35, lon=85.33, precision="city")])["level"] != "alert"   # ni aéroport ni rapatriement
 
 
@@ -259,7 +259,7 @@ def test_prealertes_deja_envoyees_relues(monkeypatch):
     rows = [sig("loin", dict(b)), sig("pres", near), sig("flou", {**b, "place": ""}), sig("agenda", {**b, "origin": "calendar", "place": ""})]
     assert C.revise(DB(), {"id": "o", "name": "C", "_patterns": [{"code": "ETRANGER", "name": "Crise à l'étranger (voyageurs)"}]}, rows, NOW, print) == 2
     assert got["loin"]["status"] == "ignored" and got["loin"]["evidence"]["withdrawn"]["km"] == 1558 and got["flou"]["evidence"]["withdrawn"]["km"] is None
-    assert "status" not in got["pres"] and "status" not in got["agenda"] and "Dhanbad" in got["pres"]["evidence"]["brief"]["en"]
+    assert "status" not in got["pres"] and "status" not in got["agenda"] and "due to" in got["pres"]["evidence"]["brief"]["en"]
     assert C.revise(DB(), {"id": "o", "name": "C"}, rows, NOW, print) == 0                      # une seule fois
     assert len(C._small()) > 80 and "IN" not in C._small() and "LB" in C._small()
 

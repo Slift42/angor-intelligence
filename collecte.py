@@ -389,6 +389,7 @@ def main():
     risk_history.update(store, country_risk, now, log)   # instantanés datés (carte des risques, n° 90)
     watched = sites + corridors
     alerts = site_alerts(events, watched, settings.get("site_alert_min_severity", 2))
+    alertes_officielles.corroborer(store["state"], all_events, now, log)   # v0.233 : alertes israéliennes, seulement si une autre source confirme
     avis_journal.relever(country_risk, store["state"], now, log)   # v0.231 : changements de niveau, datés à la minute
     avis_gaps = avis_journal.ecarts(country_risk, store["state"], now, log)
     pulse_idx = pulse.compute(all_events, country_risk, store, now)

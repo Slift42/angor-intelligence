@@ -31,4 +31,4 @@ Organisation :
                    contrôle par IA, PDF, Word, envoi par e-mail
 """
 
-__version__ = "0.232"
+__version__ = "0.233"

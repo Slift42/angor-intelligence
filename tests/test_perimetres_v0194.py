@@ -34,7 +34,7 @@ def test_situation_en_cours_ou_prealerte():
     r, z = run([warn("FR", 48.8, 2.3), dmg("FR", 48.8, 2.3)], (VENT, fort))
     body = C.signal_body("o", z[0])
     assert z[0]["stage"] == body["evidence"]["stage"] == "now" and body["title"].startswith("Situation en cours : Tempête · France")
-    for lang, kind, head in (("fr", "Situation en cours - ", "elle a déjà commencé"), ("en", "Ongoing situation - ", "it has already started")):
+    for lang, kind, head in (("fr", "Situation en cours - ", "est en cours pour la zone"), ("en", "Ongoing situation - ", "situation is ongoing in the")):
         subject, text, html = C.email_content({"name": "O"}, C.focus(z[0]), "l", None, lang=lang)
         assert subject.startswith(kind) and head in text and kind[:-3] in html
 

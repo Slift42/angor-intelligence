@@ -200,7 +200,7 @@ def signal_body(org_id, r):
 # Les textes fixes sont traduits ici ; noms de faisceaux et libellés d'indicateurs par le dictionnaire des pages
 # (tools/i18n_en.json, le même que le site) ; titres d'articles, noms de plateaux et de leviers : tels quels (données).
 TXT = {
-    "fr": {"pre": "⚠️ Pré-alerte · {org}", "now": "🔴 Situation en cours · {org} : elle a déjà commencé, l'effet sur les plateaux peut suivre", "capa": " (baisse de nos moyens)",
+    "fr": {"pre": "⚠️ Pré-alerte · {org}", "now": "🔴 Situation en cours · {org}", "capa": " (baisse de nos moyens)",
            "from": "À partir du {d:%d/%m à %H:%M} (heure de Paris) · indices {s:g} / {t:g}", "clues": "Indices :",
            "why": "Pourquoi :", "impact": "Impact estimé :", "gap": ", manque ≈ {g} appels / 30 min", "covered": ", couvert",
            "imp": "• {desk} {sign}{up} % : {what} ≈ {peak} pour {cap}{gap}{lev}", "demand": "demande", "peak": "pic",
@@ -215,26 +215,27 @@ TXT = {
            "verdicts": {"acted": "Utile – actions engagées en conséquence", "known": "Déjà connu – actions déjà engagées",   # v0.155
                         "irrelevant": "Non pertinent – à prendre en compte pour les prochaines pré-alertes"}, "general": "liste générale",
            # v0.167 : pré-alerte en trois temps (demande de Stef du 21/12) – observé → anticipé → impacts estimés
-           "obs_h": "1. Ce qui est observé", "obs_lead": "Score : {s} points. La pré-alerte se déclenche à partir de {t} points (un seuil, pas une note sur {t}).",
-           "hit": "• {label} : +{w} points", "facts": "   {n} {what}, {when}{where}. {src}{sev}.", "more": "   et {n} autre(s) : voir toutes les preuves",
+           "obs_h": "1. Ce qui est observé", "obs_lead": "Score : {s} points. La pré-alerte se déclenche à partir de {t} points.",
+           "hit": "• {label} : +{w} points", "facts": "   {n} {what}, {when}{where}{sev}.", "src": "   Sources : ",
+           "hit_s": "Impact attendu : {x}, du {a:%d/%m %H:%M} au {b:%d/%m %H:%M}.", "one_d": "{s}{u} % d'appels pour {d}", "one_c": "{s}{u} % de moyens pour {d}",
            "what": {"event": ("incident relevé", "incidents relevés"), "news": ("article", "articles"), "calendar": ("échéance", "échéances"),
                     "signal": ("signal saisi par vos équipes", "signaux saisis par vos équipes"), "kpi": ("hausse mesurée sur vos appels", "hausses mesurées sur vos appels"), "chain": ("chaîne de risque", "chaînes de risque"), "officiel": ("annonce officielle", "annonces officielles"), "ciel": ("fermeture d’espace aérien", "fermetures d’espace aérien"), "avis": ("avis durci", "avis durcis")},
-           "w1": "le {a}", "w2": "du {a} au {b}", "at": " ({p})", "srcs": "Source : {s}", "srcn": "Sources : {s}", "sevmax": " · gravité maximale : {v}",
+           "w1": "le {a}", "w2": "du {a} au {b}", "at": " ({p})", "sevmax": " · gravité {v}",
            "sevs": ("faible", "modérée", "élevée", "critique"), "fmt": "%d/%m à %H:%M", "why_c": "catégorie « {c} »", "why_w": "mot « {w} »", "kept": "Retenu pour : {x}.", "rating": "cotation {a}",
            "proof": "Voir les preuves et la carte interactive", "proof_t": "Preuves, sources et carte interactive : {url}",
            "pts": "Points les plus touchés :",
-           "ant_h": "2. Ce qui est anticipé", "risk": "Risque : {name}",
-           "eff_d": "Effet attendu : hausse des appels sur les plateaux concernés", "eff_c": "Effet attendu : baisse de nos moyens (la demande reste habituelle)",
-           "intens": "Intensité : {lvl} (score {s}, soit {x} fois le seuil de déclenchement)", "lvl": {"strong": "forte", "marked": "marquée", "watch": "à surveiller"}, "lvl_s": {"strong": "fort", "marked": "marqué", "watch": "à surveiller"},
+           "ant_h": "2. Ce qui est anticipé",
+           "eff_c": "Effet attendu : baisse de nos moyens (la demande reste habituelle)",
+           "intens": "Intensité : {lvl} ({x} fois le seuil de déclenchement)", "lvl": {"strong": "forte", "marked": "marquée", "watch": "à surveiller"}, "lvl_s": {"strong": "fort", "marked": "marqué", "watch": "à surveiller"},
            "period": "Période : du {a:%d/%m %H:%M} au {b:%d/%m %H:%M} (heure de Paris)", "zone": "Zone : {z}", "nozone": "Zone : non localisée (indices nationaux ou d'agenda)",
            "record": "Bilan de ce scénario sur 90 jours : événement constaté dans la zone pour {ok} pré-alerte(s) sur {n} vérifiées.",
-           "others": "Autres zones au-dessus du seuil : {z}", "sector": " · secteur de {c}",
+           "others": "Autres zones au-dessus du seuil : {z}",
            "imp_h": "3. Les impacts potentiels estimés",
            "imp_noref": "• {desk} : {sign}{up} % {what} attendus (volume de référence non renseigné)", "calls": "d'appels", "means": "de moyens",
            "basis": {"param": "hypothèse du scénario, pas une mesure", "learned": "appris de vos retours", "chain": "chaîne de risque"},
            "noimp": "Aucun plateau rattaché à ce scénario : à paramétrer dans les Réglages.",
            "open": "Ouvrir dans Angor", "method": "Comprendre la méthode", "open_t": "Dans Angor : {url}", "method_t": "Méthode : {url}"},
-    "en": {"pre": "⚠️ Pre-alert · {org}", "now": "🔴 Ongoing situation · {org}: it has already started, the effect on desks may follow", "capa": " (drop in our capacity)",
+    "en": {"pre": "⚠️ Pre-alert · {org}", "now": "🔴 Ongoing situation · {org}", "capa": " (drop in our capacity)",
            "from": "From {d:%d/%m at %H:%M} (Paris time) · clues {s:g} / {t:g}", "clues": "Clues:",
            "why": "Why:", "impact": "Estimated impact:", "gap": ", shortfall ≈ {g} calls / 30 min", "covered": ", covered",
            "imp": "• {desk} {sign}{up} %: {what} ≈ {peak} for {cap}{gap}{lev}", "demand": "demand", "peak": "peak",
@@ -248,20 +249,21 @@ TXT = {
            "legal": "Decision-support tool – information not exhaustive, to be checked.",
            "verdicts": {"acted": "Useful – Actions have been taken accordingly", "known": "Already known – Actions were already taken",
                         "irrelevant": "Not relevant – Take into consideration for the next forecast alert"}, "general": "general list",
-           "obs_h": "1. What we observe", "obs_lead": "Score: {s} points. The pre-alert triggers from {t} points (a threshold, not a mark out of {t}).",
-           "hit": "• {label}: +{w} points", "facts": "   {n} {what}, {when}{where}. {src}{sev}.", "more": "   and {n} more: see all the evidence",
+           "obs_h": "1. What we observe", "obs_lead": "Score: {s} points. The pre-alert triggers from {t} points.",
+           "hit": "• {label}: +{w} points", "facts": "   {n} {what}, {when}{where}{sev}.", "src": "   Sources: ",
+           "hit_s": "Expected impact: {x}, from {a:%d/%m %H:%M} to {b:%d/%m %H:%M}.", "one_d": "{s}{u}% calls for {d}", "one_c": "{s}{u}% capacity for {d}",
            "what": {"event": ("recorded incident", "recorded incidents"), "news": ("article", "articles"), "calendar": ("calendar date", "calendar dates"),
                     "signal": ("signal entered by your teams", "signals entered by your teams"), "kpi": ("measured rise in your calls", "measured rises in your calls"), "chain": ("risk chain", "risk chains"), "officiel": ("official announcement", "official announcements"), "ciel": ("airspace closure", "airspace closures"), "avis": ("advisory tightened", "advisories tightened")},
-           "w1": "on {a}", "w2": "from {a} to {b}", "at": " ({p})", "srcs": "Source: {s}", "srcn": "Sources: {s}", "sevmax": " · highest severity: {v}",
+           "w1": "on {a}", "w2": "from {a} to {b}", "at": " ({p})", "sevmax": " · {v} severity",
            "sevs": ("low", "moderate", "high", "critical"), "fmt": "%d/%m at %H:%M", "why_c": "category “{c}”", "why_w": "word “{w}”", "kept": "Selected for: {x}.", "rating": "rating {a}",
            "proof": "See the evidence and the interactive map", "proof_t": "Evidence, sources and interactive map: {url}",
            "pts": "Most affected points:",
-           "ant_h": "2. What we anticipate", "risk": "Risk: {name}",
-           "eff_d": "Expected effect: more calls on the desks concerned", "eff_c": "Expected effect: drop in our capacity (demand stays normal)",
-           "intens": "Intensity: {lvl} (score {s}, {x} times the trigger threshold)", "lvl": {"strong": "strong", "marked": "marked", "watch": "to watch"}, "lvl_s": {"strong": "strong", "marked": "marked", "watch": "watch"},
+           "ant_h": "2. What we anticipate",
+           "eff_c": "Expected effect: drop in our capacity (demand stays normal)",
+           "intens": "Intensity: {lvl} ({x} times the trigger threshold)", "lvl": {"strong": "strong", "marked": "marked", "watch": "to watch"}, "lvl_s": {"strong": "strong", "marked": "marked", "watch": "watch"},
            "period": "Period: {a:%d/%m %H:%M} to {b:%d/%m %H:%M} (Paris time)", "zone": "Area: {z}", "nozone": "Area: not located (national or calendar clues)",
            "record": "Track record of this scenario over 90 days: event observed in the area for {ok} of {n} verified pre-alerts.",
-           "others": "Other areas above the threshold: {z}", "sector": " · around {c}",
+           "others": "Other areas above the threshold: {z}",
            "imp_h": "3. Estimated potential impact",
            "imp_noref": "• {desk}: {sign}{up} % {what} expected (reference volume not set)", "calls": "calls", "means": "capacity",
            "basis": {"param": "scenario assumption, not a measurement", "learned": "learned from your feedback", "chain": "risk chain"},
@@ -348,6 +350,7 @@ def _zone(r, lang):
 class Line(str):
     """Ligne d'e-mail avec un lien vers la source et une info-bulle (HTML) ; le texte seul suffit partout ailleurs."""
     url = tip = None
+    links = ()    # v0.233 : [(nom du média, adresse, info-bulle)] : liens courts « Sources : Franceinfo · La Dépêche »
 
     @classmethod
     def of(cls, text, url=None, tip=None):
@@ -356,12 +359,12 @@ class Line(str):
         return out
 
 
-MAX_PROOFS = 3
+MAX_PROOFS = 5
 
 
 def evidence_lines(h, T, lang):
-    """v0.180 (demande de Stef du 22/12) : ce que l'indicateur a réellement trouvé. Une ligne de synthèse (combien, quand, où,
-    qui le dit, gravité), puis les faits datés, chacun avec le lien de sa source ; l'extrait et le motif sont en info-bulle."""
+    """Ce que l'indicateur a réellement trouvé : une ligne de synthèse (combien, quand, où, gravité), puis « Sources : », un lien court
+    par média (v0.233, demande de Stef du 02/01) ; date, titre, extrait et motif sont en info-bulle et sur la page de preuves."""
     items = h.get("items") or []
     if not items:
         return []
@@ -371,22 +374,23 @@ def evidence_lines(h, T, lang):
     a, b = (day(dated[0]), day(dated[-1])) if dated else ("?", "?")
     kind = T["what"].get(items[0].get("origin") or "event", T["what"]["event"])
     names = lambda x: x.get("outlets") or [x.get("source") or "Angor"]  # noqa: E731
-    src = list(dict.fromkeys(n for x in items for n in names(x)))
     places = list(dict.fromkeys(str(x.get("place") or "").split(",")[0].strip() for x in items if x.get("place")))
     sev = max((x.get("severity") or 0 for x in items if x.get("origin") == "event"), default=0)
     out = [T["facts"].format(n=total, what=kind[total > 1], when=T["w1"].format(a=a) if a == b else T["w2"].format(a=a, b=b),
                              where=T["at"].format(p=", ".join(places[:3]) + (" …" if len(places) > 3 else "")) if places else "",
-                             src=T["srcn" if len(src) > 1 else "srcs"].format(s=", ".join(src[:4]) + (" …" if len(src) > 4 else "")),
                              sev=T["sevmax"].format(v=T["sevs"][min(sev, 4) - 1]) if sev else "")]
+    links, seen = [], {}
     for x in items[:MAX_PROOFS]:
         cat = (model.CATEGORIES.get(x.get("category")) or {}).get(lang)
         why = ", ".join(([T["why_c"].format(c=cat)] if cat else []) + ([T["why_w"].format(w=x["word"])] if x.get("word") else []))
-        tip = " ".join(p for p in (str((x.get("summary_en") if lang == "en" else None) or x.get("summary") or "").strip(), T["kept"].format(x=why) if why else "") if p)
-        rate = f", {T['rating'].format(a=x['admiralty'])}" if x.get("admiralty") else ""
-        out.append(Line.of(f"   – {day(x)} · {' '.join(str((x.get('label_en') if lang == 'en' else None) or x.get('label') or '').split())[:130]} ({', '.join(names(x)[:2])}{rate})", x.get("url"), tip))
-    if total > MAX_PROOFS:
-        out.append(T["more"].format(n=total - MAX_PROOFS))
-    return out
+        title = " ".join(str((x.get("label_en") if lang == "en" else None) or x.get("label") or "").split())[:130]
+        tip = " ".join(p for p in (f"{day(x)} · {title}.", str((x.get("summary_en") if lang == "en" else None) or x.get("summary") or "").strip(), T["kept"].format(x=why) if why else "") if p)
+        name = names(x)[0]
+        seen[name] = seen.get(name, 0) + 1
+        links.append((name if seen[name] == 1 else f"{name} ({seen[name]})", x.get("url"), tip))
+    line = Line.of(T["src"] + " · ".join(n for n, _u, _t in links) + (f" · +{total - len(links)}" if total > len(links) else ""))
+    line.links, line.more, line.head = links, total - len(links), T["src"]
+    return out + [line]
 
 
 def proof_url(r, lang="fr"):
@@ -394,6 +398,34 @@ def proof_url(r, lang="fr"):
     if not r.get("signal_id"):
         return f"{SITE}/coordination.html#antic"
     return f"{SITE}/prealerte.html?s={quote(str(r['signal_id']))}" + ("&lang=en" if lang == "en" else "")
+
+
+def period(r):
+    a = datetime.fromisoformat(r["from"].replace("Z", "+00:00")).astimezone(PARIS)
+    b = datetime.fromisoformat(str(r.get("until") or r["from"]).replace("Z", "+00:00")).astimezone(PARIS)
+    return a, b if b > a else a + timedelta(hours=r.get("window_h") or 48)
+
+
+def impact_line(r, lang):
+    """v0.233 : deuxième ligne de l'alerte, « Impact attendu : +80 % d'appels pour Habitation, du 03/01 04:00 au 06/01 04:00. »"""
+    T, tr, capa = TXT[lang], (to_en if lang == "en" else (lambda x: x)), r["effect"] == "capacite"
+    top = sorted((i for i in r.get("impacts") or [] if i.get("uplift")), key=lambda i: -abs(i["uplift"]))[:3]
+    if not top:
+        return ""
+    a, b = period(r)
+    return T["hit_s"].format(x=", ".join(T["one_c" if capa else "one_d"].format(s="−" if capa else "+", u=round(abs(i["uplift"])), d=tr(i.get("desk_name") or i.get("desk") or "?")) for i in top), a=a, b=b)
+
+
+def zone_name(r, lang):
+    """v0.233 : la zone en deux mots. Régions françaises touchées, sinon ville la plus proche, sinon pays : « Corse (France) », « Srinagar (Inde) »."""
+    country = _zone({"countries": [r["area"]] if r.get("area") else (r.get("countries") or [])[:3]}, lang)
+    if r.get("area") in (None, "FR") and "FR" in (r.get("countries") or []):
+        fr_region(48.85, 2.35)   # charge la table des régions
+        names = {x["id"]: x["name"] for x in (_FRANCE or {}).get("regions") or []}
+        regs = [names[x] for x in r.get("fr") or [] if x in names]
+        if 0 < len(regs) <= 3:
+            return ", ".join(regs) + f" ({_zone({'countries': ['FR']}, lang)})"
+    return f"{r['sector']} ({country})" if r.get("sector") and country and r["sector"] != country else country
 
 
 def sections(org, r, lang="fr"):
@@ -410,14 +442,11 @@ def sections(org, r, lang="fr"):
     why = (r.get("chain") or {}).get("why") or []
     if why:   # faisceau composé : critère par critère, aux points les plus touchés (lieux publics, jamais de personne)
         obs += [T["pts"]] + [f"• {w}" for w in why[:3]]
-    a = datetime.fromisoformat(r["from"].replace("Z", "+00:00")).astimezone(PARIS)
-    b = datetime.fromisoformat(str(r.get("until") or r["from"]).replace("Z", "+00:00")).astimezone(PARIS)
-    if b <= a:
-        b = a + timedelta(hours=r.get("window_h") or 48)
+    a, b = period(r)
     z = _zone(r, lang)
-    ant = [T["risk"].format(name=tr(r["name"])), T["eff_c"] if capa else T["eff_d"],
-           T["intens"].format(lvl=T["lvl"][_intensity(r)], s=num(r["score"]), x=num(round((r["score"] or 0) / (r["threshold"] or 1), 1))),
-           T["period"].format(a=a, b=b), T["zone"].format(z=z + (T["sector"].format(c=r["sector"]) if r.get("sector") else "")) if z else T["nozone"]]
+    ant = [*([T["eff_c"]] if capa else []),
+           T["intens"].format(lvl=T["lvl"][_intensity(r)], x=num(round((r["score"] or 0) / (r["threshold"] or 1), 1))),
+           T["period"].format(a=a, b=b), T["zone"].format(z=zone_name(r, lang)) if z else T["nozone"]]
     if r.get("record"):   # v0.198 : ce que valent les pré-alertes passées de ce scénario
         ant.append(T["record"].format(**r["record"]))
     if r.get("others"):
@@ -441,9 +470,9 @@ def message(org, r, lang="fr", links=True):
     """Texte de la pré-alerte (e-mail, Telegram) : court, sans donnée personnelle ; v0.167 : observé → anticipé →
     impacts estimés, puis les liens vers Angor et vers la méthode."""
     T, tr = TXT[lang], (to_en if lang == "en" else (lambda x: x))
-    lines = [x for x in (_lead(T, r, org), brief(r, lang), tr(r["name"]) + (T["capa"] if r["effect"] == "capacite" else "")) if x]
+    lines = [x for x in (_lead(T, r, org), brief(r, lang) or tr(r["name"]), impact_line(r, lang)) if x]
     for title, body in sections(org, r, lang):
-        lines += ["", title] + [f"{x}\n     {x.url}" if links and getattr(x, "url", None) else str(x) for x in body]
+        lines += ["", title] + [x if not (links and getattr(x, "links", ())) else "\n".join([x.head] + [f"     {n}{' :' if lang == 'fr' else ':'} {u}" if u else f"     {n}" for n, u, _ in x.links]) for x in body]
     lines += ["", T["proof_t"].format(url=proof_url(r, lang)), T["open_t"].format(url=f"{SITE}/coordination.html#antic"), T["method_t"].format(url=method_url(lang))]
     return "\n".join(lines)
 
@@ -637,9 +666,9 @@ def test_message(org, list_name, lang="fr"):
 
 def _headline(r, lang):
     """Description de l'objet d'une pré-alerte : la zone, puis le fait principal (dans la langue de l'e-mail, sinon omis)."""
-    area = _area(r, lang) or _zone(r, lang)
+    area = zone_name(r, lang)   # v0.233 : même zone que dans la phrase type
     fact = next((x.get("label_en") if lang == "en" else x.get("label") for h in r["hits"] for x in h.get("items") or [] if x.get("origin") in ("event", "news")), None)
-    fact = " ".join(str(fact or "").split())
+    fact = " ".join(str(fact or "").split()).split(" – ")[0]
     return (" : " if lang == "fr" else ": ").join(x for x in (area, fact) if x)
 
 
@@ -655,8 +684,8 @@ def email_content_full(org, r, list_name, token, test=False, lang="fr", with_map
     T = TXT["en" if lang == "en" else "fr"]
     lang = "en" if lang == "en" else "fr"
     main = test_message(org, list_name, lang) if test else message(org, r, lang)
-    from . import mail_style as M
-    subject = T["t_subject"] if test else M.subject("now" if r.get("stage") == "now" else "pre", to_en(r["name"]) if lang == "en" else r["name"], T["lvl_s"][_intensity(r)], _headline(r, lang), lang)
+    from . import mail_style as M, phrases
+    subject = T["t_subject"] if test else M.subject("now" if r.get("stage") == "now" else "pre", phrases.type_of(r, lang, to_en(r["name"]) if lang == "en" else r["name"]), T["lvl_s"][_intensity(r)], _headline(r, lang), lang)
     # v0.153 : charte ; v0.155 : bloc de retour commun (réponses, note 1-10, commentaire)
     fb_text, fb_html = M.feedback(token, lang, T["verdicts"], SITE, list_name) if token else ("", "")
     text = main + ("\n\n" + fb_text if fb_text else "") + "\n\n" + T["legal"]
@@ -682,7 +711,7 @@ def brief(r, lang):
     """v0.209 : résumé en clair, juste sous « Pré-alerte » ou « Situation en cours » (veille/phrases.py)."""
     from . import phrases
     try:
-        return phrases.prealert(r, lang, to_en(r["name"]) if lang == "en" else r["name"], PARIS)
+        return phrases.prealert(r, lang, to_en(r["name"]) if lang == "en" else r["name"], PARIS, zone=zone_name(r, lang))
     except Exception:   # un résumé raté ne retient jamais une alerte
         return ""
 
@@ -698,16 +727,20 @@ def prealert_html(org, r, lang="fr", with_map=False):
     T, tr = TXT[lang], (to_en if lang == "en" else (lambda x: x))
     cols = ("#2F5D62", "#C8452C", "#14171C")   # observé (sarcelle), anticipé (vermillon), impacts (encre)
     told = brief(r, lang)
+    first, _, rest = (told or tr(r["name"])).partition(" Cela est dû " if lang == "fr" else " It is due ")
+    impact = impact_line(r, lang)
     out = [f'<p style="{M.SMALL};margin:0 0 6px">{escape(_lead(T, r, org))}</p>',
-           f'<p style="font-size:16px;line-height:1.5;color:{M.INK};margin:0 0 14px">{escape(told)}</p>' if told else "",
-           f'<h1 style="{M.H1};margin:0 0 14px">{escape(tr(r["name"]) + (T["capa"] if r["effect"] == "capacite" else ""))}</h1>']
+           f'<h1 style="{M.H1};font-size:21px;line-height:1.35;margin:0 0 8px">{escape(first)}</h1>',
+           f'<p style="font-size:16px;line-height:1.5;color:{M.INK};margin:0 0 8px">{escape(("Cela est dû " if lang == "fr" else "It is due ") + rest)}</p>' if rest else "",
+           f'<p style="font-size:16px;line-height:1.5;color:{M.INK};margin:0 0 16px"><b>{escape(impact)}</b></p>' if impact else ""]
     for k, (title, body) in enumerate(sections(org, r, lang)):
         def cell(ln):
-            txt, tip = escape(ln.strip()), f' title="{escape(ln.tip)}"' if getattr(ln, "tip", None) else ""
-            if getattr(ln, "url", None):
-                txt = f'<a href="{escape(ln.url)}"{tip} style="color:{M.INK};text-decoration:underline">{txt}</a>'
+            txt = escape(ln.strip())
+            if getattr(ln, "links", ()):
+                txt = escape(ln.head.strip()) + " " + " · ".join(f'<a href="{escape(u)}" title="{escape(tip)}" style="color:{M.INK};text-decoration:underline">{escape(n)}</a>' if u else f'<span title="{escape(tip)}">{escape(n)}</span>'
+                                                                 for n, u, tip in ln.links) + (f' · <a href="{escape(proof_url(r, lang))}" style="color:{M.INK}">+{ln.more}</a>' if ln.more > 0 else "")
             style = "color:#6B6558;font-size:13px;padding-left:14px" if ln.startswith("   ") else ""
-            return f'<div style="margin:3px 0;{style}"{tip}>{txt}</div>'
+            return f'<div style="margin:3px 0;{style}">{txt}</div>'
         rows = "".join(cell(ln) for ln in body)
         figure = M.minimap_html(lang, proof_url(r, lang)).replace(escape(M.DETAIL[lang][2]), escape(ZONE_ALT[lang])) if with_map and k == 1 else ""
         out.append(f'<div style="border:1px solid {M.LINE};border-left:4px solid {cols[k]};border-radius:8px;padding:12px 14px;margin:0 0 10px;background:#fff">'
@@ -898,6 +931,7 @@ def _small():
 ENGINE_JS = ROOT / "docs" / "coordination-anticipation.js"
 FAR_KM = 200
 REVISE_MAX = 60
+RULES = "0.233"   # règles de distance et phrase type : une pré-alerte ouverte écrite avant est relue une fois
 
 
 def too_far(ev, gaz=None, small=()):
@@ -905,7 +939,10 @@ def too_far(ev, gaz=None, small=()):
     Même règle que le moteur ; un article sans position est situé d'après le lieu qu'il cite."""
     from . import phrases
     hits = [h for h in ev.get("indicators") or [] if h.get("items")]
-    if len(hits) < 2 or ev.get("effect") == "capacite" or ev.get("chain") or ev.get("pattern") in ("TEMPETE", "CRUE", "FROID", "CHALEUR", "GREVE"):
+    if len(hits) < 2 or ev.get("effect") == "capacite" or ev.get("chain"):
+        return None
+    lands = {x.get("country") for h in hits for x in h["items"] if x.get("country")}
+    if ev.get("pattern") in ("TEMPETE", "CRUE", "FROID", "CHALEUR", "GREVE") and len(lands) < 2:   # v0.233 : une même intempérie dans un seul pays
         return None
     for h in hits:
         for x in h["items"]:
@@ -927,7 +964,7 @@ def revise(db, org, signals, now, log):
     les indices sont trop éloignés passe à « ignoré » avec le motif (evidence.withdrawn), visible sur sa page de preuves : elle ne
     bloque plus une vraie pré-alerte dans le même pays. Aucun e-mail : le nombre de corrections noierait les vraies alertes."""
     todo = [s for s in signals if str(s.get("source") or "").startswith("Anticipation") and s.get("status") in ("new", "watch") and s.get("id")
-            and (s.get("evidence") or {}).get("indicators") and not (s.get("evidence") or {}).get("revised")][:REVISE_MAX]
+            and (s.get("evidence") or {}).get("indicators") and (s.get("evidence") or {}).get("revised") != RULES][:REVISE_MAX]
     if not todo:
         return 0
     from .press import gazetteer
@@ -941,8 +978,12 @@ def revise(db, org, signals, now, log):
     for s in todo:
         ev = json.loads(json.dumps(s["evidence"]))
         far = too_far(ev, gaz, small)
-        r = {"hits": ev["indicators"], "name": names.get(ev.get("pattern")) or s.get("title") or "", "effect": ev.get("effect"), "stage": ev.get("stage"), "impacts": ev.get("impacts") or []}
-        ev.update(revised="0.209", brief=ev.get("brief") or {k: brief(r, k) for k in ("fr", "en")})
+        r = {"hits": ev["indicators"], "name": names.get(ev.get("pattern")) or s.get("title") or "", "effect": ev.get("effect"), "stage": ev.get("stage"), "impacts": ev.get("impacts") or [], "code": ev.get("pattern"),
+             "countries": ev.get("countries") or []}
+        z = (ev.get("zones") or [None])[0]
+        if z:
+            r.update(area=z.get("country"), fr=z.get("fr") or [], sector=_sector({**z, "local": True}))
+        ev.update(revised=RULES, brief={k: brief(r, k) for k in ("fr", "en")})
         body = {"evidence": ev}
         if far:
             ev["withdrawn"] = {**far, "at": _iso(now)}

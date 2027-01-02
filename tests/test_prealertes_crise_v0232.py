@@ -66,9 +66,9 @@ def test_le_message_dit_les_indices_officiels():
     r = run(EVENTS, OFF, AVIS)["DEMO_EVAC"]
     z = next(x for x in coordination.fresh(r) if "KW" in x["countries"])
     fr, en = (coordination.message({"id": "x", "name": "Test"}, coordination.focus(z), k) for k in ("fr", "en"))
-    assert "une alerte officielle appelle la population à se protéger (Koweït)" in fr and "un gouvernement (États-Unis) durcit son avis de voyage (Koweït)" in fr
+    assert "est en cours pour la zone Koweït. Cela est dû à la convergence de trois indices :" in fr and "alerte officielle à la population et avis de voyage durci (États-Unis)" in fr
     assert "tension diplomatique" not in fr and "1 annonce officielle" in fr and "1 avis durci" in fr
-    assert "an official alert tells the population to take shelter in Kuwait" in en and "1 official announcement" in en
+    assert "official alert to the population and tightened travel advisory (United States)" in en and "1 official announcement" in en
 
 
 def test_sans_indice_officiel_un_titre_non_lu_ne_suffit_toujours_pas():

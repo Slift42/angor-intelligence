@@ -3730,6 +3730,16 @@
       "_comment": "v0.231 – messages des ministères (Intérieur, Défense, aviation civile) relayés par l'agence ; condamnations, appels et visites jetés. robots.txt : autorisé (02/01/2027). Écartés le même jour : BNA (vérification « humain »), WAM (flux réservés aux inscrits), KUNA, SPA et Petra (pas de flux), alertes israéliennes du Front intérieur (unité de l'armée : choix à faire par Stef)."
     },
     {
+      "id": "alertes_israel",
+      "type": "alertes_officielles",
+      "enabled": true,
+      "name": "Israël – alertes du Front intérieur (publiées seulement si une autre source confirme)",
+      "source": "Front intérieur (Israël)",
+      "license": "Canal Telegram public ; heure, zones et lien seulement",
+      "canal": {"nom": "PikudHaOref_all", "pays": "IL"},
+      "_comment": "v0.233 – décision de Stef du 02/01/2027 : unité de l'armée, donc jamais seule ; il faut la presse nationale ou une autre source à moins de deux heures."
+    },
+    {
       "id": "us_embassy_alerts",
       "type": "embassy_alerts",
       "enabled": true,

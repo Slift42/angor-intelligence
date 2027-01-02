@@ -4,6 +4,25 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.233 – Pré-alertes : une phrase, comprise en cinq secondes
+
+**Utilisateur.**
+- **Phrase type** en tête des pré-alertes et des situations en cours : « Une pré-alerte « Inondation » est en cours pour la zone Corse (France).
+  Cela est dû à la convergence de deux indices : … ». Puis une ligne d'impact : hausse attendue, plateau, période. Les détails suivent.
+- **Sources en liens courts** (« Sources : Franceinfo · La Dépêche ») ; le titre de l'article est en info-bulle et sur la page de preuves.
+  Score sans parenthèse, lignes répétées retirées.
+- **Indices trop éloignés** : la pré-alerte « Algérie, France » du 2 janvier réunissait deux indices à 1 103 km. Le calcul retirait les rayons
+  des deux phénomènes (435 et 600 km). Un seul rayon compte désormais, et 100 km au plus d'un pays à l'autre. Les pré-alertes encore ouvertes
+  sont relues ; les fautives passent dans « Écartés », sans e-mail.
+- **Indices sans rapport** : une évacuation due à une avalanche ou à une crue ne nourrit plus le scénario sécuritaire ; l'état d'urgence d'un
+  gouverneur américain ne vaut plus pour tout le pays.
+- **Israël** : les alertes du Front intérieur (armée) sont lues, mais publiées seulement si la presse nationale ou une autre source rapporte une
+  attaque dans les deux heures. Elles portent alors le nom de la source qui confirme.
+
+**Développeur.** `phrases.prealert`, `TYPES`, `clue` ; `coordination.zone_name`, `impact_line`, `period`, `Line.links`, `RULES` ;
+`coordination-anticipation.js` : `apart`, `BORDER_KM`, `NATURE`, `REGIONAL` ; `alertes_officielles.lire_canal`, `corroborer` (état
+`alertes_attente`). Tests : `tests/test_prealerte_lisible_v0233.py`.
+
 ## v0.232 – Pré-alertes : ne plus rater une crise
 
 **Utilisateur.** Le 2 janvier, pendant les attaques dans le Golfe, le scénario « Crise à l'étranger » restait au calme et « Mise à l'abri ou

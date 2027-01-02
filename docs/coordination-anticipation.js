@@ -290,13 +290,20 @@
   const NEAR_KM = { DEMO_ROUTES: 100, GREVE_EMEUTES: 100, DEMO_COUPURE: 150, DEMO_EVAC: 150, DEPARTS: 150 }, NEAR = 200, EDGE = 100;
   const SMALL = new Set('AD AG AI AL AM AS AW AX BA BB BE BH BI BL BM BN BS BT BZ CH CK CV CW CY DJ DK DM EE FK FM FO GD GG GM GQ GS GU GW HK HM HT IL IM IO JE JM KM KN KW KY LB LC LI LS LU MC MD ME MF MH MK MO MP MS MT MU MV NC NF NL NR NU PF PM PN PR PS PW QA RW SC SG SH SI SM ST SV SX SZ TC TF TL TO TT TV TW VA VC VG VI WF WS XK'.split(' '));
   const NATIONAL = /\b(nationwide|countrywide|across the country|national(?:e|ly)?|dans tout le pays|tout le territoire|state of emergency|etat d'urgence|martial law|loi martiale|coup d'etat|coup attempt|(?:\d+|several|plusieurs) (?:regions?|provinces?|states|oblasts?|departements?))\b/;
+  // v0.233 : l'état d'urgence d'un gouverneur vaut pour son État, pas pour tout le pays (Géorgie et Californie, 28/12 : 4 000 km)
+  const REGIONAL = /\b(governor|gouverneur|gobernador|county|comte de|mayor|maire)\b/;
+  // v0.233 : une évacuation ou un état d'urgence dû à la nature n'est pas une dégradation sécuritaire (avalanche du Cachemire, 02/01)
+  const NATURE = /\b(floods?|flooding|inondations?|crues?|inundacion\w*|storms?|tempetes?|nor'?easter|hurricanes?|ouragans?|cyclones?|typhoons?|typhons?|tornado\w*|avalanches?|snow\w*|neige|blizzards?|wildfires?|feux? de foret|incendies? de foret|earthquakes?|seismes?|landslides?|glissements? de terrain|volcan\w*|eruptions?|heat ?waves?|canicules?)\b/;
   // vigilance et annonce de la même intempérie, dans un pays où travaillent les équipes : deux lectures d'un même risque, pas deux
   // faits éloignés ; on y prévient tôt (décision du 25/12)
   const WEATHER = ['TEMPETE', 'CRUE', 'FROID', 'CHALEUR'];
   const national = (x, p) => x.origin === 'calendar' || x.origin === 'chain' || OFFICIAL.includes(x.origin) || !!x.strike || x.source === 'IODA' || (p || {}).effect === 'capacite'
-    || SMALL.has(x.country) || (WEATHER.includes((p || {}).code) && ((p || {}).home || new Set(['FR'])).has(x.country)) || (!x.place && NATIONAL.test(norm(words(x))));
+    || SMALL.has(x.country) || (WEATHER.includes((p || {}).code) && ((p || {}).home || new Set(['FR'])).has(x.country)) || (!x.place && NATIONAL.test(norm(words(x))) && !REGIONAL.test(norm(words(x))));
   // distance d'un indice à la zone, de bord à bord (0 = dedans) ; une chaîne vaut par son point le plus proche
-  const apart = (z, x) => Math.max(0, Math.min(...(x.pts && x.pts.length ? x.pts : [x]).map(p => km(z, p))) - (x.reach || 0) - (z.reach || 0));
+  /* v0.233 (pré-alerte « Algérie, France » du 02/01, indices à 1 103 km) : soustraire les DEUX rayons collait une vigilance sur 26 wilayas
+     (435 km) à une tempête sur la moitié de la France (600 km). Un seul rayon compte, le plus grand ; d'un pays à l'autre, 100 km au plus. */
+  const BORDER_KM = 100;
+  const apart = (z, x) => { const r = Math.max(x.reach || 0, z.reach || 0); return Math.max(0, Math.min(...(x.pts && x.pts.length ? x.pts : [x]).map(p => km(z, p))) - (z.country && x.country && z.country !== x.country ? Math.min(r, BORDER_KM) : r)); };
   function inZone(z, x, p) {
     if (placeless(x)) return true;
     if (precise(x)) return z.lat != null && apart(z, x) <= (x.reach || z.reach ? Math.min(EDGE, near(p)) : near(p));
@@ -341,6 +348,7 @@
     const pool = (base ? all.filter(x => placeless(x) || base.has(x.country)).map(x => Object.assign({}, x, { scope: 'watch' })) : all)
       // v0.232 : « à l'étranger » veut dire hors des pays des équipes, même si le pays est suivi (une organisation qui suit le Golfe n'y voyait plus de crise)
       .map(x => pattern.code === 'ETRANGER' && !placeless(x) && x.country ? Object.assign({}, x, { scope: home.has(x.country) ? 'watch' : 'abroad' }) : x)
+      .filter(x => pattern.code !== 'DEMO_EVAC' || x.origin !== 'news' || !NATURE.test(norm(words(x))))
       .filter(x => !only || placeless(x) || only.has(x.country))   // v0.194 : zones du scénario
       .filter(x => x.kind === 'fait' ? x.at >= now - 24 * H : x.at <= now + win && x.at >= now - 24 * H);
     const P = Object.assign({}, pattern, { home });   // pour les règles de lieu

@@ -86,7 +86,7 @@ def test_zones_du_moteur_a_l_e_mail():
     assert ph["countries"] == ["PH"] and ph["others"] == [] and ph["score"] == 5
     assert all(x["country"] == "PH" for h in ph["hits"] for x in h["items"])
     txt = C.message({"name": "O"}, C.focus(r), "fr")
-    assert " : +3,6 points" in txt and "1 incident relevé, le 21/12 à 07:00" in txt and "Zone : France" in txt and "Autres zones au-dessus du seuil : Philippines" in txt
+    assert " : +3,6 points" in txt and "1 incident relevé, le 21/12 à 07:00" in txt and "Zone : Provence-Alpes-Côte d'Azur (France)" in txt and "Autres zones au-dessus du seuil : Philippines" in txt
     en = C.message({"name": "O"}, C.focus(r), "en")
     assert ": +3.6 points" in en and "Other areas above the threshold: Philippines" in en
     assert [z["country"] for z in C.signal_body("o", r)["evidence"]["zones"]] == ["FR", "PH"]
@@ -161,4 +161,4 @@ def test_objet_et_titre_nomment_la_zone(monkeypatch):
     z = C.fresh(r)[0]
     assert "Niger, secteur de Niamey" in C.signal_body("o", z)["title"]
     subject = C.email_content({"name": "O"}, C.focus(z), "l", None, lang="en")[0]
-    assert subject == "Ongoing situation - T - Marked level - Niger, around Niamey"   # v0.194 : deux faits, aucune prévision
+    assert subject == "Ongoing situation - T - Marked level - Niamey (Niger)"   # v0.194 : deux faits, aucune prévision
