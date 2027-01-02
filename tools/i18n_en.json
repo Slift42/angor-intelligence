@@ -3310,5 +3310,8 @@
  "date incident": "incident date",
  "date;heure;type;description;ville;pays": "date;time;type;description;city;country",
  "14/12/2026;21:30;Vol;Intrusion dans l'entrepôt, porte forcée;Lille;France": "14/12/2026;21:30;Theft;Break-in at the warehouse, door forced;Lille;France",
- "18/12/2026;;Blocage;Accès au site bloqué par un cortège;Lyon;France": "18/12/2026;;Blockade;Site access blocked by a march;Lyon;France"
+ "18/12/2026;;Blocage;Accès au site bloqué par un cortège;Lyon;France": "18/12/2026;;Blockade;Site access blocked by a march;Lyon;France",
+ "Salle de crise": "Crisis room",
+ "Comparer des pays": "Compare countries",
+ "Comparer des pays, critères de départ et de retour": "Compare countries, departure and return criteria"
 }

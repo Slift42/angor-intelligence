@@ -103,3 +103,12 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before { transition: back
 .facts .fx-toll b { color: var(--brand-red); }
 .facts dd span { font-size: 12px; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
 .toll-chip { color: var(--brand-red); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* ---------- v0.231 : avis officiels qui bougent (docs/avis-journal.js), commun à la carte, à la salle de crise et au comparateur ---------- */
+.aj-list { list-style: none; margin: 0; padding: 0; }
+.aj { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 8px; padding: 9px 2px; border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.4; }
+.aj:first-child { border-top: 0; }
+.aj[data-iso] { cursor: pointer; } .aj .aj-ar { font-size: 11px; line-height: 20px; color: #3C7A57; } .aj.up .aj-ar { color: #B3322A; }
+.aj-t { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; } .aj-m { color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.aj-lv { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 5px; color: #fff; font: 700 12px/1 var(--mono); }
+.aj .flag { width: 20px; height: auto; border-radius: 2px; }

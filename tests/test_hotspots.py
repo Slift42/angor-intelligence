@@ -37,8 +37,8 @@ def test_fiches_ecartees_anciennes_ou_trop_faibles():
 
 
 def test_avis_releve_et_chaine_de_risque(tmp_path):
-    state = {"pulse_adv_changes": {"PK": [{"type": "advisory", "source": "US State Dept", "from": 3, "to": 4, "date": "2026-12-15"},
-                                          {"type": "advisory", "source": "FCDO", "from": 4, "to": 3, "date": "2026-12-15"}]}}
+    state = {"avis_journal": [{"iso": "PK", "src": "US State Dept", "from": 3, "to": 4, "dir": "up", "at": "2026-12-15T10:00:00+00:00"},
+                              {"iso": "PK", "src": "FCDO", "from": 4, "to": 3, "dir": "down", "at": "2026-12-15T10:00:00+00:00"}]}
     (tmp_path / "chains_securite.json").write_text(json.dumps({"results": [
         {"code": "ESCALADE_VIOLENCE", "level": "prealerte", "points": [{"nom": "Karachi", "pays": "PK", "level": "prealerte"}]},
         {"code": "AUTRE", "level": "surveiller", "points": [{"nom": "Lahore", "pays": "PK"}]}]}), encoding="utf-8")
@@ -48,7 +48,7 @@ def test_avis_releve_et_chaine_de_risque(tmp_path):
     assert avis["top"] == {"source": "US State Dept", "from": 3, "to": 4} and avis["n"] == 1
     assert out[0]["families"][2]["top"] == {"code": "ESCALADE_VIOLENCE", "place": "Karachi"}
     # avis abaissé seulement, ou trop ancien : rien
-    old = {"pulse_adv_changes": {"PK": [{"source": "US", "from": 3, "to": 4, "date": "2026-12-01"}]}}
+    old = {"avis_journal": [{"iso": "PK", "src": "US", "from": 3, "to": 4, "dir": "up", "at": "2026-12-01T10:00:00+00:00"}]}
     assert hotspots.compute([ev(1, "terrorism", 4, iso="PK")], old, NOW, tmp_path) == []
 
 

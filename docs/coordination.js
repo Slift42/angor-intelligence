@@ -106,6 +106,7 @@
           { n: S.desks.filter(d => d.active !== false).length, label: 'plateaux actifs' }], `${esc((window.AngorTr || (x => x))('votre rôle'))}${window.AngorLang === 'en' ? ':' : ' :'} <span>${esc(role)}</span>`)
         : `<div><h1>${esc(S.org.name)}</h1><span class="hint">${S.cases.length} dossier(s) ouvert(s) · ${n} signal(aux) nouveau(x) · votre rôle : <span>${esc(role)}</span></span></div>`}
         ${S.orgs.length > 1 ? `<select class="i" id="org" aria-label="Organisation" style="width:auto">${S.orgs.map(o => `<option value="${esc(o.id)}" ${o.id === S.org.id ? 'selected' : ''}>${esc(o.name)}</option>`).join('')}</select>` : ''}</div></div>
+      <div class="row sc-links"><a class="btn small" href="salle.html" target="_blank" rel="noopener">Salle de crise</a><a class="btn small" href="comparer.html" target="_blank" rel="noopener">Comparer des pays, critères de départ et de retour</a></div>
       ${flowBanner(n)}
       <div class="tabs grouped" role="tablist">${Object.entries(TABS).map(([k, l]) => `${TAB_GROUP_START[k] ? '<span class="tab-sep" aria-hidden="true"></span>' : ''}<button role="tab" data-tab="${k}" aria-selected="${S.tab === k}">${l}${k === 'signals' && n ? `<span class="badge">${n}</span>` : ''}${k === 'cases' && S.cases.length ? `<span class="badge">${S.cases.length}</span>` : ''}</button>`).join('')}</div>
       <p class="tab-help">${esc(TAB_HELP[S.tab] || '')}</p>

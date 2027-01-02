@@ -9,6 +9,11 @@ Deux sources gouvernementales, mondiales, sans clé :
 - ReCAAP ISC (centre régional de lutte contre la piraterie en Asie, v0.40) : alertes de vols à main armée et
   d'enlèvements dans les détroits de Malacca et de Singapour, les mers de Sulu et de Célèbes (section « sea_recaap »).
 
+- DGAC (France, v0.231) : ce que la France demande aux compagnies françaises, pays par pays (section « air_dgac »).
+
+v0.231 : chaque avis aérien porte une règle commune (`rule`, voir REGLES), et `synthese()` en fait UNE phrase par pays, toutes
+autorités confondues, avec la date de fin : « Espace aérien : France, ne pas y entrer (jusqu'au 13/01/2027) ; EASA, … ».
+
 Chaque connecteur remplace sa propre liste d'avis en vigueur dans `store["state"]["transport"]` (un avis levé disparaît)
 et signale dans le Fil un avis nouveau ou révisé. Les pays visés par un avis reçoivent, dans `countries.js`, une entrée
 `transport` (affichée dans la fiche pays) ; le Foresight en tire `czib_actif` et `avis_maritime` (0 ou 1) pour la chaîne
@@ -22,6 +27,34 @@ from .model import parse_iso, to_iso
 
 ZONES_FILE = "transport_zones.json"
 KINDS = ("air", "sea")
+
+
+# règle commune → (sévérité pour le tri, français, anglais) ; le texte officiel n'est jamais recopié
+REGLES = {
+    "eviter": (5, "ne pas entrer dans l'espace aérien", "do not enter the airspace"),
+    "ferme_fr": (4, "fermé aux avions français (réciprocité)", "closed to French aircraft (reciprocity)"),
+    "partiel": (4, "ne pas entrer dans l'espace aérien, sauf routes ou dessertes précisées dans l'avis",
+                "do not enter the airspace, except the routes or services listed in the notice"),
+    "zone": (3, "éviter tout ou partie de l'espace aérien", "avoid all or part of the airspace"),
+    "altitude": (3, "voler au-dessus du niveau {fl} (environ {m} m)", "fly above flight level {fl} (about {m} m)"),
+    "vigilance": (2, "vigilance accrue, analyse de risque avant le vol", "heightened caution, risk assessment before flight"),
+}
+AUTORITES = (("DGAC", "France", "France"), ("EASA", "Europe (EASA)", "Europe (EASA)"), ("FAA", "États-Unis", "United States"))
+
+
+def phrase(rule, fl, lang="fr"):
+    """Règle en clair ; un niveau de vol s'ajoute aux exceptions (« au-dessus du niveau 320 »)."""
+    r = REGLES[rule][1 if lang == "fr" else 2]
+    return r.format(fl=fl, m=int(round(fl * 30.48 / 100) * 100)) if rule == "altitude" else r
+
+
+def regle_de(r):
+    """Règle d'un avis aérien : portée par l'avis, sinon déduite de la source (FAA : interdiction ou avis ; EASA : tout ou partie)."""
+    if r.get("rule"):
+        return r["rule"]
+    if "FAA" in (r.get("source") or ""):
+        return "eviter" if r.get("level") == "prohibition" else "vigilance"
+    return "zone"
 
 
 def zones():
@@ -79,11 +112,44 @@ def by_country(state):
         for r in sorted(recs.values(), key=lambda x: x.get("ref") or x.get("title") or ""):
             item = {k: r.get(k) for k in ("ref", "title", "url", "until", "source")}
             item["kind"] = kind
+            if kind == "air":
+                rule = regle_de(r)
+                item.update(rule=rule, note_fr=phrase(rule, r.get("fl")), note_en=phrase(rule, r.get("fl"), "en"))
+                if r.get("not_served"):
+                    item["not_served"] = r["not_served"]
             if r.get("regions"):
                 item["regions"] = r["regions"]
             for iso in r.get("isos") or []:
                 out.setdefault(iso, []).append(item)
     return out
+
+
+def synthese(items):
+    """Une phrase par pays pour l'espace aérien : la règle la plus stricte de chaque autorité, et sa date de fin.
+    Renvoie {level 2-5, rule, fr, en, n (autorités), until (la plus proche)} ou None."""
+    best = {}
+    for i in items or []:
+        if i.get("kind") != "air":
+            continue
+        who = next((k for k, _, _ in AUTORITES if k in (i.get("source") or "")), None)
+        if who and (who not in best or REGLES[i["rule"]][0] > REGLES[best[who]["rule"]][0]):
+            best[who] = i
+    if not best:
+        return None
+    fr, en = [], []
+    for k, nfr, nen in AUTORITES:
+        i = best.get(k)
+        if not i:
+            continue
+        d = (i.get("until") or "")[:10]
+        fr.append(f"{nfr}, {i['note_fr']}" + (f" (jusqu'au {d[8:10]}/{d[5:7]}/{d[:4]})" if d else "")
+                  + (f", aérodrome non desservi : {i['not_served']}" if i.get("not_served") else ""))
+        en.append(f"{nen}: {i['note_en']}" + (f" (until {d})" if d else "")
+                  + (f", airport not served: {i['not_served']}" if i.get("not_served") else ""))
+    top = max(best.values(), key=lambda i: REGLES[i["rule"]][0])
+    ends = sorted(i["until"][:10] for i in best.values() if i.get("until"))
+    return {"level": REGLES[top["rule"]][0], "rule": top["rule"], "fr": " ; ".join(fr) + ".", "en": "; ".join(en) + ".",
+            "n": len(best), "until": ends[0] if ends else None}
 
 
 def flags(state):
@@ -100,4 +166,7 @@ def attach(country_risk, state):
     for iso, items in by_country(state).items():
         if iso in country_risk:
             country_risk[iso]["transport"] = items
+            air = synthese(items)
+            if air:
+                country_risk[iso]["air"] = air
     return country_risk

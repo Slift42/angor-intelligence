@@ -192,6 +192,14 @@
       "max_age_days": 7
     },
     {
+      "id": "dgac_survol",
+      "type": "dgac_survol",
+      "enabled": true,
+      "name": "DGAC – restrictions de survol pour les avions français (zones de conflit)",
+      "license": "Contenu public de l'État français (DGAC) ; règle résumée par Angor, lien vers la page officielle",
+      "max_age_days": 7
+    },
+    {
       "id": "marad_msci",
       "type": "marad_msci",
       "enabled": false,
@@ -1124,6 +1132,14 @@
           "reliability": "A",
           "note": "Alertes aériennes par région (autorités ukrainiennes), vérifié le 16/12/2026",
           "always": true
+        },
+        {
+          "name": "dsns_telegram",
+          "country": "UA",
+          "lang": "uk",
+          "label": "DSNS (service d'État pour les situations d'urgence)",
+          "reliability": "A",
+          "note": "Secours ukrainiens : bilans des frappes, incendies, dangers ; canal officiel, vérifié le 02/01/2027"
         },
         {
           "name": "hromadske_ua",
@@ -3699,6 +3715,21 @@
       "_comment": "v0.11"
     },
     {
+      "id": "alertes_golfe",
+      "type": "alertes_officielles",
+      "enabled": true,
+      "name": "QNA – alertes officielles du Golfe (menace relevée ou levée, espace aérien, lieux touchés)",
+      "source": "QNA (agence d'État du Qatar)",
+      "license": "Titre + lien, extrait court (agence de presse d'État)",
+      "feeds": [
+        "https://qna.org.qa/en/Pages/RSS-Feeds/Qatar",
+        "https://qna.org.qa/en/Pages/RSS-Feeds/General"
+      ],
+      "villes": {"Doha": "QA", "Manama": "BH", "Kuwait": "KW", "Kuwait City": "KW", "Abu Dhabi": "AE", "Dubai": "AE", "Riyadh": "SA", "Jeddah": "SA", "Muscat": "OM", "Amman": "JO", "Baghdad": "IQ", "Erbil": "IQ"},
+      "max_age_hours": 48,
+      "_comment": "v0.231 – messages des ministères (Intérieur, Défense, aviation civile) relayés par l'agence ; condamnations, appels et visites jetés. robots.txt : autorisé (02/01/2027). Écartés le même jour : BNA (vérification « humain »), WAM (flux réservés aux inscrits), KUNA, SPA et Petra (pas de flux), alertes israéliennes du Front intérieur (unité de l'armée : choix à faire par Stef)."
+    },
+    {
       "id": "us_embassy_alerts",
       "type": "embassy_alerts",
       "enabled": true,
@@ -3709,7 +3740,7 @@
       "max_age_days": 21,
       "max_items": 15,
       "severity": 2,
-      "drop": "weather|hurricane|tropical storm|typhoon|cyclone|earthquake|tsunami|volcan|heat wave|\\bvisa|passport|voting|absentee|town hall|holiday|routine services|tax ",
+      "drop": "travel advisory|weather|hurricane|tropical storm|typhoon|cyclone|earthquake|tsunami|volcan|heat wave|\\bvisa|passport|voting|absentee|town hall|holiday|routine services|tax ",
       "category_words": [
         [
           "terrorism",
@@ -3839,7 +3870,29 @@
         "NL": "nl.usembassy.gov",
         "GR": "gr.usembassy.gov",
         "GB": "uk.usembassy.gov",
-        "XK": "xk.usembassy.gov"
+        "XK": "xk.usembassy.gov",
+        "BH": "bh.usembassy.gov",
+        "KW": "kw.usembassy.gov",
+        "QA": "qa.usembassy.gov",
+        "OM": "om.usembassy.gov",
+        "AE": "ae.usembassy.gov",
+        "CY": "cy.usembassy.gov",
+        "CU": "cu.usembassy.gov",
+        "SD": "sd.usembassy.gov",
+        "RU": "ru.usembassy.gov",
+        "BY": "by.usembassy.gov",
+        "SY": "sy.usembassy.gov",
+        "AF": "af.usembassy.gov",
+        "ER": "er.usembassy.gov",
+        "DJ": "dj.usembassy.gov",
+        "RW": "rw.usembassy.gov",
+        "BI": "bi.usembassy.gov",
+        "AO": "ao.usembassy.gov",
+        "GH": "gh.usembassy.gov",
+        "TG": "tg.usembassy.gov",
+        "BJ": "bj.usembassy.gov",
+        "MR": "mr.usembassy.gov",
+        "ZW": "zw.usembassy.gov"
       },
       "_comment": "v0.159 (20/12/2026, demande de Stef : sources au-delà de la météo) – flux RSS publics des ambassades (`/category/alert/feed/`, vérifiés pour Abuja et Port-au-Prince le 20/12) ; 15 ambassades par collecte, toutes relues en ~2 h ; météo et séismes écartés (déjà couverts) ; une ambassade en échec 3 fois de suite est mise de côté 7 jours."
     },

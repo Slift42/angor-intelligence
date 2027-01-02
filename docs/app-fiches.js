@@ -134,6 +134,20 @@ window.AngorAppFiches = function (HUB) {
   }
   function shortUrl(u) { try { const x = new URL(u); return x.hostname.replace(/^www\./, '') + (x.pathname.length > 1 ? x.pathname.slice(0, 32) + (x.pathname.length > 32 ? '…' : '') : ''); } catch (e) { return u; } }
 
+  /** v0.231 : alerte officielle en cours ou levée, annonces du pays. */
+  function alertSection(iso) {
+    const A = window.AngorAvis, a = A && A.alert(D, iso, state.lang); if (!a || !a.log.length) return '';
+    return `<div class="d-sec"><h3>${icon('siren', 14)} ${esc(t('al_title'))}</h3>${a.text ? `<div class="notice al-${a.state}">${esc(a.text)}</div>` : ''}
+      <ul class="mini-list">${a.log.slice(0, 6).map(x => `<li><span class="t"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></span><span class="w">${esc(A.when(x, state.lang))}</span></li>`).join('')}</ul>
+      <div class="hint">${esc(a.source || '')}. ${esc(t('al_hint'))}</div></div>`;
+  }
+  /** v0.231 : désaccord entre gouvernements et changements de niveau de 30 jours. */
+  function avisHistory(iso) {
+    const A = window.AngorAvis; if (!A) return '';
+    const rows = A.changes(D, 720, [iso]), g = A.gap(D, iso, state.lang);
+    return (g ? `<div class="notice">${esc(g)}</div>` : '') + (rows.length ? `<h4 class="aj-h">${esc(t('aj_hist'))}</h4>${A.list(rows, { lang: state.lang, name: i => countryName(i) || i }, 6)}` : '')
+      + `<a class="btn small" href="comparer.html?pays=${esc(iso)}" target="_blank" rel="noopener">${esc(t('aj_cmp'))}</a>`;
+  }
   function openCountry(iso, fly = true) {
     if (olderPending()) return ensureOlder(() => openCountry(iso, fly));   // statistiques sur 30 jours
     closeAnalytics();
@@ -172,6 +186,7 @@ window.AngorAppFiches = function (HUB) {
         ${r && r.basis === 'analyst' ? `<div class="notice" style="border-style:solid">${t('analyst')}</div>` : ''}
         ${r && r.data_quality === 'events-only' ? `<div class="notice">${t('events_only')}</div>` : ''}
       </div>
+      ${alertSection(iso)}
       ${HUB.countryFacts(iso)}
       ${HUB.hotSection(iso)}
       ${HUB.weekSection(iso)}
@@ -183,7 +198,7 @@ window.AngorAppFiches = function (HUB) {
       ${reportsSection(iso)}
       <div class="d-sec"><h3>${t('incidents')}</h3><div class="stats">${counts}</div></div>
       ${r ? `<div class="d-sec"><h3>${t('components')}</h3>${bars}</div>` : ''}
-      ${advs ? `<div class="d-sec"><h3>${t('advisories')}</h3><ul class="mini-list">${advs}</ul></div>` : ''}
+      ${advs ? `<div class="d-sec"><h3>${t('advisories')}</h3><ul class="mini-list">${advs}</ul>${avisHistory(iso)}</div>` : ''}
       ${transportSection(r)}
       <div class="d-sec"><h3>${t('recent')}</h3>${recent.length ? `<ul class="mini-list">${recent.map(e => `<li data-event="${esc(e.id)}"><span class="dot" style="background:${sevColor(e.severity)}"></span><span class="t">${ttl(e)}</span><span class="w">${esc(when(e))}</span></li>`).join('')}</ul>` : `<div class="hint">${t('no_recent')}</div>`}</div>
       <div class="d-sec"><div class="hint">${t('risk_notice')}</div></div>`, 'country', iso);

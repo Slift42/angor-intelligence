@@ -128,6 +128,27 @@ window.AngorAppBriefing = function (HUB) {
       return `<div class="s hot-why"><span class="dot" style="background:${sevColor(f.sev)}"></span><span class="hw-t">${c ? `<b class="toll-chip">${esc(c)}</b> · ` : ''}${esc(ti)}</span></div>`; }).join('')
       + (rest.length ? `<div class="s muted">${esc(t('hot_also', rest.join(', ')))}</div>` : '');
   }
+  /* v0.231 : avis officiels qui bougent (24 h, 7 j, 30 j) ; bandeau sur la carte quand un pays est déconseillé ou durci */
+  const ajEnv = () => ({ lang: state.lang, name: iso => countryName(iso) || iso, flag: iso => flagImg(iso) });
+  let ajH = 24;
+  function avisSection(follow) {
+    const A = window.AngorAvis; if (!A || !D || !D.avis_journal) return '';
+    const all = A.changes(D, ajH), rows = all.slice().sort((a, b) => follow.has(b.iso) - follow.has(a.iso));
+    return `<div class="brief-sec" id="brief-avis"><h3>${esc(t('aj_title'))}</h3><div class="seg small" role="group">${[[24, '24 h'], [168, state.lang === 'en' ? '7 d' : '7 j'], [720, state.lang === 'en' ? '30 d' : '30 j']].map(([h, l]) => `<button data-aj="${h}" aria-pressed="${ajH === h}">${l} · ${A.changes(D, h).length}</button>`).join('')}</div>
+      ${rows.length ? A.list(rows, ajEnv(), 8) : `<p class="empty">${esc(t('aj_none'))}</p>`}<p class="hint">${esc(t('aj_hint'))}</p>
+      <div class="row-links"><a class="btn small" href="salle.html" target="_blank" rel="noopener">${icon('layout-dashboard', 13)}${esc(t('aj_room'))}</a> <a class="btn small" href="comparer.html" target="_blank" rel="noopener">${icon('git-compare', 13)}${esc(t('aj_cmp'))}</a></div></div>`;
+  }
+  function avisBanner() {
+    const A = window.AngorAvis, el = $('#avis-banner'); if (!A || !el || !D) return;
+    const b = A.banner(D), key = b.last || ''; let seen = ''; try { seen = localStorage.getItem('vs-avis-vu') || ''; } catch (e) { /* navigation privée */ }
+    el.hidden = !b.up.length || (key && seen >= key); if (el.hidden) return;
+    const names = b.up.slice(0, 4).map(o => countryName(o.iso) || o.iso).join(', ');
+    el.innerHTML = `<span class="ab-dot" aria-hidden="true"></span><span class="ab-t">${esc(t('aj_banner', b.up.length, names, Math.max(0, b.up.length - 4)))}</span><button type="button" class="ab-see">${esc(t('aj_see'))}</button><button type="button" class="ab-x" aria-label="${esc(t('aj_close'))}" title="${esc(t('aj_close'))}">×</button>`;
+    el.onclick = ev => {
+      if (ev.target.closest('.ab-x')) { try { localStorage.setItem('vs-avis-vu', key); } catch (e) { /* */ } el.hidden = true; }
+      else if (ev.target.closest('.ab-see')) { state.tab = 'brief'; renderTabs(); setTimeout(() => { const s = $('#brief-avis'); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
+    };
+  }
   function renderBrief() {
     const el = $('#brief'); if (!el) return;
     const b = briefData(), hasSites = allSites().length + allCorridors().length > 0;
@@ -149,6 +170,7 @@ window.AngorAppBriefing = function (HUB) {
     el.innerHTML = `<div class="brief-head"><div><div class="brief-title">${esc(head)}</div><div class="hint">${esc(total ? t('br_total', b.near.length, b.changes.length, b.serious.length) : hotFollow ? t('br_hot_only', hotFollow) : t('br_nothing'))}</div></div>
         <div class="seg small" id="brief-mode">${[['visit', 'br_mode_visit'], ['24h', 'br_mode_24'], ['7d', 'br_mode_7']].map(([k, l]) => `<button data-mode="${k}" aria-pressed="${BRIEF.mode === k}"${k === 'visit' && !BRIEF.ref ? ' disabled' : ''}>${esc(t(l))}</button>`).join('')}</div></div>
       ${!BRIEF.ref ? `<p class="hint">${esc(t('br_first'))}</p>` : ''}
+      ${avisSection(b.follow)}
       ${PROF().brief.map(k => parts[k]).join('')}
       <div class="brief-foot"><button class="btn small" id="brief-read">${icon('check', 13)}${esc(t('br_mark'))}</button><span class="hint">${esc(t('br_device'))}</span></div>`;
   }
@@ -156,6 +178,8 @@ window.AngorAppBriefing = function (HUB) {
     const el = $('#brief'); if (!el) return;
     el.addEventListener('click', ev => {
       const m = ev.target.closest('[data-mode]'); if (m && !m.disabled) { BRIEF.mode = m.dataset.mode; renderBrief(); return; }
+      const aj = ev.target.closest('[data-aj]'); if (aj) { ajH = +aj.dataset.aj; renderBrief(); return; }
+      if (ev.target.closest('a')) return;
       if (ev.target.closest('#brief-read')) {
         BRIEF.ref = briefSnapshot(); BRIEF.mode = 'visit';
         try { sessionStorage.setItem(BRIEF_KEY, JSON.stringify(BRIEF.ref)); } catch (e) { /* navigation privée */ }
@@ -248,6 +272,7 @@ window.AngorAppBriefing = function (HUB) {
         b.title = t('notif_clear_t'); b.setAttribute('aria-label', t('notif_clear') + ' (' + total + ')'); } }
     $$('.tab-body').forEach(s => { s.hidden = s.dataset.body !== state.tab; });
     if (state.tab === 'brief') renderBrief();
+    avisBanner();
     if (state.tab === 'agenda') renderAgenda();
     if (state.tab === 'reports') renderReports();
     if (state.tab === 'providers') renderProvidersTab();

@@ -2,7 +2,7 @@
 
 Fichier régénéré par `python -m veille.licences` ; ne pas le modifier à la main. Décisions et services : `config/licences.json`. Aide à la décision, pas un avis juridique.
 
-- Sources actives : oui : 34 · à demander : 286 · non : 1
+- Sources actives : oui : 34 · à demander : 288 · non : 1
 - Services : oui : 12 · à demander : 4 · non : 1
 
 Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coupe rien ; `true` coupe les sources « non » ; `"strict"` coupe aussi les « à demander ».
@@ -89,6 +89,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **à demander** | Confidencial (Nicaragua) | Titre + lien + chapeau du flux public (Confidencial, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Connectionivoirienne (Côte d'Ivoire, français) | Titre + lien + chapeau du flux public (Connectionivoirienne, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Croix-Rouge / Croissant-Rouge – rapports de terrain chiffrés (IFRC GO) | API publique de l'IFRC ; textes protégés (tous droits réservés) : seuls les chiffres, dates et lieux sont repris, avec le lien ; aucun texte ni contact | licence non renseignée ou non reconnue |  |
+| **à demander** | DGAC – restrictions de survol pour les avions français (zones de conflit) | Contenu public de l'État français (DGAC) ; règle résumée par Angor, lien vers la page officielle | licence non renseignée ou non reconnue |  |
 | **à demander** | DNA – Dernières Nouvelles d'Alsace | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | DVB – Democratic Voice of Burma (EN) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Daily Express (Pakistan, ourdou) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
@@ -233,6 +234,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **à demander** | Prensa Libre (Guatemala) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Prothom Alo English (Bangladesh) | Titre + lien + chapeau du flux public (Prothom Alo, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Puntland Post (Somalie, somali) | Titre + lien + chapeau du flux public (Puntland Post, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
+| **à demander** | QNA – alertes officielles du Golfe (menace relevée ou levée, espace aérien, lieux touchés) | Titre + lien, extrait court (agence de presse d'État) | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | RFI – Afrique | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | RFI 中文 (chinois) | Titre + lien + chapeau du flux public (RFI, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Radio Isanganiro (Burundi, français) | Titre + lien + chapeau du flux public (Radio Isanganiro, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |

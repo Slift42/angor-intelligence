@@ -11,7 +11,7 @@ Familles (une seule voix chacune, quel que soit le nombre de fiches) :
 - infrastructures : coupure d'électricité ou d'internet, panne de transport, gravité ≥ 2 ;
 - aleas : catastrophe naturelle de gravité ≥ 3 ;
 - sante : épidémie ou alerte sanitaire de gravité ≥ 3 ;
-- avis : un avis officiel aux voyageurs relevé dans les 48 h (mémoire du calcul de tendance, state.pulse_adv_changes) ;
+- avis : un avis officiel aux voyageurs relevé dans les 48 h (journal des avis, state.avis_journal) ;
 - chaine : une chaîne de risque en pré-alerte ou en alerte sur un point du pays (résultats du passage précédent,
   data/chains*.json, 30 minutes au plus).
 
@@ -23,6 +23,7 @@ import json
 from datetime import timedelta
 from pathlib import Path
 
+from . import avis_journal
 from .model import parse_iso
 
 WINDOW_H = 48
@@ -87,13 +88,12 @@ def compute(events, state, now, data_dir=None):
                 countries.setdefault(iso, {})[kind] = {"kind": kind, "n": len(strong), "sev": int(top.get("severity") or 0),
                                                        "top": {"id": top.get("id"), "title": top.get("title"),
                                                                **{k: top[k] for k in ("title_fr", "title_en") if top.get(k)}}}
-    day = (now - timedelta(hours=WINDOW_H)).strftime("%Y-%m-%d")
-    for iso, changes in ((state or {}).get("pulse_adv_changes") or {}).items():
-        raised = [c for c in changes if c.get("date", "") >= day and (c.get("to") or 0) > (c.get("from") or 0)]
+    for iso in {c["iso"] for c in (state or {}).get("avis_journal") or []}:
+        raised = [c for c in avis_journal.recents(state, iso, now, days=WINDOW_H / 24) if c["dir"] == "up"]
         if raised:
             c = raised[-1]
             countries.setdefault(iso, {})["avis"] = {"kind": "avis", "n": len(raised), "sev": 3,
-                                                     "top": {"source": c.get("source"), "from": c.get("from"), "to": c.get("to")}}
+                                                     "top": {"source": c["src"], "from": c["from"], "to": c["to"]}}
     if data_dir:
         for iso, pts in _chain_points(data_dir).items():
             alert = any(lvl == "alerte" for _, _, lvl in pts)
