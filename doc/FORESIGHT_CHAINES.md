@@ -194,7 +194,7 @@ port : une ligne dans le fichier (identifiant `m-<pays>-<nom>`, `pays` = État c
 | `TEMPETE_HAB` | rafales max. 3 h 70 → 100 km/h OU vigilance vent / orages orange | HAB +60 % (2 h, 72 h), AUTO +20 % | 2 |
 | `VERGLAS_AUTO` | pluie verglaçante OU (pluie puis gel ≤ 12 h) OU neige 6 h 1 → 5 cm OU vigilance neige-verglas | AUTO +70 % (0 h, 24 h) | 2 |
 | `FEU_HAB` | (T max. 24 h 28 → 35 °C ET humidité min. 40 → 20 % ET rafales 30 → 60 km/h ET pluie 72 h 5 → 0,5 mm) OU vigilance feux | HAB +30 % (6 h, 72 h), TRAV +10 % | 1 |
-| `CRUE_HAB` | vigilance pluie-inondation / crue OU 2 parmi (pluie 24 h 40 → 80 mm, pluie 72 h 60 → 120 mm, intensité 15 → 30 mm/h) | HAB +80 % (12 h, 120 h), AUTO +20 % | 1 |
+| `CRUE_HAB` | vigilance pluie-inondation / crue OU 2 parmi (pluie 24 h 24 → 56 mm, pluie 72 h 36 → 84 mm, intensité 9 → 21 mm/h ; calibrés en v0.227, doc/CALIBRATION_CRUES.md) | HAB +80 % (12 h, 120 h), AUTO +20 % | 1 |
 | `CANICULE_SANTE` | (T max. 24 h 31 → 35 °C ET T min. 24 h 18 → 21 °C) pendant 48 h OU vigilance canicule | SANTE +30 % (24 h, 96 h), AUTO +15 % | 3 |
 | `AEROPORT_TRAV` | aux aéroports : brouillard 6 h (visibilité 400 → 100 m, seul plafonné à la pré-alerte) OU rafales 70 → 110 km/h (réglé deux fois le 02/12 sur les collectes en ligne) OU grève du contrôle aérien | TRAV +40 % (0 h, 24 h) | 1 |
 

@@ -29,7 +29,8 @@ def _chain_rows(bilan, names):
         rows.append({"code": code, "nom": names.get(code) or code, "pre": pre, "pre_ok": ok,
                      "non_verifiables": int(s.get("non_verifiables") or 0),
                      "precision": s.get("precision"), "detection": s.get("detection"), "competence": s.get("competence"),
-                     "manques": int(s.get("manques") or 0), "mesure": pre >= MIN_VERIFIED, "validee": bool(s.get("validee"))})
+                     "manques": int(s.get("manques") or 0), "mesure": pre >= MIN_VERIFIED, "validee": bool(s.get("validee")),
+                     "meteo_n": int(s.get("meteo_n") or 0), "meteo_ok": int(s.get("meteo_ok") or 0)})
     rows.sort(key=lambda r: (not r["mesure"], -(r["pre"]), r["nom"]))
     return rows
 

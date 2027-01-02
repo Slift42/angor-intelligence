@@ -42,6 +42,9 @@
   const told = (ev.brief || {})[lang] || '', w = ev.withdrawn;   // v0.209 : résumé en clair, et retrait d'une pré-alerte aux indices trop éloignés
   const off = w ? (w.km ? L(`Pré-alerte retirée : ses indices sont à ${num(w.km)} km l'un de l'autre, trop loin pour aller ensemble. Avec les règles actuelles, elle ne serait plus envoyée.`, `Pre-alert withdrawn: its clues are ${num(w.km)} km apart, too far to belong together. Under the current rules it would no longer be sent.`)
     : L('Pré-alerte retirée : le lieu d\'un de ses indices est inconnu, rien ne prouve qu\'ils vont ensemble. Avec les règles actuelles, elle ne serait plus envoyée.', 'Pre-alert withdrawn: the location of one of its clues is unknown, nothing shows they belong together. Under the current rules it would no longer be sent.')) : '';
+  const sv = ev.suivi || {}, lv = sv.levee, hh = lv && (lv.heures < 1 ? L('moins d\'une heure', 'less than an hour') : Math.round(lv.heures) + ' h');   // v0.227 : levée ou reprise
+  const life = lv ? L(`${lv.heures < 6 ? 'Pré-alerte de courte durée, levée' : 'Pré-alerte levée'} le ${fmt(lv.at)}, après ${hh} : ses indices ne dépassent plus le seuil dans la zone annoncée.`, `${lv.heures < 6 ? 'Short-lived pre-alert, lifted' : 'Pre-alert lifted'} on ${fmt(lv.at)}, after ${hh}: its clues no longer exceed the threshold in the area announced.`)
+    : sv.reprise ? L(`Pré-alerte levée puis reprise le ${fmt(sv.reprise)} : ses indices sont revenus.`, `Pre-alert lifted, then active again on ${fmt(sv.reprise)}: its clues came back.`) : '';
   const why = x => [x.category && L('catégorie « ', 'category “') + (x['category_' + lang] || x.category) + L(' »', '”'), x.word && L('mot « ', 'word “') + x.word + L(' »', '”')].filter(Boolean).join(', ');
   const lab = x => (EN ? x.label_en : x.label_fr) || x.label;   // v0.185 : le fait dans la langue de la page
   const fact = x => { const u = web(x.url), adm = String(x.admiralty || '');
@@ -54,6 +57,7 @@
     <article class="inc-card"><div class="inc-tags"><span class="inc-sev" style="background:${ratio >= 1.5 ? COL[3] : COL[2]}">${esc(ev.stage === 'now' ? L('Situation en cours', 'Ongoing situation') : L('Pré-alerte', 'Pre-alert'))}</span><span>${esc(fmt(s.created_at))}</span>${(ev.countries || []).length ? `<span>· ${esc(ev.countries.slice(0, 6).map(cname).join(', '))}</span>` : ''}</div>
       ${told ? `<p class="inc-summary pr-brief"><strong>${esc(told)}</strong></p>` : ''}
       ${off ? `<p class="inc-auto">${esc(off)}</p>` : ''}
+      ${life && !off ? `<p class="inc-auto pr-life">${esc(life)}</p>` : ''}
       <h1>${esc(p && p.name ? tr(p.name) : tr(s.title))}</h1>
       <p class="inc-summary">${esc(L(`Score : ${num(ev.score)} points, soit ${num(Math.round(ratio * 10) / 10)} fois le seuil de déclenchement (${num(ev.threshold)}). Ce seuil n'est pas une note maximale.`, `Score: ${num(ev.score)} points, ${num(Math.round(ratio * 10) / 10)} times the trigger threshold (${num(ev.threshold)}). The threshold is not a maximum mark.`))}</p>
       ${ev.record && ev.record.n ? `<p class="hint">${esc(L(`Bilan de ce scénario sur 90 jours : événement constaté dans la zone pour ${ev.record.ok} pré-alerte(s) sur ${ev.record.n} vérifiées.`, `Track record of this scenario over 90 days: event observed in the area for ${ev.record.ok} of ${ev.record.n} verified pre-alerts.`))}</p>` : ''}

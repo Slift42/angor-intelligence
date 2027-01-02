@@ -3224,5 +3224,20 @@
  "Jours de suivi :": "Days tracked:",
  "Média": "Media",
  "Premier": "First",
- "Médias lus sur 30 jours. « Premier » : le média a publié le fait avant les autres sources qui le confirment.": "Media read over 30 days. “First”: the outlet published the fact before the other sources that confirm it."
+ "Médias lus sur 30 jours. « Premier » : le média a publié le fait avant les autres sources qui le confirment.": "Media read over 30 days. “First”: the outlet published the fact before the other sources that confirm it.",
+ "Active": "Active",
+ "Active, reprise": "Active again",
+ "La période annoncée est terminée": "The announced period is over",
+ "Les indices ne dépassent plus le seuil dans la zone annoncée. Sans autre information, les mesures prises peuvent être relâchées.": "The clues no longer exceed the threshold in the area announced. Unless you have other information, the measures taken can be eased.",
+ "Levée": "Lifted",
+ "Levée, courte durée": "Lifted, short-lived",
+ "Pré-alerte de courte durée, levée": "Short-lived pre-alert, lifted",
+ "Pré-alerte levée": "Pre-alert lifted",
+ "Pré-alerte levée puis reprise : les indices sont revenus": "Pre-alert lifted, then active again: the clues came back",
+ "Période terminée": "Period over",
+ "Temps constaté": "Weather observed",
+ "Temps constaté : pré-alertes dont le temps annoncé (gel, vent, brouillard, chaleur) a bien été relevé à l’aéroport le plus proche, avec ou sans dégât.": "Weather observed: pre-alerts whose forecast weather (frost, wind, fog, heat) was actually recorded at the nearest airport, with or without damage.",
+ "durée :": "duration:",
+ "moins d'une heure": "less than an hour",
+ "· temps annoncé constaté par un aéroport voisin :": "· forecast weather recorded at a nearby airport:"
 }
