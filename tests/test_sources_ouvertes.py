@@ -11,6 +11,7 @@ import requests
 from veille.connectors import REGISTRY, Context, mastodon, wikipedia_events, youtube
 from veille.geo import Countries
 from veille.http import AuthMissing
+from tests import app_js
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 12, 16, 22, tzinfo=timezone.utc)
@@ -129,6 +130,6 @@ def test_hors_ligne_v0105():
     generated = {"data/config.js", "data/legal.js", "data/data.js", "data/calendar.js"}   # écrits par la collecte
     assert {"fiabilite.html", "risques.html", "brief.html", "report.html"} <= set(shell)
     assert all(f == "./" or f in generated or (docs / f).exists() for f in shell)
-    app = (docs / "app.js").read_text(encoding="utf-8")
+    app = app_js.source()
     assert "function offlineBar()" in app and "addEventListener('online', backOnline)" in app and "offlineNotice" not in app
     assert '"wifi-off"' in (docs / "vendor" / "icons.js").read_text(encoding="utf-8")

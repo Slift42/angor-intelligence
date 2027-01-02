@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import build_help_en  # noqa: E402
+from tests import app_js
 
 
 def test_toutes_les_phrases_de_l_aide_sont_traduites():
@@ -40,7 +41,7 @@ def test_traduction_conserve_les_espaces_et_echappe():
 
 
 def test_lien_d_aide_selon_la_langue():
-    js = (ROOT / "docs" / "app.js").read_text(encoding="utf-8")
+    js = app_js.source()
     assert "state.lang === 'en' ? 'help.html' : 'aide.html'" in js
     assert 'href="aide.html"' not in js
     assert "'help.html'" in (ROOT / "docs" / "sw.js").read_text(encoding="utf-8")

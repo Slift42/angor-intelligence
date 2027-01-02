@@ -4,6 +4,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from veille import crises
+from tests import app_js
 
 T0 = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
 
@@ -62,7 +63,7 @@ def test_memoire_sans_donnee_personnelle_et_purgee():
 
 
 def test_carte_affiche_statut_mises_a_jour_et_bilan():
-    app = Path("docs/app-textes.js").read_text(encoding="utf-8") + Path("docs/app.js").read_text(encoding="utf-8")
+    app = Path("docs/app-textes.js").read_text(encoding="utf-8") + app_js.source()
     for k in ("why_crisis_upd", "why_crisis_end", "cr_upd_title", "cr_bilan", "cr_tracked", "cr_upd_last", "cr_st", "status_ended"):
         assert app.count(f" {k}: ") == 2, k
     assert "c.status === 'ended' && (c.bilan_fr || c.bilan_en)" in app and 'class="cr-updates"' in app

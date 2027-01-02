@@ -1,8 +1,9 @@
 """Palette Ctrl+K (v0.81, P0 n° 8) : une seule recherche pour pays, onglets, actions, crises, points chauds, sites, villes,
 événements et rapports ; raccourcis clavier."""
 from pathlib import Path
+from tests import app_js
 
-APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + Path("docs/app.js").read_text(encoding="utf-8")
+APP = Path("docs/app-textes.js").read_text(encoding="utf-8") + app_js.source()
 
 
 def test_raccourcis_et_navigation_clavier():

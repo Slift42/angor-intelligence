@@ -2,6 +2,7 @@
 from datetime import date, datetime, timezone
 
 from veille import ai, datation, dedupe, press
+from tests import app_js
 
 PUB = datetime(2026, 12, 17, 6, 0, tzinfo=timezone.utc)   # jeudi 17 décembre 2026
 
@@ -113,7 +114,7 @@ def test_fusion_garde_la_derniere_publication():
 
 
 def test_date_affichee_dans_la_carte():
-    js = open("docs/app.js", encoding="utf-8").read()
+    js = app_js.source()
     assert "const when = e => lateRep(e)" in js and "reported_ago" in js
     assert "esc(ago(e.date))" not in js.replace("(${esc(ago(e.date))})", "")
 

@@ -1,7 +1,8 @@
 """Travel buddy personnalisé (v0.76) : sites en repères anonymes, à venir, avis aériens et maritimes, « Que faire ? »."""
 from pathlib import Path
+from tests import app_js
 
-APP = Path("docs/app.js").read_text(encoding="utf-8")
+APP = app_js.source()
 WORKER = Path("tools/buddy-worker.js").read_text(encoding="utf-8")
 
 

@@ -25,12 +25,12 @@ import re
 from datetime import timedelta
 from pathlib import Path
 
-from . import acte, fait, press, avis, sens
+from . import acte, fait, press, press_lieux, press_mots, press_tri, avis, sens
 from .model import parse_iso
 
 # Empreinte des règles : une fiche déjà contrôlée avec les mêmes règles et le même contenu n'est pas relue (le tri
 # par mots-clés coûte ~2 ms par titre : 30 000 fiches en mémoire = 1 minute). Règles modifiées → tout est relu.
-RULES = hashlib.sha1(b"".join(Path(m).read_bytes() for m in (press.__file__, fait.__file__, acte.__file__, sens.__file__, avis.__file__, avis.FILE, __file__))).hexdigest()[:10]
+RULES = hashlib.sha1(b"".join(Path(m).read_bytes() for m in (press.__file__, press_mots.__file__, press_tri.__file__, press_lieux.__file__, fait.__file__, acte.__file__, sens.__file__, avis.__file__, avis.FILE, __file__))).hexdigest()[:10]
 
 ON_MAP = "ok"
 LABELS = {"ok": "retenus", "context": "contexte (Fil)", "noise": "écartés", "invalid": "invalides",

@@ -4,6 +4,7 @@ import re
 
 from conftest import ROOT
 from veille import accounts, http, legal
+from tests import app_js
 
 LEGAL = json.loads((ROOT / "config" / "legal.json").read_text(encoding="utf-8"))
 PAGES = sorted((ROOT / "docs").glob("*.html"))
@@ -76,7 +77,7 @@ def test_aucun_appel_a_google_fonts_ni_flagcdn():
 def test_lien_vers_les_informations_legales_partout():
     for name in ("compte.html", "admin.html", "aide.html", "help.html"):
         assert "legal.html" in (ROOT / "docs" / name).read_text(encoding="utf-8"), name
-    assert "legal.html" in (ROOT / "docs" / "app.js").read_text(encoding="utf-8")
+    assert "legal.html" in app_js.source()
 
 
 def test_signe_de_vie_supabase(monkeypatch):
