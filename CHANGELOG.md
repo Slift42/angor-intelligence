@@ -4,6 +4,22 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.230 – Avis officiels mal lus : Golfe, Israël, espace aérien
+
+**Utilisateur.** Trois erreurs vues le 2 janvier, pendant les frappes sur l'Iran, en comparant Angor à une carte concurrente :
+- **Espace aérien** : le bulletin européen CZIB-2027-01 (12 pays du Moyen-Orient) manquait aux fiches pays. Un bulletin de plusieurs pays
+  est maintenant rattaché à chacun d'eux et annoncé dans le Fil.
+- **France** : Bahreïn affichait « Vigilance normale » alors que le ministère déconseille d'y aller sauf raison impérative. La phrase qui
+  qualifie le pays entier prime désormais. Israël et la Palestine, absents, sont lus.
+- **Allemagne** : les « voyages déconseillés » sans avertissement formel (Qatar, Bahreïn, Koweït, Émirats, Jordanie, Israël) étaient
+  affichés « Pas d'avertissement ». Ils passent au niveau 3.
+
+Les pages françaises sont relues en quatre ou cinq collectes, les textes allemands en quatre environ.
+
+**Développeur.** `easa_czib.isos_of` (liste de pays), `perdus()` (bulletin sans pays reconnu : avertissement au journal) ;
+`fr_advisories.pays_entier` et `LECTURE` ; `de_advisories.deconseille` et `_details` (état `de_adv`) ; `transport.replace(announce=fonction)`.
+Tests : `tests/test_avis_officiels_v0230.py`.
+
 ## v0.229 – Code découpé et mesure à l'aveugle
 
 **Utilisateur.** Rien ne change à l'écran. Mesure honnête du tri **sans IA**, sur 175 fiches jamais vues, tirées au hasard : 75 % de fiches

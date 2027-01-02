@@ -31,7 +31,8 @@ INDEXES = [SITE + "/fr/conseils-aux-voyageurs/conseils-par-pays-destination/", S
 LINK_RE = re.compile(r'href="(?:https?://www\.diplomatie\.gouv\.fr)?/fr/(?:conseils-aux-voyageurs/conseils-par-pays-destination|information-par-pays)/([a-z0-9-]+)/?[^"]*"[^>]*>([^<]{2,80})<', re.I)
 MAP_RE = re.compile(r'((?:https?://www\.diplomatie\.gouv\.fr)?/files/files/cav/[^"\'\s>]+\.(?:jpe?g|png|gif|webp))', re.I)
 UPDATED_RE = re.compile(r"Derni[eè]re actualisation le\s*(\d{1,2}/\d{1,2}/\d{4})", re.I)
-PHRASES = {4: re.compile(r"formellement deconseill"), 3: re.compile(r"deconseill\w*\s+sauf\s+raison\s+imperative"),
+PHRASES = {4: re.compile(r"formellement deconseill"), 3: re.compile(r"deconseill\w*\W{1,4}sauf\s+(?:pour\s+)?(?:des\s+|une\s+)?raisons?\s+imperatives?"
+                            r"|deconseill\w*[^.]{0,40},\s*sauf\s+(?:pour\s+)?(?:des\s+|une\s+)?raisons?\s+imperatives?"),
            2: re.compile(r"vigilance\s+renforcee"), 1: re.compile(r"vigilance\s+normale")}
 LABELS = {1: "Vigilance normale", 2: "Vigilance renforcée", 3: "Déconseillé sauf raison impérative",
           4: "Formellement déconseillé"}
@@ -40,13 +41,16 @@ SLUGS = {"US": "etats-unis", "GB": "royaume-uni", "CD": "republique-democratique
          "MM": "birmanie", "AE": "emirats-arabes-unis", "SA": "arabie-saoudite", "BA": "bosnie-herzegovine",
          "MK": "macedoine-du-nord", "CZ": "republique-tcheque", "TL": "timor-oriental", "CV": "cap-vert",
          "KG": "kirghizstan", "NL": "pays-bas", "NZ": "nouvelle-zelande", "PG": "papouasie-nouvelle-guinee",
-         "SB": "iles-salomon", "VA": "saint-siege", "PS": "israel-territoires-palestiniens",
-         "IL": "israel-territoires-palestiniens", "DO": "republique-dominicaine", "GQ": "guinee-equatoriale",
+         "SB": "iles-salomon", "VA": "saint-siege", "PS": "israel-palestine",
+         "IL": "israel-palestine", "DO": "republique-dominicaine", "GQ": "guinee-equatoriale",
          "GW": "guinee-bissao", "FM": "micronesie", "MH": "iles-marshall", "RU": "russie", "BY": "bielorussie",
          "MD": "moldavie", "LA": "laos", "SY": "syrie", "VN": "vietnam", "TW": "taiwan", "SZ": "eswatini"}
 # Collectivités françaises et territoires sans page propre
 SKIP = {"FR", "GP", "MQ", "GF", "RE", "YT", "PM", "BL", "MF", "WF", "PF", "NC", "TF", "AQ", "HM", "BV", "GS", "IO",
         "UM", "CYN", "KAS", "SOL"}
+
+
+LECTURE = 2   # v0.230 : formules élargies ; les pages lues avant sont relues sans attendre 3 jours
 
 
 def plain(text):
@@ -131,6 +135,32 @@ def label(base, mx):
     return f"{LABELS[base]} ; {LABELS[mx].lower()} dans certaines zones"
 
 
+IMPERATIF = r"sauf\s+(?:pour\s+)?(?:des\s+|une\s+)?raisons?\s+imperatives?"
+
+
+def pays_entier(sents, name):
+    """Niveau dit EN TOUTES LETTRES pour le pays entier, ou None (v0.230).
+
+    Quand le pays n'a qu'une couleur, la page l'écrit dans une phrase, pas dans la légende : « Il est déconseillé aux
+    ressortissants français, sauf pour des raisons impératives, de se rendre à Bahreïn. » Cette phrase prime sur le compte des
+    formules : Bahreïn était affiché « Vigilance normale ». `name` : nom français du pays."""
+    n = re.escape(plain(name).strip())
+    vers = rf"(?:a|au|aux|en|vers|dans)\s+(?:l[ae]s?\s+|l['’]\s*)?{n}(?=\s*[.,;]|\s*$|\s+(?:sont|est)\b)"
+    tout = r"(?:ensemble|integralite|totalite)\s+du\s+(?:pays|territoire)"
+    lvl = None
+    for s in sents:
+        t = plain(s)
+        if re.search(rf"formellement deconseill[^.]{{0,90}}(?:se rendre|voyages?|deplacements?)\s+{vers}", t) or re.search(rf"{tout}[^.]{{0,60}}formellement deconseill|formellement deconseill[^.]{{0,60}}{tout}", t):
+            return 4
+        if re.search(rf"deconseill[^.]{{0,60}}{IMPERATIF}[^.]{{0,20}}(?:se rendre|voyager|voyages?|deplacements?)\s+{vers}", t) \
+                or re.search(rf"(?:voyages?|deplacements?)\s+{vers}[^.]{{0,20}}deconseill[^.]{{0,12}}{IMPERATIF}", t) \
+                or re.search(rf"{tout}[^.]{{0,60}}deconseill[^.]{{0,12}}{IMPERATIF}", t):
+            lvl = max(lvl or 0, 3)
+        elif re.search(r"(?:ressortissants|francais)\b[^.]{0,140}\bplus grande vigilance", t) or re.search(rf"{tout}[^.]{{0,60}}vigilance renforcee", t):
+            lvl = max(lvl or 0, 2)
+    return lvl
+
+
 def fetch(cfg, ctx):
     st = ctx.state.setdefault("fr_adv", {"pages": {}, "slugs": {}, "discovered": None})
     now = ctx.now
@@ -147,7 +177,7 @@ def fetch(cfg, ctx):
             continue
         page = st["pages"].get(iso)
         fresh = page and now - datetime.fromisoformat(page["fetched"]) < (refresh if page.get("ok") else timedelta(days=7))
-        if fresh and not (page.get("ok") and "sents" not in page):  # pages lues avant l'ajout des extraits : relues
+        if fresh and not (page.get("ok") and page.get("v") != LECTURE) and not (not page.get("ok") and iso in ("IL", "PS")):  # lues avec d'anciennes règles
             continue
         todo.append((page["fetched"] if page else "", iso, item))
     todo.sort()  # jamais lus d'abord, puis les plus anciens
@@ -169,7 +199,7 @@ def fetch(cfg, ctx):
                 code = getattr(getattr(exc, "response", None), "status_code", None)
                 blocked = blocked or code != 404
                 continue
-        entry = {"fetched": now.isoformat(), "ok": bool(text)}
+        entry = {"fetched": now.isoformat(), "ok": bool(text), "v": LECTURE}
         if text:
             fails = 0
             low = plain(text)
@@ -222,6 +252,10 @@ def fetch(cfg, ctx):
                 break
         level, parts, mx = assess(p["counts"], baseline)
         base = min(base_of(p["counts"], baseline), mx)
+        entier = pays_entier(p.get("sents", []), (ctx.countries.get(iso) or {}).get("name_fr") or iso)
+        if entier:       # le pays entier est qualifié en toutes lettres : ce niveau est un plancher
+            base = max(entier, base) if entier != 3 or mx < 4 else 3
+            mx, level = max(mx, base), max(level, base) if mx <= base else max(base, mx - 1)
         out[iso] = {"level": level, "scale": 4, "base": base, "max": mx, "parts": mx > base,
                     "label": label(base, mx),
                     "url": PAGE.format(slug=p["slug"]), "updated": p.get("updated"), "map": p.get("map"),
