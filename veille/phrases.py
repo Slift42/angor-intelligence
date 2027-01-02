@@ -1,10 +1,10 @@
-"""Résumé en clair d'une alerte (v0.209, demande de Stef du 26/12) : ce qui s'est passé, où, à quelle distance, et ce que cela
-déclenche. Phrases construites à partir des faits retenus, sans IA : rien n'y est ajouté.
+"""Résumé en clair d'une alerte : ce qui se passe, où, et pourquoi. Construit à partir des faits retenus, sans IA : rien n'y est ajouté.
 
-    « On signale une attaque à Dhanbad (Inde) le 26/12 à 14:10 (1), tandis qu'on annonce des annulations de vols à Ranchi (Inde),
-      à 130 km (2). Ces indices réunis déclenchent une pré-alerte « Crise à l'étranger » : +60 % d'appels possibles pour TRAV. »
-
-Les numéros (1), (2) sont ceux des repères de la carte (veille/carte_mail.py).
+Pré-alerte ou situation en cours (v0.233, demande de Stef du 02/01) : UNE phrase type, comprise en cinq secondes.
+    « Une pré-alerte « Inondation » est en cours pour la zone Corse (France). Cela est dû à la convergence de deux
+      indices : vigilance orange pluie-inondation et 3 articles de presse (inondation). »
+Dates, distances et sources viennent après, dans les blocs numérotés de l'e-mail.
+Événement seul (v0.209) : « On signale une attaque à Dhanbad (Inde) le 26/12 à 14:10. »
 """
 import re
 
@@ -33,24 +33,11 @@ SAID = [(re.compile(rx, re.I), *n) for rx, *n in [
     (r"[ée]vacuat|[ée]vacu[ée]", "une évacuation", "an evacuation", False), (r"rapatri|repatriat", "un rapatriement", "a repatriation", False),
     (r"\b(?:on strike|gr[èe]ves?|walkout|general strike|strike action)\b", "une grève", "a strike", False)]]
 TXT = {"fr": {"rep": "on signale {what}{where}{when}", "ann": "on annonce {what}{where}{when}", "warn": "une {what} est en vigueur{where}{when}",
-              "cal": "l'agenda porte « {what} » le {day}", "sig": "vos équipes ont signalé « {what} »", "kpi": "vos appels montent déjà ({what})",
-              "chain": "nos modèles voient se former « {what} »{where}", "city": " à {p}", "region": " dans le secteur de {p}", "when": " le {d}", "fmt": "%d/%m à %H:%M", "many": " ({n} faits)",
-              "same": ", au même endroit", "inside": ", dans la même zone", "away": ", à {km} km", "while": ", tandis qu", "also": " S'y ajoute un autre indice : {x}.",
-              "pre": "Ces indices réunis déclenchent une pré-alerte « {name} »", "now": "Ces faits réunis déclenchent une alerte « {name} »", "one": "Ce signal déclenche à lui seul une pré-alerte « {name} »",
-              "up": " : jusqu'à +{u} % d'appels attendus pour {desk}", "down": " : jusqu'à −{u} % de moyens pour {desk}", "src": " D'après {s}."},
+              "city": " à {p}", "region": " dans le secteur de {p}", "when": " le {d}", "fmt": "%d/%m à %H:%M", "many": " ({n} faits)",
+              "src": " D'après {s}."},
        "en": {"rep": "{what} {was} reported{where}{when}", "ann": "{what} {was} announced{where}{when}", "warn": "{what} is in force{where}{when}",
-              "cal": "the calendar shows “{what}” on {day}", "sig": "your teams reported “{what}”", "kpi": "your calls are already rising ({what})",
-              "chain": "our models see “{what}” building up{where}", "city": " in {p}", "region": " in the {p} area", "when": " on {d}", "fmt": "%d/%m at %H:%M", "many": " ({n} reports)",
-              "same": ", in the same place", "inside": ", within the same area", "away": ", {km} km away", "while": ", while ", "also": " Another clue adds to this: {x}.",
-              "pre": "Together, these clues trigger a pre-alert “{name}”", "now": "Together, these facts trigger an alert “{name}”", "one": "This signal alone triggers a pre-alert “{name}”",
-              "up": ": up to +{u}% calls expected for {desk}", "down": ": up to −{u}% capacity for {desk}", "src": " According to {s}."}}
-
-
-OFFICIEL = {
-    "officiel": {"fr": ("une alerte officielle appelle la population à se protéger{c}{when}",) * 2, "en": ("an official alert tells the population to take shelter{c}{when}",) * 2},
-    "ciel": {"fr": ("l'espace aérien est fermé par les autorités{c}{when}",) * 2, "en": ("the airspace was closed by the authorities{c}{when}",) * 2},
-    "avis": {"fr": ("un gouvernement ({g}) durcit son avis de voyage{c}{when}", "{n} gouvernements durcissent leur avis de voyage{c}{when}"),
-             "en": ("one government ({g}) tightens its travel advisory{c}{when}", "{n} governments tighten their travel advisory{c}{when}")}}
+              "city": " in {p}", "region": " in the {p} area", "when": " on {d}", "fmt": "%d/%m at %H:%M", "many": " ({n} reports)",
+              "src": " According to {s}."}}
 
 
 def _country(iso, lang):
@@ -96,17 +83,7 @@ def clause(x, lang, n=1, tz=None, dated=True):
     """Une proposition sur un fait : « on signale une attaque à Dhanbad (Inde) le 26/12 à 14:10 »."""
     T, o, t = TXT[lang], x.get("origin") or "event", _title(x, lang)
     d = parse_iso(x.get("at") or x.get("date")).astimezone(tz) if (x.get("at") or x.get("date")) else None
-    if o == "calendar":
-        return T["cal"].format(what=t[:90], day=f"{d:%d/%m}" if d else "?")
-    if o in ("signal", "kpi"):
-        return T["sig" if o == "signal" else "kpi"].format(what=t[:110])
-    if o == "chain":
-        return T["chain"].format(what=t.split(" : ")[0].split(": ")[0][:90], where=where(x, lang) if x.get("precision") != "zone" else "")
     at = T["when"].format(d=d.strftime(T["fmt"])) if d and dated else ""
-    if o in OFFICIEL:   # v0.232 : indices officiels (alerte à la population, ciel fermé, avis de voyage durci)
-        c = _country(x.get("country"), lang)
-        one, many_ = OFFICIEL[o][lang]
-        return (many_ if n > 1 else one).format(c=f" ({c})" if c and lang == "fr" else f" in {c}" if c else "", when=at, n=n, g=(re.search(r"\(([^)]+)\)", t) or [None, "?"])[1])
     if o == "event" and x.get("kind") == "prevision" and " – " in t:
         w = t.split(" – ")[0]
         w = w[:1].lower() + w[1:]
@@ -129,7 +106,8 @@ def apart(a, b):
     if not pa or not pb:
         return None
     d = min(haversine_km(p["lat"], p["lon"], q["lat"], q["lon"]) for p in pa for q in pb)
-    return d, max(0.0, d - float(a.get("reach") or 0) - float(b.get("reach") or 0))
+    r = max(float(a.get("reach") or 0), float(b.get("reach") or 0))   # v0.233 : un seul rayon, 100 km au plus d'un pays à l'autre (même règle que le moteur)
+    return d, max(0.0, d - (min(r, 100.0) if a.get("country") and b.get("country") and a["country"] != b["country"] else r))
 
 
 def closest(h1, h2):
@@ -143,29 +121,61 @@ def _cap(s):
     return s[:1].upper() + s[1:]
 
 
-def prealert(r, lang, name, tz=None):
-    """Résumé d'une pré-alerte ou d'une situation en cours, en deux ou trois phrases ; "" si aucun fait."""
-    T, hits = TXT[lang], [h for h in r.get("hits") or [] if h.get("items")]
+# v0.233 (demande de Stef du 02/01) : type de risque en deux ou trois mots, par scénario
+TYPES = {"TEMPETE": ("Tempête", "Storm"), "CRUE": ("Inondation", "Flooding"), "FROID": ("Neige et verglas", "Snow and ice"), "CHALEUR": ("Canicule", "Heatwave"),
+         "DEPARTS": ("Trafic routier chargé", "Heavy road traffic"), "GREVE": ("Grève des transports", "Transport strike"), "GREVE_EMEUTES": ("Émeutes", "Riots"),
+         "ETRANGER": ("Crise à l'étranger", "Crisis abroad"), "DEMO_COUPURE": ("Coupure d'électricité ou de réseau", "Power or network outage"), "DEMO_ROUTES": ("Routes coupées", "Road closures"),
+         "DEMO_AERIEN": ("Vols perturbés", "Flight disruption"), "DEMO_EVAC": ("Sécurité dégradée", "Deteriorating security"), "CAPA_PRESTA": ("Prestataires indisponibles", "Providers unavailable"),
+         "CAPA_TEL": ("Panne téléphonique ou informatique", "Phone or IT outage"), "CAPA_SANTE": ("Absences dans les équipes", "Staff absences"), "TEMPETE_HAB": ("Tempête", "Storm"),
+         "VERGLAS_AUTO": ("Neige et verglas", "Snow and ice"), "FEU_HAB": ("Feu de végétation", "Wildfire"), "CRUE_HAB": ("Inondation", "Flooding"), "CANICULE_SANTE": ("Canicule", "Heatwave"),
+         "AEROPORT_TRAV": ("Vols perturbés", "Flight disruption")}
+LEAD = {"fr": {"pre": "Une pré-alerte « {t} » est en cours pour la zone {z}.", "now": "Une situation « {t} » est en cours pour la zone {z}.", "pre0": "Une pré-alerte « {t} » est en cours.", "now0": "Une situation « {t} » est en cours.",
+               "why": " Cela est dû à la convergence de {n} : {x}.", "one": " Cela est dû à un seul indice, très fort : {x}.", "n": ("plusieurs faits", "deux indices", "trois indices"), "and": " et ",
+               "news": ("un article de presse ({w})", "{n} articles de presse ({w})"), "kpi": "hausse de vos appels", "signal": "signalement de vos équipes", "calendar": "échéance de l'agenda ({x})", "chain": "conditions prévues « {x} »",
+               "officiel": "alerte officielle à la population", "ciel": "espace aérien fermé", "avis": "avis de voyage durci ({g})"},
+        "en": {"pre": "A “{t}” pre-alert is in progress for the {z} area.", "now": "A “{t}” situation is ongoing in the {z} area.", "pre0": "A “{t}” pre-alert is in progress.", "now0": "A “{t}” situation is ongoing.",
+               "why": " It is due to the convergence of {n}: {x}.", "one": " It is due to a single, very strong clue: {x}.", "n": ("several facts", "two clues", "three clues"), "and": " and ",
+               "news": ("one news article ({w})", "{n} news articles ({w})"), "kpi": "rise in your calls", "signal": "report from your teams", "calendar": "calendar date ({x})", "chain": "forecast conditions “{x}”",
+               "officiel": "official alert to the population", "ciel": "closed airspace", "avis": "tightened travel advisory ({g})"}}
+
+
+def type_of(r, lang, name=""):
+    t = TYPES.get(str(r.get("code") or ""))
+    return t[lang == "en"] if t else re.sub(r"^Cha[iî]ne · ", "", name)
+
+
+def clue(h, lang):
+    """Un indice en quelques mots : « vigilance orange pluie-inondation », « 3 articles de presse (inondation) »."""
+    T, items = LEAD[lang], h["items"]
+    x = items[0]
+    o, t = x.get("origin") or "event", _title(x, lang)
+    if o in ("kpi", "signal", "officiel", "ciel"):
+        return T[o]
+    if o == "avis":
+        g = list(dict.fromkeys(m[1] for y in items if (m := re.search(r"\(([^)]+)\)", _title(y, lang)))))
+        return T["avis"].format(g=", ".join(g[:3]) or "?")
+    if o == "calendar":
+        return T["calendar"].format(x=t[:60])
+    if o == "chain":
+        return T["chain"].format(x=t.split(" : ")[0].split(": ")[0][:60])
+    head = t.split(" – ")[0].strip()
+    if o == "event" and " – " in t and len(head) <= 70 and not re.match(r"(?:RN|[ADN]\d|N\d)", head):
+        return head[:1].lower() + head[1:] if not head[1:2].isupper() else head
+    fr, en, _many = noun(x)
+    word = re.sub(r"(^| ou )(?:une?|des|l')\s*", r"\1", fr) if lang == "fr" else re.sub(r"(^| or )an? ", r"\1", en)
+    n = h.get("n") or len(items)
+    return T["news"][n > 1].format(n=n, w=word) if o == "news" else word
+
+
+def prealert(r, lang, name, tz=None, zone=""):
+    """La phrase type, comprise en cinq secondes : type de risque, zone, indices qui convergent ; "" si aucun fait. Le reste vient après."""
+    hits = [h for h in r.get("hits") or [] if h.get("items")]
     if not hits:
         return ""
-    num = lambda h: f" ({hits.index(h) + 1})" if len(hits) > 1 else ""  # noqa: E731
-    if len(hits) == 1:
-        out = _cap(clause(hits[0]["items"][0], lang, hits[0].get("n") or 1, tz)) + ". "
-    else:
-        a, b, km = closest(hits[0], hits[1])
-        second = clause(b, lang, hits[1].get("n") or 1, tz)
-        glue = T["while"] if lang == "en" else T["while"] + ("'" if second[:1] in "aeiouéèê" else "e ")
-        far = "" if not km else T["inside"] if km[1] < 1 and km[0] > 15 else T["same"] if km[0] < 15 else T["away"].format(km=round(km[0]))
-        out = _cap(clause(a, lang, hits[0].get("n") or 1, tz)) + num(hits[0]) + glue + second + far + num(hits[1]) + "."
-        for h in hits[2:3]:
-            out += T["also"].format(x=clause(h["items"][0], lang, h.get("n") or 1, tz) + num(h))
-        out += " "
-    capa = r.get("effect") == "capacite"
-    imp = max((i for i in r.get("impacts") or [] if i.get("uplift")), key=lambda i: abs(i["uplift"]), default=None)
-    out += T["one" if len(hits) == 1 else "now" if r.get("stage") == "now" else "pre"].format(name=name)
-    if imp:
-        out += T["down" if capa else "up"].format(u=round(abs(imp["uplift"])), desk=imp.get("desk") or imp.get("desk_name") or "?")
-    return out + "."
+    T, key = LEAD[lang], "now" if r.get("stage") == "now" else "pre"
+    clues = list(dict.fromkeys(clue(h, lang) for h in hits[:3]))
+    out = T[key if zone else key + "0"].format(t=type_of(r, lang, name), z=zone)
+    return out + T["one" if len(hits) == 1 else "why"].format(n=T["n"][len(clues) - 1], x=clues[0] if len(clues) == 1 else ", ".join(clues[:-1]) + T["and"] + clues[-1])
 
 
 GENERIC = "Detected in local and international press"

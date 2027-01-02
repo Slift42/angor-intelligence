@@ -23,14 +23,15 @@ def real():
 def test_chaque_fait_est_date_et_source():
     r = real()
     _, text, html = C.email_content({"name": "O"}, r, "l", "t" * 40, lang="fr")
-    assert "1 incident relevé, le 21/12 à 07:00 (x)" not in text and "Source : média a · gravité maximale : élevée." in text
-    assert "Le Gapeau déborde à Hyères (média a, cotation A1)" in text and "https://presse.example/gapeau" in text
+    assert "1 incident relevé, le 21/12 à 07:00 (x)" not in text and "· gravité élevée." in text and "Sources :" in text
+    assert "média a : https://presse.example/gapeau" in text and "Le Gapeau déborde" not in text.split("1. Ce qui")[1]   # v0.233 : lien court, pas le titre de l'article
+    assert '>média a</a>' in html
     assert "ex. «" not in text and "javascript" not in html                               # plus d'exemples flous ; lien piégé écarté
-    assert 'title="Trois quartiers évacués. Retenu pour : catégorie « Inondation », mot « déborde »."' in html
-    assert "pas une note sur 4" in text and "fois le seuil de déclenchement" in text and " / 4)" not in text
+    assert 'Le Gapeau déborde à Hyères. Trois quartiers évacués. Retenu pour : catégorie « Inondation », mot « déborde »."' in html
+    assert "pas une note" not in text and "fois le seuil de déclenchement" in text and " / 4)" not in text
     assert "https://angor.fr/prealerte.html?s=sig-1" in html
     en = C.email_content({"name": "O"}, r, "l", None, lang="en")[1]
-    assert "not a mark out of 4" in en and "prealerte.html?s=sig-1&lang=en" in en
+    assert "not a mark" not in en and "prealerte.html?s=sig-1&lang=en" in en
     items = C.signal_body("o", r)["evidence"]["indicators"][0]["items"]
     assert items[0]["url"] == "https://presse.example/gapeau" and items[0]["category_fr"] == "Inondation" and items[0]["word"] == "déborde"
 

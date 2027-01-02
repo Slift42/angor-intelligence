@@ -2,7 +2,7 @@
 
 Fichier régénéré par `python -m veille.licences` ; ne pas le modifier à la main. Décisions et services : `config/licences.json`. Aide à la décision, pas un avis juridique.
 
-- Sources actives : oui : 34 · à demander : 288 · non : 1
+- Sources actives : oui : 34 · à demander : 289 · non : 1
 - Services : oui : 12 · à demander : 4 · non : 1
 
 Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coupe rien ; `true` coupe les sources « non » ; `"strict"` coupe aussi les « à demander ».
@@ -156,6 +156,7 @@ Mode commercial (`config/settings.json` → `commercial_mode`) : `false` ne coup
 | **à demander** | Iran International (EN) | Titre + lien | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | Iran International (persan) | Titre + lien + chapeau du flux public (Iran International, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | IranWire (EN) | Titre + lien + chapeau du flux public (IranWire, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
+| **à demander** | Israël – alertes du Front intérieur (publiées seulement si une autre source confirme) | Canal Telegram public ; heure, zones et lien seulement | licence non renseignée ou non reconnue |  |
 | **à demander** | JPCERT/CC (Japon) – alertes | Contenu public de JPCERT/CC, cité avec attribution | conditions muettes ou floues pour un usage payant : demander à l'éditeur ou à un juriste |  |
 | **à demander** | JPNN Papua (Indonésie) | Titre + lien + chapeau du flux public (JPNN Papua, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |
 | **à demander** | JPNN – Nasional (Indonésie) | Titre + lien + chapeau du flux public (JPNN, cité avec attribution ; aucun texte d'article repris) ; robots.txt respecté | titres et liens de presse : très courts extraits, a priori hors droit voisin des éditeurs (art. L218-2 CPI), mais à faire confirmer avant la vente |  |

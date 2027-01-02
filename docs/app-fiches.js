@@ -138,7 +138,7 @@ window.AngorAppFiches = function (HUB) {
   function alertSection(iso) {
     const A = window.AngorAvis, a = A && A.alert(D, iso, state.lang); if (!a || !a.log.length) return '';
     return `<div class="d-sec"><h3>${icon('siren', 14)} ${esc(t('al_title'))}</h3>${a.text ? `<div class="notice al-${a.state}">${esc(a.text)}</div>` : ''}
-      <ul class="mini-list">${a.log.slice(0, 6).map(x => `<li><span class="t"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></span><span class="w">${esc(A.when(x, state.lang))}</span></li>`).join('')}</ul>
+      <ul class="mini-list">${a.log.slice(0, 6).map(x => `<li><span class="t"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(state.lang === 'en' && x.title_en || x.title)}</a></span><span class="w">${esc(A.when(x, state.lang))}</span></li>`).join('')}</ul>
       <div class="hint">${esc(a.source || '')}. ${esc(t('al_hint'))}</div></div>`;
   }
   /** v0.231 : désaccord entre gouvernements et changements de niveau de 30 jours. */

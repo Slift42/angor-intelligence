@@ -136,7 +136,7 @@
     const c = criteria(D, iso, now), ok = c.filter(x => x.back === true), no = c.filter(x => x.back === false), unk = c.filter(x => x.back == null);
     return { ok: ok.length, no, unk, n: c.length, ready: !no.length };
   }
-  const SRC_IDS = ['fr_advisories', 'uk_advisories', 'us_advisories', 'de_advisories', 'ca_advisories', 'dgac_survol', 'easa_czib', 'faa_restrictions', 'alertes_golfe', 'us_embassy_alerts', 'telegram', 'gdelt_events'];
+  const SRC_IDS = ['fr_advisories', 'uk_advisories', 'us_advisories', 'de_advisories', 'ca_advisories', 'dgac_survol', 'easa_czib', 'faa_restrictions', 'alertes_golfe', 'alertes_israel', 'us_embassy_alerts', 'telegram', 'gdelt_events'];
   /** Fraîcheur des sources clés : {id, name, h (heures depuis le dernier succès), ok} */
   function freshness(D, now = Date.now()) {
     return SRC_IDS.map(id => ((D || {}).status || []).find(s => s.id === id)).filter(Boolean)

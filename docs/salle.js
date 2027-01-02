@@ -50,7 +50,7 @@
   function timeline() {
     const out = [], set = new Set(follow);
     A.changes(D(), 72, set).forEach(x => { const s = A.sentence(x, lang); out.push({ at: x.at, day: x.day, c: A.COLORS[s.to] || '#8A8476', iso: x.iso, t: `${s.gov} : ${s.from} → ${s.to}, ${s.text}`, m: L('Avis aux voyageurs', 'Travel advisory'), url: x.url }); });
-    (D().alertes_locales || []).filter(a => set.has(a.iso)).forEach(a => (a.log || []).forEach(x => { const k = KINDS[x.k] || ['#8A8476', x.k, x.k]; const e = (D().events || []).find(y => y.url === x.url), own = ['alerte', 'levee', 'defense'].includes(x.k); out.push({ at: x.at, c: k[0], iso: a.iso, t: own ? L(k[1], k[2]) : e ? title(e) : x.title, m: own ? `${x.title} · ${a.source}` : `${L(k[1], k[2])} · ${a.source}`, url: x.url }); }));
+    (D().alertes_locales || []).filter(a => set.has(a.iso)).forEach(a => (a.log || []).forEach(x => { const k = KINDS[x.k] || ['#8A8476', x.k, x.k]; const e = (D().events || []).find(y => y.url === x.url), own = ['alerte', 'levee', 'defense'].includes(x.k); out.push({ at: x.at, c: k[0], iso: a.iso, t: own ? L(k[1], k[2]) : e ? title(e) : x.title, m: own ? `${lang === 'en' && x.title_en || x.title} · ${a.source}` : `${L(k[1], k[2])} · ${a.source}`, url: x.url }); }));
     const seen = new Set(out.map(x => x.url));
     follow.forEach(iso => grave(iso, 48).forEach(e => { if (!seen.has(e.url)) out.push({ at: e.date, c: SEV[e.severity], iso, t: title(e), m: e.source === 'Press' ? L('Presse', 'Press') : e.source, url: `incident.html?e=${encodeURIComponent(e.id)}` }); }));
     return out.sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 60);

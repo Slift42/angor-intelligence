@@ -176,15 +176,15 @@ def test_prealerte_trois_temps_bilingue_et_methode_v0167():
          "impacts": [{"desk": "TRAV", "desk_name": "Travel", "uplift": 50, "peak": None},
                      {"desk": "SUR", "desk_name": "Sûreté", "uplift": 25, "peak": 18, "capacity": 20, "gap": 0, "levers": [], "learned": 4}]}
     s, t, h = C.email_content({"name": "Centre"}, r, C.TXT["en"]["general"], "t" * 40, lang="en")
-    for frag in ("1. What we observe", "2. What we anticipate", "3. Estimated potential impact", "Flight disruption: storms, volcanoes, airspace",
-                 "Storm, cyclone or volcanic eruption: +2 points", "Source: GDACS", "Intensity: marked (score 5, 1.2 times the trigger threshold)", "Area: United Arab Emirates",
+    for frag in ("1. What we observe", "2. What we anticipate", "3. Estimated potential impact", "A “Flight disruption” pre-alert is in progress for the United Arab Emirates area.",
+                 "Storm, cyclone or volcanic eruption: +2 points", "GDACS", "Intensity: marked (1.2 times the trigger threshold)", "Area: United Arab Emirates",
                  "Travel: +50 % calls expected", "Security +25 %", "[learned from your feedback]", "methode-prealertes.html?lang=en"):
         assert frag in t, frag
-    assert "Understand the method" in h and "See the evidence and the interactive map" in h and s == "Pre-alert - Flight disruption: storms, volcanoes, airspace - Marked level - United Arab Emirates"
-    for fr in ("Tempête", "Vols perturbés", "Sûreté", "Indices", "Risque :"):
+    assert "Understand the method" in h and "See the evidence and the interactive map" in h and s == "Pre-alert - Flight disruption - Marked level - United Arab Emirates"
+    for fr in ("Tempête", "Vols perturbés", "Sûreté", "Indices", "Cela est dû"):
         assert fr not in t, fr
     s2, t2, _ = C.email_content({"name": "Centre"}, r, "liste générale", None, lang="fr")
-    assert "1. Ce qui est observé" in t2 and "Intensité : marquée (score 5, soit 1,2 fois le seuil de déclenchement)" in t2 and "https://angor.fr/methode-prealertes.html" in t2
+    assert "1. Ce qui est observé" in t2 and "Intensité : marquée (1,2 fois le seuil de déclenchement)" in t2 and "https://angor.fr/methode-prealertes.html" in t2
     # tous les libellés des scénarios types et du jeu de démonstration ont leur traduction anglaise
     root = Path(__file__).resolve().parents[1]
     js = ("global.window=global;require('./docs/coordination-anticipation.js');require('./docs/coordination-demo.js');"

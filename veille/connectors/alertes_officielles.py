@@ -14,6 +14,11 @@ Sorties :
   air {status, at, url}, log}} → vue salle de crise, fiche pays. Une alerte sans levée est gardée 48 h, avec son ancienneté :
   Angor ne décide jamais lui-même qu'un danger est passé.
 
+v0.233 (décision de Stef du 02/01) : alertes israéliennes du Front intérieur (canal Telegram public, réglage "canal"). C'est une unité de
+l'armée, donc un belligérant : ses alertes attendent dans `state["alertes_attente"]` et ne sont publiées que si la presse nationale ou une
+autre source rapporte une attaque en Israël dans les deux heures (`corroborer`). Sans témoin, elles ne sortent jamais. Seules les zones et
+l'heure sont lues ; aucun texte n'est recopié.
+
 Une agence d'État est partie prenante : ses ANNONCES de sécurité font foi (fiabilité B), pas ses commentaires, d'où le tri.
 Options : "feeds" [adresse], "agence", "villes" {ville de la dépêche: ISO2}. robots.txt respecté ; titre, lien, extrait court.
 """
@@ -119,7 +124,93 @@ def lire(content, cfg, ctx, seen):
     return out
 
 
+# zones d'alerte du Front intérieur : (hébreu, français, anglais)
+SECTEURS = [("דן", "Tel-Aviv", "Tel Aviv"), ("ירקון", "Yarkon", "Yarkon"), ("שרון", "Sharon", "Sharon"), ("השפלה", "Shéphélah", "Shephelah"), ("לכיש", "Lakhish", "Lakhish"), ("ירושלים", "Jérusalem", "Jerusalem"),
+            ("המפרץ", "baie de Haïfa", "Haifa Bay"), ("הכרמל", "Carmel", "Carmel"), ("גליל עליון", "haute Galilée", "Upper Galilee"), ("גליל תחתון", "basse Galilée", "Lower Galilee"), ("מרכז הגליל", "Galilée centrale", "Central Galilee"),
+            ("קו העימות", "frontière du Liban", "Lebanon border"), ("גולן", "Golan", "Golan"), ("עוטף עזה", "abords de Gaza", "Gaza envelope"), ("נגב", "Néguev", "Negev"), ("אילת", "Eilat", "Eilat"), ("ואדי ערה", "Wadi Ara", "Wadi Ara"),
+            ("העמקים", "vallées du nord", "northern valleys"), ("בית שאן", "Beït Shéan", "Beit She'an"), ("שומרון", "nord de la Cisjordanie", "northern West Bank"), ("יהודה", "sud de la Cisjordanie", "southern West Bank"), ("ים המלח", "mer Morte", "Dead Sea"),
+            ("ערבה", "Arava", "Arava"), ("בקעה", "vallée du Jourdain", "Jordan Valley")]
+TIR, INTRUS, FINI = re.compile("ירי רקטות|טילים"), re.compile("כלי טיס עוין"), re.compile("האירוע הסתיים")
+TEMOIN_H = 2
+TEMOIN = {"armed_conflict", "attack", "terrorism"}
+PAS_TEMOIN = re.compile(r"home front command|pikud|פיקוד העורף|front int[ée]rieur", re.I)
+
+
+def lire_canal(page, now):
+    """Alertes et fins d'alerte d'un canal : [(nature, date, [secteurs], adresse)], messages d'un même tir (10 min) réunis."""
+    from . import telegram
+    out = []
+    for post, text, when in telegram.messages(page):
+        text = telegram._clean(text)
+        kind = "levee" if FINI.search(text) else "alerte" if text.lstrip().startswith("🚨") or TIR.search(text[:60]) or INTRUS.search(text[:60]) else None
+        date = parse_iso(when)
+        if not kind or not date or date > now + timedelta(hours=1) or date < now - timedelta(hours=KEEP_H):
+            continue
+        zones = [s for s in SECTEURS if re.search(r"אזור (?:מערב |מרכז |דרום |צפון )?" + s[0], text)]
+        if out and out[-1][0] == kind and date - out[-1][1] <= timedelta(minutes=10):
+            out[-1][2].extend(z for z in zones if z not in out[-1][2])
+        else:
+            out.append([kind, date, zones, f"https://t.me/{post}"])
+    return out
+
+
+def _canal(cfg, ctx):
+    c, wait = cfg["canal"], ctx.state.setdefault("alertes_attente", {})
+    rows = lire_canal(http.get(f"https://t.me/s/{c['nom']}", retries=1, timeout=25, robots=True).text, ctx.now)
+    a = wait.setdefault(c["pays"], {"source": cfg["source"], "log": []})
+    known = {x["url"] for x in a["log"]}
+    for kind, date, zones, url in rows:
+        if url not in known:
+            a["log"].append({"at": to_iso(date), "k": kind, "url": url, "zones": [[z[1], z[2]] for z in zones]})
+    limit = ctx.now - timedelta(hours=KEEP_H)
+    a["log"] = sorted((x for x in a["log"] if (parse_iso(x["at"]) or ctx.now) >= limit), key=lambda x: x["at"])[-300:]
+    ctx.log(f"  Alertes officielles ({cfg['source']}) : {len(rows)} message(s) utile(s), {len(a['log'])} en mémoire, publiés seulement si une autre source confirme")
+    return []
+
+
+def corroborer(state, events, now, log=print):
+    """Publie les alertes en attente qu'une autre source confirme : un fait violent dans le même pays, à moins de TEMOIN_H heures, rapporté par
+    la presse, une ambassade ou une agence. Une fin d'alerte suit l'alerte qu'elle clôt. Renvoie le nombre d'alertes confirmées."""
+    mem, total = state.setdefault("alertes_locales", {}), 0
+    for iso, a in (state.get("alertes_attente") or {}).items():
+        seen = []
+        for e in events:
+            if e.get("country") != iso or e.get("category") not in TEMOIN or (e.get("verified") or {}).get("status") == "false" or "doute_ia" in (e.get("tags") or []):
+                continue
+            names = [s.get("name") for s in e.get("sources") or [] if s.get("name") and not PAS_TEMOIN.search(s["name"])]
+            d = parse_iso(e.get("date"))
+            if d and names:
+                seen.append((d, names[0]))
+        keep, ok, names = [], False, {}
+        for x in a["log"]:
+            at = parse_iso(x["at"])
+            if x["k"] == "alerte":
+                near = [n for d, n in seen if abs((d - at).total_seconds()) <= TEMOIN_H * 3600]
+                ok = bool(near)
+                for n in near:
+                    names[n] = names.get(n, 0) + 1
+                total += ok
+            if ok:
+                fr, en = (", ".join(z[i] for z in (x.get("zones") or [])[:6]) for i in (0, 1))
+                keep.append({"at": x["at"], "k": x["k"], "url": x["url"],
+                             "title": ("Alerte aux tirs" if x["k"] == "alerte" else "Fin d'alerte") + (f" : {fr}" if fr else ""),
+                             "title_en": ("Incoming fire alert" if x["k"] == "alerte" else "Alert over") + (f": {en}" if en else "")})
+        mem.pop(iso, None)
+        if not keep:
+            continue
+        by = sorted(names, key=lambda n: -names[n])[:3]
+        src = f"{a['source']}, confirmé par {', '.join(by)}"
+        for x in keep[-40:]:
+            _noter(mem, iso, x["k"], parse_iso(x["at"]), x["title"], x["url"], src)
+            mem[iso]["log"][-1].setdefault("title_en", x["title_en"])
+        mem[iso]["confirme"] = by
+        log(f"  Alertes officielles {iso} : {sum(x['k'] == 'alerte' for x in keep)} confirmée(s) par {', '.join(by)}, {sum(x['k'] == 'alerte' for x in a['log']) - sum(x['k'] == 'alerte' for x in keep)} en attente d'une autre source")
+    return total
+
+
 def fetch(cfg, ctx):
+    if cfg.get("canal"):
+        return _canal(cfg, ctx)
     source, mem = cfg.get("source") or cfg["name"], ctx.state.setdefault("alertes_locales", {})
     rows, seen, errors = [], set(), []
     for url in cfg.get("feeds") or []:
