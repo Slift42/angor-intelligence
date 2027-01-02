@@ -4,6 +4,30 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.231 – Avis qui bougent, alertes officielles du Golfe, salle de crise
+
+**Utilisateur.**
+- **Avis officiels qui bougent** : chaque changement de niveau d'un des cinq gouvernements est daté à la minute du relevé. Liste sur 24 h,
+  7 jours ou 30 jours dans « Mon briefing », historique dans la fiche pays, bandeau sur la carte quand un avis se durcit.
+- **Contrôle croisé** : Angor signale un pays affiché « vigilance normale » par un gouvernement et déconseillé par deux autres au moins.
+- **Espace aérien** : ce que la France (DGAC) demande à ses compagnies, pays par pays, avec la date de fin. Une seule phrase réunit la
+  France, l'Europe (EASA) et les États-Unis (FAA).
+- **Alertes officielles** : menace relevée, menace écartée, espace aérien fermé, lieux touchés, pour le Qatar et ses voisins (agence d'État
+  QNA). Les ambassades américaines du Golfe sont ajoutées ; celles des pays en crise sont lues à chaque collecte. Ukraine : service de
+  secours d'État.
+- **Salle de crise** (`salle.html`) : pays choisis seuls ou par vous, alertes, avis, espace aérien, recommandation, fil des changements, note
+  de relève, âge des sources, et un point de situation à copier.
+- **Comparer des pays** (`comparer.html`) : deux ou trois pays côte à côte, puis les critères de départ et de retour, avec ce qu'Angor observe
+  et ce que vous seul pouvez vérifier. C'est une recommandation motivée, pas un verdict.
+
+Non couverts : avis aériens du Canada (site fermé aux robots), du Royaume-Uni et de l'Allemagne (pas de liste lisible par un robot).
+
+**Développeur.** `veille/avis_journal.py` (états `avis_journal`, `avis_vus`, `avis_ecarts` ; remplace `pulse_adv_changes`), champ `lecture`
+des avis FR et DE : une correction de notre lecture n'est jamais annoncée comme un changement. `connectors/dgac_survol.py`,
+`connectors/alertes_officielles.py` (état `alertes_locales`), `embassy_alerts.urgents`, `transport.REGLES`, `phrase`, `synthese`
+(`countries[iso].air`). `docs/avis-journal.js` (`AngorAvis`, partagé), `salle.*`, `comparer.*`. Tests : `tests/test_avis_journal_v0231.py`,
+`tests/test_avis_pages_v0231.py`.
+
 ## v0.230 – Avis officiels mal lus : Golfe, Israël, espace aérien
 
 **Utilisateur.** Trois erreurs vues le 2 janvier, pendant les frappes sur l'Iran, en comparant Angor à une carte concurrente :

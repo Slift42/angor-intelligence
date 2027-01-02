@@ -19,6 +19,7 @@ from .. import http
 
 KIND = "advisories"
 URL = "https://www.auswaertiges-amt.de/opendata/travelwarning"
+LECTURE = 2   # v0.230 : phrase « wird abgeraten » lue dans le texte ; 1 tant que le texte d'un pays n'a pas été lu
 PAGE = "https://www.auswaertiges-amt.de/de/ReiseUndSicherheit/reise-und-sicherheitshinweise"
 LABELS = {4: "Reisewarnung (avertissement de voyage)", 3: "Teilreisewarnung (avertissement partiel)",
           2: "Sicherheitshinweis (mise en garde liée à la situation)", 1: "Pas d'avertissement"}
@@ -117,7 +118,7 @@ def fetch(cfg, ctx):
             mx, lvl, lab = 3, max(lvl, 2), "Von Reisen wird abgeraten (voyages déconseillés) – certaines zones"
         out[item["iso2"]] = {"level": lvl, "base": base, "max": mx, "scale": 4,
                              "label": lab,
-                             "parts": mx > base,
+                             "parts": mx > base, "lecture": LECTURE if it.get("warning") or str(cid) in details else 1,
                              "url": PAGE, "title": it.get("title", ""), "updated": updated}
     if not out:
         raise RuntimeError("aucun pays reconnu dans la réponse")

@@ -11,6 +11,7 @@
 <link rel="preload" as="script" href="app-textes.js">
 <link rel="preload" as="script" href="portee.js?v=4459ff64">
 <link rel="preload" as="script" href="essentiel.js">
+<link rel="preload" as="script" href="avis-journal.js">
 <link rel="preload" as="script" href="vendor/icons.js?v=9f7f6cd8">
 <link rel="preload" as="script" href="data/countries.js">
 <link rel="preload" as="script" href="data/history/index.js">
@@ -22,12 +23,12 @@
 <link rel="preload" as="script" href="gonogo.js?v=0e97b34a">
 <link rel="preload" as="script" href="ew.js?v=6112affe">
 <link rel="preload" as="script" href="foresight.js?v=c32ace6b">
-<link rel="preload" as="script" href="app-briefing.js?v=e466eaf0">
-<link rel="preload" as="script" href="app-fiches.js?v=314cf4bc">
+<link rel="preload" as="script" href="app-briefing.js?v=77b1d5a8">
+<link rel="preload" as="script" href="app-fiches.js?v=7c1862f1">
 <link rel="preload" as="script" href="app-compte.js?v=5ec85029">
 <link rel="preload" as="script" href="app-suivis.js?v=a5d7ba24">
 <link rel="preload" as="script" href="app-buddy.js?v=a0cfbb10">
-<link rel="preload" as="script" href="app.js?v=22fab297">
+<link rel="preload" as="script" href="app.js?v=19a5cdfe">
 <!-- /préchargement -->
 <title>Angor Intelligence</title>
 <meta name="theme-color" content="#14171C">
@@ -41,8 +42,8 @@
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/markercluster/MarkerCluster.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
-<link rel="stylesheet" href="app.css?v=21021348">
-<link rel="stylesheet" href="brand.css?v=f1eaf4bb">
+<link rel="stylesheet" href="app.css?v=b1b28c85">
+<link rel="stylesheet" href="brand.css?v=7124ebb8">
 </head>
 <body>
 <div class="boot" id="boot" aria-hidden="true"><svg class="logo-mark" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="lm-i" d="M32 8.5 L56.5 55 H7.5 Z" stroke-width="3.2" pathLength="100"/><path class="lm-i" d="M32 21 L49 52 H15 Z" stroke-width="1.6" pathLength="100"/><path class="lm-i" d="M32 32 L41.5 49 H22.5 Z" stroke-width="1.2" pathLength="100"/><path class="lm-r" d="M16 42.5 H48" stroke-width="3.4" pathLength="100"/><circle class="lm-d" cx="32" cy="8" r="3.8"/></svg><span class="boot-name">Angor <em>Intelligence</em></span></div>
@@ -219,6 +220,7 @@
 
   <main class="map-wrap">
     <div id="map" aria-label="Carte"></div>
+    <div id="avis-banner" class="avis-banner" role="status" hidden></div>
     <button class="buddy-fab" id="buddy-fab" type="button" aria-controls="buddy-pop" aria-expanded="false"></button>
     <section class="buddy-pop buddy" id="buddy-pop" role="dialog" aria-labelledby="buddy-title" hidden>
       <div class="buddy-head"><h3 id="buddy-title" data-i18n="buddy_title"></h3><span class="buddy-tools"><button class="btn small primary" id="gng-open" type="button"></button><button class="btn small" id="buddy-clear" type="button" data-i18n="buddy_clear"></button><button class="icon-btn" id="buddy-close" type="button" aria-label="Fermer"></button></span></div>
@@ -280,6 +282,7 @@
 <script src="app-textes.js"></script>
 <script src="portee.js?v=4459ff64"></script>
 <script src="essentiel.js"></script>
+<script src="avis-journal.js"></script>
 <script src="vendor/icons.js?v=9f7f6cd8"></script>
 <script src="data/countries.js"></script>
 <script src="data/history/index.js"></script>
@@ -291,11 +294,11 @@
 <script src="gonogo.js?v=0e97b34a"></script>
 <script src="ew.js?v=6112affe"></script>
 <script src="foresight.js?v=c32ace6b"></script>
-  <script src="app-briefing.js?v=e466eaf0"></script>
-  <script src="app-fiches.js?v=314cf4bc"></script>
+  <script src="app-briefing.js?v=77b1d5a8"></script>
+  <script src="app-fiches.js?v=7c1862f1"></script>
   <script src="app-compte.js?v=5ec85029"></script>
   <script src="app-suivis.js?v=a5d7ba24"></script>
   <script src="app-buddy.js?v=a0cfbb10"></script>
-  <script src="app.js?v=22fab297"></script>
+  <script src="app.js?v=19a5cdfe"></script>
 </body>
 </html>

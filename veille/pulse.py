@@ -13,6 +13,7 @@ ou passage sous le seuil `threshold`, pour les pays suivis (ou tous si la liste 
 """
 from datetime import timedelta
 
+from . import avis_journal
 from .model import CATEGORIES, parse_iso
 
 SEC_GROUPS = ("security", "political")
@@ -89,17 +90,9 @@ def compute(events, country_risk, store, now):
             delta = cr[c] - cp.get(c, 0) / 23 * 7
             if delta >= 2 and len(drivers) < 3:
                 drivers.append({"type": "category", "category": c, "delta": round(delta, 1)})
-        # changement d'avis officiel : cause affichée pendant 30 jours
-        adv_mem = store["state"].setdefault("pulse_adv", {})
-        prev_adv = adv_mem.get(iso) or {}
-        cur_adv = {k: v.get("level") for k, v in (r.get("advisories") or {}).items() if v.get("level")}
-        changes = store["state"].setdefault("pulse_adv_changes", {}).setdefault(iso, [])
-        for src, lvl in cur_adv.items():
-            if prev_adv.get(src) and lvl != prev_adv[src]:
-                changes.append({"type": "advisory", "source": src, "from": prev_adv[src], "to": lvl, "date": today})
-        adv_mem[iso] = cur_adv
-        changes[:] = [c for c in changes if c["date"] >= (now - timedelta(days=30)).strftime("%Y-%m-%d")][-4:]
-        drivers += changes[-2:]
+        # changement d'avis officiel : cause affichée pendant 30 jours (journal des avis, veille/avis_journal.py, v0.231)
+        drivers += [{"type": "advisory", "source": c["src"], "from": c["from"], "to": c["to"], "date": c["at"][:10]}
+                    for c in avis_journal.recents(store["state"], iso, now) if c["from"] != c["to"]][-2:]
         out[iso] = {"value": value, "d7": ago(7), "d30": ago(30), "anomaly": round(anomaly, 2),
                     "spark": [v for _, v in series[-30:]], "drivers": drivers}
     return out

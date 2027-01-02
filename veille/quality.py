@@ -64,6 +64,8 @@ SENSORS |= {"JTWC"}
 # v0.159 : alertes de sécurité des ambassades des États-Unis (message officiel d'un gouvernement, comme les avis aux
 # voyageurs) : fiabilité A, mais un avis, pas une mesure
 OFFICIAL |= {"US Embassy"}
+# v0.231 : annonces de sécurité d'un ministère, relayées par l'agence d'État (les commentaires politiques sont jetés à la lecture)
+OFFICIAL |= {"QNA (agence d'État du Qatar)"}
 _REF = None
 _LETTER = None
 _ADJ = {}   # source → décalage de lettre appris des décisions de l'analyste (+1 = moins fiable)

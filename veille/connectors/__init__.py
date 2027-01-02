@@ -9,7 +9,7 @@ Chaque connecteur est un module qui expose :
 Pour ajouter une source : créer un module ici, l'ajouter à REGISTRY,
 puis déclarer la source dans config/sources.json (avec "enabled": true).
 """
-from . import (acled, alertswiss, au_advisories, bison_fute, bmkg, ca_advisories, cap_carte, cems, cisa_kev, cloudflare_radar, de_advisories, de_mowas, easa_czib, embassy_alerts,
+from . import (acled, alertes_officielles, alertswiss, au_advisories, bison_fute, bmkg, ca_advisories, cap_carte, cems, cisa_kev, cloudflare_radar, de_advisories, de_mowas, dgac_survol, easa_czib, embassy_alerts,
                emsc, eonet, faa_restrictions, fr_advisories, gdacs, gdelt_events, geonet, gnews, ifrc_go, inmet, ioda, jma_quake, jsonapi, jtwc, marad_msci,
                meteoalarm, nga_asam, nl_alert, nws, official_rss, outlet_feeds, outlets, paho_alerts, prefectures, recaap_alerts, reliefweb,
                bluesky, mastodon, rss, sigmet_cendres, telegram, tw_cdc, wikipedia_events, youtube, uk_advisories, uk_floods, us_advisories, usgs, vigicrues, who_don)
@@ -27,6 +27,8 @@ REGISTRY = {
     "cloudflare_radar": cloudflare_radar,  # coupures d'internet et leur cause (Cloudflare Radar, clé gratuite, v0.41)
     "easa_czib": easa_czib,    # espaces aériens à éviter : bulletins de zone de conflit de l'EASA (v0.39)
     "faa_restrictions": faa_restrictions,  # espaces aériens interdits ou déconseillés par la FAA (v0.43)
+    "dgac_survol": dgac_survol,  # France : restrictions de survol des zones de conflit, pays par pays (v0.231)
+    "alertes_officielles": alertes_officielles,  # alertes d'un État à sa population, relayées par son agence (v0.231)
     "marad_msci": marad_msci,  # routes maritimes menacées : avis MSCI de la MARAD (v0.39)
     "recaap_alerts": recaap_alerts,  # piraterie en Asie : alertes du ReCAAP ISC (v0.40)
     "paho_alerts": paho_alerts,      # santé, Amériques : alertes épidémiologiques de l'OPS / PAHO (v0.40)

@@ -18,10 +18,10 @@ import time
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 
-from veille import (__version__, accounts, agenda, ai, analyste, analytics, apport, bilan_humain, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, fait, greves, foresight, geoloc, indicators, jeu_test, legal, notify, portee, providers, qualite_fiches, robots,
+from veille import (__version__, accounts, agenda, ai, analyste, analytics, apport, avis_journal, bilan_humain, brief_mail, chains, config, coordination, corroborate, country_detail, couverture, licences, crises, early_warning, enrich, fait, greves, foresight, geoloc, indicators, jeu_test, legal, notify, portee, providers, qualite_fiches, robots,
                     hotspots, practical, press, profiles, reports, traduction, transport,
                     publish, pulse, quality, relecture, risk, risk_history, seuils, alertes_sites, source_watch, terrain, triage, vault, webhooks, titres)
-from veille.connectors import REGISTRY, Context, bison_fute, ioda
+from veille.connectors import REGISTRY, Context, alertes_officielles, bison_fute, ioda
 from veille.dedupe import dedupe
 from veille.geo import Countries, distance_to
 from veille.http import AuthMissing
@@ -389,6 +389,8 @@ def main():
     risk_history.update(store, country_risk, now, log)   # instantanés datés (carte des risques, n° 90)
     watched = sites + corridors
     alerts = site_alerts(events, watched, settings.get("site_alert_min_severity", 2))
+    avis_journal.relever(country_risk, store["state"], now, log)   # v0.231 : changements de niveau, datés à la minute
+    avis_gaps = avis_journal.ecarts(country_risk, store["state"], now, log)
     pulse_idx = pulse.compute(all_events, country_risk, store, now)
     pulse.explain(pulse_idx, events, store, settings, now, log, countries)
     crisis_list = crises.build(events, now, store=store, settings=settings, log=log, countries=countries)
@@ -466,6 +468,8 @@ def main():
         "country_stats": analytics.country_stats(all_events, now), "archives": archives,
         "analytics": analytics.global_series(all_events, now),
         "pulse": pulse_idx,
+        "avis_journal": avis_journal.publier(store["state"], now), "avis_ecarts": avis_gaps,
+        "alertes_locales": alertes_officielles.etat(store["state"], None, now),
         # v0.80 : points chauds (au moins 3 familles de signaux en 48 h) ; chaînes du passage précédent (data/chains*.json)
         "hotspots": _safe_hotspots(events, store, now),
         "verified": {k: {x: v[x] for x in ("status", "severity", "category", "note", "date", "admiralty") if x in v}

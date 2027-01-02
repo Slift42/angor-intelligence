@@ -256,7 +256,7 @@ def fetch(cfg, ctx):
         if entier:       # le pays entier est qualifié en toutes lettres : ce niveau est un plancher
             base = max(entier, base) if entier != 3 or mx < 4 else 3
             mx, level = max(mx, base), max(level, base) if mx <= base else max(base, mx - 1)
-        out[iso] = {"level": level, "scale": 4, "base": base, "max": mx, "parts": mx > base,
+        out[iso] = {"level": level, "scale": 4, "base": base, "max": mx, "parts": mx > base, "lecture": p.get("v") or 1,
                     "label": label(base, mx),
                     "url": PAGE.format(slug=p["slug"]), "updated": p.get("updated"), "map": p.get("map"),
                     "excerpt": excerpt, "health": [x for x in p.get("health", []) if _key(x) not in hcommon][:6]}

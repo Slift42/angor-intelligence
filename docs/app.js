@@ -844,13 +844,13 @@
     const fmt = d => d ? new Date(d + 'T12:00:00Z').toLocaleDateString(state.lang === 'fr' ? 'fr-FR' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
     const li = i => {
       const zones = (i.regions || []).map(z => z[state.lang] || z.en).join(' · ');
-      const meta = [i.source, zones, i.until ? t('tr_until', fmt(i.until)) : ''].filter(Boolean).join(' · ');
+      const meta = [i.source, zones, state.lang === 'en' ? i.note_en : i.note_fr, i.until ? t('tr_until', fmt(i.until)) : ''].filter(Boolean).join(' · ');
       return `<li class="adv"><span class="dot" style="background:${i.kind === 'air' ? '#2F6FB3' : '#0E7C86'}"></span><span>
         <strong>${esc(t(i.kind === 'air' ? 'tr_air' : 'tr_sea'))}</strong>
         <a href="${esc(i.url)}" target="_blank" rel="noopener">${esc([i.ref, loc(i.title)].filter(Boolean).join(' – '))}</a>
         <span style="color:var(--muted)">${esc(meta)}</span></span></li>`;
     };
-    return `<div class="d-sec"><h3>${icon('route', 14)} ${esc(t('tr_title'))}</h3><ul class="mini-list">${items.map(li).join('')}</ul>
+    return `<div class="d-sec"><h3>${icon('route', 14)} ${esc(t('tr_title'))}</h3>${r.air ? `<p class="air-line">${esc(t('air_title') + (state.lang === 'en' ? ': ' : ' : ') + (state.lang === 'en' ? r.air.en : r.air.fr))}</p>` : ''}<ul class="mini-list">${items.map(li).join('')}</ul>
       <div class="hint">${esc(t('tr_hint'))}</div></div>`;
   }
   function providersSection(iso) {
