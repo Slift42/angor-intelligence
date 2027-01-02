@@ -44,7 +44,7 @@ def replace(ctx, kind, records, source, category_of, max_age_days=7, key=None, a
     depuis la collecte précédente (datés de moins de `max_age_days` : rien ne déferle à la première collecte).
     records : [{id, ref, title, isos, url, effective, updated, until, regions?}] ; renvoie le nombre d'annonces.
     key : section propre au connecteur quand plusieurs sources partagent un type (« sea_recaap »).
-    announce=False : la liste est tenue sans ligne dans le Fil (une autre source annonce déjà ces avis)."""
+    announce=False : la liste est tenue sans ligne dans le Fil (une autre source annonce déjà ces avis) ; une fonction choisit avis par avis."""
     key = key or kind
     assert key.split("_")[0] == kind and kind in KINDS
     tr = ctx.state.setdefault("transport", {})
@@ -53,7 +53,7 @@ def replace(ctx, kind, records, source, category_of, max_age_days=7, key=None, a
     news = 0
     for r in records:
         old = before.get(r["id"])
-        if not announce or (old and old.get("updated") == r.get("updated")):
+        if not (announce(r) if callable(announce) else announce) or (old and old.get("updated") == r.get("updated")):
             continue
         when = parse_iso(r.get("updated") or r.get("effective"))   # dates ISO normalisées par les connecteurs
         if when is None or when < since:

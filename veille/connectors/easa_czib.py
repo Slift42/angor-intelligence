@@ -74,7 +74,22 @@ def isos_of(row, ctx, aliases):
         item = ctx.countries.by_country_name(re.sub(r"\s*\(.*\)$", "", key))
         if item:
             return [item["iso2"]]
+        if "," in key:      # v0.230 : bulletin régional, « Bahrain, Iran, Iraq, Israel… » (CZIB-2027-01 : 12 pays)
+            isos = []
+            for name in re.split(r",|\band\b", key):
+                item = ctx.countries.by_country_name(name.strip())
+                isos += list(aliases.get(name.strip()) or ([item["iso2"]] if item else []))
+            if isos:
+                return list(dict.fromkeys(isos))
     return []
+
+
+def perdus(data, records):
+    """Bulletins en vigueur dans l'export, mais dont aucun pays n'a été reconnu : à signaler, jamais à taire."""
+    rows = (data or {}).get("conflict_zones") if isinstance(data, dict) else data
+    ok = {r["id"] for r in records}
+    return [f"{r.get('name')} ({r.get('country')})" for r in rows or []
+            if str(r.get("status") or "").lower() == "active" and str(r.get("Nid") or "") not in ok]
 
 
 def parse(data, ctx, links=None, aliases=None):
@@ -144,6 +159,8 @@ def _records(ctx):
             ctx.log(f"  EASA CZIB : flux RSS illisible ({type(exc).__name__}), liens génériques")
             links = {}
         records = parse(data, ctx, links)
+        for x in perdus(data, records):
+            ctx.log(f"  ⚠ EASA CZIB : bulletin en vigueur SANS pays reconnu, absent des fiches pays : {x}")
         if records:
             return records
         ctx.log("  EASA CZIB : export JSON sans bulletin en vigueur, lecture de la page")
@@ -159,7 +176,7 @@ def _records(ctx):
 def fetch(cfg, ctx):
     records = _records(ctx)
     n = transport.replace(ctx, "air", records, SOURCE, lambda r: "armed_conflict", int(cfg.get("max_age_days", 7)),
-                          announce=cfg.get("announce", True))
+                          announce=cfg.get("announce", True) or (lambda r: len(r["isos"]) > 1))   # régional : le flux RSS, sans pays, ne le place pas
     ctx.log(f"  EASA CZIB : {len(records)} bulletin(s) en vigueur ({sum(len(r['isos']) for r in records)} pays), "
             f"{n} nouveau(x) ou révisé(s)")
     return []
