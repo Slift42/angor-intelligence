@@ -401,7 +401,7 @@ def run(events, agenda_events, settings, log, now=None, data_dir=DATA, publish_p
         log(f"  Chaînes de risque : {summary(results)}")
         world, n_world, bilan = [], 0, None
         if world_step:   # étape 5 : chaînes mondiales (jamais bloquant, résultats à part : data/chains_monde.json)
-            from . import chains_monde, chains_securite, foresight_verif
+            from . import chains_monde, chains_securite, constat_meteo, foresight_verif
             world, n_world = chains_monde.run(events, agenda_events, settings, log, now=now, data_dir=data_dir, learned=inject)
             # v0.35 : chaînes sécurité et politiques (troubles, violence, terrorisme, criminalité, instabilité)
             sec, n_sec = chains_securite.run(events, agenda_events, settings, log, now=now, context=context, learned=inject)
@@ -415,7 +415,7 @@ def run(events, agenda_events, settings, log, now=None, data_dir=DATA, publish_p
                 pbc = {c["code"]: points_for(c, points) for c in chains}
                 pbc.update({c["code"]: points_for(c, wpts) for c in wch})
                 pbc.update({c["code"]: points_for(c, spts) for c in sch})
-                _, _, bilan = foresight_verif.run(results + world, defs, pbc, events, now, log, data_dir)
+                _, _, bilan = foresight_verif.run(results + world, defs, pbc, events, now, log, data_dir, releves=constat_meteo.update)
                 # v0.198 : la fiabilité mesurée accompagne les résultats lus par le robot de coordination, juste après
                 (data_dir / "chains.json").write_text(json.dumps({"generated": now.isoformat(), "points": len(series),
                                                                   "results": results}, ensure_ascii=False), encoding="utf-8")

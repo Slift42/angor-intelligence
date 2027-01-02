@@ -184,7 +184,7 @@
       const p = r.pattern, [lab, col] = r.level === 'alert' && r.stage === 'now' ? ['Situation en cours', 'E'] : LEVEL[r.level], tk = status(r).signal, pct = Math.min(100, Math.round(r.score / r.threshold * 100)), capa = p.effect === 'capacite';
       return `<div class="card"${r.level === 'alert' ? ' style="border-color:var(--bad)"' : ''}><div class="orgbar"><div><span class="state ${col}">${esc(lab)}</span> <strong>${esc(p.name)}</strong>
           <div class="meta">${r.composed ? '<strong>composé</strong> (chaîne de risque) · ' : ''}${capa ? '<strong>baisse de nos moyens</strong> · ' : ''}${esc(p.family || '')} · score ${fmtN(r.score)} <span>(seuil de déclenchement : ${fmtN(r.threshold)})</span>${r.level !== 'calm' ? ` · pic attendu ${r.from > Date.now() + 3600000 ? 'à partir de ' + hm(r.from) : 'dès maintenant'}, jusqu'à ${hm(r.until)}` : ''}</div></div>
-          ${r.level !== 'calm' && S.rank >= 3 ? (tk ? `<span class="meta">signal créé ${hm(tk.created_at)}</span>` : `<button class="btn small ${r.level === 'alert' ? 'ok' : ''}" data-anticipate="${esc(p.code)}">Créer un signal d'anticipation</button>`) : ''}</div>
+          ${r.level !== 'calm' && S.rank >= 3 ? (tk ? `<span class="meta">signal créé ${hm(tk.created_at)}</span> ${lifeBadge(tk)}` : `<button class="btn small ${r.level === 'alert' ? 'ok' : ''}" data-anticipate="${esc(p.code)}">Créer un signal d'anticipation</button>`) : ''}</div>
         <div style="height:6px;border-radius:3px;background:var(--line);margin:8px 0"><div style="height:6px;border-radius:3px;width:${pct}%;background:${r.level === 'alert' ? 'var(--bad)' : r.level === 'watch' ? 'var(--warn)' : 'var(--muted)'}"></div></div>
         ${r.level !== 'calm' && r.zones.length ? `<div class="meta"><strong>Zone</strong> : ${esc(zoneName(r.zones[0]))}${r.zones.length > 1 ? ` · <strong>Autres zones au même niveau</strong> : ${esc(r.zones.slice(1, 9).map(zoneName).join(', '))}${r.zones.length > 9 ? ' …' : ''}` : ''}</div>` : ''}
         ${r.hits.length ? `<ul style="margin:4px 0 8px;padding-left:18px">${r.hits.map(h => `<li><strong>${esc(h.label)}</strong> <span class="meta">+${fmtN(h.points)} <span>(poids ${h.weight} × force ${fmtN(h.force)})</span></span><div class="meta">${h.items.map(x => `${x.kind === 'prevision' ? 'prévision' : 'fait'} · ${esc(x.source)} · ${esc(String(factLabel(x)).slice(0, 110))} · ${x.kind === 'prevision' ? when(x.at) : hm(x.at)}${whyList(x.why)}`).join('<br>')}${h.more ? `<br>+ ${h.more} autre(s)` : ''}</div></li>`).join('')}</ul>` : '<p class="meta">Aucun indicateur présent.</p>'}
@@ -314,11 +314,11 @@
       const ann = (ev.impacts || []).map(i => `${esc(i.desk)} ${capa ? '−' : '+'}${fmtN(Math.round(i.uplift))} %`).join(', ');
       const fbs = fbOf(s.id);
       const fbHtml = fbs.length ? fbs.map(f => f.verdict ? `${esc(code(f.desk_id))} : <strong>${FB[f.verdict]}</strong>${f.impact ? ` (impact ${FBI[f.impact]})` : ''}` : `${esc(code(f.desk_id))} : sans réponse`).join('<br>') : '<span class="meta">aucun e-mail envoyé</span>';
-      if (!o) return `<tr><td class="meta">${hm(s.created_at)}</td><td><strong>${esc(name)}</strong><div class="meta">${ann}</div></td><td colspan="2" class="meta">En attente : période annoncée ${s.expected_at ? 'à partir du ' + hm(s.expected_at) : ''}${ev.until ? ' jusqu\'au ' + hm(ev.until) : ''} ; bilan des faits 6 h après la fin, impact dès que les chiffres d'appels sont importés.</td><td>${fbHtml}</td><td><span class="vd na">en attente</span></td></tr>`;
+      if (!o) return `<tr><td class="meta">${hm(s.created_at)}</td><td><strong>${esc(name)}</strong> ${lifeBadge(s)}<div class="meta">${ann}</div></td><td colspan="2" class="meta">En attente : période annoncée ${s.expected_at ? 'à partir du ' + hm(s.expected_at) : ''}${ev.until ? ' jusqu\'au ' + hm(ev.until) : ''} ; bilan des faits 6 h après la fin, impact dès que les chiffres d'appels sont importés.</td><td>${fbHtml}</td><td><span class="vd na">en attente</span></td></tr>`;
       const f = o.facts || {}, [vl, vc] = VERDICT[o.verdict] || [o.verdict, 'na'];
       const proofs = (f.proofs || []).map(p => `<div class="meta">« ${esc(String(p.title || '').slice(0, 120))} » · ${esc(p.source || '')}</div>`).join('');
       const imp = Object.entries(o.desks || {}).map(([k, d]) => d ? `${esc(k)} : <strong>${sgn(d.observed)} %</strong> <span class="meta">(annoncé ${capa ? '−' : '+'}${fmtN(d.predicted)} %, ${d.metric === 'incoming' ? 'pic' : 'creux'} ${fmtN(d.value)} pour ${fmtN(d.ref)} habituellement, ${leadTxt(d.lead_h)})</span>` : `${esc(k)} : <span class="meta">KPI absents</span>`).join('<br>');
-      return `<tr><td class="meta">${hm(s.created_at)}</td><td><strong>${esc(name)}</strong><div class="meta">du ${hm(o.from)} au ${hm(o.until)} · annoncé ${ann}</div></td>
+      return `<tr><td class="meta">${hm(s.created_at)}</td><td><strong>${esc(name)}</strong> ${(lifeOf(s) || {}).hours != null ? lifeBadge(s) : ''}<div class="meta">du ${hm(o.from)} au ${hm(o.until)} · annoncé ${ann}</div></td>
         <td>${esc(FACTS[f.status] || f.status || '—')}${f.deja && f.status === 'confirme' ? ' <span class="meta">Situation déjà en cours à l\'envoi</span>' : ''}${f.places && f.places.length ? ` <span class="meta">(${f.places.map(esc).join(', ')})</span>` : ''}${proofs}</td><td>${imp || '<span class="meta">aucun plateau</span>'}</td><td>${fbHtml}</td><td><span class="vd ${vc}">${esc(vl)}</span></td></tr>`;
     };
     $('#body').innerHTML = `<div class="card"><h2>Bilan des anticipations, 60 jours</h2>
@@ -397,12 +397,22 @@
   }
   const placeOf = p => (window.AngorLoc ? AngorLoc(p) : p);
   const factLabel = x => (window.AngorLang === 'en' ? x.label_en : x.label_fr) || (window.AngorMem && AngorMem(x.label)) || x.label;
+  // v0.227 : pré-alerte encore active, levée ou de courte durée
+  const lifeOf = s => window.AngorAnticipation && window.AngorAnticipation.life ? window.AngorAnticipation.life(s) : null;
+  const hrs = h => (h < 1 ? 'moins d\'une heure' : `${Math.round(h)} h`);
+  const lifeBadge = s => { const l = lifeOf(s); return l ? `<span class="st ${l.cls}">${esc(l.label)}</span>` : ''; };
+  function lifeNote(s) {
+    const l = lifeOf(s); if (!l || l.code === 'active') return '';
+    if (l.code === 'finie') return `<div class="msg info"><span>La période annoncée est terminée</span> (${hm(l.at)}).</div>`;
+    if (l.code === 'reprise') return `<div class="msg warn"><span>Pré-alerte levée puis reprise : les indices sont revenus</span> (${hm(l.at)}).</div>`;
+    return `<div class="msg ok"><strong>${l.code === 'courte' ? 'Pré-alerte de courte durée, levée' : 'Pré-alerte levée'}</strong> · ${hm(l.at)} · <span>durée :</span> <span>${hrs(l.hours)}</span>. <span>Les indices ne dépassent plus le seuil dans la zone annoncée. Sans autre information, les mesures prises peuvent être relâchées.</span></div>`;
+  }
   function renderSignals() {
     const F = { open: ['À traiter', s => ['new', 'watch'].includes(s.status)], qualified: ['Dossiers', s => s.status === 'qualified'], ignored: ['Écartés', s => s.status === 'ignored'], all: ['Tous (14 j)', () => true] };
     const list = S.signals.filter(F[S.filter][1]);
     $('#body').innerHTML = `<div class="split"><div class="card"><div class="seg" id="flt" style="margin-bottom:10px;flex-wrap:wrap">${Object.entries(F).map(([k, [l, f]]) => `<button data-f="${k}" aria-pressed="${S.filter === k}">${l} (${S.signals.filter(f).length})</button>`).join('')}</div>
       ${list.length ? list.map(s => `<button class="sig" data-s="${esc(s.id)}" aria-current="${S.sel === s.id}"><div class="meta">${hm(s.created_at)} · ${esc(s.source)}${s.desk_id ? ' · ' + esc(deskName(s.desk_id)) : ''}</div>
-        <div class="t"><span translate="no">${esc(sigTitle(s))}</span></div><span class="st ${esc(s.status)}">${STATUS[s.status] || esc(s.status)}</span> ${s.nature === 'prevision' ? `<span class="meta">⏱ prévision${s.expected_at ? ' · ' + hm(s.expected_at) : ''}${s.evidence && s.evidence.auto ? ' · robot' : ''}</span>` : ''}${s.place ? ` <span class="meta">${esc(placeOf(s.place))}</span>` : ''}</button>`).join('')
+        <div class="t"><span translate="no">${esc(sigTitle(s))}</span></div><span class="st ${esc(s.status)}">${STATUS[s.status] || esc(s.status)}</span> ${lifeBadge(s)} ${s.nature === 'prevision' ? `<span class="meta">⏱ prévision${s.expected_at ? ' · ' + hm(s.expected_at) : ''}${s.evidence && s.evidence.auto ? ' · robot' : ''}</span>` : ''}${s.place ? ` <span class="meta">${esc(placeOf(s.place))}</span>` : ''}</button>`).join('')
         : `<p class="empty">Aucun signal dans cette liste.${S.filter === 'open' ? ' Les signaux viennent de la veille Angor ou de la saisie manuelle.' : ''}</p>`}</div>
       <div class="card" id="detail">${detail()}</div></div>`;
     $('#flt').onclick = ev => { const b = ev.target.closest('[data-f]'); if (b) { S.filter = b.dataset.f; renderSignals(); } };
@@ -415,6 +425,7 @@
     const c = s.case_id && S.cases.find(x => x.id === s.case_id);
     const head = `<button type="button" class="btn small to-list" data-to-list>← Retour à la liste</button><div class="meta">${hm(s.created_at)} · ${esc(s.source)}${s.angor_event ? ' · événement Angor' : ''}</div><h2 style="margin:4px 0 6px"><span translate="no">${esc(sigTitle(s))}</span></h2>
       <p class="hint">${[s.nature === 'prevision' ? 'prévision' + (s.expected_at ? ', attendue ' + hm(s.expected_at) : '') : 'fait survenu', placeOf(s.place), s.desk_id && 'plateau ' + deskName(s.desk_id), s.dimension && DIMS[s.dimension], s.family].filter(Boolean).map(esc).join(' · ')}</p>
+      ${lifeNote(s)}
       ${s.evidence && s.evidence.indicators && s.evidence.pattern ? `<p><a class="btn small" href="prealerte.html?s=${encodeURIComponent(s.id)}">Preuves, sources et carte</a></p>` : ''}
       ${s.evidence && s.evidence.indicators ? `<details><summary class="hint">Indices du scénario (score ${esc(s.evidence.score)}, <span>seuil ${esc(s.evidence.threshold)}</span>)${s.evidence.auto ? ' · créé automatiquement par le robot' : ''}</summary><ul style="margin:4px 0;padding-left:18px">${s.evidence.indicators.map(i => `<li>${esc(i.label)}<div class="meta">${(i.items || []).map(x => esc(x.source + ' · ' + factLabel(x)) + (x.why && x.why.length ? '<br>Pourquoi : ' + x.why.map(esc).join('<br>') : '')).join('<br>')}</div></li>`).join('')}</ul>
         <div class="meta">${(s.evidence.impacts || []).map(i => `${esc(i.desk)} : +${esc(i.uplift)} %${i.gap > 0 ? ', manque ≈ ' + esc(i.gap) + ' appels / 30 min' : ''}`).join(' · ')}</div></details>` : ''}`;

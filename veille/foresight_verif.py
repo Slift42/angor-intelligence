@@ -59,12 +59,12 @@ import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from . import cap_monde
+from . import cap_monde, constat_meteo
 
 VERDICTS = Path(__file__).resolve().parents[1] / "config" / "foresight" / "verdicts.json"
 DEFAULT_THR = {"surveiller": 0.25, "prealerte": 0.5, "alerte": 0.8}
 # vigilances, prévisions et avis (EASA : bulletins de zone de conflit) : ils annoncent, ils ne constatent pas
-WARNINGS = re.compile(r"meteoalarm|vigicrues|\bnws\b|national weather service|vigilance|cap\b|swic|\beasa\b|\binmet\b|us embassy", re.I)
+WARNINGS = re.compile(r"meteoalarm|pr[ée]fectures|vigicrues|\bnws\b|national weather service|vigilance|cap\b|swic|\beasa\b|\binmet\b|us embassy", re.I)
 KEEP_DAYS = 60
 MIN_N = 8
 STEP = 0.05
@@ -433,6 +433,7 @@ def reliability_lines(stats, per_line=10):
             extra = (f", {s['manques']} manqué(s)" if s.get("manques") else "") + \
                     (f", {s['non_verifiables']} non vérifiable(s)" if s.get("non_verifiables") else "") + \
                     (f" dont {s['sans_preuve']} faute de faits de cette famille dans nos sources" if s.get("sans_preuve") else "")
+            extra += f", temps constaté {s['meteo_ok']}/{s['meteo_n']}" if s.get("meteo_n") else ""
             part.append(f"{c} {s.get('pre_ok', 0)}/{s.get('pre', 0)}{prec}{extra}")
         out.append(f"  Fiabilité par chaîne (60 j, pré-alertes confirmées/vérifiées) [{i // per_line + 1}] : " + " ; ".join(part))
     return out
@@ -457,21 +458,27 @@ def episodes(preds, gap_h=24):
 
 
 UNPROVEN_PRE, UNPROVEN_EP = 30, 8
+METEO_MIN = 0.4
 
 
 def unproven(s):
     """v0.198 : chaîne que les faits ne confirment jamais (aucune pré-alerte sur 30, ou moins d'un épisode sur dix sur 8) : elle
-    reste affichée, plafonnée à « à surveiller », et ne déclenche plus d'e-mail (docs/coordination-anticipation.js)."""
+    reste affichée, plafonnée à « à surveiller », et ne déclenche plus d'e-mail (docs/coordination-anticipation.js). v0.227 : de même si le temps annoncé ne vient pas,
+    d'après les relevés des aéroports (moins de 4 épisodes sur 10), et que les faits ne confirment pas la moitié des épisodes."""
+    if s.get("meteo_ep", 0) >= UNPROVEN_EP and s["episodes_ok"] * 2 <= s["episodes"] and s["meteo_ep_ok"] / s["meteo_ep"] < METEO_MIN:
+        return True
     return bool((s["pre"] >= UNPROVEN_PRE and not s["pre_ok"]) or (s["episodes"] >= UNPROVEN_EP and s["episodes_ok"] / s["episodes"] < 0.1))
 
 
 def reliability(ledger, now):
     """{code: {verifiees, confirmees, precision, manques, detection, brier, validee}} sur 60 jours."""
     since = now.timestamp() - KEEP_DAYS * 86400
-    out, sent = {}, {}
+    out, sent, meteo = {}, {}, {}
     for p in ledger.get("predictions") or []:
         if p.get("issue") is None or p["fin"] < since:
             continue
+        if p.get("meteo") and p["level"] in ("prealerte", "alerte"):
+            meteo.setdefault(p["chain"], []).append(p)
         if p["issue"] != "non_verifiable" and p["level"] in ("prealerte", "alerte"):
             sent.setdefault(p["chain"], []).append(p)
         s = out.setdefault(p["chain"], {"verifiees": 0, "confirmees": 0, "pre": 0, "pre_ok": 0, "brier_sum": 0.0,
@@ -497,6 +504,9 @@ def reliability(ledger, now):
                                         "manques": 0, "non_verifiables": 0, "base_sum": 0.0, "base_n": 0})["manques"] += 1
     for code, s in out.items():
         s["episodes"], s["episodes_ok"] = episodes(sent.get(code) or [])
+        jugees = meteo.get(code) or []   # v0.227 : le temps annoncé est-il venu ? (veille/constat_meteo.py)
+        s["meteo_n"], s["meteo_ok"] = len(jugees), sum(1 for p in jugees if p["meteo"] == "constatee")
+        s["meteo_ep"], s["meteo_ep_ok"] = episodes([{**p, "issue": "confirmee" if p["meteo"] == "constatee" else "non_confirmee"} for p in jugees])
         s["non_confirmee"] = unproven(s)
         s["precision"] = round(s["pre_ok"] / s["pre"], 2) if s["pre"] else None
         s["detection"] = round(s["pre_ok"] / (s["pre_ok"] + s["manques"]), 2) if (s["pre_ok"] + s["manques"]) else None
@@ -555,7 +565,7 @@ def annotate(results, stats, learning):
         if s:
             r["fiabilite"] = {k: s[k] for k in ("verifiees", "confirmees", "pre", "pre_ok", "precision", "manques",
                                                  "detection", "brier", "validee", "non_verifiables", "naive", "competence",
-                                                 "episodes", "episodes_ok", "non_confirmee")}
+                                                 "episodes", "episodes_ok", "non_confirmee", "meteo_n", "meteo_ok")}
         L = (learning or {}).get(r["code"]) or {}
         if L.get("historique"):
             r["apprentissage"] = {"niveaux": L["niveaux"], "dernier": L["historique"][-1]}
@@ -580,7 +590,7 @@ def bilan(ledger, stats, names, now, n=12, verdicts=None):
            "non_verifiables": sum(s.get("non_verifiables", 0) for s in stats.values())}
     return {"total": tot, "verdicts": verdicts or {}, "confirmees": ok, "non_confirmees": ko, "manques": miss,
             "chaines": {k: {x: v.get(x) for x in ("pre", "pre_ok", "precision", "manques", "detection", "competence",
-                                                   "naive", "validee", "non_verifiables")} for k, v in stats.items()}}
+                                                   "naive", "validee", "non_verifiables", "meteo_n", "meteo_ok")} for k, v in stats.items()}}
 
 
 def leads(ledger, names, now, min_n=3):
@@ -660,7 +670,7 @@ def migrate(ledger, now):
     return f"registre mis à jour (v0.68) : {n} prévision(s) revérifiée(s), {gone} manque(s) recalculé(s)"
 
 
-def run(results, chains_list, points_by_chain, events, now, log, data_dir, deliver=None):
+def run(results, chains_list, points_by_chain, events, now, log, data_dir, deliver=None, releves=None):
     """Étape complète (jamais d'exception) : registre, vérification, manques, fiabilité, ajustement."""
     try:
         data_dir = Path(data_dir)
@@ -669,9 +679,12 @@ def run(results, chains_list, points_by_chain, events, now, log, data_dir, deliv
         by_code = {c["code"]: c for c in chains_list}
         migrated = migrate(ledger, now)
         added = record(ledger, results, now)
+        if releves:   # v0.227 : relevés des aéroports près des points annoncés (constat_meteo.update)
+            releves(ledger, now, log)
         inc = observed(events)
         n_track = track(ledger, events, now)   # v0.107 : positions successives des cyclones
         n_ver = verify(ledger, by_code, inc + track_incidents(ledger, inc), now)
+        constat_meteo.juger(ledger, now)
         verdicts = {k: v for k, v in (_load(VERDICTS, {}) or {}).items() if not k.startswith("_")}
         n_hum = apply_verdicts(ledger, verdicts, now)
         n_miss = misses(ledger, by_code, points_by_chain, inc, now)

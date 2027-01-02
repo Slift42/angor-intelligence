@@ -4,6 +4,21 @@ Format : une entrée par version, la plus récente en haut. Chaque entrée dit *
 puis, si besoin, **ce qui change pour le développeur** (fichiers, données, configuration). Le numéro de version
 est dans `veille/__init__.py` (`__version__`) et s'affiche dans « État des sources ».
 
+## v0.227 – Le temps annoncé est-il venu ? Pré-alertes levées et calibrage des crues
+
+**Utilisateur.** **Pré-alertes levées** : dans la Coordination (signaux, anticipation, bilan), sur la page de preuves et dans le point
+du matin, chaque pré-alerte dit si elle est active, levée, de courte durée (levée en moins de 6 h), reprise, ou si sa période est
+terminée. La levée n'envoie aucun message. **Temps constaté** : les prévisions de verglas, de tempête, de froid, de chaleur et
+d'aéroport sont comparées aux relevés de l'aéroport le plus proche. Si le temps annoncé ne vient pas, c'est une fausse alerte, et une
+chaîne qui se trompe plus de 6 fois sur 10 cesse d'envoyer des e-mails ; elle les reprend d'elle-même quand elle redevient juste.
+**Crues** : seuils de pluie calibrés sur 352 inondations reconnues de 2020 à 2024 ; la pré-alerte part plus tôt et voit environ
+quatre fois plus d'inondations.
+
+**Développeur.** `veille/constat_meteo.py` (METAR, Aviation Weather Center, domaine public) : champs `obs` et `meteo` des prévisions du
+registre, `meteo_n`/`meteo_ok` dans la fiabilité, `unproven()` élargi. `veille/coordination_suivi.py` : `evidence.suivi` ; `life()` dans
+`docs/coordination-anticipation.js`. `tools/calibrer_crues.js`, `doc/CALIBRATION_CRUES.md`. Les décisions des préfectures ne valent pas
+preuve pour une prévision. Tests : `tests/test_constat_meteo_v0227.py`, `tests/test_coordination_suivi_v0227.py`.
+
 ## v0.226 – Ce que chaque source apporte, et les préfectures
 
 **Utilisateur.** **Préfectures** : Angor lit les actualités de 100 préfectures et garde les décisions de sûreté : manifestation ou

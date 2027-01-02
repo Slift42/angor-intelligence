@@ -44,7 +44,7 @@ from urllib.parse import quote
 
 import requests
 
-from . import coordination_bilan, coordination_events, coordination_matin, coordination_mensuel
+from . import coordination_bilan, coordination_events, coordination_matin, coordination_mensuel, coordination_suivi
 from . import model
 from .accounts import headers
 from .config import redact, secret
@@ -1032,6 +1032,10 @@ def run(payload, agenda_events, settings, log=print, now=None, base=None, node=N
         except Exception as exc:
             log(f"  Coordination « {org['name']} » : évaluation impossible ({type(exc).__name__}: {redact(str(exc))[:160]})")
             continue
+        try:   # v0.227 : pré-alertes levées, de courte durée ou reprises
+            coordination_suivi.run_org(db, org, signals, results, now, log)
+        except Exception as exc:
+            log(f"  Coordination « {org['name']} » : suivi impossible ({type(exc).__name__})")
         try:   # v0.200 : point du matin des listes qui l'ont demandé
             coordination_matin.run_org(db, org, st, results, signals, desks, now, log, send=send_email, lang_of=list_lang, site=SITE)
         except Exception as exc:

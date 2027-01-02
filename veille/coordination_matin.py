@@ -85,7 +85,7 @@ def rising(results, st, desk_id):
 def content(name, waiting, watch, now, lang, site):
     """(objet, texte, html) du point du matin d'une liste."""
     from . import coordination as C
-    from . import mail_style as M
+    from . import coordination_suivi as S, mail_style as M
     T, tr, sep = TXT[lang], (C.to_en if lang == "en" else (lambda x: x)), " : " if lang == "fr" else ": "
     name = name or T["general"]
     rows_open = []
@@ -93,7 +93,8 @@ def content(name, waiting, watch, now, lang, site):
         title = str(s.get("title") or "")
         if lang == "en":   # titre du signal en français : on le recompose à partir du nom du scénario
             title = tr(title.split(" : ", 1)[-1].split(" · ", 1)[0]) + (" · " + title.split(" · ", 1)[1] if " · " in title else "")
-        rows_open.append((title, T["sent"].format(d=_dt(s["created_at"]).astimezone(PARIS)), C.proof_url({"signal_id": s["id"]}, lang)))
+        levee = S.phrase(s, lang)
+        rows_open.append((title, T["sent"].format(d=_dt(s["created_at"]).astimezone(PARIS)) + (f" · {levee}" if levee else ""), C.proof_url({"signal_id": s["id"]}, lang)))
     rows_watch = []
     for z in watch[:MAX_LINES]:
         area = C._area(C.focus(z), lang) or C._zone(z, lang)

@@ -617,7 +617,17 @@
       effect: p.effect || 'demande' }));
   }
 
-  root.AngorAnticipation = { stageOf, frRegion, frRegions, covered, replay, indices, evaluate, matchedWord, strength, ZONE_KM, NEAR_KM, NEAR, apart, reachKm, covers, openAreas, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
+  /* v0.227 : vie d'une pré-alerte envoyée (evidence.suivi, écrit par veille/coordination_suivi.py).
+     Renvoie { code, label, cls, hours, at } : active, reprise, levee, courte (levée en moins de 6 h), finie ; null si ce n'est pas une pré-alerte. */
+  function life(s, now) {
+    const e = (s || {}).evidence || {}, f = e.suivi || {}, L = f.levee;
+    if (!e.pattern || !String(s.source || '').startsWith('Anticipation · ') || e.withdrawn) return null;
+    const end = ts(e.until) || (ts(s.expected_at) || ts(s.created_at)) + (e.window_h || 48) * H;
+    if (L) return L.heures < 6 ? { code: 'courte', label: 'Levée, courte durée', cls: 'lifted', hours: L.heures, at: L.at } : { code: 'levee', label: 'Levée', cls: 'lifted', hours: L.heures, at: L.at };
+    if (end <= (now || Date.now())) return { code: 'finie', label: 'Période terminée', cls: 'ignored', at: new Date(end).toISOString() };
+    return f.reprise ? { code: 'reprise', label: 'Active, reprise', cls: 'active', at: f.reprise } : { code: 'active', label: 'Active', cls: 'active' };
+  }
+  root.AngorAnticipation = { life, stageOf, frRegion, frRegions, covered, replay, indices, evaluate, matchedWord, strength, ZONE_KM, NEAR_KM, NEAR, apart, reachKm, covers, openAreas, reference, matches, DEFAULT_PATTERNS, WARNING_SOURCES, chainPattern, chainWhy, patternRows,
     isComposed, CHAINS_FR, CHAIN_FAMILIES, mergeLearned, measuredSamples, recalage, RECAL_MIN, patternRisks, ANGOR_RISKS: ANGOR };
   if (typeof module !== 'undefined') module.exports = root.AngorAnticipation;
 })(typeof window !== 'undefined' ? window : globalThis);
